@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import type { CSSProperties } from "react";
 import type { BoardProps } from "../../platform/types";
 import { sound } from "../../platform/sound";
 import { CARD_ART, CPU_ART, HUMAN_ART } from "./art";
@@ -22,6 +23,28 @@ import "./style.css";
 const REVEAL_MS = 2000;
 /** カードが動いた番は長めに見せる（誰から誰へ動いたか追えるように） */
 const MOVE_MS = 3200;
+/** 出したカードがテーブルへ飛ぶ時間 */
+const PLAY_FLY_MS = 600;
+/** 動くカードが人から人へ飛ぶ時間 */
+const MOVE_FLY_MS = 1000;
+/** 飛ぶカードの大きさ */
+const FLY_W = 40;
+const FLY_H = 56;
+
+/** 飛んでいるカード（.mg の中での位置） */
+interface Flight {
+  key: string;
+  /** 飛び立つ元のカード（飛んでいる間は隠す） */
+  src: Element | null;
+  /** 表で飛ばすなら種類。分からないカードは裏 */
+  kind: CardKind | null;
+  x: number;
+  y: number;
+  dx: number;
+  dy: number;
+  delay: number;
+  dur: number;
+}
 
 /** 1人の番のまとまり（出したカードと、その結果の記録） */
 interface Turn {
@@ -32,6 +55,10 @@ interface Turn {
   lines: LogLine[];
   /** この番の最初の行の、記録全体での位置 */
   start: number;
+  /** lines のそれぞれの、記録全体での位置 */
+  idx: number[];
+  /** 出したカードの番号 */
+  played?: number;
 }
 
 /** 記録を番ごとにまとめる（番の人が書かれた行から、次の番の行の前まで）。me に見える行だけ */
@@ -42,16 +69,19 @@ function groupTurns(log: LogLine[], me: number): Turn[] {
     if (l.by !== undefined || turns.length === 0) {
       turns.push(
         l.by !== undefined
-          ? { by: l.by, card: l.card, target: l.target, lines: l.card ? [] : [l], start: i }
-          : { lines: [l], start: i },
+          ? { by: l.by, card: l.card, target: l.target, played: l.played, lines: l.card ? [] : [l], idx: l.card ? [] : [i], start: i }
+          : { lines: [l], idx: [i], start: i },
       );
-    } else turns[turns.length - 1].lines.push(l);
+    } else {
+      turns[turns.length - 1].lines.push(l);
+      turns[turns.length - 1].idx.push(i);
+    }
   });
   return turns;
 }
 
 /** 番のまとまりを、記録の行に戻す（巻き戻しに使う） */
-const turnLines = (t: Turn): LogLine[] => [{ text: "", by: t.by, card: t.card }, ...t.lines];
+const turnLines = (t: Turn): LogLine[] => [{ text: "", by: t.by, card: t.card, played: t.played }, ...t.lines];
 
 /** 番の中で動いたカード（誰から誰へ） */
 const movesOf = (t: Turn | undefined): [number, number][] => t?.lines.flatMap((l) => l.moves ?? []) ?? [];
@@ -188,18 +218,22 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<MugioS
   // 見せている所まで（記録全体での位置）
   const cut = catchingUp ? turns[shown].start : state.log.length;
   // まだ見せていない番の分を巻き戻した、手札の枚数と自分の手札（場面を出すまで手札が変わらないように）
+  // カードが飛んでいる間は、その分も巻き戻して前の手札のまま出す（着いたら変わる）
+  const [anim, setAnim] = useState<{ lines: LogLine[]; cut: number; play: boolean; flights: Flight[] | null } | null>(null);
+  const viewCut = anim ? Math.min(cut, anim.cut) : cut;
   const view = useMemo(
-    () => rewindView(state, me, turns.slice(Math.min(shown, turns.length)).flatMap(turnLines)),
-    [state, me, turns, shown],
+    () =>
+      rewindView(state, me, [...(anim?.lines ?? []), ...turns.slice(Math.min(shown, turns.length)).flatMap(turnLines)]),
+    [state, me, turns, shown, anim],
   );
   // 自分から見て、他の人が持っていると分かっているカード
-  const iKnow = useMemo(() => knownCards(state, me, cut), [state, me, cut]);
+  const iKnow = useMemo(() => knownCards(state, me, viewCut), [state, me, viewCut]);
   // 自分のカードを、誰が知っているか（カード番号 → 知っている人）。同じ種類は区別しないので種類で合わせる
   const knowers = useMemo(() => {
     const map = new Map<number, number[]>();
     for (let v = 0; v < n; v++) {
       if (v === me) continue;
-      const kinds = knownCards(state, v, cut)[me].map((c) => kindOf(state, c));
+      const kinds = knownCards(state, v, viewCut)[me].map((c) => kindOf(state, c));
       for (const c of view.hand) {
         const at = kinds.indexOf(kindOf(state, c));
         if (at < 0) continue;
@@ -208,7 +242,7 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<MugioS
       }
     }
     return map;
-  }, [state, me, cut, n, view.hand]);
+  }, [state, me, viewCut, n, view.hand]);
 
   const nowMoves = movesOf(now);
   const moved = new Set(nowMoves.flat());
@@ -218,6 +252,91 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<MugioS
   // それぞれの人が最後に出したカード
   const lastCard = new Map<number, CardKind>();
   for (const t of seen) if (t.by !== undefined && t.card) lastCard.set(t.by, t.card);
+
+  // ---- カードが飛ぶ動き（出したカードはテーブルへ、動いたカードは人から人へ） ----
+  const rootRef = useRef<HTMLDivElement>(null);
+  const prevShown = useRef<{ seen: number; moves: number } | null>(null);
+  const animKey = `${seen.length}:${nowMoves.length}`;
+  // 1. 新しい番が出た（または、番の中でカードが動いた）ら、その分を巻き戻した前の手札で出し直す
+  useLayoutEffect(() => {
+    const prev = prevShown.current;
+    prevShown.current = { seen: seen.length, moves: nowMoves.length };
+    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if (!prev || reduce || !now) return;
+    const newTurn = seen.length > prev.seen;
+    if (newTurn && now.card && now.by !== undefined) {
+      setAnim({ lines: turnLines(now), cut: now.start, play: true, flights: null });
+    } else if (nowMoves.length > 0 && (newTurn || prev.moves === 0)) {
+      const at = now.lines.findIndex((l) => l.moves);
+      setAnim({ lines: now.lines.filter((l) => l.moves || l.swap), cut: now.idx[at], play: false, flights: null });
+    } else setAnim(null);
+  }, [animKey]);
+  // 2. 前の手札で出し直したら、場所を測って飛ばすカードを決める
+  useLayoutEffect(() => {
+    const root = rootRef.current;
+    if (!anim || anim.flights || !root || !now) return;
+    const base = root.getBoundingClientRect();
+    type Pt = { x: number; y: number; el?: Element | null } | null;
+    const center = (el: Element | null | undefined): Pt => {
+      if (!el) return null;
+      const r = el.getBoundingClientRect();
+      return { x: r.left + r.width / 2 - base.left, y: r.top + r.height / 2 - base.top };
+    };
+    const handOf = (pos: number) =>
+      root.querySelector(pos === me ? ".mg-hand" : `[data-pos="${pos}"] .mg-seat-hand`);
+    const from = (pos: number, card?: number): Pt => {
+      const el =
+        card !== undefined
+          ? root.querySelector(pos === me ? `.mg-hand [data-card="${card}"]` : `[data-pos="${pos}"] [data-card="${card}"]`)
+          : null;
+      const h = handOf(pos);
+      const src = el ?? (pos === me ? null : h?.lastElementChild?.classList.contains("mg-seat-none") ? null : h?.lastElementChild);
+      const c = center(src ?? h);
+      return c && { ...c, el: src };
+    };
+    const to = (pos: number): Pt => {
+      const h = handOf(pos);
+      if (!h || pos === me) return center(h);
+      const last = h.lastElementChild;
+      const r = (last && !last.classList.contains("mg-seat-none") ? last : h).getBoundingClientRect();
+      const x = last && last !== h && !last.classList.contains("mg-seat-none") ? r.right + 4 + FLY_W / 2 : r.left + FLY_W / 2;
+      return { x: x - base.left, y: r.top + r.height / 2 - base.top };
+    };
+    const flights: Flight[] = [];
+    const add = (key: string, kind: CardKind | null, a: Pt, b: Pt, delay: number, dur: number) => {
+      if (!a || !b) return;
+      flights.push({ key, src: a.el ?? null, kind, x: a.x - FLY_W / 2, y: a.y - FLY_H / 2, dx: b.x - a.x, dy: b.y - a.y, delay, dur });
+    };
+    let t = 0;
+    if (anim.play && now.by !== undefined && now.card) {
+      add("play", now.card, from(now.by, now.played), center(root.querySelector(".mg-now-card")), 0, PLAY_FLY_MS);
+      t = PLAY_FLY_MS;
+    }
+    const sw = now.lines.find((l) => l.swap && l.to?.includes(me))?.swap;
+    nowMoves.forEach(([a, b], i) => {
+      const card = a === me ? sw?.gave : b === me ? sw?.got : undefined;
+      add(`m${i}`, card !== undefined ? kindOf(state, card) : null, from(a, a === me ? card : undefined), to(b), t + 100, MOVE_FLY_MS);
+    });
+    setAnim({ ...anim, flights });
+  }, [anim]);
+  // 3. 飛び終わったら、今の手札で出す
+  useEffect(() => {
+    if (!anim?.flights) return;
+    const total = Math.max(0, ...anim.flights.map((f) => f.delay + f.dur));
+    // 飛び立ったら、元のカードを隠す（終わったら戻す）
+    const hidden = anim.flights.filter((f) => f.src instanceof HTMLElement).map((f) => f.src as HTMLElement);
+    const timers = anim.flights.map((f) =>
+      window.setTimeout(() => {
+        if (f.src instanceof HTMLElement) f.src.style.visibility = "hidden";
+      }, f.delay + 40),
+    );
+    const id = window.setTimeout(() => setAnim(null), total + 60);
+    return () => {
+      window.clearTimeout(id);
+      timers.forEach((t) => window.clearTimeout(t));
+      hidden.forEach((el) => (el.style.visibility = ""));
+    };
+  }, [anim]);
 
   // カードの説明：新しいゲームの始めに一度出す。手札・テーブルのカードからも開ける
   const [guide, setGuide] = useState<{ focus: CardKind | null } | null>(() =>
@@ -394,7 +513,7 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<MugioS
   };
 
   return (
-    <div className="mg">
+    <div className="mg" ref={rootRef}>
       <ol className="mg-seats" aria-label="ほかの人（上から番の順。いちばん下の人の次があなた）">
         {others.map((pos) => {
           const p = state.players[pos];
@@ -406,6 +525,7 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<MugioS
           return (
             <li
               key={pos}
+              data-pos={pos}
               className={
                 "mg-seat" +
                 (turnPos === pos ? " active" : "") +
@@ -434,7 +554,7 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<MugioS
               </span>
               <span className="mg-seat-hand" aria-label={`手札 ${view.counts[pos]}枚`}>
                 {faces.map((c) => (
-                  <span key={c} className="mg-seat-card is-known">
+                  <span key={c} data-card={c} className="mg-seat-card is-known">
                     <CardFace kind={kindOf(state, c)} />
                   </span>
                 ))}
@@ -450,11 +570,15 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<MugioS
 
       <div className="mg-table">
         {now && (
-          <section key={seen.length} className={"mg-now" + (now.by === me ? " is-mine" : "")} aria-live="polite">
+          <section
+            key={seen.length}
+            className={"mg-now" + (now.by === me ? " is-mine" : "") + (anim?.play ? " arriving" : "")}
+            aria-live="polite"
+          >
             {now.by !== undefined && (
               <div className="mg-now-play">
                 {who(now.by)}
-                {now.card ? cardButton(now.card) : <span className="mg-now-skip">とばし</span>}
+                {now.card ? <span className="mg-now-card">{cardButton(now.card)}</span> : <span className="mg-now-skip">とばし</span>}
                 {now.target !== undefined && (
                   <>
                     <span className="mg-now-arrow" aria-label="指名">→</span>
@@ -468,7 +592,7 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<MugioS
                 secretLine(l, i, now.card)
               ) : (
                 <div key={i}>
-                  <p className="mg-now-text">{text(l.text)}</p>
+                  {!l.quiet && <p className="mg-now-text">{text(l.text)}</p>}
                   {l.moves && flow()}
                 </div>
               ),
@@ -579,7 +703,7 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<MugioS
             const label = dim ? dimLabel(kindOf(state, c)) : null;
             const by = result ? [] : (knowers.get(c) ?? []);
             return (
-              <span key={c} className="mg-hand-slot">
+              <span key={c} data-card={c} className="mg-hand-slot">
                 <button
                   type="button"
                   className={"mg-hand-card" + (selected === c ? " selected" : "") + (dim ? " dim" : "")}
@@ -608,6 +732,29 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<MugioS
         </div>
         {anyKnown && !result && <p className="mg-knowers-note">カードの下の顔：そのカードを持っていると知っている人</p>}
       </div>
+
+      {anim?.flights && (
+        <div className="mg-fly-layer" aria-hidden>
+          {anim.flights.map((f) => (
+            <span
+              key={f.key}
+              className="mg-fly"
+              style={
+                {
+                  left: f.x,
+                  top: f.y,
+                  "--dx": `${f.dx}px`,
+                  "--dy": `${f.dy}px`,
+                  animationDelay: `${f.delay}ms`,
+                  animationDuration: `${f.dur}ms`,
+                } as CSSProperties
+              }
+            >
+              {f.kind ? <CardFace kind={f.kind} /> : <span className="mg-card-back mg-fly-back" />}
+            </span>
+          ))}
+        </div>
+      )}
 
       {guide && <Guide state={state} focus={guide.focus} onClose={() => setGuide(null)} />}
     </div>

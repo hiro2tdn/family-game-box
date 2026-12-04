@@ -200,3 +200,24 @@
 .mg-me.moved { border-color: #3f8a55; box-shadow: 0 0 0 2px #8fd19e; }
 .mg-me.holder { border-color: #c98a4f; background: #ffe9cf; }
 @keyframes mg-flip { from { transform: rotateY(90deg); } to { transform: none; } }
+
+/* 飛ぶカード（出したカードはテーブルへ、動いたカードは人から人へ） */
+.mg-fly-layer { position: absolute; inset: 0; z-index: 8; pointer-events: none; overflow: visible; }
+.mg-fly {
+  position: absolute; width: 40px; height: 56px;
+  animation-name: mg-fly; animation-timing-function: ease-in-out; animation-fill-mode: both;
+  filter: drop-shadow(0 6px 8px rgba(38, 50, 79, 0.35));
+}
+.mg-fly .mg-card { border-width: 2px; border-radius: 7px; padding: 2px 1px; box-shadow: none; }
+.mg-fly .mg-card-art { width: 66%; }
+.mg-fly-back { display: block; width: 100%; height: 100%; }
+@keyframes mg-fly {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.9); }
+  10% { opacity: 1; transform: translate(0, 0) scale(1.1); }
+  55% { transform: translate(calc(var(--dx) * 0.55), calc(var(--dy) * 0.55 - 28px)) scale(1.3); }
+  100% { opacity: 1; transform: translate(var(--dx), var(--dy)) scale(1); }
+}
+/* 出したカードは、飛んできてから出す */
+.mg-now.arriving .mg-now-card { animation: mg-land 200ms ease-out 560ms both; }
+@keyframes mg-land { from { opacity: 0; transform: scale(1.25); } to { opacity: 1; transform: none; } }
+.mg-now-card { display: inline-flex; }

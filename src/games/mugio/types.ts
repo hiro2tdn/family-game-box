@@ -48,6 +48,8 @@ export interface LogLine {
   swap?: { gave?: number; to?: number; got?: number; from?: number };
   /** こっそり分かったカード（手札全部見る・1枚くんくん・むぎおのありか。カード番号）。who の手札にあったもの */
   shows?: { who: number; cards: number[] };
+  /** 画面では絵（指名・カードの動き）で分かるので、今の番には文を出さない */
+  quiet?: boolean;
   /** 出したカードの番号（card と組で） */
   played?: number;
 }
