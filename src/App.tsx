@@ -14,11 +14,17 @@ const PLAYER_LABELS = ["先手", "後手"];
 
 export function App() {
   const [screen, setScreen] = useState<Screen>({ name: "top" });
+  const goTop = () => setScreen({ name: "top" });
   return (
     <div className="app">
-      <header className="app-header">
-        <h1 onClick={() => setScreen({ name: "top" })}>かぞくゲームボックス</h1>
-      </header>
+      {screen.name !== "top" && (
+        <header className="app-bar">
+          <button className="app-bar-home" onClick={goTop}>
+            かぞくゲームボックス
+          </button>
+          <span className="app-bar-game">{screen.game.name}</span>
+        </header>
+      )}
       <main className="app-main">
         {screen.name === "top" && (
           <TopScreen
@@ -37,7 +43,7 @@ export function App() {
             options={screen.options}
             onChange={(options) => setScreen({ ...screen, options })}
             onStart={() => setScreen({ name: "play", game: screen.game, session: newSession(screen.game, screen.options) })}
-            onBack={() => setScreen({ name: "top" })}
+            onBack={goTop}
           />
         )}
         {screen.name === "play" && (
@@ -46,7 +52,7 @@ export function App() {
             game={screen.game}
             initial={screen.session}
             onRematch={(options) => setScreen({ name: "play", game: screen.game, session: newSession(screen.game, options) })}
-            onExit={() => setScreen({ name: "top" })}
+            onExit={goTop}
           />
         )}
       </main>
@@ -56,23 +62,36 @@ export function App() {
 
 function TopScreen({ onPick }: { onPick: (game: AnyGameModule) => void }) {
   return (
-    <section className="screen">
-      <h2>あそぶゲームをえらぶ</h2>
+    <section className="top">
+      <h1 className="wordmark">
+        <span>かぞく</span>
+        <span>ゲームボックス</span>
+      </h1>
+      <p className="top-lead">家族でいっしょに遊ぶ、小さなゲームの詰め合わせ。</p>
+
       <div className="game-list">
         {GAMES.map((g) => (
           <button key={g.id} className="game-card" onClick={() => onPick(g)}>
-            <strong>{g.name}</strong>
-            <span>{g.description}</span>
-            <em>1台で交互に遊ぶ（ローカル対戦）</em>
+            <span className="game-card-name">{g.name}</span>
+            <span className="game-card-desc">{g.description}</span>
+            <span className="game-card-foot">
+              <span className="game-card-mode">1台をふたりで交互に</span>
+              <span className="game-card-play">あそぶ</span>
+            </span>
           </button>
         ))}
       </div>
-      <h2>部屋コードで参加する</h2>
-      <div className="join-box">
-        <input inputMode="numeric" maxLength={4} placeholder="4桁の部屋コード" disabled />
-        <button disabled>参加</button>
+
+      <div className="join">
+        <label className="join-label" htmlFor="room-code">
+          部屋コードで参加
+        </label>
+        <div className="join-row">
+          <input id="room-code" inputMode="numeric" maxLength={4} placeholder="0000" disabled />
+          <button disabled>参加する</button>
+        </div>
+        <p className="join-note">オンライン対戦は準備中です。</p>
       </div>
-      <p className="note">オンライン対戦（部屋の作成・参加）はフェーズ2で対応します。</p>
     </section>
   );
 }
@@ -87,13 +106,12 @@ function SetupScreen(props: {
   const { game } = props;
   const Editor = game.OptionsEditor;
   return (
-    <section className="screen">
-      <h2>{game.name}</h2>
-      <p>{game.description}</p>
+    <section className="setup">
+      <p className="setup-desc">{game.description}</p>
       {Editor && <Editor options={props.options} onChange={props.onChange} playerLabels={PLAYER_LABELS} />}
       <div className="button-row">
-        <button className="secondary" onClick={props.onBack}>もどる</button>
-        <button className="primary" onClick={props.onStart}>はじめる</button>
+        <button className="btn btn-quiet" onClick={props.onBack}>もどる</button>
+        <button className="btn btn-primary" onClick={props.onStart}>はじめる</button>
       </div>
     </section>
   );
@@ -138,35 +156,40 @@ function PlayScreen(props: {
   }
 
   return (
-    <section className="screen play">
-      <div className={"turn-banner" + (result ? " finished" : "")}>
-        {result ? "対局終了" : `${PLAYER_LABELS[turn]}の手番`}
+    <section className="play">
+      <div className={`turn turn-p${turn}` + (result ? " is-over" : "")} aria-live="polite">
+        {result ? "対局終了" : `${PLAYER_LABELS[turn]}の番`}
       </div>
-      <Board state={state} myPlayer={null} onAction={handleAction} disabled={!!result} playerLabels={PLAYER_LABELS} />
-      {message && <p className="error">{message}</p>}
+
+      <div className="play-board">
+        <Board state={state} myPlayer={null} onAction={handleAction} disabled={!!result} playerLabels={PLAYER_LABELS} />
+        {result && (
+          <div className="result" role="dialog" aria-label="対局結果">
+            <p className={"result-title" + (result.winner === null ? "" : ` result-p${result.winner}`)}>
+              {result.winner === null ? "引き分け" : `${PLAYER_LABELS[result.winner]}の勝ち`}
+            </p>
+            <p className="result-reason">{result.reason}</p>
+            <div className="button-row">
+              <button className="btn btn-quiet" onClick={props.onExit}>トップへ</button>
+              <button className="btn btn-primary" onClick={() => props.onRematch(session.options)}>もう一局</button>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {message && <p className="play-error" role="alert">{message}</p>}
+
       {!result && (
-        <div className="button-row">
+        <div className="resign">
           {confirmResign ? (
             <>
               <span>{PLAYER_LABELS[turn]}が投了しますか？</span>
-              <button className="secondary" onClick={() => setConfirmResign(false)}>やめる</button>
-              <button className="danger" onClick={resign}>投了する</button>
+              <button className="btn btn-quiet" onClick={() => setConfirmResign(false)}>やめる</button>
+              <button className="btn btn-danger" onClick={resign}>投了する</button>
             </>
           ) : (
-            <button className="secondary" onClick={() => setConfirmResign(true)}>投了</button>
+            <button className="btn-text" onClick={() => setConfirmResign(true)}>投了する</button>
           )}
-        </div>
-      )}
-      {result && (
-        <div className="result-panel">
-          <h2>
-            {result.winner === null ? "引き分け" : `${PLAYER_LABELS[result.winner]}の勝ち！`}
-          </h2>
-          <p>{result.reason}</p>
-          <div className="button-row">
-            <button className="secondary" onClick={props.onExit}>トップへ</button>
-            <button className="primary" onClick={() => props.onRematch(session.options)}>もう一局</button>
-          </div>
         </div>
       )}
     </section>
