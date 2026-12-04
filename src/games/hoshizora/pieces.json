@@ -1,0 +1,44 @@
+{
+  "pieces": [
+    {
+      "id": "sun",
+      "name": "サン",
+      "symbol": "☀",
+      "isKing": true,
+      "moves": ["N", "NE", "E", "SE", "S", "SW", "W", "NW"],
+      "promotesTo": null
+    },
+    {
+      "id": "moon",
+      "name": "ムーン",
+      "symbol": "☾",
+      "isKing": false,
+      "moves": ["NE", "SE", "SW", "NW"],
+      "promotesTo": null
+    },
+    {
+      "id": "rocket",
+      "name": "ロケット",
+      "symbol": "🚀",
+      "isKing": false,
+      "moves": ["N", "E", "S", "W"],
+      "promotesTo": null
+    },
+    {
+      "id": "comet",
+      "name": "コメット",
+      "symbol": "☄",
+      "isKing": false,
+      "moves": ["N"],
+      "promotesTo": "supernova"
+    },
+    {
+      "id": "supernova",
+      "name": "スーパーノバ",
+      "symbol": "✹",
+      "isKing": false,
+      "moves": ["N", "NE", "E", "S", "W", "NW"],
+      "promotesTo": null
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+import type { ComponentType } from "react";
+
+/** 勝敗・引き分けと、その理由。winner が null なら引き分け。 */
+export interface GameResult {
+  winner: number | null;
+  /** 画面に表示する理由（例：「キャッチ」） */
+  reason: string;
+}
+
+export type ApplyResult<S> = { ok: true; state: S } | { ok: false; reason: string };
+
+export interface BoardProps<S, A> {
+  state: S;
+  /** 自分の席番号。1台で交互に指すローカル対戦では null */
+  myPlayer: number | null;
+  /** 操作をアクションとして基盤へ渡す */
+  onAction: (action: A) => void;
+  /** 対局終了後などで操作を止めたいとき true */
+  disabled: boolean;
+  playerLabels: string[];
+}
+
+export interface OptionsEditorProps<O> {
+  options: O;
+  onChange: (options: O) => void;
+  playerLabels: string[];
+}
+
+/**
+ * ゲームモジュールの規約（基盤はゲームの中身を知らない）。
+ * 新しいゲームは、この型を満たすモジュールを作って registry.ts に1行足すだけで追加できる。
+ * ゲームは決定的に動作すること。乱数が必要なら seed を使う。
+ */
+export interface GameModule<S = unknown, A = unknown, O = unknown> {
+  id: string;
+  name: string;
+  description: string;
+  /** 対応プレイヤー数（当面は 2 人対戦のみ） */
+  minPlayers: number;
+  maxPlayers: number;
+  defaultOptions: O;
+  /** 初期状態の生成（ハンデ等の開始オプションを受け取る） */
+  createInitialState(options: O, seed: number): S;
+  /** 現在の状態＋アクション → 新しい状態。合法手でなければ ok:false で弾く */
+  applyAction(state: S, action: A, player: number): ApplyResult<S>;
+  /** 次に指す席番号 */
+  getTurn(state: S): number;
+  /** 終了判定（未終了なら null） */
+  getResult(state: S): GameResult | null;
+  /** 対戦画面 */
+  Board: ComponentType<BoardProps<S, A>>;
+  /** 開始オプションの選択UI（任意） */
+  OptionsEditor?: ComponentType<OptionsEditorProps<O>>;
+}
+
+/** 型引数を保ったままモジュールを定義するためのヘルパー */
+export function defineGame<S, A, O>(m: GameModule<S, A, O>): GameModule<S, A, O> {
+  return m;
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export type AnyGameModule = GameModule<any, any, any>;
