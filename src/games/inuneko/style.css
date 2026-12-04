@@ -1,4 +1,4 @@
-/* ---- いぬねこしょうぎの盤 ---- */
+/* ---- いぬねこ将棋の盤 ---- */
 .inuneko { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
 
 .hand {

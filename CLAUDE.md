@@ -13,7 +13,7 @@
 - 家族だけで遊ぶオンライン対戦のミニゲーム集「ファミリーゲームボックス」。遊び方はそれぞれのスマホからのオンライン対戦のみ（1台で遊ぶモードはない）
 - 本番：https://family-game-box.hiro2tdn.workers.dev/ （main への push で Workers Builds が自動デプロイ）
 - PR のプレビュー：`https://<ブランチ名の / を - にしたもの>-family-game-box.hiro2tdn.workers.dev/`（例：`feat/game-guide` → `feat-game-guide-family-game-box…`）。プレビューごとに Durable Objects は本番と別
-- 第1弾ゲーム「いぬねこしょうぎ」：どうぶつしょうぎと同じルール。名称「どうぶつしょうぎ」と公式の絵柄は使わない（`docs/games/inuneko.md` の 2.）
+- 第1弾ゲーム「いぬねこ将棋」：どうぶつしょうぎと同じルール。名称「どうぶつしょうぎ」と公式の絵柄は使わない（`docs/games/inuneko.md` の 2.）
 - いぬチームの王「むぎお」はユーザーの飼い犬（アプリコットのマルプー）。名前と見た目は変えない
 
 # コードの地図
@@ -31,7 +31,7 @@
 - `src/shared/room-protocol.ts`：Worker とブラウザで共有する型
 - `src/characters/`：家族のキャラクターのオリジナルの絵（むぎお・豆柴・マンチカン）。どのゲームからも `CHARACTER_ICONS` で使う
 - `src/styles.css`：共通の見た目。ゲームごとの見た目は `src/games/<id>/style.css`（`Board.tsx` で読み込む）
-- `src/games/inuneko/`：いぬねこしょうぎ（ルールは `engine.ts`、駒は `pieces.json`、画面は `Board.tsx`）
+- `src/games/inuneko/`：いぬねこ将棋（ルールは `engine.ts`、駒は `pieces.json`、画面は `Board.tsx`）
 - `src/games/reversi/`：リバーシ
 - `src/games/mugio/`：むぎおは踊る（2〜6人。足りない分は CPU）
 - `tests/`：`npm test` で実行（`tsx` で動く純粋なロジックだけを読み込むこと。React や `import.meta.glob` を使うファイルを読むと失敗する）
