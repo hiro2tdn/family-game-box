@@ -7,6 +7,10 @@ import {
   makeCourse,
   MIN_SHORTCUT_WIDTH,
   onRoad,
+  SURFACES,
+  surfaceAt,
+  BOOST_SPEED,
+  LEVEL_SPEC,
   separated,
   stepBall,
   tiltFromAngles,
@@ -90,36 +94,84 @@ test("1人ならタイムアタック", () => {
   assert.equal(getResult(s)!.reason, "8.0秒でクリア！");
 });
 
-test("ボール：傾けた向きにころがり、道からはみ出すと落ちる", () => {
-  const c = makeCourse(1, "normal");
-  const p = c.path[Math.floor(c.path.length / 2)];
-  let b: Ball = { ...p, vx: 0, vy: 0 };
-  const r1 = stepBall(c, b, { x: 1, y: 0 }, 1 / 60);
-  assert.ok(r1.ball.x > p.x && r1.ball.vx > 0 && r1.fell === null, "右に傾けると右へ");
-  // 道のまん中から真横に道幅の半分より出ると落ちる
-  assert.ok(onRoad(c, p));
-  const q = c.path[Math.floor(c.path.length / 2) + 1];
+test("ボール：傾けた向きにころがる。道の外の草むらでは、とてもおそくなる", () => {
+  const c = { ...makeCourse(1, "normal"), boosts: [], bumpers: [], warps: [], ice: [] };
+  const i0 = Math.floor(c.path.length / 2);
+  const p = c.path[i0];
+  const r1 = stepBall(c, { ...p, vx: 0, vy: 0 }, { x: 1, y: 0 }, 1 / 60);
+  assert.ok(r1.ball.x > p.x && r1.ball.vx > 0 && !r1.goal, "右に傾けると右へ");
+  // 道のまん中から真横に道幅の半分より出ると草むら
+  const q = c.path[i0 + 1];
   const l = Math.hypot(q.x - p.x, q.y - p.y);
   const side = { x: p.x - ((q.y - p.y) / l) * (c.width / 2 + 0.01), y: p.y + ((q.x - p.x) / l) * (c.width / 2 + 0.01) };
-  assert.equal(stepBall(c, { ...side, vx: 0, vy: 0 }, { x: 0, y: 0 }, 1 / 240).fell, "off");
-  // 傾けつづけると、いつかは落ちる
-  let fell = false;
-  for (let i = 0; i < 240 * 20 && !fell; i++) {
-    const r = stepBall(c, b, { x: 1, y: 0.3 }, 1 / 240);
-    b = r.ball;
-    fell = r.fell === "off";
-  }
-  assert.ok(fell);
+  assert.equal(surfaceAt(c, p), "road");
+  assert.equal(surfaceAt(c, side), "grass");
+  assert.ok(onRoad(c, p) && !onRoad(c, side));
+  // 同じだけ傾けつづけても、草むらでは道よりずっとおそい
+  const run = (start: { x: number; y: number }, n: number) => {
+    let b: Ball = { ...start, vx: 0, vy: 0 };
+    let far = 0;
+    for (let i = 0; i < n; i++) {
+      const d = { x: -(q.y - p.y) / l, y: (q.x - p.x) / l };
+      b = stepBall(c, b, d, 1 / 240).ball;
+      far = Math.max(far, Math.hypot(b.vx, b.vy));
+    }
+    return far;
+  };
+  assert.ok(run(side, 60) <= SURFACES.grass.cap + 1e-9, "草むらはおそい");
+  assert.ok(run(p, 40) > SURFACES.grass.cap * 2, "道は速い");
+  // 草むらに速いまま入ると、すぐにおそくなる
+  let b: Ball = { ...side, vx: 0.9, vy: 0 };
+  for (let i = 0; i < 120; i++) b = stepBall(c, b, { x: 0, y: 0 }, 1 / 240).ball;
+  assert.ok(Math.hypot(b.vx, b.vy) < 0.2);
   // 傾きの角度：右が下がると x が正、手前が下がると y が正。25度でいっぱい
   assert.deepEqual(tiltFromAngles(50, -12.5), { x: -0.5, y: 1 });
 });
 
+test("ギミック：ダッシュ板・氷・くい・ワープ", () => {
+  for (const level of ["easy", "normal", "hard"] as const) {
+    let warps = 0;
+    let ice = 0;
+    for (let seed = 1; seed <= 40; seed++) {
+      const c = makeCourse(seed * 101, level);
+      // ダッシュ板とくいは決まった数。ワープと氷は、置ける所がないコースでは減る
+      assert.equal(c.boosts.length, LEVEL_SPEC[level].boosts, `${level} ${seed}`);
+      assert.equal(c.bumpers.length, LEVEL_SPEC[level].bumpers, `${level} ${seed}`);
+      assert.ok(c.warps.length <= LEVEL_SPEC[level].warps && c.ice.length <= LEVEL_SPEC[level].ice);
+      warps += c.warps.length;
+      ice += c.ice.length;
+      // どれも道の上
+      for (const o of [...c.boosts, ...c.bumpers, ...c.warps.flatMap((w) => [w.from, w.to])]) assert.ok(onRoad(c, o));
+    }
+    // ほとんどのコースにはある
+    assert.ok(warps >= 36 * LEVEL_SPEC[level].warps && ice >= 30 * LEVEL_SPEC[level].ice, level);
+  }
+  const c = makeCourse(5, "hard");
+  // ダッシュ板に乗ると、矢印の向きに速くなる
+  const o = c.boosts[0];
+  const r = stepBall(c, { x: o.x, y: o.y, vx: 0, vy: 0 }, { x: 0, y: 0 }, 1 / 240);
+  assert.equal(r.event, "boost");
+  assert.ok(r.ball.vx * o.dx + r.ball.vy * o.dy >= BOOST_SPEED * 0.99);
+  // くいに向かうと、はね返る
+  const k = c.bumpers[0];
+  const hit = stepBall(c, { x: k.x - 0.045, y: k.y, vx: 0.8, vy: 0 }, { x: 0, y: 0 }, 1 / 240);
+  assert.equal(hit.event, "bump");
+  assert.ok(hit.ball.vx < 0);
+  // ワープの入口に入ると出口へ
+  const w = c.warps[0];
+  const wr = stepBall(c, { ...w.from, vx: 0.1, vy: 0 }, { x: 0, y: 0 }, 1 / 240);
+  assert.equal(wr.event, "warp");
+  assert.deepEqual({ x: wr.ball.x, y: wr.ball.y }, w.to);
+  // 氷の上は止まりにくい
+  const z = c.ice[0];
+  const ip = c.path[Math.floor((z.from + z.to) / 2)];
+  assert.equal(surfaceAt(c, ip), "ice");
+});
+
 test("ゴールの穴は、ゆっくりなら入り、速すぎると通りすぎる", () => {
   const c = makeCourse(2, "normal");
-  const slow = stepBall(c, { ...c.goal, vx: 0.1, vy: 0 }, { x: 0, y: 0 }, 1 / 240);
-  assert.equal(slow.fell, "goal");
-  const fast = stepBall(c, { ...c.goal, vx: 1.15, vy: 0 }, { x: 0, y: 0 }, 1 / 240);
-  assert.notEqual(fast.fell, "goal");
+  assert.equal(stepBall(c, { ...c.goal, vx: 0.1, vy: 0 }, { x: 0, y: 0 }, 1 / 240).goal, true);
+  assert.equal(stepBall(c, { ...c.goal, vx: 1.15, vy: 0 }, { x: 0, y: 0 }, 1 / 240).goal, false);
 });
 
 done();
