@@ -173,6 +173,7 @@ function PlayScreen(props: {
     if (!r.ok) {
       setMessage(r.reason);
       sound.error();
+      window.setTimeout(() => setMessage(null), 2200);
       return;
     }
     setMessage(null);
@@ -204,23 +205,28 @@ function PlayScreen(props: {
         />
         {result && (
           <div className="result" role="dialog" aria-label="対局結果">
-            {/* 向かいの人向けに、逆さの結果も上に出す */}
-            <p className={"result-title result-far" + (result.winner === null ? "" : ` result-p${result.winner}`)} aria-hidden>
-              {result.winner === null ? "引き分け" : `${PLAYER_LABELS[result.winner]}の勝ち`}
-            </p>
-            <p className={"result-title" + (result.winner === null ? "" : ` result-p${result.winner}`)}>
-              {result.winner === null ? "引き分け" : `${PLAYER_LABELS[result.winner]}の勝ち`}
-            </p>
-            <p className="result-reason">{result.reason}</p>
-            <div className="button-row">
-              <button className="btn btn-quiet" onClick={props.onExit}>トップへ</button>
-              <button className="btn btn-primary" onClick={() => props.onRematch(session.options)}>もう一局</button>
-            </div>
+            {/* 向かい合って遊ぶので、同じ内容を上下逆さにもう1面出す（どちら側からも読めて押せる） */}
+            {[true, false].map((far) => (
+              <div key={String(far)} className={"result-half" + (far ? " is-far" : "")} aria-hidden={far || undefined}>
+                <p className={"result-title" + (result.winner === null ? "" : ` result-p${result.winner}`)}>
+                  {result.winner === null ? "引き分け" : `${PLAYER_LABELS[result.winner]}の勝ち`}
+                </p>
+                <p className="result-reason">{result.reason}</p>
+                <div className="button-row">
+                  <button className="btn btn-quiet" onClick={props.onExit} tabIndex={far ? -1 : undefined}>トップへ</button>
+                  <button className="btn btn-primary" onClick={() => props.onRematch(session.options)} tabIndex={far ? -1 : undefined}>もう一局</button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+        {message && (
+          <div className="toast" role="alert">
+            <p className="is-far" aria-hidden>{message}</p>
+            <p>{message}</p>
           </div>
         )}
       </div>
-
-      {message && <p className="play-error" role="alert">{message}</p>}
 
     </section>
   );
