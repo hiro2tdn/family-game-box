@@ -16,7 +16,7 @@ import {
   shouldSendSync,
 } from "../src/platform/online/sync";
 import { makeSession } from "../src/platform/session";
-import { HUMAN_NAMES } from "../src/games/mugio/engine";
+import { HUMAN_NAMES } from "../src/games/life/engine";
 import type { Session } from "../src/platform/session";
 import { isRoomCode, randomRoomCode } from "../src/shared/room-protocol";
 import { done, test } from "./harness";
@@ -112,7 +112,7 @@ test("一人で2席のゲーム：自分の席は選んだ通り（ランダム�
 
 test("一人で、席の数が決まっていないゲーム（CPU はゲームの中）：席は0で CPU の席はなし", () => {
   assert.deepEqual(assignSeats([0], "random", 7), [0]);
-  const session: Session = { gameId: "mugio", options: { cpus: 2 }, seed: 1, players: 1, log: [] };
+  const session: Session = { gameId: "life", options: { cpus: 2 }, seed: 1, players: 1, log: [] };
   assert.deepEqual(cpuSeatsOf({ session, seats: [0] }), []);
 });
 
@@ -133,11 +133,11 @@ test("名前：席の順に並べ、名前のない席・CPU の席は既定の�
 });
 
 test("名前：名前があるときだけ対局に入り、保存してあった対局の名前も整える", () => {
-  assert.equal(makeSession("mugio", {}, 1, 3, ["", "", ""]).names, undefined);
-  assert.deepEqual(makeSession("mugio", {}, 1, 3, ["", "はなこ", ""]).names, ["", "はなこ", ""]);
-  const bad = normalizeMatch({ session: { ...makeSession("mugio", {}, 1, 2), names: [" たろう ", 5] }, seats: [0, 1] });
+  assert.equal(makeSession("life", {}, 1, 3, ["", "", ""]).names, undefined);
+  assert.deepEqual(makeSession("life", {}, 1, 3, ["", "はなこ", ""]).names, ["", "はなこ", ""]);
+  const bad = normalizeMatch({ session: { ...makeSession("life", {}, 1, 2), names: [" たろう ", 5] }, seats: [0, 1] });
   assert.deepEqual(bad?.session.names, ["たろう", ""]);
-  const notArray = normalizeMatch({ session: { ...makeSession("mugio", {}, 1, 2), names: "x" }, seats: [0, 1] });
+  const notArray = normalizeMatch({ session: { ...makeSession("life", {}, 1, 2), names: "x" }, seats: [0, 1] });
   assert.equal(notArray?.session.names, undefined);
 });
 
