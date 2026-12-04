@@ -208,6 +208,7 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 .result-p0 { color: var(--p0-ink); }
 .result-p1 { color: var(--p1-ink); }
 .result-reason { margin: 4px 0 16px; color: var(--ink-dim); }
+.result-back { display: block; margin: 8px auto 0; font-size: 0.9em; }
 /* 結果を小さくしたとき：盤の下の帯（盤に重ねない） */
 .result-bar {
   flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px;
