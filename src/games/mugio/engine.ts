@@ -190,7 +190,7 @@ export function visibleLog(s: MugioState, me: number | null): LogLine[] {
 
 /**
  * 記録の一部（まだ画面に出していない分）を巻き戻して、その前の手札の枚数と、自分の手札を求める。
- * 画面で、カードが動いた場面を出すまで手札を変えないために使う（自分が出したカードは戻せないので、自分の番の分は含めないこと）
+ * 画面で、カードが動いた場面を出すまで手札を変えないために使う（自分が出したカードも手札に戻す）
  */
 export function rewindView(s: MugioState, me: number, unseen: LogLine[]): { counts: number[]; hand: number[] } {
   const counts = s.players.map((p) => p.hand.length);
@@ -201,6 +201,7 @@ export function rewindView(s: MugioState, me: number, unseen: LogLine[]): { coun
       counts[to]--;
     }
     if (l.card && l.by !== undefined) counts[l.by]++;
+    if (l.card && l.by === me && l.played !== undefined) hand.push(l.played);
     if (l.swap && l.to?.includes(me)) {
       if (l.swap.got !== undefined) hand = hand.filter((c) => c !== l.swap!.got);
       if (l.swap.gave !== undefined) hand.push(l.swap.gave);
@@ -374,12 +375,12 @@ function play(s: MugioState, pos: number, card: number, target?: number, give?: 
       finish(s, "escaped", pos, null);
       return;
     case "found": {
-      s.log.push({ text: `「むぎおを隠しているのは、@${t}！」` });
+      s.log.push({ text: `「むぎおを隠しているのは、@${t}！」`, quiet: true });
       if (has(s, t, "mugio") && !has(s, t, "sleep")) {
         finish(s, "caught", t, pos);
         return;
       }
-      s.log.push({ text: "……違ったみたい" });
+      s.log.push({ text: "はずれ" });
       if (s.memo[pos] === t) s.memo[pos] = null;
       break;
     }
@@ -390,7 +391,7 @@ function play(s: MugioState, pos: number, card: number, target?: number, give?: 
         break;
       }
       const c = pick(s, hand);
-      s.log.push({ text: `@${pos}は@${t}の手札を1枚くんくん` });
+      s.log.push({ text: `@${pos}は@${t}の手札を1枚くんくん`, quiet: true });
       s.log.push({ text: `@${t}の${q(kindOf(s, c))}をかいだ`, to: [pos], shows: { who: t, cards: [c] } });
       if (kindOf(s, c) === "mugio") {
         finish(s, "caught", t, pos);
@@ -401,7 +402,7 @@ function play(s: MugioState, pos: number, card: number, target?: number, give?: 
     }
     case "peek": {
       const hand = s.players[t].hand;
-      s.log.push({ text: `@${pos}は@${t}の手札をこっそり見た` });
+      s.log.push({ text: `@${pos}は@${t}の手札をこっそり見た`, quiet: true });
       s.log.push({
         text: hand.length ? `@${t}の手札：${hand.map((c) => q(kindOf(s, c))).join("")}` : `@${t}は手札がなかった`,
         to: [pos],
@@ -413,14 +414,14 @@ function play(s: MugioState, pos: number, card: number, target?: number, give?: 
     }
     case "secret": {
       const h = holderOf(s);
-      s.log.push({ text: `@${pos}は、むぎおのありかをこっそり知った` });
+      s.log.push({ text: `@${pos}は、むぎおのありかをこっそり知った`, quiet: true });
       s.log.push({ text: `今「むぎお」を持っているのは@${h}`, to: [pos], shows: { who: h, cards: s.players[h].hand.filter((c) => kindOf(s, c) === "mugio") } });
       s.memo[pos] = h;
       break;
     }
     case "ally":
       me.ally = true;
-      s.log.push({ text: `@${pos}はむぎおの味方になった` });
+      s.log.push({ text: `@${pos}はむぎおの味方になった`, quiet: true });
       break;
     case "trade": {
       if (me.hand.length === 0 || s.players[t].hand.length === 0) {
@@ -458,6 +459,7 @@ function play(s: MugioState, pos: number, card: number, target?: number, give?: 
       }
       s.log.push({
         text: "みんな、一つ前の人の手札から1枚引いた",
+        quiet: true,
         moves: drawn.flatMap((c, i): [number, number][] => (c === null ? [] : [[prevPos(s, i), i]])),
       });
       for (let i = 0; i < n; i++) {
@@ -499,6 +501,7 @@ function resolveTrade(s: MugioState, back: number) {
   addCard(b, p.give);
   s.log.push({
     text: `@${p.actor}と@${p.target}が1枚ずつ交換した`,
+    quiet: true,
     moves: [
       [p.actor, p.target],
       [p.target, p.actor],
@@ -527,7 +530,7 @@ function resolvePass(s: MugioState) {
   const givers = Object.keys(p.chosen).map(Number);
   for (const g of givers) removeCard(s.players[g], p.chosen[g]);
   for (const g of givers) addCard(s.players[nextPos(s, g)], p.chosen[g]);
-  s.log.push({ text: "みんな、1枚ずつ次の人に渡した", moves: givers.map((g): [number, number] => [g, nextPos(s, g)]) });
+  s.log.push({ text: "みんな、1枚ずつ次の人に渡した", quiet: true, moves: givers.map((g): [number, number] => [g, nextPos(s, g)]) });
   for (let i = 0; i < n; i++) {
     const gave = p.chosen[i];
     const got = p.chosen[prevPos(s, i)];

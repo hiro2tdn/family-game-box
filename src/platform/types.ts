@@ -28,6 +28,11 @@ export interface BoardProps<S, A> {
    * （対面で遊ぶとき、それぞれの手元から押せる位置にするため）
    */
   onResign: (player: number) => void;
+  /**
+   * 任意。盤が動きの途中（アニメーションや、他の人の番を順に見せている間）なら true を伝える。
+   * 基盤は、動きが終わるまで結果を出さない（最後の一手が見えるように）
+   */
+  onBusyChange?: (busy: boolean) => void;
 }
 
 export interface OptionsEditorProps<O> {
