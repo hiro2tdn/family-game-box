@@ -557,8 +557,7 @@ export function OnlinePlay(props: Props) {
             )}
             <p className="result-reason">{result.reason}</p>
             <div className="button-row">
-              <button className="btn btn-quiet" onClick={leave}>トップへ</button>
-              <button className="btn btn-primary" onClick={backToSetup} disabled={!online}>もう一局</button>
+              <button className="btn btn-primary" onClick={backToSetup} disabled={!online}>部屋に戻る</button>
             </div>
           </div>
         )}
@@ -574,10 +573,14 @@ export function OnlinePlay(props: Props) {
                   : "接続が戻らなかったため、対局を終わりにしました"}
             </p>
             <div className="button-row">
-              {!hostGone && goneInMatch !== undefined && (
-                <button className="btn btn-quiet" onClick={backToSetup} disabled={!online}>部屋の中の設定へ</button>
+              {hostGone ? (
+                <button className="btn btn-primary" onClick={leave}>トップへ</button>
+              ) : (
+                <>
+                  <button className="btn btn-quiet" onClick={leave}>トップへ</button>
+                  <button className="btn btn-primary" onClick={backToSetup} disabled={!online}>部屋に戻る</button>
+                </>
               )}
-              <button className="btn btn-primary" onClick={leave}>トップへ</button>
             </div>
           </div>
         )}
