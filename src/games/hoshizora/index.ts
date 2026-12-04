@@ -3,7 +3,7 @@ import { applyAction, createInitialState } from "./engine";
 import { Board } from "./Board";
 import type { HoshizoraAction, HoshizoraOptions, HoshizoraState } from "./types";
 
-const REASONS = { catch: "キャッチ", try: "トライ", repetition: "同一局面3回" } as const;
+const REASONS = { catch: "サンをキャッチ", try: "トライ成功", repetition: "同じ局面が3回あらわれました" } as const;
 
 export const hoshizora = defineGame<HoshizoraState, HoshizoraAction, HoshizoraOptions>({
   id: "hoshizora",
