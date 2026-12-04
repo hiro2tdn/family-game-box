@@ -1,4 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
+import { isRoomCode } from "./shared/room-protocol";
+import { createRoom } from "./platform/online/link";
+import { OnlinePlay, type OnlineSave } from "./platform/online/OnlinePlay";
 import { findGame, GAMES } from "./platform/registry";
 import { newSession, replay, tryAppend, type Session } from "./platform/session";
 import { sound } from "./platform/sound";
@@ -7,46 +10,63 @@ import type { AnyGameModule } from "./platform/types";
 type Screen =
   | { name: "top" }
   | { name: "setup"; game: AnyGameModule; options: unknown }
-  | { name: "play"; game: AnyGameModule; session: Session };
+  | { name: "play"; game: AnyGameModule; session: Session }
+  /** オンライン対戦。token が null なら部屋コードで新しく参加する */
+  | { name: "online"; code: string; token: string | null; session: Session | null };
 
 // 席ごとの表示名の既定値（ゲームが playerNames を持っていればそちらを使う）
 const DEFAULT_LABELS = ["先手", "後手"];
 const labelsOf = (game: AnyGameModule) => game.playerNames ?? DEFAULT_LABELS;
 
 // ---- 対局中の状態をブラウザに保存し、リロードしても続きから遊べるようにする ----
-// 保存するのは「ゲームid＋セッション（開始オプション・シード・履歴）」だけ。局面は履歴から再現する
+// 保存するのは「ゲームid＋セッション（開始オプション・シード・履歴）」だけ。局面は履歴から再現する。
+// オンライン対戦では、部屋コードと再接続用の合言葉（token）も保存する
 const SAVE_KEY = "kazoku-game-box:play";
+
+type Saved = { kind: "local"; session: Session } | ({ kind: "online" } & OnlineSave);
+
+const validSession = (session: Session | null | undefined): session is Session => {
+  const game = session ? findGame(session.gameId) : undefined;
+  return !!game && !!session && Array.isArray(session.log) && !replay(game, session).error;
+};
 
 function loadSavedScreen(): Screen {
   try {
     const raw = localStorage.getItem(SAVE_KEY);
     if (!raw) return { name: "top" };
-    const session = JSON.parse(raw) as Session;
-    const game = findGame(session.gameId);
-    if (!game || !Array.isArray(session.log) || replay(game, session).error) return { name: "top" };
-    return { name: "play", game, session };
+    const parsed = JSON.parse(raw) as Saved | Session;
+    // 以前の形式（セッションだけを保存していた）
+    const saved: Saved = "kind" in parsed ? parsed : { kind: "local", session: parsed };
+    if (saved.kind === "online") {
+      if (!isRoomCode(saved.code)) return { name: "top" };
+      return { name: "online", code: saved.code, token: saved.token, session: validSession(saved.session) ? saved.session : null };
+    }
+    if (!validSession(saved.session)) return { name: "top" };
+    return { name: "play", game: findGame(saved.session.gameId)!, session: saved.session };
   } catch {
     return { name: "top" };
   }
 }
 
-function saveSession(session: Session | null) {
+function save(saved: Saved | null) {
   try {
-    if (session) localStorage.setItem(SAVE_KEY, JSON.stringify(session));
+    if (saved) localStorage.setItem(SAVE_KEY, JSON.stringify(saved));
     else localStorage.removeItem(SAVE_KEY);
   } catch {
     /* 保存できなくても遊べるので無視 */
   }
 }
 
+const saveSession = (session: Session) => save({ kind: "local", session });
+
 export function App() {
   const [screen, setScreen] = useState<Screen>(loadSavedScreen);
   const goTop = () => {
-    saveSession(null);
+    save(null);
     setScreen({ name: "top" });
   };
   return (
-    <div className={"app" + (screen.name === "play" ? " is-playing" : "")}>
+    <div className={"app" + (screen.name === "play" || screen.name === "online" ? " is-playing" : "")}>
       {/* 対局中はヘッダを出さない（対面の両側から見るので、盤と持ち駒欄だけにする） */}
       {screen.name === "setup" && (
         <header className="app-bar">
@@ -59,13 +79,8 @@ export function App() {
       <main className="app-main">
         {screen.name === "top" && (
           <TopScreen
-            onPick={(game) =>
-              setScreen(
-                game.OptionsEditor
-                  ? { name: "setup", game, options: game.defaultOptions }
-                  : { name: "play", game, session: newSession(game, game.defaultOptions) },
-              )
-            }
+            onPick={(game) => setScreen({ name: "setup", game, options: game.defaultOptions })}
+            onJoin={(code) => setScreen({ name: "online", code, token: null, session: null })}
           />
         )}
         {screen.name === "setup" && (
@@ -74,6 +89,10 @@ export function App() {
             options={screen.options}
             onChange={(options) => setScreen({ ...screen, options })}
             onStart={() => setScreen({ name: "play", game: screen.game, session: newSession(screen.game, screen.options) })}
+            onCreateRoom={async () => {
+              const room = await createRoom(screen.game.id, screen.options);
+              setScreen({ name: "online", code: room.code, token: room.token, session: null });
+            }}
             onBack={goTop}
           />
         )}
@@ -86,12 +105,25 @@ export function App() {
             onExit={goTop}
           />
         )}
+        {screen.name === "online" && (
+          <OnlinePlay
+            key={screen.code}
+            code={screen.code}
+            token={screen.token}
+            initialSession={screen.session}
+            onSave={(s) => save({ kind: "online", ...s })}
+            onExit={goTop}
+            labelsOf={labelsOf}
+          />
+        )}
       </main>
     </div>
   );
 }
 
-function TopScreen({ onPick }: { onPick: (game: AnyGameModule) => void }) {
+function TopScreen({ onPick, onJoin }: { onPick: (game: AnyGameModule) => void; onJoin: (code: string) => void }) {
+  const [code, setCode] = useState("");
+  const ready = isRoomCode(code);
   return (
     <section className="top">
       <h1 className="wordmark">ファミリーゲームボックス</h1>
@@ -103,7 +135,7 @@ function TopScreen({ onPick }: { onPick: (game: AnyGameModule) => void }) {
             <span className="game-card-name">{g.name}</span>
             <span className="game-card-desc">{g.description}</span>
             <span className="game-card-foot">
-              <span className="game-card-mode">1台をふたりで交互に</span>
+              <span className="game-card-mode">1台でも、オンラインでも</span>
               <span className="game-card-play">あそぶ</span>
             </span>
           </button>
@@ -114,11 +146,25 @@ function TopScreen({ onPick }: { onPick: (game: AnyGameModule) => void }) {
         <label className="join-label" htmlFor="room-code">
           部屋コードで参加
         </label>
-        <div className="join-row">
-          <input id="room-code" inputMode="numeric" maxLength={4} placeholder="0000" disabled />
-          <button disabled>参加する</button>
-        </div>
-        <p className="join-note">オンライン対戦は準備中です。</p>
+        <form
+          className="join-row"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (ready) onJoin(code);
+          }}
+        >
+          <input
+            id="room-code"
+            inputMode="numeric"
+            autoComplete="off"
+            maxLength={4}
+            placeholder="0000"
+            value={code}
+            onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 4))}
+          />
+          <button type="submit" disabled={!ready}>参加する</button>
+        </form>
+        <p className="join-note">部屋を作った人から、4桁の部屋コードを教えてもらってください。</p>
       </div>
     </section>
   );
@@ -129,18 +175,43 @@ function SetupScreen(props: {
   options: unknown;
   onChange: (o: unknown) => void;
   onStart: () => void;
+  onCreateRoom: () => Promise<void>;
   onBack: () => void;
 }) {
   const { game } = props;
   const Editor = game.OptionsEditor;
   const PLAYER_LABELS = labelsOf(game);
+  const [creating, setCreating] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   return (
     <section className="setup">
       <p className="setup-desc">{game.description}</p>
       {Editor && <Editor options={props.options} onChange={props.onChange} playerLabels={PLAYER_LABELS} />}
+      <fieldset className="choice-group">
+        <legend>どこで遊ぶ？</legend>
+        <button className="btn btn-primary btn-wide" onClick={props.onStart}>
+          この端末で、向かい合って遊ぶ
+        </button>
+        <button
+          className="btn btn-primary btn-wide"
+          disabled={creating}
+          onClick={async () => {
+            setCreating(true);
+            setError(null);
+            try {
+              await props.onCreateRoom();
+            } catch (e) {
+              setError(e instanceof Error ? e.message : "部屋を作れませんでした");
+              setCreating(false);
+            }
+          }}
+        >
+          {creating ? "部屋を作っています…" : "部屋を作って、オンラインで遊ぶ"}
+        </button>
+        {error && <p className="setup-error" role="alert">{error}</p>}
+      </fieldset>
       <div className="button-row">
         <button className="btn btn-quiet" onClick={props.onBack}>もどる</button>
-        <button className="btn btn-primary" onClick={props.onStart}>はじめる</button>
       </div>
     </section>
   );
