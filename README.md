@@ -12,8 +12,3 @@ npm run dev      # 開発サーバー
 npm test         # ルールエンジンのテスト
 npm run build    # 型チェック + 本番ビルド
 ```
-
-## ゲームの追加方法
-
-1. `src/games/<id>/` に `GameModule`（`src/platform/types.ts`）を満たすモジュールを作る
-2. `src/platform/registry.ts` の `GAMES` に1行足す
