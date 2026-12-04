@@ -9,7 +9,7 @@ function test(name: string, fn: () => void) {
   console.log(`ok  ${name}`);
 }
 
-/** 盤面を文字列で指定してテスト用の状態を作る。 例: "s" = 先手王, "S" = 後手王 */
+/** 盤面を文字列で指定してテスト用の状態を作る。小文字が席0（いぬ・下側）、大文字が席1（ねこ・上側）。例: "s" = いぬの王, "S" = ねこの王。テスト名の「先手／後手」は席0／席1のこと */
 function make(rows: string[], turn: 0 | 1 = 0, hands: [string[], string[]] = [[], []]): InunekoState {
   const names: Record<string, string> = { s: "king", m: "diagonal", r: "straight", c: "pup", n: "grown" };
   const s = createInitialState();
