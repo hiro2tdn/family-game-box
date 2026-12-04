@@ -318,6 +318,24 @@ export function OnlinePlay(props: Props) {
   const roster: MemberId[] = isHost ? [HOST_MEMBER, ...links] : links.includes(HOST_MEMBER) ? hostRoster : [];
   const online = isHost ? true : links.includes(HOST_MEMBER);
 
+  // 部屋を出た人の番号は、後から入った人が使うことがある。部屋に戻ってきたら「出た人」から外す
+  const rosterKey = roster.join(",");
+  useEffect(() => {
+    setGone((g) => {
+      const next = g.filter((m) => !roster.includes(m));
+      return next.length === g.length ? g : next;
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rosterKey]);
+  /** つなぎ直している間に出す文 */
+  const reconnecting = !online
+    ? phase === "connecting"
+      ? "通信が途切れました。つなぎ直しています…"
+      : "部屋を作った人とつなぎ直しています…"
+    : phase === "connecting" && isHost
+      ? "通信が途切れました。つなぎ直しています…"
+      : null;
+
   // ---- 対局中の切断・退室 ----
   const players = match ? playersOf(match) : [];
   const goneInMatch = match && !result ? players.find((m) => gone.includes(m) && m !== me) : undefined;
@@ -598,6 +616,7 @@ export function OnlinePlay(props: Props) {
           <button className="btn btn-primary btn-wide" onClick={start} disabled={!online || !fits || count < 1}>
             {!online || count < 1 ? "他の人の接続を待っています…" : "始める"}
           </button>
+          {everConnected && reconnecting && <p className="online-text">{reconnecting}</p>}
           {message && <p className="online-text">{message}</p>}
         </div>
         {menu}
@@ -712,9 +731,7 @@ export function OnlinePlay(props: Props) {
         {lost && !ended && (
           <div className="toast toast-info" role="status">
             <p>
-              {!online && phase === "connecting"
-                ? "通信が途切れました。つなぎ直しています…"
-                : `${missing.map(nameOf).join("・")}の再接続を待っています…`}
+              {!online && reconnecting ? reconnecting : `${missing.map(nameOf).join("・")}の再接続を待っています…`}
             </p>
             <p className="toast-sub">あと {Math.max(0, Math.ceil(remainMs / 1000))} 秒</p>
           </div>
