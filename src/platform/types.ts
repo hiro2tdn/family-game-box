@@ -16,7 +16,7 @@ export type ApplyResult<S> = { ok: true; state: S } | { ok: false; reason: strin
 
 export interface BoardProps<S, A> {
   state: S;
-  /** 自分の席番号。1台で交互に指すローカル対戦では null */
+  /** 自分の席番号（0 から。3人以上なら 0〜人数-1）。1台で交互に指すローカル対戦では null */
   myPlayer: number | null;
   /** 操作をアクションとして基盤へ渡す */
   onAction: (action: A) => void;
@@ -34,6 +34,8 @@ export interface OptionsEditorProps<O> {
   options: O;
   onChange: (options: O) => void;
   playerLabels: string[];
+  /** 部屋にいる人数（人だけ） */
+  players: number;
 }
 
 /**
@@ -51,12 +53,12 @@ export interface GameModule<S = unknown, A = unknown, O = unknown> {
   playerNames?: string[];
   /** 部屋の中の設定で、自分の席を選ぶ欄の見出し（任意。省略時は「あなたのチーム」。例：リバーシは「あなたの色」） */
   seatLabel?: string;
-  /** 対応プレイヤー数（当面は 2 人対戦のみ） */
+  /** 対応する人数（人だけ。部屋にいる人数がこの範囲のときに遊べる） */
   minPlayers: number;
   maxPlayers: number;
   defaultOptions: O;
-  /** 初期状態の生成（開始オプションとシードを受け取る） */
-  createInitialState(options: O, seed: number): S;
+  /** 初期状態の生成（開始オプション・シード・遊ぶ人数を受け取る） */
+  createInitialState(options: O, seed: number, players: number): S;
   /** 現在の状態＋アクション → 新しい状態。合法手でなければ ok:false で弾く */
   applyAction(state: S, action: A, player: number): ApplyResult<S>;
   /** 次に指す席番号 */

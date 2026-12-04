@@ -1,10 +1,11 @@
 import type { OptionsEditorProps } from "../../platform/types";
-import { clampCpus, MAX_CPUS, MIN_CPUS } from "./engine";
+import { clampCpus, cpuRange } from "./engine";
 import type { MugioOptions } from "./types";
 
-export function OptionsEditor({ options, onChange }: OptionsEditorProps<MugioOptions>) {
-  const cpus = clampCpus(options?.cpus);
-  const counts = Array.from({ length: MAX_CPUS - MIN_CPUS + 1 }, (_, i) => MIN_CPUS + i);
+export function OptionsEditor({ options, onChange, players }: OptionsEditorProps<MugioOptions>) {
+  const cpus = clampCpus(options?.cpus, players);
+  const [lo, hi] = cpuRange(players);
+  const counts = Array.from({ length: hi - lo + 1 }, (_, i) => lo + i);
   return (
     <fieldset className="choice-group">
       <legend>CPU の人数</legend>
@@ -16,7 +17,7 @@ export function OptionsEditor({ options, onChange }: OptionsEditorProps<MugioOpt
           aria-pressed={cpus === n}
           onClick={() => onChange({ ...options, cpus: n })}
         >
-          {n}人（全部で{n + 2}人）
+          {n === 0 ? "なし" : `${n}人`}（全部で{n + players}人）
         </button>
       ))}
     </fieldset>

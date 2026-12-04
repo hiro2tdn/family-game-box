@@ -1,33 +1,39 @@
 /**
  * オンライン対戦の同期の決まりごと（通信を含まない純粋な関数。テストしやすいように分けている）
  *
- * 部屋に2人そろったら、まず「部屋の中の設定」（遊ぶゲーム・チーム・開始オプション）を決める。
+ * 部屋に人がそろったら、まず「部屋の中の設定」（遊ぶゲーム・席・開始オプション）を決める。
  * 対局中は「履歴に1件足した」ことだけを送る。つながり直したときは、お互いに
  * 進み具合を伝え合い、進んでいる側が対局全体（マッチ）を送り直す。
+ *
+ * つながり方は host を真ん中にした星形で、host が正。guest からのメッセージは host が確かめてから、
+ * ほかの guest へ中継する。
  */
+import type { MemberId } from "../../shared/room-protocol";
 import type { LogEntry, Session } from "../session";
 
-/** 部屋を作った人（host）の席。"random" なら対局開始時にランダムで決める */
+/** 部屋を作った人（host）の席。"random" なら対局開始時にランダムで決める（2人で遊ぶときだけ使う） */
 export type HostSeatChoice = 0 | 1 | "random";
 
-/** 部屋の中の設定（対局前に2人で決める） */
+/** 部屋の中の設定（対局前にみんなで決める） */
 export interface Lobby {
   gameId: string;
   options: unknown;
   hostSeat: HostSeatChoice;
 }
 
-/** 進行中の対局。席は host 基準で持つ（guest の席は 1 - hostSeat） */
+/** 進行中の対局。seats[人の番号] がその人の席（参加していない人は -1 か、なし） */
 export interface Match {
   session: Session;
-  hostSeat: number;
+  seats: number[];
 }
 
 /** DataChannel で送り合うメッセージ */
 export type PeerMessage =
   /** つながった直後に、手元の対局の進み具合を伝える（対局していなければ null） */
   | { t: "hello"; progress: Progress | null }
-  /** 部屋の中の設定を変えた。相手の画面にも反映する */
+  /** host → guest：いま host とつながっている人の一覧（host 自身を含む） */
+  | { t: "roster"; members: MemberId[] }
+  /** 部屋の中の設定を変えた。みんなの画面にも反映する */
   | { t: "lobby"; lobby: Lobby }
   /** この設定で対局をはじめる */
   | { t: "start"; match: Match }
@@ -65,13 +71,62 @@ export function classifyEntry(localLen: number, index: number): "append" | "dupl
   return "gap";
 }
 
-/** 自分の席（host 基準の席から求める） */
-export const seatOf = (isHost: boolean, hostSeat: number): number => (isHost ? hostSeat : 1 - hostSeat);
-
 /** 対局開始時に host の席を決める。ランダムはシードから決める（決定的） */
 export function resolveHostSeat(choice: HostSeatChoice, seed: number): number {
   if (choice === "random") return Math.floor(seed / 2) % 2;
   return choice;
+}
+
+/**
+ * 対局開始時に、部屋にいる人の席を決める（seats[人の番号] = 席）。
+ * - 2人なら、host の席の選び方（あなたのチーム／ランダム）に従い、もう1人は残りの席
+ * - 3人以上なら、シードから決まる順番で 0, 1, 2… の席に割り当てる
+ */
+export function assignSeats(members: MemberId[], hostSeat: HostSeatChoice, seed: number): number[] {
+  const list = [...new Set(members)].sort((a, b) => a - b);
+  const seats: number[] = Array(Math.max(0, ...list) + 1).fill(-1);
+  if (list.length === 2) {
+    const hs = resolveHostSeat(hostSeat, seed);
+    seats[list[0]] = hs;
+    seats[list[1]] = 1 - hs;
+    return seats;
+  }
+  // シードで並べかえる（線形合同法。両端末で同じになる）
+  const order = list.map((_, i) => i);
+  let x = seed >>> 0 || 1;
+  for (let i = order.length - 1; i > 0; i--) {
+    x = (Math.imul(x, 1103515245) + 12345) >>> 0;
+    const j = x % (i + 1);
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  list.forEach((m, i) => (seats[m] = order[i]));
+  return seats;
+}
+
+/** その人の席（参加していなければ null） */
+export function seatOfMember(match: Match, member: MemberId): number | null {
+  const s = match.seats[member];
+  return typeof s === "number" && s >= 0 ? s : null;
+}
+
+/** 対局に参加している人の番号 */
+export function playersOf(match: Match): MemberId[] {
+  return match.seats.map((s, m) => (s >= 0 ? m : -1)).filter((m) => m >= 0);
+}
+
+/** 2人までだったころの保存形式（hostSeat）を、いまの形（seats）に直す */
+export function normalizeMatch(m: unknown): Match | null {
+  if (!m || typeof m !== "object") return null;
+  const x = m as Partial<Match> & { hostSeat?: unknown };
+  if (!x.session || typeof x.session !== "object") return null;
+  if (Array.isArray(x.seats) && x.seats.every((s) => typeof s === "number")) return { session: x.session, seats: x.seats };
+  if (x.hostSeat === 0 || x.hostSeat === 1) return { session: x.session, seats: [x.hostSeat, 1 - x.hostSeat] };
+  return null;
+}
+
+/** その人数で遊べるゲームか */
+export function fitsPlayers(game: { minPlayers: number; maxPlayers: number }, count: number): boolean {
+  return count >= game.minPlayers && count <= game.maxPlayers;
 }
 
 /** 切断から何秒で対局を終わりにするか */

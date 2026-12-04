@@ -37,7 +37,7 @@ function loadSaved(): OnlineSave | null {
     if (!raw) return null;
     const saved = JSON.parse(raw) as { kind?: string } & Partial<OnlineSave>;
     if (saved.kind !== "online" || typeof saved.code !== "string" || !isRoomCode(saved.code)) return null;
-    return { code: saved.code, token: saved.token ?? null, match: validMatch(saved.match) ? saved.match : null };
+    return { code: saved.code, token: saved.token ?? null, match: validMatch(saved.match) };
   } catch {
     return null;
   }

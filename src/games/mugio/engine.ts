@@ -43,11 +43,16 @@ export const DECK_ORDER: CardKind[] = [
 ];
 
 export const HAND_SIZE = 4;
-export const MIN_CPUS = 1;
-export const MAX_CPUS = 4;
+/** 人と CPU を合わせた人数 */
+export const MIN_TABLE = 3;
+export const MAX_TABLE = 6;
+export const MIN_HUMANS = 2;
+export const MAX_HUMANS = 6;
 
 /** 人の席ごとの呼び名（部屋の中の設定の「あなたのキャラ」） */
-export const HUMAN_NAMES = ["まめしば", "マンチカン"];
+export const HUMAN_NAMES = ["まめしば", "マンチカン", "パンダ", "きつね", "ペンギン", "くま"];
+/** 人の絵（席0・1はオリジナルの絵。席2からは絵文字） */
+export const HUMAN_SYMBOLS = ["", "", "🐼", "🦊", "🐧", "🐻"];
 export const CPU_NAMES = ["うさぎ", "ハムスター", "インコ", "カメ"];
 /** CPU の絵（人はオリジナルの絵を使う） */
 export const CPU_SYMBOLS: Record<string, string> = { うさぎ: "🐰", ハムスター: "🐹", インコ: "🦜", カメ: "🐢" };
@@ -78,8 +83,17 @@ function shuffle<T>(s: MugioState, list: T[]): T[] {
 // 状態を調べる
 // ---------------------------------------------------------------------------
 
-export const clampCpus = (n: unknown) =>
-  Math.min(MAX_CPUS, Math.max(MIN_CPUS, Math.round(typeof n === "number" && Number.isFinite(n) ? n : 2)));
+export const clampHumans = (n: unknown) =>
+  Math.min(MAX_HUMANS, Math.max(MIN_HUMANS, Math.round(typeof n === "number" && Number.isFinite(n) ? n : 2)));
+/** 人の人数に合わせて、CPU の人数を全体で3〜6人になる範囲に収める */
+export function cpuRange(humans: number): [number, number] {
+  const h = clampHumans(humans);
+  return [Math.max(0, MIN_TABLE - h), MAX_TABLE - h];
+}
+export function clampCpus(n: unknown, humans: number): number {
+  const [lo, hi] = cpuRange(humans);
+  return Math.min(hi, Math.max(lo, Math.round(typeof n === "number" && Number.isFinite(n) ? n : 2)));
+}
 
 export const kindOf = (s: MugioState, card: number): CardKind => s.cards[card];
 const nextPos = (s: MugioState, pos: number) => (pos + 1) % s.players.length;
@@ -156,9 +170,10 @@ const q = (kind: CardKind) => `「${CARD_DEFS[kind].name}」`;
 // はじめの状態
 // ---------------------------------------------------------------------------
 
-export function createInitialState(options: MugioOptions, seed: number): MugioState {
-  const cpus = clampCpus(options?.cpus);
-  const n = 2 + cpus;
+export function createInitialState(options: MugioOptions, seed: number, humanCount = 2): MugioState {
+  const humans = clampHumans(humanCount);
+  const cpus = clampCpus(options?.cpus, humans);
+  const n = humans + cpus;
   const s: MugioState = {
     players: [],
     cards: DECK_ORDER.slice(0, n * HAND_SIZE),
@@ -170,12 +185,12 @@ export function createInitialState(options: MugioOptions, seed: number): MugioSt
     result: null,
     memo: Array(n).fill(null),
   };
-  // 席順（人2人の場所）をシードで決める
-  const order = shuffle(s, [0, 1, ...CPU_NAMES.slice(0, cpus)]);
+  // 席順（人の場所）をシードで決める
+  const order = shuffle(s, [...Array.from({ length: humans }, (_, i) => i), ...CPU_NAMES.slice(0, cpus)]);
   s.players = order.map(
     (o): Player =>
       typeof o === "number"
-        ? { name: HUMAN_NAMES[o], seat: o as 0 | 1, hand: [], ally: false }
+        ? { name: HUMAN_NAMES[o], seat: o, hand: [], ally: false }
         : { name: o, seat: null, hand: [], ally: false },
   );
   const deck = shuffle(s, s.cards.map((_, i) => i));
@@ -551,5 +566,5 @@ export function getTurn(s: MugioState): number {
 /** 勝った人の席（人だけ） */
 export function winnerSeats(s: MugioState): number[] {
   if (!s.result) return [];
-  return s.result.winners.map((i) => s.players[i].seat).filter((x): x is 0 | 1 => x !== null);
+  return s.result.winners.map((i) => s.players[i].seat).filter((x): x is number => x !== null);
 }
