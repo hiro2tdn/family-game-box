@@ -20,7 +20,17 @@ export function App() {
         <h1 onClick={() => setScreen({ name: "top" })}>かぞくゲームボックス</h1>
       </header>
       <main className="app-main">
-        {screen.name === "top" && <TopScreen onPick={(game) => setScreen({ name: "setup", game, options: game.defaultOptions })} />}
+        {screen.name === "top" && (
+          <TopScreen
+            onPick={(game) =>
+              setScreen(
+                game.OptionsEditor
+                  ? { name: "setup", game, options: game.defaultOptions }
+                  : { name: "play", game, session: newSession(game, game.defaultOptions) },
+              )
+            }
+          />
+        )}
         {screen.name === "setup" && (
           <SetupScreen
             game={screen.game}

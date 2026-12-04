@@ -21,13 +21,8 @@ export interface Cell {
   owner: PlayerId;
 }
 
-export type HandicapKind = "none" | "promoted" | "extraRocket" | "sunRevival";
-
-export interface HoshizoraOptions {
-  handicap: HandicapKind;
-  /** ハンデを受ける側 */
-  receiver: PlayerId;
-}
+/** 開始オプションはなし */
+export type HoshizoraOptions = Record<string, never>;
 
 export type HoshizoraAction =
   | { type: "move"; from: Pos; to: Pos }
@@ -44,8 +39,6 @@ export interface HoshizoraState {
   /** 持ち駒（未成りの駒id） */
   hands: [string[], string[]];
   turn: PlayerId;
-  /** 王駒の復活権が残っているか */
-  revive: [boolean, boolean];
   /** 局面ごとの出現回数（千日手判定用） */
   positions: Record<string, number>;
   result: HoshizoraResult | null;

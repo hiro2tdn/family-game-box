@@ -129,25 +129,68 @@ test("千日手：同一局面3回で引き分け", () => {
   assert.deepEqual(s.result, { winner: null, reason: "repetition" });
 });
 
-test("ハンデ：最初から成り／ロケット追加／サン復活", () => {
-  const promoted = createInitialState({ handicap: "promoted", receiver: 1 });
-  assert.equal(promoted.board[1][1]?.piece, "supernova");
-  assert.equal(promoted.board[2][1]?.piece, "comet");
+test("初期配置：自陣1段目に左からムーン・サン・ロケット、サンの前にコメット", () => {
+  const s = createInitialState();
+  const at = (r: number, c: number) => (s.board[r][c] ? `${s.board[r][c]!.owner}${s.board[r][c]!.piece}` : "-");
+  assert.deepEqual([at(3, 0), at(3, 1), at(3, 2), at(2, 1)], ["0moon", "0sun", "0rocket", "0comet"]);
+  // 後手は 180° 反転（後手から見て左からムーン・サン・ロケット）
+  assert.deepEqual([at(0, 2), at(0, 1), at(0, 0), at(1, 1)], ["1moon", "1sun", "1rocket", "1comet"]);
+  assert.deepEqual(s.hands, [[], []]);
+});
 
-  const rocket = createInitialState({ handicap: "extraRocket", receiver: 0 });
-  assert.deepEqual(rocket.hands[0], ["rocket"]);
+test("コメットは相手陣1段目に打ってもコメットのまま（打ったあとは動けない）", () => {
+  let s = make(["..S", "...", "...", "s.."], 0, [["comet"], []]);
+  s = ok(applyAction(s, { type: "drop", piece: "comet", to: [0, 0] }, 0));
+  assert.equal(s.board[0][0]?.piece, "comet");
+  s = ok(applyAction(s, mv(0, 2, 1, 2), 1));
+  const fromCorner = legalActions(s).filter((a) => a.type === "move" && a.from[0] === 0 && a.from[1] === 0);
+  assert.equal(fromCorner.length, 0);
+});
 
-  let s = createInitialState({ handicap: "sunRevival", receiver: 1 });
-  s.board = make([".S.", ".r.", "...", "s.."]).board;
-  s.positions = {};
-  s = ok(applyAction(s, mv(1, 1, 0, 1), 0));
-  assert.equal(s.result, null); // 1回目は終了しない
-  assert.deepEqual(s.hands[1], ["sun"]);
-  assert.equal(s.revive[1], false);
-  s = ok(applyAction(s, { type: "drop", piece: "sun", to: [2, 2] }, 1));
-  s = ok(applyAction(s, mv(3, 0, 2, 0), 0));
-  s = ok(applyAction(s, mv(2, 2, 2, 1), 1)); // 後手サン移動
+test("駒を取りながら相手陣1段目に入ったコメットも成る", () => {
+  let s = make(["r.S", "c..", "...", "..s"], 0);
+  s.board[0][0] = { piece: "rocket", owner: 1 };
+  s = ok(applyAction(s, mv(1, 0, 0, 0), 0));
+  assert.equal(s.board[0][0]?.piece, "supernova");
+  assert.deepEqual(s.hands[0], ["rocket"]);
+});
+
+test("同じ列にコメットを2枚置ける（二歩の反則なし）", () => {
+  let s = make(["..S", "...", "c..", "..s"], 0, [["comet"], []]);
+  s = ok(applyAction(s, { type: "drop", piece: "comet", to: [1, 0] }, 0));
+  assert.equal(s.board[1][0]?.piece, "comet");
+  assert.equal(s.board[2][0]?.piece, "comet");
+});
+
+test("取られる場所へ王駒を動かすのも合法で、取られたら負け", () => {
+  let s = make(["..S", ".R.", "...", ".s."], 0);
+  s = ok(applyAction(s, mv(3, 1, 2, 1), 0)); // 後手ロケットの前へ
+  s = ok(applyAction(s, mv(1, 1, 2, 1), 1));
+  assert.deepEqual(s.result, { winner: 1, reason: "catch" });
+});
+
+test("トライ：取られる場所に入っても、相手が取らなければ勝ち", () => {
+  let s = make(["..R", ".s.", "...", "..."], 0);
+  s.board[2][0] = { piece: "sun", owner: 1 };
+  s = ok(applyAction(s, mv(1, 1, 0, 1), 0)); // ロケットの隣（取られる場所）
+  s = ok(applyAction(s, mv(2, 0, 1, 0), 1)); // 取らずに別の手
+  assert.deepEqual(s.result, { winner: 0, reason: "try" });
+});
+
+test("トライ：後手も先手陣1段目で成立する", () => {
+  let s = make(["...", "...", "S..", "..s"], 1);
+  s = ok(applyAction(s, mv(2, 0, 3, 0), 1));
   assert.equal(s.result, null);
+  s = ok(applyAction(s, mv(3, 2, 2, 2), 0));
+  assert.deepEqual(s.result, { winner: 1, reason: "try" });
+});
+
+test("千日手：持ち駒が違えば同一局面ではない", () => {
+  const a = make(["S..", "...", "...", "..s"], 0, [["comet"], []]);
+  const b = make(["S..", "...", "...", "..s"], 0, [[], ["comet"]]);
+  const c = make(["S..", "...", "...", "..s"], 1, [["comet"], []]);
+  assert.notEqual(positionKey(a), positionKey(b));
+  assert.notEqual(positionKey(a), positionKey(c)); // 手番違いも別局面
 });
 
 test("状態はJSONで往復できる（再接続での全状態送信に使える）", () => {
