@@ -124,8 +124,15 @@ export class OnlineLink {
     const ws = new WebSocket(`${proto}//${location.host}/api/rooms/${this.code}/ws${q}`);
     this.ws = ws;
     ws.onmessage = (e) => this.onRoomMessage(JSON.parse(String(e.data)) as RoomToClient);
-    ws.onclose = () => {
+    ws.onclose = (e) => {
       if (this.ws !== ws || this.closed) return;
+      if (e.code === 4001) {
+        // 同じ部屋・同じ役割が別の画面（タブ）で開かれた：取り合いにならないよう、こちらは止める
+        this.closed = true;
+        this.resetPeer();
+        this.h.onError("この部屋は別の画面で開かれています。こちらの画面は閉じてください");
+        return;
+      }
       // 少し待ってからつなぎ直す（だんだん間隔を空ける）
       const delay = Math.min(1000 * 2 ** this.wsRetry, 8000);
       this.wsRetry++;
