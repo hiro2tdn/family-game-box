@@ -1,5 +1,5 @@
-import { useMemo, useState } from "react";
-import { GAMES } from "./platform/registry";
+import { useEffect, useMemo, useState } from "react";
+import { findGame, GAMES } from "./platform/registry";
 import { newSession, replay, tryAppend, type Session } from "./platform/session";
 import { sound } from "./platform/sound";
 import type { AnyGameModule } from "./platform/types";
@@ -14,12 +14,42 @@ type Screen =
 const DEFAULT_LABELS = ["先手", "後手"];
 const labelsOf = (game: AnyGameModule) => game.playerNames ?? DEFAULT_LABELS;
 
+// ---- 対局中の状態をブラウザに保存し、リロードしても続きから遊べるようにする ----
+// 保存するのは「ゲームid＋セッション（開始オプション・シード・履歴）」だけ。局面は履歴から再現する
+const SAVE_KEY = "kazoku-game-box:play";
+
+function loadSavedScreen(): Screen {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return { name: "top" };
+    const session = JSON.parse(raw) as Session;
+    const game = findGame(session.gameId);
+    if (!game || !Array.isArray(session.log) || replay(game, session).error) return { name: "top" };
+    return { name: "play", game, session };
+  } catch {
+    return { name: "top" };
+  }
+}
+
+function saveSession(session: Session | null) {
+  try {
+    if (session) localStorage.setItem(SAVE_KEY, JSON.stringify(session));
+    else localStorage.removeItem(SAVE_KEY);
+  } catch {
+    /* 保存できなくても遊べるので無視 */
+  }
+}
+
 export function App() {
-  const [screen, setScreen] = useState<Screen>({ name: "top" });
-  const goTop = () => setScreen({ name: "top" });
+  const [screen, setScreen] = useState<Screen>(loadSavedScreen);
+  const goTop = () => {
+    saveSession(null);
+    setScreen({ name: "top" });
+  };
   return (
-    <div className="app">
-      {screen.name !== "top" && (
+    <div className={"app" + (screen.name === "play" ? " is-playing" : "")}>
+      {/* 対局中はヘッダを出さない（対面の両側から見るので、盤と持ち駒欄だけにする） */}
+      {screen.name === "setup" && (
         <header className="app-bar">
           <button className="app-bar-home" onClick={goTop}>
             かぞくゲームボックス
@@ -129,8 +159,9 @@ function PlayScreen(props: {
   const { game } = props;
   const [session, setSession] = useState(props.initial);
   const [message, setMessage] = useState<string | null>(null);
-  const [confirmResign, setConfirmResign] = useState(false);
   const replayed = useMemo(() => replay(game, session), [game, session]);
+  // 指すたびに保存（リロード後はここから再開）
+  useEffect(() => saveSession(session), [session]);
   const { state, result } = replayed;
   const turn = game.getTurn(state);
   const Board = game.Board;
@@ -142,6 +173,7 @@ function PlayScreen(props: {
     if (!r.ok) {
       setMessage(r.reason);
       sound.error();
+      window.setTimeout(() => setMessage(null), 2200);
       return;
     }
     setMessage(null);
@@ -150,52 +182,52 @@ function PlayScreen(props: {
     else sound.move();
   }
 
-  function resign() {
-    const r = tryAppend(game, session, { kind: "resign", player: turn });
+  function resign(player: number) {
+    const r = tryAppend(game, session, { kind: "resign", player });
     if (r.ok) {
       setSession(r.session);
       sound.end();
     }
-    setConfirmResign(false);
   }
 
   return (
     <section className="play">
-      <div className={`turn turn-p${turn}` + (result ? " is-over" : "")} aria-live="polite">
-        {result ? "対局終了" : `${PLAYER_LABELS[turn]}の番`}
-      </div>
+      {/* 手番はゲーム画面が盤の両側に出す（対面で遊ぶ人の両方から読めるように） */}
 
       <div className="play-board">
-        <Board state={state} myPlayer={null} onAction={handleAction} disabled={!!result} playerLabels={PLAYER_LABELS} />
+        <Board
+          state={state}
+          myPlayer={null}
+          onAction={handleAction}
+          onResign={resign}
+          disabled={!!result}
+          playerLabels={PLAYER_LABELS}
+        />
         {result && (
           <div className="result" role="dialog" aria-label="対局結果">
-            <p className={"result-title" + (result.winner === null ? "" : ` result-p${result.winner}`)}>
-              {result.winner === null ? "引き分け" : `${PLAYER_LABELS[result.winner]}の勝ち`}
-            </p>
-            <p className="result-reason">{result.reason}</p>
-            <div className="button-row">
-              <button className="btn btn-quiet" onClick={props.onExit}>トップへ</button>
-              <button className="btn btn-primary" onClick={() => props.onRematch(session.options)}>もう一局</button>
-            </div>
+            {/* 向かい合って遊ぶので、同じ内容を上下逆さにもう1面出す（どちら側からも読めて押せる） */}
+            {[true, false].map((far) => (
+              <div key={String(far)} className={"result-half" + (far ? " is-far" : "")} aria-hidden={far || undefined}>
+                <p className={"result-title" + (result.winner === null ? "" : ` result-p${result.winner}`)}>
+                  {result.winner === null ? "引き分け" : `${PLAYER_LABELS[result.winner]}の勝ち`}
+                </p>
+                <p className="result-reason">{result.reason}</p>
+                <div className="button-row">
+                  <button className="btn btn-quiet" onClick={props.onExit} tabIndex={far ? -1 : undefined}>トップへ</button>
+                  <button className="btn btn-primary" onClick={() => props.onRematch(session.options)} tabIndex={far ? -1 : undefined}>もう一局</button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+        {message && (
+          <div className="toast" role="alert">
+            <p className="is-far" aria-hidden>{message}</p>
+            <p>{message}</p>
           </div>
         )}
       </div>
 
-      {message && <p className="play-error" role="alert">{message}</p>}
-
-      {!result && (
-        <div className="resign">
-          {confirmResign ? (
-            <>
-              <span>{PLAYER_LABELS[turn]}が投了しますか？</span>
-              <button className="btn btn-quiet" onClick={() => setConfirmResign(false)}>やめる</button>
-              <button className="btn btn-danger" onClick={resign}>投了する</button>
-            </>
-          ) : (
-            <button className="btn-text" onClick={() => setConfirmResign(true)}>投了する</button>
-          )}
-        </div>
-      )}
     </section>
   );
 }

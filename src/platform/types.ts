@@ -18,6 +18,11 @@ export interface BoardProps<S, A> {
   /** 対局終了後などで操作を止めたいとき true */
   disabled: boolean;
   playerLabels: string[];
+  /**
+   * 投了を基盤へ伝える。投了ボタンはゲーム画面に置く
+   * （対面で遊ぶとき、それぞれの手元から押せる位置にするため）
+   */
+  onResign: (player: number) => void;
 }
 
 export interface OptionsEditorProps<O> {
