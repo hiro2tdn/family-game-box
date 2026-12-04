@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type PointerEvent as RPointerEvent } from 
 import type { BoardProps } from "../../platform/types";
 import { sound } from "../../platform/sound";
 import { MUGIO_ART } from "./art";
-import { allReady, HEIGHT, nearest, respawnAt, seconds, stepBall, tiltFromAngles, type Ball } from "./engine";
+import { allReady, HEIGHT, seconds, stepBall, tiltFromAngles, type Ball } from "./engine";
 import type { Course, Point, TiltAction, TiltState } from "./types";
 import "./style.css";
 
@@ -10,7 +10,7 @@ import "./style.css";
 const COUNTDOWN_MS = 3000;
 /** ボールの場所を知らせる間隔 */
 const SEND_MS = 350;
-/** 道から落ちてから旗のところにもどるまで */
+/** 道から落ちてからスタートにもどるまで */
 const FALL_MS = 900;
 /** 指で引っぱるとき、これだけ引くと「いっぱいに傾けた」 */
 const DRAG_FULL_PX = 70;
@@ -95,35 +95,6 @@ function drawCourse(c: Course, w: number, h: number): HTMLCanvasElement {
   ctx.setLineDash([4, 8]);
   ctx.stroke();
   ctx.setLineDash([]);
-  // 落ちたときにもどる旗（スタートのぞく）
-  for (const k of c.checkpoints.slice(1)) {
-    const p = c.path[k];
-    const q = c.path[Math.min(c.path.length - 1, k + 1)];
-    const nx = -(q.y - p.y);
-    const ny = q.x - p.x;
-    const l = Math.hypot(nx, ny) || 1;
-    const half = (c.width / 2) * u - 3;
-    ctx.strokeStyle = "rgba(60,140,90,0.55)";
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(p.x * u + (nx / l) * half, p.y * u + (ny / l) * half);
-    ctx.lineTo(p.x * u - (nx / l) * half, p.y * u - (ny / l) * half);
-    ctx.stroke();
-    const fx = p.x * u + (nx / l) * half;
-    const fy = p.y * u + (ny / l) * half;
-    ctx.strokeStyle = "#5b4630";
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.moveTo(fx, fy);
-    ctx.lineTo(fx, fy - 14);
-    ctx.stroke();
-    ctx.fillStyle = "#3f9a55";
-    ctx.beginPath();
-    ctx.moveTo(fx, fy - 14);
-    ctx.lineTo(fx + 9, fy - 11);
-    ctx.lineTo(fx, fy - 8);
-    ctx.fill();
-  }
   return canvas;
 }
 
@@ -265,8 +236,6 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<TiltSt
     let sentAt = 0;
     let sent: Point = { ...course.start };
     let fellAt = 0;
-    /** 道のどこまで進んだか（path の何番め）。落ちたら、その手前の旗からやり直す */
-    let progress = 0;
     const loop = (now: number) => {
       raf = requestAnimationFrame(loop);
       const dt = Math.min(0.05, (now - last) / 1000);
@@ -304,16 +273,12 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<TiltSt
             break;
           }
         }
-        if (phaseRef.current === "run") {
-          const at = nearest(s.course, ballRef.current);
-          if (at.dist <= s.course.width / 2 && at.index > progress && at.index - progress < 30) progress = at.index;
-        }
         // 表示は0.1秒ごとに
         const t = Math.floor((now - goAtRef.current) / 100) * 100;
         setElapsed((v) => (v === t ? v : t));
       }
       if (phaseNow === "fell" && now - fellAt > FALL_MS) {
-        ballRef.current = { ...respawnAt(s.course, progress), vx: 0, vy: 0 };
+        ballRef.current = { ...s.course.start, vx: 0, vy: 0 };
         go("run");
       }
 
@@ -514,7 +479,7 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<TiltSt
             <small>スマホを水平に持ってね</small>
           </div>
         )}
-        {phase === "fell" && <div className="tl-overlay tl-overlay-soft"><span className="tl-msg">落ちた！ 旗のところから</span></div>}
+        {phase === "fell" && <div className="tl-overlay tl-overlay-soft"><span className="tl-msg">落ちた！ スタートから</span></div>}
         {!started && !iAmReady && (
           <div className="tl-overlay tl-overlay-ready">
             <p>スマホを地面と水平に持って、傾けてボールをころがします。道から落ちないように、むぎおの横の穴に先に入れた人の勝ち！</p>

@@ -26,11 +26,11 @@ export const LEVELS: { value: Level; label: string }[] = [
   { value: "normal", label: "ふつう" },
   { value: "hard", label: "むずかしい" },
 ];
-/** 道幅、横に行ったり来たりする回数、くねくねの強さ、落ちたときにもどる旗の間隔（道の長さ） */
-export const LEVEL_SPEC: Record<Level, { width: number; lanes: number; wobble: number; checkpoint: number }> = {
-  easy: { width: 0.2, lanes: 4, wobble: 0.04, checkpoint: 0.8 },
-  normal: { width: 0.14, lanes: 5, wobble: 0.06, checkpoint: 1.1 },
-  hard: { width: 0.095, lanes: 6, wobble: 0.07, checkpoint: 1.5 },
+/** 道幅、横に行ったり来たりする回数、くねくねの強さ */
+export const LEVEL_SPEC: Record<Level, { width: number; lanes: number; wobble: number }> = {
+  easy: { width: 0.2, lanes: 4, wobble: 0.04 },
+  normal: { width: 0.14, lanes: 5, wobble: 0.06 },
+  hard: { width: 0.095, lanes: 6, wobble: 0.07 },
 };
 export const clampLevel = (l: unknown): Level => (l === "easy" || l === "normal" || l === "hard" ? l : "normal");
 
@@ -162,13 +162,9 @@ function buildCourse(seed: number, level: Level, attempt: number): Course {
     y: m + 0.04 + ((p.y - y0) / (y1 - y0)) * (HEIGHT - 2 * m - 0.04),
   }));
   const path = resample(line);
-  const checkpoints = [0];
-  const every = Math.round(spec.checkpoint / STEP);
-  for (let i = every; i < path.length - every / 2; i += every) checkpoints.push(i);
   return {
     path,
     width: spec.width,
-    checkpoints,
     ballR: BALL_R,
     goalR: GOAL_R,
     start: { ...path[0] },
@@ -194,13 +190,6 @@ export function nearest(c: Course, p: Point): { index: number; dist: number } {
 
 /** ボールの中心が道の上にあるか */
 export const onRoad = (c: Course, p: Point) => nearest(c, p).dist <= c.width / 2;
-
-/** 道のどこまで進んだか（path の何番め）から、落ちたときにもどる所 */
-export function respawnAt(c: Course, progress: number): Point {
-  let k = 0;
-  for (const cp of c.checkpoints) if (cp <= progress) k = cp;
-  return { ...c.path[k] };
-}
 
 // ---------------------------------------------------------------------------
 // ボールを動かす（画面で、1コマごとに呼ぶ）

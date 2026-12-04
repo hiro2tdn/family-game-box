@@ -19,8 +19,6 @@ export interface Course {
   path: Point[];
   /** 道幅 */
   width: number;
-  /** 落ちたときにもどる所（path の何番めの点か。0 はスタート） */
-  checkpoints: number[];
   ballR: number;
   goalR: number;
   start: Point;

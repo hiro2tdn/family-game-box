@@ -5,9 +5,7 @@ import {
   getResult,
   HEIGHT,
   makeCourse,
-  nearest,
   onRoad,
-  respawnAt,
   separated,
   stepBall,
   tiltFromAngles,
@@ -40,7 +38,6 @@ test("コース：1本の道が、くっつかずに、コースいっぱいを�
       // 左右も上下もいっぱいに使う
       assert.ok(Math.max(...xs) - Math.min(...xs) > 0.6 && Math.max(...ys) - Math.min(...ys) > 1.1);
       assert.ok(c.start.y > 1.2 && c.goal.y < 0.3, "スタートは下、ゴールは上");
-      assert.equal(c.checkpoints[0], 0);
     }
     widths.push(makeCourse(1, level).width);
   }
@@ -72,7 +69,7 @@ test("1人ならタイムアタック", () => {
   assert.equal(getResult(s)!.reason, "8.0秒でクリア！");
 });
 
-test("ボール：傾けた向きにころがり、道からはみ出すと落ちる。落ちたら手前の旗から", () => {
+test("ボール：傾けた向きにころがり、道からはみ出すと落ちる", () => {
   const c = makeCourse(1, "normal");
   const p = c.path[Math.floor(c.path.length / 2)];
   let b: Ball = { ...p, vx: 0, vy: 0 };
@@ -92,11 +89,6 @@ test("ボール：傾けた向きにころがり、道からはみ出すと落�
     fell = r.fell === "off";
   }
   assert.ok(fell);
-  // 落ちたら、通りすぎた旗のうちいちばん先の旗から
-  assert.deepEqual(respawnAt(c, 0), c.start);
-  const k = c.checkpoints[1];
-  assert.deepEqual(respawnAt(c, k + 5), c.path[k]);
-  assert.equal(nearest(c, c.path[k]).index, k);
   // 傾きの角度：右が下がると x が正、手前が下がると y が正。25度でいっぱい
   assert.deepEqual(tiltFromAngles(50, -12.5), { x: -0.5, y: 1 });
 });
