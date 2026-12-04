@@ -46,7 +46,7 @@ async function createRoom(_request: Request, env: Env): Promise<Response> {
     });
     if (res.status === 201) return new Response(res.body, { status: 201, headers: { "content-type": "application/json" } });
   }
-  return Response.json({ error: "部屋がいっぱいです。少し待ってからもう一度ためしてください" }, { status: 503 });
+  return Response.json({ error: "部屋がいっぱいです。少し待ってからもう一度試してください" }, { status: 503 });
 }
 
 async function iceServers(env: Env): Promise<Response> {

@@ -105,11 +105,11 @@ function TopScreen({ onCreate, onJoin }: { onCreate: () => Promise<void>; onJoin
   return (
     <section className="top">
       <h1 className="wordmark">ファミリーゲームボックス</h1>
-      <p className="top-lead">家族でいっしょに遊ぶ、小さなゲームの詰め合わせ。それぞれのスマホから、オンラインで遊べます。</p>
+      <p className="top-lead">家族で一緒に遊ぶ、小さなゲームの詰め合わせ。それぞれのスマホから、オンラインで遊べます。</p>
 
       <div className="top-block">
         <h2 className="setup-heading">部屋を作る</h2>
-        <p className="setup-note">部屋を作ったら、相手にリンクを送ります。ひとりで遊ぶときは、部屋を作って「ひとりで遊ぶ」を押すと CPU と対戦できます。遊ぶゲームは部屋の中で選びます。</p>
+        <p className="setup-note">部屋を作ったら、相手にリンクを送ります。一人で遊ぶときは、部屋を作って「一人で遊ぶ」を押すと CPU と対戦できます。遊ぶゲームは部屋の中で選びます。</p>
         <button
           className="btn btn-primary btn-wide"
           disabled={creating}

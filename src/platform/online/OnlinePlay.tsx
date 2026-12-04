@@ -3,9 +3,9 @@
  * 盤そのものはゲームモジュールの Board を使い、ここは通信と同期だけを受け持つ。
  *
  * 部屋には6人まで入れる。つながり方は部屋を作った人（host）を真ん中にした星形で、host が正。
- * guest からのメッセージは host が確かめてから、ほかの guest へ中継する。
+ * guest からのメッセージは host が確かめてから、他の guest へ中継する。
  *
- * 部屋にいる人が席の数より少ないゲーム（ひとりで遊ぶときなど）は、空いた席を CPU が受け持つ。
+ * 部屋にいる人が席の数より少ないゲーム（一人で遊ぶときなど）は、空いた席を CPU が受け持つ。
  * CPU の手は host の端末が決めて、人の手と同じく履歴に足して送る。
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -90,7 +90,7 @@ export function OnlinePlay(props: Props) {
   const [lostAt, setLostAt] = useState<number | null>(null);
   const [now, setNow] = useState(Date.now());
   const [everConnected, setEverConnected] = useState(false);
-  /** host が「ひとりで遊ぶ」を押した（だれも来ていなくても部屋の中の設定に進む） */
+  /** host が「一人で遊ぶ」を押した（誰も来ていなくても部屋の中の設定に進む） */
   const [solo, setSolo] = useState(false);
 
   const linkRef = useRef<OnlineLink | null>(null);
@@ -166,7 +166,7 @@ export function OnlinePlay(props: Props) {
             return;
           }
           setMatch(m);
-          toast("対局をはじめます");
+          toast("対局を始めます");
           if (host) share({ t: "start", match: m }, from);
           break;
         }
@@ -245,7 +245,7 @@ export function OnlinePlay(props: Props) {
   const result = replayed?.result ?? null;
   const started = everConnected || match !== null || solo;
 
-  /** いま部屋でつながっている人（自分を含む） */
+  /** 今部屋でつながっている人（自分を含む） */
   const roster: MemberId[] = isHost ? [HOST_MEMBER, ...links] : links.includes(HOST_MEMBER) ? hostRoster : [];
   const online = isHost ? true : links.includes(HOST_MEMBER);
 
@@ -301,7 +301,7 @@ export function OnlinePlay(props: Props) {
       <section className="online-center">
         <p className="online-title">部屋に入れませんでした</p>
         <p className="online-text">{error}</p>
-        <button className="btn btn-primary" onClick={props.onExit}>もどる</button>
+        <button className="btn btn-primary" onClick={props.onExit}>戻る</button>
       </section>
     );
   }
@@ -323,13 +323,13 @@ export function OnlinePlay(props: Props) {
     );
   }
 
-  // ---- 画面：まだだれも来ていない ----
+  // ---- 画面：まだ誰も来ていない ----
   if (!started) {
     return (
       <section className="online-center">
         {isHost ? (
           <>
-            <p className="online-text">いっしょに遊ぶ人に、このリンクか部屋コードを送ってください</p>
+            <p className="online-text">一緒に遊ぶ人に、このリンクか部屋コードを送ってください</p>
             <p className="room-code" aria-label={`部屋コード ${props.code}`}>{props.code}</p>
             <InviteButtons code={props.code} />
           </>
@@ -337,10 +337,10 @@ export function OnlinePlay(props: Props) {
           <p className="room-code room-code-small">{props.code}</p>
         )}
         <p className="online-text">
-          {phase === "linking" ? "つないでいます…" : isHost ? "だれかが入るのを待っています…" : "部屋に入っています…"}
+          {phase === "linking" ? "つないでいます…" : isHost ? "誰かが入るのを待っています…" : "部屋に入っています…"}
         </p>
         {isHost && (
-          <button className="btn btn-primary" onClick={() => setSolo(true)}>ひとりで遊ぶ（CPU と対戦）</button>
+          <button className="btn btn-primary" onClick={() => setSolo(true)}>一人で遊ぶ（CPU と対戦）</button>
         )}
         <button className="btn btn-quiet" onClick={leave}>部屋を出る</button>
       </section>
@@ -412,7 +412,7 @@ export function OnlinePlay(props: Props) {
           <div className="lobby-members">
             <p className="online-text">
               部屋にいる人：<strong className="online-you">{count}人</strong>
-              {count < 6 && "（あとから入ることもできます）"}
+              {count < 6 && "（後から入ることもできます）"}
             </p>
             {count < 6 && <InviteButtons code={props.code} compact />}
           </div>
@@ -442,10 +442,10 @@ export function OnlinePlay(props: Props) {
             />
           )}
           {fits && count < seatCount && (
-            <p className="online-text">あいている席には CPU が入ります</p>
+            <p className="online-text">空いている席には CPU が入ります</p>
           )}
           {count > 2 && fits && (
-            <p className="online-text">{lobbyGame.seatLabel ?? "席"}は、はじめるときにランダムで決まります</p>
+            <p className="online-text">{lobbyGame.seatLabel ?? "席"}は、始めるときにランダムで決まります</p>
           )}
 
           {Editor && fits && (
@@ -459,11 +459,11 @@ export function OnlinePlay(props: Props) {
 
           {!fits && (
             <p className="setup-error">
-              {lobbyGame.name}は{range(lobbyGame)}のゲームです（いまは{count}人）
+              {lobbyGame.name}は{range(lobbyGame)}のゲームです（今は{count}人）
             </p>
           )}
           <button className="btn btn-primary btn-wide" onClick={start} disabled={!online || !fits || count < 1}>
-            {!online || count < 1 ? "ほかの人の接続を待っています…" : "はじめる"}
+            {!online || count < 1 ? "他の人の接続を待っています…" : "始める"}
           </button>
           {message && <p className="online-text">{message}</p>}
         </div>
@@ -486,7 +486,7 @@ export function OnlinePlay(props: Props) {
   const labels = props.labelsOf(game).map((l, i) => (cpuSeats.includes(i) ? `${l}（CPU）` : l));
   const nameOf = (m: MemberId) => {
     const s = seatOfMember(match, m);
-    return s !== null ? labels[s] : m === HOST_MEMBER ? "部屋を作った人" : "ほかの人";
+    return s !== null ? labels[s] : m === HOST_MEMBER ? "部屋を作った人" : "他の人";
   };
 
   // 対局の途中で入ってきた人：終わるまで待つ
@@ -495,7 +495,7 @@ export function OnlinePlay(props: Props) {
       <section className="play">
         <div className="online-center">
           <p className="online-title">対局中です</p>
-          <p className="online-text">{game.name}の対局が終わったら、いっしょに遊べます。このまま待っていてください</p>
+          <p className="online-text">{game.name}の対局が終わったら、一緒に遊べます。このまま待っていてください</p>
         </div>
         {menu}
       </section>
@@ -589,7 +589,7 @@ export function OnlinePlay(props: Props) {
           <div className="toast toast-info" role="status">
             <p>
               {!online && phase === "connecting"
-                ? "通信がとぎれました。つなぎ直しています…"
+                ? "通信が途切れました。つなぎ直しています…"
                 : `${missing.map(nameOf).join("・")}の再接続を待っています…`}
             </p>
             <p className="toast-sub">あと {Math.max(0, Math.ceil(remainMs / 1000))} 秒</p>

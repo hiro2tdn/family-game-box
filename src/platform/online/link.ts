@@ -23,11 +23,11 @@ import type { PeerMessage } from "./sync";
 export type LinkPhase =
   /** 部屋につないでいる */
   | "connecting"
-  /** 部屋に入ったが、ほかにだれもいない（guest なら host がいない） */
+  /** 部屋に入ったが、他に誰もいない（guest なら host がいない） */
   | "waiting"
   /** 相手がいて、直接の接続を作っている */
   | "linking"
-  /** 直接つながっている（host は、guest のだれか1人以上と） */
+  /** 直接つながっている（host は、guest の誰か1人以上と） */
   | "connected";
 
 export interface Welcome {
@@ -55,7 +55,7 @@ export async function createRoom(): Promise<CreateRoomResponse> {
   const res = await fetch("/api/rooms", { method: "POST" });
   if (!res.ok) {
     const body = (await res.json().catch(() => null)) as { error?: string } | null;
-    throw new Error(body?.error ?? "部屋を作れませんでした。通信状態を確認して、もう一度ためしてください");
+    throw new Error(body?.error ?? "部屋を作れませんでした。通信状態を確認して、もう一度試してください");
   }
   return (await res.json()) as CreateRoomResponse;
 }
@@ -83,7 +83,7 @@ interface Peer {
 export class OnlineLink {
   private ws: WebSocket | null = null;
   private peers = new Map<MemberId, Peer>();
-  /** 部屋の WebSocket につながっている、ほかの人 */
+  /** 部屋の WebSocket につながっている、他の人 */
   private present = new Set<MemberId>();
   private role: Role | null = null;
   private token: string | null;

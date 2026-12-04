@@ -6,7 +6,7 @@
  * 進み具合を伝え合い、進んでいる側が対局全体（マッチ）を送り直す。
  *
  * つながり方は host を真ん中にした星形で、host が正。guest からのメッセージは host が確かめてから、
- * ほかの guest へ中継する。
+ * 他の guest へ中継する。
  */
 import type { MemberId } from "../../shared/room-protocol";
 import type { LogEntry, Session } from "../session";
@@ -35,7 +35,7 @@ export type PeerMessage =
   | { t: "roster"; members: MemberId[] }
   /** 部屋の中の設定を変えた。みんなの画面にも反映する */
   | { t: "lobby"; lobby: Lobby }
-  /** この設定で対局をはじめる */
+  /** この設定で対局を始める */
   | { t: "start"; match: Match }
   /** 履歴の index 番目に entry を追加した */
   | { t: "entry"; index: number; entry: LogEntry }
@@ -120,7 +120,7 @@ export function playersOf(match: Match): MemberId[] {
   return match.seats.map((s, m) => (s >= 0 ? m : -1)).filter((m) => m >= 0);
 }
 
-/** CPU が受け持つ席（だれも座っていない席） */
+/** CPU が受け持つ席（誰も座っていない席） */
 export function cpuSeatsOf(match: Match): number[] {
   const n = match.session.players ?? 2;
   const taken = new Set(match.seats.filter((s) => s >= 0));
@@ -132,7 +132,7 @@ export function seatCountFor(game: { seats?: number }, humans: number): number {
   return game.seats ?? humans;
 }
 
-/** 2人までだったころの保存形式（hostSeat）を、いまの形（seats）に直す */
+/** 2人までだったころの保存形式（hostSeat）を、今の形（seats）に直す */
 export function normalizeMatch(m: unknown): Match | null {
   if (!m || typeof m !== "object") return null;
   const x = m as Partial<Match> & { hostSeat?: unknown };

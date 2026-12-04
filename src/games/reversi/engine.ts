@@ -3,7 +3,7 @@ import type { PlayerId, Pos, ReversiAction, ReversiState, Stone } from "./types"
 export const SIZE = 8;
 
 /** 石の色の呼び名（席番号順）。席0＝黒（先に打つ）、席1＝白 */
-export const COLOR_NAMES = ["くろ", "しろ"];
+export const COLOR_NAMES = ["黒", "白"];
 
 export const other = (p: PlayerId): PlayerId => (p === 0 ? 1 : 0);
 const inBoard = (r: number, c: number) => r >= 0 && r < SIZE && c >= 0 && c < SIZE;
@@ -85,7 +85,7 @@ export function applyAction(state: ReversiState, action: ReversiAction, player: 
   const [r, c] = action.to;
   if (state.board[r][c] !== null) return { ok: false, reason: "もう石があります" };
   const flipped = flipsFor(state.board, action.to, player);
-  if (flipped.length === 0) return { ok: false, reason: "相手の石をはさめるところに置いてください" };
+  if (flipped.length === 0) return { ok: false, reason: "相手の石を挟めるところに置いてください" };
 
   const board = state.board.map((row) => [...row]);
   board[r][c] = player;

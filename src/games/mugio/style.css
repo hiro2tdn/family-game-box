@@ -1,7 +1,7 @@
 /* ---- むぎおは踊る：カードゲーム ---- */
 .mg { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
 
-/* ほかの人（番のまわる順） */
+/* 他の人（番の回る順） */
 .mg-players { flex: none; list-style: none; margin: 0; padding: 6px 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 6px; }
 .mg-player {
   position: relative;

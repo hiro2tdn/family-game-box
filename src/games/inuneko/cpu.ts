@@ -33,7 +33,7 @@ function evaluate(s: InunekoState, me: PlayerId): number {
 function search(s: InunekoState, depth: number, alpha: number, beta: number, me: PlayerId): number {
   if (s.result) {
     if (s.result.winner === null) return 0;
-    // 早く勝つ・遅く負けるほうを選ぶ
+    // 早く勝つ・遅く負ける方を選ぶ
     return s.result.winner === me ? WIN + depth : -WIN - depth;
   }
   if (depth === 0) return evaluate(s, me);

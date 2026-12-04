@@ -2,7 +2,7 @@
  * 部屋管理サーバー（Worker / Durable Object）とブラウザの間でやりとりする型。
  * サーバーとブラウザの両方から読むので、DOM や Workers 固有の型は使わない。
  *
- * 部屋はゲームに依存しない。どのゲームを遊ぶか、だれがどの席かは、
+ * 部屋はゲームに依存しない。どのゲームを遊ぶか、誰がどの席かは、
  * 部屋に人がそろってからブラウザ同士で決める（サーバーは知らない）。
  */
 
@@ -29,7 +29,7 @@ export type JoinErrorReason = "not-found" | "full" | "closed";
 
 /** サーバー → ブラウザ（WebSocket） */
 export type RoomToClient =
-  /** present：いまつながっている、ほかの人の番号 */
+  /** present：今つながっている、他の人の番号 */
   | { type: "welcome"; role: Role; member: MemberId; token: string; code: string; present: MemberId[] }
   | { type: "peer-joined"; member: MemberId }
   /** final: その人が「部屋を出る」で部屋を出た（戻ってこない） */
