@@ -450,7 +450,7 @@ export function Board({ state, myPlayer, onAction, disabled, onBusyChange }: Boa
           <>
             {sw.gave !== undefined && sw.to !== undefined && (
               <span className="mg-secret-row">
-                <span>{card === "steal" ? "取られた" : "渡した"}</span>
+                <span>渡した</span>
                 {face(kindOf(state, sw.gave))}
                 <span className="mg-secret-arrow">→</span>
                 {mini(sw.to)}
@@ -472,22 +472,16 @@ export function Board({ state, myPlayer, onAction, disabled, onBusyChange }: Boa
     );
   };
 
-  /** カードの動き：1枚交換は2人の間の行き来、1枚もらうは一方向 */
+  /** カードの動き：1枚交換の2人の間の行き来 */
   const flow = () => {
     if (!nowMoves.length) return null;
     return (
       <div className="mg-flow" aria-label="カードの動き">
         {mini(nowMoves[0][0])}
-        {nowMoves.length > 1 ? (
-          <span className="mg-flow-pair" aria-hidden>
-            <span className="mg-flow-arrow" />
-            <span className="mg-flow-arrow is-back" />
-          </span>
-        ) : (
-          <span className="mg-flow-one" aria-hidden>
-            <span className="mg-flow-arrow" />
-          </span>
-        )}
+        <span className="mg-flow-pair" aria-hidden>
+          <span className="mg-flow-arrow" />
+          <span className="mg-flow-arrow is-back" />
+        </span>
         {mini(nowMoves[0][1])}
       </div>
     );

@@ -180,8 +180,6 @@
 .mg-flow-pair { display: inline-flex; flex-direction: column; gap: 10px; margin: 0 4px 10px; padding-top: 8px; }
 .mg-flow-pair .mg-flow-arrow { width: 30px; margin: 0; }
 .mg-flow-pair .mg-flow-arrow.is-back { transform: scaleX(-1); }
-.mg-flow-one { display: inline-flex; margin: 0 4px 10px; padding-top: 8px; }
-.mg-flow-one .mg-flow-arrow { width: 30px; margin: 0; }
 /* 内緒で分かったこと（カードの絵で） */
 .mg-secret { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
 .mg-secret-row { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }

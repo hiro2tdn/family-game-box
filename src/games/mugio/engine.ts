@@ -24,7 +24,6 @@ export const CARD_DEFS: Record<CardKind, CardDef> = {
   sniff: { name: "1枚くんくん", label: "1枚|くんくん", text: "1人を指名して、その人の手札を1枚だけランダムに見ます（自分だけ見られます）。それが「むぎお」なら、当てた側の勝ち。1周目は出せません。", target: true, tone: "hunt" },
   sleep: { name: "当てられガード", label: "当てられ|ガード", text: "手札に持っている間は、「ずばり当てる」で当てられません。出しても何も起きません。", target: false, tone: "plain" },
   ally: { name: "むぎおの味方", label: "むぎおの|味方", text: "出すと、むぎおの味方になります（みんなに分かります）。むぎおが逃げ切れば勝ち、見つかったら負けです。", target: false, tone: "mugio" },
-  steal: { name: "1枚もらう", label: "1枚|もらう", text: "1人を指名して、その人の手札からランダムに1枚もらいます（返しません）。手札が1枚増えます。", target: true, tone: "move" },
   trade: { name: "1枚交換", label: "1枚交換", text: "1人を指名して、手札から選んだ1枚と、相手の手札からランダムな1枚を交換します。", target: true, tone: "move" },
   peek: { name: "手札全部見る", label: "手札|全部見る", text: "1人を指名して、その人の手札を全部こっそり見ます（自分だけ見られます）。", target: true, tone: "info" },
   secret: { name: "むぎおのありか", label: "むぎおの|ありか", text: "今「むぎお」を持っている人が、自分だけに分かります。", target: false, tone: "info" },
@@ -47,8 +46,7 @@ export const POOL: Partial<Record<CardKind, number>> = {
   found: 1,
   sleep: 2,
   ally: 2,
-  trade: 3,
-  steal: 3,
+  trade: 5,
   peek: 2,
   sniff: 1,
   secret: 2,
@@ -432,24 +430,6 @@ function play(s: MugioState, pos: number, card: number, target?: number, giveCar
       resolveTrade(s, pos, t, give, back);
       break;
     }
-    case "steal": {
-      const from = s.players[t];
-      if (from.hand.length === 0) {
-        s.log.push({ text: `@${t}は手札がなかった` });
-        break;
-      }
-      const c = pick(s, from.hand);
-      removeCard(from, c);
-      addCard(me, c);
-      s.log.push({ text: `@${pos}は@${t}から1枚もらった`, quiet: true, moves: [[t, pos]] });
-      s.log.push({ text: `@${t}から${q(kindOf(s, c))}をもらった`, to: [pos], swap: { got: c, from: t } });
-      s.log.push({ text: `${q(kindOf(s, c))}を@${pos}に取られた`, to: [t], swap: { gave: c, to: pos } });
-      if (kindOf(s, c) === "mugio") {
-        s.memo[pos] = pos;
-        s.memo[t] = pos;
-      }
-      break;
-    }
     case "start":
     case "sleep":
     case "nap":
@@ -526,9 +506,7 @@ function cpuPlay(s: MugioState, pos: number): { card: number; target?: number } 
       if (trade !== undefined && withCards.length) return done(trade, pick(s, withCards));
     }
     // 見つける側のカードは、むぎおを持っていない人に向けて使う
-    // むぎおを持っていたら、手札が増える「1枚もらう」も後回し
-    const avoid = iHold ? ["sleep", "found", "sniff", "steal"] : ["sleep", "found", "sniff"];
-    const safe = legal.filter((c) => !avoid.includes(kindOf(s, c)));
+    const safe = legal.filter((c) => !["sleep", "found", "sniff"].includes(kindOf(s, c)));
     const card = pick(s, safe.length ? safe : legal);
     const k = kindOf(s, card);
     if (!CARD_DEFS[k].target) return done(card);
