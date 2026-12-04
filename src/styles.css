@@ -181,7 +181,7 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 .invite { display: grid; gap: 10px; justify-items: center; width: 100%; }
 .invite-url { margin: 0; font-size: 0.85rem; color: var(--ink-dim); word-break: break-all; }
 .room-code-small { font-size: 2rem; padding: 6px 4px 6px 12px; box-shadow: 0 3px 0 var(--ink); }
-.online-status { display: flex; gap: 12px; color: var(--ink-dim); }
+.online-status { display: flex; flex-wrap: wrap; column-gap: 12px; color: var(--ink-dim); line-height: 1.3; }
 
 /* ---- 対局 ---- */
 .play { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
@@ -210,7 +210,7 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 .result-reason { margin: 4px 0 16px; color: var(--ink-dim); }
 
 /* 対局中のメニュー（部屋を出る）。高さ固定で盤をずらさない */
-.play-menu { flex: none; height: 40px; display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 0.9rem; }
+.play-menu { flex: none; min-height: 40px; display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 0.9rem; }
 .play-menu .btn-text { padding: 6px 4px; white-space: nowrap; }
 
 /* 指せない手などのお知らせ：上下両向きに出して、少しで消える */
