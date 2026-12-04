@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type PointerEvent as RPointerEvent } from 
 import type { BoardProps } from "../../platform/types";
 import { sound } from "../../platform/sound";
 import { MUGIO_ART } from "./art";
-import { allReady, HEIGHT, seconds, stepBall, tiltFromAngles, type Ball } from "./engine";
+import { allReady, HEIGHT, nearest, respawnAt, seconds, stepBall, tiltFromAngles, type Ball } from "./engine";
 import type { Course, Point, TiltAction, TiltState } from "./types";
 import "./style.css";
 
@@ -10,7 +10,7 @@ import "./style.css";
 const COUNTDOWN_MS = 3000;
 /** ボールの場所を知らせる間隔 */
 const SEND_MS = 350;
-/** 落とし穴に落ちてからスタートにもどるまで */
+/** 道から落ちてから旗のところにもどるまで */
 const FALL_MS = 900;
 /** 指で引っぱるとき、これだけ引くと「いっぱいに傾けた」 */
 const DRAG_FULL_PX = 70;
@@ -36,8 +36,8 @@ async function askSensor(): Promise<boolean> {
   }
 }
 
-/** 迷路の絵（床とかべ）。コースか大きさが変わったときだけ作る */
-function drawMaze(c: Course, w: number, h: number): HTMLCanvasElement {
+/** コースの絵（空の上に浮かぶ道）。コースか大きさが変わったときだけ作る */
+function drawCourse(c: Course, w: number, h: number): HTMLCanvasElement {
   const canvas = document.createElement("canvas");
   const dpr = Math.min(2, window.devicePixelRatio || 1);
   canvas.width = Math.round(w * dpr);
@@ -45,27 +45,85 @@ function drawMaze(c: Course, w: number, h: number): HTMLCanvasElement {
   const ctx = canvas.getContext("2d")!;
   ctx.scale(dpr, dpr);
   const u = w;
-  // 床（木の板）
-  const g = ctx.createLinearGradient(0, 0, w, h);
-  g.addColorStop(0, "#f3dcb0");
-  g.addColorStop(1, "#e6c48c");
-  ctx.fillStyle = g;
+  // 下は空（落ちるところ）
+  const sky = ctx.createLinearGradient(0, 0, 0, h);
+  sky.addColorStop(0, "#9fd0f0");
+  sky.addColorStop(1, "#d9eefa");
+  ctx.fillStyle = sky;
   ctx.fillRect(0, 0, w, h);
-  ctx.strokeStyle = "rgba(150,105,55,0.12)";
-  ctx.lineWidth = 1;
-  for (let y = 6; y < h; y += 11) {
+  ctx.fillStyle = "rgba(255,255,255,0.75)";
+  const rand = (() => {
+    let a = Math.round(c.path.length * 977 + c.goal.x * 1e4);
+    return () => ((a = (a * 1103515245 + 12345) % 2147483648) / 2147483648);
+  })();
+  for (let i = 0; i < 7; i++) {
+    const x = rand() * w;
+    const y = rand() * h;
+    const r = 10 + rand() * 18;
     ctx.beginPath();
-    ctx.moveTo(0, y);
-    ctx.bezierCurveTo(w * 0.3, y + 3, w * 0.6, y - 3, w, y + 1);
-    ctx.stroke();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.arc(x + r * 0.9, y + r * 0.2, r * 0.75, 0, Math.PI * 2);
+    ctx.arc(x - r * 0.9, y + r * 0.25, r * 0.6, 0, Math.PI * 2);
+    ctx.fill();
   }
-  // かべ（影を落とす）
-  ctx.fillStyle = "rgba(80,50,20,0.28)";
-  for (const wl of c.walls) ctx.fillRect(wl.x * u + 2, wl.y * u + 3, wl.w * u, wl.h * u);
-  ctx.fillStyle = "#8a6237";
-  for (const wl of c.walls) ctx.fillRect(wl.x * u, wl.y * u, wl.w * u, wl.h * u);
-  ctx.fillStyle = "rgba(255,230,190,0.35)";
-  for (const wl of c.walls) ctx.fillRect(wl.x * u, wl.y * u, wl.w * u, Math.min(wl.h * u, 2));
+  const line = () => {
+    ctx.beginPath();
+    c.path.forEach((p, i) => (i ? ctx.lineTo(p.x * u, p.y * u) : ctx.moveTo(p.x * u, p.y * u)));
+  };
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  // 道の影、ふち、道
+  ctx.save();
+  ctx.translate(3, 6);
+  line();
+  ctx.strokeStyle = "rgba(40,70,100,0.25)";
+  ctx.lineWidth = c.width * u;
+  ctx.stroke();
+  ctx.restore();
+  line();
+  ctx.strokeStyle = "#8a6237";
+  ctx.lineWidth = c.width * u;
+  ctx.stroke();
+  line();
+  ctx.strokeStyle = "#ecd29e";
+  ctx.lineWidth = c.width * u - 5;
+  ctx.stroke();
+  // 道のまん中の点線
+  line();
+  ctx.strokeStyle = "rgba(160,115,60,0.25)";
+  ctx.lineWidth = 2;
+  ctx.setLineDash([4, 8]);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  // 落ちたときにもどる旗（スタートのぞく）
+  for (const k of c.checkpoints.slice(1)) {
+    const p = c.path[k];
+    const q = c.path[Math.min(c.path.length - 1, k + 1)];
+    const nx = -(q.y - p.y);
+    const ny = q.x - p.x;
+    const l = Math.hypot(nx, ny) || 1;
+    const half = (c.width / 2) * u - 3;
+    ctx.strokeStyle = "rgba(60,140,90,0.55)";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(p.x * u + (nx / l) * half, p.y * u + (ny / l) * half);
+    ctx.lineTo(p.x * u - (nx / l) * half, p.y * u - (ny / l) * half);
+    ctx.stroke();
+    const fx = p.x * u + (nx / l) * half;
+    const fy = p.y * u + (ny / l) * half;
+    ctx.strokeStyle = "#5b4630";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(fx, fy);
+    ctx.lineTo(fx, fy - 14);
+    ctx.stroke();
+    ctx.fillStyle = "#3f9a55";
+    ctx.beginPath();
+    ctx.moveTo(fx, fy - 14);
+    ctx.lineTo(fx + 9, fy - 11);
+    ctx.lineTo(fx, fy - 8);
+    ctx.fill();
+  }
   return canvas;
 }
 
@@ -183,9 +241,9 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<TiltSt
   }, [state.winner]);
 
   // ---- 1コマごと：ボールを動かして描く ----
-  const mazeRef = useRef<HTMLCanvasElement | null>(null);
+  const courseImgRef = useRef<HTMLCanvasElement | null>(null);
   useEffect(() => {
-    mazeRef.current = drawMaze(course, size.w, size.h);
+    courseImgRef.current = drawCourse(course, size.w, size.h);
   }, [course, size]);
   const mugio = useRef<HTMLImageElement | null>(null);
   useEffect(() => {
@@ -207,6 +265,8 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<TiltSt
     let sentAt = 0;
     let sent: Point = { ...course.start };
     let fellAt = 0;
+    /** 道のどこまで進んだか（path の何番め）。落ちたら、その手前の旗からやり直す */
+    let progress = 0;
     const loop = (now: number) => {
       raf = requestAnimationFrame(loop);
       const dt = Math.min(0.05, (now - last) / 1000);
@@ -236,7 +296,7 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<TiltSt
             onActionRef.current({ type: "goal", ms: now - goAtRef.current });
             break;
           }
-          if (r.fell === "trap") {
+          if (r.fell === "off") {
             fellAt = now;
             go("fell");
             sound.error();
@@ -244,12 +304,16 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<TiltSt
             break;
           }
         }
+        if (phaseRef.current === "run") {
+          const at = nearest(s.course, ballRef.current);
+          if (at.dist <= s.course.width / 2 && at.index > progress && at.index - progress < 30) progress = at.index;
+        }
         // 表示は0.1秒ごとに
         const t = Math.floor((now - goAtRef.current) / 100) * 100;
         setElapsed((v) => (v === t ? v : t));
       }
       if (phaseNow === "fell" && now - fellAt > FALL_MS) {
-        ballRef.current = { ...s.course.start, vx: 0, vy: 0 };
+        ballRef.current = { ...respawnAt(s.course, progress), vx: 0, vy: 0 };
         go("run");
       }
 
@@ -282,7 +346,7 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<TiltSt
       const s = stateRef.current;
       const c = s.course;
       ctx.clearRect(0, 0, w, h);
-      if (mazeRef.current) ctx.drawImage(mazeRef.current, 0, 0, w, h);
+      if (courseImgRef.current) ctx.drawImage(courseImgRef.current, 0, 0, w, h);
       const at = (p: Point) => ({ x: p.x * u, y: p.y * u });
 
       // スタート
@@ -310,7 +374,6 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<TiltSt
         ctx.lineWidth = 3;
         ctx.stroke();
       };
-      for (const t of c.traps) hole(t, c.trapR, "rgba(110,70,40,0.7)");
       hole(c.goal, c.goalR, "#f2c14e");
       // ゴールのそばでむぎおが待つ（コースからはみ出さないように）
       const gq = at(c.goal);
@@ -451,10 +514,10 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<TiltSt
             <small>スマホを水平に持ってね</small>
           </div>
         )}
-        {phase === "fell" && <div className="tl-overlay tl-overlay-soft"><span className="tl-msg">落ちた！ スタートから</span></div>}
+        {phase === "fell" && <div className="tl-overlay tl-overlay-soft"><span className="tl-msg">落ちた！ 旗のところから</span></div>}
         {!started && !iAmReady && (
           <div className="tl-overlay tl-overlay-ready">
-            <p>スマホを地面と水平に持って、傾けてボールをころがします。迷路を抜けて、むぎおの横の穴に先に入れた人の勝ち！</p>
+            <p>スマホを地面と水平に持って、傾けてボールをころがします。道から落ちないように、むぎおの横の穴に先に入れた人の勝ち！</p>
             <button
               className="btn btn-primary tl-ready"
               disabled={disabled}

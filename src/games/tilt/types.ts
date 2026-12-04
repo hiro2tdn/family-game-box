@@ -10,29 +10,21 @@ export interface Point {
   y: number;
 }
 
-/** かべ（長方形）。x, y は左上 */
-export interface Wall extends Point {
-  w: number;
-  h: number;
-}
-
 /**
- * コース（迷路）。横の幅が 1、縦が HEIGHT（engine.ts）。y は下向き。
- * マスは横 cols × 縦 rows。open はマスごとの通り道（1: 右へ通れる、2: 下へ通れる）
+ * コース。横の幅が 1、縦が HEIGHT（engine.ts）。y は下向き。
+ * 空中に浮かぶ1本の道で、道からはみ出すと落ちる
  */
 export interface Course {
-  cols: number;
-  rows: number;
-  open: number[];
-  walls: Wall[];
-  /** ボール・ゴールの穴・落とし穴の半径（マスの大きさで変わる） */
+  /** 道のまん中の線（スタートからゴールまで、ほぼ等間隔の点） */
+  path: Point[];
+  /** 道幅 */
+  width: number;
+  /** 落ちたときにもどる所（path の何番めの点か。0 はスタート） */
+  checkpoints: number[];
   ballR: number;
   goalR: number;
-  trapR: number;
   start: Point;
   goal: Point;
-  /** 落とし穴（落ちるとスタートにもどる） */
-  traps: Point[];
 }
 
 export interface TiltState {
