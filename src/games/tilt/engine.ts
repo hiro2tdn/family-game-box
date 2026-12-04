@@ -1,53 +1,37 @@
 import type { ApplyResult, GameResult } from "../../platform/types";
-import type { Bump, Course, Level, Point, TiltAction, TiltOptions, TiltState } from "./types";
+import type { Course, Level, Point, TiltAction, TiltOptions, TiltState, Wall } from "./types";
 
 // ---------------------------------------------------------------------------
 // 大きさと動き（コースの横の幅を 1 とする）
 // ---------------------------------------------------------------------------
 
-/** コースの縦の長さ（横は 1） */
+/** コースの縦の長さ（横は 1）。迷路のマスは横:縦 = 2:3 にならべるので正方形になる */
 export const HEIGHT = 1.5;
-/** ボールの半径 */
-export const BALL_R = 0.03;
-/** ゴールの穴の半径 */
-export const GOAL_R = 0.048;
-/** 落とし穴の半径 */
-export const TRAP_R = 0.04;
-/** これより速いと、ゴールの穴の上を通りすぎる（ふちで跳ねる） */
-export const CAPTURE_SPEED = 1;
+/** かべの厚さ */
+export const WALL = 0.018;
 /** いっぱいに傾けたときの加速 */
-export const TILT_ACCEL = 1.7;
-/** 坂の強さ（坂の傾き × これ が加速） */
-export const SLOPE = 6;
-/**
- * ころがる抵抗（1秒あたりに減る速さの割合）。小さめにして勢いが残るようにする：
- * 坂を下ると速くなり、登ると遅くなって押しもどされ、くぼみではゆらゆらする
- */
-export const FRICTION = 0.3;
-export const MAX_SPEED = 1.6;
+export const TILT_ACCEL = 1.6;
+/** ころがる抵抗（1秒あたりに減る速さの割合） */
+export const FRICTION = 0.6;
+export const MAX_SPEED = 1.3;
 /** かべではね返るときに残る速さ */
-export const BOUNCE = 0.45;
+export const BOUNCE = 0.35;
+/** これより速いと、ゴールの穴の上を通りすぎる */
+export const CAPTURE_SPEED = 1;
 /** 何度傾けたら「いっぱい」か */
 export const FULL_TILT_DEG = 25;
-/** 穴のまわりの、すり鉢のくぼみ */
-const FUNNEL = { r: 0.04, h: -0.008 };
 
 export const LEVELS: { value: Level; label: string }[] = [
   { value: "easy", label: "やさしい" },
   { value: "normal", label: "ふつう" },
   { value: "hard", label: "むずかしい" },
 ];
-const LEVEL_SPEC: Record<Level, { bumps: number; height: number; traps: number }> = {
-  easy: { bumps: 6, height: 0.65, traps: 1 },
-  normal: { bumps: 8, height: 1, traps: 3 },
-  hard: { bumps: 10, height: 1.2, traps: 5 },
+/** 横のマスの数（縦はその1.5倍）、迷路に足す抜け道の数、落とし穴の数 */
+export const LEVEL_SPEC: Record<Level, { cols: number; loops: number; traps: number }> = {
+  easy: { cols: 4, loops: 1, traps: 1 },
+  normal: { cols: 6, loops: 3, traps: 4 },
+  hard: { cols: 8, loops: 5, traps: 8 },
 };
-
-/**
- * 坂のいちばん急な所の強さが、いっぱいに傾けたときの何倍になるか → 高さ÷半径。
- * なだらかな丸い山のいちばん急な所の傾きは、高さ÷半径の約0.61倍
- */
-const steepness = (ratio: number) => (ratio * TILT_ACCEL) / (SLOPE * 0.607);
 export const clampLevel = (l: unknown): Level => (l === "easy" || l === "normal" || l === "hard" ? l : "normal");
 
 /** 人の呼び名の既定値（部屋で入れた名前がないときに使う。部屋の既定の名前と同じ並び） */
@@ -70,18 +54,57 @@ function rng(seed: number): () => number {
 const dist = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
 
 // ---------------------------------------------------------------------------
-// コースを作る
+// 迷路を作る
 // ---------------------------------------------------------------------------
 
-/**
- * コースを作る。スタートからゴールまで、傾ければ登れる坂だけを通って行けるコースになるまで作り直す
- */
+const RIGHT = 1;
+const DOWN = 2;
+
+/** となりのマスへ通れるか */
+function passable(c: { cols: number; rows: number; open: number[] }, i: number, j: number, di: number, dj: number): boolean {
+  const a = i + di;
+  const b = j + dj;
+  if (a < 0 || b < 0 || a >= c.cols || b >= c.rows) return false;
+  if (di === 1) return (c.open[j * c.cols + i] & RIGHT) !== 0;
+  if (di === -1) return (c.open[j * c.cols + a] & RIGHT) !== 0;
+  if (dj === 1) return (c.open[j * c.cols + i] & DOWN) !== 0;
+  return (c.open[b * c.cols + i] & DOWN) !== 0;
+}
+const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]] as const;
+
+/** マス k から、通れるマスをたどったときの距離と、ひとつ前のマス（blocked のマスは通らない） */
+function walk(c: { cols: number; rows: number; open: number[] }, from: number, blocked: Set<number> = new Set()) {
+  const prev = new Map<number, number>([[from, -1]]);
+  const queue = [from];
+  while (queue.length) {
+    const k = queue.shift()!;
+    const i = k % c.cols;
+    const j = Math.floor(k / c.cols);
+    for (const [di, dj] of DIRS) {
+      const nk = (j + dj) * c.cols + i + di;
+      if (!passable(c, i, j, di, dj) || prev.has(nk) || blocked.has(nk)) continue;
+      prev.set(nk, k);
+      queue.push(nk);
+    }
+  }
+  return prev;
+}
+
+const cellOf = (c: Course, p: Point) =>
+  Math.min(c.rows - 1, Math.floor((p.y / HEIGHT) * c.rows)) * c.cols + Math.min(c.cols - 1, Math.floor(p.x * c.cols));
+
+/** スタートからゴールまで、落とし穴のマスを通らずに行けるか */
+export function reachable(c: Course): boolean {
+  const blocked = new Set(c.traps.map((t) => cellOf(c, t)));
+  return walk(c, cellOf(c, c.start), blocked).has(cellOf(c, c.goal));
+}
+
+/** コースを作る（シードとむずかしさから決まる） */
 export function makeCourse(seed: number, level: Level): Course {
   const key = `${seed}:${level}`;
   const hit = courseCache.get(key);
   if (hit) return hit;
-  let c = buildCourse(seed, level, 0);
-  for (let i = 1; i < 30 && !reachable(c); i++) c = buildCourse(seed, level, i);
+  const c = buildCourse(seed, level);
   // 対局は履歴から何度も作り直すので、同じコースは覚えておく
   if (courseCache.size > 20) courseCache.clear();
   courseCache.set(key, c);
@@ -89,100 +112,128 @@ export function makeCourse(seed: number, level: Level): Course {
 }
 const courseCache = new Map<string, Course>();
 
-/** スタートからゴールまで、傾ければ登れる所（落とし穴の上は除く）だけを通って行けるか */
-export function reachable(c: Course): boolean {
-  const step = 0.02;
-  const cols = Math.round(1 / step);
-  const rows = Math.round(HEIGHT / step);
-  const ok = (i: number, j: number) => {
-    const x = (i + 0.5) * step;
-    const y = (j + 0.5) * step;
-    const s = slopeAt(c, x, y);
-    if (Math.hypot(s.x, s.y) * SLOPE > TILT_ACCEL * 0.85) return false;
-    return !c.traps.some((t) => Math.hypot(x - t.x, y - t.y) < TRAP_R + BALL_R);
+function buildCourse(seed: number, level: Level): Course {
+  const rand = rng(seed ^ 0x5bd1e995);
+  const spec = LEVEL_SPEC[level];
+  const cols = spec.cols;
+  const rows = Math.round(cols * HEIGHT);
+  const cell = 1 / cols;
+  const open = Array<number>(cols * rows).fill(0);
+  const m = { cols, rows, open };
+  const center = (k: number): Point => ({ x: ((k % cols) + 0.5) * cell, y: (Math.floor(k / cols) + 0.5) * cell });
+  const carve = (i: number, j: number, di: number, dj: number) => {
+    if (di === 1) open[j * cols + i] |= RIGHT;
+    else if (di === -1) open[j * cols + i - 1] |= RIGHT;
+    else if (dj === 1) open[j * cols + i] |= DOWN;
+    else open[(j - 1) * cols + i] |= DOWN;
   };
-  const cell = (p: Point) => [Math.min(cols - 1, Math.floor(p.x / step)), Math.min(rows - 1, Math.floor(p.y / step))];
-  const [si, sj] = cell(c.start);
-  const [gi, gj] = cell(c.goal);
-  const seen = new Set<number>([sj * cols + si]);
-  const queue = [[si, sj]];
-  while (queue.length) {
-    const [i, j] = queue.shift()!;
-    if (Math.abs(i - gi) <= 1 && Math.abs(j - gj) <= 1) return true;
-    for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+
+  // 穴掘り法：まだ行っていないとなりへ進み、行き止まりなら戻る
+  const startK = (rows - 1) * cols + Math.floor(cols / 2);
+  const seen = new Set([startK]);
+  const stack = [startK];
+  while (stack.length) {
+    const k = stack[stack.length - 1];
+    const i = k % cols;
+    const j = Math.floor(k / cols);
+    const next = DIRS.filter(([di, dj]) => {
       const a = i + di;
       const b = j + dj;
-      if (a < 0 || b < 0 || a >= cols || b >= rows || seen.has(b * cols + a) || !ok(a, b)) continue;
-      seen.add(b * cols + a);
-      queue.push([a, b]);
+      return a >= 0 && b >= 0 && a < cols && b < rows && !seen.has(b * cols + a);
+    });
+    if (!next.length) {
+      stack.pop();
+      continue;
+    }
+    const [di, dj] = next[Math.floor(rand() * next.length)];
+    carve(i, j, di, dj);
+    const nk = (j + dj) * cols + i + di;
+    seen.add(nk);
+    stack.push(nk);
+  }
+  // 抜け道を少し足す（道がひとつだけにならないように）
+  for (let n = 0, tries = 0; n < spec.loops && tries < 200; tries++) {
+    const i = Math.floor(rand() * cols);
+    const j = Math.floor(rand() * rows);
+    const right = rand() < 0.5;
+    if (right ? i >= cols - 1 || open[j * cols + i] & RIGHT : j >= rows - 1 || open[j * cols + i] & DOWN) continue;
+    open[j * cols + i] |= right ? RIGHT : DOWN;
+    n++;
+  }
+
+  // ゴールはいちばん上の段。スタートからいちばん遠いマスにする
+  const fromStart = walk(m, startK);
+  const depth = (k: number) => {
+    let d = 0;
+    for (let p = fromStart.get(k)!; p !== -1; p = fromStart.get(p)!) d++;
+    return d;
+  };
+  let goalK = 0;
+  for (let i = 0; i < cols; i++) if (depth(i) > depth(goalK)) goalK = i;
+
+  // いちばん近い道（落とし穴は置かない）
+  const path = new Set<number>();
+  for (let k = goalK; k !== -1; k = fromStart.get(k)!) path.add(k);
+
+  // 落とし穴：道からそれたマスに置く。道のとなりのマス（まちがえて曲がると落ちる所）を先に選ぶ
+  const offPath = [...Array(cols * rows).keys()].filter((k) => !path.has(k));
+  const nearPath = (k: number) => {
+    const i = k % cols;
+    const j = Math.floor(k / cols);
+    return DIRS.some(([di, dj]) => passable(m, i, j, di, dj) && path.has((j + dj) * cols + i + di));
+  };
+  const order = offPath.map((k) => ({ k, w: (nearPath(k) ? 0 : 1) + rand() })).sort((a, b) => a.w - b.w);
+  const trapKs: number[] = [];
+  for (const { k } of order) {
+    if (trapKs.length >= spec.traps) break;
+    const adjacent = trapKs.some((t) => Math.abs((t % cols) - (k % cols)) + Math.abs(Math.floor(t / cols) - Math.floor(k / cols)) <= 1);
+    if (!adjacent) trapKs.push(k);
+  }
+
+  return {
+    cols,
+    rows,
+    open,
+    walls: buildWalls(cols, rows, open),
+    ballR: cell * 0.24,
+    goalR: cell * 0.32,
+    trapR: cell * 0.3,
+    start: center(startK),
+    goal: center(goalK),
+    traps: trapKs.map(center),
+  };
+}
+
+/** 通れない所にかべを立てる（まっすぐ続くかべは1本にまとめる） */
+function buildWalls(cols: number, rows: number, open: number[]): Wall[] {
+  const cell = 1 / cols;
+  const t = WALL / 2;
+  const walls: Wall[] = [];
+  // 横のかべ（j 段めのマスの上の線）
+  for (let j = 0; j <= rows; j++) {
+    let from = -1;
+    for (let i = 0; i <= cols; i++) {
+      const has = i < cols && (j === 0 || j === rows || !(open[(j - 1) * cols + i] & DOWN));
+      if (has && from < 0) from = i;
+      if (!has && from >= 0) {
+        walls.push({ x: from * cell - t, y: j * cell - t, w: (i - from) * cell + WALL, h: WALL });
+        from = -1;
+      }
     }
   }
-  return false;
-}
-
-function buildCourse(seed: number, level: Level, attempt: number): Course {
-  const rand = rng((seed ^ 0x5bd1e995) + attempt * 7919);
-  const spec = LEVEL_SPEC[level];
-  const start = { x: 0.5, y: HEIGHT - 0.1 };
-  const goal = { x: 0.2 + rand() * 0.6, y: 0.13 };
-  const bumps: Bump[] = [];
-  for (let tries = 0; bumps.length < spec.bumps && tries < 500; tries++) {
-    const b: Bump = {
-      x: 0.05 + rand() * 0.9,
-      y: 0.2 + rand() * (HEIGHT - 0.45),
-      r: 0.1 + rand() * 0.1,
-      h: 0,
-    };
-    // 山が6割、くぼみが4割。
-    // 山は、傾けるだけで登れるもの〜勢いをつけないと登れないもの（いっぱいに傾けた力の0.6〜1.5倍）。
-    // くぼみは、入ると速くなってゆらゆらするが、傾ければ必ず抜け出せる（0.45〜0.8倍）
-    b.h = rand() < 0.6 ? steepness((0.6 + rand() * 0.9) * spec.height) * b.r : -steepness(0.45 + rand() * 0.35) * b.r;
-    if (dist(b, start) < 0.15 || dist(b, goal) < 0.13) continue;
-    if (bumps.some((o) => dist(o, b) < (o.r + b.r) * 0.8)) continue;
-    bumps.push(b);
+  // 縦のかべ（i 列めのマスの左の線）
+  for (let i = 0; i <= cols; i++) {
+    let from = -1;
+    for (let j = 0; j <= rows; j++) {
+      const has = j < rows && (i === 0 || i === cols || !(open[j * cols + i - 1] & RIGHT));
+      if (has && from < 0) from = j;
+      if (!has && from >= 0) {
+        walls.push({ x: i * cell - t, y: from * cell - t, w: WALL, h: (j - from) * cell + WALL });
+        from = -1;
+      }
+    }
   }
-  // むずかしいでは、ゴールのそばに小さな山を置いて、まっすぐ入りにくくする
-  if (level === "hard") bumps.push({ x: goal.x + (goal.x < 0.5 ? 0.12 : -0.12), y: goal.y + 0.1, r: 0.07, h: 0.035 });
-  const traps: Point[] = [];
-  for (let tries = 0; traps.length < spec.traps && tries < 500; tries++) {
-    const t = { x: 0.08 + rand() * 0.84, y: 0.25 + rand() * (HEIGHT - 0.55) };
-    if (dist(t, start) < 0.2 || dist(t, goal) < (level === "hard" ? 0.1 : 0.14)) continue;
-    if (traps.some((o) => dist(o, t) < 0.16)) continue;
-    traps.push(t);
-  }
-  return { start, goal, bumps, traps };
-}
-
-// ---------------------------------------------------------------------------
-// 高さと坂
-// ---------------------------------------------------------------------------
-
-function holes(c: Course): Bump[] {
-  return [c.goal, ...c.traps].map((p) => ({ ...p, ...FUNNEL }));
-}
-
-/** その場所の高さ */
-export function heightAt(c: Course, x: number, y: number): number {
-  let h = 0;
-  for (const b of [...c.bumps, ...holes(c)]) {
-    const d2 = (x - b.x) ** 2 + (y - b.y) ** 2;
-    h += b.h * Math.exp(-d2 / (2 * b.r * b.r));
-  }
-  return h;
-}
-
-/** その場所の坂の向きと強さ（高くなる向き） */
-export function slopeAt(c: Course, x: number, y: number): Point {
-  let gx = 0;
-  let gy = 0;
-  for (const b of [...c.bumps, ...holes(c)]) {
-    const dx = x - b.x;
-    const dy = y - b.y;
-    const e = b.h * Math.exp(-(dx * dx + dy * dy) / (2 * b.r * b.r));
-    gx += (-dx / (b.r * b.r)) * e;
-    gy += (-dy / (b.r * b.r)) * e;
-  }
-  return { x: gx, y: gy };
+  return walls;
 }
 
 // ---------------------------------------------------------------------------
@@ -207,9 +258,9 @@ export function tiltFromAngles(beta: number, gamma: number): Point {
  * 穴に入ったら goal か trap を返す
  */
 export function stepBall(c: Course, b: Ball, tilt: Point, dt: number): { ball: Ball; fell: "goal" | "trap" | null } {
-  const s = slopeAt(c, b.x, b.y);
-  let vx = b.vx + (tilt.x * TILT_ACCEL - s.x * SLOPE) * dt;
-  let vy = b.vy + (tilt.y * TILT_ACCEL - s.y * SLOPE) * dt;
+  const r = c.ballR;
+  let vx = b.vx + tilt.x * TILT_ACCEL * dt;
+  let vy = b.vy + tilt.y * TILT_ACCEL * dt;
   const keep = Math.max(0, 1 - FRICTION * dt);
   vx *= keep;
   vy *= keep;
@@ -220,15 +271,44 @@ export function stepBall(c: Course, b: Ball, tilt: Point, dt: number): { ball: B
   }
   let x = b.x + vx * dt;
   let y = b.y + vy * dt;
-  // かべ
-  if (x < BALL_R) [x, vx] = [BALL_R, Math.abs(vx) * BOUNCE];
-  if (x > 1 - BALL_R) [x, vx] = [1 - BALL_R, -Math.abs(vx) * BOUNCE];
-  if (y < BALL_R) [y, vy] = [BALL_R, Math.abs(vy) * BOUNCE];
-  if (y > HEIGHT - BALL_R) [y, vy] = [HEIGHT - BALL_R, -Math.abs(vy) * BOUNCE];
+  // かべに当たったら押しもどして、はね返る
+  for (const w of c.walls) {
+    const nx = Math.max(w.x, Math.min(w.x + w.w, x));
+    const ny = Math.max(w.y, Math.min(w.y + w.h, y));
+    let dx = x - nx;
+    let dy = y - ny;
+    let d = Math.hypot(dx, dy);
+    if (d >= r) continue;
+    if (d < 1e-9) {
+      // 中心がかべの中：いちばん近い辺から外へ
+      const out = [
+        { d: x - w.x, dx: -1, dy: 0 },
+        { d: w.x + w.w - x, dx: 1, dy: 0 },
+        { d: y - w.y, dx: 0, dy: -1 },
+        { d: w.y + w.h - y, dx: 0, dy: 1 },
+      ].sort((a, b2) => a.d - b2.d)[0];
+      dx = out.dx;
+      dy = out.dy;
+      x += out.dx * (out.d + r);
+      y += out.dy * (out.d + r);
+    } else {
+      dx /= d;
+      dy /= d;
+      x += dx * (r - d);
+      y += dy * (r - d);
+    }
+    const vn = vx * dx + vy * dy;
+    if (vn < 0) {
+      vx -= (1 + BOUNCE) * vn * dx;
+      vy -= (1 + BOUNCE) * vn * dy;
+    }
+  }
+  x = Math.max(r, Math.min(1 - r, x));
+  y = Math.max(r, Math.min(HEIGHT - r, y));
   const ball = { x, y, vx, vy };
   // ボールの中心が穴の上に来たら落ちる。ゴールは速すぎると通りすぎる
-  if (dist(ball, c.goal) < GOAL_R - BALL_R * 0.3 && Math.hypot(vx, vy) < CAPTURE_SPEED) return { ball, fell: "goal" };
-  if (c.traps.some((t) => dist(ball, t) < TRAP_R - BALL_R * 0.2)) return { ball, fell: "trap" };
+  if (dist(ball, c.goal) < c.goalR - r * 0.3 && Math.hypot(vx, vy) < CAPTURE_SPEED) return { ball, fell: "goal" };
+  if (c.traps.some((t) => dist(ball, t) < c.trapR - r * 0.2)) return { ball, fell: "trap" };
   return { ball, fell: null };
 }
 

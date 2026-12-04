@@ -1,21 +1,8 @@
 import { useEffect, useRef, useState, type PointerEvent as RPointerEvent } from "react";
 import type { BoardProps } from "../../platform/types";
 import { sound } from "../../platform/sound";
-import { FACE_ART, MUGIO_ART } from "./art";
-import {
-  allReady,
-  BALL_R,
-  GOAL_R,
-  heightAt,
-  HEIGHT,
-  HUMAN_NAMES,
-  seconds,
-  slopeAt,
-  stepBall,
-  tiltFromAngles,
-  TRAP_R,
-  type Ball,
-} from "./engine";
+import { MUGIO_ART } from "./art";
+import { allReady, HEIGHT, seconds, stepBall, tiltFromAngles, type Ball } from "./engine";
 import type { Course, Point, TiltAction, TiltState } from "./types";
 import "./style.css";
 
@@ -49,57 +36,37 @@ async function askSensor(): Promise<boolean> {
   }
 }
 
-/** 地面の絵（高さで色を変え、光の当たり方で影をつけ、等高線を引く）。コースが変わったときだけ作る */
-function drawTerrain(c: Course, w: number, h: number): HTMLCanvasElement {
+/** 迷路の絵（床とかべ）。コースか大きさが変わったときだけ作る */
+function drawMaze(c: Course, w: number, h: number): HTMLCanvasElement {
   const canvas = document.createElement("canvas");
-  const step = 2;
-  const cw = Math.ceil(w / step);
-  const ch = Math.ceil(h / step);
-  canvas.width = cw;
-  canvas.height = ch;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  canvas.width = Math.round(w * dpr);
+  canvas.height = Math.round(h * dpr);
   const ctx = canvas.getContext("2d")!;
-  const img = ctx.createImageData(cw, ch);
-  const light = { x: -0.45, y: -0.6, z: 0.66 };
-  for (let j = 0; j < ch; j++) {
-    for (let i = 0; i < cw; i++) {
-      const x = ((i + 0.5) * step) / w;
-      const y = (((j + 0.5) * step) / h) * HEIGHT;
-      const height = heightAt(c, x, y);
-      const s = slopeAt(c, x, y);
-      // 光の当たり方（坂の向き）
-      const nx = -s.x * 2.5;
-      const ny = -s.y * 2.5;
-      const nl = Math.hypot(nx, ny, 1);
-      const shade = Math.max(0.35, (nx * light.x + ny * light.y + light.z) / nl);
-      // 高いところは黄色っぽく、低いところは青っぽく
-      const t = Math.max(-1, Math.min(1, height / 0.08));
-      let r = 150 + t * 60;
-      let g = 200 + t * 20;
-      let b = 110 - t * 30;
-      if (t < 0) {
-        r = 150 + t * 40;
-        g = 200 + t * 15;
-        b = 110 - t * 60;
-      }
-      // 等高線
-      const lv = height / 0.012;
-      const line = Math.abs(lv - Math.round(lv)) < 0.07 && Math.abs(height) > 0.002 ? 0.82 : 1;
-      const k = shade * 1.15 * line;
-      const p = (j * cw + i) * 4;
-      img.data[p] = Math.min(255, r * k);
-      img.data[p + 1] = Math.min(255, g * k);
-      img.data[p + 2] = Math.min(255, b * k);
-      img.data[p + 3] = 255;
-    }
+  ctx.scale(dpr, dpr);
+  const u = w;
+  // 床（木の板）
+  const g = ctx.createLinearGradient(0, 0, w, h);
+  g.addColorStop(0, "#f3dcb0");
+  g.addColorStop(1, "#e6c48c");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, w, h);
+  ctx.strokeStyle = "rgba(150,105,55,0.12)";
+  ctx.lineWidth = 1;
+  for (let y = 6; y < h; y += 11) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.bezierCurveTo(w * 0.3, y + 3, w * 0.6, y - 3, w, y + 1);
+    ctx.stroke();
   }
-  ctx.putImageData(img, 0, 0);
+  // かべ（影を落とす）
+  ctx.fillStyle = "rgba(80,50,20,0.28)";
+  for (const wl of c.walls) ctx.fillRect(wl.x * u + 2, wl.y * u + 3, wl.w * u, wl.h * u);
+  ctx.fillStyle = "#8a6237";
+  for (const wl of c.walls) ctx.fillRect(wl.x * u, wl.y * u, wl.w * u, wl.h * u);
+  ctx.fillStyle = "rgba(255,230,190,0.35)";
+  for (const wl of c.walls) ctx.fillRect(wl.x * u, wl.y * u, wl.w * u, Math.min(wl.h * u, 2));
   return canvas;
-}
-
-/** 席の人の顔の絵（動物の名前ならその動物、自分で入れた名前なら席ごとの絵） */
-function faceOf(name: string, seat: number): string {
-  const k = HUMAN_NAMES.indexOf(name);
-  return FACE_ART[k >= 0 ? k : seat % FACE_ART.length];
 }
 
 function loadImage(src: string): HTMLImageElement {
@@ -216,16 +183,14 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<TiltSt
   }, [state.winner]);
 
   // ---- 1コマごと：ボールを動かして描く ----
-  const terrainRef = useRef<HTMLCanvasElement | null>(null);
+  const mazeRef = useRef<HTMLCanvasElement | null>(null);
   useEffect(() => {
-    terrainRef.current = drawTerrain(course, size.w, size.h);
+    mazeRef.current = drawMaze(course, size.w, size.h);
   }, [course, size]);
-  const faces = useRef<HTMLImageElement[]>([]);
   const mugio = useRef<HTMLImageElement | null>(null);
   useEffect(() => {
-    faces.current = state.names.map((name, i) => loadImage(faceOf(name, i)));
     mugio.current = loadImage(MUGIO_ART);
-  }, [state.names]);
+  }, []);
 
   // ほかの人のボールは、知らされた場所へなめらかに動かす
   const shownRef = useRef<Point[]>(state.pos.map((p) => ({ ...p })));
@@ -317,16 +282,16 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<TiltSt
       const s = stateRef.current;
       const c = s.course;
       ctx.clearRect(0, 0, w, h);
-      if (terrainRef.current) ctx.drawImage(terrainRef.current, 0, 0, w, h);
+      if (mazeRef.current) ctx.drawImage(mazeRef.current, 0, 0, w, h);
       const at = (p: Point) => ({ x: p.x * u, y: p.y * u });
 
       // スタート
       const st = at(c.start);
-      ctx.strokeStyle = "rgba(255,255,255,0.8)";
+      ctx.strokeStyle = "rgba(120,80,40,0.6)";
       ctx.lineWidth = 2;
       ctx.setLineDash([4, 4]);
       ctx.beginPath();
-      ctx.arc(st.x, st.y, BALL_R * u * 1.6, 0, Math.PI * 2);
+      ctx.arc(st.x, st.y, c.ballR * u * 1.4, 0, Math.PI * 2);
       ctx.stroke();
       ctx.setLineDash([]);
 
@@ -345,8 +310,8 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<TiltSt
         ctx.lineWidth = 3;
         ctx.stroke();
       };
-      for (const t of c.traps) hole(t, TRAP_R, "rgba(110,70,40,0.7)");
-      hole(c.goal, GOAL_R, "#f2c14e");
+      for (const t of c.traps) hole(t, c.trapR, "rgba(110,70,40,0.7)");
+      hole(c.goal, c.goalR, "#f2c14e");
       // ゴールの旗とむぎお
       const gq = at(c.goal);
       const side = c.goal.x < 0.5 ? 1 : -1;
@@ -354,50 +319,41 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<TiltSt
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.moveTo(gq.x, gq.y);
-      ctx.lineTo(gq.x, gq.y - GOAL_R * u * 2.4);
+      ctx.lineTo(gq.x, gq.y - c.goalR * u * 2.4);
       ctx.stroke();
       ctx.fillStyle = "#d4463c";
       ctx.beginPath();
-      ctx.moveTo(gq.x, gq.y - GOAL_R * u * 2.4);
-      ctx.lineTo(gq.x + side * GOAL_R * u * 1.3, gq.y - GOAL_R * u * 2);
-      ctx.lineTo(gq.x, gq.y - GOAL_R * u * 1.6);
+      ctx.moveTo(gq.x, gq.y - c.goalR * u * 2.4);
+      ctx.lineTo(gq.x + side * c.goalR * u * 1.3, gq.y - c.goalR * u * 2);
+      ctx.lineTo(gq.x, gq.y - c.goalR * u * 1.6);
       ctx.fill();
       const m = mugio.current;
       if (m?.complete && m.naturalWidth) {
-        const ms = GOAL_R * u * 2.6;
-        ctx.drawImage(m, gq.x - side * GOAL_R * u * 1.1 - ms / 2, gq.y - ms * 0.85, ms, ms);
+        const ms = c.goalR * u * 2.6;
+        ctx.drawImage(m, gq.x - side * c.goalR * u * 1.1 - ms / 2, gq.y - ms * 0.85, ms, ms);
       }
 
       // ボール
       const tags: { x: number; y: number; seat: number; mine: boolean }[] = [];
       const ball = (p: Point, seat: number, mine: boolean, scale: number) => {
         const q = at(p);
-        // 高い所ではボールが大きく（近く）見え、影が離れる。低い所では小さく
-        const lift = Math.max(-0.05, Math.min(0.12, heightAt(c, p.x, p.y)));
-        const r = BALL_R * u * scale * (1 + lift * 3.5);
+        const r = c.ballR * u * scale;
         if (r <= 0.5) return;
         const color = COLORS[seat % COLORS.length];
         ctx.globalAlpha = mine ? 1 : 0.85;
-        ctx.fillStyle = `rgba(0,0,0,${0.28 - Math.max(0, lift) * 1.2})`;
+        ctx.fillStyle = "rgba(0,0,0,0.25)";
         ctx.beginPath();
-        const off = 0.25 + Math.max(0, lift) * 9;
-        ctx.ellipse(q.x + r * off, q.y + r * (0.3 + off), r, r * 0.8, 0, 0, Math.PI * 2);
+        ctx.ellipse(q.x + r * 0.25, q.y + r * 0.35, r, r * 0.85, 0, 0, Math.PI * 2);
         ctx.fill();
-        // ボールはその人の色。まん中に動物の顔
+        // ボールはその人の色（光って見えるように）
         const g = ctx.createRadialGradient(q.x - r * 0.35, q.y - r * 0.35, r * 0.1, q.x, q.y, r);
         g.addColorStop(0, "#fff");
-        g.addColorStop(0.3, color);
+        g.addColorStop(0.35, color);
         g.addColorStop(1, color);
         ctx.fillStyle = g;
         ctx.beginPath();
         ctx.arc(q.x, q.y, r, 0, Math.PI * 2);
         ctx.fill();
-        ctx.fillStyle = "rgba(255,255,255,0.9)";
-        ctx.beginPath();
-        ctx.arc(q.x, q.y, r * 0.62, 0, Math.PI * 2);
-        ctx.fill();
-        const f = faces.current[seat];
-        if (f?.complete && f.naturalWidth) ctx.drawImage(f, q.x - r * 0.6, q.y - r * 0.6, r * 1.2, r * 1.2);
         ctx.strokeStyle = mine ? "#fff" : "#26324f";
         ctx.lineWidth = mine ? 3 : 1.5;
         ctx.beginPath();
@@ -481,7 +437,6 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<TiltSt
               className={(i === me ? "is-me" : "") + (state.winner?.seat === i ? " is-win" : "")}
               style={{ background: COLORS[i % COLORS.length] }}
             >
-              <img className="tl-face" src={faceOf(nm, i)} alt="" aria-hidden />
               {i === me ? "あなた" : nm}
               {!started && <small>{state.ready[i] ? "OK" : "…"}</small>}
             </li>
@@ -509,7 +464,7 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<TiltSt
         {phase === "fell" && <div className="tl-overlay tl-overlay-soft"><span className="tl-msg">落ちた！ スタートから</span></div>}
         {!started && !iAmReady && (
           <div className="tl-overlay tl-overlay-ready">
-            <p>スマホを地面と水平に持って、傾けてボールをころがします。むぎおの横の穴に先に入れた人の勝ち！</p>
+            <p>スマホを地面と水平に持って、傾けてボールをころがします。迷路を抜けて、むぎおの横の穴に先に入れた人の勝ち！</p>
             <button
               className="btn btn-primary tl-ready"
               disabled={disabled}

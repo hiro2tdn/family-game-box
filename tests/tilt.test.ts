@@ -1,13 +1,12 @@
 import assert from "node:assert/strict";
 import {
   applyAction,
-  BALL_R,
   createInitialState,
   getResult,
   HEIGHT,
   makeCourse,
+  WALL,
   reachable,
-  slopeAt,
   stepBall,
   tiltFromAngles,
   type Ball,
@@ -25,12 +24,16 @@ test("同じシード・同じむずかしさなら同じコース（どの端�
   assert.notDeepEqual(makeCourse(123, "normal"), makeCourse(124, "normal"));
 });
 
-test("どのコースも、傾ければ登れる坂だけを通ってゴールまで行ける", () => {
+test("迷路：どのコースも、落とし穴を通らずにゴールまで行ける。ゴールは上の段、スタートは下の段", () => {
   for (const level of ["easy", "normal", "hard"] as const) {
     for (let seed = 1; seed <= 60; seed++) {
       const c = makeCourse(seed * 101, level);
       assert.ok(reachable(c), `${level} ${seed}`);
+      assert.equal(c.rows, c.cols * 1.5);
       assert.ok(c.traps.length >= 1);
+      assert.ok(c.goal.y < 1 / c.cols && c.start.y > HEIGHT - 1 / c.cols);
+      // ボールはマスの通り道（かべとかべの間）を通れる大きさ
+      assert.ok(c.ballR * 2 < 1 / c.cols - WALL * 2);
     }
   }
 });
@@ -60,20 +63,37 @@ test("1人ならタイムアタック", () => {
   assert.equal(getResult(s)!.reason, "8.0秒でクリア！");
 });
 
-test("ボール：傾けた向きにころがり、かべで止まり、山は下る", () => {
-  const flat: Course = { start: { x: 0.5, y: 1.4 }, goal: { x: 0.5, y: 0.1 }, bumps: [], traps: [] };
-  let b: Ball = { ...flat.start, vx: 0, vy: 0 };
-  for (let i = 0; i < 20; i++) b = stepBall(flat, b, { x: 1, y: 0 }, 1 / 60).ball;
-  assert.ok(b.x > flat.start.x && b.vx > 0 && Math.abs(b.y - flat.start.y) < 1e-9, "右に傾けると右へ");
-  for (let i = 0; i < 600; i++) b = stepBall(flat, b, { x: 1, y: 0 }, 1 / 60).ball;
-  assert.ok(b.x <= 1 - BALL_R + 1e-9, "かべの外には出ない");
-  const c = makeCourse(1, "easy");
-  // 坂の上では、傾けなくても低い方へころがる
-  const hill = c.bumps.find((h) => h.h > 0)!;
-  const p = { x: hill.x + hill.r * 0.7, y: hill.y };
-  const s = slopeAt(c, p.x, p.y);
-  const r = stepBall(c, { ...p, vx: 0, vy: 0 }, { x: 0, y: 0 }, 0.1).ball;
-  assert.ok(r.vx * s.x + r.vy * s.y < 0, "高い方とは反対へ");
+test("ボール：傾けた向きにころがり、かべは通りぬけない", () => {
+  const empty: Course = { ...makeCourse(1, "easy"), walls: [], traps: [] };
+  let b: Ball = { x: 0.5, y: 0.75, vx: 0, vy: 0 };
+  for (let i = 0; i < 20; i++) b = stepBall(empty, b, { x: 1, y: 0 }, 1 / 60).ball;
+  assert.ok(b.x > 0.5 && b.vx > 0 && Math.abs(b.y - 0.75) < 1e-9, "右に傾けると右へ");
+  for (let i = 0; i < 600; i++) b = stepBall(empty, b, { x: 1, y: 0 }, 1 / 60).ball;
+  assert.ok(b.x <= 1 - empty.ballR + 1e-9, "わくの外には出ない");
+  // 本物の迷路で、でたらめに傾けつづけても、かべのないところしか通らない
+  for (const level of ["easy", "normal", "hard"] as const) {
+    const c = { ...makeCourse(7, level), traps: [] };
+    const cellOf = (p: { x: number; y: number }) => [Math.floor(p.x * c.cols), Math.floor((p.y / HEIGHT) * c.rows)];
+    let ball: Ball = { ...c.start, vx: 0, vy: 0 };
+    let tilt = { x: 1, y: -1 };
+    let seed = 3;
+    for (let i = 0; i < 240 * 60; i++) {
+      if (i % 120 === 0) {
+        seed = (seed * 1103515245 + 12345) % 2147483648;
+        tilt = { x: ((seed >> 8) % 3) - 1, y: ((seed >> 12) % 3) - 1 };
+      }
+      const [i0, j0] = cellOf(ball);
+      ball = stepBall(c, ball, tilt, 1 / 240).ball;
+      const [i1, j1] = cellOf(ball);
+      if (i0 === i1 && j0 === j1) continue;
+      assert.equal(Math.abs(i1 - i0) + Math.abs(j1 - j0), 1, "となりのマスへしか動かない");
+      const k = j0 * c.cols + i0;
+      if (i1 > i0) assert.ok(c.open[k] & 1, `${level}: 右のかべをぬけた`);
+      if (i1 < i0) assert.ok(c.open[k - 1] & 1, `${level}: 左のかべをぬけた`);
+      if (j1 > j0) assert.ok(c.open[k] & 2, `${level}: 下のかべをぬけた`);
+      if (j1 < j0) assert.ok(c.open[k - c.cols] & 2, `${level}: 上のかべをぬけた`);
+    }
+  }
   // 傾きの角度：右が下がると x が正、手前が下がると y が正。25度でいっぱい
   assert.deepEqual(tiltFromAngles(50, -12.5), { x: -0.5, y: 1 });
 });

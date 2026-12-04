@@ -10,17 +10,27 @@ export interface Point {
   y: number;
 }
 
-/** 山（h が正）か、くぼみ（h が負）。高さは中心からの距離でなだらかに下がる */
-export interface Bump extends Point {
-  r: number;
+/** かべ（長方形）。x, y は左上 */
+export interface Wall extends Point {
+  w: number;
   h: number;
 }
 
-/** コース。横の幅が 1、縦が HEIGHT（engine.ts）。y は下向き */
+/**
+ * コース（迷路）。横の幅が 1、縦が HEIGHT（engine.ts）。y は下向き。
+ * マスは横 cols × 縦 rows。open はマスごとの通り道（1: 右へ通れる、2: 下へ通れる）
+ */
 export interface Course {
+  cols: number;
+  rows: number;
+  open: number[];
+  walls: Wall[];
+  /** ボール・ゴールの穴・落とし穴の半径（マスの大きさで変わる） */
+  ballR: number;
+  goalR: number;
+  trapR: number;
   start: Point;
   goal: Point;
-  bumps: Bump[];
   /** 落とし穴（落ちるとスタートにもどる） */
   traps: Point[];
 }
