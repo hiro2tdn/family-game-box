@@ -1,11 +1,11 @@
 export type PlayerId = 0 | 1;
-/** [行, 列]。行0が盤の上端（猫側）、行3が下端（犬側）。 */
+/** [行, 列]。行0が盤の上端（ねこ側）、行3が下端（いぬ側）。 */
 export type Pos = [number, number];
 
 /** 自分の向きを基準とした相対方向。N = 前方。 */
 export type Dir = "N" | "NE" | "E" | "SE" | "S" | "SW" | "W" | "NW";
 
-/** チームごとの見た目（席0＝犬、席1＝猫） */
+/** チームごとの見た目（席0＝いぬ、席1＝ねこ） */
 export interface PieceLook {
   name: string;
   /** 駒の絵の名前（src/games/inuneko/art.ts の PIECE_ART のキー。例：mugio） */
@@ -14,7 +14,7 @@ export interface PieceLook {
 
 export interface PieceDef {
   id: string;
-  /** [犬（席0）の見た目, 猫（席1）の見た目] */
+  /** [いぬ（席0）の見た目, ねこ（席1）の見た目] */
   looks: [PieceLook, PieceLook];
   /** 王駒かどうか（キャッチ・トライの対象） */
   isKing: boolean;
@@ -27,7 +27,7 @@ export interface Cell {
   owner: PlayerId;
 }
 
-/** 先手の決め方：犬（席0）／猫（席1）／ランダム */
+/** 先手の決め方：いぬ（席0）／ねこ（席1）／ランダム */
 export type FirstPlayerChoice = "dog" | "cat" | "random";
 
 export interface InunekoOptions {

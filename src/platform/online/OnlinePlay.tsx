@@ -20,12 +20,18 @@ import { OnlineLink, type LinkPhase } from "./link";
 import {
   assignSeats,
   classifyEntry,
+  cleanName,
+  DEFAULT_NAMES,
+  displayName,
   cpuSeatsOf,
   fitsPlayers,
   normalizeMatch,
   playersOf,
   RECONNECT_LIMIT_MS,
+  NAME_MAX,
   seatCountFor,
+  seatLabels,
+  seatNames,
   seatOfMember,
   shouldSendSync,
   type HostSeatChoice,
@@ -63,6 +69,24 @@ export function validMatch(m: unknown): Match | null {
   return match;
 }
 
+/** 自分の名前の保存先（部屋を出ても残し、次に遊ぶときにも使う） */
+const NAME_KEY = "kazoku-game-box:name";
+function loadName(): string {
+  try {
+    return cleanName(localStorage.getItem(NAME_KEY));
+  } catch {
+    return "";
+  }
+}
+function storeName(name: string) {
+  try {
+    if (name) localStorage.setItem(NAME_KEY, name);
+    else localStorage.removeItem(NAME_KEY);
+  } catch {
+    /* 保存できなくても遊べるので無視 */
+  }
+}
+
 /** CPU が手を指すまでの間（すぐ指すと、何が起きたか追いにくいため。考えている時間を含む） */
 const CPU_DELAY_MS = 700;
 
@@ -92,12 +116,19 @@ export function OnlinePlay(props: Props) {
   const [everConnected, setEverConnected] = useState(false);
   /** host が「一人で遊ぶ」を押した（誰も来ていなくても部屋の中の設定に進む） */
   const [solo, setSolo] = useState(false);
+  /** 自分の名前（入力中のまま。送るときと使うときに整える） */
+  const [myName, setMyName] = useState(loadName);
+  /** 部屋にいる人の名前（names[人の番号]）。host が集めて、みんなに知らせる */
+  const [memberNames, setMemberNames] = useState<string[]>([]);
 
   const linkRef = useRef<OnlineLink | null>(null);
   const matchRef = useRef<Match | null>(props.initialMatch);
   const lobbyRef = useRef<Lobby>(lobby);
   const tokenRef = useRef<string | null>(props.token);
   const hostRef = useRef(false);
+  const myNameRef = useRef(cleanName(myName));
+  /** host：部屋にいる人の名前（names[人の番号]） */
+  const namesRef = useRef<string[]>([]);
 
   const save = useCallback(() => {
     props.onSave({ code: props.code, token: tokenRef.current, match: matchRef.current });
@@ -132,6 +163,28 @@ export function OnlinePlay(props: Props) {
     } else link.send(msg, HOST_MEMBER);
   }, []);
 
+  /** host：部屋にいる人の一覧と名前を、みんなに知らせる */
+  const sendRoster = useCallback(() => {
+    const link = linkRef.current;
+    if (!link || !hostRef.current) return;
+    const ls = [...link.links()].sort((a, b) => a - b);
+    const msg: PeerMessage = { t: "roster", members: [HOST_MEMBER, ...ls], names: namesRef.current };
+    for (const m of ls) link.send(msg, m);
+  }, []);
+
+  /** host：その人の名前を覚えて、みんなに知らせる */
+  const setNameOf = useCallback(
+    (member: MemberId, name: string) => {
+      const names = [...namesRef.current];
+      names[member] = name;
+      for (let i = 0; i < names.length; i++) names[i] ??= "";
+      namesRef.current = names;
+      setMemberNames(names);
+      sendRoster();
+    },
+    [sendRoster],
+  );
+
   // ---- 接続 ----
   useEffect(() => {
     const progressOf = (m: Match | null) => (m ? { len: m.session.log.length, seed: m.session.seed } : null);
@@ -150,6 +203,10 @@ export function OnlinePlay(props: Props) {
           break;
         case "roster":
           if (!host && Array.isArray(msg.members)) setHostRoster([...msg.members].sort((a, b) => a - b));
+          if (!host && Array.isArray(msg.names)) setMemberNames(msg.names.map(cleanName));
+          break;
+        case "name":
+          if (host) setNameOf(from, cleanName(msg.name));
           break;
         case "lobby":
           if (findGame(msg.lobby?.gameId)) {
@@ -212,6 +269,7 @@ export function OnlinePlay(props: Props) {
         tokenRef.current = w.token;
         hostRef.current = w.role === "host";
         setIsHost(w.role === "host");
+        if (w.role === "host") setNameOf(HOST_MEMBER, myNameRef.current);
         setMe(w.member);
         save();
       },
@@ -220,17 +278,19 @@ export function OnlinePlay(props: Props) {
         const sorted = [...ls].sort((a, b) => a - b);
         setLinks((prev) => (sameMembers(prev, sorted) ? prev : sorted));
         // host：部屋にいる人の一覧をみんなに知らせる
-        if (hostRef.current) {
-          const roster = [HOST_MEMBER, ...sorted];
-          for (const m of sorted) link.send({ t: "roster", members: roster }, m);
-        } else if (!ls.includes(HOST_MEMBER)) setHostRoster([]);
+        if (hostRef.current) sendRoster();
+        else if (!ls.includes(HOST_MEMBER)) setHostRoster([]);
       },
       onOpen: (m) => {
         setEverConnected(true);
         link.send({ t: "hello", progress: progressOf(matchRef.current) }, m);
+        if (!hostRef.current) link.send({ t: "name", name: myNameRef.current }, m);
       },
       onMessage: onPeerMessage,
-      onPeerGone: (m) => setGone((g) => (g.includes(m) ? g : [...g, m])),
+      onPeerGone: (m) => {
+        setGone((g) => (g.includes(m) ? g : [...g, m]));
+        if (hostRef.current) setNameOf(m, "");
+      },
       onError: (text) => setError(text),
     });
     linkRef.current = link;
@@ -292,6 +352,41 @@ export function OnlinePlay(props: Props) {
     return () => window.clearTimeout(timer);
   }, [isHost, match, game, replayed, setMatch, share]);
 
+  const changeName = (text: string) => {
+    setMyName(text);
+    const name = cleanName(text);
+    if (name === myNameRef.current) return;
+    myNameRef.current = name;
+    storeName(name);
+    if (hostRef.current) setNameOf(HOST_MEMBER, name);
+    else linkRef.current?.send({ t: "name", name }, HOST_MEMBER);
+  };
+  /** 部屋にいる人の呼び名（自分の分は入力中のもの。名前がない人は動物の名前） */
+  const namesNow = [...memberNames];
+  namesNow[me] = cleanName(myName);
+  const nameOfMember = (m: MemberId) => displayName(namesNow, m);
+
+  /** あなたの名前（部屋に入ったら、待っている間も部屋の中の設定でも変えられる） */
+  const nameField = (
+    <label className="name-field">
+      <span className="choice-legend">あなたの名前</span>
+      <input
+        className="name-input"
+        type="text"
+        value={myName}
+        maxLength={NAME_MAX * 2}
+        placeholder={DEFAULT_NAMES[me % DEFAULT_NAMES.length]}
+        onChange={(e) => changeName(e.target.value)}
+        onBlur={() => setMyName(cleanName(myName))}
+        enterKeyHint="done"
+        autoComplete="nickname"
+      />
+      <span className="name-note">
+        {NAME_MAX}文字まで。入れないときは「{DEFAULT_NAMES[me % DEFAULT_NAMES.length]}」になります
+      </span>
+    </label>
+  );
+
   const leave = () => {
     linkRef.current?.leave();
     props.onExit();
@@ -341,6 +436,7 @@ export function OnlinePlay(props: Props) {
         <p className="online-text">
           {phase === "linking" ? "つないでいます…" : isHost ? "誰かが入るのを待っています…" : "部屋に入っています…"}
         </p>
+        {nameField}
         {isHost && (
           <button className="btn btn-primary" onClick={() => setSolo(true)}>一人で遊ぶ（CPU と対戦）</button>
         )}
@@ -350,6 +446,7 @@ export function OnlinePlay(props: Props) {
   }
 
   const mySeat = match ? seatOfMember(match, me) : null;
+  const matchLabels = match && game ? seatLabels(props.labelsOf(game), match.session.names) : [];
 
   const menu = (
     <div className="play-menu">
@@ -365,7 +462,7 @@ export function OnlinePlay(props: Props) {
             <span>部屋 {props.code}</span>
             {match && game && replayed && mySeat !== null && (
               <span>
-                あなたは{props.labelsOf(game)[mySeat]}
+                あなたは{matchLabels[mySeat]}
                 {game.getTurn(replayed.state) === mySeat && !result && online ? "（あなたの番）" : ""}
               </span>
             )}
@@ -385,7 +482,8 @@ export function OnlinePlay(props: Props) {
     const fits = fitsPlayers(lobbyGame, count);
     const seatCount = seatCountFor(lobbyGame, count);
     // 自分の席を選べるのは、2席のゲームを2人（または1人と CPU）で遊ぶとき
-    const canPickSeat = fits && seatCount === 2 && count <= 2;
+    // （名前を呼び名にするゲームは、席を選んでも呼び名が変わらないので選ばない）
+    const canPickSeat = fits && seatCount === 2 && count <= 2 && !lobbyGame.usesNames;
     const change = (l: Lobby) => {
       setLobby(l);
       share({ t: "lobby", lobby: l });
@@ -400,10 +498,9 @@ export function OnlinePlay(props: Props) {
     const start = () => {
       if (!online || !fits) return;
       const seed = Math.floor(Math.random() * 0x7fffffff);
-      const m: Match = {
-        session: makeSession(lobby.gameId, lobby.options, seed, seatCount),
-        seats: assignSeats(roster, lobby.hostSeat, seed, seatCount),
-      };
+      const seats = assignSeats(roster, lobby.hostSeat, seed, seatCount);
+      const names = lobbyGame.usesNames ? seatNames(seats, seats.map((_, m) => nameOfMember(m)), seatCount) : undefined;
+      const m: Match = { session: makeSession(lobby.gameId, lobby.options, seed, seatCount, names), seats };
       share({ t: "start", match: m });
       setMatch(m);
     };
@@ -416,9 +513,12 @@ export function OnlinePlay(props: Props) {
               部屋にいる人：<strong className="online-you">{count}人</strong>
               {count < 6 && "（後から入ることもできます）"}
             </p>
+            <p className="online-text member-names">{roster.map(nameOfMember).join("・")}</p>
             {count < 6 && <InviteButtons code={props.code} compact />}
           </div>
+          {nameField}
           <p className="online-text">どの画面から選んでも、みんなの画面に反映されます</p>
+
 
           <ChoiceGroup
             legend="ゲーム"
@@ -485,11 +585,8 @@ export function OnlinePlay(props: Props) {
   }
 
   const cpuSeats = cpuSeatsOf(match);
-  const labels = props.labelsOf(game).map((l, i) => (cpuSeats.includes(i) ? `${l}（CPU）` : l));
-  const nameOf = (m: MemberId) => {
-    const s = seatOfMember(match, m);
-    return s !== null ? labels[s] : m === HOST_MEMBER ? "部屋を作った人" : "他の人";
-  };
+  const labels = matchLabels.map((l, i) => (cpuSeats.includes(i) ? `${l}（CPU）` : l));
+  const nameOf = nameOfMember;
 
   // 対局の途中で入ってきた人：終わるまで待つ
   if (mySeat === null) {

@@ -11,6 +11,8 @@ export interface Session {
   seed: number;
   /** 遊ぶ人数（人だけ。なければ 2） */
   players?: number;
+  /** 遊ぶ人が入力した名前（席の順。名前がない席・CPU の席は ""。名前を使うゲームだけ） */
+  names?: string[];
   log: LogEntry[];
 }
 
@@ -22,8 +24,8 @@ export interface Replayed {
 }
 
 /** 決まったシードでセッションを作る（オンライン対戦で両端末が同じ初期状態から始めるため） */
-export function makeSession(gameId: string, options: unknown, seed: number, players = 2): Session {
-  return { gameId, options, seed, players, log: [] };
+export function makeSession(gameId: string, options: unknown, seed: number, players = 2, names?: string[]): Session {
+  return names?.some((x) => x) ? { gameId, options, seed, players, names, log: [] } : { gameId, options, seed, players, log: [] };
 }
 
 export const playerCount = (session: Session): number => session.players ?? 2;
@@ -31,7 +33,7 @@ export const playerCount = (session: Session): number => session.players ?? 2;
 /** 初期状態＋履歴から状態を再現する（両端末で同じ結果になる） */
 export function replay(game: AnyGameModule, session: Session): Replayed {
   const n = playerCount(session);
-  let state = game.createInitialState(session.options, session.seed, n);
+  let state = game.createInitialState(session.options, session.seed, n, session.names ?? []);
   let result: GameResult | null = game.getResult(state);
   for (const entry of session.log) {
     if (result) break;

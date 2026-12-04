@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { BoardProps } from "../../platform/types";
 import { sound } from "../../platform/sound";
-import { ResignButton } from "../../platform/ui/ResignButton";
 import { CARD_ART, CPU_ART, HUMAN_ART } from "./art";
 import {
   actorPos,
   CARD_DEFS,
   cannotPlay,
+  HUMAN_NAMES,
   kindOf,
   needsGive,
   posOfSeat,
@@ -23,7 +23,9 @@ const REVEAL_MS = 750;
 const mugioIcon = CARD_ART.mugio;
 
 function Avatar({ player }: { player: Player }) {
-  const src = player.seat !== null ? HUMAN_ART[player.seat] : CPU_ART[player.name];
+  // 動物の名前（既定の名前）ならその動物の絵。自分で入れた名前なら席ごとの絵
+  const named = HUMAN_NAMES.indexOf(player.name);
+  const src = player.seat === null ? CPU_ART[player.name] : HUMAN_ART[named >= 0 ? named : player.seat];
   return <img className="mg-avatar" src={src} alt="" aria-hidden />;
 }
 
@@ -88,7 +90,7 @@ function Guide({ state, focus, onClose }: { state: MugioState; focus: CardKind |
   );
 }
 
-export function Board({ state, myPlayer, onAction, onResign, disabled }: BoardProps<MugioState, MugioAction>) {
+export function Board({ state, myPlayer, onAction, disabled }: BoardProps<MugioState, MugioAction>) {
   const me = myPlayer === null ? actorPos(state) : posOfSeat(state, myPlayer);
   const n = state.players.length;
   const name = (pos: number) => renderText(state, `@${pos}`, me);
@@ -240,7 +242,6 @@ export function Board({ state, myPlayer, onAction, onResign, disabled }: BoardPr
           <strong className="mg-prompt" aria-live="polite">{prompt}</strong>
           {state.players[me]?.ally && <span className="mg-tag">味方</span>}
           <button type="button" className="btn-text mg-help" onClick={() => setGuide({ focus: selKind })}>カードの説明</button>
-          {!state.result && myPlayer !== null && <ResignButton onResign={() => onResign(myPlayer)} />}
         </div>
 
         {selDef && selKind && (

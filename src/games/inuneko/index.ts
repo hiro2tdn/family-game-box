@@ -10,14 +10,14 @@ const REASONS = { catch: "王を捕まえた", try: "トライ成功", repetitio
 export const inuneko = defineGame<InunekoState, InunekoAction, InunekoOptions>({
   id: "inuneko",
   name: "いぬねこ将棋",
-  description: "3×4マスの小さな盤で、犬チームと猫チームが相手の王を捕まえにいく2人対戦（一人なら CPU と対戦）",
+  description: "3×4マスの小さな盤で、いぬチームとねこチームが相手の王を捕まえにいく2人対戦（一人なら CPU と対戦）",
   minPlayers: 1,
   maxPlayers: 2,
   seats: 2,
   cpuAction: (s, player, seed) => cpuAction(s, player, seed),
   playerNames: TEAM_NAMES,
   howToPlay: [
-    "3×4マスの盤で、犬チームと猫チームが1手ずつ交互に指します。",
+    "3×4マスの盤で、いぬチームとねこチームが1手ずつ交互に指します。",
     "自分の番に、駒を1つ動かすか、持ち駒を空いているマスに打ちます。駒は、縁の三角の向きに1マスだけ動けます。",
     "相手の駒のマスに動くと、その駒を取って自分の持ち駒にできます。取った駒は自分のチームの動物になります。",
     "相手の王（むぎお・メインクーン）を取ったら勝ちです。",

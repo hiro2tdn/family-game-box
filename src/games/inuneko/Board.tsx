@@ -110,7 +110,7 @@ function Hand({
 export function Board({ state, myPlayer, onAction, onResign, disabled, playerLabels }: BoardProps<InunekoState, InunekoAction>) {
   const [selection, setSelection] = useState<Selection>(null);
 
-  // オンライン対戦で自分が席1（猫）のときは盤を 180° 回して、自分の駒が手前に見えるようにする
+  // オンライン対戦で自分が席1（ねこ）のときは盤を 180° 回して、自分の駒が手前に見えるようにする
   const flipped = myPlayer === 1;
   const bottom: PlayerId = flipped ? 1 : 0;
   const top: PlayerId = flipped ? 0 : 1;

@@ -11,7 +11,7 @@ export const mugio = defineGame<MugioState, MugioAction, MugioOptions>({
   minPlayers: 1,
   maxPlayers: 6,
   playerNames: HUMAN_NAMES,
-  seatLabel: "あなたのキャラ",
+  usesNames: true,
   howToPlay: [
     "人とCPUを合わせて3〜6人で遊びます（人は1〜6人。CPU の人数は部屋の中の設定で選びます）。カードを4枚ずつ配り、「スタート」を持っている人から順に1枚ずつ出します。",
     "配るカードは毎回変わります。人数ごとに必ず入るカード（「スタート」「むぎお」「ずばり当てる」「当てられガード」など）に、ランダムなカードが加わります。入っているカードは、遊んでいる間「カードの説明」で見られます。",
@@ -22,7 +22,7 @@ export const mugio = defineGame<MugioState, MugioAction, MugioOptions>({
     "カードの効果は自動で進みます。他の人の手札や、自分だけが知った情報は、それぞれのスマホにだけ出ます。",
   ],
   defaultOptions: { cpus: 2 },
-  createInitialState: (options, seed, players) => createInitialState(options ?? { cpus: 2 }, seed, players),
+  createInitialState: (options, seed, players, names) => createInitialState(options ?? { cpus: 2 }, seed, players, names),
   applyAction,
   getTurn,
   getResult: (s) => {

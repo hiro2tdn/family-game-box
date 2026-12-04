@@ -25,7 +25,7 @@ import peek from "./art/cards/peek.svg?url";
 import secret from "./art/cards/secret.svg?url";
 import nap from "./art/cards/nap.svg?url";
 
-/** 人の絵（席0〜5の順。呼び名は engine.ts の HUMAN_NAMES） */
+/** 人の絵（engine.ts の HUMAN_NAMES と同じ並び。豆柴・こねこは家族のキャラクター） */
 export const HUMAN_ART = [CHARACTER_ICONS.mameshiba, CHARACTER_ICONS.munchkin, panda, fox, penguin, bear];
 
 /** CPU の絵（呼び名は engine.ts の CPU_NAMES） */
