@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { applyAction, createInitialState, firstPlayer, legalActions, positionKey, unpromoted } from "../src/games/inuneko/engine";
 import type { Cell, InunekoAction, InunekoState } from "../src/games/inuneko/types";
-import { cpuAction } from "../src/games/inuneko/cpu";
+import { cpuAction, internals } from "../src/games/inuneko/cpu";
+import { seededRandom } from "../src/platform/random";
 import { done, test } from "./harness";
 
 /** 盤面を文字列で指定してテスト用の状態を作る。小文字が席0（いぬ・下側）、大文字が席1（ねこ・上側）。例: "s" = いぬの王, "S" = ねこの王。テスト名の「先手／後手」は席0／席1のこと */
@@ -234,6 +235,40 @@ test("CPU：王を取られる手は指さない（逃げる）", () => {
   for (const b of legalActions(r.state)) {
     const r2 = applyAction(r.state, b, 0);
     assert.ok(!r2.ok || r2.state.result?.winner !== 0 || r2.state.result.reason !== "catch");
+  }
+});
+
+test("CPU の中の盤：指せる手と、指したあとの局面・勝敗が、エンジンと同じ", () => {
+  const key = (a: InunekoAction) => JSON.stringify(a);
+  for (let game = 0; game < 40; game++) {
+    const rand = seededRandom(game + 1);
+    let s = createInitialState((game % 2) as 0 | 1);
+    for (let n = 0; n < 120 && !s.result; n++) {
+      const legal = legalActions(s);
+      assert.deepEqual(internals.moves(s).map(key).sort(), legal.map(key).sort());
+      const a = legal[Math.floor(rand() * legal.length)];
+      const r = applyAction(s, a, s.turn);
+      if (!r.ok) throw new Error(r.reason);
+      const q = internals.play(s, a);
+      assert.ok(q);
+      const winner = r.state.result ? (r.state.result.winner ?? 2) : -1;
+      assert.equal(q!.winner, winner);
+      if (!r.state.result) assert.equal(q!.key, positionKey(r.state));
+      s = r.state;
+    }
+  }
+});
+
+test("CPU：トライで勝てるときは、王を奥の段へ進めて勝つ", () => {
+  // 席0の番。席0の王（s）は奥の段のすぐ手前、席1の王（S）は遠くて追いつけない
+  const s = make(["...", "s..", "...", "..S"], 0);
+  const r = applyAction(s, cpuAction(s, 0, 1), 0);
+  if (!r.ok) throw new Error(r.reason);
+  // 次に席1がどう指しても、トライで席0の勝ち
+  for (const b of legalActions(r.state)) {
+    const r2 = applyAction(r.state, b, 1);
+    if (!r2.ok) throw new Error(r2.reason);
+    assert.deepEqual(r2.state.result, { winner: 0, reason: "try" });
   }
 });
 
