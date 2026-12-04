@@ -286,6 +286,8 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 .piece-symbol { position: relative; z-index: 1; font-size: 2.1rem; line-height: 1; margin-top: 16%; }
 .piece-name { position: relative; z-index: 1; font-size: 0.72rem; font-weight: 700; line-height: 1.3; color: var(--ink); }
 .hand .piece-symbol { font-size: 1.5rem; margin-top: 18%; }
+.piece-icon { position: relative; z-index: 1; width: 52%; margin-top: 16%; }
+.hand .piece-icon { width: 60%; margin-top: 18%; }
 .hand .piece-name { display: none; }
 /* 動ける方向：外向きの三角 */
 .piece-mark {

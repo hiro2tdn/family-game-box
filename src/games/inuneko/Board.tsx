@@ -5,6 +5,10 @@ import type { Dir, InunekoAction, InunekoState, PlayerId, Pos } from "./types";
 
 type Selection = { kind: "cell"; pos: Pos } | { kind: "hand"; piece: string } | null;
 
+// icons/ 内の絵（ビルド時に URL へ変換される）
+const ICONS = import.meta.glob("./icons/*.svg", { eager: true, query: "?url", import: "default" }) as Record<string, string>;
+const iconUrl = (file: string | undefined) => (file ? ICONS[`./icons/${file}`] : undefined);
+
 /** 動ける方向の印：駒の中での位置（%）と、外向きの角度（度）。駒の向きが基準 */
 const MARKS: Record<Dir, { x: number; y: number; angle: number }> = {
   N: { x: 50, y: 14, angle: 0 },
@@ -34,7 +38,11 @@ function PieceFace({ id, owner, upsideDown }: { id: string; owner: PlayerId; ups
             style={{ left: `${MARKS[d].x}%`, top: `${MARKS[d].y}%`, transform: `translate(-50%, -50%) rotate(${MARKS[d].angle}deg)` }}
           />
         ))}
-        <span className="piece-symbol" aria-hidden>{look.symbol}</span>
+        {iconUrl(look.icon) ? (
+          <img className="piece-icon" src={iconUrl(look.icon)} alt="" aria-hidden />
+        ) : (
+          <span className="piece-symbol" aria-hidden>{look.symbol}</span>
+        )}
         <span className="piece-name" aria-hidden>{look.name}</span>
       </span>
     </span>
