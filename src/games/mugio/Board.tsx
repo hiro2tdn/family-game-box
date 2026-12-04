@@ -141,7 +141,6 @@ function Guide({ state, focus, onClose }: { state: MugioState; focus: CardKind |
     <div className="mg-guide" role="dialog" aria-label="カードの説明">
       <div className="mg-guide-head">
         <strong>カードの説明</strong>
-        <button className="btn btn-primary btn-small" onClick={onClose}>閉じる</button>
       </div>
       <div className="mg-guide-body">
         <ul className="mg-guide-rules">
@@ -167,6 +166,9 @@ function Guide({ state, focus, onClose }: { state: MugioState; focus: CardKind |
               </li>
             ))}
         </ul>
+      </div>
+      <div className="mg-guide-foot">
+        <button className="btn btn-primary" onClick={onClose}>閉じる</button>
       </div>
     </div>
   );
@@ -347,10 +349,8 @@ export function Board({ state, myPlayer, onAction, disabled, onBusyChange }: Boa
   }, [busy, onBusyChange]);
   useEffect(() => () => onBusyChange?.(false), [onBusyChange]);
 
-  // カードの説明：新しいゲームの始めに一度出す。手札・テーブルのカードからも開ける
-  const [guide, setGuide] = useState<{ focus: CardKind | null } | null>(() =>
-    shown === 1 && turns.length > 0 ? { focus: null } : null,
-  );
+  // カードの説明：「カードの説明」ボタンや、手札・テーブルのカードから開く
+  const [guide, setGuide] = useState<{ focus: CardKind | null } | null>(null);
 
   // ---- 自分の操作 ----
   const actor = actorPos(state);
