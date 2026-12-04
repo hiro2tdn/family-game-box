@@ -66,11 +66,22 @@ export function shouldSendSync(mine: Progress | null, theirs: Progress | null, i
   return isHost;
 }
 
-/** 受け取った entry をどう扱うか */
-export function classifyEntry(localLen: number, index: number): "append" | "duplicate" | "gap" {
-  if (index === localLen) return "append";
-  if (index < localLen) return "duplicate";
-  return "gap";
+/**
+ * 受け取った entry をどう扱うか。
+ * - append：続きなので足す
+ * - duplicate：すでに同じものを持っている
+ * - conflict：同じ位置に、手元では別の entry がある（みんなが同時に動くゲームで、2人がほぼ同時に送ったとき）。
+ *   host は後ろに足して送った人に対局全体を送り返し、guest は送り直しを求める
+ * - gap：途中が抜けている
+ */
+export function classifyEntry(
+  log: readonly unknown[],
+  index: number,
+  entry: unknown,
+): "append" | "duplicate" | "conflict" | "gap" {
+  if (index === log.length) return "append";
+  if (index > log.length) return "gap";
+  return JSON.stringify(log[index]) === JSON.stringify(entry) ? "duplicate" : "conflict";
 }
 
 /** 対局開始時に host の席を決める。ランダムはシードから決める（決定的） */

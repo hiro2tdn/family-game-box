@@ -92,10 +92,13 @@ test("ゲームの人数：部屋にいる人数が範囲内なら遊べる", ()
   assert.equal(fitsPlayers({ minPlayers: 2, maxPlayers: 6 }, 1), false);
 });
 
-test("受け取った指し手：続きなら追加、古ければ無視、飛んでいれば全体を求める", () => {
-  assert.equal(classifyEntry(3, 3), "append");
-  assert.equal(classifyEntry(3, 2), "duplicate");
-  assert.equal(classifyEntry(3, 5), "gap");
+test("受け取った指し手：続きなら追加、同じものは無視、同じ位置に別の手なら食い違い、飛んでいれば全体を求める", () => {
+  const e = (n: number) => ({ kind: "action", player: n, action: { n } });
+  const log = [e(0), e(1), e(2)];
+  assert.equal(classifyEntry(log, 3, e(3)), "append");
+  assert.equal(classifyEntry(log, 2, e(2)), "duplicate");
+  assert.equal(classifyEntry(log, 2, e(9)), "conflict");
+  assert.equal(classifyEntry(log, 5, e(5)), "gap");
 });
 
 test("一人で2席のゲーム：自分の席は選んだ通り（ランダムも可）、残りの席が CPU", () => {

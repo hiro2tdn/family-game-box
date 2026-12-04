@@ -259,18 +259,28 @@ export function OnlinePlay(props: Props) {
             return;
           }
           const g = findGame(cur.session.gameId)!;
-          const kind = classifyEntry(cur.session.log.length, msg.index);
+          const kind = classifyEntry(cur.session.log, msg.index, msg.entry);
           if (kind === "duplicate") return;
+          if (kind === "conflict" && !host) {
+            // host と順番が食い違った：host の対局を送ってもらう
+            link.send({ t: "need-sync" }, from);
+            return;
+          }
           const r = kind === "gap" ? null : tryAppend(g, cur.session, msg.entry);
           if (!r || !r.ok) {
             // 食い違い：host は正しい対局を送り返し、guest は送り直しを求める
             link.send(host ? { t: "sync", match: cur } : { t: "need-sync" }, from);
             return;
           }
-          setMatch({ ...cur, session: r.session });
-          if (host) share(msg, from);
+          const next = { ...cur, session: r.session };
+          setMatch(next);
+          if (host) {
+            // 同時に送られた手（conflict）は後ろに足し、送った人には順番を直した対局全体を送り返す
+            share({ t: "entry", index: cur.session.log.length, entry: msg.entry }, from);
+            if (kind === "conflict") link.send({ t: "sync", match: next }, from);
+          }
           if (replay(g, r.session).result) sound.end();
-          else sound.move();
+          else if (!g.quietAction?.(msg.entry.kind === "action" ? msg.entry.action : null)) sound.move();
           break;
         }
       }
@@ -390,7 +400,7 @@ export function OnlinePlay(props: Props) {
         setMatch({ ...cur, session: r.session });
         share({ t: "entry", index: cur.session.log.length, entry });
         if (replay(game, r.session).result) sound.end();
-        else sound.move();
+        else if (!game.quietAction?.(action)) sound.move();
       }, Math.max(0, CPU_DELAY_MS - (Date.now() - begin)));
     }, 50);
     return () => window.clearTimeout(timer);
@@ -703,7 +713,7 @@ export function OnlinePlay(props: Props) {
     setMatch({ ...cur, session: r.session });
     share({ t: "entry", index: cur.session.log.length, entry });
     if (replay(game, r.session).result) sound.end();
-    else sound.move();
+    else if (!game.quietAction?.(entry.kind === "action" ? entry.action : null)) sound.move();
     return true;
   }
 

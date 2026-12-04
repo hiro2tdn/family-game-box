@@ -1,0 +1,32 @@
+/* ころころボール */
+.tl { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; max-width: 460px; margin: 0 auto; }
+.tl-top { display: flex; align-items: baseline; justify-content: space-between; width: 100%; }
+.tl-status { font-family: var(--display); font-size: 1.3rem; }
+.tl-level { font-size: 0.8rem; color: var(--ink-dim); font-weight: 700; }
+
+.tl-players { display: flex; flex-wrap: wrap; gap: 4px 10px; width: 100%; margin: 0; padding: 0; list-style: none; font-size: 0.78rem; font-weight: 700; }
+.tl-players li { display: inline-flex; align-items: center; gap: 4px; }
+.tl-players li.is-win { color: #b07c12; }
+.tl-players small { color: var(--ink-dim); margin-left: 2px; }
+.tl-dot { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--ink); }
+
+.tl-field { position: relative; border-radius: 14px; overflow: hidden; border: 3px solid #6b5436; box-shadow: 0 3px 0 #4a3a25; flex: none; }
+.tl-canvas { display: block; touch-action: none; user-select: none; -webkit-user-select: none; }
+
+.tl-overlay {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+  padding: 20px; text-align: center; background: rgba(38, 50, 79, 0.45); color: #fff; pointer-events: none;
+}
+.tl-overlay small { font-weight: 700; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5); }
+.tl-overlay-soft { background: rgba(38, 50, 79, 0.25); }
+.tl-overlay-ready { background: rgba(255, 255, 255, 0.88); color: var(--ink); pointer-events: auto; }
+.tl-overlay-ready p { margin: 0; font-weight: 700; line-height: 1.6; }
+.tl-overlay-ready small { color: var(--ink-dim); text-shadow: none; font-weight: 500; }
+.tl-ready { min-width: 200px; min-height: 60px; font-size: 1.2rem; border-radius: 18px; }
+.tl-count { font-family: var(--display); font-size: 5rem; line-height: 1; text-shadow: 0 3px 0 rgba(0, 0, 0, 0.3); animation: tl-pop 0.4s ease-out; }
+.tl-msg { font-weight: 700; font-size: 1.1rem; padding: 8px 14px; border-radius: 12px; background: rgba(38, 50, 79, 0.75); }
+
+.tl-foot { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px 8px; min-height: 36px; font-size: 0.78rem; color: var(--ink-dim); text-align: center; }
+
+@keyframes tl-pop { from { opacity: 0; transform: scale(1.6); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .tl-count { animation: none; } }
