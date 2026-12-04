@@ -29,8 +29,12 @@ export interface Cell {
   owner: PlayerId;
 }
 
-/** 開始オプションはなし */
-export type InunekoOptions = Record<string, never>;
+/** 先手の決め方：いぬ（席0）／ねこ（席1）／ランダム */
+export type FirstPlayerChoice = "dog" | "cat" | "random";
+
+export interface InunekoOptions {
+  first: FirstPlayerChoice;
+}
 
 export type InunekoAction =
   | { type: "move"; from: Pos; to: Pos }

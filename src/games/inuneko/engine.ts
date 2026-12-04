@@ -3,6 +3,7 @@ import type {
   Cell,
   Dir,
   InunekoAction,
+  InunekoOptions,
   InunekoState,
   PieceDef,
   PlayerId,
@@ -60,7 +61,14 @@ const inBoard = (r: number, c: number) => r >= 0 && r < ROWS && c >= 0 && c < CO
 
 // ---- 初期状態 ----
 
-export function createInitialState(): InunekoState {
+/** 先手を決める。ランダムはシードから決めるので、同じシードなら必ず同じ結果（決定的） */
+export function firstPlayer(options: InunekoOptions, seed: number): PlayerId {
+  if (options.first === "cat") return 1;
+  if (options.first === "random") return (Math.abs(Math.trunc(seed)) % 2) as PlayerId;
+  return 0;
+}
+
+export function createInitialState(first: PlayerId = 0): InunekoState {
   const board: (Cell | null)[][] = Array.from({ length: ROWS }, () =>
     Array.from({ length: COLS }, () => null),
   );
@@ -81,7 +89,7 @@ export function createInitialState(): InunekoState {
   const state: InunekoState = {
     board,
     hands: [[], []],
-    turn: 0,
+    turn: first,
     positions: {},
     result: null,
     lastMove: null,

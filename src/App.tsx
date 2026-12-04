@@ -52,7 +52,7 @@ export function App() {
       {screen.name === "setup" && (
         <header className="app-bar">
           <button className="app-bar-home" onClick={goTop}>
-            かぞくゲームボックス
+            ファミリーゲームボックス
           </button>
           <span className="app-bar-game">{screen.game.name}</span>
         </header>
@@ -95,10 +95,7 @@ export function App() {
 function TopScreen({ onPick }: { onPick: (game: AnyGameModule) => void }) {
   return (
     <section className="top">
-      <h1 className="wordmark">
-        <span>かぞく</span>
-        <span>ゲームボックス</span>
-      </h1>
+      <h1 className="wordmark">ファミリーゲームボックス</h1>
       <p className="top-lead">家族でいっしょに遊ぶ、小さなゲームの詰め合わせ。</p>
 
       <div className="game-list">
