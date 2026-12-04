@@ -41,6 +41,9 @@ export function OnlinePlay(props: Props) {
   const [lostAt, setLostAt] = useState<number | null>(null);
   const [now, setNow] = useState(Date.now());
   const [everConnected, setEverConnected] = useState(false);
+  // 対局前の設定（先手など）が決まって、対局が始まっているか。指し手が1つでもあれば始まっている
+  const [readyFlag, setReadyFlag] = useState(false);
+  const [pendingOptions, setPendingOptions] = useState<unknown>(props.initialSession?.options);
 
   const linkRef = useRef<OnlineLink | null>(null);
   const sessionRef = useRef<Session | null>(props.initialSession);
@@ -107,9 +110,18 @@ export function OnlinePlay(props: Props) {
           if (sg && Array.isArray(msg.session.log) && !replay(sg, msg.session).error) setSession(msg.session);
           break;
         }
-        case "rematch":
-          setSession(makeSession(cur.gameId, cur.options, msg.seed));
-          showToast("もう一局はじめます");
+        case "options":
+          setPendingOptions(msg.options);
+          break;
+        case "start":
+          setSession(makeSession(cur.gameId, msg.options, msg.seed));
+          setPendingOptions(msg.options);
+          setReadyFlag(true);
+          showToast("対局をはじめます");
+          break;
+        case "setup":
+          setReadyFlag(false);
+          setPendingOptions(cur.options);
           break;
       }
     };
@@ -121,8 +133,10 @@ export function OnlinePlay(props: Props) {
         setIsHost(w.role === "host");
         setSeat(w.seat);
         const cur = sessionRef.current;
-        if (!cur || cur.gameId !== w.room.gameId) setSession(makeSession(w.room.gameId, w.room.options, w.room.seed));
-        else save();
+        if (!cur || cur.gameId !== w.room.gameId) {
+          setSession(makeSession(w.room.gameId, w.room.options, w.room.seed));
+          setPendingOptions(w.room.options);
+        } else save();
       },
       onPhase: (p) => setPhase(p),
       onOpen: () => {
@@ -144,6 +158,7 @@ export function OnlinePlay(props: Props) {
   const replayed = useMemo(() => (game && session ? replay(game, session) : null), [game, session]);
   const result = replayed?.result ?? null;
   const started = everConnected || (session?.log.length ?? 0) > 0;
+  const ready = readyFlag || (session?.log.length ?? 0) > 0;
 
   // ---- 切断から 60 秒で終了 ----
   const lost = started && phase !== "connected" && !result && !peerGone && !error;
@@ -253,14 +268,33 @@ export function OnlinePlay(props: Props) {
     sound.end();
   }
 
-  function rematch() {
+  /** もう一局：対局前の設定に戻る（相手の画面も戻る） */
+  function backToSetup() {
+    const link = linkRef.current;
+    const cur = sessionRef.current;
+    if (!link || !cur || phase !== "connected") return;
+    link.send({ t: "setup" });
+    setPendingOptions(cur.options);
+    setReadyFlag(false);
+  }
+
+  function changeOptions(options: unknown) {
+    setPendingOptions(options);
+    linkRef.current?.send({ t: "options", options });
+  }
+
+  function startGame() {
     const link = linkRef.current;
     const cur = sessionRef.current;
     if (!link || !cur || phase !== "connected") return;
     const seed = Math.floor(Math.random() * 0x7fffffff);
-    link.send({ t: "rematch", seed });
-    setSession(makeSession(cur.gameId, cur.options, seed));
+    const options = pendingOptions ?? cur.options;
+    link.send({ t: "start", seed, options });
+    setSession(makeSession(cur.gameId, options, seed));
+    setReadyFlag(true);
   }
+
+  const Editor = game.OptionsEditor;
 
   const ended = peerGone || timedOut;
 
@@ -272,11 +306,27 @@ export function OnlinePlay(props: Props) {
           myPlayer={seat}
           onAction={handleAction}
           onResign={handleResign}
-          disabled={!!result || phase !== "connected" || ended}
+          disabled={!!result || phase !== "connected" || ended || !ready}
           playerLabels={labels}
         />
 
-        {result && !ended && (
+        {!ready && !ended && (
+          <div className="result setup-panel" role="dialog" aria-label="対局前の設定">
+            {Editor ? (
+              <Editor options={pendingOptions ?? session.options} onChange={changeOptions} playerLabels={labels} />
+            ) : (
+              <p className="result-title">対局をはじめます</p>
+            )}
+            <p className="result-reason">どちらの画面から選んでも、相手の画面に反映されます</p>
+            <div className="button-row">
+              <button className="btn btn-primary" onClick={startGame} disabled={phase !== "connected"}>
+                はじめる
+              </button>
+            </div>
+          </div>
+        )}
+
+        {ready && result && !ended && (
           <div className="result" role="dialog" aria-label="対局結果">
             <p className={"result-title" + (result.winner === null ? "" : ` result-p${result.winner}`)}>
               {result.winner === null ? "引き分け" : result.winner === seat ? "あなたの勝ち" : `${labels[result.winner]}の勝ち`}
@@ -284,7 +334,7 @@ export function OnlinePlay(props: Props) {
             <p className="result-reason">{result.reason}</p>
             <div className="button-row">
               <button className="btn btn-quiet" onClick={leave}>トップへ</button>
-              <button className="btn btn-primary" onClick={rematch} disabled={phase !== "connected"}>もう一局</button>
+              <button className="btn btn-primary" onClick={backToSetup} disabled={phase !== "connected"}>もう一局</button>
             </div>
           </div>
         )}
@@ -328,7 +378,7 @@ export function OnlinePlay(props: Props) {
               <span>部屋 {props.code}</span>
               <span>
                 あなたは{myLabel}
-                {turn === seat && !result && phase === "connected" ? "（あなたの番）" : ""}
+                {ready && turn === seat && !result && phase === "connected" ? "（あなたの番）" : ""}
               </span>
             </span>
             <button className="btn-text" onClick={() => setConfirmExit(true)}>トップへ</button>

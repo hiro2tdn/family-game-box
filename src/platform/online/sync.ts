@@ -16,8 +16,12 @@ export type PeerMessage =
   | { t: "sync"; session: Session }
   /** 食い違ったので全体を送ってほしい */
   | { t: "need-sync" }
-  /** もう一局（同じ設定で、このシードから始める） */
-  | { t: "rematch"; seed: number };
+  /** 対局前の設定（先手など）を変えた。相手の画面にも反映する */
+  | { t: "options"; options: unknown }
+  /** この設定・このシードで対局をはじめる */
+  | { t: "start"; seed: number; options: unknown }
+  /** もう一局：対局前の設定に戻る（同じ部屋のまま、先手などを選び直せる） */
+  | { t: "setup" };
 
 export interface Progress {
   len: number;

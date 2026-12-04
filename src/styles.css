@@ -132,6 +132,10 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 
 .btn-wide { width: 100%; min-height: 56px; font-size: 1.05rem; }
 .btn:disabled { opacity: 0.55; }
+.setup-block { display: grid; gap: 12px; padding: 16px; border-radius: 18px; background: rgba(255, 255, 255, 0.7); }
+.setup-heading { margin: 0; font-family: var(--display); font-weight: 400; font-size: 1.15rem; }
+.setup-note { margin: 0; color: var(--ink-dim); font-size: 0.9rem; }
+.setup-panel .choice-group legend { text-align: center; width: 100%; }
 .setup-error { margin: 0; color: var(--alert); font-weight: 700; }
 
 /* ---- オンライン対戦：待機・接続中 ---- */

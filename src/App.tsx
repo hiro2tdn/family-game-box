@@ -110,7 +110,8 @@ export function App() {
             onChange={(options) => setScreen({ ...screen, options })}
             onStart={() => setScreen({ name: "play", game: screen.game, session: newSession(screen.game, screen.options) })}
             onCreateRoom={async () => {
-              const room = await createRoom(screen.game.id, screen.options);
+              // 先手などの設定は、部屋に2人そろってから決める
+              const room = await createRoom(screen.game.id, screen.game.defaultOptions);
               setScreen({ name: "online", code: room.code, token: room.token, session: null });
             }}
             onBack={goTop}
@@ -206,12 +207,18 @@ function SetupScreen(props: {
   return (
     <section className="setup">
       <p className="setup-desc">{game.description}</p>
-      {Editor && <Editor options={props.options} onChange={props.onChange} playerLabels={PLAYER_LABELS} />}
-      <fieldset className="choice-group">
-        <legend>どこで遊ぶ？</legend>
+
+      <div className="setup-block">
+        <h2 className="setup-heading">この端末で、向かい合って遊ぶ</h2>
+        {Editor && <Editor options={props.options} onChange={props.onChange} playerLabels={PLAYER_LABELS} />}
         <button className="btn btn-primary btn-wide" onClick={props.onStart}>
-          この端末で、向かい合って遊ぶ
+          はじめる
         </button>
+      </div>
+
+      <div className="setup-block">
+        <h2 className="setup-heading">オンラインで遊ぶ</h2>
+        <p className="setup-note">部屋を作って、相手にリンクを送ります。先手は2人そろってから決めます。</p>
         <button
           className="btn btn-primary btn-wide"
           disabled={creating}
@@ -226,10 +233,11 @@ function SetupScreen(props: {
             }
           }}
         >
-          {creating ? "部屋を作っています…" : "部屋を作って、オンラインで遊ぶ"}
+          {creating ? "部屋を作っています…" : "部屋を作る"}
         </button>
         {error && <p className="setup-error" role="alert">{error}</p>}
-      </fieldset>
+      </div>
+
       <div className="button-row">
         <button className="btn btn-quiet" onClick={props.onBack}>もどる</button>
       </div>
