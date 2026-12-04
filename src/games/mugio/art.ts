@@ -19,8 +19,6 @@ import sniff from "./art/cards/sniff.svg?url";
 import sleep from "./art/cards/sleep.svg?url";
 import ally from "./art/cards/ally.svg?url";
 import trade from "./art/cards/trade.svg?url";
-import pass from "./art/cards/pass.svg?url";
-import lottery from "./art/cards/lottery.svg?url";
 import peek from "./art/cards/peek.svg?url";
 import secret from "./art/cards/secret.svg?url";
 import nap from "./art/cards/nap.svg?url";
@@ -40,8 +38,6 @@ export const CARD_ART: Record<CardKind, string> = {
   sleep,
   ally,
   trade,
-  pass,
-  lottery,
   peek,
   secret,
   nap,
