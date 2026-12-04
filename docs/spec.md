@@ -96,3 +96,4 @@
 | ゲーム | id | 仕様書 |
 |---|---|---|
 | いぬねこしょうぎ | `inuneko` | [games/inuneko.md](games/inuneko.md) |
+| リバーシ | `reversi` | [games/reversi.md](games/reversi.md) |
