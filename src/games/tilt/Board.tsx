@@ -312,25 +312,15 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<TiltSt
       };
       for (const t of c.traps) hole(t, c.trapR, "rgba(110,70,40,0.7)");
       hole(c.goal, c.goalR, "#f2c14e");
-      // ゴールの旗とむぎお
+      // ゴールのそばでむぎおが待つ（コースからはみ出さないように）
       const gq = at(c.goal);
-      const side = c.goal.x < 0.5 ? 1 : -1;
-      ctx.strokeStyle = "#5b4630";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(gq.x, gq.y);
-      ctx.lineTo(gq.x, gq.y - c.goalR * u * 2.4);
-      ctx.stroke();
-      ctx.fillStyle = "#d4463c";
-      ctx.beginPath();
-      ctx.moveTo(gq.x, gq.y - c.goalR * u * 2.4);
-      ctx.lineTo(gq.x + side * c.goalR * u * 1.3, gq.y - c.goalR * u * 2);
-      ctx.lineTo(gq.x, gq.y - c.goalR * u * 1.6);
-      ctx.fill();
       const m = mugio.current;
       if (m?.complete && m.naturalWidth) {
-        const ms = c.goalR * u * 2.6;
-        ctx.drawImage(m, gq.x - side * c.goalR * u * 1.1 - ms / 2, gq.y - ms * 0.85, ms, ms);
+        const ms = c.goalR * u * 2;
+        const side = c.goal.x < 0.5 ? 1 : -1;
+        const mx = Math.max(0, Math.min(w - ms, gq.x + side * c.goalR * u * 1.05 - ms / 2));
+        const my = Math.max(0, Math.min(h - ms, gq.y - ms * 0.95));
+        ctx.drawImage(m, mx, my, ms, ms);
       }
 
       // ボール
