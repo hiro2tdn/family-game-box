@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <title>ごちそう（骨つき肉）</title>
-  <path d="M38 38 L50 50" stroke="#fffaf0" stroke-width="7" stroke-linecap="round"/>
-  <g fill="#fffaf0" stroke="#b58a5a" stroke-width="2.5"><circle cx="54" cy="49" r="5"/><circle cx="49" cy="54" r="5"/></g>
-  <path d="M38 38 L50 50" stroke="#fffaf0" stroke-width="5" stroke-linecap="round"/>
-  <path d="M8 26 Q8 8 26 8 Q44 8 44 28 Q44 44 28 44 Q8 44 8 26 Z" fill="#c8553d" stroke="#8a2f22" stroke-width="3"/>
-  <path d="M15 22 Q18 14 27 14" stroke="#f08a6e" stroke-width="4" fill="none" stroke-linecap="round"/>
-  <path d="M52 6 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2 z" fill="#ffd34a"/>
-</svg>

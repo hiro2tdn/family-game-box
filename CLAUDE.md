@@ -34,7 +34,7 @@
 - `src/styles.css`：共通の見た目。ゲームごとの見た目は `src/games/<id>/style.css`（`Board.tsx` で読み込む）
 - `src/games/inuneko/`：いぬねこ将棋（ルールは `engine.ts`、駒は `pieces.json`、画面は `Board.tsx`）
 - `src/games/reversi/`：リバーシ（ひとりなら CPU と。CPU は `cpu.ts`。いぬねこ将棋も同じ）
-- `src/games/mugio/`：むぎおのおやつ探し（2〜4人。足りない分は CPU）
+- `src/games/life/`：じんせいすごろく（2〜4人。足りない分は CPU）
 - `tests/`：`npm test` で実行（`tsx` で動く純粋なロジックだけを読み込むこと。React や `import.meta.glob` を使うファイルを読むと失敗する）
 
 # ゲームを追加するとき

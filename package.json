@@ -8,7 +8,7 @@
     "build": "tsc --noEmit && tsc --noEmit -p tsconfig.worker.json && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.worker.json",
-    "test": "tsx tests/inuneko.test.ts && tsx tests/reversi.test.ts && tsx tests/online.test.ts && tsx tests/mugio.test.ts"
+    "test": "tsx tests/inuneko.test.ts && tsx tests/reversi.test.ts && tsx tests/online.test.ts && tsx tests/life.test.ts"
   },
   "dependencies": {
     "react": "^18.3.1",

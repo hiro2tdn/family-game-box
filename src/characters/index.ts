@@ -7,7 +7,7 @@ import mameshiba from "./mameshiba.svg?url";
 import munchkin from "./munchkin.svg?url";
 
 export const CHARACTER_ICONS = {
-  /** むぎお（いぬチームの王・むぎおのおやつ探しの主役） */
+  /** むぎお（いぬチームの王。じんせいすごろくでは勝った人の所で踊る） */
   mugio,
   /** 豆柴 */
   mameshiba,
