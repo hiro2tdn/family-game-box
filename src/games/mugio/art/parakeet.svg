@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>インコ</title>
+  <ellipse cx="32" cy="36" rx="22" ry="23" fill="#6cc04a"/>
+  <path d="M12 32 Q14 10 32 10 Q50 10 52 32 Q44 26 32 26 Q20 26 12 32 Z" fill="#f2dc4a"/>
+  <path d="M16 20 q4 -2 8 0 M40 20 q4 -2 8 0 M26 15 q4 -2 8 0" stroke="#3a3a2a" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+  <circle cx="22" cy="34" r="3" fill="#1d1d1d"/><circle cx="42" cy="34" r="3" fill="#1d1d1d"/>
+  <circle cx="22.8" cy="33.2" r="1" fill="#fff"/><circle cx="42.8" cy="33.2" r="1" fill="#fff"/>
+  <path d="M26 38 Q32 34 38 38 Q36 47 32 49 Q28 47 26 38 Z" fill="#f0a63a"/>
+  <path d="M27 36.5 Q32 33.5 37 36.5" stroke="#7ab0e0" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+  <circle cx="16" cy="44" r="3" fill="#4a8fd8"/><circle cx="48" cy="44" r="3" fill="#4a8fd8"/>
+</svg>

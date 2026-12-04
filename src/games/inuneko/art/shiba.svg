@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>柴犬（大人の赤柴）</title>
+  <!-- 首まわりのふさふさ -->
+  <path d="M8 44 Q10 58 32 60 Q54 58 56 44 Q44 50 32 50 Q20 50 8 44 Z" fill="#fff6ea"/>
+  <!-- 立ち耳 -->
+  <path d="M11 24 L13 4 L27 14 Z" fill="#c8701f"/>
+  <path d="M53 24 L51 4 L37 14 Z" fill="#c8701f"/>
+  <path d="M15 20 L16 10 L23.5 15.5 Z" fill="#f3c9a0"/>
+  <path d="M49 20 L48 10 L40.5 15.5 Z" fill="#f3c9a0"/>
+  <!-- 顔（豆柴より面長） -->
+  <path d="M10 32 Q12 12 32 12 Q52 12 54 32 Q54 50 32 54 Q10 50 10 32 Z" fill="#d67d27"/>
+  <!-- 裏白 -->
+  <path d="M14 38 Q21 31 32 37 Q43 31 50 38 Q46 53 32 54 Q18 53 14 38 Z" fill="#fff6ea"/>
+  <ellipse cx="23" cy="24" rx="3" ry="1.7" fill="#fff6ea"/>
+  <ellipse cx="41" cy="24" rx="3" ry="1.7" fill="#fff6ea"/>
+  <!-- 目 -->
+  <ellipse cx="23" cy="30" rx="2.5" ry="2.7" fill="#2b1d14"/>
+  <ellipse cx="41" cy="30" rx="2.5" ry="2.7" fill="#2b1d14"/>
+  <circle cx="23.8" cy="29.1" r="0.85" fill="#fff"/><circle cx="41.8" cy="29.1" r="0.85" fill="#fff"/>
+  <ellipse cx="32" cy="40" rx="3.4" ry="2.5" fill="#2b1d14"/>
+  <path d="M32 42.3 v2.4 M32 44.7 q-2.8 2.4 -5.2 0.4 M32 44.7 q2.8 2.4 5.2 0.4" stroke="#2b1d14" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+</svg>

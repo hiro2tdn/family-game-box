@@ -14,15 +14,14 @@
 .mg-player-text { flex: 1; min-width: 0; display: grid; line-height: 1.2; }
 .mg-player-text strong { font-weight: 700; font-size: 0.76rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mg-player-text > span { display: flex; align-items: center; gap: 3px; flex-wrap: wrap; font-size: 0.7rem; color: var(--ink-dim); }
-.mg-avatar { flex: none; width: 26px; height: 26px; border-radius: 50%; background: #fdf3e3; display: grid; place-items: center; font-size: 1.1rem; line-height: 1; }
-img.mg-avatar { padding: 2px; }
+.mg-avatar { flex: none; width: 26px; height: 26px; padding: 2px; border-radius: 50%; background: #fdf3e3; }
 .mg-backs { display: inline-flex; align-items: center; gap: 2px; flex-wrap: wrap; }
 .mg-back { width: 11px; height: 15px; border-radius: 3px; border: 1.5px solid var(--ink); background: repeating-linear-gradient(45deg, #f3c27a 0 4px, #e9a957 4px 8px); }
 .mg-back-count { font-family: var(--display); font-size: 0.8rem; color: var(--ink); }
 .mg-next { position: absolute; top: -8px; left: 6px; padding: 0 6px; border-radius: 8px; font-size: 0.62rem; font-weight: 700; background: var(--ink); color: #fff; }
 .mg-tag { position: absolute; top: -8px; right: 6px; padding: 0 6px; border-radius: 8px; font-size: 0.65rem; font-weight: 700; background: #c98a4f; color: #fff; }
 .mg-me-head .mg-tag { position: static; }
-.mg-me-head .mg-avatar { width: 32px; height: 32px; font-size: 1.3rem; }
+.mg-me-head .mg-avatar { width: 32px; height: 32px; }
 
 /* カード */
 .mg-card {
@@ -30,17 +29,20 @@ img.mg-avatar { padding: 2px; }
   width: 100%; height: 100%; padding: 4px 2px;
   border-radius: 10px; border: 3px solid var(--tone-ink); background: var(--tone-soft);
   box-shadow: 0 3px 0 var(--tone-ink);
+  overflow: hidden;
+  /* 名前の文字の大きさをカードの幅に合わせる */
+  container-type: inline-size;
 }
-.mg-card-symbol { font-size: 1.7rem; line-height: 1.1; }
-.mg-card-art { width: 62%; height: auto; }
-.mg-card-name { font-size: 0.7rem; font-weight: 700; line-height: 1.2; text-align: center; word-break: keep-all; }
+.mg-card-art { width: 60%; height: auto; }
+/* 名前は決めた所（<wbr>）でだけ折り返す。1行は4文字までなので、幅の 1/4.6 を上限に */
+.mg-card-name { max-width: 100%; font-size: min(0.7rem, 21cqi); font-weight: 700; line-height: 1.2; text-align: center; word-break: keep-all; overflow-wrap: anywhere; }
 .mg-card-small {
   flex: none; flex-direction: row; width: auto; height: auto; padding: 0 5px; gap: 2px;
   border-width: 2px; border-radius: 7px; box-shadow: none; vertical-align: middle;
+  container-type: normal;
 }
-.mg-card-small .mg-card-symbol { font-size: 0.85rem; }
 .mg-card-small .mg-card-art { width: 14px; }
-.mg-card-small .mg-card-name { font-size: 0.65rem; }
+.mg-card-small .mg-card-name { font-size: 0.65rem; white-space: nowrap; }
 .mg-backs .mg-card-small .mg-card-name { display: none; }
 .mg-tone-mugio { --tone-ink: #b0702f; --tone-soft: #ffe3bf; }
 .mg-tone-hunt { --tone-ink: var(--p1-ink); --tone-soft: #d9e8fb; }
@@ -88,7 +90,7 @@ img.mg-avatar { padding: 2px; }
 .mg-guide-cards li.is-focus { background: #fff6d6; box-shadow: inset 0 0 0 2px #e0a800; }
 .mg-guide-cards strong { color: var(--ink); font-size: 0.95rem; }
 .mg-guide-count { margin-left: 6px; font-size: 0.75rem; }
-.mg-guide-card { flex: none; width: 56px; aspect-ratio: 5 / 7; }
+.mg-guide-card { flex: none; width: 60px; aspect-ratio: 5 / 7; }
 .mg-detail { display: grid; gap: 6px; padding: 8px; border-radius: 12px; background: #fffdf6; border: 2px solid rgba(38, 50, 79, 0.15); animation: mg-in 200ms ease-out; }
 .mg-detail-text { margin: 0; font-size: 0.82rem; line-height: 1.5; color: var(--ink-dim); }
 .mg-detail-text strong { color: var(--ink); font-size: 0.95rem; }

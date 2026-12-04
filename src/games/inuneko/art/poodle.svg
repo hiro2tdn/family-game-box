@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>プードル（ブラウン）</title>
+  <!-- 耳のぽんぽん -->
+  <g fill="#7a4a2c">
+    <circle cx="12" cy="34" r="7"/><circle cx="11" cy="43" r="6.5"/>
+    <circle cx="52" cy="34" r="7"/><circle cx="53" cy="43" r="6.5"/>
+  </g>
+  <!-- 頭の上の大きなぽんぽん -->
+  <g fill="#9a613b">
+    <circle cx="32" cy="11" r="8"/><circle cx="23" cy="14" r="7"/><circle cx="41" cy="14" r="7"/>
+    <circle cx="27" cy="20" r="7"/><circle cx="37" cy="20" r="7"/>
+  </g>
+  <!-- 顔（細め） -->
+  <ellipse cx="32" cy="36" rx="14" ry="15" fill="#b5784c"/>
+  <!-- 鼻先 -->
+  <ellipse cx="32" cy="44" rx="8" ry="7" fill="#c99067"/>
+  <circle cx="26" cy="33" r="2.8" fill="#2b1d14"/><circle cx="38" cy="33" r="2.8" fill="#2b1d14"/>
+  <circle cx="26.8" cy="32.2" r="0.9" fill="#fff"/><circle cx="38.8" cy="32.2" r="0.9" fill="#fff"/>
+  <ellipse cx="32" cy="41" rx="3" ry="2.3" fill="#2b1d14"/>
+  <path d="M32 43.2 v2 M32 45.2 q-2.2 1.8 -4 0.4 M32 45.2 q2.2 1.8 4 0.4" stroke="#2b1d14" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+  <!-- リボン -->
+  <path d="M26 7 l6 4 l6 -4 v8 l-6 -4 l-6 4 z" fill="#e2566f"/>
+  <circle cx="32" cy="11" r="1.8" fill="#c23a55"/>
+</svg>

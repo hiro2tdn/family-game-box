@@ -2,13 +2,11 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { BoardProps } from "../../platform/types";
 import { sound } from "../../platform/sound";
 import { ResignButton } from "../../platform/ui/ResignButton";
-import { CHARACTER_ICONS } from "../../characters";
+import { CARD_ART, CPU_ART, HUMAN_ART } from "./art";
 import {
   actorPos,
   CARD_DEFS,
   cannotPlay,
-  CPU_SYMBOLS,
-  HUMAN_SYMBOLS,
   kindOf,
   needsGive,
   posOfSeat,
@@ -22,30 +20,28 @@ import "./style.css";
 /** CPU の手が1つずつ見えるように、記録を少しずつ出す間隔（ミリ秒） */
 const REVEAL_MS = 750;
 
-const HUMAN_ICONS = [CHARACTER_ICONS.mameshiba, CHARACTER_ICONS.munchkin];
-const mugioIcon = CHARACTER_ICONS.mugio;
+const mugioIcon = CARD_ART.mugio;
 
 function Avatar({ player }: { player: Player }) {
-  if (player.seat !== null && HUMAN_ICONS[player.seat]) {
-    return <img className="mg-avatar" src={HUMAN_ICONS[player.seat]} alt="" aria-hidden />;
-  }
-  return (
-    <span className="mg-avatar mg-avatar-cpu" aria-hidden>
-      {(player.seat !== null ? HUMAN_SYMBOLS[player.seat] : CPU_SYMBOLS[player.name]) || "🙂"}
-    </span>
-  );
+  const src = player.seat !== null ? HUMAN_ART[player.seat] : CPU_ART[player.name];
+  return <img className="mg-avatar" src={src} alt="" aria-hidden />;
 }
 
 function CardFace({ kind, small }: { kind: CardKind; small?: boolean }) {
   const def = CARD_DEFS[kind];
+  // 長い名前は「|」の所でだけ折り返す（カードの幅からはみ出さないように）
+  const parts = def.label.split("|");
   return (
     <span className={`mg-card mg-tone-${def.tone}` + (small ? " mg-card-small" : "")}>
-      {kind === "mugio" ? (
-        <img className="mg-card-art" src={mugioIcon} alt="" aria-hidden />
-      ) : (
-        <span className="mg-card-symbol" aria-hidden>{def.symbol}</span>
-      )}
-      <span className="mg-card-name">{def.name}</span>
+      <img className="mg-card-art" src={CARD_ART[kind]} alt="" aria-hidden />
+      <span className="mg-card-name">
+        {parts.map((p, i) => (
+          <span key={i}>
+            {i > 0 && <wbr />}
+            {p}
+          </span>
+        ))}
+      </span>
     </span>
   );
 }

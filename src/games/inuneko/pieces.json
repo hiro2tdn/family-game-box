@@ -15,12 +15,11 @@
       "looks": [
         {
           "name": "むぎお",
-          "symbol": "🐶",
           "icon": "mugio"
         },
         {
           "name": "メインクーン",
-          "symbol": "🐱"
+          "icon": "mainecoon"
         }
       ],
       "isKing": true,
@@ -41,11 +40,11 @@
       "looks": [
         {
           "name": "プードル",
-          "symbol": "🐩"
+          "icon": "poodle"
         },
         {
           "name": "シャム",
-          "symbol": "🐈"
+          "icon": "siamese"
         }
       ],
       "isKing": false,
@@ -62,11 +61,11 @@
       "looks": [
         {
           "name": "ダックス",
-          "symbol": "🦮"
+          "icon": "dachshund"
         },
         {
           "name": "ボンベイ",
-          "symbol": "🐈‍⬛"
+          "icon": "bombay"
         }
       ],
       "isKing": false,
@@ -83,12 +82,10 @@
       "looks": [
         {
           "name": "豆柴",
-          "symbol": "🐾",
           "icon": "mameshiba"
         },
         {
           "name": "マンチカン",
-          "symbol": "🐾",
           "icon": "munchkin"
         }
       ],
@@ -103,11 +100,11 @@
       "looks": [
         {
           "name": "柴犬",
-          "symbol": "🐕"
+          "icon": "shiba"
         },
         {
           "name": "ラグドール",
-          "symbol": "😺"
+          "icon": "ragdoll"
         }
       ],
       "isKing": false,

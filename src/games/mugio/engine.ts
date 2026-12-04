@@ -7,8 +7,8 @@ import type { CardKind, LogLine, MugioAction, MugioOptions, MugioResult, MugioSt
 
 export interface CardDef {
   name: string;
-  /** カードの絵（むぎおだけはオリジナルの絵を使う） */
-  symbol: string;
+  /** カードの中に出す名前（長い名前は「|」で区切った所で折り返せる。絵は art.ts の CARD_ART） */
+  label: string;
   /** 効果の説明（カードを選んだときに出す） */
   text: string;
   /** 1人を指名するか */
@@ -20,18 +20,18 @@ export interface CardDef {
 }
 
 export const CARD_DEFS: Record<CardKind, CardDef> = {
-  start: { name: "スタート", symbol: "🍪", text: "これを持っている人から始めます。最初の番にこれを出します。出しても何も起きません。", target: false, give: false, tone: "plain" },
-  mugio: { name: "むぎお", symbol: "🐶", text: "これを持っている人が、むぎおを隠している人。手札がこの1枚だけのときに出せます。出せたら、むぎおは逃げ切り！ むぎおチームの勝ちです。", target: false, give: false, tone: "mugio" },
-  found: { name: "ずばり当てる", symbol: "🔍", text: "1人を指名。その人が「むぎお」を持っていたら、当てた側の勝ち。外れたら何も起きません。「当てられガード」を持っている人には効きません。1周目は出せません。", target: true, give: false, tone: "hunt" },
-  sniff: { name: "1枚くんくん", symbol: "👃", text: "1人を指名して、その人の手札を1枚だけランダムに見ます（自分だけ見られます）。それが「むぎお」なら、当てた側の勝ち。1周目は出せません。", target: true, give: false, tone: "hunt" },
-  sleep: { name: "当てられガード", symbol: "🛡️", text: "手札に持っている間は、「ずばり当てる」で当てられません。出しても何も起きません。", target: false, give: false, tone: "plain" },
-  ally: { name: "むぎおの味方", symbol: "🤝", text: "出すと、むぎおの味方になります（みんなに分かります）。むぎおが逃げ切れば勝ち、見つかったら負けです。", target: false, give: false, tone: "mugio" },
-  trade: { name: "1枚交換", symbol: "🔄", text: "1人を指名して、お互いに1枚ずつ選んで交換します。", target: true, give: true, tone: "move" },
-  pass: { name: "みんな次へ1枚", symbol: "🎁", text: "全員が手札を1枚選んで、次の番の人に渡します。", target: false, give: true, tone: "move" },
-  lottery: { name: "前の人から1枚", symbol: "🎟️", text: "全員が、一つ前の番の人の手札から1枚ランダムに引きます。", target: false, give: false, tone: "move" },
-  peek: { name: "手札全部見る", symbol: "👀", text: "1人を指名して、その人の手札を全部こっそり見ます（自分だけ見られます）。", target: true, give: false, tone: "info" },
-  secret: { name: "むぎおのありか", symbol: "🤫", text: "今「むぎお」を持っている人が、自分だけに分かります。", target: false, give: false, tone: "info" },
-  nap: { name: "何もなし", symbol: "☀️", text: "何も起きません。", target: false, give: false, tone: "plain" },
+  start: { name: "スタート", label: "スタート", text: "これを持っている人から始めます。最初の番にこれを出します。出しても何も起きません。", target: false, give: false, tone: "plain" },
+  mugio: { name: "むぎお", label: "むぎお", text: "これを持っている人が、むぎおを隠している人。手札がこの1枚だけのときに出せます。出せたら、むぎおは逃げ切り！ むぎおチームの勝ちです。", target: false, give: false, tone: "mugio" },
+  found: { name: "ずばり当てる", label: "ずばり|当てる", text: "1人を指名。その人が「むぎお」を持っていたら、当てた側の勝ち。外れたら何も起きません。「当てられガード」を持っている人には効きません。1周目は出せません。", target: true, give: false, tone: "hunt" },
+  sniff: { name: "1枚くんくん", label: "1枚|くんくん", text: "1人を指名して、その人の手札を1枚だけランダムに見ます（自分だけ見られます）。それが「むぎお」なら、当てた側の勝ち。1周目は出せません。", target: true, give: false, tone: "hunt" },
+  sleep: { name: "当てられガード", label: "当てられ|ガード", text: "手札に持っている間は、「ずばり当てる」で当てられません。出しても何も起きません。", target: false, give: false, tone: "plain" },
+  ally: { name: "むぎおの味方", label: "むぎおの|味方", text: "出すと、むぎおの味方になります（みんなに分かります）。むぎおが逃げ切れば勝ち、見つかったら負けです。", target: false, give: false, tone: "mugio" },
+  trade: { name: "1枚交換", label: "1枚交換", text: "1人を指名して、お互いに1枚ずつ選んで交換します。", target: true, give: true, tone: "move" },
+  pass: { name: "みんな次へ1枚", label: "みんな|次へ1枚", text: "全員が手札を1枚選んで、次の番の人に渡します。", target: false, give: true, tone: "move" },
+  lottery: { name: "前の人から1枚", label: "前の人|から1枚", text: "全員が、一つ前の番の人の手札から1枚ランダムに引きます。", target: false, give: false, tone: "move" },
+  peek: { name: "手札全部見る", label: "手札|全部見る", text: "1人を指名して、その人の手札を全部こっそり見ます（自分だけ見られます）。", target: true, give: false, tone: "info" },
+  secret: { name: "むぎおのありか", label: "むぎおの|ありか", text: "今「むぎお」を持っている人が、自分だけに分かります。", target: false, give: false, tone: "info" },
+  nap: { name: "何もなし", label: "何もなし", text: "何も起きません。", target: false, give: false, tone: "plain" },
 };
 
 /**
@@ -80,11 +80,7 @@ export const MAX_HUMANS = 6;
 
 /** 人の席ごとの呼び名（部屋の中の設定の「あなたのキャラ」） */
 export const HUMAN_NAMES = ["豆柴", "マンチカン", "パンダ", "きつね", "ペンギン", "くま"];
-/** 人の絵（席0・1はオリジナルの絵。席2からは絵文字） */
-export const HUMAN_SYMBOLS = ["", "", "🐼", "🦊", "🐧", "🐻"];
 export const CPU_NAMES = ["うさぎ", "ハムスター", "インコ", "カメ", "ひよこ"];
-/** CPU の絵（人はオリジナルの絵を使う） */
-export const CPU_SYMBOLS: Record<string, string> = { うさぎ: "🐰", ハムスター: "🐹", インコ: "🦜", カメ: "🐢", ひよこ: "🐤" };
 
 // ---------------------------------------------------------------------------
 // 乱数（シードから決まる。両端末で同じ結果になる）
