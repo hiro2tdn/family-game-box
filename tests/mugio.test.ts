@@ -5,6 +5,7 @@ import {
   cannotPlay,
   cpuRange,
   createInitialState,
+  deckFor,
   getTurn,
   holderOf,
   needsGive,
@@ -226,6 +227,19 @@ test("どんな配りでも最後まで進み、必ず決着する（人もラ�
   }
   assert.ok(outcomes.caught > 0 && outcomes.escaped > 0, `どちらの決着もありうる ${JSON.stringify(outcomes)}`);
   console.log(`    決着：見つかった ${outcomes.caught} / 逃げきった ${outcomes.escaped}`);
+});
+
+test("配るカード：人数×4枚。バランス調整で「ずばり当てる」の枚数を人数ごとに変える", () => {
+  const count = (n: number, k: CardKind) => deckFor(n).filter((c) => c === k).length;
+  for (let n = 3; n <= 6; n++) {
+    assert.equal(deckFor(n).length, n * 4);
+    for (const k of ["start", "mugio", "found", "sleep"] as CardKind[]) assert.ok(count(n, k) >= 1);
+    assert.equal(count(n, "start"), 1);
+    assert.equal(count(n, "mugio"), 1);
+  }
+  assert.deepEqual([3, 4, 5, 6].map((n) => count(n, "found")), [1, 1, 2, 2]);
+  assert.deepEqual([3, 4, 5, 6].map((n) => count(n, "ally")), [1, 2, 3, 3]);
+  assert.deepEqual([3, 4, 5, 6].map((n) => count(n, "nap")), [1, 3, 2, 3]);
 });
 
 test("人数に合わせて CPU の人数を3〜6人に収める", () => {
