@@ -153,9 +153,12 @@ export function OnlinePlay(props: Props) {
     setLobbyState(l);
   }, []);
 
+  const toastTimer = useRef(0);
   const toast = useCallback((text: string) => {
     setMessage(text);
-    window.setTimeout(() => setMessage(null), 2200);
+    // 前のお知らせを消す時計は止める（あとから出したお知らせが、すぐ消えないように）
+    window.clearTimeout(toastTimer.current);
+    toastTimer.current = window.setTimeout(() => setMessage(null), 2200);
   }, []);
 
   /** host なら全員（except を除く）へ、guest なら host へ送る */
@@ -229,8 +232,8 @@ export function OnlinePlay(props: Props) {
             link.send({ t: "sync", match: cur }, from);
             return;
           }
+          // 画面がゲーム中に切り替わるので、お知らせは出さない
           setMatch(m);
-          toast("対局を始めます");
           if (host) share({ t: "start", match: m }, from);
           break;
         }

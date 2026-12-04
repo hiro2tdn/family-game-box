@@ -96,6 +96,12 @@ function drawTerrain(c: Course, w: number, h: number): HTMLCanvasElement {
   return canvas;
 }
 
+/** 席の人の顔の絵（動物の名前ならその動物、自分で入れた名前なら席ごとの絵） */
+function faceOf(name: string, seat: number): string {
+  const k = HUMAN_NAMES.indexOf(name);
+  return FACE_ART[k >= 0 ? k : seat % FACE_ART.length];
+}
+
 function loadImage(src: string): HTMLImageElement {
   const img = new Image();
   img.src = src;
@@ -217,10 +223,7 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<TiltSt
   const faces = useRef<HTMLImageElement[]>([]);
   const mugio = useRef<HTMLImageElement | null>(null);
   useEffect(() => {
-    faces.current = state.names.map((name, i) => {
-      const k = HUMAN_NAMES.indexOf(name);
-      return loadImage(FACE_ART[k >= 0 ? k : i % FACE_ART.length]);
-    });
+    faces.current = state.names.map((name, i) => loadImage(faceOf(name, i)));
     mugio.current = loadImage(MUGIO_ART);
   }, [state.names]);
 
@@ -366,36 +369,42 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<TiltSt
       }
 
       // ボール
+      const tags: { x: number; y: number; seat: number; mine: boolean }[] = [];
       const ball = (p: Point, seat: number, mine: boolean, scale: number) => {
         const q = at(p);
         // 高い所ではボールが大きく（近く）見え、影が離れる。低い所では小さく
         const lift = Math.max(-0.05, Math.min(0.12, heightAt(c, p.x, p.y)));
         const r = BALL_R * u * scale * (1 + lift * 3.5);
         if (r <= 0.5) return;
-        ctx.globalAlpha = mine ? 1 : 0.7;
+        const color = COLORS[seat % COLORS.length];
+        ctx.globalAlpha = mine ? 1 : 0.85;
         ctx.fillStyle = `rgba(0,0,0,${0.28 - Math.max(0, lift) * 1.2})`;
         ctx.beginPath();
         const off = 0.25 + Math.max(0, lift) * 9;
         ctx.ellipse(q.x + r * off, q.y + r * (0.3 + off), r, r * 0.8, 0, 0, Math.PI * 2);
         ctx.fill();
+        // ボールはその人の色。まん中に動物の顔
         const g = ctx.createRadialGradient(q.x - r * 0.35, q.y - r * 0.35, r * 0.1, q.x, q.y, r);
         g.addColorStop(0, "#fff");
-        g.addColorStop(0.35, COLORS[seat % COLORS.length]);
-        g.addColorStop(1, "#26324f");
+        g.addColorStop(0.3, color);
+        g.addColorStop(1, color);
         ctx.fillStyle = g;
         ctx.beginPath();
         ctx.arc(q.x, q.y, r, 0, Math.PI * 2);
         ctx.fill();
+        ctx.fillStyle = "rgba(255,255,255,0.9)";
+        ctx.beginPath();
+        ctx.arc(q.x, q.y, r * 0.62, 0, Math.PI * 2);
+        ctx.fill();
         const f = faces.current[seat];
-        if (f?.complete && f.naturalWidth) ctx.drawImage(f, q.x - r * 0.75, q.y - r * 0.75, r * 1.5, r * 1.5);
-        if (mine) {
-          ctx.strokeStyle = "#fff";
-          ctx.lineWidth = 2.5;
-          ctx.beginPath();
-          ctx.arc(q.x, q.y, r + 1.5, 0, Math.PI * 2);
-          ctx.stroke();
-        }
+        if (f?.complete && f.naturalWidth) ctx.drawImage(f, q.x - r * 0.6, q.y - r * 0.6, r * 1.2, r * 1.2);
+        ctx.strokeStyle = mine ? "#fff" : "#26324f";
+        ctx.lineWidth = mine ? 3 : 1.5;
+        ctx.beginPath();
+        ctx.arc(q.x, q.y, r + (mine ? 1.5 : 0.5), 0, Math.PI * 2);
+        ctx.stroke();
         ctx.globalAlpha = 1;
+        if (scale > 0.5) tags.push({ x: q.x, y: q.y - r - 4, seat, mine });
       };
       shownRef.current.forEach((p, i) => {
         if (i !== me) ball(p, i, false, s.winner?.seat === i ? 0.6 : 1);
@@ -403,6 +412,30 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<TiltSt
       const phaseNow = phaseRef.current;
       const scale = phaseNow === "fell" ? Math.max(0, 1 - sinceFall / (FALL_MS * 0.6)) : phaseNow === "goal" ? 0.6 : 1;
       ball(ballRef.current, me, true, scale);
+
+      // ボールの上に名前の札（その人の色）。2人以上のときだけ
+      if (s.names.length > 1) {
+        ctx.font = "bold 11px 'Zen Maru Gothic', sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        for (const t of tags) {
+          const text = t.mine ? "あなた" : s.names[t.seat];
+          const w = ctx.measureText(text).width + 10;
+          const x = Math.max(w / 2 + 2, Math.min(size.w - w / 2 - 2, t.x));
+          const y = Math.max(10, t.y - 8);
+          ctx.fillStyle = COLORS[t.seat % COLORS.length];
+          ctx.beginPath();
+          ctx.roundRect(x - w / 2, y - 8, w, 16, 8);
+          ctx.fill();
+          if (t.mine) {
+            ctx.strokeStyle = "#fff";
+            ctx.lineWidth = 2;
+            ctx.stroke();
+          }
+          ctx.fillStyle = "#fff";
+          ctx.fillText(text, x, y + 0.5);
+        }
+      }
     };
 
     raf = requestAnimationFrame(loop);
@@ -443,8 +476,12 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<TiltSt
       {n > 1 && (
         <ol className="tl-players">
           {state.names.map((nm, i) => (
-            <li key={i} className={(i === me ? "is-me" : "") + (state.winner?.seat === i ? " is-win" : "")}>
-              <span className="tl-dot" style={{ background: COLORS[i % COLORS.length] }} />
+            <li
+              key={i}
+              className={(i === me ? "is-me" : "") + (state.winner?.seat === i ? " is-win" : "")}
+              style={{ background: COLORS[i % COLORS.length] }}
+            >
+              <img className="tl-face" src={faceOf(nm, i)} alt="" aria-hidden />
               {i === me ? "あなた" : nm}
               {!started && <small>{state.ready[i] ? "OK" : "…"}</small>}
             </li>
