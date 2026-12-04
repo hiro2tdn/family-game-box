@@ -1,14 +1,17 @@
 import { defineGame } from "../../platform/types";
 import { applyAction, createInitialState, COLOR_NAMES } from "./engine";
 import { Board } from "./Board";
+import { cpuAction } from "./cpu";
 import type { ReversiAction, ReversiOptions, ReversiState } from "./types";
 
 export const reversi = defineGame<ReversiState, ReversiAction, ReversiOptions>({
   id: "reversi",
   name: "リバーシ",
-  description: "8×8マスの盤で、相手の石をはさんで自分の色に裏返していく2人対戦",
-  minPlayers: 2,
+  description: "8×8マスの盤で、相手の石をはさんで自分の色に裏返していく2人対戦（ひとりなら CPU と対戦）",
+  minPlayers: 1,
   maxPlayers: 2,
+  seats: 2,
+  cpuAction: (s, player, seed) => cpuAction(s, player, seed),
   playerNames: COLOR_NAMES,
   seatLabel: "あなたの色",
   howToPlay: [

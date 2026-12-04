@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { assignSeats, classifyEntry, fitsPlayers, normalizeMatch, playersOf, resolveHostSeat, seatOfMember, shouldSendSync } from "../src/platform/online/sync";
+import { assignSeats, classifyEntry, cpuSeatsOf, fitsPlayers, normalizeMatch, playersOf, resolveHostSeat, seatOfMember, shouldSendSync } from "../src/platform/online/sync";
 import type { Session } from "../src/platform/session";
 import { isRoomCode, randomRoomCode } from "../src/shared/room-protocol";
 import { done, test } from "./harness";
@@ -79,6 +79,24 @@ test("受け取った指し手：続きなら追加、古ければ無視、飛�
   assert.equal(classifyEntry(3, 3), "append");
   assert.equal(classifyEntry(3, 2), "duplicate");
   assert.equal(classifyEntry(3, 5), "gap");
+});
+
+test("ひとりで2席のゲーム：自分の席は選んだとおり（ランダムも可）、残りの席が CPU", () => {
+  assert.deepEqual(assignSeats([0], 0, 5, 2), [0]);
+  assert.deepEqual(assignSeats([0], 1, 5, 2), [1]);
+  const seats = new Set(Array.from({ length: 20 }, (_, seed) => assignSeats([0], "random", seed, 2)[0]));
+  assert.deepEqual([...seats].sort(), [0, 1]);
+  const session: Session = { gameId: "reversi", options: {}, seed: 1, players: 2, log: [] };
+  assert.deepEqual(cpuSeatsOf({ session, seats: [1] }), [0]);
+  assert.deepEqual(cpuSeatsOf({ session, seats: [0] }), [1]);
+  // 2人で遊ぶときは CPU なし
+  assert.deepEqual(cpuSeatsOf({ session, seats: [1, 0] }), []);
+});
+
+test("ひとりで、席の数が決まっていないゲーム（CPU はゲームの中）：席は0で CPU の席はなし", () => {
+  assert.deepEqual(assignSeats([0], "random", 7), [0]);
+  const session: Session = { gameId: "mugio", options: { cpus: 2 }, seed: 1, players: 1, log: [] };
+  assert.deepEqual(cpuSeatsOf({ session, seats: [0] }), []);
 });
 
 done();

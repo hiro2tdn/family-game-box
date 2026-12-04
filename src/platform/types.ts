@@ -56,6 +56,17 @@ export interface GameModule<S = unknown, A = unknown, O = unknown> {
   /** 対応する人数（人だけ。部屋にいる人数がこの範囲のときに遊べる） */
   minPlayers: number;
   maxPlayers: number;
+  /**
+   * 席の数が決まっているゲームの席の数（任意。例：いぬねこ将棋は2）。
+   * 部屋にいる人がこれより少ないときは、空いた席を CPU が受け持つ（cpuAction が要る）。
+   * 省略したゲームは、部屋にいる人数がそのまま席の数になる（CPU を入れるならゲームの中で扱う）
+   */
+  seats?: number;
+  /**
+   * CPU の手（任意。seats と組で使う）。その席の番のときに基盤が呼び、返した手を履歴に足す。
+   * 合法手を返すこと。揺らぎがほしいときは seed を使う（同じ局面・同じ seed なら同じ手）
+   */
+  cpuAction?(state: S, player: number, seed: number): A;
   defaultOptions: O;
   /** 初期状態の生成（開始オプション・シード・遊ぶ人数を受け取る） */
   createInitialState(options: O, seed: number, players: number): S;
