@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <title>ペンギン</title>
-  <ellipse cx="32" cy="34" rx="24" ry="24" fill="#2f3a55"/>
-  <path d="M12 38 Q12 22 23 22 Q30 22 32 28 Q34 22 41 22 Q52 22 52 38 Q50 56 32 57 Q14 56 12 38 Z" fill="#fbfbf8"/>
-  <circle cx="24" cy="33" r="2.8" fill="#1d1d1d"/><circle cx="40" cy="33" r="2.8" fill="#1d1d1d"/>
-  <circle cx="24.8" cy="32.2" r="0.9" fill="#fff"/><circle cx="40.8" cy="32.2" r="0.9" fill="#fff"/>
-  <path d="M26 39 Q32 36 38 39 Q32 46 26 39 Z" fill="#f2a12a"/>
-  <ellipse cx="17" cy="42" rx="3" ry="2" fill="#f6b8c0"/><ellipse cx="47" cy="42" rx="3" ry="2" fill="#f6b8c0"/>
-</svg>
