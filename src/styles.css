@@ -81,7 +81,7 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 
 
 /* ---- トップ：部屋を作る・部屋に入る ---- */
-.top-block { display: grid; gap: 10px; padding: 18px; margin-bottom: 16px; border-radius: 20px; background: var(--surface); border: 3px solid var(--ink); box-shadow: 0 5px 0 var(--ink); }
+.top-block { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 18px; margin-bottom: 16px; border-radius: 20px; background: var(--surface); border: 3px solid var(--ink); box-shadow: 0 5px 0 var(--ink); }
 .join-row { display: flex; gap: 8px; }
 .join-row input {
   flex: 1;
