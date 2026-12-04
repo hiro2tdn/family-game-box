@@ -470,7 +470,7 @@ export function OnlinePlay(props: Props) {
 
   const menu = (
     <div className="play-menu">
-      {confirm === "exit" ? (
+      {confirm === "exit" && !canQuit ? (
         <>
           <span>部屋を出る？</span>
           <button className="btn btn-danger btn-small" onClick={leave}>はい</button>
@@ -493,10 +493,12 @@ export function OnlinePlay(props: Props) {
               </span>
             )}
           </span>
-          {canQuit && (
+          {/* 対局中は部屋を直接出られない。まず「ゲームをやめる」で部屋の中の設定に戻る */}
+          {canQuit ? (
             <button className="btn-text" onClick={() => setConfirm("quit")} disabled={!online}>ゲームをやめる</button>
+          ) : (
+            <button className="btn-text" onClick={() => setConfirm("exit")}>部屋を出る</button>
           )}
-          <button className="btn-text" onClick={() => setConfirm("exit")}>部屋を出る</button>
         </>
       )}
     </div>
