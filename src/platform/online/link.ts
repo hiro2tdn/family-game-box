@@ -5,7 +5,7 @@
  * 2. 相手がいれば、部屋経由で WebRTC の接続情報を交換する（host が申し込み、guest が応える）
  * 3. つながったら DataChannel で直接メッセージを送り合う（部屋のサーバーは通らない）
  */
-import type { ClientToRoom, CreateRoomResponse, Role, RoomInfo, RoomToClient } from "../../shared/room-protocol";
+import type { ClientToRoom, CreateRoomResponse, Role, RoomToClient } from "../../shared/room-protocol";
 import type { PeerMessage } from "./sync";
 
 /** 接続の段階 */
@@ -22,8 +22,6 @@ export type LinkPhase =
 export interface Welcome {
   role: Role;
   token: string;
-  seat: number;
-  room: RoomInfo;
 }
 
 export interface LinkHandlers {
@@ -38,13 +36,9 @@ export interface LinkHandlers {
   onError: (message: string) => void;
 }
 
-/** 部屋を作る */
-export async function createRoom(gameId: string, options: unknown): Promise<CreateRoomResponse> {
-  const res = await fetch("/api/rooms", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ gameId, options }),
-  });
+/** 部屋を作る（遊ぶゲームは部屋の中で決める） */
+export async function createRoom(): Promise<CreateRoomResponse> {
+  const res = await fetch("/api/rooms", { method: "POST" });
   if (!res.ok) {
     const body = (await res.json().catch(() => null)) as { error?: string } | null;
     throw new Error(body?.error ?? "部屋を作れませんでした。通信状態を確認して、もう一度ためしてください");
@@ -157,7 +151,7 @@ export class OnlineLink {
       case "welcome":
         this.role = msg.role;
         this.token = msg.token;
-        this.h.onWelcome({ role: msg.role, token: msg.token, seat: msg.seat, room: msg.room });
+        this.h.onWelcome({ role: msg.role, token: msg.token });
         if (this.dc?.readyState === "open") this.setPhase("connected");
         else if (msg.peerPresent) {
           this.setPhase("linking");

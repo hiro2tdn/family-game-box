@@ -1,14 +1,15 @@
 /**
  * 1つの部屋 = 1つの Durable Object。
- * 役割は「部屋の情報を覚える」「2人の WebSocket をつなぎ、WebRTC の接続情報を中継する」だけ。
- * 対局のデータ（指し手）はここを通らず、ブラウザ同士が直接やりとりする。
+ * 役割は「誰が入っているかを覚える」「2人の WebSocket をつなぎ、WebRTC の接続情報を中継する」だけ。
+ * 遊ぶゲームやチーム、対局のデータ（指し手）はここを通らず、ブラウザ同士が直接やりとりする。
  */
-import type { ClientToRoom, JoinErrorReason, Role, RoomInfo, RoomToClient } from "../shared/room-protocol";
+import type { ClientToRoom, JoinErrorReason, Role, RoomToClient } from "../shared/room-protocol";
 
 /** 誰もつながっていない状態がこれだけ続いたら部屋を片付ける */
 const IDLE_MS = 6 * 60 * 60 * 1000;
 
-interface StoredRoom extends RoomInfo {
+interface StoredRoom {
+  code: string;
   hostToken: string;
   guestToken: string | null;
   lastActive: number;
@@ -40,13 +41,9 @@ export class Room {
     if (existing && !existing.closed && Date.now() - existing.lastActive < IDLE_MS) {
       return new Response("in use", { status: 409 });
     }
-    const body = (await request.json()) as { code: string; gameId: string; options: unknown };
+    const body = (await request.json()) as { code: string };
     const room: StoredRoom = {
       code: body.code,
-      gameId: body.gameId,
-      options: body.options,
-      seed: crypto.getRandomValues(new Uint32Array(1))[0] & 0x7fffffff,
-      hostSeat: crypto.getRandomValues(new Uint8Array(1))[0] % 2,
       hostToken: crypto.randomUUID(),
       guestToken: null,
       lastActive: Date.now(),
@@ -103,13 +100,11 @@ export class Room {
     server.serializeAttachment({ role } satisfies Attachment);
 
     const peer = this.peerOf(role);
-    const info: RoomInfo = { code: room.code, gameId: room.gameId, options: room.options, seed: room.seed, hostSeat: room.hostSeat };
     this.send(server, {
       type: "welcome",
       role,
       token: role === "host" ? room.hostToken : room.guestToken!,
-      seat: role === "host" ? room.hostSeat : 1 - room.hostSeat,
-      room: info,
+      code: room.code,
       peerPresent: peer !== null,
     });
     if (peer) this.send(peer, { type: "peer-joined" });

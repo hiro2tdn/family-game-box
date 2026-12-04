@@ -1,25 +1,13 @@
 /**
  * 部屋管理サーバー（Worker / Durable Object）とブラウザの間でやりとりする型。
  * サーバーとブラウザの両方から読むので、DOM や Workers 固有の型は使わない。
+ *
+ * 部屋はゲームに依存しない。どのゲームを遊ぶか、どちらがどのチームか、先手はどちらかは、
+ * 部屋に2人そろってからブラウザ同士で決める（サーバーは知らない）。
  */
 
 /** 部屋を作った人が host、部屋コードで入った人が guest */
 export type Role = "host" | "guest";
-
-/** 部屋の基本情報。両端末はこれから同じ初期状態を作る */
-export interface RoomInfo {
-  code: string;
-  gameId: string;
-  options: unknown;
-  seed: number;
-  /** host が座る席（0 または 1）。guest はもう一方 */
-  hostSeat: number;
-}
-
-export interface CreateRoomRequest {
-  gameId: string;
-  options: unknown;
-}
 
 export interface CreateRoomResponse {
   code: string;
@@ -31,7 +19,7 @@ export type JoinErrorReason = "not-found" | "full" | "closed";
 
 /** サーバー → ブラウザ（WebSocket） */
 export type RoomToClient =
-  | { type: "welcome"; role: Role; token: string; seat: number; room: RoomInfo; peerPresent: boolean }
+  | { type: "welcome"; role: Role; token: string; code: string; peerPresent: boolean }
   | { type: "peer-joined" }
   /** final: 相手が「トップへ」で部屋を出た（戻ってこない） */
   | { type: "peer-left"; final: boolean }
