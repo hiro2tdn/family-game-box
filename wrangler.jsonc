@@ -1,11 +1,26 @@
 {
   "name": "family-game-box",
+  "main": "src/worker/index.ts",
   "compatibility_date": "2026-12-04",
   "assets": {
     "directory": "./dist",
-    "not_found_handling": "single-page-application"
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    // /api/* だけ Worker（部屋管理）で処理し、それ以外はゲーム画面のファイルを返す
+    "run_worker_first": ["/api/*"]
   },
-  // PR ごとのプレビュー（Workers Builds の npx wrangler preview）を有効にする
+  // 部屋 = Durable Object（部屋コードごとに1つ）
+  "durable_objects": {
+    "bindings": [{ "name": "ROOMS", "class_name": "Room" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }],
+  "observability": { "enabled": true },
+  // PR ごとのプレビュー（Workers Builds の npx wrangler preview）。
+  // プレビューごとに部屋の Durable Object は本番と別に用意される
   "preview_urls": true,
-  "previews": {}
+  "previews": {
+    "durable_objects": {
+      "bindings": [{ "name": "ROOMS", "class_name": "Room" }]
+    }
+  }
 }

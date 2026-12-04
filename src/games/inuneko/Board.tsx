@@ -52,7 +52,9 @@ function PieceFace({ id, owner, upsideDown }: { id: string; owner: PlayerId; ups
 function Hand({
   state,
   owner,
-  upsideDown,
+  rotate,
+  piecesUpsideDown,
+  canResign,
   label,
   selection,
   selectable,
@@ -61,7 +63,12 @@ function Hand({
 }: {
   state: InunekoState;
   owner: PlayerId;
-  upsideDown: boolean;
+  /** 欄ごと上下逆さにする（1台を向かい合って使うとき、奥側の人が読めるように） */
+  rotate: boolean;
+  /** 持ち駒を上下逆さに描く（オンライン対戦で相手の持ち駒を表示するとき） */
+  piecesUpsideDown: boolean;
+  /** この欄に投了ボタンを出すか（オンライン対戦では自分の欄だけ） */
+  canResign: boolean;
   label: string;
   selection: Selection;
   selectable: boolean;
@@ -74,7 +81,7 @@ function Hand({
   const myTurn = state.turn === owner && !state.result;
   // 手番は両側の持ち駒欄に出す（奥側の欄は逆さなので、向かいの人もそのまま読める）
   return (
-    <div className={`hand hand-p${owner}` + (upsideDown ? " hand-far" : "") + (myTurn ? " active" : state.result ? "" : " waiting")}>
+    <div className={`hand hand-p${owner}` + (rotate ? " hand-far" : "") + (myTurn ? " active" : state.result ? "" : " waiting")}>
       <span className="hand-label" aria-live={myTurn ? "polite" : undefined}>
         {myTurn ? (
           <>
@@ -95,13 +102,13 @@ function Hand({
             onClick={() => onSelect(piece)}
             aria-pressed={selection?.kind === "hand" && selection.piece === piece}
           >
-            {/* 奥側の持ち駒欄は欄ごと逆さにするので、駒自体は回さない */}
-            <PieceFace id={piece} owner={owner} upsideDown={false} />
+            {/* 対面で使うときは欄ごと逆さにするので、駒自体は回さない */}
+            <PieceFace id={piece} owner={owner} upsideDown={piecesUpsideDown} />
             {n > 1 && <span className="hand-count">×{n}</span>}
           </button>
         ))}
       </div>
-      {!state.result && (
+      {!state.result && canResign && (
         <div className="hand-resign">
           {confirming ? (
             <>
@@ -176,7 +183,9 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
       <Hand
         state={state}
         owner={top}
-        upsideDown
+        rotate={myPlayer === null}
+        piecesUpsideDown={myPlayer !== null}
+        canResign={myPlayer === null || myPlayer === top}
         label={playerLabels[top]}
         selection={selection}
         selectable={actor === top}
@@ -221,7 +230,9 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
       <Hand
         state={state}
         owner={bottom}
-        upsideDown={false}
+        rotate={false}
+        piecesUpsideDown={false}
+        canResign={myPlayer === null || myPlayer === bottom}
         label={playerLabels[bottom]}
         selection={selection}
         selectable={actor === bottom}
