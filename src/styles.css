@@ -123,6 +123,9 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
   font-weight: 700;
   font-size: 1.05rem;
 }
+.choice-note { margin-left: 8px; font-size: 0.75rem; font-weight: 500; color: var(--ink-dim); }
+.lobby-members { display: grid; gap: 8px; justify-items: start; padding: 12px; border-radius: 16px; background: rgba(255, 255, 255, 0.7); }
+.invite-compact .button-row { justify-content: flex-start; }
 .choice.is-selected { border-color: var(--ink); box-shadow: 0 4px 0 var(--ink); }
 
 .btn-wide { width: 100%; min-height: 56px; font-size: 1.05rem; }

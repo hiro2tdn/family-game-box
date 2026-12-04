@@ -3,6 +3,7 @@ import {
   actorPos,
   applyAction,
   cannotPlay,
+  cpuRange,
   createInitialState,
   getTurn,
   holderOf,
@@ -31,11 +32,11 @@ function ok(r: ReturnType<typeof applyAction>): MugioState {
  * 手札を指定してテスト用の状態を作る。hands は並び順ごとのカードの種類。
  * humans は人が座る場所（席0, 席1 の順）。CPU は残りの場所。
  */
-function make(hands: CardKind[][], humans: [number, number], opts: Partial<MugioState> = {}): MugioState {
+function make(hands: CardKind[][], humans: number[], opts: Partial<MugioState> = {}): MugioState {
   const cards: CardKind[] = [];
   const players = hands.map((h, i) => ({
     name: `P${i}`,
-    seat: (humans[0] === i ? 0 : humans[1] === i ? 1 : null) as 0 | 1 | null,
+    seat: humans.includes(i) ? humans.indexOf(i) : null,
     hand: h.map((k) => cards.push(k) - 1),
     ally: false,
   }));
@@ -201,32 +202,44 @@ function randomAction(s: MugioState, rnd: () => number): MugioAction {
   return { type: "play", card, target, give };
 }
 
-test("どんな配りでも最後まで進み、必ず決着する（人もランダムに操作）", () => {
+test("どんな配りでも最後まで進み、必ず決着する（人もランダムに操作。人2〜6人）", () => {
   let x = 1;
   const rnd = () => ((x = (x * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
   const outcomes = { caught: 0, escaped: 0 };
-  for (let cpus = 1; cpus <= 4; cpus++) {
-    for (let seed = 0; seed < 150; seed++) {
-      let s = createInitialState({ cpus }, seed * 7919 + cpus);
-      const cardCount = (2 + cpus) * 4;
-      let steps = 0;
-      while (!s.result) {
-        assert.ok(++steps < 200, "終わらない");
-        const seat = getTurn(s);
-        assert.equal(posOfSeat(s, seat), actorPos(s));
-        s = ok(applyAction(s, randomAction(s, rnd), seat));
-        // カードは増えも減りもしない（出したカード＋手札＝全部）
-        const played = s.log.filter((l) => l.card).length;
-        assert.equal(total(s) + played, cardCount);
+  for (let humans = 2; humans <= 6; humans++) {
+    for (let cpus = Math.max(0, 3 - humans); cpus <= 6 - humans; cpus++) {
+      for (let seed = 0; seed < 60; seed++) {
+        let s = createInitialState({ cpus }, seed * 7919 + cpus, humans);
+        assert.equal(s.players.length, humans + cpus);
+        assert.equal(s.players.filter((p) => p.seat !== null).length, humans);
+        const cardCount = (humans + cpus) * 4;
+        let steps = 0;
+        while (!s.result) {
+          assert.ok(++steps < 300, "終わらない");
+          const seat = getTurn(s);
+          assert.equal(posOfSeat(s, seat), actorPos(s));
+          s = ok(applyAction(s, randomAction(s, rnd), seat));
+          // カードは増えも減りもしない（出したカード＋手札＝全部）
+          const played = s.log.filter((l) => l.card).length;
+          assert.equal(total(s) + played, cardCount);
+        }
+        outcomes[s.result.how]++;
+        const team = s.players.map((p, i) => (p.ally || i === s.result!.holder ? i : -1)).filter((i) => i >= 0);
+        if (s.result.how === "escaped") assert.deepEqual(s.result.winners, team);
+        else assert.ok(s.result.winners.every((w) => !team.includes(w)));
       }
-      outcomes[s.result.how]++;
-      const team = s.players.map((p, i) => (p.ally || i === s.result!.holder ? i : -1)).filter((i) => i >= 0);
-      if (s.result.how === "escaped") assert.deepEqual(s.result.winners, team);
-      else assert.ok(s.result.winners.every((w) => !team.includes(w)));
     }
   }
   assert.ok(outcomes.caught > 0 && outcomes.escaped > 0, `どちらの決着もありうる ${JSON.stringify(outcomes)}`);
   console.log(`    決着：見つかった ${outcomes.caught} / 逃げきった ${outcomes.escaped}`);
+});
+
+test("人数に合わせて CPU の人数を3〜6人に収める", () => {
+  assert.deepEqual(cpuRange(2), [1, 4]);
+  assert.deepEqual(cpuRange(3), [0, 3]);
+  assert.deepEqual(cpuRange(6), [0, 0]);
+  assert.equal(createInitialState({ cpus: 4 }, 1, 5).players.length, 6);
+  assert.equal(createInitialState({ cpus: 0 }, 1, 2).players.length, 3);
 });
 
 console.log(`\n${passed} tests passed`);

@@ -9,6 +9,7 @@ import {
   CARD_DEFS,
   cannotPlay,
   CPU_SYMBOLS,
+  HUMAN_SYMBOLS,
   kindOf,
   needsGive,
   posOfSeat,
@@ -24,11 +25,12 @@ const REVEAL_MS = 750;
 const HUMAN_ICONS = [mameshibaIcon, munchkinIcon];
 
 function Avatar({ player }: { player: Player }) {
-  return player.seat !== null ? (
-    <img className="mg-avatar" src={HUMAN_ICONS[player.seat]} alt="" aria-hidden />
-  ) : (
+  if (player.seat !== null && HUMAN_ICONS[player.seat]) {
+    return <img className="mg-avatar" src={HUMAN_ICONS[player.seat]} alt="" aria-hidden />;
+  }
+  return (
     <span className="mg-avatar mg-avatar-cpu" aria-hidden>
-      {CPU_SYMBOLS[player.name] ?? "🙂"}
+      {(player.seat !== null ? HUMAN_SYMBOLS[player.seat] : CPU_SYMBOLS[player.name]) || "🙂"}
     </span>
   );
 }

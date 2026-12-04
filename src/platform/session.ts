@@ -9,6 +9,8 @@ export interface Session {
   gameId: string;
   options: unknown;
   seed: number;
+  /** 遊ぶ人数（人だけ。なければ 2） */
+  players?: number;
   log: LogEntry[];
 }
 
@@ -20,18 +22,23 @@ export interface Replayed {
 }
 
 /** 決まったシードでセッションを作る（オンライン対戦で両端末が同じ初期状態から始めるため） */
-export function makeSession(gameId: string, options: unknown, seed: number): Session {
-  return { gameId, options, seed, log: [] };
+export function makeSession(gameId: string, options: unknown, seed: number, players = 2): Session {
+  return { gameId, options, seed, players, log: [] };
 }
+
+export const playerCount = (session: Session): number => session.players ?? 2;
 
 /** 初期状態＋履歴から状態を再現する（両端末で同じ結果になる） */
 export function replay(game: AnyGameModule, session: Session): Replayed {
-  let state = game.createInitialState(session.options, session.seed);
+  const n = playerCount(session);
+  let state = game.createInitialState(session.options, session.seed, n);
   let result: GameResult | null = game.getResult(state);
   for (const entry of session.log) {
     if (result) break;
     if (entry.kind === "resign") {
-      result = { winner: 1 - entry.player, reason: "投了" };
+      // 2人なら相手の勝ち。3人以上なら、投了した人以外みんなの勝ち
+      const others = Array.from({ length: n }, (_, i) => i).filter((i) => i !== entry.player);
+      result = n === 2 ? { winner: others[0], reason: "投了" } : { winner: null, winners: others, reason: "投了" };
       break;
     }
     const r = game.applyAction(state, entry.action, entry.player);

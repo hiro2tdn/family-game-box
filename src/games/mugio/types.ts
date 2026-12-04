@@ -14,14 +14,14 @@ export type CardKind =
   | "nap"; // なにもなし：何も起きない
 
 export interface MugioOptions {
-  /** CPU の人数（1〜4。全体で3〜6人） */
+  /** CPU の人数（人と合わせて3〜6人になる範囲） */
   cpus: number;
 }
 
 export interface Player {
   name: string;
-  /** 人なら席番号（0 / 1）、CPU なら null */
-  seat: 0 | 1 | null;
+  /** 人なら席番号（0〜5）、CPU なら null */
+  seat: number | null;
   /** 手札（カード番号） */
   hand: number[];
   /** 「むぎおの味方」を出して、むぎおチームに入ったか */

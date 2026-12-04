@@ -24,7 +24,7 @@
   - `registry.ts`：ゲーム一覧 `GAMES`（新しいゲームはここに1行足す）
   - `session.ts`：対局＝開始オプション＋シード＋履歴。`replay` で履歴から局面を再現
   - `online/OnlinePlay.tsx`：部屋の画面（待機 → 部屋の中の設定 → 対局）
-  - `online/link.ts`：部屋への WebSocket と WebRTC（DataChannel）
+  - `online/link.ts`：部屋への WebSocket と WebRTC（DataChannel）。部屋を作った人（host）にみんながつながる星形（部屋は6人まで）
   - `online/sync.ts`：送り合うメッセージの型と同期の決まり（純粋関数。テストあり）
 - `src/worker/`：Cloudflare Worker（`/api/rooms`、`/api/rooms/:code/ws`、`/api/ice`）と部屋の Durable Object（`room.ts`）。部屋のサーバーはゲームの中身を知らない
 - `src/shared/room-protocol.ts`：Worker とブラウザで共有する型
@@ -43,7 +43,7 @@
 
 - `npm run dev`（Vite）では `/api/*` が動かないので、オンライン対戦の確認はプレビュー URL で行う
 - この作業環境ではパッケージのインストールができないことがある。`tsx` は使えるので `npx tsx tests/…` でテストは回せる。型チェックとビルドは CI（`npm run build`）で確認する
-- 2人対戦は、同じブラウザの2つのタブで試せる。ただしタブ同士は localStorage を共有するので、参加する側のタブは一度 `/api/ice` を開いて `localStorage.removeItem('kazoku-game-box:play')` してから招待リンク（`/?room=1234`）を開く。そうしないと、作った側として入り直してしまう
+- 2人以上の対戦は、同じブラウザの複数のタブで試せる。ただしタブ同士は localStorage を共有するので、参加する側のタブは一度 `/api/ice` を開いて `localStorage.removeItem('kazoku-game-box:play')` してから招待リンク（`/?room=1234`）を開く（参加するタブごとに毎回）。そうしないと、作った側やほかの参加者として入り直してしまう
 - 同じ役割の接続が別のタブから来ると、古い方は「別の画面で開かれています」で止まる（仕様どおり）
 - デプロイ直後に古い HTML がキャッシュされて JS が 404 になることがある。URL に `?v=<コミット>` を付けて開き直す
 - Workers Builds がまれに一時的に失敗する。コードの問題でなさそうなら、空コミットで1回だけやり直す
