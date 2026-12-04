@@ -311,7 +311,7 @@ export function OnlinePlay(props: Props) {
           </fieldset>
 
           <fieldset className="choice-group">
-            <legend>あなたのチーム</legend>
+            <legend>{lobbyGame.seatLabel ?? "あなたのチーム"}</legend>
             {([0, 1, "random"] as const).map((s) => (
               <button
                 key={String(s)}
