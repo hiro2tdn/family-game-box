@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type PointerEvent as RPointerEvent } from 
 import type { BoardProps } from "../../platform/types";
 import { sound } from "../../platform/sound";
 import { MUGIO_ART } from "./art";
-import { allReady, BOOST_R, BUMPER_R, HEIGHT, seconds, stepBall, tiltFromAngles, WARP_R, type Ball } from "./engine";
+import { allReady, BOOST_R, BUMPER_R, GRASS_BAND, HEIGHT, roadNear, seconds, stepBall, tiltFromAngles, WARP_R, type Ball } from "./engine";
 import type { Course, Point, TiltAction, TiltState } from "./types";
 import "./style.css";
 
@@ -34,7 +34,7 @@ async function askSensor(): Promise<boolean> {
   }
 }
 
-/** コースの絵（草原の中の道とギミック）。コースか大きさが変わったときだけ作る */
+/** コースの絵（森の中の道とまわりの草むら、ギミック）。コースか大きさが変わったときだけ作る */
 function drawCourse(c: Course, w: number, h: number): HTMLCanvasElement {
   const canvas = document.createElement("canvas");
   const dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -43,24 +43,10 @@ function drawCourse(c: Course, w: number, h: number): HTMLCanvasElement {
   const ctx = canvas.getContext("2d")!;
   ctx.scale(dpr, dpr);
   const u = w;
-  // 道の外は草むら（ボールがおそくなる）
-  ctx.fillStyle = "#8cc46a";
-  ctx.fillRect(0, 0, w, h);
   const rand = (() => {
     let a = Math.round(c.path.length * 977 + c.goal.x * 1e4);
     return () => (a = (a * 1103515245 + 12345) % 2147483648) / 2147483648;
   })();
-  ctx.strokeStyle = "rgba(60,120,50,0.55)";
-  ctx.lineWidth = 1.3;
-  for (let i = 0; i < 260; i++) {
-    const x = rand() * w;
-    const y = rand() * h;
-    ctx.beginPath();
-    ctx.moveTo(x - 3, y - 4);
-    ctx.lineTo(x, y + 2);
-    ctx.lineTo(x + 3, y - 4);
-    ctx.stroke();
-  }
   const line = () => {
     ctx.beginPath();
     c.path.forEach((p, i) => (i ? ctx.lineTo(p.x * u, p.y * u) : ctx.moveTo(p.x * u, p.y * u)));
@@ -72,6 +58,57 @@ function drawCourse(c: Course, w: number, h: number): HTMLCanvasElement {
     ctx.moveTo(sc.from.x * u, sc.from.y * u);
     ctx.lineTo(sc.to.x * u, sc.to.y * u);
   };
+  // いちばん外は森（入れない）
+  ctx.fillStyle = "#2f6b3a";
+  ctx.fillRect(0, 0, w, h);
+  for (let i = 0; i < 160; i++) {
+    const x = rand() * w;
+    const y = rand() * h;
+    const r = 6 + rand() * 7;
+    ctx.fillStyle = rand() < 0.5 ? "#3d8047" : "#357540";
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "rgba(255,255,255,0.08)";
+    ctx.beginPath();
+    ctx.arc(x - r * 0.3, y - r * 0.3, r * 0.45, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  // 道のまわりの草むら（ボールがおそくなる）
+  ctx.strokeStyle = "#24502c";
+  line();
+  ctx.lineWidth = (c.width + GRASS_BAND * 2) * u + 3;
+  ctx.stroke();
+  for (const sc of c.shortcuts) {
+    bridge(sc);
+    ctx.lineWidth = (sc.width + GRASS_BAND * 2) * u + 3;
+    ctx.stroke();
+  }
+  ctx.strokeStyle = "#8cc46a";
+  line();
+  ctx.lineWidth = (c.width + GRASS_BAND * 2) * u;
+  ctx.stroke();
+  for (const sc of c.shortcuts) {
+    bridge(sc);
+    ctx.lineWidth = (sc.width + GRASS_BAND * 2) * u;
+    ctx.stroke();
+  }
+  ctx.strokeStyle = "rgba(60,120,50,0.6)";
+  ctx.lineWidth = 1.3;
+  for (let i = 0; i < c.path.length; i += 2) {
+    const p = c.path[i];
+    const q = c.path[Math.min(c.path.length - 1, i + 1)];
+    const l = Math.hypot(q.x - p.x, q.y - p.y) || 1;
+    const side = rand() < 0.5 ? 1 : -1;
+    const off = c.width / 2 + rand() * GRASS_BAND * 0.9;
+    const x = (p.x - ((q.y - p.y) / l) * off * side) * u;
+    const y = (p.y + ((q.x - p.x) / l) * off * side) * u;
+    ctx.beginPath();
+    ctx.moveTo(x - 3, y - 4);
+    ctx.lineTo(x, y + 2);
+    ctx.lineTo(x + 3, y - 4);
+    ctx.stroke();
+  }
   // 影（本道と近道）
   ctx.save();
   ctx.translate(3, 6);
@@ -359,6 +396,21 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<TiltSt
     let last = performance.now();
     let sentAt = 0;
     let sent: Point = { ...course.start };
+    // 自分の記録（ゲームの難しさを調べるため。場所の知らせといっしょに送る）
+    let grassMs = 0;
+    let bumps = 0;
+    let boosts = 0;
+    let warps = 0;
+    let farthest = 0;
+    const usedShortcuts = new Set<number>();
+    const stats = () => ({
+      grass: Math.round(grassMs),
+      shortcuts: usedShortcuts.size,
+      bumps,
+      boosts,
+      warps,
+      progress: Math.round((100 * farthest) / Math.max(1, course.path.length - 1)),
+    });
     const loop = (now: number) => {
       raf = requestAnimationFrame(loop);
       const dt = Math.min(0.05, (now - last) / 1000);
@@ -383,14 +435,22 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<TiltSt
           ballRef.current = r.ball;
           if (r.event === "boost" || r.event === "warp") sound.move();
           if (r.event === "bump") navigator.vibrate?.(30);
+          if (r.event === "boost") boosts++;
+          if (r.event === "warp") warps++;
+          if (r.event === "bump") bumps++;
           if (r.goal) {
             ballRef.current = { ...s.course.goal, vx: 0, vy: 0 };
             go("goal");
             navigator.vibrate?.([60, 40, 120]);
-            onActionRef.current({ type: "goal", ms: now - goAtRef.current });
+            farthest = s.course.path.length - 1;
+            onActionRef.current({ type: "goal", ms: now - goAtRef.current, st: stats() });
             break;
           }
         }
+        const near = roadNear(s.course, ballRef.current);
+        if (near.edge > 0) grassMs += dt * 1000;
+        else if (near.onMain) farthest = Math.max(farthest, near.index);
+        else usedShortcuts.add(near.shortcut);
         // 表示は0.1秒ごとに
         const t = Math.floor((now - goAtRef.current) / 100) * 100;
         setElapsed((v) => (v === t ? v : t));
@@ -401,7 +461,7 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<TiltSt
         if (Math.hypot(b.x - sent.x, b.y - sent.y) > 0.004) {
           sent = { x: b.x, y: b.y };
           sentAt = now;
-          onActionRef.current({ type: "pos", x: b.x, y: b.y });
+          onActionRef.current({ type: "pos", x: b.x, y: b.y, st: stats() });
         }
       }
 
@@ -596,7 +656,7 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<TiltSt
         )}
         {!started && !iAmReady && (
           <div className="tl-overlay tl-overlay-ready">
-            <p>スマホを地面と水平に持って、傾けてボールをころがします。道の外の草むらではおそくなるよ。むぎおの横の穴に先に入れた人の勝ち！ 細い木の橋は近道。</p>
+            <p>スマホを地面と水平に持って、傾けてボールをころがします。道の外の草むらではおそくなり、森には入れないよ。むぎおの横の穴に先に入れた人の勝ち！ 細い木の橋は近道。</p>
             <button
               className="btn btn-primary tl-ready"
               disabled={disabled}

@@ -56,6 +56,22 @@ export interface Course {
   goal: Point;
 }
 
+/** 遊んだ記録（それぞれの端末ではかって、場所の知らせといっしょに送る） */
+export interface TiltStats {
+  /** 草むらにいた時間（ミリ秒） */
+  grass: number;
+  /** 通った近道の数 */
+  shortcuts: number;
+  /** くいに当たった回数 */
+  bumps: number;
+  /** ダッシュ板に乗った回数 */
+  boosts: number;
+  /** ワープした回数 */
+  warps: number;
+  /** 本道のどこまで進んだか（0〜100） */
+  progress: number;
+}
+
 export interface TiltState {
   /** 席ごとの名前 */
   names: string[];
@@ -67,12 +83,14 @@ export interface TiltState {
   pos: Point[];
   /** ゴールした人（席）とタイム（ミリ秒） */
   winner: { seat: number; ms: number } | null;
+  /** 席ごとの最後に知らされた記録 */
+  stats: (TiltStats | null)[];
 }
 
 export type TiltAction =
   /** じゅんびできた（傾きセンサーをオンにした） */
   | { type: "ready" }
   /** 自分のボールの場所を知らせる（ほかの人の画面に出す） */
-  | { type: "pos"; x: number; y: number }
+  | { type: "pos"; x: number; y: number; st?: TiltStats }
   /** 穴に入れた */
-  | { type: "goal"; ms: number };
+  | { type: "goal"; ms: number; st?: TiltStats };
