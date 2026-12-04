@@ -5,6 +5,7 @@ import {
   getResult,
   HEIGHT,
   makeCourse,
+  MIN_SHORTCUT_WIDTH,
   onRoad,
   separated,
   stepBall,
@@ -42,6 +43,26 @@ test("コース：1本の道が、くっつかずに、コースいっぱいを�
     widths.push(makeCourse(1, level).width);
   }
   assert.ok(widths[0] > widths[1] && widths[1] > widths[2], "むずかしいほど道がせまい");
+});
+
+test("近道：本道の折り返しを省く細い橋。近くなる分が多いほどせまい", () => {
+  for (const level of ["easy", "normal", "hard"] as const) {
+    for (let seed = 1; seed <= 40; seed++) {
+      const c = makeCourse(seed * 101, level);
+      assert.ok(c.shortcuts.length >= 2, `${level} ${seed}`);
+      for (const s of c.shortcuts) {
+        assert.ok(s.width < c.width && s.width >= MIN_SHORTCUT_WIDTH, "本道よりせまい");
+        assert.ok(s.saves >= 0.3, "近くなる");
+        // 両はしは本道の上。橋のまん中も道の上で、横に出ると落ちる
+        assert.ok(onRoad(c, s.from) && onRoad(c, s.to));
+        const mid = { x: (s.from.x + s.to.x) / 2, y: (s.from.y + s.to.y) / 2 };
+        assert.ok(onRoad(c, mid));
+        assert.ok(!onRoad(c, { x: mid.x + s.width / 2 + 0.005, y: mid.y }), `${level} ${seed} 橋の横`);
+      }
+      const sorted = [...c.shortcuts].sort((a, b) => a.saves - b.saves);
+      for (let i = 1; i < sorted.length; i++) assert.ok(sorted[i].width <= sorted[i - 1].width, "近いほどせまい");
+    }
+  }
 });
 
 test("じゅんびがそろうまでは動かせない。そろったら場所を知らせられ、穴に入れた人の勝ち", () => {

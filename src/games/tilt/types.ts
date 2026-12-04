@@ -10,15 +10,26 @@ export interface Point {
   y: number;
 }
 
+/** 近道（本道の、となり合う2か所をまっすぐつなぐ細い橋） */
+export interface Shortcut {
+  from: Point;
+  to: Point;
+  /** 道幅（近くなる分が多いほどせまい） */
+  width: number;
+  /** 本道を通るより、どれだけ近いか（道の長さ） */
+  saves: number;
+}
+
 /**
  * コース。横の幅が 1、縦が HEIGHT（engine.ts）。y は下向き。
- * 空中に浮かぶ1本の道で、道からはみ出すと落ちる
+ * 空中に浮かぶ道で、道からはみ出すと落ちる。本道のほかに、細い近道がある
  */
 export interface Course {
-  /** 道のまん中の線（スタートからゴールまで、ほぼ等間隔の点） */
+  /** 本道のまん中の線（スタートからゴールまで、ほぼ等間隔の点） */
   path: Point[];
-  /** 道幅 */
+  /** 本道の道幅 */
   width: number;
+  shortcuts: Shortcut[];
   ballR: number;
   goalR: number;
   start: Point;

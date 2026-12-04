@@ -1,5 +1,5 @@
 import type { ApplyResult, GameResult } from "../../platform/types";
-import type { Course, Level, Point, TiltAction, TiltOptions, TiltState } from "./types";
+import type { Course, Level, Point, Shortcut, TiltAction, TiltOptions, TiltState } from "./types";
 
 // ---------------------------------------------------------------------------
 // 大きさと動き（コースの横の幅を 1 とする）
@@ -26,12 +26,14 @@ export const LEVELS: { value: Level; label: string }[] = [
   { value: "normal", label: "ふつう" },
   { value: "hard", label: "むずかしい" },
 ];
-/** 道幅、横に行ったり来たりする回数、くねくねの強さ */
-export const LEVEL_SPEC: Record<Level, { width: number; lanes: number; wobble: number }> = {
-  easy: { width: 0.2, lanes: 4, wobble: 0.04 },
-  normal: { width: 0.14, lanes: 5, wobble: 0.06 },
-  hard: { width: 0.095, lanes: 6, wobble: 0.07 },
+/** 本道の道幅、横に行ったり来たりする回数、くねくねの強さ、近道の数 */
+export const LEVEL_SPEC: Record<Level, { width: number; lanes: number; wobble: number; shortcuts: number }> = {
+  easy: { width: 0.2, lanes: 4, wobble: 0.04, shortcuts: 3 },
+  normal: { width: 0.14, lanes: 5, wobble: 0.06, shortcuts: 4 },
+  hard: { width: 0.095, lanes: 6, wobble: 0.07, shortcuts: 5 },
 };
+/** 近道のいちばんせまい道幅 */
+export const MIN_SHORTCUT_WIDTH = 0.04;
 export const clampLevel = (l: unknown): Level => (l === "easy" || l === "normal" || l === "hard" ? l : "normal");
 
 /** 人の呼び名の既定値（部屋で入れた名前がないときに使う。部屋の既定の名前と同じ並び） */
@@ -64,6 +66,7 @@ export function makeCourse(seed: number, level: Level): Course {
   if (hit) return hit;
   let c = buildCourse(seed, level, 0);
   for (let i = 1; i < 40 && !separated(c); i++) c = buildCourse(seed, level, i);
+  c = { ...c, shortcuts: makeShortcuts(c, seed, level) };
   // 対局は履歴から何度も作り直すので、同じコースは覚えておく
   if (courseCache.size > 20) courseCache.clear();
   courseCache.set(key, c);
@@ -165,11 +168,64 @@ function buildCourse(seed: number, level: Level, attempt: number): Course {
   return {
     path,
     width: spec.width,
+    shortcuts: [],
     ballR: BALL_R,
     goalR: GOAL_R,
     start: { ...path[0] },
     goal: { ...path[path.length - 1] },
   };
+}
+
+/** 線分 a-b と点 p の距離 */
+function segDist(p: Point, a: Point, b: Point): number {
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const l2 = dx * dx + dy * dy || 1;
+  const t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / l2));
+  return Math.hypot(p.x - (a.x + dx * t), p.y - (a.y + dy * t));
+}
+
+/**
+ * 近道を作る。縦の線 x = X が本道と交わる所のうち、上下にとなり合う2か所で、
+ * 本道を通ると大回り（折り返し）になる所を、まっすぐの細い橋でつなぐ。
+ * 近くなる分が多いほど道幅をせまくする
+ */
+function makeShortcuts(c: Course, seed: number, level: Level): Shortcut[] {
+  const rand = rng((seed ^ 0x2c1b3c6d) + 17);
+  const want = LEVEL_SPEC[level].shortcuts;
+  const out: Shortcut[] = [];
+  for (let tries = 0; out.length < want && tries < 300; tries++) {
+    const X = 0.22 + rand() * 0.56;
+    const cross: { index: number; y: number }[] = [];
+    for (let i = 0; i < c.path.length - 1; i++) {
+      const a = c.path[i];
+      const b = c.path[i + 1];
+      if ((a.x - X) * (b.x - X) > 0 || a.x === b.x) continue;
+      const t = (X - a.x) / (b.x - a.x);
+      cross.push({ index: i + t, y: a.y + (b.y - a.y) * t });
+    }
+    cross.sort((p, q) => p.y - q.y);
+    if (cross.length < 2) continue;
+    const k = Math.floor(rand() * (cross.length - 1));
+    const [p, q] = [cross[k], cross[k + 1]];
+    const len = q.y - p.y;
+    const saves = Math.abs(q.index - p.index) * STEP - len;
+    // 空の上を渡る所が短すぎる橋は作らない
+    if (saves < 0.3 || len < c.width + 0.06) continue;
+    // ほかの近道とくっつかないように
+    if (out.some((s) => Math.abs(s.from.x - X) < 0.16 && Math.min(s.to.y, q.y) > Math.max(s.from.y, p.y) - 0.15)) continue;
+    const width = Math.max(MIN_SHORTCUT_WIDTH, c.width * (0.65 - 0.35 * Math.min(1, saves / 1.4)));
+    // 橋の、空の上を渡る所は、本道から十分はなれていること（本道ぞいに走る橋は作らない）
+    const reach = c.width / 2 + width / 2;
+    let clear = nearest(c, { x: X, y: (p.y + q.y) / 2 }).dist >= reach + 0.005;
+    for (let y = p.y + reach * 1.3 + 0.02; y < q.y - reach * 1.3 - 0.02 && clear; y += STEP) {
+      if (nearest(c, { x: X, y }).dist < reach + 0.005) clear = false;
+    }
+    if (!clear) continue;
+    const r3 = (v: number) => Math.round(v * 1e4) / 1e4;
+    out.push({ from: { x: r3(X), y: r3(p.y) }, to: { x: r3(X), y: r3(q.y) }, width: r3(width), saves: r3(saves) });
+  }
+  return out;
 }
 
 /** 道のまん中の線でいちばん近い点（何番めか）と、そこまでの距離 */
@@ -189,7 +245,8 @@ export function nearest(c: Course, p: Point): { index: number; dist: number } {
 }
 
 /** ボールの中心が道の上にあるか */
-export const onRoad = (c: Course, p: Point) => nearest(c, p).dist <= c.width / 2;
+export const onRoad = (c: Course, p: Point) =>
+  nearest(c, p).dist <= c.width / 2 || c.shortcuts.some((s) => segDist(p, s.from, s.to) <= s.width / 2);
 
 // ---------------------------------------------------------------------------
 // ボールを動かす（画面で、1コマごとに呼ぶ）

@@ -72,18 +72,56 @@ function drawCourse(c: Course, w: number, h: number): HTMLCanvasElement {
   };
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
-  // 道の影、ふち、道
+  const bridge = (sc: Course["shortcuts"][number]) => {
+    ctx.beginPath();
+    ctx.moveTo(sc.from.x * u, sc.from.y * u);
+    ctx.lineTo(sc.to.x * u, sc.to.y * u);
+  };
+  // 影（本道と近道）
   ctx.save();
   ctx.translate(3, 6);
-  line();
   ctx.strokeStyle = "rgba(40,70,100,0.25)";
-  ctx.lineWidth = c.width * u;
-  ctx.stroke();
-  ctx.restore();
   line();
-  ctx.strokeStyle = "#8a6237";
   ctx.lineWidth = c.width * u;
   ctx.stroke();
+  for (const sc of c.shortcuts) {
+    bridge(sc);
+    ctx.lineWidth = sc.width * u;
+    ctx.stroke();
+  }
+  ctx.restore();
+  // ふち
+  ctx.strokeStyle = "#8a6237";
+  line();
+  ctx.lineWidth = c.width * u;
+  ctx.stroke();
+  for (const sc of c.shortcuts) {
+    bridge(sc);
+    ctx.lineWidth = sc.width * u;
+    ctx.stroke();
+  }
+  // 近道は細い木の橋（板を横にならべる）
+  for (const sc of c.shortcuts) {
+    bridge(sc);
+    ctx.strokeStyle = "#d29a5c";
+    ctx.lineWidth = sc.width * u - 4;
+    ctx.stroke();
+    const len = Math.hypot(sc.to.x - sc.from.x, sc.to.y - sc.from.y) * u;
+    const ux = ((sc.to.x - sc.from.x) * u) / len;
+    const uy = ((sc.to.y - sc.from.y) * u) / len;
+    const half = (sc.width * u) / 2 - 2;
+    ctx.strokeStyle = "rgba(110,70,35,0.45)";
+    ctx.lineWidth = 1;
+    for (let d = 5; d < len; d += 6) {
+      const x = sc.from.x * u + ux * d;
+      const y = sc.from.y * u + uy * d;
+      ctx.beginPath();
+      ctx.moveTo(x - uy * half, y + ux * half);
+      ctx.lineTo(x + uy * half, y - ux * half);
+      ctx.stroke();
+    }
+  }
+  // 本道（近道の端はこの下にかくれる）
   line();
   ctx.strokeStyle = "#ecd29e";
   ctx.lineWidth = c.width * u - 5;
@@ -482,7 +520,7 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<TiltSt
         {phase === "fell" && <div className="tl-overlay tl-overlay-soft"><span className="tl-msg">落ちた！ スタートから</span></div>}
         {!started && !iAmReady && (
           <div className="tl-overlay tl-overlay-ready">
-            <p>スマホを地面と水平に持って、傾けてボールをころがします。道から落ちないように、むぎおの横の穴に先に入れた人の勝ち！</p>
+            <p>スマホを地面と水平に持って、傾けてボールをころがします。道から落ちないように、むぎおの横の穴に先に入れた人の勝ち！ 細い木の橋は近道。</p>
             <button
               className="btn btn-primary tl-ready"
               disabled={disabled}
