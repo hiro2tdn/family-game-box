@@ -202,7 +202,9 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<MugioS
   let prompt: string;
   if (state.result) prompt = state.result.how === "escaped" ? "むぎおは踊る！" : "むぎお、見つかっちゃった";
   else if (catchingUp) {
-    const by = lines[shown]?.by;
+    // 出している途中の人：次に出す行から戻って、カードを出した人を探す
+    let by: number | undefined;
+    for (let i = Math.min(shown, lines.length - 1); i >= 0 && by === undefined; i--) by = lines[i].by;
     prompt = by !== undefined && by !== me ? `${name(by)}の番…` : "…";
   }
   else if (choosing && state.pending?.kind === "trade") prompt = `${name(state.pending.actor)}と1枚交換：渡すカードを選んでね`;
