@@ -14,13 +14,16 @@ export const GOAL_R = 0.048;
 /** 落とし穴の半径 */
 export const TRAP_R = 0.04;
 /** これより速いと、ゴールの穴の上を通りすぎる（ふちで跳ねる） */
-export const CAPTURE_SPEED = 0.85;
+export const CAPTURE_SPEED = 1;
 /** いっぱいに傾けたときの加速 */
 export const TILT_ACCEL = 1.7;
 /** 坂の強さ（坂の傾き × これ が加速） */
 export const SLOPE = 6;
-/** ころがる抵抗（1秒あたりに減る速さの割合） */
-export const FRICTION = 0.8;
+/**
+ * ころがる抵抗（1秒あたりに減る速さの割合）。小さめにして勢いが残るようにする：
+ * 坂を下ると速くなり、登ると遅くなって押しもどされ、くぼみではゆらゆらする
+ */
+export const FRICTION = 0.3;
 export const MAX_SPEED = 1.6;
 /** かべではね返るときに残る速さ */
 export const BOUNCE = 0.45;
@@ -35,10 +38,16 @@ export const LEVELS: { value: Level; label: string }[] = [
   { value: "hard", label: "むずかしい" },
 ];
 const LEVEL_SPEC: Record<Level, { bumps: number; height: number; traps: number }> = {
-  easy: { bumps: 5, height: 0.6, traps: 1 },
-  normal: { bumps: 7, height: 0.85, traps: 3 },
-  hard: { bumps: 9, height: 1, traps: 5 },
+  easy: { bumps: 6, height: 0.65, traps: 1 },
+  normal: { bumps: 8, height: 1, traps: 3 },
+  hard: { bumps: 10, height: 1.2, traps: 5 },
 };
+
+/**
+ * 坂のいちばん急な所の強さが、いっぱいに傾けたときの何倍になるか → 高さ÷半径。
+ * なだらかな丸い山のいちばん急な所の傾きは、高さ÷半径の約0.61倍
+ */
+const steepness = (ratio: number) => (ratio * TILT_ACCEL) / (SLOPE * 0.607);
 export const clampLevel = (l: unknown): Level => (l === "easy" || l === "normal" || l === "hard" ? l : "normal");
 
 /** 人の呼び名の既定値（部屋で入れた名前がないときに使う。部屋の既定の名前と同じ並び） */
@@ -121,14 +130,15 @@ function buildCourse(seed: number, level: Level, attempt: number): Course {
     const b: Bump = {
       x: 0.05 + rand() * 0.9,
       y: 0.2 + rand() * (HEIGHT - 0.45),
-      r: 0.09 + rand() * 0.09,
+      r: 0.1 + rand() * 0.1,
       h: 0,
     };
-    // 山が7割、くぼみが3割。坂のいちばん急な所（高さ÷半径の約0.6倍）で強さを決める：
-    // 山は、いっぱいに傾けても登れないくらいまで（よけて通る）。くぼみは、傾ければ必ず抜け出せるくらいまで
-    b.h = rand() < 0.7 ? (0.2 + rand() * 0.35) * spec.height * b.r : -(0.12 + rand() * 0.14) * b.r;
+    // 山が6割、くぼみが4割。
+    // 山は、傾けるだけで登れるもの〜勢いをつけないと登れないもの（いっぱいに傾けた力の0.6〜1.5倍）。
+    // くぼみは、入ると速くなってゆらゆらするが、傾ければ必ず抜け出せる（0.45〜0.8倍）
+    b.h = rand() < 0.6 ? steepness((0.6 + rand() * 0.9) * spec.height) * b.r : -steepness(0.45 + rand() * 0.35) * b.r;
     if (dist(b, start) < 0.15 || dist(b, goal) < 0.13) continue;
-    if (bumps.some((o) => dist(o, b) < (o.r + b.r) * 0.7)) continue;
+    if (bumps.some((o) => dist(o, b) < (o.r + b.r) * 0.8)) continue;
     bumps.push(b);
   }
   // むずかしいでは、ゴールのそばに小さな山を置いて、まっすぐ入りにくくする

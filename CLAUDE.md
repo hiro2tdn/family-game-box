@@ -35,7 +35,6 @@
 - `src/games/inuneko/`：いぬねこ将棋（ルールは `engine.ts`、駒は `pieces.json`、画面は `Board.tsx`）
 - `src/games/reversi/`：リバーシ（ひとりなら CPU と。CPU は `cpu.ts`。いぬねこ将棋も同じ）
 - `src/games/tilt/`：ころころボール（スマホの傾きセンサーでボールを転がす。1〜6人が同時に遊ぶ。ボールの動きは `engine.ts` の `stepBall`）
-- `src/games/life/`：じんせいすごろく（2〜4人。足りない分は CPU）
 - `tests/`：`npm test` で実行（`tsx` で動く純粋なロジックだけを読み込むこと。React や `import.meta.glob` を使うファイルを読むと失敗する）
 
 # ゲームを追加するとき

@@ -67,12 +67,12 @@ function drawTerrain(c: Course, w: number, h: number): HTMLCanvasElement {
       const height = heightAt(c, x, y);
       const s = slopeAt(c, x, y);
       // 光の当たり方（坂の向き）
-      const nx = -s.x * 3;
-      const ny = -s.y * 3;
+      const nx = -s.x * 2.5;
+      const ny = -s.y * 2.5;
       const nl = Math.hypot(nx, ny, 1);
       const shade = Math.max(0.35, (nx * light.x + ny * light.y + light.z) / nl);
       // 高いところは黄色っぽく、低いところは青っぽく
-      const t = Math.max(-1, Math.min(1, height / 0.05));
+      const t = Math.max(-1, Math.min(1, height / 0.08));
       let r = 150 + t * 60;
       let g = 200 + t * 20;
       let b = 110 - t * 30;
@@ -82,7 +82,7 @@ function drawTerrain(c: Course, w: number, h: number): HTMLCanvasElement {
         b = 110 - t * 60;
       }
       // 等高線
-      const lv = height / 0.008;
+      const lv = height / 0.012;
       const line = Math.abs(lv - Math.round(lv)) < 0.07 && Math.abs(height) > 0.002 ? 0.82 : 1;
       const k = shade * 1.15 * line;
       const p = (j * cw + i) * 4;
@@ -368,12 +368,15 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<TiltSt
       // ボール
       const ball = (p: Point, seat: number, mine: boolean, scale: number) => {
         const q = at(p);
-        const r = BALL_R * u * scale;
+        // 高い所ではボールが大きく（近く）見え、影が離れる。低い所では小さく
+        const lift = Math.max(-0.05, Math.min(0.12, heightAt(c, p.x, p.y)));
+        const r = BALL_R * u * scale * (1 + lift * 3.5);
         if (r <= 0.5) return;
         ctx.globalAlpha = mine ? 1 : 0.7;
-        ctx.fillStyle = "rgba(0,0,0,0.25)";
+        ctx.fillStyle = `rgba(0,0,0,${0.28 - Math.max(0, lift) * 1.2})`;
         ctx.beginPath();
-        ctx.ellipse(q.x + r * 0.25, q.y + r * 0.35, r, r * 0.8, 0, 0, Math.PI * 2);
+        const off = 0.25 + Math.max(0, lift) * 9;
+        ctx.ellipse(q.x + r * off, q.y + r * (0.3 + off), r, r * 0.8, 0, 0, Math.PI * 2);
         ctx.fill();
         const g = ctx.createRadialGradient(q.x - r * 0.35, q.y - r * 0.35, r * 0.1, q.x, q.y, r);
         g.addColorStop(0, "#fff");
