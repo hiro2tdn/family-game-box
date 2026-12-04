@@ -5,9 +5,9 @@ export type CardKind =
   | "found" // ずばり当てる：指名した人がむぎおを持っていたら勝ち
   | "sleep" // 当てられガード：持っている間は「ずばり当てる」が効かない
   | "ally" // むぎおの味方：むぎおチームに入る
-  | "trade" // 1枚交換：指名した人と1枚ずつ交換
+  | "trade" // 1枚交換：指名した人とランダムに1枚ずつ交換
   | "peek" // 手札全部見る：指名した人の手札を全部見る
-  | "pass" // みんな次へ1枚：全員が1枚選んで次の人に渡す
+  | "pass" // みんな前へ1枚：全員がランダムに1枚、前の人に渡す
   | "lottery" // 前の人から1枚：全員が前の人の手札から1枚引く
   | "sniff" // 1枚くんくん：指名した人の手札から1枚かぐ。むぎおなら勝ち
   | "secret" // むぎおのありか：むぎおを持っている人が分かる
@@ -42,7 +42,7 @@ export interface LogLine {
   by?: number;
   /** 指名した人 */
   target?: number;
-  /** カードが動いたこと（誰から誰へ1枚ずつ。1枚交換・みんな次へ1枚・前の人から1枚）。全員に見える */
+  /** カードが動いたこと（誰から誰へ1枚ずつ。1枚交換・みんな前へ1枚・前の人から1枚）。全員に見える */
   moves?: [number, number][];
   /** 自分の手札の出入り（カード番号）。gave を to に渡し、got を from からもらった */
   swap?: { gave?: number; to?: number; got?: number; from?: number };
@@ -53,13 +53,6 @@ export interface LogLine {
   /** 出したカードの番号（card と組で） */
   played?: number;
 }
-
-/** 手番の人以外に、選んでもらうことがあるとき */
-export type Pending =
-  /** 1枚交換：target が渡すカードを選ぶ */
-  | { kind: "trade"; actor: number; target: number; give: number }
-  /** みんな次へ1枚：queue の先頭の人が渡すカードを選ぶ。chosen は、選び終わった人の分 */
-  | { kind: "pass"; actor: number; queue: number[]; chosen: Record<number, number> };
 
 export interface MugioResult {
   /** 勝った人（並び順の番号） */
@@ -81,7 +74,6 @@ export interface MugioState {
   turn: number;
   /** 終わった番の数（1周目かどうかの判定に使う） */
   turnsTaken: number;
-  pending: Pending | null;
   /** 乱数の状態（シードから。CPU の判断とランダムな効果に使う） */
   rng: number;
   log: LogLine[];
@@ -90,8 +82,5 @@ export interface MugioState {
   memo: (number | null)[];
 }
 
-export type MugioAction =
-  /** 手札を出す。target は指名する人、give は1枚交換・みんな次へ1枚で渡すカード */
-  | { type: "play"; card: number; target?: number; give?: number }
-  /** 1枚交換・みんな次へ1枚で、渡すカードを選ぶ */
-  | { type: "choose"; card: number };
+/** 手札を出す。target は指名する人 */
+export type MugioAction = { type: "play"; card: number; target?: number };
