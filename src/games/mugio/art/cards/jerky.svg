@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>ささみ</title>
+  <g transform="rotate(-25 32 32)">
+    <path d="M10 26 Q14 18 26 20 Q40 22 52 18 Q58 24 54 32 Q48 44 32 44 Q16 46 10 38 Q6 32 10 26 Z" fill="#f2a98a" stroke="#b5583a" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M16 30 Q28 26 46 26 M18 37 Q30 34 44 34" stroke="#d97c5c" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  </g>
+</svg>
