@@ -107,7 +107,7 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 .game-guide-rules summary { cursor: pointer; font-weight: 700; color: var(--p1-ink); padding: 6px 0; }
 .game-guide-rules ul { margin: 4px 0 0; padding-left: 1.2em; display: grid; gap: 6px; font-size: 0.92rem; line-height: 1.7; }
 
-/* ---- 部屋の中の設定 ---- */
+/* ---- ゲーム選択 ---- */
 .lobby-body { flex: 1; min-height: 0; overflow-y: auto; display: grid; align-content: start; gap: 18px; padding: 8px 2px 16px; }
 /* あなたの名前（名前を使うゲームだけ） */
 .name-field { display: grid; gap: 10px; }
@@ -208,6 +208,7 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 .result-p0 { color: var(--p0-ink); }
 .result-p1 { color: var(--p1-ink); }
 .result-reason { margin: 4px 0 16px; color: var(--ink-dim); }
+.result-back { display: block; margin: 8px auto 0; font-size: 0.9em; }
 /* 結果を小さくしたとき：盤の下の帯（盤に重ねない） */
 .result-bar {
   flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px;
@@ -220,9 +221,9 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 }
 .result-bar-more { font-family: var(--body); font-size: 0.78rem; font-weight: 700; color: var(--ink-dim); }
 
-/* 対局中のメニュー（部屋を出る）。高さ固定で盤をずらさない */
-.play-menu { flex: none; min-height: 40px; display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 0.9rem; }
-.play-menu .btn-text { padding: 6px 4px; white-space: nowrap; }
+/* 画面の下のメニュー（部屋を出る／ゲーム選択に戻る）。高さ固定で盤をずらさない */
+.play-menu { flex: none; min-height: 40px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 0.9rem; }
+.play-menu .btn-text { padding: 6px 0; white-space: nowrap; }
 
 /* 指せない手などのお知らせ：上下両向きに出して、少しで消える */
 .toast {

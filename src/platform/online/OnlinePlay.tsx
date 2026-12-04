@@ -1,5 +1,5 @@
 /**
- * オンライン対戦の画面（待機 → 部屋の中の設定 → 対局 → 部屋の中の設定 …）。
+ * 部屋に入ってからの画面（ゲーム選択 ⇄ ゲーム中）。トップとの行き来は App.tsx。画面は一度に1つずつしか移らない（ゲーム中からトップへは直接行かない）。
  * 盤そのものはゲームモジュールの Board を使い、ここは通信と同期だけを受け持つ。
  *
  * 部屋には6人まで入れる。つながり方は部屋を作った人（host）を真ん中にした星形で、host が正。
@@ -46,7 +46,7 @@ const RESULT_DELAY_MS = 700;
 export interface OnlineSave {
   code: string;
   token: string | null;
-  /** 対局中なら、その対局（部屋の中の設定をしている間は null） */
+  /** 対局中なら、その対局（ゲーム選択をしている間は null） */
   match: Match | null;
 }
 
@@ -113,12 +113,12 @@ export function OnlinePlay(props: Props) {
       : defaultLobby(),
   );
   const [message, setMessage] = useState<string | null>(null);
-  /** 下のメニューで確かめている操作（部屋を出る／ゲームをやめる） */
+  /** 下のメニューで確かめている操作（部屋を出る／対局の途中でゲーム選択に戻る） */
   const [confirm, setConfirm] = useState<"exit" | "quit" | null>(null);
   const [lostAt, setLostAt] = useState<number | null>(null);
   const [now, setNow] = useState(Date.now());
   const [everConnected, setEverConnected] = useState(false);
-  /** host が「一人で遊ぶ」を押した（誰も来ていなくても部屋の中の設定に進む） */
+  /** host が「一人で遊ぶ」を押した（誰も来ていなくてもゲーム選択に進む） */
   const [solo, setSolo] = useState(false);
   /** 自分の名前（入力中のまま。送るときと使うときに整える） */
   const [myName, setMyName] = useState(loadName);
@@ -235,7 +235,7 @@ export function OnlinePlay(props: Props) {
           break;
         }
         case "setup": {
-          // 対局の途中で誰かが「ゲームをやめる」を押したときは、誰がやめたかを知らせる
+          // 対局の途中で誰かが「ゲーム選択に戻る」を押したときは、誰がやめたかを知らせる
           const quitter = typeof msg.by === "number" ? msg.by : null;
           const playing = cur && quitter !== null && !replay(findGame(cur.session.gameId)!, cur.session).result;
           setMatch(null);
@@ -410,7 +410,7 @@ export function OnlinePlay(props: Props) {
   namesNow[me] = cleanName(myName);
   const nameOfMember = (m: MemberId) => displayName(namesNow, m);
 
-  /** あなたの名前（部屋に入ったら、待っている間も部屋の中の設定でも変えられる） */
+  /** あなたの名前（部屋に入ったら、待っている間もゲーム選択でも変えられる） */
   const nameField = (
     <label className="name-field">
       <span className="choice-legend">あなたの名前</span>
@@ -493,8 +493,10 @@ export function OnlinePlay(props: Props) {
   const matchLabels = match && game ? seatLabels(props.labelsOf(game), match.session.names) : [];
   /** 対局をやめられるとき（自分が参加していて、まだ勝負がついていない） */
   const canQuit = match !== null && mySeat !== null && !!replayed && !result && goneInMatch === undefined && !hostGone && !timedOut;
+  /** 対局した人は、下のメニューからゲーム選択に戻る（ゲームの画面からは部屋を出られない）。勝負がつく前は canQuit で確かめてから */
+  const canBack = match !== null && mySeat !== null && !canQuit;
 
-  /** 部屋の中の設定に戻る（みんなそろって戻る）。対局の途中なら by で誰がやめたかを伝える */
+  /** ゲーム選択に戻る（みんなそろって戻る）。対局の途中なら by で誰がやめたかを伝える */
   const backToSetup = (quit = false) => {
     if (!online) return;
     share(quit ? { t: "setup", by: me } : { t: "setup" });
@@ -516,6 +518,14 @@ export function OnlinePlay(props: Props) {
     setMatch(m);
   };
 
+  /** ゲーム中から、ゲーム選択に戻る。部屋を作った人が出ていたら、自分だけ戻る（「部屋が閉じました」になる） */
+  const backToSelect = () => {
+    if (!hostGone) return backToSetup();
+    setConfirm(null);
+    setMatch(null);
+  };
+  const canGoBack = online || hostGone;
+
   const menu = (
     <div className="play-menu">
       {confirm === "exit" && !canQuit ? (
@@ -526,7 +536,7 @@ export function OnlinePlay(props: Props) {
         </>
       ) : confirm === "quit" && canQuit ? (
         <>
-          <span>ゲームをやめて部屋に戻る？</span>
+          <span>対局をやめる？</span>
           <button className="btn btn-danger btn-small" onClick={() => backToSetup(true)} disabled={!online}>はい</button>
           <button className="btn btn-quiet btn-small" onClick={() => setConfirm(null)}>続ける</button>
         </>
@@ -541,9 +551,11 @@ export function OnlinePlay(props: Props) {
               </span>
             )}
           </span>
-          {/* 対局中は部屋を直接出られない。まず「ゲームをやめる」で部屋の中の設定に戻る */}
+          {/* 対局中は部屋を直接出られない。まず「ゲーム選択に戻る」でゲーム選択に戻る */}
           {canQuit ? (
-            <button className="btn-text" onClick={() => setConfirm("quit")} disabled={!online}>ゲームをやめる</button>
+            <button className="btn-text" onClick={() => setConfirm("quit")} disabled={!online}>ゲーム選択に戻る</button>
+          ) : canBack ? (
+            <button className="btn-text" onClick={backToSelect} disabled={!canGoBack}>ゲーム選択に戻る</button>
           ) : (
             <button className="btn-text" onClick={() => setConfirm("exit")}>部屋を出る</button>
           )}
@@ -552,7 +564,7 @@ export function OnlinePlay(props: Props) {
     </div>
   );
 
-  // ---- 画面：部屋の中の設定（ゲーム・席・開始オプション） ----
+  // ---- 画面：ゲーム選択（ゲーム・席・開始オプション） ----
   if (!match) {
     const lobbyGame = findGame(lobby.gameId) ?? GAMES[0];
     const labels = props.labelsOf(lobbyGame);
@@ -734,6 +746,7 @@ export function OnlinePlay(props: Props) {
               <button className="btn btn-quiet" onClick={() => setResultOpen(false)}>盤面を見る</button>
               <button className="btn btn-primary" onClick={rematch} disabled={!canRematch}>もう一度</button>
             </div>
+            <button className="btn-text result-back" onClick={backToSelect} disabled={!canGoBack}>ゲーム選択に戻る</button>
           </div>
         )}
 
@@ -748,14 +761,7 @@ export function OnlinePlay(props: Props) {
                   : "接続が戻らなかったため、対局を終わりにしました"}
             </p>
             <div className="button-row">
-              {hostGone ? (
-                <button className="btn btn-primary" onClick={leave}>部屋を出る</button>
-              ) : (
-                <>
-                  <button className="btn btn-quiet" onClick={leave}>部屋を出る</button>
-                  <button className="btn btn-primary" onClick={() => backToSetup()} disabled={!online}>部屋に戻る</button>
-                </>
-              )}
+              <button className="btn btn-primary" onClick={backToSelect} disabled={!canGoBack}>ゲーム選択に戻る</button>
             </div>
           </div>
         )}
@@ -781,7 +787,7 @@ export function OnlinePlay(props: Props) {
             {result.winners ? (won ? "あなたの勝ち" : "あなたの負け") : result.winner === null ? "引き分け" : won ? "あなたの勝ち" : `${labels[result.winner]}の勝ち`}
             <span className="result-bar-more">結果 ›</span>
           </button>
-          <button className="btn btn-primary btn-small" onClick={() => backToSetup()} disabled={!online}>部屋に戻る</button>
+          <button className="btn btn-primary btn-small" onClick={rematch} disabled={!canRematch}>もう一度</button>
         </div>
       )}
       {menu}
