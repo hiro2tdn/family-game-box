@@ -1,5 +1,5 @@
-import { useMemo, useState } from "react";
-import { GAMES } from "./platform/registry";
+import { useEffect, useMemo, useState } from "react";
+import { findGame, GAMES } from "./platform/registry";
 import { newSession, replay, tryAppend, type Session } from "./platform/session";
 import { sound } from "./platform/sound";
 import type { AnyGameModule } from "./platform/types";
@@ -14,9 +14,38 @@ type Screen =
 const DEFAULT_LABELS = ["先手", "後手"];
 const labelsOf = (game: AnyGameModule) => game.playerNames ?? DEFAULT_LABELS;
 
+// ---- 対局中の状態をブラウザに保存し、リロードしても続きから遊べるようにする ----
+// 保存するのは「ゲームid＋セッション（開始オプション・シード・履歴）」だけ。局面は履歴から再現する
+const SAVE_KEY = "kazoku-game-box:play";
+
+function loadSavedScreen(): Screen {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return { name: "top" };
+    const session = JSON.parse(raw) as Session;
+    const game = findGame(session.gameId);
+    if (!game || !Array.isArray(session.log) || replay(game, session).error) return { name: "top" };
+    return { name: "play", game, session };
+  } catch {
+    return { name: "top" };
+  }
+}
+
+function saveSession(session: Session | null) {
+  try {
+    if (session) localStorage.setItem(SAVE_KEY, JSON.stringify(session));
+    else localStorage.removeItem(SAVE_KEY);
+  } catch {
+    /* 保存できなくても遊べるので無視 */
+  }
+}
+
 export function App() {
-  const [screen, setScreen] = useState<Screen>({ name: "top" });
-  const goTop = () => setScreen({ name: "top" });
+  const [screen, setScreen] = useState<Screen>(loadSavedScreen);
+  const goTop = () => {
+    saveSession(null);
+    setScreen({ name: "top" });
+  };
   return (
     <div className={"app" + (screen.name === "play" ? " is-playing" : "")}>
       {/* 対局中はヘッダを出さない（対面の両側から見るので、盤と持ち駒欄だけにする） */}
@@ -131,6 +160,8 @@ function PlayScreen(props: {
   const [session, setSession] = useState(props.initial);
   const [message, setMessage] = useState<string | null>(null);
   const replayed = useMemo(() => replay(game, session), [game, session]);
+  // 指すたびに保存（リロード後はここから再開）
+  useEffect(() => saveSession(session), [session]);
   const { state, result } = replayed;
   const turn = game.getTurn(state);
   const Board = game.Board;
