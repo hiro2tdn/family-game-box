@@ -8,7 +8,7 @@ const REASONS = { catch: "王をつかまえた", try: "トライ成功", repeti
 
 export const inuneko = defineGame<InunekoState, InunekoAction, InunekoOptions>({
   id: "inuneko",
-  name: "いぬねこしょうぎ",
+  name: "いぬねこ将棋",
   description: "3×4マスの小さな盤で、いぬチームとねこチームが相手の王をつかまえにいく2人対戦",
   minPlayers: 2,
   maxPlayers: 2,
