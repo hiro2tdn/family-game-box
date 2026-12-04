@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { createRoom } from "./platform/online/link";
+import { GAMES } from "./platform/registry";
 import { OnlinePlay, validMatch, type OnlineSave } from "./platform/online/OnlinePlay";
 import type { AnyGameModule } from "./platform/types";
 import { isRoomCode } from "./shared/room-protocol";
@@ -152,6 +153,26 @@ function TopScreen({ onCreate, onJoin }: { onCreate: () => Promise<void>; onJoin
           <button type="submit" disabled={!ready}>入る</button>
         </form>
       </div>
+
+      <h2 className="games-heading">遊べるゲーム</h2>
+      <ul className="games">
+        {GAMES.map((g) => (
+          <li key={g.id} className="game-guide">
+            <p className="game-guide-name">{g.name}</p>
+            <p className="game-guide-desc">{g.description}</p>
+            {g.howToPlay && (
+              <details className="game-guide-rules">
+                <summary>遊び方</summary>
+                <ul>
+                  {g.howToPlay.map((line) => (
+                    <li key={line}>{line}</li>
+                  ))}
+                </ul>
+              </details>
+            )}
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
