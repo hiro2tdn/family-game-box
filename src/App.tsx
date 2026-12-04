@@ -159,6 +159,8 @@ function PlayScreen(props: {
   const { game } = props;
   const [session, setSession] = useState(props.initial);
   const [message, setMessage] = useState<string | null>(null);
+  // 対局の途中で「はじめから」「トップへ」を押したときの確認
+  const [confirm, setConfirm] = useState<null | "restart" | "exit">(null);
   const replayed = useMemo(() => replay(game, session), [game, session]);
   // 指すたびに保存（リロード後はここから再開）
   useEffect(() => saveSession(session), [session]);
@@ -205,19 +207,14 @@ function PlayScreen(props: {
         />
         {result && (
           <div className="result" role="dialog" aria-label="対局結果">
-            {/* 向かい合って遊ぶので、同じ内容を上下逆さにもう1面出す（どちら側からも読めて押せる） */}
-            {[true, false].map((far) => (
-              <div key={String(far)} className={"result-half" + (far ? " is-far" : "")} aria-hidden={far || undefined}>
-                <p className={"result-title" + (result.winner === null ? "" : ` result-p${result.winner}`)}>
-                  {result.winner === null ? "引き分け" : `${PLAYER_LABELS[result.winner]}の勝ち`}
-                </p>
-                <p className="result-reason">{result.reason}</p>
-                <div className="button-row">
-                  <button className="btn btn-quiet" onClick={props.onExit} tabIndex={far ? -1 : undefined}>トップへ</button>
-                  <button className="btn btn-primary" onClick={() => props.onRematch(session.options)} tabIndex={far ? -1 : undefined}>もう一局</button>
-                </div>
-              </div>
-            ))}
+            <p className={"result-title" + (result.winner === null ? "" : ` result-p${result.winner}`)}>
+              {result.winner === null ? "引き分け" : `${PLAYER_LABELS[result.winner]}の勝ち`}
+            </p>
+            <p className="result-reason">{result.reason}</p>
+            <div className="button-row">
+              <button className="btn btn-quiet" onClick={props.onExit}>トップへ</button>
+              <button className="btn btn-primary" onClick={() => props.onRematch(session.options)}>もう一局</button>
+            </div>
           </div>
         )}
         {message && (
@@ -228,6 +225,28 @@ function PlayScreen(props: {
         )}
       </div>
 
+      {/* 対局の途中でやめる・やり直す（手前側だけに置く） */}
+      {!result && (
+        <div className="play-menu">
+          {confirm ? (
+            <>
+              <span>{confirm === "restart" ? "はじめからやり直す？" : "対局をやめてトップへ戻る？"}</span>
+              <button
+                className="btn btn-danger btn-small"
+                onClick={() => (confirm === "restart" ? props.onRematch(session.options) : props.onExit())}
+              >
+                はい
+              </button>
+              <button className="btn btn-quiet btn-small" onClick={() => setConfirm(null)}>やめる</button>
+            </>
+          ) : (
+            <>
+              <button className="btn-text" onClick={() => setConfirm("exit")}>トップへ</button>
+              <button className="btn-text" onClick={() => setConfirm("restart")}>はじめから</button>
+            </>
+          )}
+        </div>
+      )}
     </section>
   );
 }

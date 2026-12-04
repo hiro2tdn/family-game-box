@@ -185,7 +185,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
       />
       {/* 盤は残りの高さと幅の両方に収まる大きさにする（スクロールさせない） */}
       <div className="board-area">
-      <div className="grid" style={{ gridTemplateColumns: `repeat(${COLS}, 1fr)` }}>
+      <div className="grid" style={{ gridTemplateColumns: `repeat(${COLS}, minmax(0, 1fr))` }}>
         {rows.map((r) =>
           cols.map((c) => {
             const cell = state.board[r][c];
