@@ -86,6 +86,7 @@ function Guide({ rounds, onClose }: { rounds: number; onClose: () => void }) {
           <li><strong>カラス</strong>は1羽目はだいじょうぶ。<strong>2羽目</strong>が来たら、場のおやつは床に落ちて番がおわります。</li>
           <li>床に落ちたおやつは、<strong>次に持ち帰った人</strong>がまとめてもらえます。</li>
           <li><strong>むぎお</strong>が出ると、踊ってカラスを1羽追い払います（先に出ていれば、あとから来たカラスを）。使わずに持ち帰ると{MUGIO_BONUS}点。</li>
+          <li>番は<strong>点数の多い人から</strong>。点数がいちばん少ない人が、その周の最後の番になります（上の欄はその周の番の順に並びます）。</li>
           <li>全員が{rounds}回ずつ番をしたら終わり。点数がいちばん多い人の勝ちです。</li>
         </ul>
         <strong className="mg-guide-title">袋の中身</strong>
@@ -133,7 +134,9 @@ export function Board({ state, myPlayer, onAction, disabled, onBusyChange }: Boa
     const next = log[shown];
     const prev = shown > 0 ? log[shown - 1] : null;
     // 自分がめくったカードはすぐ出す
-    const wait = next.t === "draw" && next.by === me ? 0 : prev ? PAUSE[prev.t] : 300;
+    // 周の始め（2周目から）は、番の順が変わったことを読めるように長めに見せる
+    const roundStart = prev?.t === "turn" && prev.round > 1 && prev.order[0] === prev.by;
+    const wait = next.t === "draw" && next.by === me ? 0 : roundStart ? 1800 : prev ? PAUSE[prev.t] : 300;
     const id = window.setTimeout(() => {
       setShown(shown + 1);
       if (next.t === "draw") sound.move();
@@ -164,7 +167,9 @@ export function Board({ state, myPlayer, onAction, disabled, onBusyChange }: Boa
 
   // 今のできごとのひとこと
   let banner: { text: string; tone: string } | null = null;
-  if (last?.t === "chase") banner = { text: "むぎおが踊って、カラスを追い払った！", tone: "mugio" };
+  if (last?.t === "turn" && last.round > 1 && prevView.round !== last.round)
+    banner = { text: `${last.round}周目！ 点数の多い人から順番（少ない人ほどあと）`, tone: "plain" };
+  else if (last?.t === "chase") banner = { text: "むぎおが踊って、カラスを追い払った！", tone: "mugio" };
   else if (last?.t === "bust") banner = { text: `カラスが2羽！ おやつが床に落ちた…`, tone: "bust" };
   else if (last?.t === "bank") banner = { text: `${name(last.by)}が${last.points}点持ち帰った！`, tone: "bank" };
   else if (last?.t === "refill") banner = { text: "袋が空になったので、カードを混ぜて戻した", tone: "plain" };
@@ -182,7 +187,8 @@ export function Board({ state, myPlayer, onAction, disabled, onBusyChange }: Boa
         <button className="btn-text mg-guide-open" onClick={() => setGuide(true)}>あそびかた</button>
       </div>
       <ol className="mg-seats" style={{ gridTemplateColumns: `repeat(${n}, 1fr)` }}>
-        {state.players.map((p, i) => (
+        {/* その周の番の順に並べる（点数の多い人から。いちばん少ない人が最後） */}
+        {(view.order.length ? view.order : [...state.players.keys()]).map((i) => [state.players[i], i] as const).map(([p, i]) => (
           <li
             key={i}
             className={

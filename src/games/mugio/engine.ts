@@ -103,7 +103,7 @@ export function stake(t: Table): number {
 export function step(t: Table, ev: MugioEvent): Table {
   switch (ev.t) {
     case "turn":
-      return { ...t, turn: ev.by, round: ev.round, field: [], drawn: 0 };
+      return { ...t, turn: ev.by, round: ev.round, order: ev.order, field: [], drawn: 0 };
     case "draw":
       return { ...t, field: [...t.field, ev.card], drawn: t.drawn + 1, left: { ...t.left, [ev.card]: t.left[ev.card] - 1 } };
     case "chase":
@@ -169,6 +169,7 @@ export function createInitialState(options: MugioOptions, seed: number, humanCou
     scores: players.map(() => 0),
     turn: 0,
     round: 1,
+    order: [],
     field: [],
     floor: [],
     drawn: 0,
@@ -176,7 +177,8 @@ export function createInitialState(options: MugioOptions, seed: number, humanCou
     over: false,
   };
   const s: MugioState = { players, rounds, start, table: start, bag, used: [], rng: rng.rng, bold, log: [], result: null };
-  emit(s, { t: "turn", by: 0, round: 1 });
+  const first = roundOrder(start.scores, 1);
+  emit(s, { t: "turn", by: first[0], round: 1, order: first });
   runCpus(s);
   return s;
 }
@@ -193,14 +195,29 @@ function emit(s: MugioState, ev: MugioEvent) {
 /** 番を終えて次の人へ。全員が決まった回数の番を終えたら終わり */
 function nextTurn(s: MugioState) {
   const t = s.table;
-  const n = s.players.length;
-  const by = (t.turn + 1) % n;
-  const round = by === 0 ? t.round + 1 : t.round;
+  const i = t.order.indexOf(t.turn);
+  if (i + 1 < t.order.length) {
+    emit(s, { t: "turn", by: t.order[i + 1], round: t.round, order: t.order });
+    return;
+  }
+  const round = t.round + 1;
   if (round > s.rounds) {
     finish(s);
     return;
   }
-  emit(s, { t: "turn", by, round });
+  const order = roundOrder(t.scores, round);
+  emit(s, { t: "turn", by: order[0], round, order });
+}
+
+/**
+ * その周の番の順：点数の多い人から（いちばん少ない人が最後）。
+ * 最後の番の人は点差を見て勝負でき、床のおやつももらいやすいので、その有利を負けている人に回す。
+ * 同点なら席順で、最初の人を1周ごとに1つずつずらす
+ */
+export function roundOrder(scores: number[], round: number): number[] {
+  const n = scores.length;
+  const seats = scores.map((_, i) => (i + round - 1) % n);
+  return [...seats].sort((a, b) => scores[b] - scores[a] || seats.indexOf(a) - seats.indexOf(b));
 }
 
 function finish(s: MugioState) {
@@ -258,7 +275,7 @@ export function cpuWantsDraw(s: MugioState): boolean {
   const gain = rest > 0 ? (TREATS.reduce((a, k) => a + t.left[k] * CARD_DEFS[k].points, 0) + t.left.mugio * MUGIO_BONUS) / rest : 0;
   let bold = s.bold[t.turn];
   // 最後の番で負けていたら、追いつくまでめくる
-  const last = t.round === s.rounds && t.turn === s.players.length - 1;
+  const last = t.round === s.rounds && t.turn === t.order[t.order.length - 1];
   const leader = Math.max(...t.scores.filter((_, i) => i !== t.turn));
   if (last) return t.scores[t.turn] + pot <= leader;
   if (t.round === s.rounds && t.scores[t.turn] + pot < leader) bold *= 1.4;

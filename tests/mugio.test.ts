@@ -13,6 +13,7 @@ import {
   KINDS,
   MUGIO_BONUS,
   posOfSeat,
+  roundOrder,
   stake,
   tableAt,
   winnerSeats,
@@ -123,6 +124,24 @@ test("カラスがいるときにむぎおが来ても、カラスを追い払�
   s = act(s, { type: "draw" });
   assert.equal(s.table.turn, 0, "カラスは1羽だけなので、まだ番は続く");
   assert.deepEqual(s.table.field, ["crow", "cookie"]);
+});
+
+test("番は点数の多い人から。同点なら席順で、最初の人が1周ごとにずれる", () => {
+  assert.deepEqual(roundOrder([0, 0, 0], 1), [0, 1, 2]);
+  assert.deepEqual(roundOrder([0, 0, 0], 2), [1, 2, 0]);
+  assert.deepEqual(roundOrder([5, 9, 2, 9], 1), [1, 3, 0, 2]);
+  assert.deepEqual(roundOrder([5, 9, 2, 9], 2), [1, 3, 0, 2]);
+  assert.deepEqual(roundOrder([5, 9, 2, 9], 3), [3, 1, 0, 2]);
+  // 実際の対局でも、周の始めの点数の順になっている
+  const s = playOut(createInitialState({ cpus: 3, rounds: 5 }, 9, 1, []));
+  s.log.forEach((e, i) => {
+    if (e.t !== "turn") return;
+    const t = tableAt(s, i);
+    if (t.order.length === 0 || t.order.indexOf(t.turn) === t.order.length - 1) {
+      assert.deepEqual(e.order, roundOrder(t.scores, e.round));
+      assert.equal(e.by, e.order[0]);
+    }
+  });
 });
 
 test("自分の番でなければ操作できない", () => {
