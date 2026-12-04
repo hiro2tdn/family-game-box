@@ -265,7 +265,7 @@ function endTurn(s: MugioState) {
   let pos = nextPos(s, s.turn);
   for (let i = 0; i < s.players.length; i++) {
     if (s.players[pos].hand.length > 0) break;
-    s.log.push({ text: `@${pos}は手札がないので、とばします` });
+    s.log.push({ text: `@${pos}は手札がないので、とばします`, by: pos });
     pos = nextPos(s, pos);
   }
   s.turn = pos;
@@ -281,6 +281,7 @@ function play(s: MugioState, pos: number, card: number, target?: number, give?: 
     text: CARD_DEFS[kind].target ? `@${pos}が${q(kind)}を出した → @${t}` : `@${pos}が${q(kind)}を出した`,
     card: kind,
     by: pos,
+    target: CARD_DEFS[kind].target ? t : undefined,
   });
 
   switch (kind) {
