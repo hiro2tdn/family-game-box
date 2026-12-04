@@ -11,14 +11,14 @@ const iconUrl = (file: string | undefined) => (file ? ICONS[`./icons/${file}`] :
 
 /** 動ける方向の印：駒の中での位置（%）と、外向きの角度（度）。駒の向きが基準 */
 const MARKS: Record<Dir, { x: number; y: number; angle: number }> = {
-  N: { x: 50, y: 14, angle: 0 },
-  NE: { x: 80, y: 27, angle: 45 },
-  E: { x: 88, y: 56, angle: 90 },
-  SE: { x: 86, y: 87, angle: 135 },
-  S: { x: 50, y: 89, angle: 180 },
-  SW: { x: 14, y: 87, angle: 225 },
-  W: { x: 12, y: 56, angle: 270 },
-  NW: { x: 20, y: 27, angle: 315 },
+  N: { x: 50, y: 10, angle: 0 },
+  NE: { x: 88, y: 12, angle: 45 },
+  E: { x: 90, y: 50, angle: 90 },
+  SE: { x: 88, y: 88, angle: 135 },
+  S: { x: 50, y: 90, angle: 180 },
+  SW: { x: 12, y: 88, angle: 225 },
+  W: { x: 10, y: 50, angle: 270 },
+  NW: { x: 12, y: 12, angle: 315 },
 };
 
 function PieceFace({ id, owner, upsideDown }: { id: string; owner: PlayerId; upsideDown: boolean }) {
