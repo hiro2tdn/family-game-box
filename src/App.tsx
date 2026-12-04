@@ -19,7 +19,8 @@ export function App() {
   const goTop = () => setScreen({ name: "top" });
   return (
     <div className={"app" + (screen.name === "play" ? " is-playing" : "")}>
-      {screen.name !== "top" && (
+      {/* 対局中はヘッダを出さない（対面の両側から見るので、盤と持ち駒欄だけにする） */}
+      {screen.name === "setup" && (
         <header className="app-bar">
           <button className="app-bar-home" onClick={goTop}>
             かぞくゲームボックス
@@ -129,7 +130,6 @@ function PlayScreen(props: {
   const { game } = props;
   const [session, setSession] = useState(props.initial);
   const [message, setMessage] = useState<string | null>(null);
-  const [confirmResign, setConfirmResign] = useState(false);
   const replayed = useMemo(() => replay(game, session), [game, session]);
   const { state, result } = replayed;
   const turn = game.getTurn(state);
@@ -150,25 +150,33 @@ function PlayScreen(props: {
     else sound.move();
   }
 
-  function resign() {
-    const r = tryAppend(game, session, { kind: "resign", player: turn });
+  function resign(player: number) {
+    const r = tryAppend(game, session, { kind: "resign", player });
     if (r.ok) {
       setSession(r.session);
       sound.end();
     }
-    setConfirmResign(false);
   }
 
   return (
     <section className="play">
-      <div className={`turn turn-p${turn}` + (result ? " is-over" : "")} aria-live="polite">
-        {result ? "対局終了" : `${PLAYER_LABELS[turn]}の番`}
-      </div>
+      {/* 手番はゲーム画面が盤の両側に出す（対面で遊ぶ人の両方から読めるように） */}
 
       <div className="play-board">
-        <Board state={state} myPlayer={null} onAction={handleAction} disabled={!!result} playerLabels={PLAYER_LABELS} />
+        <Board
+          state={state}
+          myPlayer={null}
+          onAction={handleAction}
+          onResign={resign}
+          disabled={!!result}
+          playerLabels={PLAYER_LABELS}
+        />
         {result && (
           <div className="result" role="dialog" aria-label="対局結果">
+            {/* 向かいの人向けに、逆さの結果も上に出す */}
+            <p className={"result-title result-far" + (result.winner === null ? "" : ` result-p${result.winner}`)} aria-hidden>
+              {result.winner === null ? "引き分け" : `${PLAYER_LABELS[result.winner]}の勝ち`}
+            </p>
             <p className={"result-title" + (result.winner === null ? "" : ` result-p${result.winner}`)}>
               {result.winner === null ? "引き分け" : `${PLAYER_LABELS[result.winner]}の勝ち`}
             </p>
@@ -183,19 +191,6 @@ function PlayScreen(props: {
 
       {message && <p className="play-error" role="alert">{message}</p>}
 
-      {!result && (
-        <div className="resign">
-          {confirmResign ? (
-            <>
-              <span>{PLAYER_LABELS[turn]}が投了しますか？</span>
-              <button className="btn btn-quiet" onClick={() => setConfirmResign(false)}>やめる</button>
-              <button className="btn btn-danger" onClick={resign}>投了する</button>
-            </>
-          ) : (
-            <button className="btn-text" onClick={() => setConfirmResign(true)}>投了する</button>
-          )}
-        </div>
-      )}
     </section>
   );
 }

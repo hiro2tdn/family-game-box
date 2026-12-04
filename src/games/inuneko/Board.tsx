@@ -49,6 +49,7 @@ function Hand({
   selection,
   selectable,
   onSelect,
+  onResign,
 }: {
   state: InunekoState;
   owner: PlayerId;
@@ -57,14 +58,27 @@ function Hand({
   selection: Selection;
   selectable: boolean;
   onSelect: (piece: string) => void;
+  onResign: () => void;
 }) {
+  const [confirming, setConfirming] = useState(false);
   const counts = new Map<string, number>();
   for (const p of state.hands[owner]) counts.set(p, (counts.get(p) ?? 0) + 1);
+  const myTurn = state.turn === owner && !state.result;
+  // 手番は両側の持ち駒欄に出す（奥側の欄は逆さなので、向かいの人もそのまま読める）
   return (
-    <div className={`hand hand-p${owner}` + (upsideDown ? " hand-far" : "") + (state.turn === owner && !state.result ? " active" : "")}>
-      <span className="hand-label">{label}の持ち駒</span>
-      <div className="hand-pieces">
-        {counts.size === 0 && <span className="hand-empty">なし</span>}
+    <div className={`hand hand-p${owner}` + (upsideDown ? " hand-far" : "") + (myTurn ? " active" : state.result ? "" : " waiting")}>
+      <span className="hand-label" aria-live={myTurn ? "polite" : undefined}>
+        {myTurn ? (
+          <>
+            <strong>{label}の番</strong>
+            <span>{selectable ? "駒をえらんでね" : ""}</span>
+          </>
+        ) : (
+          <strong>{label}</strong>
+        )}
+      </span>
+      <div className="hand-pieces" aria-label={`${label}の持ち駒`}>
+        {counts.size === 0 && <span className="hand-empty">持ち駒なし</span>}
         {[...counts].map(([piece, n]) => (
           <button
             key={piece}
@@ -79,11 +93,24 @@ function Hand({
           </button>
         ))}
       </div>
+      {!state.result && (
+        <div className="hand-resign">
+          {confirming ? (
+            <>
+              <span>投了する？</span>
+              <button className="btn btn-danger btn-small" onClick={() => { setConfirming(false); onResign(); }}>はい</button>
+              <button className="btn btn-quiet btn-small" onClick={() => setConfirming(false)}>やめる</button>
+            </>
+          ) : (
+            <button className="btn-text" onClick={() => setConfirming(true)}>投了</button>
+          )}
+        </div>
+      )}
     </div>
   );
 }
 
-export function Board({ state, myPlayer, onAction, disabled, playerLabels }: BoardProps<InunekoState, InunekoAction>) {
+export function Board({ state, myPlayer, onAction, onResign, disabled, playerLabels }: BoardProps<InunekoState, InunekoAction>) {
   const [selection, setSelection] = useState<Selection>(null);
 
   // 自分が後手のときは盤を 180° 回して、自分の駒が手前に見えるようにする
@@ -146,6 +173,7 @@ export function Board({ state, myPlayer, onAction, disabled, playerLabels }: Boa
         selection={selection}
         selectable={actor === top}
         onSelect={tapHand}
+        onResign={() => onResign(top)}
       />
       {/* 盤は残りの高さと幅の両方に収まる大きさにする（スクロールさせない） */}
       <div className="board-area">
@@ -192,6 +220,7 @@ export function Board({ state, myPlayer, onAction, disabled, playerLabels }: Boa
         selection={selection}
         selectable={actor === bottom}
         onSelect={tapHand}
+        onResign={() => onResign(bottom)}
       />
     </div>
   );
