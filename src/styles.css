@@ -211,7 +211,7 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 
 /* 対局中のメニュー（部屋を出る）。高さ固定で盤をずらさない */
 .play-menu { flex: none; height: 40px; display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 0.9rem; }
-.play-menu .btn-text { padding: 6px 4px; }
+.play-menu .btn-text { padding: 6px 4px; white-space: nowrap; }
 
 /* 指せない手などのお知らせ：上下両向きに出して、少しで消える */
 .toast {
