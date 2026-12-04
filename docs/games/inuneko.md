@@ -33,7 +33,7 @@
 
 定義ファイルは `src/games/inuneko/pieces.json`。定義項目：
 - id（識別子。役割を表す：king / diagonal / straight / pup / grown）
-- looks（チームごとの見た目。[いぬ, ねこ] の順に name（表示名）と symbol（絵文字）、任意で icon（`icons/` 内の絵。あれば絵文字の代わりに表示））
+- looks（チームごとの見た目。[いぬ, ねこ] の順に name（表示名）と symbol（絵文字）、任意で icon（`src/characters/` のキャラクター名。あれば絵文字の代わりに絵を表示））
 - isKing（王駒かどうか。キャッチ・トライの対象になる）
 - moves（動ける方向の一覧。自分の向きを基準とした相対方向 N/NE/E/SE/S/SW/W/NW。N が前）
 - promotesTo（成り先の駒id。なければ null）

@@ -1,13 +1,15 @@
 import { useMemo, useState } from "react";
 import type { BoardProps } from "../../platform/types";
+import { ResignButton } from "../../platform/ui/ResignButton";
+import { CHARACTER_ICONS, type CharacterId } from "../../characters";
 import { COLS, movesFrom, dropTargets, pieceDef, ROWS } from "./engine";
 import type { Dir, InunekoAction, InunekoState, PlayerId, Pos } from "./types";
+import "./style.css";
 
 type Selection = { kind: "cell"; pos: Pos } | { kind: "hand"; piece: string } | null;
 
-// icons/ 内の絵（ビルド時に URL へ変換される）
-const ICONS = import.meta.glob("./icons/*.svg", { eager: true, query: "?url", import: "default" }) as Record<string, string>;
-const iconUrl = (file: string | undefined) => (file ? ICONS[`./icons/${file}`] : undefined);
+// 家族のキャラクターの絵（pieces.json の icon はキャラクター名）
+const iconUrl = (id: string | undefined) => (id && id in CHARACTER_ICONS ? CHARACTER_ICONS[id as CharacterId] : undefined);
 
 /** 動ける方向の印：駒の中での位置（%）と、外向きの角度（度）。駒の向きが基準 */
 const MARKS: Record<Dir, { x: number; y: number; angle: number }> = {
@@ -75,7 +77,6 @@ function Hand({
   onSelect: (piece: string) => void;
   onResign: () => void;
 }) {
-  const [confirming, setConfirming] = useState(false);
   const counts = new Map<string, number>();
   for (const p of state.hands[owner]) counts.set(p, (counts.get(p) ?? 0) + 1);
   const myTurn = state.turn === owner && !state.result;
@@ -108,19 +109,7 @@ function Hand({
           </button>
         ))}
       </div>
-      {!state.result && canResign && (
-        <div className="hand-resign">
-          {confirming ? (
-            <>
-              <span>投了する？</span>
-              <button className="btn btn-danger btn-small" onClick={() => { setConfirming(false); onResign(); }}>はい</button>
-              <button className="btn btn-quiet btn-small" onClick={() => setConfirming(false)}>やめる</button>
-            </>
-          ) : (
-            <button className="btn-text" onClick={() => setConfirming(true)}>投了</button>
-          )}
-        </div>
-      )}
+      {!state.result && canResign && <ResignButton onResign={onResign} />}
     </div>
   );
 }

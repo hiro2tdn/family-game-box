@@ -1,7 +1,9 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import type { BoardProps } from "../../platform/types";
+import { ResignButton } from "../../platform/ui/ResignButton";
 import { countStones, legalMoves, other, SIZE } from "./engine";
 import type { PlayerId, ReversiAction, ReversiState } from "./types";
+import "./style.css";
 
 function Stone({ owner, anim }: { owner: PlayerId; anim?: "place" | "flip" }) {
   return <span className={`rv-stone rv-stone-p${owner}` + (anim ? ` rv-${anim}` : "")} aria-hidden />;
@@ -25,7 +27,6 @@ function Bar({
   canResign: boolean;
   onResign: () => void;
 }) {
-  const [confirming, setConfirming] = useState(false);
   const myTurn = state.turn === owner && !state.result;
   return (
     <div className={`rv-bar rv-bar-p${owner}` + (myTurn ? " active" : state.result ? "" : " waiting")}>
@@ -41,19 +42,7 @@ function Bar({
         </span>
       </span>
       <span className="rv-count" aria-label={`${label}の石 ${count}個`}>{count}</span>
-      {!state.result && canResign && (
-        <div className="hand-resign">
-          {confirming ? (
-            <>
-              <span>投了する？</span>
-              <button className="btn btn-danger btn-small" onClick={() => { setConfirming(false); onResign(); }}>はい</button>
-              <button className="btn btn-quiet btn-small" onClick={() => setConfirming(false)}>やめる</button>
-            </>
-          ) : (
-            <button className="btn-text" onClick={() => setConfirming(true)}>投了</button>
-          )}
-        </div>
-      )}
+      {!state.result && canResign && <ResignButton onResign={onResign} />}
     </div>
   );
 }

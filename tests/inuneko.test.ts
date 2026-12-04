@@ -1,13 +1,7 @@
 import assert from "node:assert/strict";
 import { applyAction, createInitialState, firstPlayer, legalActions, positionKey, unpromoted } from "../src/games/inuneko/engine";
 import type { Cell, InunekoAction, InunekoState } from "../src/games/inuneko/types";
-
-let passed = 0;
-function test(name: string, fn: () => void) {
-  fn();
-  passed++;
-  console.log(`ok  ${name}`);
-}
+import { done, test } from "./harness";
 
 /** 盤面を文字列で指定してテスト用の状態を作る。小文字が席0（いぬ・下側）、大文字が席1（ねこ・上側）。例: "s" = いぬの王, "S" = ねこの王。テスト名の「先手／後手」は席0／席1のこと */
 function make(rows: string[], turn: 0 | 1 = 0, hands: [string[], string[]] = [[], []]): InunekoState {
@@ -207,4 +201,4 @@ test("状態はJSONで往復できる（再接続での全状態送信に使え�
   assert.deepEqual(JSON.parse(JSON.stringify(s)), s);
 });
 
-console.log(`\n${passed} tests passed`);
+done();

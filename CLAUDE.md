@@ -22,21 +22,26 @@
 - `src/platform/`：ゲームに依存しない基盤
   - `types.ts`：ゲームモジュールの規約 `GameModule`（新しいゲームはこれを満たす）
   - `registry.ts`：ゲーム一覧 `GAMES`（新しいゲームはここに1行足す）
+  - `ui/`：ゲーム画面で使う共通の部品（投了ボタン `ResignButton`、選ぶボタンの列 `ChoiceGroup`）
   - `session.ts`：対局＝開始オプション＋シード＋履歴。`replay` で履歴から局面を再現
   - `online/OnlinePlay.tsx`：部屋の画面（待機 → 部屋の中の設定 → 対局）
   - `online/link.ts`：部屋への WebSocket と WebRTC（DataChannel）。部屋を作った人（host）にみんながつながる星形（部屋は6人まで）
   - `online/sync.ts`：送り合うメッセージの型と同期の決まり（純粋関数。テストあり）
 - `src/worker/`：Cloudflare Worker（`/api/rooms`、`/api/rooms/:code/ws`、`/api/ice`）と部屋の Durable Object（`room.ts`）。部屋のサーバーはゲームの中身を知らない
 - `src/shared/room-protocol.ts`：Worker とブラウザで共有する型
-- `src/games/inuneko/`：いぬねこしょうぎ（ルールは `engine.ts`、駒は `pieces.json`、画面は `Board.tsx`、オリジナルの絵は `icons/`）
+- `src/characters/`：家族のキャラクターのオリジナルの絵（むぎお・豆柴・マンチカン）。どのゲームからも `CHARACTER_ICONS` で使う
+- `src/styles.css`：共通の見た目。ゲームごとの見た目は `src/games/<id>/style.css`（`Board.tsx` で読み込む）
+- `src/games/inuneko/`：いぬねこしょうぎ（ルールは `engine.ts`、駒は `pieces.json`、画面は `Board.tsx`）
+- `src/games/reversi/`：リバーシ
+- `src/games/mugio/`：むぎおは踊る（2〜6人。足りない分は CPU）
 - `tests/`：`npm test` で実行（`tsx` で動く純粋なロジックだけを読み込むこと。React や `import.meta.glob` を使うファイルを読むと失敗する）
 
 # ゲームを追加するとき
 
 1. `src/games/<id>/` に `GameModule` を満たすモジュールを作る（`name`・`description`・`howToPlay`・`playerNames`・開始オプションと `OptionsEditor`・`Board` など）
 2. `src/platform/registry.ts` の `GAMES` に1行足す。部屋の中のゲーム選択とトップページの「遊べるゲーム」に自動で並ぶ
-3. ルールは決定的に動くこと（乱数はシードから）。`Board` は `myPlayer`（自分の席）に合わせて向きを変え、手番表示と投了ボタン（`onResign`）を自分の側に置く
-4. ルールのテストを `tests/` に足し、`package.json` の `test` に追加する
+3. ルールは決定的に動くこと（乱数はシードから）。`Board` は `myPlayer`（自分の席）に合わせて向きを変え、手番表示と投了ボタン（`ResignButton` で `onResign` を呼ぶ）を自分の側に置く。開始オプションの選択は `ChoiceGroup` で作れる。見た目は `src/games/<id>/style.css` に書く
+4. ルールのテストを `tests/` に足し（`tests/harness.ts` の `test`・`done` を使う）、`package.json` の `test` に追加する
 5. ゲームの仕様書を `docs/games/<id>.md` に書き（`docs/games/inuneko.md` を参考に）、`docs/spec.md` の第3章の一覧に足す
 
 # 確認のコツ

@@ -2,13 +2,7 @@ import assert from "node:assert/strict";
 import { assignSeats, classifyEntry, fitsPlayers, normalizeMatch, playersOf, resolveHostSeat, seatOfMember, shouldSendSync } from "../src/platform/online/sync";
 import type { Session } from "../src/platform/session";
 import { isRoomCode, randomRoomCode } from "../src/shared/room-protocol";
-
-let passed = 0;
-function test(name: string, fn: () => void) {
-  fn();
-  passed++;
-  console.log(`ok  ${name}`);
-}
+import { done, test } from "./harness";
 
 test("部屋コードは4桁の数字（先頭の0も残す）", () => {
   assert.equal(randomRoomCode(() => 0), "0000");
@@ -87,4 +81,4 @@ test("受け取った指し手：続きなら追加、古ければ無視、飛�
   assert.equal(classifyEntry(3, 5), "gap");
 });
 
-console.log(`\n${passed} tests passed`);
+done();
