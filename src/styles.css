@@ -1,6 +1,6 @@
 /*
  * ファミリーゲームボックス — 「日なたの縁側」テーマ
- * 昼の空から芝生へ移る背景に、畳の盤。犬は琥珀、猫は青。
+ * 昼の空から芝生へ移る背景に、畳の盤。いぬは琥珀、ねこは青。
  */
 :root {
   --sky: #dcedf8;        /* 背景の上側：昼の空 */
@@ -9,9 +9,9 @@
   --ink-dim: #5b6787;    /* 補足の文字 */
   --surface: #ffffff;    /* カード・欄の地 */
   --tatami: #d9d59c;     /* 盤のマス */
-  --p0: #ec9a22;         /* 犬：琥珀 */
+  --p0: #ec9a22;         /* いぬ：琥珀 */
   --p0-ink: #9a5b00;
-  --p1: #3f7fc8;         /* 猫：青 */
+  --p1: #3f7fc8;         /* ねこ：青 */
   --p1-ink: #1d4f8c;
   --alert: #d4463c;
 
@@ -109,6 +109,22 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 
 /* ---- 部屋の中の設定 ---- */
 .lobby-body { flex: 1; min-height: 0; overflow-y: auto; display: grid; align-content: start; gap: 18px; padding: 8px 2px 16px; }
+/* あなたの名前（名前を使うゲームだけ） */
+.name-field { display: grid; gap: 10px; }
+.name-field .choice-legend { font-family: var(--display); font-size: 1.2rem; }
+.name-input {
+  min-height: 56px;
+  padding: 0 16px;
+  border-radius: 16px;
+  border: 3px solid rgba(38, 50, 79, 0.2);
+  background: var(--surface);
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+.name-input:focus { outline: none; border-color: var(--ink); }
+.name-note { font-size: 0.85rem; color: var(--ink-dim); }
+.online-center .name-field { width: min(100%, 320px); text-align: left; }
+.member-names { margin: 4px 0 0; font-weight: 700; }
 
 /* ---- 開始前の設定 ---- */
 .setup { display: flex; flex-direction: column; gap: 20px; }

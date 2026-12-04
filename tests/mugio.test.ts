@@ -8,6 +8,7 @@ import {
   deckFor,
   getTurn,
   holderOf,
+  HUMAN_NAMES,
   needsGive,
   playableCards,
   POOL,
@@ -266,6 +267,12 @@ test("人数に合わせて CPU の人数を3〜6人に収める", () => {
   assert.deepEqual(cpuRange(6), [0, 0]);
   assert.equal(createInitialState({ cpus: 4 }, 1, 5).players.length, 6);
   assert.equal(createInitialState({ cpus: 0 }, 1, 2).players.length, 3);
+});
+
+test("入力した名前：人の席の名前になり、名前がない人は既定の呼び名", () => {
+  const s = createInitialState({ cpus: 1 }, 5, 2, ["", "はなこ"]);
+  const humans = s.players.filter((p) => p.seat !== null).sort((a, b) => a.seat! - b.seat!);
+  assert.deepEqual(humans.map((p) => p.name), [HUMAN_NAMES[0], "はなこ"]);
 });
 
 done();

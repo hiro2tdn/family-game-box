@@ -1,5 +1,22 @@
 import assert from "node:assert/strict";
-import { assignSeats, classifyEntry, cpuSeatsOf, fitsPlayers, normalizeMatch, playersOf, resolveHostSeat, seatOfMember, shouldSendSync } from "../src/platform/online/sync";
+import {
+  assignSeats,
+  classifyEntry,
+  cleanName,
+  cpuSeatsOf,
+  DEFAULT_NAMES,
+  displayName,
+  fitsPlayers,
+  normalizeMatch,
+  playersOf,
+  resolveHostSeat,
+  seatLabels,
+  seatNames,
+  seatOfMember,
+  shouldSendSync,
+} from "../src/platform/online/sync";
+import { makeSession } from "../src/platform/session";
+import { HUMAN_NAMES } from "../src/games/mugio/engine";
 import type { Session } from "../src/platform/session";
 import { isRoomCode, randomRoomCode } from "../src/shared/room-protocol";
 import { done, test } from "./harness";
@@ -97,6 +114,39 @@ test("一人で、席の数が決まっていないゲーム（CPU はゲーム�
   assert.deepEqual(assignSeats([0], "random", 7), [0]);
   const session: Session = { gameId: "mugio", options: { cpus: 2 }, seed: 1, players: 1, log: [] };
   assert.deepEqual(cpuSeatsOf({ session, seats: [0] }), []);
+});
+
+test("名前：前後の空白と改行を除き、6文字まで（絵文字も1文字）", () => {
+  assert.equal(cleanName("  はなこ \n"), "はなこ");
+  assert.equal(cleanName("あいうえおかきく"), "あいうえおか");
+  assert.equal(cleanName("🐶🐱🐶🐱🐶🐱🐶"), "🐶🐱🐶🐱🐶🐱");
+  assert.equal(cleanName(undefined), "");
+  assert.equal(cleanName(3), "");
+});
+
+test("名前：席の順に並べ、名前のない席・CPU の席は既定の呼び名", () => {
+  // 人0が席2、人1が席0、人3が席1（人2はいない）。席は4つ
+  const names = seatNames([2, 0, -1, 1], ["たろう", "", "じろう", "はなこ"], 4);
+  assert.deepEqual(names, ["", "はなこ", "たろう", ""]);
+  assert.deepEqual(seatLabels(["A", "B", "C", "D"], names), ["A", "はなこ", "たろう", "D"]);
+  assert.deepEqual(seatLabels(["A", "B"], undefined), ["A", "B"]);
+});
+
+test("名前：名前があるときだけ対局に入り、保存してあった対局の名前も整える", () => {
+  assert.equal(makeSession("mugio", {}, 1, 3, ["", "", ""]).names, undefined);
+  assert.deepEqual(makeSession("mugio", {}, 1, 3, ["", "はなこ", ""]).names, ["", "はなこ", ""]);
+  const bad = normalizeMatch({ session: { ...makeSession("mugio", {}, 1, 2), names: [" たろう ", 5] }, seats: [0, 1] });
+  assert.deepEqual(bad?.session.names, ["たろう", ""]);
+  const notArray = normalizeMatch({ session: { ...makeSession("mugio", {}, 1, 2), names: "x" }, seats: [0, 1] });
+  assert.equal(notArray?.session.names, undefined);
+});
+
+test("名前：入れていない人は人の番号ごとの動物の名前（むぎおは踊るの既定の名前と同じ）", () => {
+  assert.deepEqual(DEFAULT_NAMES, HUMAN_NAMES);
+  assert.equal(displayName(["", "はなこ"], 0), "豆柴");
+  assert.equal(displayName(["", "はなこ"], 1), "はなこ");
+  assert.equal(displayName([], 2), "パンダ");
+  assert.ok(DEFAULT_NAMES.every((n) => Array.from(n).length <= 4));
 });
 
 done();

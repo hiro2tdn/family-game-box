@@ -4,7 +4,7 @@ import type { Cell, InunekoAction, InunekoState } from "../src/games/inuneko/typ
 import { cpuAction } from "../src/games/inuneko/cpu";
 import { done, test } from "./harness";
 
-/** 盤面を文字列で指定してテスト用の状態を作る。小文字が席0（犬・下側）、大文字が席1（猫・上側）。例: "s" = 犬の王, "S" = 猫の王。テスト名の「先手／後手」は席0／席1のこと */
+/** 盤面を文字列で指定してテスト用の状態を作る。小文字が席0（いぬ・下側）、大文字が席1（ねこ・上側）。例: "s" = いぬの王, "S" = ねこの王。テスト名の「先手／後手」は席0／席1のこと */
 function make(rows: string[], turn: 0 | 1 = 0, hands: [string[], string[]] = [[], []]): InunekoState {
   const names: Record<string, string> = { s: "king", m: "diagonal", r: "straight", c: "pup", n: "grown" };
   const s = createInitialState();
@@ -188,7 +188,7 @@ test("千日手：持ち駒が違えば同一局面ではない", () => {
   assert.notEqual(positionKey(a), positionKey(c)); // 手番違いも別局面
 });
 
-test("先手の選択：猫が先手なら最初の手番は猫。ランダムはシードで決まる", () => {
+test("先手の選択：ねこが先手なら最初の手番はねこ。ランダムはシードで決まる", () => {
   assert.equal(createInitialState(1).turn, 1);
   assert.equal(firstPlayer({ first: "dog" }, 7), 0);
   assert.equal(firstPlayer({ first: "cat" }, 8), 1);
