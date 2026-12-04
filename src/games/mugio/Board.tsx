@@ -5,7 +5,6 @@ import { sound } from "../../platform/sound";
 import { CARD_ART, CPU_ART, HUMAN_ART } from "./art";
 import {
   actorPos,
-  canGiveMugio,
   giveChoices,
   CARD_DEFS,
   cannotPlay,
@@ -250,9 +249,6 @@ export function Board({ state, myPlayer, onAction, disabled, onBusyChange }: Boa
 
   const nowMoves = movesOf(now);
   const moved = new Set(nowMoves.flat());
-  // 交換（2人の間で1枚ずつ）か、みんなで回すか
-  const isPair =
-    nowMoves.length === 2 && nowMoves[0][0] === nowMoves[1][1] && nowMoves[0][1] === nowMoves[1][0];
   // それぞれの人が最後に出したカード
   const lastCard = new Map<number, CardKind>();
   for (const t of seen) if (t.by !== undefined && t.card) lastCard.set(t.by, t.card);
@@ -359,8 +355,6 @@ export function Board({ state, myPlayer, onAction, disabled, onBusyChange }: Boa
   const [target, setTarget] = useState<number | null>(null);
   // 1枚交換で渡すカード
   const [give, setGive] = useState<number | null>(null);
-  // むぎおを持っていてみんな前へ1枚を出すとき、むぎおを渡すか
-  const [giveMugio, setGiveMugio] = useState(false);
 
   // 局面が変わったら、選びかけを消す
   const stamp = `${state.log.length}`;
@@ -368,7 +362,6 @@ export function Board({ state, myPlayer, onAction, disabled, onBusyChange }: Boa
     setSelected(null);
     setTarget(null);
     setGive(null);
-    setGiveMugio(false);
   }, [stamp]);
 
   const myHand = view.hand;
@@ -399,12 +392,10 @@ export function Board({ state, myPlayer, onAction, disabled, onBusyChange }: Boa
       card: selected,
       target: selDef?.target ? (target ?? undefined) : undefined,
       give: needGive ? (give ?? undefined) : undefined,
-      giveMugio: askMugio ? giveMugio : undefined,
     });
   }
 
   const pickingTarget = myTurn && !why && !!selDef?.target;
-  const askMugio = myTurn && !why && selected !== null && canGiveMugio(state, me, selected);
   const targets = pickingTarget ? targetsFor(state, me) : [];
 
   // ---- 案内 ----
@@ -459,7 +450,7 @@ export function Board({ state, myPlayer, onAction, disabled, onBusyChange }: Boa
           <>
             {sw.gave !== undefined && sw.to !== undefined && (
               <span className="mg-secret-row">
-                <span>{card === "lottery" ? "引かれた" : "渡した"}</span>
+                <span>渡した</span>
                 {face(kindOf(state, sw.gave))}
                 <span className="mg-secret-arrow">→</span>
                 {mini(sw.to)}
@@ -467,7 +458,7 @@ export function Board({ state, myPlayer, onAction, disabled, onBusyChange }: Boa
             )}
             {sw.got !== undefined && sw.from !== undefined && (
               <span className="mg-secret-row">
-                <span>{card === "lottery" ? "引いた" : "もらった"}</span>
+                <span>もらった</span>
                 {face(kindOf(state, sw.got))}
                 <span className="mg-secret-arrow">←</span>
                 {mini(sw.from)}
@@ -481,50 +472,17 @@ export function Board({ state, myPlayer, onAction, disabled, onBusyChange }: Boa
     );
   };
 
-  /** カードの動き（誰から誰へ）。交換は2人の間の行き来、みんなで回すときは番の順につなげる */
+  /** カードの動き：1枚交換の2人の間の行き来 */
   const flow = () => {
     if (!nowMoves.length) return null;
-    if (isPair) {
-      return (
-        <div className="mg-flow" aria-label="カードの動き">
-          {mini(nowMoves[0][0])}
-          <span className="mg-flow-pair" aria-hidden>
-            <span className="mg-flow-arrow" />
-            <span className="mg-flow-arrow is-back" />
-          </span>
-          {mini(nowMoves[0][1])}
-        </div>
-      );
-    }
-    // 自分から番の順に、渡す人から受け取る人へたどってつなげる（逆回りでもつながる）
-    const rank = (p: number) => (p - me + n) % n;
-    const next = new Map(nowMoves);
-    const receivers = new Set(nowMoves.map(([, to]) => to));
-    const starts = [...next.keys()].sort((a, b) => (receivers.has(a) ? 1 : 0) - (receivers.has(b) ? 1 : 0) || rank(a) - rank(b));
-    const used = new Set<number>();
-    const chains: number[][] = [];
-    for (const start of starts) {
-      if (used.has(start)) continue;
-      const c = [start];
-      for (let p = start; next.has(p) && !used.has(p); ) {
-        used.add(p);
-        p = next.get(p)!;
-        c.push(p);
-      }
-      chains.push(c);
-    }
     return (
       <div className="mg-flow" aria-label="カードの動き">
-        {chains.map((c, i) => (
-          <span key={i} className="mg-flow-chain">
-            {c.map((p, j) => (
-              <span key={j} className="mg-flow-step">
-                {j > 0 && <span className="mg-flow-arrow" aria-hidden />}
-                {mini(p)}
-              </span>
-            ))}
-          </span>
-        ))}
+        {mini(nowMoves[0][0])}
+        <span className="mg-flow-pair" aria-hidden>
+          <span className="mg-flow-arrow" />
+          <span className="mg-flow-arrow is-back" />
+        </span>
+        {mini(nowMoves[0][1])}
       </div>
     );
   };
@@ -704,20 +662,6 @@ export function Board({ state, myPlayer, onAction, disabled, onBusyChange }: Boa
                 ))}
               </div>
             )}
-            {askMugio && (
-              <div className="mg-pick" role="group" aria-label="むぎおを渡すか">
-                <button
-                  type="button"
-                  className={"mg-chip mg-chip-mugio" + (giveMugio ? " is-selected" : "")}
-                  aria-pressed={giveMugio}
-                  onClick={() => setGiveMugio(!giveMugio)}
-                >
-                  <CardFace kind="mugio" small />
-                  むぎおを渡す
-                </button>
-                <span className="mg-pick-note">{giveMugio ? "むぎおを渡します" : "むぎお以外からランダムに渡します"}</span>
-              </div>
-            )}
             {myTurn && (
               <button className="btn btn-primary mg-go" disabled={!ready} onClick={submit}>
                 出す
@@ -741,7 +685,6 @@ export function Board({ state, myPlayer, onAction, disabled, onBusyChange }: Boa
                     setSelected(selected === c ? null : c);
                     setTarget(null);
                     setGive(null);
-                    setGiveMugio(false);
                   }}
                 >
                   <CardFace kind={kindOf(state, c)} />

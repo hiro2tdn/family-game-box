@@ -25,8 +25,6 @@ export const CARD_DEFS: Record<CardKind, CardDef> = {
   sleep: { name: "当てられガード", label: "当てられ|ガード", text: "手札に持っている間は、「ずばり当てる」で当てられません。出しても何も起きません。", target: false, tone: "plain" },
   ally: { name: "むぎおの味方", label: "むぎおの|味方", text: "出すと、むぎおの味方になります（みんなに分かります）。むぎおが逃げ切れば勝ち、見つかったら負けです。", target: false, tone: "mugio" },
   trade: { name: "1枚交換", label: "1枚交換", text: "1人を指名して、手札から選んだ1枚と、相手の手札からランダムな1枚を交換します。", target: true, tone: "move" },
-  pass: { name: "みんな前へ1枚", label: "みんな|前へ1枚", text: "全員が手札からランダムに1枚、一つ前の番の人に渡します（「前の人から1枚」と逆回り）。", target: false, tone: "move" },
-  lottery: { name: "前の人から1枚", label: "前の人|から1枚", text: "全員が、一つ前の番の人の手札から1枚ランダムに引きます。", target: false, tone: "move" },
   peek: { name: "手札全部見る", label: "手札|全部見る", text: "1人を指名して、その人の手札を全部こっそり見ます（自分だけ見られます）。", target: true, tone: "info" },
   secret: { name: "むぎおのありか", label: "むぎおの|ありか", text: "今「むぎお」を持っている人が、自分だけに分かります。", target: false, tone: "info" },
   nap: { name: "何もなし", label: "何もなし", text: "何も起きません。", target: false, tone: "plain" },
@@ -48,13 +46,11 @@ export const POOL: Partial<Record<CardKind, number>> = {
   found: 1,
   sleep: 2,
   ally: 2,
-  trade: 3,
-  pass: 2,
-  lottery: 2,
+  trade: 5,
   peek: 2,
   sniff: 1,
   secret: 2,
-  nap: 5,
+  nap: 3,
 };
 
 /** その人数で配るカード。`rand` は 0 以上 1 未満の乱数（シードから） */
@@ -119,7 +115,6 @@ export function clampCpus(n: unknown, humans: number): number {
 
 export const kindOf = (s: MugioState, card: number): CardKind => s.cards[card];
 const nextPos = (s: MugioState, pos: number) => (pos + 1) % s.players.length;
-const prevPos = (s: MugioState, pos: number) => (pos + s.players.length - 1) % s.players.length;
 export const holderOf = (s: MugioState): number => s.players.findIndex((p) => p.hand.some((c) => s.cards[c] === "mugio"));
 const has = (s: MugioState, pos: number, kind: CardKind) => s.players[pos].hand.some((c) => s.cards[c] === kind);
 export const posOfSeat = (s: MugioState, seat: number) => s.players.findIndex((p) => p.seat === seat);
@@ -219,8 +214,16 @@ export function knownCards(s: MugioState, viewer: number, upTo = s.log.length): 
       counts[l.by]--;
     }
     if (l.shows) {
-      // 分かっているカードは必ず手札にあるので、足すだけでよい
-      for (const c of l.shows.cards) known[l.shows.who].add(c);
+      const k = known[l.shows.who];
+      // 手札を全部見たなら、それがそのまま分かっているカード
+      if (l.shows.cards.length === counts[l.shows.who]) k.clear();
+      for (const c of l.shows.cards) {
+        if (k.has(c)) continue;
+        // 同じ種類のカードがもう分かっていたら、同じカードかもしれないので置きかえる（数えすぎないように）
+        const same = [...k].find((x) => s.cards[x] === s.cards[c] && !l.shows!.cards.includes(x));
+        if (same !== undefined) k.delete(same);
+        k.add(c);
+      }
     }
     if (l.moves) {
       // 同じ番の中の、viewer の手札の出入り
@@ -338,22 +341,10 @@ function endTurn(s: MugioState) {
 }
 
 /** カードを出す（出せるかどうかは確かめ済み） */
-/**
- * 1枚交換（CPU）・みんな前へ1枚で、その人が渡すカード。ふつうはランダム。
- * むぎおを持っている人は、むぎおを渡すか（giveMugio）を決められる：渡すならむぎお、渡さないならむぎお以外からランダム
- */
-function giveOf(s: MugioState, pos: number, giveMugio: boolean | undefined): number {
+/** CPU が1枚交換で渡すカード：むぎおを持っていたらむぎお、なければランダム */
+function cpuGive(s: MugioState, pos: number): number {
   const hand = s.players[pos].hand;
-  const mugio = hand.find((c) => kindOf(s, c) === "mugio");
-  if (mugio === undefined || giveMugio === undefined) return pick(s, hand);
-  if (giveMugio) return mugio;
-  const rest = hand.filter((c) => c !== mugio);
-  return pick(s, rest.length ? rest : hand);
-}
-
-/** 出すとき「むぎおを渡す」かを選べるか（むぎおを持っていて、みんな前へ1枚を出すとき。1枚交換は渡すカードそのものを選ぶ） */
-export function canGiveMugio(s: MugioState, pos: number, card: number): boolean {
-  return kindOf(s, card) === "pass" && has(s, pos, "mugio");
+  return hand.find((c) => kindOf(s, c) === "mugio") ?? pick(s, hand);
 }
 
 /** 出すとき渡すカードを選ぶか（1枚交換）。選べるカード（出すカードを除いた手札）を返す。選ばないなら空 */
@@ -362,7 +353,7 @@ export function giveChoices(s: MugioState, pos: number, card: number): number[] 
   return s.players[pos].hand.filter((c) => c !== card);
 }
 
-function play(s: MugioState, pos: number, card: number, target?: number, giveMugio?: boolean, giveCard?: number) {
+function play(s: MugioState, pos: number, card: number, target?: number, giveCard?: number) {
   const me = s.players[pos];
   const kind = kindOf(s, card);
   removeCard(me, card);
@@ -433,59 +424,10 @@ function play(s: MugioState, pos: number, card: number, target?: number, giveMug
         s.log.push({ text: "交換できるカードがなかった" });
         break;
       }
-      // 出した人は渡すカードを選ぶ（CPU は giveOf で決める）。相手はランダムに1枚
-      const give = giveCard !== undefined && me.hand.includes(giveCard) ? giveCard : giveOf(s, pos, giveMugio);
+      // 出した人は渡すカードを選ぶ（CPU は cpuGive で決める）。相手はランダムに1枚
+      const give = giveCard !== undefined && me.hand.includes(giveCard) ? giveCard : cpuGive(s, pos);
       const back = pick(s, s.players[t].hand);
       resolveTrade(s, pos, t, give, back);
-      break;
-    }
-    case "pass": {
-      // 全員が、手札からランダムに1枚を一つ前の人へ（全員同時。渡す前の手札から決める）
-      // むぎおを持っている出した人は、むぎおを渡すか選べる
-      const chosen: Record<number, number> = {};
-      s.players.forEach((p, i) => {
-        if (p.hand.length > 0) chosen[i] = i === pos ? giveOf(s, i, giveMugio) : pick(s, p.hand);
-      });
-      resolvePass(s, chosen);
-      break;
-    }
-    case "lottery": {
-      const n = s.players.length;
-      // 全員同時に引く：引く前の手札から決める
-      const before = s.players.map((p) => [...p.hand]);
-      const drawn: (number | null)[] = before.map((_, i) => {
-        const from = before[prevPos(s, i)];
-        return from.length ? pick(s, from) : null;
-      });
-      for (let i = 0; i < n; i++) {
-        const c = drawn[i];
-        if (c === null) continue;
-        removeCard(s.players[prevPos(s, i)], c);
-        addCard(s.players[i], c);
-      }
-      s.log.push({
-        text: "みんな、一つ前の人の手札から1枚引いた",
-        quiet: true,
-        moves: drawn.flatMap((c, i): [number, number][] => (c === null ? [] : [[prevPos(s, i), i]])),
-      });
-      for (let i = 0; i < n; i++) {
-        const got = drawn[i];
-        const lost = drawn[nextPos(s, i)];
-        const parts = [
-          got !== null ? `@${prevPos(s, i)}から${q(kindOf(s, got))}を引いた` : `@${prevPos(s, i)}は手札がなかった`,
-          lost !== null ? `${q(kindOf(s, lost))}を@${nextPos(s, i)}にひかれた` : "",
-        ].filter(Boolean);
-        s.log.push({
-          text: parts.join("。"),
-          to: [i],
-          swap: {
-            ...(got !== null ? { got, from: prevPos(s, i) } : {}),
-            ...(lost !== null ? { gave: lost, to: nextPos(s, i) } : {}),
-          },
-        });
-        if (got !== null && kindOf(s, got) === "mugio") s.memo[i] = i;
-        if (lost !== null && kindOf(s, lost) === "mugio") s.memo[i] = nextPos(s, i);
-      }
       break;
     }
     case "start":
@@ -526,40 +468,12 @@ function resolveTrade(s: MugioState, actor: number, target: number, give: number
   if (kindOf(s, back) === "mugio") s.memo[target] = actor;
 }
 
-/** みんな前へ1枚：全員が chosen[i] を一つ前の番の人に渡す（全員同時） */
-function resolvePass(s: MugioState, chosen: Record<number, number>) {
-  const n = s.players.length;
-  const givers = Object.keys(chosen).map(Number);
-  for (const g of givers) removeCard(s.players[g], chosen[g]);
-  for (const g of givers) addCard(s.players[prevPos(s, g)], chosen[g]);
-  s.log.push({ text: "みんな、1枚ずつ前の人に渡した", quiet: true, moves: givers.map((g): [number, number] => [g, prevPos(s, g)]) });
-  for (let i = 0; i < n; i++) {
-    const gave = chosen[i];
-    const got = chosen[nextPos(s, i)];
-    const parts = [
-      gave !== undefined ? `@${prevPos(s, i)}に${q(kindOf(s, gave))}を渡した` : "",
-      got !== undefined ? `@${nextPos(s, i)}から${q(kindOf(s, got))}をもらった` : "",
-    ].filter(Boolean);
-    if (parts.length)
-      s.log.push({
-        text: parts.join("。"),
-        to: [i],
-        swap: {
-          ...(gave !== undefined ? { gave, to: prevPos(s, i) } : {}),
-          ...(got !== undefined ? { got, from: nextPos(s, i) } : {}),
-        },
-      });
-    if (gave !== undefined && kindOf(s, gave) === "mugio") s.memo[i] = prevPos(s, i);
-    if (got !== undefined && kindOf(s, got) === "mugio") s.memo[i] = i;
-  }
-}
-
 /** CPU の番を、人の番まで進める */
 function runAuto(s: MugioState) {
   for (let guard = 0; guard < 500 && !s.result; guard++) {
     if (s.players[s.turn].seat !== null) return;
     const m = cpuPlay(s, s.turn);
-    play(s, s.turn, m.card, m.target, m.giveMugio);
+    play(s, s.turn, m.card, m.target);
   }
 }
 
@@ -567,7 +481,7 @@ function runAuto(s: MugioState) {
 // CPU の考え方（シードの乱数で決まる）
 // ---------------------------------------------------------------------------
 
-function cpuPlay(s: MugioState, pos: number): { card: number; target?: number; giveMugio?: boolean } {
+function cpuPlay(s: MugioState, pos: number): { card: number; target?: number } {
   const me = s.players[pos];
   const legal = playableCards(s, pos);
   const byKind = (k: CardKind) => legal.find((c) => kindOf(s, c) === k);
@@ -578,11 +492,7 @@ function cpuPlay(s: MugioState, pos: number): { card: number; target?: number; g
   const onTeam = iHold || me.ally;
   const suspect = s.memo[pos] !== null && s.memo[pos] !== pos ? s.memo[pos] : null;
 
-  // むぎおを持っていたら、渡せるときは渡す
-  const done = (card: number, target?: number) => {
-    const k = kindOf(s, card);
-    return { card, target, giveMugio: (k === "trade" || k === "pass") && iHold ? true : undefined };
-  };
+  const done = (card: number, target?: number) => ({ card, target });
 
   if (legal.length === 1) {
     const only = legal[0];
@@ -594,8 +504,6 @@ function cpuPlay(s: MugioState, pos: number): { card: number; target?: number; g
     if (iHold) {
       const trade = byKind("trade");
       if (trade !== undefined && withCards.length) return done(trade, pick(s, withCards));
-      const pass = byKind("pass");
-      if (pass !== undefined) return done(pass);
     }
     // 見つける側のカードは、むぎおを持っていない人に向けて使う
     const safe = legal.filter((c) => !["sleep", "found", "sniff"].includes(kindOf(s, c)));
@@ -660,8 +568,6 @@ export function applyAction(state: MugioState, action: MugioAction, player: numb
     }
     target = action.target;
   }
-  let giveMugio: boolean | undefined;
-  if (canGiveMugio(s, pos, action.card)) giveMugio = action.giveMugio === true;
   let give: number | undefined;
   const choices = giveChoices(s, pos, action.card);
   if (choices.length > 0 && target !== undefined && s.players[target].hand.length > 0) {
@@ -670,7 +576,7 @@ export function applyAction(state: MugioState, action: MugioAction, player: numb
     }
     give = action.give;
   }
-  play(s, pos, action.card, target, giveMugio, give);
+  play(s, pos, action.card, target, give);
   runAuto(s);
   return { ok: true, state: s };
 }

@@ -3,7 +3,6 @@ import {
   actorPos,
   applyAction,
   cannotPlay,
-  canGiveMugio,
   giveChoices,
   cpuRange,
   createInitialState,
@@ -174,46 +173,6 @@ test("1枚交換：出した人が選んだ1枚と、指名した人の手札か
   assert.equal(applyAction(e, { type: "play", card: cardOf(e, 0, "trade"), target: 1 }, 0).ok, true);
 });
 
-test("みんな前へ1枚：全員がランダムに1枚ずつ前の人に渡す（選ばない）", () => {
-  let s = make([["pass", "mugio"], ["sleep"], ["peek"]], [0, 1]);
-  s = ok(applyAction(s, { type: "play", card: cardOf(s, 0, "pass") }, 0));
-  assert.deepEqual(kinds(s, 0), ["sleep"]);
-  assert.deepEqual(kinds(s, 1), ["peek"]);
-  assert.deepEqual(kinds(s, 2), ["mugio"]);
-  assert.deepEqual(s.log.find((l) => l.moves)?.moves, [[0, 2], [1, 0], [2, 1]]);
-  const mine = visibleLog(s, 0).find((l) => l.swap)?.swap;
-  assert.equal(mine?.to, 2);
-  assert.equal(mine?.from, 1);
-  assert.equal(s.cards[mine!.gave!], "mugio");
-  assert.equal(s.cards[mine!.got!], "sleep");
-});
-
-test("むぎおを持っている人は、みんな前へ1枚で、むぎおを渡すか選べる", () => {
-  for (let rng = 1; rng < 30; rng++) {
-    // 渡さない：むぎおは手元に残る
-    let k = make([["pass", "mugio", "nap", "peek"], ["sleep"], ["nap"]], [0, 1], { rng });
-    k = ok(applyAction(k, { type: "play", card: cardOf(k, 0, "pass"), giveMugio: false }, 0));
-    assert.equal(holderOf(k), 0);
-    let g = make([["pass", "mugio", "nap"], ["sleep"], ["nap"]], [0, 1], { rng });
-    g = ok(applyAction(g, { type: "play", card: cardOf(g, 0, "pass"), giveMugio: true }, 0));
-    assert.equal(holderOf(g), 2, "前の人へ");
-  }
-  // むぎおを持っていない人・ほかのカード（1枚交換は渡すカードを選ぶ）では選べない
-  const s = make([["pass", "peek", "nap"], ["mugio"], ["nap"]], [0, 1]);
-  assert.equal(canGiveMugio(s, 0, cardOf(s, 0, "pass")), false);
-  const u = make([["trade", "mugio", "nap"], ["nap"], ["nap"]], [0, 1]);
-  assert.equal(canGiveMugio(u, 0, cardOf(u, 0, "trade")), false);
-  const t = make([["peek", "mugio", "nap"], ["nap"], ["nap"]], [0, 1]);
-  assert.equal(canGiveMugio(t, 0, cardOf(t, 0, "peek")), false);
-});
-
-test("前の人から1枚：全員が前の人から1枚引く（枚数は変わらない）", () => {
-  let s = make([["lottery", "nap", "nap"], ["mugio", "sleep"], ["peek", "found"]], [0, 1]);
-  s = ok(applyAction(s, { type: "play", card: cardOf(s, 0, "lottery") }, 0));
-  assert.deepEqual(s.players.map((p) => p.hand.length), [2, 2, 2]);
-  assert.equal(total(s), 6);
-});
-
 test("手札全部見る・むぎおのありかの中身は、出した人だけが見られる", () => {
   let s = make([["peek", "secret", "nap"], ["mugio", "nap"], ["nap", "nap"]], [0, 1]);
   s = ok(applyAction(s, { type: "play", card: cardOf(s, 0, "peek"), target: 1 }, 0));
@@ -226,7 +185,7 @@ test("手札全部見る・むぎおのありかの中身は、出した人だ�
 
 test("分かっているカード：見た手札・渡したカードは分かり、分からないカードを手放すと消える", () => {
   // 0:人(席0) 1:人(席1) 2:人(席2)。全員人なので CPU は動かない
-  let s = make([["peek", "trade", "nap", "nap"], ["mugio", "sleep", "nap"], ["pass", "nap", "nap"]], [0, 1, 2]);
+  let s = make([["peek", "trade", "nap", "nap"], ["mugio", "sleep", "nap"], ["trade", "sniff", "nap"]], [0, 1, 2]);
   s = ok(applyAction(s, { type: "play", card: cardOf(s, 0, "peek"), target: 1 }, 0));
   // 0 は 1 の手札を全部知っている。1・2 は何も知らない
   assert.deepEqual(knownCards(s, 0)[1], [...s.players[1].hand]);
@@ -234,20 +193,16 @@ test("分かっているカード：見た手札・渡したカードは分か�
   // 1 が「当てられガード」を出すと、0 の知っているカードから消える
   s = ok(applyAction(s, { type: "play", card: cardOf(s, 1, "sleep") }, 1));
   assert.deepEqual(knownCards(s, 0)[1].map((c) => s.cards[c]).sort(), ["mugio", "nap"]);
-  // 2 がみんな前へ1枚：1 は 0 にカードを渡し、2 から1枚もらう
-  s = ok(applyAction(s, { type: "play", card: cardOf(s, 2, "pass") }, 2));
-  const fromOne = visibleLog(s, 0).find((l) => l.swap)!.swap!;
-  const gaveTo1 = visibleLog(s, 2).find((l) => l.swap)!.swap!.gave!;
-  // 2 は 1 に渡したカードが 1 にあると分かる
-  assert.deepEqual(knownCards(s, 2)[1], [gaveTo1]);
-  // 0 は 2 に渡したカードが 2 にあると分かる
-  assert.deepEqual(knownCards(s, 0)[2], [fromOne.gave]);
-  // 0 は 1 の手札（むぎお・何もなし）を知っていて、1 から来たカードも分かるので、1 に残った方も分かる
-  const rest1 = knownCards(s, 0)[1].map((c) => s.cards[c]);
-  assert.equal(rest1.length, 1);
-  assert.ok(s.players[1].hand.map((c) => s.cards[c]).includes(rest1[0]));
-  // 1 は 0 に渡したカードが 0 にあると分かる
-  assert.deepEqual(knownCards(s, 1)[0], [fromOne.got]);
+  // 2 が 1 と1枚交換：「1枚くんくん」を渡して、1 からランダムに1枚もらう
+  const gave = cardOf(s, 2, "sniff");
+  s = ok(applyAction(s, { type: "play", card: cardOf(s, 2, "trade"), target: 1, give: gave }, 2));
+  const back = visibleLog(s, 2).find((l) => l.swap)!.swap!.got!;
+  // 2 は 1 に渡したカードが 1 にあると分かる。1 は 2 に渡したカードが 2 にあると分かる
+  assert.deepEqual(knownCards(s, 2)[1], [gave]);
+  assert.deepEqual(knownCards(s, 1)[2], [back]);
+  // 0 は交換に関わっていないので、1 が何を手放したか分からず、1 について分かっていたことは消える
+  assert.deepEqual(knownCards(s, 0)[1], []);
+  assert.deepEqual(knownCards(s, 0)[2], []);
 });
 
 /** 人の操作をランダムに決める（テスト用） */
@@ -259,7 +214,7 @@ function randomAction(s: MugioState, rnd: () => number): MugioAction {
   const target = ["found", "sniff", "trade", "peek"].includes(kind) ? pickOne(targetsFor(s, pos)) : undefined;
   const gives = giveChoices(s, pos, card);
   const give = gives.length ? pickOne(gives) : undefined;
-  return { type: "play", card, target, give, giveMugio: canGiveMugio(s, pos, card) ? rnd() < 0.5 : undefined };
+  return { type: "play", card, target, give };
 }
 
 test("どんな配りでも最後まで進み、必ず決着する（人もランダムに操作。人1〜5人）", () => {
