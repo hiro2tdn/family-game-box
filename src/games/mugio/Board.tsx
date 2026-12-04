@@ -8,17 +8,20 @@ import {
   cannotPlay,
   HUMAN_NAMES,
   kindOf,
+  knownCards,
   needsGive,
   posOfSeat,
   renderText,
+  rewindView,
   targetsFor,
-  visibleLog,
 } from "./engine";
 import type { CardKind, LogLine, MugioAction, MugioState, Player } from "./types";
 import "./style.css";
 
 /** 他の人の番を1つずつ見せる間隔（ミリ秒）。何が起きたか目で追えるように */
-const REVEAL_MS = 1600;
+const REVEAL_MS = 2000;
+/** カードが動いた番は長めに見せる（誰から誰へ動いたか追えるように） */
+const MOVE_MS = 3200;
 
 /** 1人の番のまとまり（出したカードと、その結果の記録） */
 interface Turn {
@@ -27,21 +30,37 @@ interface Turn {
   target?: number;
   /** 出したことを書いた行より後の記録（結果・内緒で分かったこと） */
   lines: LogLine[];
+  /** この番の最初の行の、記録全体での位置 */
+  start: number;
 }
 
-/** 記録を番ごとにまとめる（番の人が書かれた行から、次の番の行の前まで） */
-function groupTurns(lines: LogLine[]): Turn[] {
+/** 記録を番ごとにまとめる（番の人が書かれた行から、次の番の行の前まで）。me に見える行だけ */
+function groupTurns(log: LogLine[], me: number): Turn[] {
   const turns: Turn[] = [];
-  for (const l of lines) {
+  log.forEach((l, i) => {
+    if (l.to && !l.to.includes(me)) return;
     if (l.by !== undefined || turns.length === 0) {
       turns.push(
         l.by !== undefined
-          ? { by: l.by, card: l.card, target: l.target, lines: l.card ? [] : [l] }
-          : { lines: [l] },
+          ? { by: l.by, card: l.card, target: l.target, lines: l.card ? [] : [l], start: i }
+          : { lines: [l], start: i },
       );
     } else turns[turns.length - 1].lines.push(l);
-  }
+  });
   return turns;
+}
+
+/** 番のまとまりを、記録の行に戻す（巻き戻しに使う） */
+const turnLines = (t: Turn): LogLine[] => [{ text: "", by: t.by, card: t.card }, ...t.lines];
+
+/** 番の中で動いたカード（誰から誰へ） */
+const movesOf = (t: Turn | undefined): [number, number][] => t?.lines.flatMap((l) => l.moves ?? []) ?? [];
+
+/** 「こっそり分かったこと」の言い方（出したカードごと） */
+function showsLabel(card: CardKind | undefined): string {
+  if (card === "sniff") return "の手札から1枚";
+  if (card === "secret") return "がむぎおを持っている";
+  return "の手札";
 }
 
 const mugioIcon = CARD_ART.mugio;
@@ -99,6 +118,7 @@ function Guide({ state, focus, onClose }: { state: MugioState; focus: CardKind |
           <li><strong>むぎおチームの勝ち</strong>：「むぎお」を最後の1枚として出せたとき。持っていた人と「むぎおの味方」を出した人が勝ち。</li>
           <li><strong>当てた側の勝ち</strong>：「ずばり当てる」「1枚くんくん」でむぎおを持っている人を当てたとき。むぎおチーム以外のみんなが勝ち。</li>
           <li>自分の番には、手札を1枚出します。カードは動くので、むぎおが自分の手元に来ることもあります。</li>
+          <li>ほかの人の手札は、「手札全部見る」で見たり、自分が渡したりして持っていると分かっているカードだけ表になります（その人が分からないカードを手放すと、また裏になります）。自分のカードの下の顔は、そのカードを持っていると知っている人です。</li>
           <li>入っているカードは毎回変わります。今回のゲームに入っているカードと枚数は下の通りです。</li>
         </ul>
         <ul className="mg-guide-cards">
@@ -128,17 +148,18 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<MugioS
   const text = (t: string) => renderText(state, t, me);
 
   // ---- 番ごとに1つずつ見せる（CPU が何をしたか追えるように） ----
-  const lines = useMemo(() => visibleLog(state, me), [state, me]);
-  const turns = useMemo(() => groupTurns(lines), [lines]);
+  const turns = useMemo(() => groupTurns(state.log, me), [state, me]);
   const [shown, setShown] = useState(() => {
     // まだ誰も操作していない新しいゲームなら、配ったところから順に見せる
     const humanActed = state.log.some((l) => l.by !== undefined && state.players[l.by].seat !== null);
     return humanActed || state.result ? turns.length : 1;
   });
+  const now = turns[Math.min(shown, turns.length) - 1] as Turn | undefined;
   useEffect(() => {
     if (shown > turns.length) {
-      setShown(1); // 新しいゲームになった
-      setKnown(new Set(state.players[me]?.hand ?? []));
+      // 新しいゲームになった
+      setShown(1);
+      setFresh(new Set(state.players[me]?.hand ?? []));
       return;
     }
     if (shown === turns.length) return;
@@ -148,14 +169,52 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<MugioS
         if (next?.card && next.by !== me) sound.move();
         setShown((k) => k + 1);
       },
-      // 自分が出したカードはすぐ出す
-      next?.by === me ? 0 : REVEAL_MS,
+      // 自分が出したカードはすぐ出す。カードが動いた番は長めに
+      next?.by === me ? 0 : movesOf(now).length ? MOVE_MS : REVEAL_MS,
     );
     return () => window.clearTimeout(id);
   }, [shown, turns, me]);
-  const catchingUp = shown < turns.length && !state.result;
-  const seen = state.result ? turns : turns.slice(0, shown);
-  const now = seen[seen.length - 1];
+  const catchingUp = shown < turns.length;
+  /** 待たずに次の番へ */
+  function advance() {
+    if (!catchingUp) return;
+    const next = turns[shown];
+    if (next?.card && next.by !== me) sound.move();
+    setShown((k) => k + 1);
+  }
+  const seen = turns.slice(0, shown);
+  // 結果は、最後の番まで見せてから出す
+  const result = catchingUp ? null : state.result;
+  // 見せている所まで（記録全体での位置）
+  const cut = catchingUp ? turns[shown].start : state.log.length;
+  // まだ見せていない番の分を巻き戻した、手札の枚数と自分の手札（場面を出すまで手札が変わらないように）
+  const view = useMemo(
+    () => rewindView(state, me, turns.slice(Math.min(shown, turns.length)).flatMap(turnLines)),
+    [state, me, turns, shown],
+  );
+  // 自分から見て、他の人が持っていると分かっているカード
+  const iKnow = useMemo(() => knownCards(state, me, cut), [state, me, cut]);
+  // 自分のカードを、誰が知っているか（カード番号 → 知っている人）。同じ種類は区別しないので種類で合わせる
+  const knowers = useMemo(() => {
+    const map = new Map<number, number[]>();
+    for (let v = 0; v < n; v++) {
+      if (v === me) continue;
+      const kinds = knownCards(state, v, cut)[me].map((c) => kindOf(state, c));
+      for (const c of view.hand) {
+        const at = kinds.indexOf(kindOf(state, c));
+        if (at < 0) continue;
+        kinds.splice(at, 1);
+        map.set(c, [...(map.get(c) ?? []), v]);
+      }
+    }
+    return map;
+  }, [state, me, cut, n, view.hand]);
+
+  const nowMoves = movesOf(now);
+  const moved = new Set(nowMoves.flat());
+  // 交換（2人の間で1枚ずつ）か、みんなで回すか
+  const isPair =
+    nowMoves.length === 2 && nowMoves[0][0] === nowMoves[1][1] && nowMoves[0][1] === nowMoves[1][0];
   // それぞれの人が最後に出したカード
   const lastCard = new Map<number, CardKind>();
   for (const t of seen) if (t.by !== undefined && t.card) lastCard.set(t.by, t.card);
@@ -181,10 +240,10 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<MugioS
     setGive(null);
   }, [stamp]);
 
-  const myHand = state.players[me]?.hand ?? [];
+  const myHand = view.hand;
   // もらったカードに「NEW」を付ける：自分が最後に操作したときの手札と比べる
-  const [known, setKnown] = useState<Set<number>>(() => new Set(myHand));
-  const isFresh = (c: number) => !known.has(c) && !catchingUp;
+  const [fresh, setFresh] = useState<Set<number>>(() => new Set(myHand));
+  const isFresh = (c: number) => !fresh.has(c);
   // 自分が今どちらのチームか
   const holdsMugio = myHand.some((c) => kindOf(state, c) === "mugio");
   const myAlly = state.players[me]?.ally ?? false;
@@ -203,7 +262,7 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<MugioS
 
   function submit() {
     if (!ready || selected === null) return;
-    setKnown(new Set(myHand));
+    setFresh(new Set(myHand));
     if (choosing) onAction({ type: "choose", card: selected });
     else
       onAction({
@@ -218,10 +277,10 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<MugioS
   const targets = pickingTarget ? targetsFor(state, me) : [];
 
   // ---- 案内 ----
-  // 席の札で「番」を付ける人：見せている途中ならその番の人、そうでなければ今操作が要る人
-  const turnPos = state.result ? null : catchingUp ? (now?.by ?? null) : actor;
+  // 「番」を付ける人：見せている途中ならその番の人、そうでなければ今操作が要る人
+  const turnPos = result ? null : catchingUp ? (now?.by ?? null) : state.result ? null : actor;
   let prompt: string;
-  if (state.result) prompt = state.result.how === "escaped" ? "むぎおは踊る！" : "むぎお、見つかっちゃった";
+  if (result) prompt = result.how === "escaped" ? "むぎおは踊る！" : "むぎお、見つかっちゃった";
   else if (catchingUp) prompt = turnPos !== null && turnPos !== me ? `${name(turnPos)}の番…` : "…";
   else if (choosing && state.pending?.kind === "trade") prompt = `${name(state.pending.actor)}と1枚交換：渡すカードを選んでね`;
   else if (choosing) prompt = `みんな次へ1枚：${name((me + 1) % n)}に渡すカードを選んでね`;
@@ -229,9 +288,10 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<MugioS
   else if (state.pending) prompt = `${name(actor)}が渡すカードを選んでいます`;
   else prompt = `${name(actor)}の番です`;
 
-  // 自分から番の回る順に並べる
-  const order = Array.from({ length: n }, (_, i) => (me + i) % n);
-  const holder = state.result?.holder ?? null;
+  // 他の人を、自分の次から番の回る順に並べる（いちばん下の人の次が自分）
+  const others = Array.from({ length: n - 1 }, (_, i) => (me + 1 + i) % n);
+  const holder = result?.holder ?? null;
+  const anyKnown = myHand.some((c) => knowers.has(c));
 
   const cardButton = (kind: CardKind, small?: boolean) => (
     <button type="button" className="mg-card-btn" aria-label={`${CARD_DEFS[kind].name}の説明`} onClick={() => setGuide({ focus: kind })}>
@@ -244,47 +304,144 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<MugioS
       <span>{name(pos)}</span>
     </span>
   );
-  const secretLine = (l: LogLine, i: number) => (
-    <p key={i} className="mg-secret">
-      <span className="mg-secret-mark">内緒</span>
-      {text(l.text)}
-    </p>
+  const mini = (pos: number) => (
+    <span className="mg-mini">
+      <Avatar player={state.players[pos]} />
+      <span>{name(pos)}</span>
+    </span>
   );
+  /** 内緒で分かったこと。見た手札・渡したカードともらったカードは、カードの絵で出す */
+  const secretLine = (l: LogLine, i: number, card?: CardKind, small?: boolean) => {
+    const face = (k: CardKind, key?: number) => (
+      <span key={key} className={small ? "mg-secret-small" : "mg-secret-card"}>
+        <CardFace kind={k} small={small} />
+      </span>
+    );
+    const sw = l.swap;
+    return (
+      <div key={i} className="mg-secret">
+        <span className="mg-secret-mark">内緒</span>
+        {l.shows ? (
+          <span className="mg-secret-row">
+            {mini(l.shows.who)}
+            <span>{showsLabel(card)}</span>
+            {l.shows.cards.length ? l.shows.cards.map((c, j) => face(kindOf(state, c), j)) : <span>なし</span>}
+          </span>
+        ) : sw ? (
+          <>
+            {sw.gave !== undefined && sw.to !== undefined && (
+              <span className="mg-secret-row">
+                <span>{card === "lottery" ? "引かれた" : "渡した"}</span>
+                {face(kindOf(state, sw.gave))}
+                <span className="mg-secret-arrow">→</span>
+                {mini(sw.to)}
+              </span>
+            )}
+            {sw.got !== undefined && sw.from !== undefined && (
+              <span className="mg-secret-row">
+                <span>{card === "lottery" ? "引いた" : "もらった"}</span>
+                {face(kindOf(state, sw.got))}
+                <span className="mg-secret-arrow">←</span>
+                {mini(sw.from)}
+              </span>
+            )}
+          </>
+        ) : (
+          text(l.text)
+        )}
+      </div>
+    );
+  };
+
+  /** カードの動き（誰から誰へ）。交換は2人の間の行き来、みんなで回すときは番の順につなげる */
+  const flow = () => {
+    if (!nowMoves.length) return null;
+    if (isPair) {
+      return (
+        <div className="mg-flow" aria-label="カードの動き">
+          {mini(nowMoves[0][0])}
+          <span className="mg-flow-pair" aria-hidden>
+            <span className="mg-flow-arrow" />
+            <span className="mg-flow-arrow is-back" />
+          </span>
+          {mini(nowMoves[0][1])}
+        </div>
+      );
+    }
+    // 自分から番の順に並べて、つながるところはつなげる
+    const rank = (p: number) => (p - me + n) % n;
+    const sorted = [...nowMoves].sort((a, b) => rank(a[0]) - rank(b[0]));
+    const chains: number[][] = [];
+    for (const [from, to] of sorted) {
+      const last = chains[chains.length - 1];
+      if (last && last[last.length - 1] === from) last.push(to);
+      else chains.push([from, to]);
+    }
+    return (
+      <div className="mg-flow" aria-label="カードの動き">
+        {chains.map((c, i) => (
+          <span key={i} className="mg-flow-chain">
+            {c.map((p, j) => (
+              <span key={j} className="mg-flow-step">
+                {j > 0 && <span className="mg-flow-arrow" aria-hidden />}
+                {mini(p)}
+              </span>
+            ))}
+          </span>
+        ))}
+      </div>
+    );
+  };
 
   return (
     <div className="mg">
-      <ol className="mg-seats" aria-label="番の順" style={{ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` }}>
-        {order.map((pos) => {
+      <ol className="mg-seats" aria-label="ほかの人（上から番の順。いちばん下の人の次があなた）">
+        {others.map((pos) => {
           const p = state.players[pos];
           const pickable = targets.includes(pos);
           const last = lastCard.get(pos);
+          // 終わったら全部表。それまでは分かっているカードだけ表にする
+          const faces = result ? p.hand : iKnow[pos];
+          const backs = result ? 0 : Math.max(0, view.counts[pos] - faces.length);
           return (
             <li
               key={pos}
               className={
                 "mg-seat" +
-                (pos === me ? " is-me" : "") +
                 (turnPos === pos ? " active" : "") +
                 (now?.target === pos && catchingUp ? " targeted" : "") +
                 (holder === pos ? " holder" : "") +
+                (moved.has(pos) ? " moved" : "") +
                 (pickable ? " pickable" : "") +
                 (pickable && target === pos ? " is-target" : "")
               }
               onClick={pickable ? () => setTarget(pos) : undefined}
             >
-              {turnPos === pos && <span className="mg-turn-mark">番</span>}
-              {p.ally && <span className="mg-tag">味方</span>}
-              <Avatar player={p} />
-              <strong className="mg-seat-name">{pos === me ? "あなた" : p.name}</strong>
-              <span className="mg-seat-hand">
-                <span aria-label={`手札 ${p.hand.length}枚`}>
-                  <span className="mg-back" aria-hidden />×{p.hand.length}
-                </span>
-                {last && (
-                  <span className={`mg-seat-last mg-tone-${CARD_DEFS[last].tone}`} aria-label={`さっき出した：${CARD_DEFS[last].name}`}>
-                    <img src={CARD_ART[last]} alt="" aria-hidden />
+              <span className="mg-seat-who">
+                <Avatar player={p} />
+                <span className="mg-seat-name">
+                  <strong>{p.name}</strong>
+                  <span className="mg-seat-tags">
+                    {turnPos === pos && <span className="mg-turn-mark">番</span>}
+                    {p.ally && <span className="mg-tag">味方</span>}
+                    {last && (
+                      <span className={`mg-seat-last mg-tone-${CARD_DEFS[last].tone}`} aria-label={`さっき出した：${CARD_DEFS[last].name}`}>
+                        <img src={CARD_ART[last]} alt="" aria-hidden />
+                      </span>
+                    )}
                   </span>
-                )}
+                </span>
+              </span>
+              <span className="mg-seat-hand" aria-label={`手札 ${view.counts[pos]}枚`}>
+                {faces.map((c) => (
+                  <span key={c} className="mg-seat-card is-known">
+                    <CardFace kind={kindOf(state, c)} />
+                  </span>
+                ))}
+                {Array.from({ length: backs }, (_, i) => (
+                  <span key={`b${i}`} className="mg-seat-card mg-card-back" aria-hidden />
+                ))}
+                {view.counts[pos] === 0 && <span className="mg-seat-none">手札なし</span>}
               </span>
             </li>
           );
@@ -306,23 +463,21 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<MugioS
                 )}
               </div>
             )}
-            {now.lines.map((l, i) => (l.to ? secretLine(l, i) : <p key={i} className="mg-now-text">{text(l.text)}</p>))}
-          </section>
-        )}
-
-        {state.result && (
-          <section className="mg-hands" aria-label="みんなの手札">
-            {order.map((pos) => (
-              <div key={pos} className={"mg-hands-row" + (holder === pos ? " holder" : "")}>
-                {who(pos)}
-                <span className="mg-hands-cards">
-                  {state.players[pos].hand.map((c) => (
-                    <CardFace key={c} kind={kindOf(state, c)} small />
-                  ))}
-                  {state.players[pos].hand.length === 0 && "なし"}
-                </span>
+            {now.lines.map((l, i) =>
+              l.to ? (
+                secretLine(l, i, now.card)
+              ) : (
+                <div key={i}>
+                  <p className="mg-now-text">{text(l.text)}</p>
+                  {l.moves && flow()}
+                </div>
+              ),
+            )}
+            {catchingUp && (
+              <div className="mg-now-foot">
+                <button type="button" className="btn-text mg-next" onClick={advance}>次へ ›</button>
               </div>
-            ))}
+            )}
           </section>
         )}
 
@@ -346,7 +501,7 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<MugioS
                       )}
                     </div>
                   )}
-                  {t.lines.filter((l) => l.to).map(secretLine)}
+                  {t.lines.filter((l) => l.to).map((l, j) => secretLine(l, j, t.card, true))}
                 </li>
               ))
               .reverse()}
@@ -354,16 +509,16 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<MugioS
         )}
       </div>
 
-      <div className={"mg-me" + (myTurn ? " active" : "")}>
+      <div className={"mg-me" + (myTurn ? " active" : "") + (moved.has(me) ? " moved" : "") + (holder === me ? " holder" : "")}>
         <div className="mg-me-head">
-          {state.result?.how === "escaped" ? (
+          {result?.how === "escaped" ? (
             <img className="mg-dance" src={mugioIcon} alt="" aria-hidden />
           ) : (
             <Avatar player={state.players[me]} />
           )}
           <span className="mg-prompt-box">
             <strong className="mg-prompt" aria-live="polite">{prompt}</strong>
-            {!state.result && <span className={`mg-role mg-role-${role.cls}`}>{role.text}</span>}
+            {!result && <span className={`mg-role mg-role-${role.cls}`}>{role.text}</span>}
           </span>
           <button type="button" className="btn-text mg-help" onClick={() => setGuide({ focus: selKind })}>カードの説明</button>
         </div>
@@ -422,26 +577,36 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<MugioS
           {myHand.map((c) => {
             const dim = myTurn && !choosing && cannotPlay(state, me, c) !== null;
             const label = dim ? dimLabel(kindOf(state, c)) : null;
+            const by = result ? [] : (knowers.get(c) ?? []);
             return (
-              <button
-                key={c}
-                type="button"
-                className={"mg-hand-card" + (selected === c ? " selected" : "") + (dim ? " dim" : "")}
-                aria-pressed={selected === c}
-                onClick={() => {
-                  setSelected(selected === c ? null : c);
-                  setTarget(null);
-                  setGive(null);
-                }}
-              >
-                <CardFace kind={kindOf(state, c)} />
-                {isFresh(c) && <span className="mg-fresh">NEW</span>}
-                {label && <span className="mg-dim-label">{label}</span>}
-              </button>
+              <span key={c} className="mg-hand-slot">
+                <button
+                  type="button"
+                  className={"mg-hand-card" + (selected === c ? " selected" : "") + (dim ? " dim" : "")}
+                  aria-pressed={selected === c}
+                  onClick={() => {
+                    setSelected(selected === c ? null : c);
+                    setTarget(null);
+                    setGive(null);
+                  }}
+                >
+                  <CardFace kind={kindOf(state, c)} />
+                  {isFresh(c) && <span className="mg-fresh">NEW</span>}
+                  {label && <span className="mg-dim-label">{label}</span>}
+                </button>
+                {by.length > 0 && (
+                  <span className="mg-knowers" aria-label={`知っている人：${by.map((v) => state.players[v].name).join("・")}`}>
+                    {by.map((v) => (
+                      <Avatar key={v} player={state.players[v]} />
+                    ))}
+                  </span>
+                )}
+              </span>
             );
           })}
           {myHand.length === 0 && <p className="mg-empty">手札はもうありません</p>}
         </div>
+        {anyKnown && !result && <p className="mg-knowers-note">カードの下の顔：そのカードを持っていると知っている人</p>}
       </div>
 
       {guide && <Guide state={state} focus={guide.focus} onClose={() => setGuide(null)} />}

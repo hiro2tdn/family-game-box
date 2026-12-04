@@ -14,7 +14,7 @@ export type CardKind =
   | "nap"; // 何もなし：何も起きない
 
 export interface MugioOptions {
-  /** CPU の人数（人と合わせて3〜6人になる範囲） */
+  /** CPU の人数（人と合わせて3〜5人になる範囲） */
   cpus: number;
 }
 
@@ -42,6 +42,14 @@ export interface LogLine {
   by?: number;
   /** 指名した人 */
   target?: number;
+  /** カードが動いたこと（誰から誰へ1枚ずつ。1枚交換・みんな次へ1枚・前の人から1枚）。全員に見える */
+  moves?: [number, number][];
+  /** 自分の手札の出入り（カード番号）。gave を to に渡し、got を from からもらった */
+  swap?: { gave?: number; to?: number; got?: number; from?: number };
+  /** こっそり分かったカード（手札全部見る・1枚くんくん・むぎおのありか。カード番号）。who の手札にあったもの */
+  shows?: { who: number; cards: number[] };
+  /** 出したカードの番号（card と組で） */
+  played?: number;
 }
 
 /** 手番の人以外に、選んでもらうことがあるとき */
