@@ -15,13 +15,7 @@ import {
   winnerSeats,
 } from "../src/games/mugio/engine";
 import type { CardKind, MugioAction, MugioState } from "../src/games/mugio/types";
-
-let passed = 0;
-function test(name: string, fn: () => void) {
-  fn();
-  passed++;
-  console.log(`ok  ${name}`);
-}
+import { done, test } from "./harness";
 
 function ok(r: ReturnType<typeof applyAction>): MugioState {
   if (!r.ok) throw new Error(`操作が拒否されました: ${r.reason}`);
@@ -242,4 +236,4 @@ test("人数に合わせて CPU の人数を3〜6人に収める", () => {
   assert.equal(createInitialState({ cpus: 0 }, 1, 2).players.length, 3);
 });
 
-console.log(`\n${passed} tests passed`);
+done();

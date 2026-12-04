@@ -30,6 +30,8 @@
 追加の手順：
 1. `src/games/<id>/` に `GameModule`（`src/platform/types.ts` で定義）を満たすモジュールを作る
 2. `src/platform/registry.ts` の `GAMES` に1行足す
+   - 画面で使える共通の部品：投了ボタン（`src/platform/ui/ResignButton.tsx`）、選ぶボタンの列（`src/platform/ui/ChoiceGroup.tsx`。開始オプションの選択に）、家族のキャラクターの絵（`src/characters/`）
+   - ゲームの見た目は `src/games/<id>/style.css` に書き、`Board.tsx` から読み込む（共通の見た目は `src/styles.css`）
 3. ゲームの仕様書を `docs/games/<id>.md` に書き、第3章の一覧に足す
 
 ### 2.2 対戦の同期方式

@@ -1,13 +1,7 @@
 import assert from "node:assert/strict";
 import { applyAction, countStones, createInitialState, flipsFor, legalMoves } from "../src/games/reversi/engine";
 import type { ReversiAction, ReversiState, Stone } from "../src/games/reversi/types";
-
-let passed = 0;
-function test(name: string, fn: () => void) {
-  fn();
-  passed++;
-  console.log(`ok  ${name}`);
-}
+import { done, test } from "./harness";
 
 /** 盤面を文字列で指定してテスト用の状態を作る。x が席0（黒）、o が席1（白）、. が空き */
 function make(rows: string[], turn: 0 | 1 = 0): ReversiState {
@@ -160,4 +154,4 @@ test("最後まで打つと必ず終局し、石の数は合う", () => {
   }
 });
 
-console.log(`\n${passed} tests passed`);
+done();

@@ -16,7 +16,7 @@
         {
           "name": "むぎお",
           "symbol": "🐶",
-          "icon": "mugio.svg"
+          "icon": "mugio"
         },
         {
           "name": "メインクーン",
@@ -84,12 +84,12 @@
         {
           "name": "豆柴",
           "symbol": "🐾",
-          "icon": "mameshiba.svg"
+          "icon": "mameshiba"
         },
         {
           "name": "マンチカン",
           "symbol": "🐾",
-          "icon": "munchkin.svg"
+          "icon": "munchkin"
         }
       ],
       "isKing": false,

@@ -1,9 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { BoardProps } from "../../platform/types";
 import { sound } from "../../platform/sound";
-import mugioIcon from "../inuneko/icons/mugio.svg?url";
-import mameshibaIcon from "../inuneko/icons/mameshiba.svg?url";
-import munchkinIcon from "../inuneko/icons/munchkin.svg?url";
+import { ResignButton } from "../../platform/ui/ResignButton";
+import { CHARACTER_ICONS } from "../../characters";
 import {
   actorPos,
   CARD_DEFS,
@@ -18,11 +17,13 @@ import {
   visibleLog,
 } from "./engine";
 import type { CardKind, MugioAction, MugioState, Player } from "./types";
+import "./style.css";
 
 /** CPU の手が1つずつ見えるように、記録を少しずつ出す間隔（ミリ秒） */
 const REVEAL_MS = 750;
 
-const HUMAN_ICONS = [mameshibaIcon, munchkinIcon];
+const HUMAN_ICONS = [CHARACTER_ICONS.mameshiba, CHARACTER_ICONS.munchkin];
+const mugioIcon = CHARACTER_ICONS.mugio;
 
 function Avatar({ player }: { player: Player }) {
   if (player.seat !== null && HUMAN_ICONS[player.seat]) {
@@ -86,23 +87,6 @@ function Guide({ state, focus, onClose }: { state: MugioState; focus: CardKind |
             ))}
         </ul>
       </div>
-    </div>
-  );
-}
-
-function Resign({ onResign }: { onResign: () => void }) {
-  const [confirming, setConfirming] = useState(false);
-  return (
-    <div className="hand-resign">
-      {confirming ? (
-        <>
-          <span>投了する？</span>
-          <button className="btn btn-danger btn-small" onClick={() => { setConfirming(false); onResign(); }}>はい</button>
-          <button className="btn btn-quiet btn-small" onClick={() => setConfirming(false)}>やめる</button>
-        </>
-      ) : (
-        <button className="btn-text" onClick={() => setConfirming(true)}>投了</button>
-      )}
     </div>
   );
 }
@@ -259,7 +243,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled }: BoardPr
           <strong className="mg-prompt" aria-live="polite">{prompt}</strong>
           {state.players[me]?.ally && <span className="mg-tag">味方</span>}
           <button type="button" className="btn-text mg-help" onClick={() => setGuide({ focus: selKind })}>カードの説明</button>
-          {!state.result && myPlayer !== null && <Resign onResign={() => onResign(myPlayer)} />}
+          {!state.result && myPlayer !== null && <ResignButton onResign={() => onResign(myPlayer)} />}
         </div>
 
         {selDef && selKind && (

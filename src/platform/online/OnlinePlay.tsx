@@ -11,6 +11,7 @@ import { findGame, GAMES } from "../registry";
 import { makeSession, replay, tryAppend, type LogEntry } from "../session";
 import { sound } from "../sound";
 import type { AnyGameModule } from "../types";
+import { ChoiceGroup } from "../ui/ChoiceGroup";
 import { OnlineLink, type LinkPhase } from "./link";
 import {
   assignSeats,
@@ -377,37 +378,28 @@ export function OnlinePlay(props: Props) {
           </div>
           <p className="online-text">どの画面から選んでも、みんなの画面に反映されます</p>
 
-          <fieldset className="choice-group">
-            <legend>ゲーム</legend>
-            {GAMES.map((g) => (
-              <button
-                key={g.id}
-                type="button"
-                className={"choice" + (g.id === lobby.gameId ? " is-selected" : "")}
-                aria-pressed={g.id === lobby.gameId}
-                onClick={() => change({ ...lobby, gameId: g.id, options: g.defaultOptions })}
-              >
-                {g.name}
-                <span className="choice-note">{range(g)}</span>
-              </button>
-            ))}
-          </fieldset>
+          <ChoiceGroup
+            legend="ゲーム"
+            choices={GAMES.map((g) => ({
+              value: g.id,
+              label: (
+                <>
+                  {g.name}
+                  <span className="choice-note">{range(g)}</span>
+                </>
+              ),
+            }))}
+            value={lobby.gameId}
+            onChange={(id) => change({ ...lobby, gameId: id, options: findGame(id)!.defaultOptions })}
+          />
 
           {count === 2 && fits && (
-            <fieldset className="choice-group">
-              <legend>{lobbyGame.seatLabel ?? "あなたのチーム"}</legend>
-              {([0, 1, "random"] as const).map((s) => (
-                <button
-                  key={String(s)}
-                  type="button"
-                  className={"choice" + (mySeatChoice === s ? " is-selected" : "")}
-                  aria-pressed={mySeatChoice === s}
-                  onClick={() => change({ ...lobby, hostSeat: pickMySeat(s) })}
-                >
-                  {s === "random" ? "ランダム" : labels[s]}
-                </button>
-              ))}
-            </fieldset>
+            <ChoiceGroup<number | "random">
+              legend={lobbyGame.seatLabel ?? "あなたのチーム"}
+              choices={([0, 1, "random"] as const).map((s) => ({ value: s, label: s === "random" ? "ランダム" : labels[s] }))}
+              value={mySeatChoice}
+              onChange={(s) => change({ ...lobby, hostSeat: pickMySeat(s) })}
+            />
           )}
           {count > 2 && fits && (
             <p className="online-text">{lobbyGame.seatLabel ?? "席"}は、はじめるときにランダムで決まります</p>
