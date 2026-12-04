@@ -301,7 +301,7 @@ export function OnlinePlay(props: Props) {
       <section className="online-center">
         <p className="online-title">部屋に入れませんでした</p>
         <p className="online-text">{error}</p>
-        <button className="btn btn-primary" onClick={props.onExit}>トップへ</button>
+        <button className="btn btn-primary" onClick={props.onExit}>もどる</button>
       </section>
     );
   }
@@ -310,7 +310,7 @@ export function OnlinePlay(props: Props) {
       <section className="online-center">
         <p className="online-title">部屋が閉じました</p>
         <p className="online-text">部屋を作った人が部屋を出ました</p>
-        <button className="btn btn-primary" onClick={props.onExit}>トップへ</button>
+        <button className="btn btn-primary" onClick={props.onExit}>部屋を出る</button>
       </section>
     );
   }
@@ -477,7 +477,7 @@ export function OnlinePlay(props: Props) {
     return (
       <section className="online-center">
         <p className="online-text">このゲームはこの端末では遊べません。ページを読み込み直してください</p>
-        <button className="btn btn-primary" onClick={leave}>トップへ</button>
+        <button className="btn btn-primary" onClick={leave}>部屋を出る</button>
       </section>
     );
   }
@@ -574,7 +574,7 @@ export function OnlinePlay(props: Props) {
             </p>
             <div className="button-row">
               {hostGone ? (
-                <button className="btn btn-primary" onClick={leave}>トップへ</button>
+                <button className="btn btn-primary" onClick={leave}>部屋を出る</button>
               ) : (
                 <>
                   <button className="btn btn-quiet" onClick={leave}>部屋を出る</button>
