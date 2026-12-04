@@ -2,20 +2,11 @@
 
 家族だけで遊ぶ、オンライン対戦のミニゲーム集。第1弾は「ほしぞら将棋」。
 
-## 現在の進捗：フェーズ1（ローカル対戦）
-
-- [x] ゲームモジュール規約（`src/platform/types.ts`）とゲーム一覧（`src/platform/registry.ts`）
-- [x] ほしぞら将棋のルールエンジン（`src/games/hoshizora/engine.ts`、駒は `pieces.json` で定義）
-- [x] 盤面UI（スマホ縦画面・タップ操作）、ハンデ選択、投了、もう一局、簡易効果音
-- [ ] フェーズ2：部屋コードによるオンライン対戦（Workers + Durable Objects + WebRTC）
-- [ ] フェーズ3：第2弾ゲームの追加
-- [ ] フェーズ4：見た目と演出
-
 ## 使い方
 
 ```bash
 npm install
-npm run dev      # 開発サーバー（スマホ実機は同一Wi-Fiで表示された URL を開く）
+npm run dev      # 開発サーバー
 npm test         # ルールエンジンのテスト
 npm run build    # 型チェック + 本番ビルド
 ```
@@ -24,12 +15,3 @@ npm run build    # 型チェック + 本番ビルド
 
 1. `src/games/<id>/` に `GameModule`（`src/platform/types.ts`）を満たすモジュールを作る
 2. `src/platform/registry.ts` の `GAMES` に1行足す
-
-## 仮に決めた仕様（変更したい場合は伝えてください）
-
-- 盤は 3列×4行。先手が下側、後手が上側。初期配置は左右対称
-- 成りは自動。取った成り駒は未成り（コメット）の持ち駒になる
-- トライ：王駒（サン）が相手陣1段目に入り、次の相手の手で取られなければ勝ち
-- 「サン復活1回」：最初に取られたときだけ、サンが持ち主の持ち駒に戻る（取った側には渡らない）
-- 「ロケット追加」：ハンデを受ける側の持ち駒にロケットが1つ
-- 駒定義の `isKing`・`symbol` は、仕様の項目（id/name/moves/promotesTo）に追加した項目
