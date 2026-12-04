@@ -69,7 +69,7 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
   margin: 0;
   font-family: var(--display);
   font-weight: 400;
-  font-size: clamp(1.4rem, 8.2vw, 2.4rem);
+  font-size: clamp(1.2rem, 7.1vw, 2.3rem);
   line-height: 1.2;
   white-space: nowrap;
   color: var(--ink);
