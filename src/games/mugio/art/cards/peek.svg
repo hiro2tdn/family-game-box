@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <title>手札全部見る（のぞく目）</title>
-  <path d="M4 32 Q32 6 60 32 Q32 58 4 32 Z" fill="#fff" stroke="#7a55a8" stroke-width="3.5" stroke-linejoin="round"/>
-  <circle cx="32" cy="32" r="12" fill="#7a55a8"/>
-  <circle cx="32" cy="32" r="5.5" fill="#2b1d33"/>
-  <circle cx="36" cy="27.5" r="3" fill="#fff"/>
-  <g stroke="#7a55a8" stroke-width="3" stroke-linecap="round"><path d="M32 4 v6"/><path d="M14 9 l3.5 5"/><path d="M50 9 l-3.5 5"/></g>
-</svg>

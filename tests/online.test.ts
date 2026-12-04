@@ -141,7 +141,7 @@ test("名前：名前があるときだけ対局に入り、保存してあっ�
   assert.equal(notArray?.session.names, undefined);
 });
 
-test("名前：入れていない人は人の番号ごとの動物の名前（むぎおは踊るの既定の名前と同じ）", () => {
+test("名前：入れていない人は人の番号ごとの動物の名前（むぎおのおやつ探しの既定の名前と同じ）", () => {
   assert.deepEqual(DEFAULT_NAMES, HUMAN_NAMES);
   assert.equal(displayName(["", "はなこ"], 0), "豆柴");
   assert.equal(displayName(["", "はなこ"], 1), "はなこ");

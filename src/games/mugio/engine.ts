@@ -1,5 +1,5 @@
 import type { ApplyResult } from "../../platform/types";
-import type { CardKind, LogLine, MugioAction, MugioOptions, MugioResult, MugioState, Player } from "./types";
+import type { CardKind, MugioAction, MugioEvent, MugioOptions, MugioState, Player, Table } from "./types";
 
 // ---------------------------------------------------------------------------
 // カードの定義
@@ -7,88 +7,53 @@ import type { CardKind, LogLine, MugioAction, MugioOptions, MugioResult, MugioSt
 
 export interface CardDef {
   name: string;
-  /** カードの中に出す名前（長い名前は「|」で区切った所で折り返せる。絵は art.ts の CARD_ART） */
-  label: string;
-  /** 効果の説明（カードを選んだときに出す） */
+  /** おやつなら点数（おやつでなければ 0） */
+  points: number;
+  /** 説明 */
   text: string;
-  /** 1人を指名するか */
-  target: boolean;
-  /** カードの色分け */
-  tone: "mugio" | "hunt" | "move" | "info" | "plain";
 }
 
 export const CARD_DEFS: Record<CardKind, CardDef> = {
-  start: { name: "スタート", label: "スタート", text: "これを持っている人から始めます。最初の番にこれを出します。出しても何も起きません。", target: false, tone: "plain" },
-  mugio: { name: "むぎお", label: "むぎお", text: "これを持っている人が、むぎおを隠している人。手札がこの1枚だけのときに出せます。出せたら、むぎおは逃げ切り！ むぎおチームの勝ちです。", target: false, tone: "mugio" },
-  found: { name: "ずばり当てる", label: "ずばり|当てる", text: "1人を指名。その人が「むぎお」を持っていたら、当てた側の勝ち。外れたら何も起きません。「当てられガード」を持っている人には効きません。1周目は出せません。", target: true, tone: "hunt" },
-  sniff: { name: "1枚くんくん", label: "1枚|くんくん", text: "1人を指名して、その人の手札を1枚だけランダムに見ます（自分だけ見られます）。それが「むぎお」なら、当てた側の勝ち。1周目は出せません。", target: true, tone: "hunt" },
-  sleep: { name: "当てられガード", label: "当てられ|ガード", text: "手札に持っている間は、「ずばり当てる」で当てられません。出しても何も起きません。", target: false, tone: "plain" },
-  ally: { name: "むぎおの味方", label: "むぎおの|味方", text: "出すと、むぎおの味方になります（みんなに分かります）。むぎおが逃げ切れば勝ち、見つかったら負けです。", target: false, tone: "mugio" },
-  trade: { name: "1枚交換", label: "1枚交換", text: "1人を指名して、手札から選んだ1枚と、相手の手札からランダムな1枚を交換します。", target: true, tone: "move" },
-  peek: { name: "手札全部見る", label: "手札|全部見る", text: "1人を指名して、その人の手札を全部こっそり見ます（自分だけ見られます）。", target: true, tone: "info" },
-  secret: { name: "むぎおのありか", label: "むぎおの|ありか", text: "今「むぎお」を持っている人が、自分だけに分かります。", target: false, tone: "info" },
-  nap: { name: "何もなし", label: "何もなし", text: "何も起きません。", target: false, tone: "plain" },
+  bone: { name: "ほね", points: 1, text: "おやつ。1点。" },
+  cookie: { name: "クッキー", points: 2, text: "おやつ。2点。" },
+  jerky: { name: "ささみ", points: 3, text: "おやつ。3点。" },
+  feast: { name: "ごちそう", points: 5, text: "おやつ。5点。" },
+  crow: { name: "カラス", points: 0, text: "1羽目はだいじょうぶ。2羽目が来ると、場のおやつが床に落ちて番がおわり。" },
+  mugio: { name: "むぎお", points: 0, text: "踊って、カラスを1羽追い払う。使わずに持ち帰ると2点。" },
 };
 
-/**
- * 配るカード＝人数ごとの「必ず入るカード」＋「ランダムに引くカード」。
- * 合わせて 人数×4 枚。ランダムな分は山（POOL）からシードで引くので、毎回中身が変わる
- */
-const BASE: CardKind[] = ["start", "mugio", "found", "sleep"];
-export const REQUIRED: Record<number, CardKind[]> = {
-  3: [...BASE],
-  4: [...BASE, "ally"],
-  5: [...BASE, "ally", "ally"],
-};
+/** カードの並び（説明や袋の中身を出す順） */
+export const KINDS: CardKind[] = ["bone", "cookie", "jerky", "feast", "mugio", "crow"];
+export const TREATS: CardKind[] = ["bone", "cookie", "jerky", "feast"];
 
-/** ランダムに引く山（種類ごとの枚数）。ここから 人数×4 −「必ず入るカード」の枚数だけ引く */
-export const POOL: Partial<Record<CardKind, number>> = {
-  found: 1,
-  sleep: 2,
-  ally: 2,
-  trade: 5,
-  peek: 2,
-  sniff: 1,
-  secret: 2,
-  nap: 3,
-};
+/** 袋の中身（種類ごとの枚数） */
+export const BAG: Record<CardKind, number> = { bone: 9, cookie: 7, jerky: 5, feast: 3, mugio: 3, crow: 13 };
+/** むぎおを使わずに持ち帰ったときの点数 */
+export const MUGIO_BONUS = 2;
 
-/** その人数で配るカード。`rand` は 0 以上 1 未満の乱数（シードから） */
-export function deckFor(n: number, rand: () => number): CardKind[] {
-  const required = REQUIRED[n] ?? REQUIRED[MIN_TABLE];
-  const pool = (Object.entries(POOL) as [CardKind, number][]).flatMap(([k, c]) => Array<CardKind>(c).fill(k));
-  const deck = [...required];
-  while (deck.length < n * HAND_SIZE && pool.length > 0) {
-    deck.push(pool.splice(Math.floor(rand() * pool.length), 1)[0]);
-  }
-  return deck;
-}
-
-export const HAND_SIZE = 4;
 /** 人と CPU を合わせた人数 */
-export const MIN_TABLE = 3;
-export const MAX_TABLE = 5;
+export const MIN_TABLE = 2;
+export const MAX_TABLE = 4;
 export const MIN_HUMANS = 1;
-export const MAX_HUMANS = 5;
+export const MAX_HUMANS = 4;
+export const ROUND_CHOICES = [3, 4, 5];
+export const DEFAULT_ROUNDS = 4;
 
 /** 人の呼び名の既定値（部屋で入れた名前がないときに使う。部屋の既定の名前と同じ並び） */
 export const HUMAN_NAMES = ["豆柴", "こねこ", "パンダ", "きつね", "ペンギン", "くま"];
-export const CPU_NAMES = ["うさぎ", "ハムスター", "インコ", "カメ", "ひよこ"];
+export const CPU_NAMES = ["うさぎ", "ハムスター", "インコ"];
 
 // ---------------------------------------------------------------------------
 // 乱数（シードから決まる。両端末で同じ結果になる）
 // ---------------------------------------------------------------------------
 
-function random(s: MugioState): number {
+function random(s: { rng: number }): number {
   let t = (s.rng = (s.rng + 0x6d2b79f5) | 0);
   t = Math.imul(t ^ (t >>> 15), t | 1);
   t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
   return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 }
-function pick<T>(s: MugioState, list: T[]): T {
-  return list[Math.floor(random(s) * list.length)];
-}
-function shuffle<T>(s: MugioState, list: T[]): T[] {
+function shuffle<T>(s: { rng: number }, list: T[]): T[] {
   const a = [...list];
   for (let i = a.length - 1; i > 0; i--) {
     const j = Math.floor(random(s) * (i + 1));
@@ -98,167 +63,87 @@ function shuffle<T>(s: MugioState, list: T[]): T[] {
 }
 
 // ---------------------------------------------------------------------------
-// 状態を調べる
+// 人数と開始オプション
 // ---------------------------------------------------------------------------
 
-export const clampHumans = (n: unknown) =>
-  Math.min(MAX_HUMANS, Math.max(MIN_HUMANS, Math.round(typeof n === "number" && Number.isFinite(n) ? n : 2)));
-/** 人の人数に合わせて、CPU の人数を全体で3〜5人になる範囲に収める */
+const num = (n: unknown, d: number) => (typeof n === "number" && Number.isFinite(n) ? Math.round(n) : d);
+export const clampHumans = (n: unknown) => Math.min(MAX_HUMANS, Math.max(MIN_HUMANS, num(n, 2)));
+/** 人の人数に合わせて、CPU の人数を全体で2〜4人になる範囲に収める */
 export function cpuRange(humans: number): [number, number] {
   const h = clampHumans(humans);
   return [Math.max(0, MIN_TABLE - h), MAX_TABLE - h];
 }
 export function clampCpus(n: unknown, humans: number): number {
   const [lo, hi] = cpuRange(humans);
-  return Math.min(hi, Math.max(lo, Math.round(typeof n === "number" && Number.isFinite(n) ? n : 2)));
+  return Math.min(hi, Math.max(lo, num(n, 2)));
+}
+export function clampRounds(n: unknown): number {
+  const r = num(n, DEFAULT_ROUNDS);
+  return ROUND_CHOICES.includes(r) ? r : DEFAULT_ROUNDS;
 }
 
-export const kindOf = (s: MugioState, card: number): CardKind => s.cards[card];
-const nextPos = (s: MugioState, pos: number) => (pos + 1) % s.players.length;
-export const holderOf = (s: MugioState): number => s.players.findIndex((p) => p.hand.some((c) => s.cards[c] === "mugio"));
-const has = (s: MugioState, pos: number, kind: CardKind) => s.players[pos].hand.some((c) => s.cards[c] === kind);
+// ---------------------------------------------------------------------------
+// テーブルの様子（できごとを1つずつ当てはめる。画面で途中の様子を出すのにも使う）
+// ---------------------------------------------------------------------------
+
+const count = (list: CardKind[], kind: CardKind) => list.filter((k) => k === kind).length;
+const removeOne = (list: CardKind[], kind: CardKind) => {
+  const i = list.indexOf(kind);
+  return i < 0 ? list : [...list.slice(0, i), ...list.slice(i + 1)];
+};
+export const treatPoints = (list: CardKind[]) => list.reduce((a, k) => a + CARD_DEFS[k].points, 0);
+export const bagLeft = (t: Table) => KINDS.reduce((a, k) => a + t.left[k], 0);
+
+/** 今やめたら持ち帰れる点数（場と床のおやつ＋場のむぎお） */
+export function stake(t: Table): number {
+  return treatPoints(t.field) + treatPoints(t.floor) + count(t.field, "mugio") * MUGIO_BONUS;
+}
+
+/** できごとを1つ当てはめた様子 */
+export function step(t: Table, ev: MugioEvent): Table {
+  switch (ev.t) {
+    case "turn":
+      return { ...t, turn: ev.by, round: ev.round, field: [], drawn: 0 };
+    case "draw":
+      return { ...t, field: [...t.field, ev.card], drawn: t.drawn + 1, left: { ...t.left, [ev.card]: t.left[ev.card] - 1 } };
+    case "chase":
+      return { ...t, field: removeOne(removeOne(t.field, "crow"), "mugio") };
+    case "bust":
+      return { ...t, floor: [...t.floor, ...t.field.filter((k) => CARD_DEFS[k].points > 0)], field: [] };
+    case "bank": {
+      const scores = [...t.scores];
+      scores[ev.by] += ev.points;
+      return { ...t, scores, field: [], floor: [] };
+    }
+    case "refill":
+      return { ...t, left: { ...ev.left } };
+    case "end":
+      return { ...t, over: true };
+  }
+}
+
+/** できごとを先頭から upTo 個当てはめた様子（画面で、まだ出していないできごとの前の様子を出す） */
+export function tableAt(s: MugioState, upTo: number): Table {
+  return s.log.slice(0, upTo).reduce(step, s.start);
+}
+
+// ---------------------------------------------------------------------------
+// 状態を調べる
+// ---------------------------------------------------------------------------
+
 export const posOfSeat = (s: MugioState, seat: number) => s.players.findIndex((p) => p.seat === seat);
-/** 1周目（全員が1回ずつ番を終えるまで）か */
-export const isFirstRound = (s: MugioState) => s.turnsTaken < s.players.length;
 
-/** 今操作する人（並び順の番号） */
-export function actorPos(s: MugioState): number {
-  return s.turn;
+/** 番の人が「やめて持ち帰る」を選べるか（1枚もめくっていなければ選べない） */
+export const canStop = (t: Table) => t.drawn > 0 && !t.over;
+
+/** 次にめくったら、おやつが床に落ちるかもしれないか（場にカラスが1羽いる） */
+export const inDanger = (t: Table) => count(t.field, "crow") > 0;
+
+/** 次にめくるとカラスが出る見込み（0〜1） */
+export function crowChance(t: Table): number {
+  const n = bagLeft(t);
+  return n > 0 ? t.left.crow / n : 0;
 }
-
-/** そのカードを出せないなら理由。出せるなら null */
-export function cannotPlay(s: MugioState, pos: number, card: number): string | null {
-  const hand = s.players[pos].hand;
-  if (!hand.includes(card)) return "手札にないカードです";
-  const kind = kindOf(s, card);
-  if (s.turnsTaken === 0) return kind === "start" ? null : "最初は「スタート」を出します";
-  if (kind === "mugio") return hand.length === 1 ? null : "「むぎお」は最後の1枚のときしか出せません";
-  if ((kind === "found" || kind === "sniff") && isFirstRound(s)) {
-    // 他に出せるカードがなければ、1周目でも出してよい
-    const other = hand.some((c) => {
-      const k = kindOf(s, c);
-      return k !== "found" && k !== "sniff" && k !== "mugio";
-    });
-    if (other) return `「${CARD_DEFS[kind].name}」は1周目は出せません`;
-  }
-  return null;
-}
-
-export function playableCards(s: MugioState, pos: number): number[] {
-  return s.players[pos].hand.filter((c) => cannotPlay(s, pos, c) === null);
-}
-
-/** 指名できる人 */
-export function targetsFor(s: MugioState, pos: number): number[] {
-  // 自分の次の番の人から順に
-  return Array.from({ length: s.players.length - 1 }, (_, i) => (pos + 1 + i) % s.players.length);
-}
-
-/** 記録の `@3` を名前にする（自分なら「あなた」） */
-export function renderText(s: MugioState, text: string, me: number | null = null): string {
-  return text.replace(/@(\d)/g, (_, d: string) => (Number(d) === me ? "あなた" : s.players[Number(d)].name));
-}
-
-/** その人が見られる記録 */
-export function visibleLog(s: MugioState, me: number | null): LogLine[] {
-  return s.log.filter((l) => !l.to || (me !== null && l.to.includes(me)));
-}
-
-/**
- * 記録の一部（まだ画面に出していない分）を巻き戻して、その前の手札の枚数と、自分の手札を求める。
- * 画面で、カードが動いた場面を出すまで手札を変えないために使う（自分が出したカードも手札に戻す）
- */
-export function rewindView(s: MugioState, me: number, unseen: LogLine[]): { counts: number[]; hand: number[] } {
-  const counts = s.players.map((p) => p.hand.length);
-  let hand = [...(s.players[me]?.hand ?? [])];
-  for (const l of [...unseen].reverse()) {
-    for (const [from, to] of l.moves ?? []) {
-      counts[from]++;
-      counts[to]--;
-    }
-    if (l.card && l.by !== undefined) counts[l.by]++;
-    if (l.card && l.by === me && l.played !== undefined) hand.push(l.played);
-    if (l.swap && l.to?.includes(me)) {
-      if (l.swap.got !== undefined) hand = hand.filter((c) => c !== l.swap!.got);
-      if (l.swap.gave !== undefined) hand.push(l.swap.gave);
-    }
-  }
-  return { counts, hand: hand.sort((a, b) => a - b) };
-}
-
-/**
- * viewer から見て、他の人が「確かに持っている」と分かっているカード（並び順の番号 → カード番号）。
- * 記録の先頭から upTo 行目の前まで（viewer に見える行だけ）をたどって求める。
- * 手札全部見る・1枚くんくん・むぎおのありかで見たカード、自分が渡したカードは分かる。
- * 分からないカードを手放したら（どれが動いたか分からないので）、その人について分かっていたことは消える。
- * 画面で、相手の手札のうち分かっているカードを表にして出すのと、自分のカードを誰に知られているかを出すのに使う。
- * 同じ種類のカードは区別しないことがあるので、カード番号ではなく種類で使うこと
- */
-export function knownCards(s: MugioState, viewer: number, upTo = s.log.length): number[][] {
-  const n = s.players.length;
-  const known: Set<number>[] = s.players.map(() => new Set());
-  const log = s.log.slice(0, upTo);
-  // 記録の先頭の手札の枚数（今の枚数から、記録を全部巻き戻す）
-  const counts = rewindView(s, viewer, s.log).counts;
-  const sees = (l: LogLine) => !l.to || l.to.includes(viewer);
-  // 手放したカードを消す（同じ種類は区別しないので、番号が違えば同じ種類のものを消す）
-  const drop = (k: Set<number>, card: number) => {
-    if (k.delete(card)) return;
-    const same = [...k].find((c) => s.cards[c] === s.cards[card]);
-    if (same !== undefined) k.delete(same);
-  };
-  log.forEach((l, i) => {
-    if (!sees(l)) return;
-    if (l.by !== undefined && l.card) {
-      if (l.played !== undefined) drop(known[l.by], l.played);
-      counts[l.by]--;
-    }
-    if (l.shows) {
-      const k = known[l.shows.who];
-      // 手札を全部見たなら、それがそのまま分かっているカード
-      if (l.shows.cards.length === counts[l.shows.who]) k.clear();
-      for (const c of l.shows.cards) {
-        if (k.has(c)) continue;
-        // 同じ種類のカードがもう分かっていたら、同じカードかもしれないので置きかえる（数えすぎないように）
-        const same = [...k].find((x) => s.cards[x] === s.cards[c] && !l.shows!.cards.includes(x));
-        if (same !== undefined) k.delete(same);
-        k.add(c);
-      }
-    }
-    if (l.moves) {
-      // 同じ番の中の、viewer の手札の出入り
-      let sw: LogLine["swap"];
-      for (let j = i + 1; j < log.length && log[j].by === undefined; j++) {
-        if (log[j].swap && log[j].to?.includes(viewer)) sw = log[j].swap;
-      }
-      const moved = l.moves.map(([from, to]) => {
-        let card: number | null = null;
-        if (from === viewer) card = sw?.gave ?? null;
-        else if (to === viewer) card = sw?.got ?? null;
-        else {
-          // 手札が全部分かっていて、どれも同じ種類なら、動いたカードの種類も分かる
-          const k = [...known[from]];
-          if (k.length > 0 && k.length === counts[from] && k.every((c) => s.cards[c] === s.cards[k[0]])) card = k[0];
-        }
-        return { from, to, card };
-      });
-      for (const m of moved) {
-        if (m.from === viewer) continue;
-        if (m.card !== null) drop(known[m.from], m.card);
-        else known[m.from].clear();
-      }
-      for (const m of moved) {
-        if (m.to !== viewer && m.card !== null) known[m.to].add(m.card);
-        counts[m.from]--;
-        counts[m.to]++;
-      }
-    }
-  });
-  known[viewer]?.clear();
-  return known.map((k) => [...k].sort((a, b) => a - b)).slice(0, n);
-}
-
-const q = (kind: CardKind) => `「${CARD_DEFS[kind].name}」`;
 
 // ---------------------------------------------------------------------------
 // 始めの状態
@@ -267,38 +152,32 @@ const q = (kind: CardKind) => `「${CARD_DEFS[kind].name}」`;
 export function createInitialState(options: MugioOptions, seed: number, humanCount = 2, names: string[] = []): MugioState {
   const humans = clampHumans(humanCount);
   const cpus = clampCpus(options?.cpus, humans);
-  const n = humans + cpus;
-  const s: MugioState = {
-    players: [],
-    cards: [],
-    turn: 0,
-    turnsTaken: 0,
-    rng: seed | 0,
-    log: [],
-    result: null,
-    memo: Array(n).fill(null),
-  };
-  // 配るカード（必ず入るカード＋ランダムに引くカード）をシードで決める
-  s.cards = deckFor(n, () => random(s));
+  const rounds = clampRounds(options?.rounds);
+  const rng = { rng: seed | 0 };
   // 席順（人の場所）をシードで決める
-  const order = shuffle(s, [...Array.from({ length: humans }, (_, i) => i), ...CPU_NAMES.slice(0, cpus)]);
-  s.players = order.map(
-    (o): Player =>
-      typeof o === "number"
-        ? { name: names[o] || HUMAN_NAMES[o], seat: o, hand: [], ally: false }
-        : { name: o, seat: null, hand: [], ally: false },
+  const order = shuffle(rng, [...Array.from({ length: humans }, (_, i) => i), ...CPU_NAMES.slice(0, cpus)]);
+  const players = order.map(
+    (o): Player => (typeof o === "number" ? { name: names[o] || HUMAN_NAMES[o], seat: o } : { name: o, seat: null }),
   );
-  const deck = shuffle(s, s.cards.map((_, i) => i));
-  deck.forEach((c, i) => s.players[i % n].hand.push(c));
-  for (const p of s.players) p.hand.sort((a, b) => a - b);
-  s.turn = s.players.findIndex((p) => p.hand.some((c) => s.cards[c] === "start"));
-  s.log.push({ text: `カードを${HAND_SIZE}枚ずつ配りました。${q("start")}を持っている@${s.turn}から始めます` });
-  s.players.forEach((p, i) => {
-    if (p.hand.some((c) => s.cards[c] === "mugio")) s.memo[i] = i;
-  });
-  // 最初の番は「スタート」を出すだけなので、自動で出す
-  play(s, s.turn, s.players[s.turn].hand.find((c) => s.cards[c] === "start")!);
-  runAuto(s);
+  const bag = shuffle(
+    rng,
+    KINDS.flatMap((k) => Array<CardKind>(BAG[k]).fill(k)),
+  );
+  // CPU の大胆さ（0.75〜1.35）。人それぞれのクセを出す
+  const bold = players.map((p) => (p.seat === null ? 0.75 + random(rng) * 0.6 : 1));
+  const start: Table = {
+    scores: players.map(() => 0),
+    turn: 0,
+    round: 1,
+    field: [],
+    floor: [],
+    drawn: 0,
+    left: { ...BAG },
+    over: false,
+  };
+  const s: MugioState = { players, rounds, start, table: start, bag, used: [], rng: rng.rng, bold, log: [], result: null };
+  emit(s, { t: "turn", by: 0, round: 1 });
+  runCpus(s);
   return s;
 }
 
@@ -306,289 +185,114 @@ export function createInitialState(options: MugioOptions, seed: number, humanCou
 // 進める
 // ---------------------------------------------------------------------------
 
-function removeCard(p: Player, card: number) {
-  p.hand = p.hand.filter((c) => c !== card);
-}
-function addCard(p: Player, card: number) {
-  p.hand = [...p.hand, card].sort((a, b) => a - b);
+function emit(s: MugioState, ev: MugioEvent) {
+  s.log.push(ev);
+  s.table = step(s.table, ev);
 }
 
-function finish(s: MugioState, how: MugioResult["how"], holder: number, finder: number | null) {
-  const team = new Set(s.players.map((p, i) => (p.ally || i === holder ? i : -1)).filter((i) => i >= 0));
-  const all = s.players.map((_, i) => i);
-  const winners = how === "escaped" ? all.filter((i) => team.has(i)) : all.filter((i) => !team.has(i));
-  const allies = [...team].filter((i) => i !== holder);
-  const allyText = allies.length ? `（味方：${allies.map((i) => `@${i}`).join("・")}）` : "";
-  const text =
-    how === "escaped"
-      ? `むぎおは逃げ切って踊っています！ 隠していたのは@${holder}${allyText}`
-      : `@${finder}がむぎおを見つけました！ 隠していたのは@${holder}${allyText}`;
-  s.result = { winners, how, finder, holder, text };
-  s.log.push({ text });
-}
-
-/** 番を終えて、次の人へ（手札がない人はとばす） */
-function endTurn(s: MugioState) {
-  if (s.result) return;
-  s.turnsTaken++;
-  let pos = nextPos(s, s.turn);
-  for (let i = 0; i < s.players.length; i++) {
-    if (s.players[pos].hand.length > 0) break;
-    s.log.push({ text: `@${pos}は手札がないので、とばします`, by: pos });
-    pos = nextPos(s, pos);
+/** 番を終えて次の人へ。全員が決まった回数の番を終えたら終わり */
+function nextTurn(s: MugioState) {
+  const t = s.table;
+  const n = s.players.length;
+  const by = (t.turn + 1) % n;
+  const round = by === 0 ? t.round + 1 : t.round;
+  if (round > s.rounds) {
+    finish(s);
+    return;
   }
-  s.turn = pos;
+  emit(s, { t: "turn", by, round });
 }
 
-/** カードを出す（出せるかどうかは確かめ済み） */
-/** CPU が1枚交換で渡すカード：むぎおを持っていたらむぎお、なければランダム */
-function cpuGive(s: MugioState, pos: number): number {
-  const hand = s.players[pos].hand;
-  return hand.find((c) => kindOf(s, c) === "mugio") ?? pick(s, hand);
+function finish(s: MugioState) {
+  emit(s, { t: "end" });
+  const scores = s.table.scores;
+  const best = Math.max(...scores);
+  const winners = scores.map((v, i) => (v === best ? i : -1)).filter((i) => i >= 0);
+  const names = winners.map((i) => s.players[i].name).join("と");
+  s.result = { winners, text: winners.length > 1 ? `${names}が${best}点で同点！` : `${names}が${best}点でいちばん！` };
 }
 
-/** 出すとき渡すカードを選ぶか（1枚交換）。選べるカード（出すカードを除いた手札）を返す。選ばないなら空 */
-export function giveChoices(s: MugioState, pos: number, card: number): number[] {
-  if (kindOf(s, card) !== "trade") return [];
-  return s.players[pos].hand.filter((c) => c !== card);
-}
-
-function play(s: MugioState, pos: number, card: number, target?: number, giveCard?: number) {
-  const me = s.players[pos];
-  const kind = kindOf(s, card);
-  removeCard(me, card);
-  const t = target ?? -1;
-  s.log.push({
-    text: CARD_DEFS[kind].target ? `@${pos}が${q(kind)}を出した → @${t}` : `@${pos}が${q(kind)}を出した`,
-    card: kind,
-    played: card,
-    by: pos,
-    target: CARD_DEFS[kind].target ? t : undefined,
-  });
-
-  switch (kind) {
-    case "mugio":
-      finish(s, "escaped", pos, null);
-      return;
-    case "found": {
-      s.log.push({ text: `「むぎおを隠しているのは、@${t}！」`, quiet: true });
-      if (has(s, t, "mugio") && !has(s, t, "sleep")) {
-        finish(s, "caught", t, pos);
-        return;
-      }
-      s.log.push({ text: "はずれ" });
-      if (s.memo[pos] === t) s.memo[pos] = null;
-      break;
-    }
-    case "sniff": {
-      const hand = s.players[t].hand;
-      if (hand.length === 0) {
-        s.log.push({ text: `@${t}は手札がなかった` });
-        break;
-      }
-      const c = pick(s, hand);
-      s.log.push({ text: `@${pos}は@${t}の手札を1枚くんくん`, quiet: true });
-      s.log.push({ text: `@${t}の${q(kindOf(s, c))}をかいだ`, to: [pos], shows: { who: t, cards: [c] } });
-      if (kindOf(s, c) === "mugio") {
-        finish(s, "caught", t, pos);
-        return;
-      }
-      if (s.memo[pos] === t) s.memo[pos] = null;
-      break;
-    }
-    case "peek": {
-      const hand = s.players[t].hand;
-      s.log.push({ text: `@${pos}は@${t}の手札をこっそり見た`, quiet: true });
-      s.log.push({
-        text: hand.length ? `@${t}の手札：${hand.map((c) => q(kindOf(s, c))).join("")}` : `@${t}は手札がなかった`,
-        to: [pos],
-        shows: { who: t, cards: [...hand] },
-      });
-      if (has(s, t, "mugio")) s.memo[pos] = t;
-      else if (s.memo[pos] === t) s.memo[pos] = null;
-      break;
-    }
-    case "secret": {
-      const h = holderOf(s);
-      s.log.push({ text: `@${pos}は、むぎおのありかをこっそり知った`, quiet: true });
-      s.log.push({ text: `今「むぎお」を持っているのは@${h}`, to: [pos], shows: { who: h, cards: s.players[h].hand.filter((c) => kindOf(s, c) === "mugio") } });
-      s.memo[pos] = h;
-      break;
-    }
-    case "ally":
-      me.ally = true;
-      s.log.push({ text: `@${pos}はむぎおの味方になった`, quiet: true });
-      break;
-    case "trade": {
-      if (me.hand.length === 0 || s.players[t].hand.length === 0) {
-        s.log.push({ text: "交換できるカードがなかった" });
-        break;
-      }
-      // 出した人は渡すカードを選ぶ（CPU は cpuGive で決める）。相手はランダムに1枚
-      const give = giveCard !== undefined && me.hand.includes(giveCard) ? giveCard : cpuGive(s, pos);
-      const back = pick(s, s.players[t].hand);
-      resolveTrade(s, pos, t, give, back);
-      break;
-    }
-    case "start":
-    case "sleep":
-    case "nap":
-      break;
+/** 1枚めくる */
+function draw(s: MugioState) {
+  const by = s.table.turn;
+  if (s.bag.length === 0) {
+    // 使い終わったカードを混ぜて袋に戻す
+    s.bag = shuffle(s, s.used);
+    s.used = [];
+    const left = Object.fromEntries(KINDS.map((k) => [k, count(s.bag, k)])) as Record<CardKind, number>;
+    emit(s, { t: "refill", left });
   }
-  endTurn(s);
-}
-
-/** 1枚交換：actor が give を、target が back を渡し合う */
-function resolveTrade(s: MugioState, actor: number, target: number, give: number, back: number) {
-  const a = s.players[actor];
-  const b = s.players[target];
-  removeCard(a, give);
-  removeCard(b, back);
-  addCard(a, back);
-  addCard(b, give);
-  s.log.push({
-    text: `@${actor}と@${target}が1枚ずつ交換した`,
-    quiet: true,
-    moves: [
-      [actor, target],
-      [target, actor],
-    ],
-  });
-  s.log.push({
-    text: `@${target}に${q(kindOf(s, give))}を渡して、${q(kindOf(s, back))}をもらった`,
-    to: [actor],
-    swap: { gave: give, to: target, got: back, from: target },
-  });
-  s.log.push({
-    text: `@${actor}に${q(kindOf(s, back))}を渡して、${q(kindOf(s, give))}をもらった`,
-    to: [target],
-    swap: { gave: back, to: actor, got: give, from: actor },
-  });
-  if (kindOf(s, give) === "mugio") s.memo[actor] = target;
-  if (kindOf(s, back) === "mugio") s.memo[target] = actor;
-}
-
-/** CPU の番を、人の番まで進める */
-function runAuto(s: MugioState) {
-  for (let guard = 0; guard < 500 && !s.result; guard++) {
-    if (s.players[s.turn].seat !== null) return;
-    const m = cpuPlay(s, s.turn);
-    play(s, s.turn, m.card, m.target);
+  const card = s.bag.pop()!;
+  emit(s, { t: "draw", by, card });
+  const f = s.table.field;
+  if (count(f, "crow") > 0 && count(f, "mugio") > 0) {
+    // むぎおが踊って、カラスを1羽追い払う
+    emit(s, { t: "chase", by });
+    s.used.push("crow", "mugio");
+  } else if (count(f, "crow") >= 2) {
+    // カラスが2羽そろった：おやつは床へ、カラスは袋の外へ
+    s.used.push(...f.filter((k) => CARD_DEFS[k].points === 0));
+    emit(s, { t: "bust", by });
+    nextTurn(s);
   }
 }
 
-// ---------------------------------------------------------------------------
-// CPU の考え方（シードの乱数で決まる）
-// ---------------------------------------------------------------------------
-
-function cpuPlay(s: MugioState, pos: number): { card: number; target?: number } {
-  const me = s.players[pos];
-  const legal = playableCards(s, pos);
-  const byKind = (k: CardKind) => legal.find((c) => kindOf(s, c) === k);
-  const others = targetsFor(s, pos);
-  const withCards = others.filter((i) => s.players[i].hand.length > 0);
-  const anyone = withCards.length ? withCards : others;
-  const iHold = has(s, pos, "mugio");
-  const onTeam = iHold || me.ally;
-  const suspect = s.memo[pos] !== null && s.memo[pos] !== pos ? s.memo[pos] : null;
-
-  const done = (card: number, target?: number) => ({ card, target });
-
-  if (legal.length === 1) {
-    const only = legal[0];
-    return done(only, CARD_DEFS[kindOf(s, only)].target ? (suspect ?? pick(s, anyone)) : undefined);
-  }
-
-  if (onTeam) {
-    // むぎおを持っていたら、まず手放したい
-    if (iHold) {
-      const trade = byKind("trade");
-      if (trade !== undefined && withCards.length) return done(trade, pick(s, withCards));
-    }
-    // 見つける側のカードは、むぎおを持っていない人に向けて使う
-    const safe = legal.filter((c) => !["sleep", "found", "sniff"].includes(kindOf(s, c)));
-    const card = pick(s, safe.length ? safe : legal);
-    const k = kindOf(s, card);
-    if (!CARD_DEFS[k].target) return done(card);
-    const h = holderOf(s);
-    const notHolder = anyone.filter((i) => i !== h);
-    return done(card, pick(s, notHolder.length ? notHolder : anyone));
-  }
-
-  // 見つける側
-  if (suspect !== null) {
-    const found = byKind("found");
-    if (found !== undefined) return done(found, suspect);
-    const sniff = byKind("sniff");
-    if (sniff !== undefined && s.players[suspect].hand.length <= 2) return done(sniff, suspect);
-  }
-  if (suspect === null) {
-    const secret = byKind("secret");
-    if (secret !== undefined) return done(secret);
-    const peek = byKind("peek");
-    if (peek !== undefined && withCards.length) return done(peek, pick(s, withCards));
-    const found = byKind("found");
-    if (found !== undefined && random(s) < 0.25) return done(found, pick(s, anyone));
-  }
-  const sniff = byKind("sniff");
-  if (sniff !== undefined && withCards.length && random(s) < 0.5) return done(sniff, suspect ?? pick(s, withCards));
-
-  const casual = legal.filter((c) => !["sleep", "found", "sniff"].includes(kindOf(s, c)));
-  const card = pick(s, casual.length ? casual : legal);
-  const k = kindOf(s, card);
-  if (!CARD_DEFS[k].target) return done(card);
-  if (k === "found" || k === "sniff") return done(card, suspect ?? pick(s, anyone));
-  // 1枚交換・手札全部見るは、あやしい人以外へ（むぎおを受け取らないように）
-  const notSuspect = withCards.filter((i) => i !== suspect);
-  return done(card, pick(s, notSuspect.length ? notSuspect : anyone));
+/** やめて持ち帰る */
+function stop(s: MugioState) {
+  const t = s.table;
+  s.used.push(...t.field, ...t.floor);
+  emit(s, { t: "bank", by: t.turn, points: stake(t) });
+  nextTurn(s);
 }
 
-// ---------------------------------------------------------------------------
-// 基盤から呼ばれるところ
-// ---------------------------------------------------------------------------
+/** CPU の判断：もう1枚めくるか */
+export function cpuWantsDraw(s: MugioState): boolean {
+  const t = s.table;
+  if (t.drawn === 0) return true;
+  // 場にカラスがいなければ、次で落とすことはない
+  if (!inDanger(t)) return true;
+  const p = crowChance(t);
+  const pot = stake(t);
+  // 次の1枚の平均の点数（カラス以外）
+  const rest = bagLeft(t) - t.left.crow;
+  const gain = rest > 0 ? (TREATS.reduce((a, k) => a + t.left[k] * CARD_DEFS[k].points, 0) + t.left.mugio * MUGIO_BONUS) / rest : 0;
+  let bold = s.bold[t.turn];
+  // 最後の番で負けていたら、追いつくまでめくる
+  const last = t.round === s.rounds && t.turn === s.players.length - 1;
+  const leader = Math.max(...t.scores.filter((_, i) => i !== t.turn));
+  if (last) return t.scores[t.turn] + pot <= leader;
+  if (t.round === s.rounds && t.scores[t.turn] + pot < leader) bold *= 1.4;
+  return (1 - p) * gain * bold > p * pot;
+}
 
-const clone = (s: MugioState): MugioState => JSON.parse(JSON.stringify(s)) as MugioState;
+/** CPU の番を、人の番が来るか終わるまで進める */
+function runCpus(s: MugioState) {
+  let guard = 0;
+  while (!s.result && s.players[s.table.turn].seat === null && guard++ < 1000) {
+    if (cpuWantsDraw(s)) draw(s);
+    else stop(s);
+  }
+}
 
 export function applyAction(state: MugioState, action: MugioAction, player: number): ApplyResult<MugioState> {
-  if (state.result) return { ok: false, reason: "ゲームは終わっています" };
+  if (state.result) return { ok: false, reason: "もう終わっています" };
   const pos = posOfSeat(state, player);
-  if (pos < 0) return { ok: false, reason: "この席はゲームに参加していません" };
-  if (actorPos(state) !== pos) return { ok: false, reason: "あなたの番ではありません" };
-  if (!action || typeof action !== "object") return { ok: false, reason: "不正な操作です" };
-  const s = clone(state);
-
-  if (action.type !== "play") return { ok: false, reason: "カードを1枚出してください" };
-  const why = cannotPlay(s, pos, action.card);
-  if (why) return { ok: false, reason: why };
-  const def = CARD_DEFS[kindOf(s, action.card)];
-  let target: number | undefined;
-  if (def.target) {
-    if (typeof action.target !== "number" || !targetsFor(s, pos).includes(action.target)) {
-      return { ok: false, reason: "指名する人を選んでください" };
-    }
-    target = action.target;
-  }
-  let give: number | undefined;
-  const choices = giveChoices(s, pos, action.card);
-  if (choices.length > 0 && target !== undefined && s.players[target].hand.length > 0) {
-    if (typeof action.give !== "number" || !choices.includes(action.give)) {
-      return { ok: false, reason: "渡すカードを選んでください" };
-    }
-    give = action.give;
-  }
-  play(s, pos, action.card, target, give);
-  runAuto(s);
+  if (pos < 0 || pos !== state.table.turn) return { ok: false, reason: "あなたの番ではありません" };
+  if (action?.type !== "draw" && action?.type !== "stop") return { ok: false, reason: "その操作はできません" };
+  if (action.type === "stop" && !canStop(state.table)) return { ok: false, reason: "まず1枚めくってください" };
+  const s: MugioState = { ...state, bag: [...state.bag], used: [...state.used], log: [...state.log] };
+  if (action.type === "draw") draw(s);
+  else stop(s);
+  runCpus(s);
   return { ok: true, state: s };
 }
 
-/** 次に操作する人の席（CPU の番は自動で進むので、ここでは必ず人の席になる） */
+/** 番の人の席（CPU の番は自動で進むので、終わっていなければ必ず人の席） */
 export function getTurn(s: MugioState): number {
-  const seat = s.players[actorPos(s)]?.seat;
-  return seat ?? 0;
+  return s.players[s.table.turn]?.seat ?? 0;
 }
 
 /** 勝った人の席（人だけ） */
 export function winnerSeats(s: MugioState): number[] {
-  if (!s.result) return [];
-  return s.result.winners.map((i) => s.players[i].seat).filter((x): x is number => x !== null);
+  return (s.result?.winners ?? []).map((i) => s.players[i].seat).filter((x): x is number => x !== null);
 }

@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <title>当てられガード（たて）</title>
-  <path d="M32 4 L54 12 Q54 44 32 60 Q10 44 10 12 Z" fill="#cfd6e2" stroke="#59627a" stroke-width="3.5" stroke-linejoin="round"/>
-  <path d="M32 10 L48 16 Q48 41 32 53 Z" fill="#b5bfd0"/>
-  <g fill="#59627a">
-    <ellipse cx="32" cy="36" rx="7" ry="6"/>
-    <circle cx="23.5" cy="28" r="3"/><circle cx="29" cy="23" r="3"/><circle cx="35" cy="23" r="3"/><circle cx="40.5" cy="28" r="3"/>
-  </g>
-</svg>

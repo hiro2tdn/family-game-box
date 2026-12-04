@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <title>1枚交換（入れかわる2枚のカード）</title>
-  <rect x="6" y="14" width="20" height="28" rx="4" fill="#fff" stroke="#3f8a55" stroke-width="3"/>
-  <rect x="38" y="22" width="20" height="28" rx="4" fill="#bfe3c6" stroke="#3f8a55" stroke-width="3"/>
-  <g stroke="#3f8a55" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M18 8 Q32 0 46 14"/><path d="M40 14 h6 v-6"/>
-    <path d="M46 56 Q32 64 18 50"/><path d="M24 50 h-6 v6"/>
-  </g>
-</svg>

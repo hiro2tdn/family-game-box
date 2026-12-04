@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <title>むぎおの味方（ハートと肉球）</title>
-  <path d="M32 58 Q4 40 4 22 Q4 8 18 8 Q27 8 32 17 Q37 8 46 8 Q60 8 60 22 Q60 40 32 58 Z" fill="#f08a8f" stroke="#b0702f" stroke-width="3" stroke-linejoin="round"/>
-  <g fill="#fff6ea">
-    <ellipse cx="32" cy="36" rx="7.5" ry="6.5"/>
-    <circle cx="23" cy="27.5" r="3.2"/><circle cx="29" cy="22" r="3.2"/><circle cx="35" cy="22" r="3.2"/><circle cx="41" cy="27.5" r="3.2"/>
-  </g>
-</svg>
