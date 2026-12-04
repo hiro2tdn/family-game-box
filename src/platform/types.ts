@@ -40,6 +40,8 @@ export interface GameModule<S = unknown, A = unknown, O = unknown> {
   id: string;
   name: string;
   description: string;
+  /** 遊び方（トップページの「遊べるゲーム」に箇条書きで出す。任意） */
+  howToPlay?: string[];
   /** 席ごとの呼び名（任意。省略時は「先手」「後手」。例：いぬねこしょうぎは「いぬ」「ねこ」） */
   playerNames?: string[];
   /** 対応プレイヤー数（当面は 2 人対戦のみ） */
