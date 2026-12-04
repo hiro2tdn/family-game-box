@@ -44,7 +44,7 @@ export interface LinkHandlers {
   /** member と直接つながった（または、つながり直した） */
   onOpen: (member: MemberId) => void;
   onMessage: (msg: PeerMessage, from: MemberId) => void;
-  /** member が「トップへ」で部屋を出た。host が出たときは部屋が閉じる */
+  /** member が「部屋を出る」で部屋を出た。host が出たときは部屋が閉じる */
   onPeerGone: (member: MemberId) => void;
   /** 部屋に入れなかった（部屋がない、満員など） */
   onError: (message: string) => void;
@@ -116,7 +116,7 @@ export class OnlineLink {
     this.ws?.close();
   }
 
-  /** 「トップへ」：部屋を出たことをみんなに知らせる（host なら部屋を閉じる） */
+  /** 「部屋を出る」：部屋を出たことをみんなに知らせる（host なら部屋を閉じる） */
   leave() {
     this.sendRoom({ type: "leave" });
     // leave が届くよう、少し待ってから閉じる

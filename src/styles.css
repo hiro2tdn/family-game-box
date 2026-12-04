@@ -193,7 +193,7 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 .result-p1 { color: var(--p1-ink); }
 .result-reason { margin: 4px 0 16px; color: var(--ink-dim); }
 
-/* 対局中のメニュー（トップへ・はじめから）。高さ固定で盤をずらさない */
+/* 対局中のメニュー（部屋を出る）。高さ固定で盤をずらさない */
 .play-menu { flex: none; height: 40px; display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 0.9rem; }
 .play-menu .btn-text { padding: 6px 4px; }
 

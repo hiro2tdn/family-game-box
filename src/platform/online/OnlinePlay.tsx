@@ -77,7 +77,7 @@ export function OnlinePlay(props: Props) {
   const [links, setLinks] = useState<MemberId[]>([]);
   /** guest が host から受け取った、部屋にいる人の一覧 */
   const [hostRoster, setHostRoster] = useState<MemberId[]>([]);
-  /** 「トップへ」で部屋を出た人 */
+  /** 「部屋を出る」で部屋を出た人 */
   const [gone, setGone] = useState<MemberId[]>([]);
   const [match, setMatchState] = useState<Match | null>(props.initialMatch);
   const [lobby, setLobbyState] = useState<Lobby>(() =>
@@ -353,7 +353,7 @@ export function OnlinePlay(props: Props) {
     <div className="play-menu">
       {confirmExit ? (
         <>
-          <span>部屋を出てトップへ戻る？</span>
+          <span>部屋を出る？</span>
           <button className="btn btn-danger btn-small" onClick={leave}>はい</button>
           <button className="btn btn-quiet btn-small" onClick={() => setConfirmExit(false)}>やめる</button>
         </>
@@ -368,7 +368,7 @@ export function OnlinePlay(props: Props) {
               </span>
             )}
           </span>
-          <button className="btn-text" onClick={() => setConfirmExit(true)}>トップへ</button>
+          <button className="btn-text" onClick={() => setConfirmExit(true)}>部屋を出る</button>
         </>
       )}
     </div>
@@ -577,7 +577,7 @@ export function OnlinePlay(props: Props) {
                 <button className="btn btn-primary" onClick={leave}>トップへ</button>
               ) : (
                 <>
-                  <button className="btn btn-quiet" onClick={leave}>トップへ</button>
+                  <button className="btn btn-quiet" onClick={leave}>部屋を出る</button>
                   <button className="btn btn-primary" onClick={backToSetup} disabled={!online}>部屋に戻る</button>
                 </>
               )}

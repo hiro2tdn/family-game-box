@@ -32,7 +32,7 @@ export type RoomToClient =
   /** present：いまつながっている、ほかの人の番号 */
   | { type: "welcome"; role: Role; member: MemberId; token: string; code: string; present: MemberId[] }
   | { type: "peer-joined"; member: MemberId }
-  /** final: その人が「トップへ」で部屋を出た（戻ってこない） */
+  /** final: その人が「部屋を出る」で部屋を出た（戻ってこない） */
   | { type: "peer-left"; member: MemberId; final: boolean }
   /** WebRTC の接続情報（SDP・ICE 候補）をそのまま中継したもの */
   | { type: "signal"; from: MemberId; data: unknown }

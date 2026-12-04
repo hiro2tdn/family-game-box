@@ -151,7 +151,7 @@ export class Room {
       if (!room) return;
       room.lastActive = Date.now();
       if (member === HOST_MEMBER) {
-        // 部屋を作った人が「トップへ」で出た：部屋を閉じる
+        // 部屋を作った人が「部屋を出る」で出た：部屋を閉じる
         room.closed = true;
         await this.ctx.storage.put("room", room);
         for (const o of this.othersOf(member)) this.send(o.ws, { type: "peer-left", member, final: true });
