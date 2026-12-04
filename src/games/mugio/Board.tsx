@@ -6,6 +6,7 @@ import { CARD_ART, CPU_ART, HUMAN_ART } from "./art";
 import {
   actorPos,
   canGiveMugio,
+  giveChoices,
   CARD_DEFS,
   cannotPlay,
   HUMAN_NAMES,
@@ -356,7 +357,9 @@ export function Board({ state, myPlayer, onAction, disabled, onBusyChange }: Boa
   const myTurn = !disabled && !state.result && !catchingUp && actor === me;
   const [selected, setSelected] = useState<number | null>(null);
   const [target, setTarget] = useState<number | null>(null);
-  // むぎおを持っていて1枚交換・みんな前へ1枚を出すとき、むぎおを渡すか
+  // 1枚交換で渡すカード
+  const [give, setGive] = useState<number | null>(null);
+  // むぎおを持っていてみんな前へ1枚を出すとき、むぎおを渡すか
   const [giveMugio, setGiveMugio] = useState(false);
 
   // 局面が変わったら、選びかけを消す
@@ -364,6 +367,7 @@ export function Board({ state, myPlayer, onAction, disabled, onBusyChange }: Boa
   useEffect(() => {
     setSelected(null);
     setTarget(null);
+    setGive(null);
     setGiveMugio(false);
   }, [stamp]);
 
@@ -382,7 +386,10 @@ export function Board({ state, myPlayer, onAction, disabled, onBusyChange }: Boa
   const selKind = selected !== null ? kindOf(state, selected) : null;
   const selDef = selKind ? CARD_DEFS[selKind] : null;
   const why = selected !== null ? cannotPlay(state, me, selected) : null;
-  const ready = selected !== null && !why && (!selDef?.target || target !== null);
+  // 1枚交換：渡すカードを選ぶ（相手に手札がなければ交換しないので選ばない）
+  const giveOpts = myTurn && !why && selected !== null ? giveChoices(state, me, selected) : [];
+  const needGive = giveOpts.length > 0 && !(target !== null && state.players[target].hand.length === 0);
+  const ready = selected !== null && !why && (!selDef?.target || target !== null) && (!needGive || give !== null);
 
   function submit() {
     if (!ready || selected === null) return;
@@ -391,6 +398,7 @@ export function Board({ state, myPlayer, onAction, disabled, onBusyChange }: Boa
       type: "play",
       card: selected,
       target: selDef?.target ? (target ?? undefined) : undefined,
+      give: needGive ? (give ?? undefined) : undefined,
       giveMugio: askMugio ? giveMugio : undefined,
     });
   }
@@ -680,6 +688,22 @@ export function Board({ state, myPlayer, onAction, disabled, onBusyChange }: Boa
                 ))}
               </div>
             )}
+            {needGive && (
+              <div className="mg-pick" role="group" aria-label="渡すカード">
+                <span>渡すカードは？</span>
+                {giveOpts.map((c) => (
+                  <button
+                    key={c}
+                    type="button"
+                    className={"mg-chip mg-chip-card" + (give === c ? " is-selected" : "")}
+                    aria-pressed={give === c}
+                    onClick={() => setGive(c)}
+                  >
+                    <CardFace kind={kindOf(state, c)} small />
+                  </button>
+                ))}
+              </div>
+            )}
             {askMugio && (
               <div className="mg-pick" role="group" aria-label="むぎおを渡すか">
                 <button
@@ -716,6 +740,7 @@ export function Board({ state, myPlayer, onAction, disabled, onBusyChange }: Boa
                   onClick={() => {
                     setSelected(selected === c ? null : c);
                     setTarget(null);
+                    setGive(null);
                     setGiveMugio(false);
                   }}
                 >
