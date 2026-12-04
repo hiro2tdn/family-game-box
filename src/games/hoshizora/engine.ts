@@ -3,7 +3,6 @@ import type {
   Cell,
   Dir,
   HoshizoraAction,
-  HoshizoraOptions,
   HoshizoraState,
   PieceDef,
   PlayerId,
@@ -58,9 +57,7 @@ const inBoard = (r: number, c: number) => r >= 0 && r < ROWS && c >= 0 && c < CO
 
 // ---- 初期状態 ----
 
-export const DEFAULT_OPTIONS: HoshizoraOptions = { handicap: "none", receiver: 1 };
-
-export function createInitialState(options: HoshizoraOptions = DEFAULT_OPTIONS): HoshizoraState {
+export function createInitialState(): HoshizoraState {
   const board: (Cell | null)[][] = Array.from({ length: ROWS }, () =>
     Array.from({ length: COLS }, () => null),
   );
@@ -78,29 +75,10 @@ export function createInitialState(options: HoshizoraOptions = DEFAULT_OPTIONS):
     { piece: "rocket", owner: 0 },
   ];
 
-  const hands: [string[], string[]] = [[], []];
-  const revive: [boolean, boolean] = [false, false];
-  const r = options.receiver;
-
-  if (options.handicap === "promoted") {
-    for (const row of board) {
-      for (const cell of row) {
-        if (cell && cell.owner === r && cell.piece === "comet") {
-          cell.piece = pieceDef("comet").promotesTo ?? "comet";
-        }
-      }
-    }
-  } else if (options.handicap === "extraRocket") {
-    hands[r].push("rocket");
-  } else if (options.handicap === "sunRevival") {
-    revive[r] = true;
-  }
-
   const state: HoshizoraState = {
     board,
-    hands,
+    hands: [[], []],
     turn: 0,
-    revive,
     positions: {},
     result: null,
     lastMove: null,
@@ -178,7 +156,6 @@ function clone(s: HoshizoraState): HoshizoraState {
     board: s.board.map((row) => row.map((c) => (c ? { ...c } : null))),
     hands: [[...s.hands[0]], [...s.hands[1]]],
     turn: s.turn,
-    revive: [s.revive[0], s.revive[1]],
     positions: { ...s.positions },
     result: s.result,
     lastMove: s.lastMove,
@@ -212,11 +189,7 @@ export function applyAction(
     const target = s.board[tr][tc];
     if (target) {
       const def = pieceDef(target.piece);
-      if (def.isKing && s.revive[foe]) {
-        // 復活権：最初の1回だけ王駒が持ち主の持ち駒に戻る
-        s.revive[foe] = false;
-        s.hands[foe].push(target.piece);
-      } else if (def.isKing) {
+      if (def.isKing) {
         capturedKing = true;
       } else {
         s.hands[me].push(unpromoted(target.piece));

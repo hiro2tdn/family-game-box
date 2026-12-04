@@ -39,7 +39,7 @@ export interface GameModule<S = unknown, A = unknown, O = unknown> {
   minPlayers: number;
   maxPlayers: number;
   defaultOptions: O;
-  /** 初期状態の生成（ハンデ等の開始オプションを受け取る） */
+  /** 初期状態の生成（開始オプションとシードを受け取る） */
   createInitialState(options: O, seed: number): S;
   /** 現在の状態＋アクション → 新しい状態。合法手でなければ ok:false で弾く */
   applyAction(state: S, action: A, player: number): ApplyResult<S>;
