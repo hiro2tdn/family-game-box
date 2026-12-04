@@ -40,6 +40,9 @@ import {
   type PeerMessage,
 } from "./sync";
 
+/** 盤の動きが終わってから結果を出すまでの間（ミリ秒） */
+const RESULT_DELAY_MS = 700;
+
 export interface OnlineSave {
   code: string;
   token: string | null;
@@ -312,6 +315,20 @@ export function OnlinePlay(props: Props) {
   const game = useMemo(() => (match ? findGame(match.session.gameId) : undefined), [match]);
   const replayed = useMemo(() => (game && match ? replay(game, match.session) : null), [game, match]);
   const result = replayed?.result ?? null;
+  // 結果は、盤の動きが終わって少ししてから出す（最後の一手を見られるように）。「盤面を見る」で小さくできる
+  const [boardBusy, setBoardBusy] = useState(false);
+  const [resultReady, setResultReady] = useState(false);
+  const [resultOpen, setResultOpen] = useState(true);
+  const resultKey = result ? `${match?.session.seed}:${match?.session.log.length}` : "";
+  useEffect(() => {
+    setResultOpen(true);
+    if (!resultKey || boardBusy) {
+      setResultReady(false);
+      return;
+    }
+    const id = window.setTimeout(() => setResultReady(true), RESULT_DELAY_MS);
+    return () => window.clearTimeout(id);
+  }, [resultKey, boardBusy]);
   const started = everConnected || match !== null || solo;
 
   /** 今部屋でつながっている人（自分を含む） */
@@ -687,9 +704,10 @@ export function OnlinePlay(props: Props) {
           }}
           disabled={!!result || !online || ended}
           playerLabels={labels}
+          onBusyChange={setBoardBusy}
         />
 
-        {result && !ended && (
+        {result && !ended && resultReady && resultOpen && (
           <div className="result" role="dialog" aria-label="対局結果">
             {result.winners ? (
               <p className={"result-title" + (won ? ` result-p${seat % 2}` : "")}>{won ? "あなたの勝ち" : "あなたの負け"}</p>
@@ -700,6 +718,7 @@ export function OnlinePlay(props: Props) {
             )}
             <p className="result-reason">{result.reason}</p>
             <div className="button-row">
+              <button className="btn btn-quiet" onClick={() => setResultOpen(false)}>盤面を見る</button>
               <button className="btn btn-primary" onClick={() => backToSetup()} disabled={!online}>部屋に戻る</button>
             </div>
           </div>
@@ -743,6 +762,15 @@ export function OnlinePlay(props: Props) {
           </div>
         )}
       </div>
+      {result && !ended && resultReady && !resultOpen && (
+        <div className="result-bar" role="status">
+          <button type="button" className="result-bar-title" onClick={() => setResultOpen(true)}>
+            {result.winners ? (won ? "あなたの勝ち" : "あなたの負け") : result.winner === null ? "引き分け" : won ? "あなたの勝ち" : `${labels[result.winner]}の勝ち`}
+            <span className="result-bar-more">結果 ›</span>
+          </button>
+          <button className="btn btn-primary btn-small" onClick={() => backToSetup()} disabled={!online}>部屋に戻る</button>
+        </div>
+      )}
       {menu}
     </section>
   );

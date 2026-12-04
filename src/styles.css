@@ -208,6 +208,17 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 .result-p0 { color: var(--p0-ink); }
 .result-p1 { color: var(--p1-ink); }
 .result-reason { margin: 4px 0 16px; color: var(--ink-dim); }
+/* 結果を小さくしたとき：盤の下の帯（盤に重ねない） */
+.result-bar {
+  flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 6px 8px 6px 14px; border-radius: 16px; background: var(--surface); border: 2px solid var(--ink);
+  animation: appear 200ms ease-out;
+}
+.result-bar-title {
+  display: inline-flex; align-items: baseline; gap: 8px; padding: 4px 0; border: 0; background: none;
+  font-family: var(--display); font-size: 1.15rem; color: var(--ink);
+}
+.result-bar-more { font-family: var(--body); font-size: 0.78rem; font-weight: 700; color: var(--ink-dim); }
 
 /* 対局中のメニュー（部屋を出る）。高さ固定で盤をずらさない */
 .play-menu { flex: none; min-height: 40px; display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 0.9rem; }

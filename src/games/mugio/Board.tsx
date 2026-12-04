@@ -171,7 +171,7 @@ function Guide({ state, focus, onClose }: { state: MugioState; focus: CardKind |
   );
 }
 
-export function Board({ state, myPlayer, onAction, disabled }: BoardProps<MugioState, MugioAction>) {
+export function Board({ state, myPlayer, onAction, disabled, onBusyChange }: BoardProps<MugioState, MugioAction>) {
   const me = myPlayer === null ? actorPos(state) : posOfSeat(state, myPlayer);
   const n = state.players.length;
   const name = (pos: number) => renderText(state, `@${pos}`, me);
@@ -337,6 +337,13 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<MugioS
       hidden.forEach((el) => (el.style.visibility = ""));
     };
   }, [anim]);
+
+  // 番を順に見せている間とカードが飛んでいる間は、基盤に結果を待ってもらう
+  const busy = catchingUp || anim !== null;
+  useEffect(() => {
+    onBusyChange?.(busy);
+  }, [busy, onBusyChange]);
+  useEffect(() => () => onBusyChange?.(false), [onBusyChange]);
 
   // カードの説明：新しいゲームの始めに一度出す。手札・テーブルのカードからも開ける
   const [guide, setGuide] = useState<{ focus: CardKind | null } | null>(() =>
