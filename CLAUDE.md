@@ -30,6 +30,7 @@
 - `src/worker/`：Cloudflare Worker（`/api/rooms`、`/api/rooms/:code/ws`、`/api/ice`）と部屋の Durable Object（`room.ts`）。部屋のサーバーはゲームの中身を知らない
 - `src/shared/room-protocol.ts`：Worker とブラウザで共有する型
 - `src/characters/`：家族のキャラクターのオリジナルの絵（むぎお・豆柴・マンチカン）。どのゲームからも `CHARACTER_ICONS` で使う
+- 絵はすべてオリジナルの SVG（絵文字は使わない）。ゲームだけで使う絵は `src/games/<id>/art/` に置き、`src/games/<id>/art.ts` でまとめる
 - `src/styles.css`：共通の見た目。ゲームごとの見た目は `src/games/<id>/style.css`（`Board.tsx` で読み込む）
 - `src/games/inuneko/`：いぬねこ将棋（ルールは `engine.ts`、駒は `pieces.json`、画面は `Board.tsx`）
 - `src/games/reversi/`：リバーシ（ひとりなら CPU と。CPU は `cpu.ts`。いぬねこ将棋も同じ）

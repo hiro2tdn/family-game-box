@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>ラグドール（成長した姿）</title>
+  <!-- ふわふわの頬 -->
+  <path d="M6 40 L10 33 L9 26 L32 22 L55 26 L54 33 L58 40 L54 46 L55 53 L44 54 L32 59 L20 54 L9 53 L10 46 Z" fill="#fbf6ee"/>
+  <!-- 耳（濃い色のポイント） -->
+  <path d="M12 30 L14 7 L29 19 Z" fill="#8a6a55"/>
+  <path d="M52 30 L50 7 L35 19 Z" fill="#8a6a55"/>
+  <path d="M16 25 L17 14 L24.5 19.5 Z" fill="#e9b9b4"/>
+  <path d="M48 25 L47 14 L39.5 19.5 Z" fill="#e9b9b4"/>
+  <ellipse cx="32" cy="35" rx="18" ry="15" fill="#f4ead9"/>
+  <!-- 目のまわりのやわらかいマスク -->
+  <path d="M15 33 Q22 22 32 30 Q42 22 49 33 Q44 40 32 38 Q20 40 15 33 Z" fill="#b79a83"/>
+  <path d="M32 30 L29 44 L35 44 Z" fill="#fbf6ee"/>
+  <!-- 青い目 -->
+  <ellipse cx="24" cy="33" rx="3.8" ry="4" fill="#3f7fd0"/>
+  <ellipse cx="40" cy="33" rx="3.8" ry="4" fill="#3f7fd0"/>
+  <circle cx="24" cy="33.3" r="1.7" fill="#14213d"/><circle cx="40" cy="33.3" r="1.7" fill="#14213d"/>
+  <circle cx="25.2" cy="31.6" r="1" fill="#fff"/><circle cx="41.2" cy="31.6" r="1" fill="#fff"/>
+  <path d="M30 42 h4 l-2 2.4 z" fill="#e58a98"/>
+  <path d="M32 44.4 v1.6 M32 46 q-2.4 2 -4.4 0.3 M32 46 q2.4 2 4.4 0.3" stroke="#7a6a5e" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+</svg>

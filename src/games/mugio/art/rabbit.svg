@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>うさぎ</title>
+  <ellipse cx="23" cy="16" rx="6" ry="15" transform="rotate(-8 23 16)" fill="#f2eee9"/>
+  <ellipse cx="41" cy="16" rx="6" ry="15" transform="rotate(8 41 16)" fill="#f2eee9"/>
+  <ellipse cx="23" cy="17" rx="3" ry="11" transform="rotate(-8 23 17)" fill="#f4b8c2"/>
+  <ellipse cx="41" cy="17" rx="3" ry="11" transform="rotate(8 41 17)" fill="#f4b8c2"/>
+  <ellipse cx="32" cy="42" rx="20" ry="17" fill="#f7f4f0"/>
+  <path d="M12 42 Q12 26 32 25 Q52 26 52 42" fill="none" stroke="#d8d1c8" stroke-width="1.5"/>
+  <circle cx="24" cy="40" r="2.9" fill="#b03a52"/><circle cx="40" cy="40" r="2.9" fill="#b03a52"/>
+  <circle cx="24.8" cy="39.2" r="0.9" fill="#fff"/><circle cx="40.8" cy="39.2" r="0.9" fill="#fff"/>
+  <path d="M30 46 h4 l-2 2.2 z" fill="#e58a98"/>
+  <path d="M32 48.2 v1.6 M32 49.8 q-2.2 1.8 -4 0.3 M32 49.8 q2.2 1.8 4 0.3" stroke="#8a7f74" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+  <ellipse cx="17" cy="47" rx="3" ry="2" fill="#f6c3cb"/><ellipse cx="47" cy="47" rx="3" ry="2" fill="#f6c3cb"/>
+</svg>

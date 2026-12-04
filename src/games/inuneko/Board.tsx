@@ -1,15 +1,12 @@
 import { useMemo, useState } from "react";
 import type { BoardProps } from "../../platform/types";
 import { ResignButton } from "../../platform/ui/ResignButton";
-import { CHARACTER_ICONS, type CharacterId } from "../../characters";
+import { PIECE_ART } from "./art";
 import { COLS, movesFrom, dropTargets, pieceDef, ROWS } from "./engine";
 import type { Dir, InunekoAction, InunekoState, PlayerId, Pos } from "./types";
 import "./style.css";
 
 type Selection = { kind: "cell"; pos: Pos } | { kind: "hand"; piece: string } | null;
-
-// 家族のキャラクターの絵（pieces.json の icon はキャラクター名）
-const iconUrl = (id: string | undefined) => (id && id in CHARACTER_ICONS ? CHARACTER_ICONS[id as CharacterId] : undefined);
 
 /** 動ける方向の印：駒の中での位置（%）と、外向きの角度（度）。駒の向きが基準 */
 const MARKS: Record<Dir, { x: number; y: number; angle: number }> = {
@@ -40,11 +37,7 @@ function PieceFace({ id, owner, upsideDown }: { id: string; owner: PlayerId; ups
             style={{ left: `${MARKS[d].x}%`, top: `${MARKS[d].y}%`, transform: `translate(-50%, -50%) rotate(${MARKS[d].angle}deg)` }}
           />
         ))}
-        {iconUrl(look.icon) ? (
-          <img className="piece-icon" src={iconUrl(look.icon)} alt="" aria-hidden />
-        ) : (
-          <span className="piece-symbol" aria-hidden>{look.symbol}</span>
-        )}
+        <img className="piece-icon" src={PIECE_ART[look.icon]} alt="" aria-hidden />
         <span className="piece-name" aria-hidden>{look.name}</span>
       </span>
     </span>

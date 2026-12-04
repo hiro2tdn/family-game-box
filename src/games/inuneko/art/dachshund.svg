@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>ダックス（レッド）</title>
+  <!-- 長い垂れ耳 -->
+  <path d="M18 16 Q6 18 7 38 Q8 50 15 49 Q20 44 20 30 Z" fill="#7d3f1c"/>
+  <path d="M46 16 Q58 18 57 38 Q56 50 49 49 Q44 44 44 30 Z" fill="#7d3f1c"/>
+  <!-- 頭 -->
+  <ellipse cx="32" cy="26" rx="15" ry="14" fill="#b4602e"/>
+  <!-- 長い鼻先 -->
+  <path d="M23 30 Q32 26 41 30 L39 52 Q32 58 25 52 Z" fill="#c4743f"/>
+  <!-- 眉の明るい毛 -->
+  <ellipse cx="25.5" cy="21" rx="2.6" ry="1.5" fill="#d9925c"/>
+  <ellipse cx="38.5" cy="21" rx="2.6" ry="1.5" fill="#d9925c"/>
+  <circle cx="25.5" cy="26" r="2.8" fill="#2b1d14"/><circle cx="38.5" cy="26" r="2.8" fill="#2b1d14"/>
+  <circle cx="26.3" cy="25.2" r="0.9" fill="#fff"/><circle cx="39.3" cy="25.2" r="0.9" fill="#fff"/>
+  <ellipse cx="32" cy="49" rx="3.6" ry="2.7" fill="#2b1d14"/>
+  <path d="M28 54.5 q4 2.5 8 0" stroke="#2b1d14" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+</svg>

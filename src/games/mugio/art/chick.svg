@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>ひよこ</title>
+  <path d="M30 10 q-2 -6 2 -7 q0 4 3 3 q-1 4 -5 4 Z" fill="#f7cf3a"/>
+  <ellipse cx="32" cy="36" rx="23" ry="23" fill="#fbd94a"/>
+  <path d="M8 42 Q4 32 12 30 Q12 40 18 44 Z" fill="#f2c234"/>
+  <path d="M56 42 Q60 32 52 30 Q52 40 46 44 Z" fill="#f2c234"/>
+  <circle cx="24" cy="32" r="3" fill="#2b1d14"/><circle cx="40" cy="32" r="3" fill="#2b1d14"/>
+  <circle cx="24.9" cy="31.1" r="1" fill="#fff"/><circle cx="40.9" cy="31.1" r="1" fill="#fff"/>
+  <path d="M27 38 L37 38 L32 44 Z" fill="#f08a2a"/>
+  <ellipse cx="17" cy="40" rx="3.4" ry="2.2" fill="#f6a8a0"/><ellipse cx="47" cy="40" rx="3.4" ry="2.2" fill="#f6a8a0"/>
+</svg>

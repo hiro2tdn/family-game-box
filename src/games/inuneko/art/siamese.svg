@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>シャム（シールポイント）</title>
+  <!-- 大きくとがった耳（こげ茶） -->
+  <path d="M9 32 L12 5 L29 19 Z" fill="#4a3226"/>
+  <path d="M55 32 L52 5 L35 19 Z" fill="#4a3226"/>
+  <!-- 逆三角の小顔（クリーム） -->
+  <path d="M10 30 Q12 16 32 16 Q52 16 54 30 Q52 46 32 56 Q12 46 10 30 Z" fill="#f3e7d2"/>
+  <!-- 鼻と口のまわりの濃い色（マスク） -->
+  <path d="M24 38 Q32 33 40 38 Q39 50 32 55 Q25 50 24 38 Z" fill="#6b4a37"/>
+  <path d="M27 24 Q32 21 37 24 L34 38 L30 38 Z" fill="#d9c3a5"/>
+  <!-- 青いアーモンドの目 -->
+  <path d="M17.5 31 q5.5 -5 11 0 q-5.5 4 -11 0 Z" fill="#5aa7e0" stroke="#4a3226" stroke-width="1"/>
+  <path d="M46.5 31 q-5.5 -5 -11 0 q5.5 4 11 0 Z" fill="#5aa7e0" stroke="#4a3226" stroke-width="1"/>
+  <ellipse cx="23" cy="31" rx="1.1" ry="2.2" fill="#1d1d1d"/>
+  <ellipse cx="41" cy="31" rx="1.1" ry="2.2" fill="#1d1d1d"/>
+  <circle cx="24" cy="29.8" r="0.7" fill="#fff"/><circle cx="42" cy="29.8" r="0.7" fill="#fff"/>
+  <path d="M30 41 h4 l-2 2.4 z" fill="#2b1d14"/>
+  <path d="M32 43.4 v1.6 M32 45 q-2.2 1.8 -4 0.3 M32 45 q2.2 1.8 4 0.3" stroke="#f3e7d2" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+  <g stroke="#f3e7d2" stroke-width="0.8" stroke-linecap="round" opacity="0.9">
+    <path d="M25 44 l-11 -1.5"/><path d="M25 46 l-11 1"/><path d="M39 44 l11 -1.5"/><path d="M39 46 l11 1"/>
+  </g>
+</svg>

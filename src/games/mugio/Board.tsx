@@ -1,14 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { BoardProps } from "../../platform/types";
 import { sound } from "../../platform/sound";
-import { CHARACTER_ICONS } from "../../characters";
+import { CARD_ART, CPU_ART, HUMAN_ART } from "./art";
 import {
   actorPos,
   CARD_DEFS,
   cannotPlay,
-  CPU_SYMBOLS,
   HUMAN_NAMES,
-  HUMAN_SYMBOLS,
   kindOf,
   needsGive,
   posOfSeat,
@@ -22,33 +20,30 @@ import "./style.css";
 /** CPU の手が1つずつ見えるように、記録を少しずつ出す間隔（ミリ秒） */
 const REVEAL_MS = 750;
 
-const HUMAN_ICONS = [CHARACTER_ICONS.mameshiba, CHARACTER_ICONS.munchkin];
-const mugioIcon = CHARACTER_ICONS.mugio;
+const mugioIcon = CARD_ART.mugio;
 
 function Avatar({ player }: { player: Player }) {
   // 動物の名前（既定の名前）ならその動物の絵。自分で入れた名前なら席ごとの絵
   const named = HUMAN_NAMES.indexOf(player.name);
-  const k = player.seat === null ? null : named >= 0 ? named : player.seat;
-  if (k !== null && HUMAN_ICONS[k]) {
-    return <img className="mg-avatar" src={HUMAN_ICONS[k]} alt="" aria-hidden />;
-  }
-  return (
-    <span className="mg-avatar mg-avatar-cpu" aria-hidden>
-      {(k !== null ? HUMAN_SYMBOLS[k] : CPU_SYMBOLS[player.name]) || "🙂"}
-    </span>
-  );
+  const src = player.seat === null ? CPU_ART[player.name] : HUMAN_ART[named >= 0 ? named : player.seat];
+  return <img className="mg-avatar" src={src} alt="" aria-hidden />;
 }
 
 function CardFace({ kind, small }: { kind: CardKind; small?: boolean }) {
   const def = CARD_DEFS[kind];
+  // 長い名前は「|」の所でだけ折り返す（カードの幅からはみ出さないように）
+  const parts = def.label.split("|");
   return (
     <span className={`mg-card mg-tone-${def.tone}` + (small ? " mg-card-small" : "")}>
-      {kind === "mugio" ? (
-        <img className="mg-card-art" src={mugioIcon} alt="" aria-hidden />
-      ) : (
-        <span className="mg-card-symbol" aria-hidden>{def.symbol}</span>
-      )}
-      <span className="mg-card-name">{def.name}</span>
+      <img className="mg-card-art" src={CARD_ART[kind]} alt="" aria-hidden />
+      <span className="mg-card-name">
+        {parts.map((p, i) => (
+          <span key={i}>
+            {i > 0 && <wbr />}
+            {p}
+          </span>
+        ))}
+      </span>
     </span>
   );
 }

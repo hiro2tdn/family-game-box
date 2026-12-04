@@ -8,10 +8,8 @@ export type Dir = "N" | "NE" | "E" | "SE" | "S" | "SW" | "W" | "NW";
 /** チームごとの見た目（席0＝いぬ、席1＝ねこ） */
 export interface PieceLook {
   name: string;
-  /** 画面表示用の絵文字 */
-  symbol: string;
-  /** 絵文字の代わりに使う絵（src/characters/ のキャラクター名。例：mugio。任意） */
-  icon?: string;
+  /** 駒の絵の名前（src/games/inuneko/art.ts の PIECE_ART のキー。例：mugio） */
+  icon: string;
 }
 
 export interface PieceDef {

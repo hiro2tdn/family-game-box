@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>ボンベイ（黒猫）</title>
+  <path d="M11 30 L13 8 L28 19 Z" fill="#26262e"/>
+  <path d="M53 30 L51 8 L36 19 Z" fill="#26262e"/>
+  <path d="M15 25 L16 14 L23.5 19.5 Z" fill="#5a4650"/>
+  <path d="M49 25 L48 14 L40.5 19.5 Z" fill="#5a4650"/>
+  <ellipse cx="32" cy="37" rx="21" ry="17" fill="#2e2e38"/>
+  <!-- つやの光 -->
+  <path d="M20 26 q6 -5 14 -4" stroke="#5c5c6e" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <!-- 銅色のまるい目 -->
+  <circle cx="23.5" cy="35" r="4.6" fill="#e39a2b"/>
+  <circle cx="40.5" cy="35" r="4.6" fill="#e39a2b"/>
+  <ellipse cx="23.5" cy="35.3" rx="1.6" ry="3.6" fill="#111"/>
+  <ellipse cx="40.5" cy="35.3" rx="1.6" ry="3.6" fill="#111"/>
+  <circle cx="24.9" cy="33.2" r="1.1" fill="#fff"/><circle cx="41.9" cy="33.2" r="1.1" fill="#fff"/>
+  <path d="M30 42 h4 l-2 2.4 z" fill="#7a5a66"/>
+  <path d="M32 44.4 v1.6 M32 46 q-2.4 2 -4.4 0.3 M32 46 q2.4 2 4.4 0.3" stroke="#8a8a9a" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+  <g stroke="#8a8a9a" stroke-width="0.9" stroke-linecap="round">
+    <path d="M21 44 l-9 -1.5"/><path d="M21 46 l-9 1"/><path d="M43 44 l9 -1.5"/><path d="M43 46 l9 1"/>
+  </g>
+</svg>
