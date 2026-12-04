@@ -87,7 +87,7 @@ function storeName(name: string) {
   }
 }
 
-/** CPU が手を指すまでの間（すぐ指すと、何が起きたか追いにくいため） */
+/** CPU が手を指すまでの間（すぐ指すと、何が起きたか追いにくいため。考えている時間を含む） */
 const CPU_DELAY_MS = 700;
 
 const sameMembers = (a: MemberId[], b: MemberId[]) => a.length === b.length && a.every((x, i) => x === b[i]);
@@ -327,27 +327,29 @@ export function OnlinePlay(props: Props) {
   const remainMs = lostAt ? RECONNECT_LIMIT_MS - (now - lostAt) : RECONNECT_LIMIT_MS;
   const timedOut = lost && remainMs <= 0;
 
-  // ---- CPU の番：host の端末が少し待ってから CPU の手を指す ----
+  // ---- CPU の番：host の端末が CPU の手を考え、少し間をおいてから指す ----
   useEffect(() => {
     if (!isHost || !match || !game?.cpuAction || !replayed || replayed.result) return;
     const turn = game.getTurn(replayed.state);
     if (!cpuSeatsOf(match).includes(turn)) return;
-    const id = window.setTimeout(() => {
-      const cur = matchRef.current;
-      if (cur !== match || !game.cpuAction) return;
-      const entry: LogEntry = {
-        kind: "action",
-        player: turn,
-        action: game.cpuAction(replayed.state, turn, mixSeed(cur.session.seed, cur.session.log.length)),
-      };
-      const r = tryAppend(game, cur.session, entry);
-      if (!r.ok) return;
-      setMatch({ ...cur, session: r.session });
-      share({ t: "entry", index: cur.session.log.length, entry });
-      if (replay(game, r.session).result) sound.end();
-      else sound.move();
-    }, CPU_DELAY_MS);
-    return () => window.clearTimeout(id);
+    let timer = 0;
+    // 人の手が画面に出てから考えはじめる。考えた時間も「間」に含める
+    timer = window.setTimeout(() => {
+      const begin = Date.now();
+      const action = game.cpuAction!(replayed.state, turn, mixSeed(match.session.seed, match.session.log.length));
+      timer = window.setTimeout(() => {
+        const cur = matchRef.current;
+        if (cur !== match) return;
+        const entry: LogEntry = { kind: "action", player: turn, action };
+        const r = tryAppend(game, cur.session, entry);
+        if (!r.ok) return;
+        setMatch({ ...cur, session: r.session });
+        share({ t: "entry", index: cur.session.log.length, entry });
+        if (replay(game, r.session).result) sound.end();
+        else sound.move();
+      }, Math.max(0, CPU_DELAY_MS - (Date.now() - begin)));
+    }, 50);
+    return () => window.clearTimeout(timer);
   }, [isHost, match, game, replayed, setMatch, share]);
 
   const changeName = (text: string) => {

@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { applyAction, countStones, createInitialState, flipsFor, legalMoves } from "../src/games/reversi/engine";
 import type { ReversiAction, ReversiState, Stone } from "../src/games/reversi/types";
-import { cpuAction } from "../src/games/reversi/cpu";
+import { cpuAction, internals } from "../src/games/reversi/cpu";
+import { seededRandom } from "../src/platform/random";
 import { done, test } from "./harness";
 
 /** 盤面を文字列で指定してテスト用の状態を作る。x が席0（黒）、o が席1（白）、. が空き */
@@ -184,6 +185,55 @@ test("CPU：角を取れるときは角を取る", () => {
   ], 1);
   assert.ok(legalMoves(s.board, 1).length > 1);
   assert.deepEqual(cpuAction(s, 1, 1), { type: "place", to: [0, 0] });
+});
+
+test("CPU の中の盤：置けるマスと、置いたあとの盤・手番・終局が、エンジンと同じ", () => {
+  for (let game = 0; game < 30; game++) {
+    const rand = seededRandom(game + 1);
+    let s = createInitialState();
+    while (!s.result) {
+      const legal = legalMoves(s.board, s.turn);
+      assert.deepEqual(internals.moves(s), legal.map(([r, c]) => r * 8 + c).sort((a, b) => a - b));
+      const to = legal[Math.floor(rand() * legal.length)];
+      const r = applyAction(s, { type: "place", to }, s.turn);
+      if (!r.ok) throw new Error(r.reason);
+      const q = internals.play(s, to[0] * 8 + to[1]);
+      assert.deepEqual(q.board, Array.from(internals.fromState(r.state).board));
+      assert.equal(q.over, !!r.state.result);
+      if (!r.state.result) assert.equal(q.turn, r.state.turn);
+      s = r.state;
+    }
+  }
+});
+
+test("CPU：終盤は最後まで読み切る（勝てる手順があれば勝つ）", () => {
+  // 空きマスが少ない終盤。CPU どうしで打ち切って、CPU 側が石の差を最大にする手を選んでいるかは
+  // 全部の手を読み比べて確かめる
+  const rows = [
+    "xxxxxxxx",
+    "xxoooooo",
+    "xoxooxoo",
+    "xooxoxoo",
+    "xoooxooo",
+    "xoooooxo",
+    "xoooooo.",
+    "xxxxxx..",
+  ];
+  const s = make(rows, 0);
+  const finalDiff = (st: ReversiState, me: 0 | 1): number => {
+    if (st.result) return st.result.counts[me] - st.result.counts[me === 0 ? 1 : 0];
+    const vals = legalMoves(st.board, st.turn).map((to) => {
+      const r = applyAction(st, { type: "place", to }, st.turn);
+      if (!r.ok) throw new Error(r.reason);
+      return finalDiff(r.state, me);
+    });
+    return st.turn === me ? Math.max(...vals) : Math.min(...vals);
+  };
+  const best = finalDiff(s, 0);
+  const a = cpuAction(s, 0, 1);
+  const r = applyAction(s, a, 0);
+  if (!r.ok) throw new Error(r.reason);
+  assert.equal(finalDiff(r.state, 0), best);
 });
 
 done();
