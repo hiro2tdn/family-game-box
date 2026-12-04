@@ -110,7 +110,8 @@ export function OnlinePlay(props: Props) {
       : defaultLobby(),
   );
   const [message, setMessage] = useState<string | null>(null);
-  const [confirmExit, setConfirmExit] = useState(false);
+  /** 下のメニューで確かめている操作（部屋を出る／ゲームをやめる） */
+  const [confirm, setConfirm] = useState<"exit" | "quit" | null>(null);
   const [lostAt, setLostAt] = useState<number | null>(null);
   const [now, setNow] = useState(Date.now());
   const [everConnected, setEverConnected] = useState(false);
@@ -203,7 +204,10 @@ export function OnlinePlay(props: Props) {
           break;
         case "roster":
           if (!host && Array.isArray(msg.members)) setHostRoster([...msg.members].sort((a, b) => a - b));
-          if (!host && Array.isArray(msg.names)) setMemberNames(msg.names.map(cleanName));
+          if (!host && Array.isArray(msg.names)) {
+            namesRef.current = msg.names.map(cleanName);
+            setMemberNames(namesRef.current);
+          }
           break;
         case "name":
           if (host) setNameOf(from, cleanName(msg.name));
@@ -227,10 +231,15 @@ export function OnlinePlay(props: Props) {
           if (host) share({ t: "start", match: m }, from);
           break;
         }
-        case "setup":
+        case "setup": {
+          // 対局の途中で誰かが「ゲームをやめる」を押したときは、誰がやめたかを知らせる
+          const quitter = typeof msg.by === "number" ? msg.by : null;
+          const playing = cur && quitter !== null && !replay(findGame(cur.session.gameId)!, cur.session).result;
           setMatch(null);
+          if (playing && quitter !== null) toast(`${displayName(namesRef.current, quitter)}がゲームをやめました`);
           if (host) share(msg, from);
           break;
+        }
         case "sync": {
           const m = validMatch(msg.match);
           if (!m) return;
@@ -447,14 +456,31 @@ export function OnlinePlay(props: Props) {
 
   const mySeat = match ? seatOfMember(match, me) : null;
   const matchLabels = match && game ? seatLabels(props.labelsOf(game), match.session.names) : [];
+  /** 対局をやめられるとき（自分が参加していて、まだ勝負がついていない） */
+  const canQuit = match !== null && mySeat !== null && !!replayed && !result && goneInMatch === undefined && !hostGone && !timedOut;
+
+  /** 部屋の中の設定に戻る（みんなそろって戻る）。対局の途中なら by で誰がやめたかを伝える */
+  const backToSetup = (quit = false) => {
+    if (!online) return;
+    share(quit ? { t: "setup", by: me } : { t: "setup" });
+    setConfirm(null);
+    setMatch(null);
+    if (quit) toast("ゲームをやめました");
+  };
 
   const menu = (
     <div className="play-menu">
-      {confirmExit ? (
+      {confirm === "exit" ? (
         <>
           <span>部屋を出る？</span>
           <button className="btn btn-danger btn-small" onClick={leave}>はい</button>
-          <button className="btn btn-quiet btn-small" onClick={() => setConfirmExit(false)}>やめる</button>
+          <button className="btn btn-quiet btn-small" onClick={() => setConfirm(null)}>やめる</button>
+        </>
+      ) : confirm === "quit" && canQuit ? (
+        <>
+          <span>ゲームをやめて部屋に戻る？</span>
+          <button className="btn btn-danger btn-small" onClick={() => backToSetup(true)} disabled={!online}>はい</button>
+          <button className="btn btn-quiet btn-small" onClick={() => setConfirm(null)}>続ける</button>
         </>
       ) : (
         <>
@@ -467,7 +493,10 @@ export function OnlinePlay(props: Props) {
               </span>
             )}
           </span>
-          <button className="btn-text" onClick={() => setConfirmExit(true)}>部屋を出る</button>
+          {canQuit && (
+            <button className="btn-text" onClick={() => setConfirm("quit")} disabled={!online}>ゲームをやめる</button>
+          )}
+          <button className="btn-text" onClick={() => setConfirm("exit")}>部屋を出る</button>
         </>
       )}
     </div>
@@ -621,12 +650,6 @@ export function OnlinePlay(props: Props) {
     return true;
   }
 
-  const backToSetup = () => {
-    if (!online) return;
-    share({ t: "setup" });
-    setMatch(null);
-  };
-
   const won = result ? (result.winners ? result.winners.includes(seat) : result.winner === seat) : false;
 
   return (
@@ -656,7 +679,7 @@ export function OnlinePlay(props: Props) {
             )}
             <p className="result-reason">{result.reason}</p>
             <div className="button-row">
-              <button className="btn btn-primary" onClick={backToSetup} disabled={!online}>部屋に戻る</button>
+              <button className="btn btn-primary" onClick={() => backToSetup()} disabled={!online}>部屋に戻る</button>
             </div>
           </div>
         )}
@@ -677,7 +700,7 @@ export function OnlinePlay(props: Props) {
               ) : (
                 <>
                   <button className="btn btn-quiet" onClick={leave}>部屋を出る</button>
-                  <button className="btn btn-primary" onClick={backToSetup} disabled={!online}>部屋に戻る</button>
+                  <button className="btn btn-primary" onClick={() => backToSetup()} disabled={!online}>部屋に戻る</button>
                 </>
               )}
             </div>

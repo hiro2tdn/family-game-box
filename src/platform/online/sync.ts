@@ -45,8 +45,8 @@ export type PeerMessage =
   | { t: "sync"; match: Match }
   /** 食い違ったので全体を送ってほしい */
   | { t: "need-sync" }
-  /** 部屋に戻る：部屋の中の設定に戻る */
-  | { t: "setup" };
+  /** 部屋に戻る：部屋の中の設定に戻る。by は対局の途中で「ゲームをやめる」を押した人の番号 */
+  | { t: "setup"; by?: MemberId };
 
 export interface Progress {
   len: number;
