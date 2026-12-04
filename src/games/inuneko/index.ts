@@ -5,25 +5,25 @@ import { Board } from "./Board";
 import { cpuAction } from "./cpu";
 import type { InunekoAction, InunekoOptions, InunekoState } from "./types";
 
-const REASONS = { catch: "王をつかまえた", try: "トライ成功", repetition: "同じ局面が3回あらわれました" } as const;
+const REASONS = { catch: "王を捕まえた", try: "トライ成功", repetition: "同じ局面が3回現れました" } as const;
 
 export const inuneko = defineGame<InunekoState, InunekoAction, InunekoOptions>({
   id: "inuneko",
   name: "いぬねこ将棋",
-  description: "3×4マスの小さな盤で、いぬチームとねこチームが相手の王をつかまえにいく2人対戦（ひとりなら CPU と対戦）",
+  description: "3×4マスの小さな盤で、犬チームと猫チームが相手の王を捕まえにいく2人対戦（一人なら CPU と対戦）",
   minPlayers: 1,
   maxPlayers: 2,
   seats: 2,
   cpuAction: (s, player, seed) => cpuAction(s, player, seed),
   playerNames: TEAM_NAMES,
   howToPlay: [
-    "3×4マスの盤で、いぬチームとねこチームが1手ずつ交互に指します。",
+    "3×4マスの盤で、犬チームと猫チームが1手ずつ交互に指します。",
     "自分の番に、駒を1つ動かすか、持ち駒を空いているマスに打ちます。駒は、縁の三角の向きに1マスだけ動けます。",
     "相手の駒のマスに動くと、その駒を取って自分の持ち駒にできます。取った駒は自分のチームの動物になります。",
     "相手の王（むぎお・メインクーン）を取ったら勝ちです。",
-    "自分の王が相手の陣地のいちばん奥の段まで進み、次の相手の番に取られなければ、それでも勝ちです。",
-    "豆柴・マンチカンは、相手のいちばん奥の段まで進むと、柴犬・ラグドールに成長して動ける方向が増えます。",
-    "同じ局面が3回あらわれたら引き分けです。",
+    "自分の王が相手の陣地の一番奥の段まで進み、次の相手の番に取られなければ、それでも勝ちです。",
+    "豆柴・マンチカンは、相手の一番奥の段まで進むと、柴犬・ラグドールに成長して動ける方向が増えます。",
+    "同じ局面が3回現れたら引き分けです。",
   ],
   defaultOptions: { first: "random" },
   createInitialState: (options, seed) => createInitialState(firstPlayer(options ?? { first: "dog" }, seed)),

@@ -75,7 +75,7 @@ test("同じシードなら同じ状態（両端末で同じになる）", () =>
   assert.notDeepEqual(createInitialState({ cpus: 3 }, 99), createInitialState({ cpus: 3 }, 100));
 });
 
-test("はじめは、スタートを持っている人が出す（人の番まで CPU が進める）", () => {
+test("始めは、スタートを持っている人が出す（人の番まで CPU が進める）", () => {
   for (let seed = 1; seed < 40; seed++) {
     const s = createInitialState({ cpus: 2 }, seed);
     const a = actorPos(s);
@@ -123,7 +123,7 @@ test("ずばり当てる：当てられガードを持っている人には効�
   assert.equal(s.result, null);
 });
 
-test("ずばり当てる・1枚くんくんは1周目は出せない（ほかに出せるカードがあれば）", () => {
+test("ずばり当てる・1枚くんくんは1周目は出せない（他に出せるカードがあれば）", () => {
   const s = make([["found", "nap"], ["nap"], ["nap"]], [0, 1], { turnsTaken: 1 });
   assert.match(cannotPlay(s, 0, cardOf(s, 0, "found"))!, /1周目/);
   const only = make([["found", "mugio"], ["nap"], ["nap"]], [0, 1], { turnsTaken: 1 });
@@ -142,7 +142,7 @@ test("番でない人は出せない", () => {
   assert.equal(applyAction(s, { type: "play", card: s.players[1].hand[0] }, 1).ok, false);
 });
 
-test("1枚こうかん：相手が人なら、相手がえらぶまで待つ", () => {
+test("1枚交換：相手が人なら、相手が選ぶまで待つ", () => {
   let s = make([["trade", "mugio", "nap"], ["sleep", "nap"], ["nap", "nap"]], [0, 1]);
   const give = cardOf(s, 0, "mugio");
   assert.equal(needsGive(s, 0, cardOf(s, 0, "trade"), 1), true);
@@ -162,7 +162,7 @@ test("1枚こうかん：相手が人なら、相手がえらぶまで待つ", (
 test("みんな次へ1枚：全員が1枚ずつ次の人に渡す", () => {
   let s = make([["pass", "mugio", "nap"], ["sleep", "nap"], ["peek"]], [0, 1]);
   s = ok(applyAction(s, { type: "play", card: cardOf(s, 0, "pass"), give: cardOf(s, 0, "mugio") }, 0));
-  assert.equal(getTurn(s), 1, "席1がえらぶ番");
+  assert.equal(getTurn(s), 1, "席1が選ぶ番");
   s = ok(applyAction(s, { type: "choose", card: cardOf(s, 1, "sleep") }, 1));
   // 2番目（CPU）は peek しかないので peek を渡す
   assert.deepEqual(kinds(s, 0), ["nap", "peek"]);
@@ -170,14 +170,14 @@ test("みんな次へ1枚：全員が1枚ずつ次の人に渡す", () => {
   assert.deepEqual(kinds(s, 2), ["sleep"]);
 });
 
-test("前の人から1枚：全員が前の人から1枚ひく（枚数は変わらない）", () => {
+test("前の人から1枚：全員が前の人から1枚引く（枚数は変わらない）", () => {
   let s = make([["lottery", "nap", "nap"], ["mugio", "sleep"], ["peek", "found"]], [0, 1]);
   s = ok(applyAction(s, { type: "play", card: cardOf(s, 0, "lottery") }, 0));
   assert.deepEqual(s.players.map((p) => p.hand.length), [2, 2, 2]);
   assert.equal(total(s), 6);
 });
 
-test("手札ぜんぶ見る・むぎおのありかの中身は、出した人だけが見られる", () => {
+test("手札全部見る・むぎおのありかの中身は、出した人だけが見られる", () => {
   let s = make([["peek", "secret", "nap"], ["mugio", "nap"], ["nap", "nap"]], [0, 1]);
   s = ok(applyAction(s, { type: "play", card: cardOf(s, 0, "peek"), target: 1 }, 0));
   const mine = visibleLog(s, 0).map((l) => l.text).join("\n");
@@ -228,7 +228,7 @@ test("どんな配りでも最後まで進み、必ず決着する（人もラ�
     }
   }
   assert.ok(outcomes.caught > 0 && outcomes.escaped > 0, `どちらの決着もありうる ${JSON.stringify(outcomes)}`);
-  console.log(`    決着：見つかった ${outcomes.caught} / 逃げきった ${outcomes.escaped}`);
+  console.log(`    決着：見つかった ${outcomes.caught} / 逃げ切った ${outcomes.escaped}`);
 });
 
 test("配るカード：人数ごとの必ず入るカード＋山からランダム。合わせて人数×4枚", () => {

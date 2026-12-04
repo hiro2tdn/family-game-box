@@ -19,7 +19,7 @@ export const PIECES: Record<string, PieceDef> = Object.fromEntries(
   (piecesJson.pieces as PieceDef[]).map((p) => [p.id, p]),
 );
 
-/** チーム名（席番号順）。席0＝いぬ、席1＝ねこ。どちらが先に指すかは開始オプションで決める */
+/** チーム名（席番号順）。席0＝犬、席1＝猫。どちらが先に指すかは開始オプションで決める */
 export const TEAM_NAMES: string[] = piecesJson.teams.map((t) => t.name);
 
 export function pieceDef(id: string): PieceDef {
@@ -34,7 +34,7 @@ export function unpromoted(id: string): string {
   return base ? base.id : id;
 }
 
-// 席0（いぬ）は下側から上へ進む。席1（ねこ）は 180° 反転。
+// 席0（犬）は下側から上へ進む。席1（猫）は 180° 反転。
 const DIR_VEC: Record<Dir, [number, number]> = {
   N: [-1, 0],
   NE: [-1, 1],
@@ -72,7 +72,7 @@ export function createInitialState(first: PlayerId = 0): InunekoState {
   const board: (Cell | null)[][] = Array.from({ length: ROWS }, () =>
     Array.from({ length: COLS }, () => null),
   );
-  // ねこ（席1・上）：縦横駒・王・斜め駒／子駒。いぬ（席0・下）はその 180° 反転。
+  // 猫（席1・上）：縦横駒・王・斜め駒／子駒。犬（席0・下）はその 180° 反転。
   board[0] = [
     { piece: "straight", owner: 1 },
     { piece: "king", owner: 1 },

@@ -23,11 +23,11 @@ import type { PeerMessage } from "./sync";
 export type LinkPhase =
   /** 部屋につないでいる */
   | "connecting"
-  /** 部屋に入ったが、ほかにだれもいない（guest なら host がいない） */
+  /** 部屋に入ったが、他に誰もいない（guest なら host がいない） */
   | "waiting"
   /** 相手がいて、直接の接続を作っている */
   | "linking"
-  /** 直接つながっている（host は、guest のだれか1人以上と） */
+  /** 直接つながっている（host は、guest の誰か1人以上と） */
   | "connected";
 
 export interface Welcome {
@@ -44,7 +44,7 @@ export interface LinkHandlers {
   /** member と直接つながった（または、つながり直した） */
   onOpen: (member: MemberId) => void;
   onMessage: (msg: PeerMessage, from: MemberId) => void;
-  /** member が「トップへ」で部屋を出た。host が出たときは部屋が閉じる */
+  /** member が「部屋を出る」で部屋を出た。host が出たときは部屋が閉じる */
   onPeerGone: (member: MemberId) => void;
   /** 部屋に入れなかった（部屋がない、満員など） */
   onError: (message: string) => void;
@@ -55,7 +55,7 @@ export async function createRoom(): Promise<CreateRoomResponse> {
   const res = await fetch("/api/rooms", { method: "POST" });
   if (!res.ok) {
     const body = (await res.json().catch(() => null)) as { error?: string } | null;
-    throw new Error(body?.error ?? "部屋を作れませんでした。通信状態を確認して、もう一度ためしてください");
+    throw new Error(body?.error ?? "部屋を作れませんでした。通信状態を確認して、もう一度試してください");
   }
   return (await res.json()) as CreateRoomResponse;
 }
@@ -83,7 +83,7 @@ interface Peer {
 export class OnlineLink {
   private ws: WebSocket | null = null;
   private peers = new Map<MemberId, Peer>();
-  /** 部屋の WebSocket につながっている、ほかの人 */
+  /** 部屋の WebSocket につながっている、他の人 */
   private present = new Set<MemberId>();
   private role: Role | null = null;
   private token: string | null;
@@ -116,7 +116,7 @@ export class OnlineLink {
     this.ws?.close();
   }
 
-  /** 「トップへ」：部屋を出たことをみんなに知らせる（host なら部屋を閉じる） */
+  /** 「部屋を出る」：部屋を出たことをみんなに知らせる（host なら部屋を閉じる） */
   leave() {
     this.sendRoom({ type: "leave" });
     // leave が届くよう、少し待ってから閉じる

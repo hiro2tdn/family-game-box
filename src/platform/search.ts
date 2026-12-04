@@ -59,7 +59,7 @@ const fromStored = (v: number, ply: number) => (v > MATE_ZONE ? v - ply : v < -M
 const QUIESCENCE_DEPTH = 6;
 
 /**
- * root で me が指す手のうち、いちばんよい手の一覧（同じ点の手が複数あれば全部）。
+ * root で me が指す手のうち、一番よい手の一覧（同じ点の手が複数あれば全部）。
  * 指せる手がなければ空。
  */
 export function bestMoves<S, M>(game: SearchGame<S, M>, root: S, me: number, limits: SearchLimits): M[] {
@@ -156,7 +156,7 @@ export function bestMoves<S, M>(game: SearchGame<S, M>, root: S, me: number, lim
       result = bests;
       // 勝ちか負けが読み切れたら、それ以上深く読まない
       if (Math.abs(bestScore) > MATE_ZONE) break;
-      // 次の深さでは、いちばんよかった手から読む
+      // 次の深さでは、一番よかった手から読む
       rootMoves = [...bests, ...rootMoves.filter((m) => !bests.some((b) => game.same(b, m)))];
     } catch (e) {
       if (e instanceof OutOfBudget) break;

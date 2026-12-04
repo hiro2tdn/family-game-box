@@ -81,7 +81,7 @@ test("受け取った指し手：続きなら追加、古ければ無視、飛�
   assert.equal(classifyEntry(3, 5), "gap");
 });
 
-test("ひとりで2席のゲーム：自分の席は選んだとおり（ランダムも可）、残りの席が CPU", () => {
+test("一人で2席のゲーム：自分の席は選んだ通り（ランダムも可）、残りの席が CPU", () => {
   assert.deepEqual(assignSeats([0], 0, 5, 2), [0]);
   assert.deepEqual(assignSeats([0], 1, 5, 2), [1]);
   const seats = new Set(Array.from({ length: 20 }, (_, seed) => assignSeats([0], "random", seed, 2)[0]));
@@ -93,7 +93,7 @@ test("ひとりで2席のゲーム：自分の席は選んだとおり（ラン�
   assert.deepEqual(cpuSeatsOf({ session, seats: [1, 0] }), []);
 });
 
-test("ひとりで、席の数が決まっていないゲーム（CPU はゲームの中）：席は0で CPU の席はなし", () => {
+test("一人で、席の数が決まっていないゲーム（CPU はゲームの中）：席は0で CPU の席はなし", () => {
   assert.deepEqual(assignSeats([0], "random", 7), [0]);
   const session: Session = { gameId: "mugio", options: { cpus: 2 }, seed: 1, players: 1, log: [] };
   assert.deepEqual(cpuSeatsOf({ session, seats: [0] }), []);

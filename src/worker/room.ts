@@ -20,7 +20,7 @@ const IDLE_MS = 6 * 60 * 60 * 1000;
 interface StoredRoom {
   code: string;
   hostToken: string;
-  /** guest の合言葉。番号 i+1 の人が guests[i]。部屋を出た人の枠は null（あとから来た人が使う） */
+  /** guest の合言葉。番号 i+1 の人が guests[i]。部屋を出た人の枠は null（後から来た人が使う） */
   guests: (string | null)[];
   lastActive: number;
   closed: boolean;
@@ -151,7 +151,7 @@ export class Room {
       if (!room) return;
       room.lastActive = Date.now();
       if (member === HOST_MEMBER) {
-        // 部屋を作った人が「トップへ」で出た：部屋を閉じる
+        // 部屋を作った人が「部屋を出る」で出た：部屋を閉じる
         room.closed = true;
         await this.ctx.storage.put("room", room);
         for (const o of this.othersOf(member)) this.send(o.ws, { type: "peer-left", member, final: true });
@@ -164,7 +164,7 @@ export class Room {
         }
         return;
       }
-      // 部屋コードで入った人が出た：その人の枠を空けて、ほかの人に知らせる
+      // 部屋コードで入った人が出た：その人の枠を空けて、他の人に知らせる
       room.guests[member - 1] = null;
       await this.ctx.storage.put("room", room);
       for (const o of this.othersOf(member)) this.send(o.ws, { type: "peer-left", member, final: true });
@@ -236,7 +236,7 @@ export class Room {
     return null;
   }
 
-  /** いまつながっている、ほかの人 */
+  /** 今つながっている、他の人 */
   private othersOf(member: MemberId): { member: MemberId; ws: WebSocket }[] {
     const list: { member: MemberId; ws: WebSocket }[] = [];
     for (const ws of this.ctx.getWebSockets()) {

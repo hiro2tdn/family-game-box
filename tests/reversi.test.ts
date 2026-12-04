@@ -34,7 +34,7 @@ test("初期局面で黒が置けるのは4か所", () => {
   assert.deepEqual(moves, ["2,3", "3,2", "4,5", "5,4"]);
 });
 
-test("置くとはさんだ石が裏返り、手番が移る", () => {
+test("置くと挟んだ石が裏返り、手番が移る", () => {
   const s = ok(applyAction(createInitialState(), put(2, 3), 0));
   assert.equal(s.board[2][3], 0);
   assert.equal(s.board[3][3], 0);
@@ -43,7 +43,7 @@ test("置くとはさんだ石が裏返り、手番が移る", () => {
   assert.deepEqual(s.lastMove, { to: [2, 3], flipped: [[3, 3]] });
 });
 
-test("手番違い・石のあるマス・はさめないマス・盤の外は拒否", () => {
+test("手番違い・石のあるマス・挟めないマス・盤の外は拒否", () => {
   const s = createInitialState();
   assert.equal(applyAction(s, put(2, 3), 1).ok, false);
   assert.equal(applyAction(s, put(3, 3), 0).ok, false);
@@ -64,7 +64,7 @@ test("複数の方向を同時に裏返す", () => {
     "........",
   ]);
   const flips = flipsFor(s.board, [0, 1], 0);
-  assert.equal(flips.length, 0); // 上の行は空きで、はさめない
+  assert.equal(flips.length, 0); // 上の行は空きで、挟めない
   const f2 = flipsFor(s.board, [2, 2], 0).map(([r, c]) => `${r},${c}`).sort();
   // 左へ (2,1)、上へ (1,2)、左上へ (1,1)
   assert.deepEqual(f2, ["1,1", "1,2", "2,1"]);
@@ -172,7 +172,7 @@ test("CPU：いつも置けるマスを選び、CPU どうしで最後まで打�
 });
 
 test("CPU：角を取れるときは角を取る", () => {
-  // しろ（席1）の番。左上の角（0,0）にも、まん中のまわりにも置ける
+  // 白（席1）の番。左上の角（0,0）にも、真ん中の周りにも置ける
   const s = make([
     ".xo.....",
     "........",
