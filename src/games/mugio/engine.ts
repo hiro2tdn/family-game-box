@@ -34,13 +34,27 @@ export const CARD_DEFS: Record<CardKind, CardDef> = {
   nap: { name: "なにもなし", symbol: "☀️", text: "何も起きません。", target: false, give: false, tone: "plain" },
 };
 
-/** 配るカード。人数 × 4 枚を前から使う（どの人数でも、スタート・むぎお・ずばり当てる・当てられガードは入る） */
+/** 配るカードのもと。人数 × 4 枚を前から使う（どの人数でも、スタート・むぎお・ずばり当てる・当てられガードは入る） */
 export const DECK_ORDER: CardKind[] = [
   "start", "mugio", "found", "sleep", "ally", "trade", "peek", "pass", "sniff", "lottery", "secret", "nap", // 3人
   "found", "trade", "ally", "nap", // 4人
   "sleep", "pass", "peek", "found", // 5人
   "trade", "sniff", "lottery", "nap", // 6人
 ];
+
+/**
+ * バランスの調整（CPU どうしのシミュレーションで、むぎおが逃げきる割合が4〜5割になるように）。
+ * 4人では「ずばり当てる」1枚を「なにもなし」に、5・6人では「むぎおの味方」に入れかえる
+ */
+const SWAP: Record<number, CardKind | undefined> = { 4: "nap", 5: "ally", 6: "ally" };
+
+/** その人数で配るカード */
+export function deckFor(n: number): CardKind[] {
+  const deck = DECK_ORDER.slice(0, n * HAND_SIZE);
+  const to = SWAP[n];
+  if (to) deck[deck.lastIndexOf("found")] = to;
+  return deck;
+}
 
 export const HAND_SIZE = 4;
 /** 人と CPU を合わせた人数 */
@@ -176,7 +190,7 @@ export function createInitialState(options: MugioOptions, seed: number, humanCou
   const n = humans + cpus;
   const s: MugioState = {
     players: [],
-    cards: DECK_ORDER.slice(0, n * HAND_SIZE),
+    cards: deckFor(n),
     turn: 0,
     turnsTaken: 0,
     pending: null,
