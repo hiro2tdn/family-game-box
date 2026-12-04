@@ -1,9 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <title>みんな次へ1枚（ぐるりと回る矢印）</title>
+  <title>みんな前へ1枚（逆向きにぐるりと回る矢印）</title>
+  <g transform="matrix(-1 0 0 1 64 0)">
   <g stroke="#3f8a55" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round">
     <path d="M32 8 A24 24 0 0 1 54 24"/><path d="M48 24 h6.5 v-7"/>
     <path d="M52 44 A24 24 0 0 1 24 55"/><path d="M28 50 l-4.5 5 l5.5 4"/>
     <path d="M12 42 A24 24 0 0 1 16 14"/><path d="M10 18 l6 -4.5 l3 6"/>
   </g>
   <rect x="24" y="22" width="16" height="22" rx="3.5" fill="#bfe3c6" stroke="#3f8a55" stroke-width="3"/>
+  </g>
 </svg>

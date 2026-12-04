@@ -5,12 +5,12 @@ import { sound } from "../../platform/sound";
 import { CARD_ART, CPU_ART, HUMAN_ART } from "./art";
 import {
   actorPos,
+  canGiveMugio,
   CARD_DEFS,
   cannotPlay,
   HUMAN_NAMES,
   kindOf,
   knownCards,
-  needsGive,
   posOfSeat,
   renderText,
   rewindView,
@@ -181,7 +181,8 @@ export function Board({ state, myPlayer, onAction, disabled, onBusyChange }: Boa
   const turns = useMemo(() => groupTurns(state.log, me), [state, me]);
   const [shown, setShown] = useState(() => {
     // まだ誰も操作していない新しいゲームなら、配ったところから順に見せる
-    const humanActed = state.log.some((l) => l.by !== undefined && state.players[l.by].seat !== null);
+    // （最初の「スタート」は自動で出すので、人が操作したことにはしない）
+    const humanActed = state.log.some((l) => l.by !== undefined && l.card !== "start" && state.players[l.by].seat !== null);
     return humanActed || state.result ? turns.length : 1;
   });
   const now = turns[Math.min(shown, turns.length) - 1] as Turn | undefined;
@@ -353,17 +354,17 @@ export function Board({ state, myPlayer, onAction, disabled, onBusyChange }: Boa
   // ---- 自分の操作 ----
   const actor = actorPos(state);
   const myTurn = !disabled && !state.result && !catchingUp && actor === me;
-  const choosing = myTurn && state.pending !== null;
   const [selected, setSelected] = useState<number | null>(null);
   const [target, setTarget] = useState<number | null>(null);
-  const [give, setGive] = useState<number | null>(null);
+  // むぎおを持っていて1枚交換・みんな前へ1枚を出すとき、むぎおを渡すか
+  const [giveMugio, setGiveMugio] = useState(false);
 
   // 局面が変わったら、選びかけを消す
-  const stamp = `${state.log.length}:${state.pending ? "p" : ""}`;
+  const stamp = `${state.log.length}`;
   useEffect(() => {
     setSelected(null);
     setTarget(null);
-    setGive(null);
+    setGiveMugio(false);
   }, [stamp]);
 
   const myHand = view.hand;
@@ -380,26 +381,22 @@ export function Board({ state, myPlayer, onAction, disabled, onBusyChange }: Boa
       : { cls: "hunt", text: "むぎおを探す側" };
   const selKind = selected !== null ? kindOf(state, selected) : null;
   const selDef = selKind ? CARD_DEFS[selKind] : null;
-  const why = selected !== null && !choosing ? cannotPlay(state, me, selected) : null;
-  const wantGive = selected !== null && !choosing && needsGive(state, me, selected, target ?? undefined);
-  const ready =
-    selected !== null &&
-    (choosing || (!why && (!selDef?.target || target !== null) && (!wantGive || (give !== null && give !== selected))));
+  const why = selected !== null ? cannotPlay(state, me, selected) : null;
+  const ready = selected !== null && !why && (!selDef?.target || target !== null);
 
   function submit() {
     if (!ready || selected === null) return;
     setFresh(new Set(myHand));
-    if (choosing) onAction({ type: "choose", card: selected });
-    else
-      onAction({
-        type: "play",
-        card: selected,
-        target: selDef?.target ? (target ?? undefined) : undefined,
-        give: wantGive ? (give ?? undefined) : undefined,
-      });
+    onAction({
+      type: "play",
+      card: selected,
+      target: selDef?.target ? (target ?? undefined) : undefined,
+      giveMugio: askMugio ? giveMugio : undefined,
+    });
   }
 
-  const pickingTarget = myTurn && !choosing && !why && !!selDef?.target;
+  const pickingTarget = myTurn && !why && !!selDef?.target;
+  const askMugio = myTurn && !why && selected !== null && canGiveMugio(state, me, selected);
   const targets = pickingTarget ? targetsFor(state, me) : [];
 
   // ---- 案内 ----
@@ -408,10 +405,7 @@ export function Board({ state, myPlayer, onAction, disabled, onBusyChange }: Boa
   let prompt: string;
   if (result) prompt = result.how === "escaped" ? "むぎおは踊る！" : "むぎお、見つかっちゃった";
   else if (catchingUp) prompt = turnPos !== null && turnPos !== me ? `${name(turnPos)}の番…` : "…";
-  else if (choosing && state.pending?.kind === "trade") prompt = `${name(state.pending.actor)}と1枚交換：渡すカードを選んでね`;
-  else if (choosing) prompt = `みんな次へ1枚：${name((me + 1) % n)}に渡すカードを選んでね`;
   else if (myTurn) prompt = "あなたの番：出すカードを選んでね";
-  else if (state.pending) prompt = `${name(actor)}が渡すカードを選んでいます`;
   else prompt = `${name(actor)}の番です`;
 
   // 他の人を、自分の次から番の回る順に並べる（いちばん下の人の次が自分）
@@ -494,14 +488,22 @@ export function Board({ state, myPlayer, onAction, disabled, onBusyChange }: Boa
         </div>
       );
     }
-    // 自分から番の順に並べて、つながるところはつなげる
+    // 自分から番の順に、渡す人から受け取る人へたどってつなげる（逆回りでもつながる）
     const rank = (p: number) => (p - me + n) % n;
-    const sorted = [...nowMoves].sort((a, b) => rank(a[0]) - rank(b[0]));
+    const next = new Map(nowMoves);
+    const receivers = new Set(nowMoves.map(([, to]) => to));
+    const starts = [...next.keys()].sort((a, b) => (receivers.has(a) ? 1 : 0) - (receivers.has(b) ? 1 : 0) || rank(a) - rank(b));
+    const used = new Set<number>();
     const chains: number[][] = [];
-    for (const [from, to] of sorted) {
-      const last = chains[chains.length - 1];
-      if (last && last[last.length - 1] === from) last.push(to);
-      else chains.push([from, to]);
+    for (const start of starts) {
+      if (used.has(start)) continue;
+      const c = [start];
+      for (let p = start; next.has(p) && !used.has(p); ) {
+        used.add(p);
+        p = next.get(p)!;
+        c.push(p);
+      }
+      chains.push(c);
     }
     return (
       <div className="mg-flow" aria-label="カードの動き">
@@ -658,9 +660,9 @@ export function Board({ state, myPlayer, onAction, disabled, onBusyChange }: Boa
           <div className="mg-detail">
             <p className="mg-detail-text">
               <strong>{selDef.name}</strong>
-              {choosing ? "　このカードを渡します" : `　${selDef.text}`}
+              {`　${selDef.text}`}
             </p>
-            {myTurn && !choosing && why && <p className="mg-why">{why}</p>}
+            {myTurn && why && <p className="mg-why">{why}</p>}
             {pickingTarget && (
               <div className="mg-pick" role="group" aria-label="指名する人">
                 <span>誰に？</span>
@@ -678,27 +680,23 @@ export function Board({ state, myPlayer, onAction, disabled, onBusyChange }: Boa
                 ))}
               </div>
             )}
-            {myTurn && !choosing && !why && wantGive && (
-              <div className="mg-pick" role="group" aria-label="渡すカード">
-                <span>渡すカード</span>
-                {myHand
-                  .filter((c) => c !== selected)
-                  .map((c) => (
-                    <button
-                      key={c}
-                      type="button"
-                      className={"mg-chip" + (give === c ? " is-selected" : "")}
-                      aria-pressed={give === c}
-                      onClick={() => setGive(c)}
-                    >
-                      <CardFace kind={kindOf(state, c)} small />
-                    </button>
-                  ))}
+            {askMugio && (
+              <div className="mg-pick" role="group" aria-label="むぎおを渡すか">
+                <button
+                  type="button"
+                  className={"mg-chip mg-chip-mugio" + (giveMugio ? " is-selected" : "")}
+                  aria-pressed={giveMugio}
+                  onClick={() => setGiveMugio(!giveMugio)}
+                >
+                  <CardFace kind="mugio" small />
+                  むぎおを渡す
+                </button>
+                <span className="mg-pick-note">{giveMugio ? "むぎおを渡します" : "むぎお以外からランダムに渡します"}</span>
               </div>
             )}
             {myTurn && (
               <button className="btn btn-primary mg-go" disabled={!ready} onClick={submit}>
-                {choosing ? "これを渡す" : "出す"}
+                出す
               </button>
             )}
           </div>
@@ -706,7 +704,7 @@ export function Board({ state, myPlayer, onAction, disabled, onBusyChange }: Boa
 
         <div className="mg-hand" role="group" aria-label="あなたの手札">
           {myHand.map((c) => {
-            const dim = myTurn && !choosing && cannotPlay(state, me, c) !== null;
+            const dim = myTurn && cannotPlay(state, me, c) !== null;
             const label = dim ? dimLabel(kindOf(state, c)) : null;
             const by = result ? [] : (knowers.get(c) ?? []);
             return (
@@ -718,7 +716,7 @@ export function Board({ state, myPlayer, onAction, disabled, onBusyChange }: Boa
                   onClick={() => {
                     setSelected(selected === c ? null : c);
                     setTarget(null);
-                    setGive(null);
+                    setGiveMugio(false);
                   }}
                 >
                   <CardFace kind={kindOf(state, c)} />
