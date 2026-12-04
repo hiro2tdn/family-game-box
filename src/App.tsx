@@ -30,7 +30,27 @@ const validSession = (session: Session | null | undefined): session is Session =
   return !!game && !!session && Array.isArray(session.log) && !replay(game, session).error;
 };
 
+/** 招待リンク（?room=1234）で開かれたら、その部屋コード */
+function roomFromUrl(): string | null {
+  const code = new URLSearchParams(location.search).get("room");
+  if (!code || !isRoomCode(code)) return null;
+  // リロードで入り直しにならないよう、アドレス欄からは消しておく
+  history.replaceState(null, "", location.pathname);
+  return code;
+}
+
 function loadSavedScreen(): Screen {
+  const invited = roomFromUrl();
+  const saved = loadSaved();
+  if (invited) {
+    // 同じ部屋に入っていた（自分で作った部屋のリンクを開いた等）なら、その役割のまま戻る
+    if (saved.name === "online" && saved.code === invited) return saved;
+    return { name: "online", code: invited, token: null, session: null };
+  }
+  return saved;
+}
+
+function loadSaved(): Screen {
   try {
     const raw = localStorage.getItem(SAVE_KEY);
     if (!raw) return { name: "top" };
