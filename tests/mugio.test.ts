@@ -173,6 +173,25 @@ test("1枚交換：出した人が選んだ1枚と、指名した人の手札か
   assert.equal(applyAction(e, { type: "play", card: cardOf(e, 0, "trade"), target: 1 }, 0).ok, true);
 });
 
+test("1枚もらう：指名した人の手札からランダムに1枚もらう（返さない）", () => {
+  let s = make([["steal", "nap"], ["mugio"], ["peek", "nap"]], [0, 1]);
+  s = ok(applyAction(s, { type: "play", card: cardOf(s, 0, "steal"), target: 1 }, 0));
+  assert.deepEqual(kinds(s, 0).sort(), ["mugio", "nap"]);
+  assert.deepEqual(kinds(s, 1), []);
+  assert.equal(holderOf(s), 0);
+  assert.deepEqual(s.log.find((l) => l.moves)?.moves, [[1, 0]]);
+  // 何をもらったかは、もらった人と取られた人だけ
+  assert.deepEqual(visibleLog(s, 0).find((l) => l.swap)?.swap, { got: cardOf(s, 0, "mugio"), from: 1 });
+  assert.deepEqual(visibleLog(s, 1).find((l) => l.swap)?.swap, { gave: cardOf(s, 0, "mugio"), to: 0 });
+  assert.equal(visibleLog(s, 2).some((l) => l.swap), false);
+  // 取られた人は、もらった人がそのカードを持っていると分かる
+  assert.deepEqual(knownCards(s, 1)[0], [cardOf(s, 0, "mugio")]);
+  // 手札がない人からは、もらえない
+  let e = make([["steal", "nap"], [], ["nap"]], [0, 1]);
+  e = ok(applyAction(e, { type: "play", card: cardOf(e, 0, "steal"), target: 1 }, 0));
+  assert.deepEqual(kinds(e, 0), ["nap"]);
+});
+
 test("手札全部見る・むぎおのありかの中身は、出した人だけが見られる", () => {
   let s = make([["peek", "secret", "nap"], ["mugio", "nap"], ["nap", "nap"]], [0, 1]);
   s = ok(applyAction(s, { type: "play", card: cardOf(s, 0, "peek"), target: 1 }, 0));
@@ -211,7 +230,7 @@ function randomAction(s: MugioState, rnd: () => number): MugioAction {
   const pickOne = <T,>(a: T[]) => a[Math.floor(rnd() * a.length)];
   const card = pickOne(playableCards(s, pos));
   const kind = s.cards[card];
-  const target = ["found", "sniff", "trade", "peek"].includes(kind) ? pickOne(targetsFor(s, pos)) : undefined;
+  const target = ["found", "sniff", "trade", "steal", "peek"].includes(kind) ? pickOne(targetsFor(s, pos)) : undefined;
   const gives = giveChoices(s, pos, card);
   const give = gives.length ? pickOne(gives) : undefined;
   return { type: "play", card, target, give };

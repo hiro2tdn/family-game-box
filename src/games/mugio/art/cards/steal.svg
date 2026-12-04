@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>1枚もらう（相手のカードを前足で引きよせる）</title>
+  <rect x="36" y="10" width="20" height="28" rx="4" fill="#bfe3c6" stroke="#3f8a55" stroke-width="3"/>
+  <g stroke="#3f8a55" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M40 46 Q34 56 22 52"/><path d="M28 48 l-6 4 l5 5"/>
+  </g>
+  <g fill="#3f8a55">
+    <ellipse cx="17" cy="32" rx="9" ry="7.5"/>
+    <circle cx="7" cy="22" r="3.6"/>
+    <circle cx="14" cy="16.5" r="3.6"/>
+    <circle cx="22.5" cy="17" r="3.6"/>
+    <circle cx="28" cy="23.5" r="3.4"/>
+  </g>
+</svg>
