@@ -82,8 +82,13 @@ export interface GameModule<S = unknown, A = unknown, O = unknown> {
   createInitialState(options: O, seed: number, players: number, names: string[]): S;
   /** 現在の状態＋アクション → 新しい状態。合法手でなければ ok:false で弾く */
   applyAction(state: S, action: A, player: number): ApplyResult<S>;
-  /** 次に指す席番号 */
+  /** 次に指す席番号（みんなが同時に動くゲームでは -1） */
   getTurn(state: S): number;
+  /**
+   * 鳴らさない手（任意）。true を返した手は、履歴に足しても「コツ」の音を鳴らさない
+   * （例：ころころボールのボールの位置の知らせ。何度も送るので）
+   */
+  quietAction?(action: A): boolean;
   /** 終了判定（未終了なら null） */
   getResult(state: S): GameResult | null;
   /** ゲーム中に出す盤 */
