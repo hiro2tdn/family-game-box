@@ -2,8 +2,8 @@ import piecesJson from "./pieces.json";
 import type {
   Cell,
   Dir,
-  HoshizoraAction,
-  HoshizoraState,
+  InunekoAction,
+  InunekoState,
   PieceDef,
   PlayerId,
   Pos,
@@ -17,6 +17,9 @@ export const COLS = 3;
 export const PIECES: Record<string, PieceDef> = Object.fromEntries(
   (piecesJson.pieces as PieceDef[]).map((p) => [p.id, p]),
 );
+
+/** チーム名（席番号順）。先手＝いぬ、後手＝ねこ */
+export const TEAM_NAMES: string[] = piecesJson.teams.map((t) => t.name);
 
 export function pieceDef(id: string): PieceDef {
   const def = PIECES[id];
@@ -57,25 +60,25 @@ const inBoard = (r: number, c: number) => r >= 0 && r < ROWS && c >= 0 && c < CO
 
 // ---- 初期状態 ----
 
-export function createInitialState(): HoshizoraState {
+export function createInitialState(): InunekoState {
   const board: (Cell | null)[][] = Array.from({ length: ROWS }, () =>
     Array.from({ length: COLS }, () => null),
   );
-  // 後手（上）：ロケット・サン・ムーン／コメット。先手（下）はその 180° 反転。
+  // 後手（上）：縦横駒・王・斜め駒／子駒。先手（下）はその 180° 反転。
   board[0] = [
-    { piece: "rocket", owner: 1 },
-    { piece: "sun", owner: 1 },
-    { piece: "moon", owner: 1 },
+    { piece: "straight", owner: 1 },
+    { piece: "king", owner: 1 },
+    { piece: "diagonal", owner: 1 },
   ];
-  board[1][1] = { piece: "comet", owner: 1 };
-  board[2][1] = { piece: "comet", owner: 0 };
+  board[1][1] = { piece: "pup", owner: 1 };
+  board[2][1] = { piece: "pup", owner: 0 };
   board[3] = [
-    { piece: "moon", owner: 0 },
-    { piece: "sun", owner: 0 },
-    { piece: "rocket", owner: 0 },
+    { piece: "diagonal", owner: 0 },
+    { piece: "king", owner: 0 },
+    { piece: "straight", owner: 0 },
   ];
 
-  const state: HoshizoraState = {
+  const state: InunekoState = {
     board,
     hands: [[], []],
     turn: 0,
@@ -87,7 +90,7 @@ export function createInitialState(): HoshizoraState {
   return state;
 }
 
-export function positionKey(s: HoshizoraState): string {
+export function positionKey(s: InunekoState): string {
   const b = s.board
     .map((row) => row.map((c) => (c ? `${c.owner}${c.piece}` : "-")).join(","))
     .join("/");
@@ -97,7 +100,7 @@ export function positionKey(s: HoshizoraState): string {
 
 // ---- 合法手 ----
 
-export function movesFrom(state: HoshizoraState, from: Pos): Pos[] {
+export function movesFrom(state: InunekoState, from: Pos): Pos[] {
   const cell = state.board[from[0]]?.[from[1]];
   if (!cell) return [];
   const out: Pos[] = [];
@@ -113,16 +116,16 @@ export function movesFrom(state: HoshizoraState, from: Pos): Pos[] {
   return out;
 }
 
-export function dropTargets(state: HoshizoraState): Pos[] {
+export function dropTargets(state: InunekoState): Pos[] {
   const out: Pos[] = [];
   for (let r = 0; r < ROWS; r++)
     for (let c = 0; c < COLS; c++) if (!state.board[r][c]) out.push([r, c]);
   return out;
 }
 
-export function legalActions(state: HoshizoraState): HoshizoraAction[] {
+export function legalActions(state: InunekoState): InunekoAction[] {
   if (state.result) return [];
-  const actions: HoshizoraAction[] = [];
+  const actions: InunekoAction[] = [];
   for (let r = 0; r < ROWS; r++) {
     for (let c = 0; c < COLS; c++) {
       const cell = state.board[r][c];
@@ -141,7 +144,7 @@ export function legalActions(state: HoshizoraState): HoshizoraAction[] {
 // ---- 指し手の適用 ----
 
 export type ApplyResult =
-  | { ok: true; state: HoshizoraState }
+  | { ok: true; state: InunekoState }
   | { ok: false; reason: string };
 
 const isPos = (p: unknown): p is Pos =>
@@ -151,7 +154,7 @@ const isPos = (p: unknown): p is Pos =>
   Number.isInteger(p[1]) &&
   inBoard(p[0] as number, p[1] as number);
 
-function clone(s: HoshizoraState): HoshizoraState {
+function clone(s: InunekoState): InunekoState {
   return {
     board: s.board.map((row) => row.map((c) => (c ? { ...c } : null))),
     hands: [[...s.hands[0]], [...s.hands[1]]],
@@ -163,8 +166,8 @@ function clone(s: HoshizoraState): HoshizoraState {
 }
 
 export function applyAction(
-  state: HoshizoraState,
-  action: HoshizoraAction,
+  state: InunekoState,
+  action: InunekoAction,
   player: PlayerId,
 ): ApplyResult {
   if (state.result) return { ok: false, reason: "対局はすでに終了しています" };
@@ -230,7 +233,7 @@ export function applyAction(
   return { ok: true, state: s };
 }
 
-function kingOnGoal(s: HoshizoraState, owner: PlayerId): boolean {
+function kingOnGoal(s: InunekoState, owner: PlayerId): boolean {
   const row = s.board[goalRow(owner)];
   return row.some((c) => c && c.owner === owner && pieceDef(c.piece).isKing);
 }

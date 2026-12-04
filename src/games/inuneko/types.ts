@@ -5,11 +5,17 @@ export type Pos = [number, number];
 /** 自分の向きを基準とした相対方向。N = 前方。 */
 export type Dir = "N" | "NE" | "E" | "SE" | "S" | "SW" | "W" | "NW";
 
+/** チームごとの見た目（先手＝いぬ、後手＝ねこ） */
+export interface PieceLook {
+  name: string;
+  /** 画面表示用の絵文字 */
+  symbol: string;
+}
+
 export interface PieceDef {
   id: string;
-  name: string;
-  /** 画面表示用の文字（オリジナルの記号） */
-  symbol: string;
+  /** [先手（いぬ）の見た目, 後手（ねこ）の見た目] */
+  looks: [PieceLook, PieceLook];
   /** 王駒かどうか（キャッチ・トライの対象） */
   isKing: boolean;
   moves: Dir[];
@@ -22,25 +28,25 @@ export interface Cell {
 }
 
 /** 開始オプションはなし */
-export type HoshizoraOptions = Record<string, never>;
+export type InunekoOptions = Record<string, never>;
 
-export type HoshizoraAction =
+export type InunekoAction =
   | { type: "move"; from: Pos; to: Pos }
   | { type: "drop"; piece: string; to: Pos };
 
-export interface HoshizoraResult {
+export interface InunekoResult {
   /** null は引き分け */
   winner: PlayerId | null;
   reason: "catch" | "try" | "repetition";
 }
 
-export interface HoshizoraState {
+export interface InunekoState {
   board: (Cell | null)[][];
   /** 持ち駒（未成りの駒id） */
   hands: [string[], string[]];
   turn: PlayerId;
   /** 局面ごとの出現回数（千日手判定用） */
   positions: Record<string, number>;
-  result: HoshizoraResult | null;
+  result: InunekoResult | null;
   lastMove: { from: Pos | null; to: Pos } | null;
 }

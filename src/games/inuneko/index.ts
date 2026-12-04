@@ -1,0 +1,22 @@
+import { defineGame } from "../../platform/types";
+import { applyAction, createInitialState, TEAM_NAMES } from "./engine";
+import { Board } from "./Board";
+import type { InunekoAction, InunekoOptions, InunekoState } from "./types";
+
+const REASONS = { catch: "王をつかまえた", try: "トライ成功", repetition: "同じ局面が3回あらわれました" } as const;
+
+export const inuneko = defineGame<InunekoState, InunekoAction, InunekoOptions>({
+  id: "inuneko",
+  name: "いぬねこしょうぎ",
+  description: "3×4マスの小さな盤で、いぬチームとねこチームが相手の王をつかまえにいく2人対戦",
+  minPlayers: 2,
+  maxPlayers: 2,
+  playerNames: TEAM_NAMES,
+  defaultOptions: {},
+  createInitialState: () => createInitialState(),
+  applyAction,
+  getTurn: (s) => s.turn,
+  getResult: (s) =>
+    s.result ? { winner: s.result.winner, reason: REASONS[s.result.reason] } : null,
+  Board,
+});
