@@ -11,6 +11,7 @@ import {
   HUMAN_NAMES,
   needsGive,
   playableCards,
+  rewindView,
   POOL,
   posOfSeat,
   REQUIRED,
@@ -158,6 +159,9 @@ test("1枚交換：相手が人なら、相手が選ぶまで待つ", () => {
   // 交換したカードは、本人たちだけが見られる
   assert.equal(visibleLog(s, 2).some((l) => l.text.includes("もらった")), false);
   assert.equal(visibleLog(s, 0).some((l) => l.text.includes("もらった")), true);
+  // 誰と誰が交換したかは全員に、何を渡して何をもらったかは本人に
+  assert.deepEqual(s.log.find((l) => l.moves)?.moves, [[0, 1], [1, 0]]);
+  assert.deepEqual(visibleLog(s, 0).find((l) => l.swap)?.swap, { gave: give, to: 1, got: s.players[0].hand.find((c) => s.cards[c] === "sleep"), from: 1 });
 });
 
 test("みんな次へ1枚：全員が1枚ずつ次の人に渡す", () => {
@@ -169,6 +173,11 @@ test("みんな次へ1枚：全員が1枚ずつ次の人に渡す", () => {
   assert.deepEqual(kinds(s, 0), ["nap", "peek"]);
   assert.deepEqual(kinds(s, 1), ["mugio", "nap"]);
   assert.deepEqual(kinds(s, 2), ["sleep"]);
+  assert.deepEqual(s.log.find((l) => l.moves)?.moves, [[0, 1], [1, 2], [2, 0]]);
+  const mine = visibleLog(s, 1).find((l) => l.swap)?.swap;
+  assert.equal(mine?.to, 2);
+  assert.equal(mine?.from, 0);
+  assert.equal(s.cards[mine!.got!], "mugio");
 });
 
 test("前の人から1枚：全員が前の人から1枚引く（枚数は変わらない）", () => {
@@ -185,6 +194,7 @@ test("手札全部見る・むぎおのありかの中身は、出した人だ�
   const theirs = visibleLog(s, 1).map((l) => l.text).join("\n");
   assert.match(mine, /手札：/);
   assert.doesNotMatch(theirs, /手札：/);
+  assert.deepEqual(visibleLog(s, 0).find((l) => l.shows)?.shows, { who: 1, cards: ["mugio", "nap"] });
 });
 
 /** 人の操作をランダムに決める（テスト用） */
@@ -213,6 +223,7 @@ test("どんな配りでも最後まで進み、必ず決着する（人もラ�
         const cardCount = (humans + cpus) * 4;
         let steps = 0;
         while (!s.result) {
+          const prev = s;
           assert.ok(++steps < 300, "終わらない");
           const seat = getTurn(s);
           assert.equal(posOfSeat(s, seat), actorPos(s));
@@ -220,6 +231,13 @@ test("どんな配りでも最後まで進み、必ず決着する（人もラ�
           // カードは増えも減りもしない（出したカード＋手札＝全部）
           const played = s.log.filter((l) => l.card).length;
           assert.equal(total(s) + played, cardCount);
+          // 新しい記録を巻き戻すと、前の手札に戻る（画面で、場面を出すまで手札を変えないため）
+          const fresh = s.log.slice(prev.log.length);
+          for (let me = 0; me < s.players.length; me++) {
+            const view = rewindView(s, me, fresh.filter((l) => !l.to || l.to.includes(me)));
+            assert.deepEqual(view.counts, prev.players.map((p) => p.hand.length));
+            if (!fresh.some((l) => l.card && l.by === me)) assert.deepEqual(view.hand, prev.players[me].hand);
+          }
         }
         outcomes[s.result.how]++;
         const team = s.players.map((p, i) => (p.ally || i === s.result!.holder ? i : -1)).filter((i) => i >= 0);

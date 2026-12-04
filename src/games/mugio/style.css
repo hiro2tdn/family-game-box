@@ -161,3 +161,51 @@
   50% { transform: rotate(12deg) translateY(0); }
   75% { transform: rotate(0deg) translateY(-10px); }
 }
+
+/* ---- 追いやすくするための部品 ---- */
+/* カードが動いた人（交換・みんなで回す） */
+.mg-seat.moved { border-color: #3f8a55; box-shadow: 0 0 0 2px #8fd19e; }
+.mg-seat.active.moved { box-shadow: 0 3px 0 var(--ink), 0 0 0 3px #8fd19e; }
+/* みんなで回すとき、› を緑で動かす */
+.mg-seats.flowing .mg-seat + .mg-seat::before { color: #3f8a55; font-size: 1.15rem; animation: mg-nudge 0.8s ease-in-out infinite; }
+/* 席のメモ（？・×） */
+.mg-seat[class] { -webkit-tap-highlight-color: transparent; }
+.mg-mark {
+  position: absolute; top: -8px; left: -3px; z-index: 1;
+  display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%;
+  font-family: var(--display); font-size: 0.7rem; line-height: 1; color: #fff;
+}
+.mg-mark-sus { background: #e08a1e; }
+.mg-mark-no { background: #77809a; }
+.mg-mark-hint { flex: none; margin: -2px 0 0; font-size: 0.64rem; line-height: 1.4; color: var(--ink-dim); text-align: center; }
+/* 小さい人（絵と名前） */
+.mg-mini { display: inline-flex; flex-direction: column; align-items: center; gap: 0; min-width: 0; font-size: 0.6rem; font-weight: 700; line-height: 1.2; }
+.mg-mini .mg-avatar { width: 26px; height: 26px; }
+.mg-mini > span { max-width: 4.5em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* カードの動き（誰から誰へ） */
+.mg-flow { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 2px 8px; margin-top: 4px; padding: 6px 4px; border-radius: 10px; background: #dcf1dd; }
+.mg-flow-chain, .mg-flow-step { display: inline-flex; align-items: center; }
+.mg-flow-arrow { position: relative; width: 22px; height: 14px; margin: 0 1px 10px; }
+.mg-flow-arrow::before { content: "→"; position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--display); font-size: 0.9rem; color: #3f8a55; }
+.mg-flow-arrow::after {
+  content: ""; position: absolute; top: -9px; left: 0; width: 8px; height: 11px; border-radius: 2px;
+  border: 1.5px solid var(--ink); background: repeating-linear-gradient(45deg, #f3c27a 0 3px, #e9a957 3px 6px);
+  animation: mg-slide 1.2s ease-in-out infinite;
+}
+.mg-flow-pair { display: inline-flex; flex-direction: column; gap: 10px; margin: 0 4px 10px; padding-top: 8px; }
+.mg-flow-pair .mg-flow-arrow { width: 30px; margin: 0; }
+.mg-flow-pair .mg-flow-arrow.is-back { transform: scaleX(-1); }
+/* 内緒で分かったこと（カードの絵で） */
+.mg-secret { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+.mg-secret-row { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+.mg-secret-card { flex: none; width: 46px; aspect-ratio: 5 / 7; }
+.mg-secret-small { flex: none; }
+.mg-secret-arrow { font-family: var(--display); color: #7a55a8; }
+.mg-now .mg-secret { justify-content: center; padding: 6px 8px; }
+.mg-history .mg-secret .mg-mini { flex-direction: row; gap: 3px; }
+.mg-history .mg-secret .mg-mini .mg-avatar { width: 20px; height: 20px; }
+.mg-now-foot { display: flex; justify-content: center; margin-top: 2px; }
+.mg-next { padding: 4px 10px; font-size: 0.8rem; }
+
+@keyframes mg-nudge { 0%, 100% { translate: 0 0; } 50% { translate: 3px 0; } }
+@keyframes mg-slide { 0% { left: 0; opacity: 0; } 20% { opacity: 1; } 80% { opacity: 1; } 100% { left: calc(100% - 8px); opacity: 0; } }

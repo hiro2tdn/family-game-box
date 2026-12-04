@@ -42,6 +42,12 @@ export interface LogLine {
   by?: number;
   /** 指名した人 */
   target?: number;
+  /** カードが動いたこと（誰から誰へ1枚ずつ。1枚交換・みんな次へ1枚・前の人から1枚）。全員に見える */
+  moves?: [number, number][];
+  /** 自分の手札の出入り（カード番号）。gave を to に渡し、got を from からもらった */
+  swap?: { gave?: number; to?: number; got?: number; from?: number };
+  /** こっそり分かったカード（手札全部見る・1枚くんくん・むぎおのありか）。who の手札にあったもの */
+  shows?: { who: number; cards: CardKind[] };
 }
 
 /** 手番の人以外に、選んでもらうことがあるとき */

@@ -189,6 +189,27 @@ export function visibleLog(s: MugioState, me: number | null): LogLine[] {
   return s.log.filter((l) => !l.to || (me !== null && l.to.includes(me)));
 }
 
+/**
+ * 記録の一部（まだ画面に出していない分）を巻き戻して、その前の手札の枚数と、自分の手札を求める。
+ * 画面で、カードが動いた場面を出すまで手札を変えないために使う（自分が出したカードは戻せないので、自分の番の分は含めないこと）
+ */
+export function rewindView(s: MugioState, me: number, unseen: LogLine[]): { counts: number[]; hand: number[] } {
+  const counts = s.players.map((p) => p.hand.length);
+  let hand = [...(s.players[me]?.hand ?? [])];
+  for (const l of [...unseen].reverse()) {
+    for (const [from, to] of l.moves ?? []) {
+      counts[from]++;
+      counts[to]--;
+    }
+    if (l.card && l.by !== undefined) counts[l.by]++;
+    if (l.swap && l.to?.includes(me)) {
+      if (l.swap.got !== undefined) hand = hand.filter((c) => c !== l.swap!.got);
+      if (l.swap.gave !== undefined) hand.push(l.swap.gave);
+    }
+  }
+  return { counts, hand: hand.sort((a, b) => a - b) };
+}
+
 const q = (kind: CardKind) => `「${CARD_DEFS[kind].name}」`;
 
 // ---------------------------------------------------------------------------
@@ -306,7 +327,7 @@ function play(s: MugioState, pos: number, card: number, target?: number, give?: 
       }
       const c = pick(s, hand);
       s.log.push({ text: `@${pos}は@${t}の手札を1枚くんくん` });
-      s.log.push({ text: `@${t}の${q(kindOf(s, c))}をかいだ`, to: [pos] });
+      s.log.push({ text: `@${t}の${q(kindOf(s, c))}をかいだ`, to: [pos], shows: { who: t, cards: [kindOf(s, c)] } });
       if (kindOf(s, c) === "mugio") {
         finish(s, "caught", t, pos);
         return;
@@ -320,6 +341,7 @@ function play(s: MugioState, pos: number, card: number, target?: number, give?: 
       s.log.push({
         text: hand.length ? `@${t}の手札：${hand.map((c) => q(kindOf(s, c))).join("")}` : `@${t}は手札がなかった`,
         to: [pos],
+        shows: { who: t, cards: hand.map((c) => kindOf(s, c)) },
       });
       if (has(s, t, "mugio")) s.memo[pos] = t;
       else if (s.memo[pos] === t) s.memo[pos] = null;
@@ -328,7 +350,7 @@ function play(s: MugioState, pos: number, card: number, target?: number, give?: 
     case "secret": {
       const h = holderOf(s);
       s.log.push({ text: `@${pos}は、むぎおのありかをこっそり知った` });
-      s.log.push({ text: `今「むぎお」を持っているのは@${h}`, to: [pos] });
+      s.log.push({ text: `今「むぎお」を持っているのは@${h}`, to: [pos], shows: { who: h, cards: ["mugio"] } });
       s.memo[pos] = h;
       break;
     }
@@ -370,7 +392,10 @@ function play(s: MugioState, pos: number, card: number, target?: number, give?: 
         removeCard(s.players[prevPos(s, i)], c);
         addCard(s.players[i], c);
       }
-      s.log.push({ text: "みんな、一つ前の人の手札から1枚引いた" });
+      s.log.push({
+        text: "みんな、一つ前の人の手札から1枚引いた",
+        moves: drawn.flatMap((c, i): [number, number][] => (c === null ? [] : [[prevPos(s, i), i]])),
+      });
       for (let i = 0; i < n; i++) {
         const got = drawn[i];
         const lost = drawn[nextPos(s, i)];
@@ -378,7 +403,14 @@ function play(s: MugioState, pos: number, card: number, target?: number, give?: 
           got !== null ? `@${prevPos(s, i)}から${q(kindOf(s, got))}を引いた` : `@${prevPos(s, i)}は手札がなかった`,
           lost !== null ? `${q(kindOf(s, lost))}を@${nextPos(s, i)}にひかれた` : "",
         ].filter(Boolean);
-        s.log.push({ text: parts.join("。"), to: [i] });
+        s.log.push({
+          text: parts.join("。"),
+          to: [i],
+          swap: {
+            ...(got !== null ? { got, from: prevPos(s, i) } : {}),
+            ...(lost !== null ? { gave: lost, to: nextPos(s, i) } : {}),
+          },
+        });
         if (got !== null && kindOf(s, got) === "mugio") s.memo[i] = i;
         if (lost !== null && kindOf(s, lost) === "mugio") s.memo[i] = nextPos(s, i);
       }
@@ -401,9 +433,23 @@ function resolveTrade(s: MugioState, back: number) {
   removeCard(b, back);
   addCard(a, back);
   addCard(b, p.give);
-  s.log.push({ text: `@${p.actor}と@${p.target}が1枚ずつ交換した` });
-  s.log.push({ text: `@${p.target}に${q(kindOf(s, p.give))}を渡して、${q(kindOf(s, back))}をもらった`, to: [p.actor] });
-  s.log.push({ text: `@${p.actor}に${q(kindOf(s, back))}を渡して、${q(kindOf(s, p.give))}をもらった`, to: [p.target] });
+  s.log.push({
+    text: `@${p.actor}と@${p.target}が1枚ずつ交換した`,
+    moves: [
+      [p.actor, p.target],
+      [p.target, p.actor],
+    ],
+  });
+  s.log.push({
+    text: `@${p.target}に${q(kindOf(s, p.give))}を渡して、${q(kindOf(s, back))}をもらった`,
+    to: [p.actor],
+    swap: { gave: p.give, to: p.target, got: back, from: p.target },
+  });
+  s.log.push({
+    text: `@${p.actor}に${q(kindOf(s, back))}を渡して、${q(kindOf(s, p.give))}をもらった`,
+    to: [p.target],
+    swap: { gave: back, to: p.actor, got: p.give, from: p.actor },
+  });
   if (kindOf(s, p.give) === "mugio") s.memo[p.actor] = p.target;
   if (kindOf(s, back) === "mugio") s.memo[p.target] = p.actor;
   s.pending = null;
@@ -417,7 +463,7 @@ function resolvePass(s: MugioState) {
   const givers = Object.keys(p.chosen).map(Number);
   for (const g of givers) removeCard(s.players[g], p.chosen[g]);
   for (const g of givers) addCard(s.players[nextPos(s, g)], p.chosen[g]);
-  s.log.push({ text: "みんな、1枚ずつ次の人に渡した" });
+  s.log.push({ text: "みんな、1枚ずつ次の人に渡した", moves: givers.map((g): [number, number] => [g, nextPos(s, g)]) });
   for (let i = 0; i < n; i++) {
     const gave = p.chosen[i];
     const got = p.chosen[prevPos(s, i)];
@@ -425,7 +471,15 @@ function resolvePass(s: MugioState) {
       gave !== undefined ? `@${nextPos(s, i)}に${q(kindOf(s, gave))}を渡した` : "",
       got !== undefined ? `@${prevPos(s, i)}から${q(kindOf(s, got))}をもらった` : "",
     ].filter(Boolean);
-    if (parts.length) s.log.push({ text: parts.join("。"), to: [i] });
+    if (parts.length)
+      s.log.push({
+        text: parts.join("。"),
+        to: [i],
+        swap: {
+          ...(gave !== undefined ? { gave, to: nextPos(s, i) } : {}),
+          ...(got !== undefined ? { got, from: prevPos(s, i) } : {}),
+        },
+      });
     if (gave !== undefined && kindOf(s, gave) === "mugio") s.memo[i] = nextPos(s, i);
     if (got !== undefined && kindOf(s, got) === "mugio") s.memo[i] = i;
   }
