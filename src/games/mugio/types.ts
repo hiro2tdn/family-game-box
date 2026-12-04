@@ -5,7 +5,7 @@ export type CardKind =
   | "found" // ずばり当てる：指名した人がむぎおを持っていたら勝ち
   | "sleep" // 当てられガード：持っている間は「ずばり当てる」が効かない
   | "ally" // むぎおの味方：むぎおチームに入る
-  | "trade" // 1枚交換：指名した人とランダムに1枚ずつ交換
+  | "trade" // 1枚交換：指名した人と1枚ずつ交換（出した人は渡すカードを選ぶ）
   | "peek" // 手札全部見る：指名した人の手札を全部見る
   | "pass" // みんな前へ1枚：全員がランダムに1枚、前の人に渡す
   | "lottery" // 前の人から1枚：全員が前の人の手札から1枚引く
@@ -84,6 +84,7 @@ export interface MugioState {
 
 /**
  * 手札を出す。target は指名する人。
- * giveMugio は、むぎおを持っている人が1枚交換・みんな前へ1枚を出すとき、むぎおを渡すか（渡さないなら、むぎお以外からランダム）
+ * give は、1枚交換で渡すカード（相手に手札があるときは必ず選ぶ）。
+ * giveMugio は、むぎおを持っている人がみんな前へ1枚を出すとき、むぎおを渡すか（渡さないなら、むぎお以外からランダム）
  */
-export type MugioAction = { type: "play"; card: number; target?: number; giveMugio?: boolean };
+export type MugioAction = { type: "play"; card: number; target?: number; give?: number; giveMugio?: boolean };

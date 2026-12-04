@@ -24,7 +24,7 @@ export const CARD_DEFS: Record<CardKind, CardDef> = {
   sniff: { name: "1枚くんくん", label: "1枚|くんくん", text: "1人を指名して、その人の手札を1枚だけランダムに見ます（自分だけ見られます）。それが「むぎお」なら、当てた側の勝ち。1周目は出せません。", target: true, tone: "hunt" },
   sleep: { name: "当てられガード", label: "当てられ|ガード", text: "手札に持っている間は、「ずばり当てる」で当てられません。出しても何も起きません。", target: false, tone: "plain" },
   ally: { name: "むぎおの味方", label: "むぎおの|味方", text: "出すと、むぎおの味方になります（みんなに分かります）。むぎおが逃げ切れば勝ち、見つかったら負けです。", target: false, tone: "mugio" },
-  trade: { name: "1枚交換", label: "1枚交換", text: "1人を指名して、お互いの手札からランダムに1枚ずつ交換します。", target: true, tone: "move" },
+  trade: { name: "1枚交換", label: "1枚交換", text: "1人を指名して、手札から選んだ1枚と、相手の手札からランダムな1枚を交換します。", target: true, tone: "move" },
   pass: { name: "みんな前へ1枚", label: "みんな|前へ1枚", text: "全員が手札からランダムに1枚、一つ前の番の人に渡します（「前の人から1枚」と逆回り）。", target: false, tone: "move" },
   lottery: { name: "前の人から1枚", label: "前の人|から1枚", text: "全員が、一つ前の番の人の手札から1枚ランダムに引きます。", target: false, tone: "move" },
   peek: { name: "手札全部見る", label: "手札|全部見る", text: "1人を指名して、その人の手札を全部こっそり見ます（自分だけ見られます）。", target: true, tone: "info" },
@@ -339,7 +339,7 @@ function endTurn(s: MugioState) {
 
 /** カードを出す（出せるかどうかは確かめ済み） */
 /**
- * 1枚交換・みんな前へ1枚で、その人が渡すカード。ふつうはランダム。
+ * 1枚交換（CPU）・みんな前へ1枚で、その人が渡すカード。ふつうはランダム。
  * むぎおを持っている人は、むぎおを渡すか（giveMugio）を決められる：渡すならむぎお、渡さないならむぎお以外からランダム
  */
 function giveOf(s: MugioState, pos: number, giveMugio: boolean | undefined): number {
@@ -351,13 +351,18 @@ function giveOf(s: MugioState, pos: number, giveMugio: boolean | undefined): num
   return pick(s, rest.length ? rest : hand);
 }
 
-/** 出すとき「むぎおを渡す」かを選べるか（むぎおを持っていて、1枚交換・みんな前へ1枚を出すとき） */
+/** 出すとき「むぎおを渡す」かを選べるか（むぎおを持っていて、みんな前へ1枚を出すとき。1枚交換は渡すカードそのものを選ぶ） */
 export function canGiveMugio(s: MugioState, pos: number, card: number): boolean {
-  const kind = kindOf(s, card);
-  return (kind === "trade" || kind === "pass") && has(s, pos, "mugio");
+  return kindOf(s, card) === "pass" && has(s, pos, "mugio");
 }
 
-function play(s: MugioState, pos: number, card: number, target?: number, giveMugio?: boolean) {
+/** 出すとき渡すカードを選ぶか（1枚交換）。選べるカード（出すカードを除いた手札）を返す。選ばないなら空 */
+export function giveChoices(s: MugioState, pos: number, card: number): number[] {
+  if (kindOf(s, card) !== "trade") return [];
+  return s.players[pos].hand.filter((c) => c !== card);
+}
+
+function play(s: MugioState, pos: number, card: number, target?: number, giveMugio?: boolean, giveCard?: number) {
   const me = s.players[pos];
   const kind = kindOf(s, card);
   removeCard(me, card);
@@ -428,8 +433,8 @@ function play(s: MugioState, pos: number, card: number, target?: number, giveMug
         s.log.push({ text: "交換できるカードがなかった" });
         break;
       }
-      // お互いの手札からランダムに1枚ずつ（むぎおを持っている出した人は、むぎおを渡すか選べる）
-      const give = giveOf(s, pos, giveMugio);
+      // 出した人は渡すカードを選ぶ（CPU は giveOf で決める）。相手はランダムに1枚
+      const give = giveCard !== undefined && me.hand.includes(giveCard) ? giveCard : giveOf(s, pos, giveMugio);
       const back = pick(s, s.players[t].hand);
       resolveTrade(s, pos, t, give, back);
       break;
@@ -574,7 +579,10 @@ function cpuPlay(s: MugioState, pos: number): { card: number; target?: number; g
   const suspect = s.memo[pos] !== null && s.memo[pos] !== pos ? s.memo[pos] : null;
 
   // むぎおを持っていたら、渡せるときは渡す
-  const done = (card: number, target?: number) => ({ card, target, giveMugio: canGiveMugio(s, pos, card) ? true : undefined });
+  const done = (card: number, target?: number) => {
+    const k = kindOf(s, card);
+    return { card, target, giveMugio: (k === "trade" || k === "pass") && iHold ? true : undefined };
+  };
 
   if (legal.length === 1) {
     const only = legal[0];
@@ -654,7 +662,15 @@ export function applyAction(state: MugioState, action: MugioAction, player: numb
   }
   let giveMugio: boolean | undefined;
   if (canGiveMugio(s, pos, action.card)) giveMugio = action.giveMugio === true;
-  play(s, pos, action.card, target, giveMugio);
+  let give: number | undefined;
+  const choices = giveChoices(s, pos, action.card);
+  if (choices.length > 0 && target !== undefined && s.players[target].hand.length > 0) {
+    if (typeof action.give !== "number" || !choices.includes(action.give)) {
+      return { ok: false, reason: "渡すカードを選んでください" };
+    }
+    give = action.give;
+  }
+  play(s, pos, action.card, target, giveMugio, give);
   runAuto(s);
   return { ok: true, state: s };
 }
