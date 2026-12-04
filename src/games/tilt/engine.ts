@@ -1,5 +1,5 @@
 import type { ApplyResult, GameResult } from "../../platform/types";
-import type { Course, Level, Point, TiltAction, TiltOptions, TiltState } from "./types";
+import type { Boost, Course, Level, Point, Shortcut, TiltAction, TiltOptions, TiltState, Warp } from "./types";
 
 // ---------------------------------------------------------------------------
 // 大きさと動き（コースの横の幅を 1 とする）
@@ -9,11 +9,28 @@ import type { Course, Level, Point, TiltAction, TiltOptions, TiltState } from ".
 export const HEIGHT = 1.5;
 export const BALL_R = 0.028;
 export const GOAL_R = 0.045;
-/** いっぱいに傾けたときの加速 */
-export const TILT_ACCEL = 1.5;
-/** ころがる抵抗（1秒あたりに減る速さの割合） */
-export const FRICTION = 0.8;
-export const MAX_SPEED = 1.2;
+/**
+ * 地面ごとの動き。accel：いっぱいに傾けたときの加速、friction：ころがる抵抗（1秒あたりに減る速さの割合）、
+ * cap：傾けて出せるいちばんの速さ、decay：cap より速いとき（ダッシュ板のあとなど）に1秒あたりに減る割合
+ */
+export const SURFACES = {
+  /** 道 */
+  road: { accel: 1.5, friction: 0.8, cap: 0.9, decay: 1.5 },
+  /** 草むら（道の外）。とてもおそい */
+  grass: { accel: 1.2, friction: 5, cap: 0.07, decay: 8 },
+  /** 氷。すべって止まりにくく、曲がりにくい */
+  ice: { accel: 0.5, friction: 0.05, cap: 1, decay: 0.3 },
+} as const;
+/** ダッシュ板の大きさ（半径）と、乗ったときの速さ */
+export const BOOST_R = 0.035;
+export const BOOST_SPEED = 1.5;
+/** じゃまなくいの半径と、はね返る強さ */
+export const BUMPER_R = 0.022;
+export const BUMPER_BOUNCE = 1;
+/** ワープの入口の大きさ（半径） */
+export const WARP_R = 0.03;
+/** コースのわくではね返るときに残る速さ */
+export const EDGE_BOUNCE = 0.4;
 /** これより速いと、ゴールの穴の上を通りすぎる */
 export const CAPTURE_SPEED = 1;
 /** 何度傾けたら「いっぱい」か */
@@ -26,12 +43,17 @@ export const LEVELS: { value: Level; label: string }[] = [
   { value: "normal", label: "ふつう" },
   { value: "hard", label: "むずかしい" },
 ];
-/** 道幅、横に行ったり来たりする回数、くねくねの強さ */
-export const LEVEL_SPEC: Record<Level, { width: number; lanes: number; wobble: number }> = {
-  easy: { width: 0.2, lanes: 4, wobble: 0.04 },
-  normal: { width: 0.14, lanes: 5, wobble: 0.06 },
-  hard: { width: 0.095, lanes: 6, wobble: 0.07 },
+/** 本道の道幅、横に行ったり来たりする回数、くねくねの強さ、近道の数、ギミックの数 */
+export const LEVEL_SPEC: Record<
+  Level,
+  { width: number; lanes: number; wobble: number; shortcuts: number; boosts: number; ice: number; bumpers: number; warps: number }
+> = {
+  easy: { width: 0.2, lanes: 4, wobble: 0.04, shortcuts: 3, boosts: 2, ice: 0, bumpers: 2, warps: 1 },
+  normal: { width: 0.14, lanes: 5, wobble: 0.06, shortcuts: 4, boosts: 3, ice: 1, bumpers: 4, warps: 1 },
+  hard: { width: 0.095, lanes: 6, wobble: 0.07, shortcuts: 5, boosts: 3, ice: 2, bumpers: 6, warps: 1 },
 };
+/** 近道のいちばんせまい道幅 */
+export const MIN_SHORTCUT_WIDTH = 0.04;
 export const clampLevel = (l: unknown): Level => (l === "easy" || l === "normal" || l === "hard" ? l : "normal");
 
 /** 人の呼び名の既定値（部屋で入れた名前がないときに使う。部屋の既定の名前と同じ並び） */
@@ -64,6 +86,8 @@ export function makeCourse(seed: number, level: Level): Course {
   if (hit) return hit;
   let c = buildCourse(seed, level, 0);
   for (let i = 1; i < 40 && !separated(c); i++) c = buildCourse(seed, level, i);
+  c = { ...c, shortcuts: makeShortcuts(c, seed, level) };
+  c = { ...c, ...makeGimmicks(c, seed, level) };
   // 対局は履歴から何度も作り直すので、同じコースは覚えておく
   if (courseCache.size > 20) courseCache.clear();
   courseCache.set(key, c);
@@ -165,11 +189,143 @@ function buildCourse(seed: number, level: Level, attempt: number): Course {
   return {
     path,
     width: spec.width,
+    shortcuts: [],
+    boosts: [],
+    ice: [],
+    bumpers: [],
+    warps: [],
     ballR: BALL_R,
     goalR: GOAL_R,
     start: { ...path[0] },
     goal: { ...path[path.length - 1] },
   };
+}
+
+/** 線分 a-b と点 p の距離 */
+function segDist(p: Point, a: Point, b: Point): number {
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const l2 = dx * dx + dy * dy || 1;
+  const t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / l2));
+  return Math.hypot(p.x - (a.x + dx * t), p.y - (a.y + dy * t));
+}
+
+/**
+ * 近道を作る。縦の線 x = X が本道と交わる所のうち、上下にとなり合う2か所で、
+ * 本道を通ると大回り（折り返し）になる所を、まっすぐの細い橋でつなぐ。
+ * 近くなる分が多いほど道幅をせまくする
+ */
+function makeShortcuts(c: Course, seed: number, level: Level): Shortcut[] {
+  const rand = rng((seed ^ 0x2c1b3c6d) + 17);
+  const want = LEVEL_SPEC[level].shortcuts;
+  const out: Shortcut[] = [];
+  for (let tries = 0; out.length < want && tries < 300; tries++) {
+    const X = 0.22 + rand() * 0.56;
+    const cross: { index: number; y: number }[] = [];
+    for (let i = 0; i < c.path.length - 1; i++) {
+      const a = c.path[i];
+      const b = c.path[i + 1];
+      if ((a.x - X) * (b.x - X) > 0 || a.x === b.x) continue;
+      const t = (X - a.x) / (b.x - a.x);
+      cross.push({ index: i + t, y: a.y + (b.y - a.y) * t });
+    }
+    cross.sort((p, q) => p.y - q.y);
+    if (cross.length < 2) continue;
+    const k = Math.floor(rand() * (cross.length - 1));
+    const [p, q] = [cross[k], cross[k + 1]];
+    const len = q.y - p.y;
+    const saves = Math.abs(q.index - p.index) * STEP - len;
+    // 空の上を渡る所が短すぎる橋は作らない
+    if (saves < 0.3 || len < c.width + 0.06) continue;
+    // ほかの近道とくっつかないように
+    if (out.some((s) => Math.abs(s.from.x - X) < 0.16 && Math.min(s.to.y, q.y) > Math.max(s.from.y, p.y) - 0.15)) continue;
+    const width = Math.max(MIN_SHORTCUT_WIDTH, c.width * (0.65 - 0.35 * Math.min(1, saves / 1.4)));
+    // 橋の、空の上を渡る所は、本道から十分はなれていること（本道ぞいに走る橋は作らない）
+    const reach = c.width / 2 + width / 2;
+    let clear = nearest(c, { x: X, y: (p.y + q.y) / 2 }).dist >= reach + 0.005;
+    for (let y = p.y + reach * 1.3 + 0.02; y < q.y - reach * 1.3 - 0.02 && clear; y += STEP) {
+      if (nearest(c, { x: X, y }).dist < reach + 0.005) clear = false;
+    }
+    if (!clear) continue;
+    const r3 = (v: number) => Math.round(v * 1e4) / 1e4;
+    out.push({ from: { x: r3(X), y: r3(p.y) }, to: { x: r3(X), y: r3(q.y) }, width: r3(width), saves: r3(saves) });
+  }
+  return out;
+}
+
+/**
+ * ギミックを本道に置く。スタートとゴールのそば、近道の両はしのそばには置かない。
+ * ギミックどうしは道の長さで 0.18 以上（くいは 0.08 以上）はなす
+ */
+function makeGimmicks(c: Course, seed: number, level: Level): Pick<Course, "boosts" | "ice" | "bumpers" | "warps"> {
+  const rand = rng((seed ^ 0x6a09e667) + 31);
+  const spec = LEVEL_SPEC[level];
+  const n = c.path.length;
+  const used: [number, number][] = [];
+  const r4 = (v: number) => Math.round(v * 1e4) / 1e4;
+  /** 本道の from〜to 番めが空いていれば使う */
+  const take = (from: number, to: number, gap = 18): boolean => {
+    if (from < 35 || to > n - 35) return false;
+    if (used.some(([a, b]) => from < b + gap && to > a - gap)) return false;
+    for (let i = from; i <= to; i++) {
+      if (c.shortcuts.some((s) => dist(c.path[i], s.from) < c.width || dist(c.path[i], s.to) < c.width)) return false;
+    }
+    used.push([from, to]);
+    return true;
+  };
+  const tangent = (i: number) => {
+    const a = c.path[Math.max(0, i - 2)];
+    const b = c.path[Math.min(n - 1, i + 2)];
+    const l = dist(a, b) || 1;
+    return { x: (b.x - a.x) / l, y: (b.y - a.y) / l };
+  };
+  const pick = (len: number, fromRatio = 0, toRatio = 1, gap = 18): number => {
+    for (let t = 0; t < 200; t++) {
+      const i = Math.floor(n * (fromRatio + rand() * (toRatio - fromRatio)));
+      if (take(i, i + len, gap)) return i;
+    }
+    return -1;
+  };
+
+  const warps: Warp[] = [];
+  for (let tries = 0; warps.length < spec.warps && tries < 60; tries++) {
+    // 入口は道のはしの方、出口は道の長さで 2〜3割先
+    const i = pick(0, 0.15, 0.5);
+    if (i < 0) break;
+    const jump = Math.floor(n * (0.2 + rand() * 0.1));
+    if (!take(i + jump, i + jump)) {
+      used.pop();
+      continue;
+    }
+    const tg = tangent(i);
+    const side = rand() < 0.5 ? 1 : -1;
+    const off = c.width * 0.25 * side;
+    const from = { x: r4(c.path[i].x - tg.y * off), y: r4(c.path[i].y + tg.x * off) };
+    const q = c.path[i + jump];
+    warps.push({ from, to: { x: r4(q.x), y: r4(q.y) } });
+  }
+  const ice: { from: number; to: number }[] = [];
+  for (let k = 0; k < spec.ice; k++) {
+    const len = 30 + Math.floor(rand() * 15);
+    const i = pick(len);
+    if (i >= 0) ice.push({ from: i, to: i + len });
+  }
+  const boosts: Boost[] = [];
+  for (let k = 0; k < spec.boosts; k++) {
+    const i = pick(0);
+    if (i < 0) continue;
+    const tg = tangent(i);
+    boosts.push({ x: r4(c.path[i].x), y: r4(c.path[i].y), dx: r4(tg.x), dy: r4(tg.y) });
+  }
+  const bumpers: Point[] = [];
+  for (let k = 0; k < spec.bumpers; k++) {
+    const i = pick(0, 0, 1, 8);
+    if (i < 0) continue;
+    const tg = tangent(i);
+    const off = c.width * 0.22 * (rand() < 0.5 ? 1 : -1);
+    bumpers.push({ x: r4(c.path[i].x - tg.y * off), y: r4(c.path[i].y + tg.x * off) });
+  }
+  return { boosts, ice, bumpers, warps };
 }
 
 /** 道のまん中の線でいちばん近い点（何番めか）と、そこまでの距離 */
@@ -189,7 +345,8 @@ export function nearest(c: Course, p: Point): { index: number; dist: number } {
 }
 
 /** ボールの中心が道の上にあるか */
-export const onRoad = (c: Course, p: Point) => nearest(c, p).dist <= c.width / 2;
+export const onRoad = (c: Course, p: Point) =>
+  nearest(c, p).dist <= c.width / 2 || c.shortcuts.some((s) => segDist(p, s.from, s.to) <= s.width / 2);
 
 // ---------------------------------------------------------------------------
 // ボールを動かす（画面で、1コマごとに呼ぶ）
@@ -208,27 +365,85 @@ export function tiltFromAngles(beta: number, gamma: number): Point {
   return { x: c(gamma), y: c(beta) };
 }
 
+/** その場所の地面 */
+export function surfaceAt(c: Course, p: Point): keyof typeof SURFACES {
+  const at = nearest(c, p);
+  if (at.dist <= c.width / 2) return c.ice.some((z) => at.index >= z.from && at.index <= z.to) ? "ice" : "road";
+  return c.shortcuts.some((s) => segDist(p, s.from, s.to) <= s.width / 2) ? "road" : "grass";
+}
+
+export type BallEvent = "boost" | "bump" | "warp" | null;
+
 /**
  * ボールを dt 秒すすめる。tilt は傾き（-1〜1。x は右が下がると正、y は手前が下がると正）。
- * ゴールの穴に入ったら goal、道からはみ出したら off を返す
+ * ゴールの穴に入ったら goal。ダッシュ板・くい・ワープに当たったら event
  */
-export function stepBall(c: Course, b: Ball, tilt: Point, dt: number): { ball: Ball; fell: "goal" | "off" | null } {
-  let vx = b.vx + tilt.x * TILT_ACCEL * dt;
-  let vy = b.vy + tilt.y * TILT_ACCEL * dt;
-  const keep = Math.max(0, 1 - FRICTION * dt);
+export function stepBall(c: Course, b: Ball, tilt: Point, dt: number): { ball: Ball; goal: boolean; event: BallEvent } {
+  const f = SURFACES[surfaceAt(c, b)];
+  let event: BallEvent = null;
+  let vx = b.vx + tilt.x * f.accel * dt;
+  let vy = b.vy + tilt.y * f.accel * dt;
+  const keep = Math.max(0, 1 - f.friction * dt);
   vx *= keep;
   vy *= keep;
+  // 傾けて出せるのは cap まで。それより速かったとき（ダッシュ板のあとなど）は、少しずつ cap までおそくなる
   const sp = Math.hypot(vx, vy);
-  if (sp > MAX_SPEED) {
-    vx *= MAX_SPEED / sp;
-    vy *= MAX_SPEED / sp;
+  const allowed = Math.max(f.cap, Math.hypot(b.vx, b.vy) * (1 - f.decay * dt));
+  if (sp > allowed) {
+    vx *= allowed / sp;
+    vy *= allowed / sp;
   }
-  const ball = { x: b.x + vx * dt, y: b.y + vy * dt, vx, vy };
+  // ダッシュ板：矢印の向きにいきおいをつける
+  for (const o of c.boosts) {
+    if (dist(b, o) > BOOST_R) continue;
+    const along = vx * o.dx + vy * o.dy;
+    if (along < BOOST_SPEED) {
+      if (along < BOOST_SPEED * 0.8) event = "boost";
+      vx += o.dx * (BOOST_SPEED - along);
+      vy += o.dy * (BOOST_SPEED - along);
+    }
+  }
+  let x = b.x + vx * dt;
+  let y = b.y + vy * dt;
+  // じゃまなくい：当たるとはね返る
+  for (const o of c.bumpers) {
+    const dx = x - o.x;
+    const dy = y - o.y;
+    const d = Math.hypot(dx, dy);
+    const r = c.ballR + BUMPER_R;
+    if (d >= r || d < 1e-9) continue;
+    const nx = dx / d;
+    const ny = dy / d;
+    x = o.x + nx * r;
+    y = o.y + ny * r;
+    const vn = vx * nx + vy * ny;
+    if (vn < 0) {
+      vx -= (1 + BUMPER_BOUNCE) * vn * nx;
+      vy -= (1 + BUMPER_BOUNCE) * vn * ny;
+      event = "bump";
+    }
+  }
+  // コースのわく
+  const r = c.ballR;
+  if (x < r) [x, vx] = [r, Math.abs(vx) * EDGE_BOUNCE];
+  if (x > 1 - r) [x, vx] = [1 - r, -Math.abs(vx) * EDGE_BOUNCE];
+  if (y < r) [y, vy] = [r, Math.abs(vy) * EDGE_BOUNCE];
+  if (y > HEIGHT - r) [y, vy] = [HEIGHT - r, -Math.abs(vy) * EDGE_BOUNCE];
+  // ワープ：入口に入ると出口へ（速さは少し残す）
+  for (const w of c.warps) {
+    if (dist({ x, y }, w.from) < WARP_R) {
+      x = w.to.x;
+      y = w.to.y;
+      vx *= 0.3;
+      vy *= 0.3;
+      event = "warp";
+      break;
+    }
+  }
+  const ball = { x, y, vx, vy };
   // ボールの中心がゴールの穴の上に来たら入る。速すぎると通りすぎる
-  if (dist(ball, c.goal) < c.goalR - c.ballR * 0.3 && Math.hypot(vx, vy) < CAPTURE_SPEED) return { ball, fell: "goal" };
-  // ボールの中心が道からはみ出したら落ちる
-  if (!onRoad(c, ball)) return { ball, fell: "off" };
-  return { ball, fell: null };
+  const goal = dist(ball, c.goal) < c.goalR - c.ballR * 0.3 && Math.hypot(vx, vy) < CAPTURE_SPEED;
+  return { ball, goal, event };
 }
 
 // ---------------------------------------------------------------------------

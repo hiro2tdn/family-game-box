@@ -10,15 +10,46 @@ export interface Point {
   y: number;
 }
 
+/** 近道（本道の、となり合う2か所をまっすぐつなぐ細い橋） */
+export interface Shortcut {
+  from: Point;
+  to: Point;
+  /** 道幅（近くなる分が多いほどせまい） */
+  width: number;
+  /** 本道を通るより、どれだけ近いか（道の長さ） */
+  saves: number;
+}
+
+/** ダッシュ板（乗ると、矢印の向きにいきおいがつく） */
+export interface Boost extends Point {
+  /** 向き（長さ1） */
+  dx: number;
+  dy: number;
+}
+
+/** ワープ（入口に入ると出口へ飛ぶ。出口からは入れない） */
+export interface Warp {
+  from: Point;
+  to: Point;
+}
+
 /**
  * コース。横の幅が 1、縦が HEIGHT（engine.ts）。y は下向き。
- * 空中に浮かぶ1本の道で、道からはみ出すと落ちる
+ * 草原の中の道で、道の外（草むら）ではボールがおそくなる。本道のほかに、細い近道がある
  */
 export interface Course {
-  /** 道のまん中の線（スタートからゴールまで、ほぼ等間隔の点） */
+  /** 本道のまん中の線（スタートからゴールまで、ほぼ等間隔の点） */
   path: Point[];
-  /** 道幅 */
+  /** 本道の道幅 */
   width: number;
+  shortcuts: Shortcut[];
+  /** ダッシュ板 */
+  boosts: Boost[];
+  /** 氷の道（本道の path の何番めから何番めまで）。すべって、思うように止まれない */
+  ice: { from: number; to: number }[];
+  /** じゃまなくい（当たるとはね返る） */
+  bumpers: Point[];
+  warps: Warp[];
   ballR: number;
   goalR: number;
   start: Point;

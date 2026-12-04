@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type PointerEvent as RPointerEvent } from 
 import type { BoardProps } from "../../platform/types";
 import { sound } from "../../platform/sound";
 import { MUGIO_ART } from "./art";
-import { allReady, HEIGHT, seconds, stepBall, tiltFromAngles, type Ball } from "./engine";
+import { allReady, BOOST_R, BUMPER_R, HEIGHT, seconds, stepBall, tiltFromAngles, WARP_R, type Ball } from "./engine";
 import type { Course, Point, TiltAction, TiltState } from "./types";
 import "./style.css";
 
@@ -10,14 +10,12 @@ import "./style.css";
 const COUNTDOWN_MS = 3000;
 /** ボールの場所を知らせる間隔 */
 const SEND_MS = 350;
-/** 道から落ちてからスタートにもどるまで */
-const FALL_MS = 900;
 /** 指で引っぱるとき、これだけ引くと「いっぱいに傾けた」 */
 const DRAG_FULL_PX = 70;
 /** 席ごとのボールの色 */
 const COLORS = ["#ec9a22", "#3f7fc8", "#d4463c", "#3f9a55", "#8a5ad0", "#d0609a"];
 
-type Phase = "wait" | "count" | "run" | "fell" | "goal" | "over";
+type Phase = "wait" | "count" | "run" | "goal" | "over";
 
 interface Orientation {
   beta: number;
@@ -36,7 +34,7 @@ async function askSensor(): Promise<boolean> {
   }
 }
 
-/** コースの絵（空の上に浮かぶ道）。コースか大きさが変わったときだけ作る */
+/** コースの絵（草原の中の道とギミック）。コースか大きさが変わったときだけ作る */
 function drawCourse(c: Course, w: number, h: number): HTMLCanvasElement {
   const canvas = document.createElement("canvas");
   const dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -45,26 +43,23 @@ function drawCourse(c: Course, w: number, h: number): HTMLCanvasElement {
   const ctx = canvas.getContext("2d")!;
   ctx.scale(dpr, dpr);
   const u = w;
-  // 下は空（落ちるところ）
-  const sky = ctx.createLinearGradient(0, 0, 0, h);
-  sky.addColorStop(0, "#9fd0f0");
-  sky.addColorStop(1, "#d9eefa");
-  ctx.fillStyle = sky;
+  // 道の外は草むら（ボールがおそくなる）
+  ctx.fillStyle = "#8cc46a";
   ctx.fillRect(0, 0, w, h);
-  ctx.fillStyle = "rgba(255,255,255,0.75)";
   const rand = (() => {
     let a = Math.round(c.path.length * 977 + c.goal.x * 1e4);
-    return () => ((a = (a * 1103515245 + 12345) % 2147483648) / 2147483648);
+    return () => (a = (a * 1103515245 + 12345) % 2147483648) / 2147483648;
   })();
-  for (let i = 0; i < 7; i++) {
+  ctx.strokeStyle = "rgba(60,120,50,0.55)";
+  ctx.lineWidth = 1.3;
+  for (let i = 0; i < 260; i++) {
     const x = rand() * w;
     const y = rand() * h;
-    const r = 10 + rand() * 18;
     ctx.beginPath();
-    ctx.arc(x, y, r, 0, Math.PI * 2);
-    ctx.arc(x + r * 0.9, y + r * 0.2, r * 0.75, 0, Math.PI * 2);
-    ctx.arc(x - r * 0.9, y + r * 0.25, r * 0.6, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.moveTo(x - 3, y - 4);
+    ctx.lineTo(x, y + 2);
+    ctx.lineTo(x + 3, y - 4);
+    ctx.stroke();
   }
   const line = () => {
     ctx.beginPath();
@@ -72,18 +67,56 @@ function drawCourse(c: Course, w: number, h: number): HTMLCanvasElement {
   };
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
-  // 道の影、ふち、道
+  const bridge = (sc: Course["shortcuts"][number]) => {
+    ctx.beginPath();
+    ctx.moveTo(sc.from.x * u, sc.from.y * u);
+    ctx.lineTo(sc.to.x * u, sc.to.y * u);
+  };
+  // 影（本道と近道）
   ctx.save();
   ctx.translate(3, 6);
-  line();
   ctx.strokeStyle = "rgba(40,70,100,0.25)";
-  ctx.lineWidth = c.width * u;
-  ctx.stroke();
-  ctx.restore();
   line();
-  ctx.strokeStyle = "#8a6237";
   ctx.lineWidth = c.width * u;
   ctx.stroke();
+  for (const sc of c.shortcuts) {
+    bridge(sc);
+    ctx.lineWidth = sc.width * u;
+    ctx.stroke();
+  }
+  ctx.restore();
+  // ふち
+  ctx.strokeStyle = "#8a6237";
+  line();
+  ctx.lineWidth = c.width * u;
+  ctx.stroke();
+  for (const sc of c.shortcuts) {
+    bridge(sc);
+    ctx.lineWidth = sc.width * u;
+    ctx.stroke();
+  }
+  // 近道は細い木の橋（板を横にならべる）
+  for (const sc of c.shortcuts) {
+    bridge(sc);
+    ctx.strokeStyle = "#d29a5c";
+    ctx.lineWidth = sc.width * u - 4;
+    ctx.stroke();
+    const len = Math.hypot(sc.to.x - sc.from.x, sc.to.y - sc.from.y) * u;
+    const ux = ((sc.to.x - sc.from.x) * u) / len;
+    const uy = ((sc.to.y - sc.from.y) * u) / len;
+    const half = (sc.width * u) / 2 - 2;
+    ctx.strokeStyle = "rgba(110,70,35,0.45)";
+    ctx.lineWidth = 1;
+    for (let d = 5; d < len; d += 6) {
+      const x = sc.from.x * u + ux * d;
+      const y = sc.from.y * u + uy * d;
+      ctx.beginPath();
+      ctx.moveTo(x - uy * half, y + ux * half);
+      ctx.lineTo(x + uy * half, y - ux * half);
+      ctx.stroke();
+    }
+  }
+  // 本道（近道の端はこの下にかくれる）
   line();
   ctx.strokeStyle = "#ecd29e";
   ctx.lineWidth = c.width * u - 5;
@@ -95,6 +128,97 @@ function drawCourse(c: Course, w: number, h: number): HTMLCanvasElement {
   ctx.setLineDash([4, 8]);
   ctx.stroke();
   ctx.setLineDash([]);
+  // 氷の道
+  for (const z of c.ice) {
+    ctx.beginPath();
+    for (let i = z.from; i <= z.to; i++) {
+      const p = c.path[i];
+      if (i === z.from) ctx.moveTo(p.x * u, p.y * u);
+      else ctx.lineTo(p.x * u, p.y * u);
+    }
+    ctx.lineCap = "butt";
+    ctx.strokeStyle = "#bfe6f7";
+    ctx.lineWidth = c.width * u - 5;
+    ctx.stroke();
+    ctx.strokeStyle = "rgba(255,255,255,0.8)";
+    ctx.lineWidth = 2;
+    ctx.setLineDash([2, 10]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.lineCap = "round";
+  }
+  // ダッシュ板（矢印の向きにいきおいがつく）
+  for (const o of c.boosts) {
+    const r = BOOST_R * u;
+    ctx.save();
+    ctx.translate(o.x * u, o.y * u);
+    ctx.rotate(Math.atan2(o.dy, o.dx));
+    ctx.fillStyle = "#f2b630";
+    ctx.beginPath();
+    ctx.roundRect(-r, -r, r * 2, r * 2, r * 0.35);
+    ctx.fill();
+    ctx.fillStyle = "#c0392b";
+    for (const dx of [-r * 0.45, r * 0.25]) {
+      ctx.beginPath();
+      ctx.moveTo(dx - r * 0.25, -r * 0.6);
+      ctx.lineTo(dx + r * 0.35, 0);
+      ctx.lineTo(dx - r * 0.25, r * 0.6);
+      ctx.lineTo(dx - r * 0.05, 0);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+  // ワープ（入口はうずまき、出口は輪）
+  for (const wp of c.warps) {
+    const r = WARP_R * u;
+    const fx = wp.from.x * u;
+    const fy = wp.from.y * u;
+    const g = ctx.createRadialGradient(fx, fy, 1, fx, fy, r * 1.2);
+    g.addColorStop(0, "#2a1450");
+    g.addColorStop(1, "#9b6bd6");
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(fx, fy, r * 1.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#e9dcff";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    for (let t = 0; t < 14; t += 0.2) {
+      const rr = (t / 14) * r;
+      const x = fx + Math.cos(t) * rr;
+      const y = fy + Math.sin(t) * rr;
+      if (t === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    ctx.strokeStyle = "#9b6bd6";
+    ctx.lineWidth = 3;
+    ctx.setLineDash([4, 3]);
+    ctx.beginPath();
+    ctx.arc(wp.to.x * u, wp.to.y * u, r, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  // じゃまなくい
+  for (const o of c.bumpers) {
+    const r = BUMPER_R * u;
+    ctx.fillStyle = "rgba(40,30,20,0.3)";
+    ctx.beginPath();
+    ctx.arc(o.x * u + 2, o.y * u + 3, r, 0, Math.PI * 2);
+    ctx.fill();
+    const g = ctx.createRadialGradient(o.x * u - r * 0.3, o.y * u - r * 0.3, 1, o.x * u, o.y * u, r);
+    g.addColorStop(0, "#ff9a8a");
+    g.addColorStop(1, "#c8412f");
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(o.x * u, o.y * u, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#fff";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(o.x * u, o.y * u, r * 0.55, 0, Math.PI * 2);
+    ctx.stroke();
+  }
   return canvas;
 }
 
@@ -235,7 +359,6 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<TiltSt
     let last = performance.now();
     let sentAt = 0;
     let sent: Point = { ...course.start };
-    let fellAt = 0;
     const loop = (now: number) => {
       raf = requestAnimationFrame(loop);
       const dt = Math.min(0.05, (now - last) / 1000);
@@ -258,18 +381,13 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<TiltSt
         for (let i = 0; i < sub; i++) {
           const r = stepBall(s.course, ballRef.current, tilt, dt / sub);
           ballRef.current = r.ball;
-          if (r.fell === "goal") {
+          if (r.event === "boost" || r.event === "warp") sound.move();
+          if (r.event === "bump") navigator.vibrate?.(30);
+          if (r.goal) {
             ballRef.current = { ...s.course.goal, vx: 0, vy: 0 };
             go("goal");
             navigator.vibrate?.([60, 40, 120]);
             onActionRef.current({ type: "goal", ms: now - goAtRef.current });
-            break;
-          }
-          if (r.fell === "off") {
-            fellAt = now;
-            go("fell");
-            sound.error();
-            navigator.vibrate?.(200);
             break;
           }
         }
@@ -277,13 +395,8 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<TiltSt
         const t = Math.floor((now - goAtRef.current) / 100) * 100;
         setElapsed((v) => (v === t ? v : t));
       }
-      if (phaseNow === "fell" && now - fellAt > FALL_MS) {
-        ballRef.current = { ...s.course.start, vx: 0, vy: 0 };
-        go("run");
-      }
-
       // 自分の場所を知らせる
-      if ((phaseNow === "run" || phaseNow === "fell") && !disabledRef.current && now - sentAt > SEND_MS) {
+      if (phaseNow === "run" && !disabledRef.current && now - sentAt > SEND_MS) {
         const b = ballRef.current;
         if (Math.hypot(b.x - sent.x, b.y - sent.y) > 0.004) {
           sent = { x: b.x, y: b.y };
@@ -295,14 +408,16 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<TiltSt
       // ほかの人のボール
       shownRef.current = s.pos.map((p, i) => {
         const q = shownRef.current[i] ?? p;
+        // ワープなどで大きく動いたときは、すぐにそこへ
+        if (Math.hypot(p.x - q.x, p.y - q.y) > 0.25) return { ...p };
         const k = Math.min(1, dt * 6);
         return { x: q.x + (p.x - q.x) * k, y: q.y + (p.y - q.y) * k };
       });
 
-      draw(now - fellAt);
+      draw();
     };
 
-    const draw = (sinceFall: number) => {
+    const draw = () => {
       const canvas = canvasRef.current;
       if (!canvas) return;
       const ctx = canvas.getContext("2d")!;
@@ -384,7 +499,7 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<TiltSt
         if (i !== me) ball(p, i, false, s.winner?.seat === i ? 0.6 : 1);
       });
       const phaseNow = phaseRef.current;
-      const scale = phaseNow === "fell" ? Math.max(0, 1 - sinceFall / (FALL_MS * 0.6)) : phaseNow === "goal" ? 0.6 : 1;
+      const scale = phaseNow === "goal" ? 0.6 : 1;
       ball(ballRef.current, me, true, scale);
 
       // ボールの上に名前の札（その人の色）。2人以上のときだけ
@@ -479,10 +594,9 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<TiltSt
             <small>スマホを水平に持ってね</small>
           </div>
         )}
-        {phase === "fell" && <div className="tl-overlay tl-overlay-soft"><span className="tl-msg">落ちた！ スタートから</span></div>}
         {!started && !iAmReady && (
           <div className="tl-overlay tl-overlay-ready">
-            <p>スマホを地面と水平に持って、傾けてボールをころがします。道から落ちないように、むぎおの横の穴に先に入れた人の勝ち！</p>
+            <p>スマホを地面と水平に持って、傾けてボールをころがします。道の外の草むらではおそくなるよ。むぎおの横の穴に先に入れた人の勝ち！ 細い木の橋は近道。</p>
             <button
               className="btn btn-primary tl-ready"
               disabled={disabled}
