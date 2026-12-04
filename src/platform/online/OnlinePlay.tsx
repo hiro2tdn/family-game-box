@@ -503,6 +503,19 @@ export function OnlinePlay(props: Props) {
     if (quit) toast("ゲームをやめました");
   };
 
+  /** 今部屋にいる人で対局を始める（みんなの画面も対局に切り替わる） */
+  const startMatch = (g: AnyGameModule, options: unknown) => {
+    if (!online || !fitsPlayers(g, roster.length)) return;
+    const seatCount = seatCountFor(g, roster.length);
+    const seed = Math.floor(Math.random() * 0x7fffffff);
+    const seats = assignSeats(roster, lobby.hostSeat, seed, seatCount);
+    const names = g.usesNames ? seatNames(seats, seats.map((_, m) => nameOfMember(m)), seatCount) : undefined;
+    const m: Match = { session: makeSession(g.id, options, seed, seatCount, names), seats };
+    share({ t: "start", match: m });
+    setConfirm(null);
+    setMatch(m);
+  };
+
   const menu = (
     <div className="play-menu">
       {confirm === "exit" && !canQuit ? (
@@ -562,13 +575,7 @@ export function OnlinePlay(props: Props) {
       g.minPlayers === g.maxPlayers ? `${g.minPlayers}人用` : `${g.minPlayers}〜${g.maxPlayers}人`;
 
     const start = () => {
-      if (!online || !fits) return;
-      const seed = Math.floor(Math.random() * 0x7fffffff);
-      const seats = assignSeats(roster, lobby.hostSeat, seed, seatCount);
-      const names = lobbyGame.usesNames ? seatNames(seats, seats.map((_, m) => nameOfMember(m)), seatCount) : undefined;
-      const m: Match = { session: makeSession(lobby.gameId, lobby.options, seed, seatCount, names), seats };
-      share({ t: "start", match: m });
-      setMatch(m);
+      if (fits) startMatch(lobbyGame, lobby.options);
     };
 
     return (
@@ -688,6 +695,12 @@ export function OnlinePlay(props: Props) {
     return true;
   }
 
+  /** 再戦：同じゲーム・同じ設定で、今部屋にいる人ともう一度始める */
+  const canRematch = online && fitsPlayers(game, roster.length);
+  const rematch = () => {
+    if (match) startMatch(game, match.session.options);
+  };
+
   const won = result ? (result.winners ? result.winners.includes(seat) : result.winner === seat) : false;
 
   return (
@@ -719,7 +732,7 @@ export function OnlinePlay(props: Props) {
             <p className="result-reason">{result.reason}</p>
             <div className="button-row">
               <button className="btn btn-quiet" onClick={() => setResultOpen(false)}>盤面を見る</button>
-              <button className="btn btn-primary" onClick={() => backToSetup()} disabled={!online}>部屋に戻る</button>
+              <button className="btn btn-primary" onClick={rematch} disabled={!canRematch}>もう一度</button>
             </div>
           </div>
         )}
