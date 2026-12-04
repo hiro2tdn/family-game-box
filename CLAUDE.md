@@ -1,6 +1,55 @@
 # 開発ルール
 
 - 仕様は `docs/spec.md`。仕様に関わる変更をしたら仕様書も合わせて更新する
-- 変更はブランチを切って PR を作る
-- PR のチェックがすべて成功したら、Claude がそのままマージしてよい（GitHub Actions の `test` と Cloudflare の `Workers Builds` の両方）
+- 変更はブランチを切って PR を作る（main への直接 push はしない）
+- PR のチェックがすべて成功したら、Claude がそのままマージしてよい（GitHub Actions の `test` と Cloudflare の `Workers Builds: family-game-box` の両方）
 - チェックが1つでも失敗・未完了ならマージしない。原因がコード以外（設定など）でも同じで、ユーザーに伝えて対応を待つ
+- マージ方法は「Merge」（マージコミット）
+- 見た目や動きが変わる PR は、マージ前にプレビュー URL をブラウザで開いて確認する（スマホ幅 375px で）
+- やりとりは日本語。説明はユーザー目線のことばで
+
+# プロジェクトの要点
+
+- 家族だけで遊ぶオンライン対戦のミニゲーム集「ファミリーゲームボックス」。遊び方はそれぞれのスマホからのオンライン対戦のみ（1台で遊ぶモードはない）
+- 本番：https://family-game-box.hiro2tdn.workers.dev/ （main への push で Workers Builds が自動デプロイ）
+- PR のプレビュー：`https://<ブランチ名の / を - にしたもの>-family-game-box.hiro2tdn.workers.dev/`（例：`feat/game-guide` → `feat-game-guide-family-game-box…`）。プレビューごとに Durable Objects は本番と別
+- 第1弾ゲーム「いぬねこしょうぎ」：どうぶつしょうぎと同じルール。名称「どうぶつしょうぎ」と公式の絵柄は使わない（仕様書 3.2）
+- いぬチームの王「むぎお」はユーザーの飼い犬（アプリコットのマルプー）。名前と見た目は変えない
+
+# コードの地図
+
+- `src/App.tsx`：トップ画面（部屋を作る／部屋に入る／遊べるゲーム）と保存・招待リンク（`/?room=1234`）の読み込み
+- `src/platform/`：ゲームに依存しない基盤
+  - `types.ts`：ゲームモジュールの規約 `GameModule`（新しいゲームはこれを満たす）
+  - `registry.ts`：ゲーム一覧 `GAMES`（新しいゲームはここに1行足す）
+  - `session.ts`：対局＝開始オプション＋シード＋履歴。`replay` で履歴から局面を再現
+  - `online/OnlinePlay.tsx`：部屋の画面（待機 → 部屋の中の設定 → 対局）
+  - `online/link.ts`：部屋への WebSocket と WebRTC（DataChannel）
+  - `online/sync.ts`：送り合うメッセージの型と同期の決まり（純粋関数。テストあり）
+- `src/worker/`：Cloudflare Worker（`/api/rooms`、`/api/rooms/:code/ws`、`/api/ice`）と部屋の Durable Object（`room.ts`）。部屋のサーバーはゲームの中身を知らない
+- `src/shared/room-protocol.ts`：Worker とブラウザで共有する型
+- `src/games/inuneko/`：いぬねこしょうぎ（ルールは `engine.ts`、駒は `pieces.json`、画面は `Board.tsx`、オリジナルの絵は `icons/`）
+- `tests/`：`npm test` で実行（`tsx` で動く純粋なロジックだけを読み込むこと。React や `import.meta.glob` を使うファイルを読むと失敗する）
+
+# ゲームを追加するとき
+
+1. `src/games/<id>/` に `GameModule` を満たすモジュールを作る（`name`・`description`・`howToPlay`・`playerNames`・開始オプションと `OptionsEditor`・`Board` など）
+2. `src/platform/registry.ts` の `GAMES` に1行足す。部屋の中のゲーム選択とトップページの「遊べるゲーム」に自動で並ぶ
+3. ルールは決定的に動くこと（乱数はシードから）。`Board` は `myPlayer`（自分の席）に合わせて向きを変え、手番表示と投了ボタン（`onResign`）を自分の側に置く
+4. ルールのテストを `tests/` に足し、`package.json` の `test` に追加する
+5. 仕様書に章を足す（第3章を参考に）
+
+# 確認のコツ
+
+- `npm run dev`（Vite）では `/api/*` が動かないので、オンライン対戦の確認はプレビュー URL で行う
+- この作業環境ではパッケージのインストールができないことがある。`tsx` は使えるので `npx tsx tests/…` でテストは回せる。型チェックとビルドは CI（`npm run build`）で確認する
+- 2人対戦は、同じブラウザの2つのタブで試せる。ただしタブ同士は localStorage を共有するので、参加する側のタブは一度 `/api/ice` を開いて `localStorage.removeItem('kazoku-game-box:play')` してから招待リンク（`/?room=1234`）を開く。そうしないと、作った側として入り直してしまう
+- 同じ役割の接続が別のタブから来ると、古い方は「別の画面で開かれています」で止まる（仕様どおり）
+- デプロイ直後に古い HTML がキャッシュされて JS が 404 になることがある。URL に `?v=<コミット>` を付けて開き直す
+- Workers Builds がまれに一時的に失敗する。コードの問題でなさそうなら、空コミットで1回だけやり直す
+
+# この環境でできないこと（ユーザーに頼む）
+
+- GitHub のブランチ削除、リポジトリ設定（Rulesets など）の変更
+- Cloudflare ダッシュボードの操作（ログインが必要）。ビルドのログもダッシュボードでしか見られない
+- TURN の鍵の設定（Worker の秘密情報 `TURN_KEY_ID`・`TURN_KEY_API_TOKEN`。未設定なら STUN のみで動く）
