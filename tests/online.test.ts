@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { classifyEntry, shouldSendSync } from "../src/platform/online/sync";
+import { classifyEntry, resolveHostSeat, seatOf, shouldSendSync } from "../src/platform/online/sync";
 import { isRoomCode, randomRoomCode } from "../src/shared/room-protocol";
 
 let passed = 0;
@@ -26,6 +26,22 @@ test("再接続：同じ対局なら履歴が長い側だけが全体を送り�
 test("再接続：別の対局になっていたら部屋を作った側（host）を正とする", () => {
   assert.equal(shouldSendSync({ len: 0, seed: 2 }, { len: 9, seed: 1 }, true), true);
   assert.equal(shouldSendSync({ len: 9, seed: 1 }, { len: 0, seed: 2 }, false), false);
+});
+
+test("再接続：自分だけが対局中なら送る。どちらも対局していなければ送らない", () => {
+  assert.equal(shouldSendSync({ len: 0, seed: 1 }, null, false), true);
+  assert.equal(shouldSendSync(null, { len: 3, seed: 1 }, true), false);
+  assert.equal(shouldSendSync(null, null, true), false);
+});
+
+test("チーム：host の席から自分の席を求める。ランダムはシードで決まる", () => {
+  assert.equal(seatOf(true, 0), 0);
+  assert.equal(seatOf(false, 0), 1);
+  assert.equal(seatOf(false, 1), 0);
+  assert.equal(resolveHostSeat(1, 999), 1);
+  assert.equal(resolveHostSeat("random", 42), resolveHostSeat("random", 42));
+  const seen = new Set([0, 1, 2, 3, 4, 5, 6, 7].map((seed) => resolveHostSeat("random", seed)));
+  assert.equal(seen.size, 2);
 });
 
 test("受け取った指し手：続きなら追加、古ければ無視、飛んでいれば全体を求める", () => {

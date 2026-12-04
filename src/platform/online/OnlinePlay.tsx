@@ -1,25 +1,36 @@
 /**
- * オンライン対戦の画面（待機 → 接続 → 対局 → 終了）。
+ * オンライン対戦の画面（待機 → 部屋の中の設定 → 対局 → 部屋の中の設定 …）。
  * 盤そのものはゲームモジュールの Board を使い、ここは通信と同期だけを受け持つ。
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { findGame } from "../registry";
-import { makeSession, replay, tryAppend, type LogEntry, type Session } from "../session";
+import { findGame, GAMES } from "../registry";
+import { makeSession, replay, tryAppend, type LogEntry } from "../session";
 import { sound } from "../sound";
 import type { AnyGameModule } from "../types";
 import { OnlineLink, type LinkPhase } from "./link";
-import { classifyEntry, RECONNECT_LIMIT_MS, shouldSendSync, type PeerMessage } from "./sync";
+import {
+  classifyEntry,
+  RECONNECT_LIMIT_MS,
+  resolveHostSeat,
+  seatOf,
+  shouldSendSync,
+  type HostSeatChoice,
+  type Lobby,
+  type Match,
+  type PeerMessage,
+} from "./sync";
 
 export interface OnlineSave {
   code: string;
   token: string | null;
-  session: Session | null;
+  /** 対局中なら、その対局（部屋の中の設定をしている間は null） */
+  match: Match | null;
 }
 
 interface Props {
   code: string;
   token: string | null;
-  initialSession: Session | null;
+  initialMatch: Match | null;
   /** 保存（リロード後に再開するため） */
   onSave: (save: OnlineSave) => void;
   /** トップへ戻る */
@@ -27,15 +38,26 @@ interface Props {
   labelsOf: (game: AnyGameModule) => string[];
 }
 
-const DEFAULT_GAME_MISSING = "このゲームはこの端末では遊べません。ページを読み込み直してください";
+const defaultLobby = (): Lobby => ({ gameId: GAMES[0].id, options: GAMES[0].defaultOptions, hostSeat: "random" });
+
+/** 受け取った対局が、この端末で再現できるか */
+export function validMatch(m: Match | null | undefined): m is Match {
+  if (!m || typeof m.hostSeat !== "number" || !m.session) return false;
+  const g = findGame(m.session.gameId);
+  return !!g && Array.isArray(m.session.log) && !replay(g, m.session).error;
+}
 
 export function OnlinePlay(props: Props) {
   const [phase, setPhase] = useState<LinkPhase>("connecting");
   const [error, setError] = useState<string | null>(null);
   const [peerGone, setPeerGone] = useState(false);
-  const [seat, setSeat] = useState<number | null>(null);
-  const [isHost, setIsHost] = useState(false);
-  const [session, setSessionState] = useState<Session | null>(props.initialSession);
+  const [isHost, setIsHost] = useState<boolean | null>(null);
+  const [match, setMatchState] = useState<Match | null>(props.initialMatch);
+  const [lobby, setLobbyState] = useState<Lobby>(() =>
+    props.initialMatch
+      ? { gameId: props.initialMatch.session.gameId, options: props.initialMatch.session.options, hostSeat: "random" }
+      : defaultLobby(),
+  );
   const [message, setMessage] = useState<string | null>(null);
   const [confirmExit, setConfirmExit] = useState(false);
   const [lostAt, setLostAt] = useState<number | null>(null);
@@ -43,74 +65,88 @@ export function OnlinePlay(props: Props) {
   const [everConnected, setEverConnected] = useState(false);
 
   const linkRef = useRef<OnlineLink | null>(null);
-  const sessionRef = useRef<Session | null>(props.initialSession);
+  const matchRef = useRef<Match | null>(props.initialMatch);
+  const lobbyRef = useRef<Lobby>(lobby);
   const tokenRef = useRef<string | null>(props.token);
   const hostRef = useRef(false);
 
   const save = useCallback(() => {
-    props.onSave({ code: props.code, token: tokenRef.current, session: sessionRef.current });
+    props.onSave({ code: props.code, token: tokenRef.current, match: matchRef.current });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [props.code]);
 
-  const setSession = useCallback(
-    (s: Session) => {
-      sessionRef.current = s;
-      setSessionState(s);
+  const setMatch = useCallback(
+    (m: Match | null) => {
+      matchRef.current = m;
+      setMatchState(m);
       save();
     },
     [save],
   );
 
-  const game = useMemo(() => (session ? findGame(session.gameId) : undefined), [session]);
+  const setLobby = useCallback((l: Lobby) => {
+    lobbyRef.current = l;
+    setLobbyState(l);
+  }, []);
+
+  const toast = useCallback((text: string) => {
+    setMessage(text);
+    window.setTimeout(() => setMessage(null), 2200);
+  }, []);
 
   // ---- 接続 ----
   useEffect(() => {
-    const showToast = (text: string) => {
-      setMessage(text);
-      window.setTimeout(() => setMessage(null), 2200);
-    };
+    const progressOf = (m: Match | null) => (m ? { len: m.session.log.length, seed: m.session.seed } : null);
 
     const onPeerMessage = (msg: PeerMessage) => {
       const link = linkRef.current;
-      const cur = sessionRef.current;
-      if (!link || !cur) return;
-      const g = findGame(cur.gameId);
-      if (!g) return;
+      if (!link) return;
+      const cur = matchRef.current;
       switch (msg.t) {
         case "hello":
-          if (shouldSendSync({ len: cur.log.length, seed: cur.seed }, { len: msg.len, seed: msg.seed }, hostRef.current)) {
-            link.send({ t: "sync", session: cur });
+          if (shouldSendSync(progressOf(cur), msg.progress, hostRef.current)) link.send({ t: "sync", match: cur! });
+          else if (!cur && !msg.progress && hostRef.current) link.send({ t: "lobby", lobby: lobbyRef.current });
+          break;
+        case "lobby":
+          if (findGame(msg.lobby?.gameId)) setLobby(msg.lobby);
+          break;
+        case "start":
+          if (validMatch(msg.match)) {
+            setMatch(msg.match);
+            toast("対局をはじめます");
           }
           break;
+        case "setup":
+          setMatch(null);
+          break;
+        case "sync":
+          if (validMatch(msg.match)) setMatch(msg.match);
+          break;
+        case "need-sync":
+          if (cur) link.send({ t: "sync", match: cur });
+          break;
         case "entry": {
-          const kind = classifyEntry(cur.log.length, msg.index);
+          if (!cur) {
+            link.send({ t: "need-sync" });
+            return;
+          }
+          const g = findGame(cur.session.gameId)!;
+          const kind = classifyEntry(cur.session.log.length, msg.index);
           if (kind === "duplicate") return;
           if (kind === "gap") {
             link.send({ t: "need-sync" });
             return;
           }
-          const r = tryAppend(g, cur, msg.entry);
+          const r = tryAppend(g, cur.session, msg.entry);
           if (!r.ok) {
             link.send({ t: "need-sync" });
             return;
           }
-          setSession(r.session);
+          setMatch({ ...cur, session: r.session });
           if (replay(g, r.session).result) sound.end();
           else sound.move();
           break;
         }
-        case "need-sync":
-          link.send({ t: "sync", session: cur });
-          break;
-        case "sync": {
-          const sg = findGame(msg.session?.gameId);
-          if (sg && Array.isArray(msg.session.log) && !replay(sg, msg.session).error) setSession(msg.session);
-          break;
-        }
-        case "rematch":
-          setSession(makeSession(cur.gameId, cur.options, msg.seed));
-          showToast("もう一局はじめます");
-          break;
       }
     };
 
@@ -119,16 +155,12 @@ export function OnlinePlay(props: Props) {
         tokenRef.current = w.token;
         hostRef.current = w.role === "host";
         setIsHost(w.role === "host");
-        setSeat(w.seat);
-        const cur = sessionRef.current;
-        if (!cur || cur.gameId !== w.room.gameId) setSession(makeSession(w.room.gameId, w.room.options, w.room.seed));
-        else save();
+        save();
       },
       onPhase: (p) => setPhase(p),
       onOpen: () => {
         setEverConnected(true);
-        const cur = sessionRef.current;
-        if (cur) link.send({ t: "hello", len: cur.log.length, seed: cur.seed });
+        link.send({ t: "hello", progress: progressOf(matchRef.current) });
       },
       onMessage: onPeerMessage,
       onPeerGone: () => setPeerGone(true),
@@ -141,12 +173,13 @@ export function OnlinePlay(props: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [props.code]);
 
-  const replayed = useMemo(() => (game && session ? replay(game, session) : null), [game, session]);
+  const game = useMemo(() => (match ? findGame(match.session.gameId) : undefined), [match]);
+  const replayed = useMemo(() => (game && match ? replay(game, match.session) : null), [game, match]);
   const result = replayed?.result ?? null;
-  const started = everConnected || (session?.log.length ?? 0) > 0;
+  const started = everConnected || match !== null;
 
-  // ---- 切断から 60 秒で終了 ----
-  const lost = started && phase !== "connected" && !result && !peerGone && !error;
+  // ---- 対局中の切断から 60 秒で終了 ----
+  const lost = match !== null && started && phase !== "connected" && !result && !peerGone && !error;
   useEffect(() => {
     if (!lost) {
       setLostAt(null);
@@ -164,7 +197,7 @@ export function OnlinePlay(props: Props) {
     props.onExit();
   };
 
-  // ---- 画面 ----
+  // ---- 画面：入れなかった・つないでいる ----
   if (error) {
     return (
       <section className="online-center">
@@ -174,28 +207,16 @@ export function OnlinePlay(props: Props) {
       </section>
     );
   }
-
-  if (!game || !session || !replayed || seat === null) {
-    if (session && !findGame(session.gameId)) {
-      return (
-        <section className="online-center">
-          <p className="online-text">{DEFAULT_GAME_MISSING}</p>
-          <button className="btn btn-primary" onClick={props.onExit}>トップへ</button>
-        </section>
-      );
-    }
+  if (isHost === null) {
     return (
       <section className="online-center">
         <p className="online-text">部屋 {props.code} につないでいます…</p>
-        <button className="btn btn-quiet" onClick={leave}>やめる</button>
+        <button className="btn btn-quiet" onClick={props.onExit}>やめる</button>
       </section>
     );
   }
 
-  const labels = props.labelsOf(game);
-  const myLabel = labels[seat];
-
-  // 相手がまだ来ていない（対局前）
+  // ---- 画面：相手がまだ来ていない ----
   if (!started) {
     return (
       <section className="online-center">
@@ -203,66 +224,156 @@ export function OnlinePlay(props: Props) {
           <>
             <p className="online-text">相手にこのリンクか部屋コードを送ってください</p>
             <p className="room-code" aria-label={`部屋コード ${props.code}`}>{props.code}</p>
-            <InviteButtons code={props.code} gameName={game.name} />
-            <p className="online-text">
-              {phase === "linking" ? "相手が入りました。つないでいます…" : "相手が入るのを待っています…"}
-            </p>
+            <InviteButtons code={props.code} />
           </>
         ) : (
-          <>
-            <p className="room-code room-code-small">{props.code}</p>
-            <p className="online-text">{phase === "linking" ? "相手とつないでいます…" : "部屋に入っています…"}</p>
-          </>
+          <p className="room-code room-code-small">{props.code}</p>
         )}
-        <p className="online-text online-you">あなたは「{myLabel}」チームです</p>
+        <p className="online-text">
+          {phase === "linking" ? "相手とつないでいます…" : isHost ? "相手が入るのを待っています…" : "部屋に入っています…"}
+        </p>
         <button className="btn btn-quiet" onClick={leave}>部屋を出る</button>
       </section>
     );
   }
 
-  const Board = game.Board;
-  const turn = game.getTurn(replayed.state);
+  const menu = (
+    <div className="play-menu">
+      {confirmExit ? (
+        <>
+          <span>部屋を出てトップへ戻る？</span>
+          <button className="btn btn-danger btn-small" onClick={leave}>はい</button>
+          <button className="btn btn-quiet btn-small" onClick={() => setConfirmExit(false)}>やめる</button>
+        </>
+      ) : (
+        <>
+          <span className="online-status">
+            <span>部屋 {props.code}</span>
+            {match && game && replayed && (
+              <span>
+                あなたは{props.labelsOf(game)[seatOf(isHost, match.hostSeat)]}
+                {game.getTurn(replayed.state) === seatOf(isHost, match.hostSeat) && !result && phase === "connected"
+                  ? "（あなたの番）"
+                  : ""}
+              </span>
+            )}
+          </span>
+          <button className="btn-text" onClick={() => setConfirmExit(true)}>トップへ</button>
+        </>
+      )}
+    </div>
+  );
 
-  function handleAction(action: unknown) {
+  // ---- 画面：部屋の中の設定（ゲーム・チーム・開始オプション） ----
+  if (!match) {
+    const lobbyGame = findGame(lobby.gameId) ?? GAMES[0];
+    const labels = props.labelsOf(lobbyGame);
+    const Editor = lobbyGame.OptionsEditor;
+    const change = (l: Lobby) => {
+      setLobby(l);
+      linkRef.current?.send({ t: "lobby", lobby: l });
+    };
+    // 「あなたが○○」を、host 基準の席に直す
+    const pickMySeat = (mySeat: number | "random"): HostSeatChoice =>
+      mySeat === "random" ? "random" : ((isHost ? mySeat : 1 - mySeat) as 0 | 1);
+    const mySeatChoice = lobby.hostSeat === "random" ? "random" : seatOf(isHost, lobby.hostSeat);
+
+    const start = () => {
+      const link = linkRef.current;
+      if (!link || phase !== "connected") return;
+      const seed = Math.floor(Math.random() * 0x7fffffff);
+      const m: Match = {
+        session: makeSession(lobby.gameId, lobby.options, seed),
+        hostSeat: resolveHostSeat(lobby.hostSeat, seed),
+      };
+      link.send({ t: "start", match: m });
+      setMatch(m);
+    };
+
+    return (
+      <section className="play lobby">
+        <div className="lobby-body">
+          <p className="online-text">どちらの画面から選んでも、相手の画面に反映されます</p>
+
+          <fieldset className="choice-group">
+            <legend>ゲーム</legend>
+            {GAMES.map((g) => (
+              <button
+                key={g.id}
+                type="button"
+                className={"choice" + (g.id === lobby.gameId ? " is-selected" : "")}
+                aria-pressed={g.id === lobby.gameId}
+                onClick={() => change({ ...lobby, gameId: g.id, options: g.defaultOptions })}
+              >
+                {g.name}
+              </button>
+            ))}
+          </fieldset>
+
+          <fieldset className="choice-group">
+            <legend>あなたのチーム</legend>
+            {([0, 1, "random"] as const).map((s) => (
+              <button
+                key={String(s)}
+                type="button"
+                className={"choice" + (mySeatChoice === s ? " is-selected" : "")}
+                aria-pressed={mySeatChoice === s}
+                onClick={() => change({ ...lobby, hostSeat: pickMySeat(s) })}
+              >
+                {s === "random" ? "ランダム" : labels[s]}
+              </button>
+            ))}
+          </fieldset>
+
+          {Editor && <Editor options={lobby.options} onChange={(o) => change({ ...lobby, options: o })} playerLabels={labels} />}
+
+          <button className="btn btn-primary btn-wide" onClick={start} disabled={phase !== "connected"}>
+            {phase === "connected" ? "はじめる" : "相手の接続を待っています…"}
+          </button>
+          {message && <p className="online-text">{message}</p>}
+        </div>
+        {menu}
+      </section>
+    );
+  }
+
+  // ---- 画面：対局 ----
+  if (!game || !replayed) {
+    return (
+      <section className="online-center">
+        <p className="online-text">このゲームはこの端末では遊べません。ページを読み込み直してください</p>
+        <button className="btn btn-primary" onClick={leave}>トップへ</button>
+      </section>
+    );
+  }
+
+  const seat = seatOf(isHost, match.hostSeat);
+  const labels = props.labelsOf(game);
+  const Board = game.Board;
+  const ended = peerGone || timedOut;
+
+  function append(entry: LogEntry): boolean {
     const link = linkRef.current;
-    const cur = sessionRef.current;
-    if (!link || !cur || !game || phase !== "connected") return;
-    const entry: LogEntry = { kind: "action", player: seat!, action };
-    const r = tryAppend(game, cur, entry);
+    const cur = matchRef.current;
+    if (!link || !cur || !game || phase !== "connected") return false;
+    const r = tryAppend(game, cur.session, entry);
     if (!r.ok) {
-      setMessage(r.reason);
+      toast(r.reason);
       sound.error();
-      window.setTimeout(() => setMessage(null), 2200);
-      return;
+      return false;
     }
-    setSession(r.session);
-    link.send({ t: "entry", index: cur.log.length, entry });
+    setMatch({ ...cur, session: r.session });
+    link.send({ t: "entry", index: cur.session.log.length, entry });
     if (replay(game, r.session).result) sound.end();
     else sound.move();
+    return true;
   }
 
-  function handleResign(player: number) {
-    const link = linkRef.current;
-    const cur = sessionRef.current;
-    if (!link || !cur || !game || player !== seat || phase !== "connected") return;
-    const entry: LogEntry = { kind: "resign", player };
-    const r = tryAppend(game, cur, entry);
-    if (!r.ok) return;
-    setSession(r.session);
-    link.send({ t: "entry", index: cur.log.length, entry });
-    sound.end();
-  }
-
-  function rematch() {
-    const link = linkRef.current;
-    const cur = sessionRef.current;
-    if (!link || !cur || phase !== "connected") return;
-    const seed = Math.floor(Math.random() * 0x7fffffff);
-    link.send({ t: "rematch", seed });
-    setSession(makeSession(cur.gameId, cur.options, seed));
-  }
-
-  const ended = peerGone || timedOut;
+  const backToSetup = () => {
+    if (phase !== "connected") return;
+    linkRef.current?.send({ t: "setup" });
+    setMatch(null);
+  };
 
   return (
     <section className="play">
@@ -270,8 +381,12 @@ export function OnlinePlay(props: Props) {
         <Board
           state={replayed.state}
           myPlayer={seat}
-          onAction={handleAction}
-          onResign={handleResign}
+          onAction={(action) => {
+            append({ kind: "action", player: seat, action });
+          }}
+          onResign={(player) => {
+            if (player === seat) append({ kind: "resign", player });
+          }}
           disabled={!!result || phase !== "connected" || ended}
           playerLabels={labels}
         />
@@ -284,7 +399,7 @@ export function OnlinePlay(props: Props) {
             <p className="result-reason">{result.reason}</p>
             <div className="button-row">
               <button className="btn btn-quiet" onClick={leave}>トップへ</button>
-              <button className="btn btn-primary" onClick={rematch} disabled={phase !== "connected"}>もう一局</button>
+              <button className="btn btn-primary" onClick={backToSetup} disabled={phase !== "connected"}>もう一局</button>
             </div>
           </div>
         )}
@@ -314,36 +429,16 @@ export function OnlinePlay(props: Props) {
           </div>
         )}
       </div>
-
-      <div className="play-menu">
-        {confirmExit ? (
-          <>
-            <span>対局をやめてトップへ戻る？</span>
-            <button className="btn btn-danger btn-small" onClick={leave}>はい</button>
-            <button className="btn btn-quiet btn-small" onClick={() => setConfirmExit(false)}>やめる</button>
-          </>
-        ) : (
-          <>
-            <span className="online-status">
-              <span>部屋 {props.code}</span>
-              <span>
-                あなたは{myLabel}
-                {turn === seat && !result && phase === "connected" ? "（あなたの番）" : ""}
-              </span>
-            </span>
-            <button className="btn-text" onClick={() => setConfirmExit(true)}>トップへ</button>
-          </>
-        )}
-      </div>
+      {menu}
     </section>
   );
 }
 
 /** 招待リンクを送る（共有メニュー／コピー） */
-function InviteButtons({ code, gameName }: { code: string; gameName: string }) {
+function InviteButtons({ code }: { code: string }) {
   const [copied, setCopied] = useState(false);
   const url = `${location.origin}/?room=${code}`;
-  const text = `${gameName}で対戦しよう！部屋コード ${code}`;
+  const text = `ファミリーゲームボックスで遊ぼう！部屋コード ${code}`;
   const canShare = typeof navigator.share === "function";
 
   async function copy() {
@@ -363,7 +458,7 @@ function InviteButtons({ code, gameName }: { code: string; gameName: string }) {
         {canShare && (
           <button
             className="btn btn-primary"
-            onClick={() => navigator.share({ title: gameName, text, url }).catch(() => undefined)}
+            onClick={() => navigator.share({ title: "ファミリーゲームボックス", text, url }).catch(() => undefined)}
           >
             LINE などで送る
           </button>

@@ -1,11 +1,11 @@
 /**
  * Worker の入口。/api/* だけここで処理し、それ以外は静的ファイル（ゲーム画面）を返す。
  *
- * - POST /api/rooms            部屋を作る（4桁コードを発行）
+ * - POST /api/rooms            部屋を作る（4桁コードを発行。ゲームは部屋の中で決める）
  * - GET  /api/rooms/:code/ws   部屋に WebSocket で入る（Durable Object へ転送）
  * - GET  /api/ice              WebRTC で使う STUN / TURN サーバーの情報
  */
-import { isRoomCode, randomRoomCode, type CreateRoomRequest } from "../shared/room-protocol";
+import { isRoomCode, randomRoomCode } from "../shared/room-protocol";
 
 export { Room } from "./room";
 
@@ -36,21 +36,13 @@ export default {
   },
 } satisfies ExportedHandler<Env>;
 
-async function createRoom(request: Request, env: Env): Promise<Response> {
-  let body: CreateRoomRequest;
-  try {
-    body = (await request.json()) as CreateRoomRequest;
-  } catch {
-    return Response.json({ error: "bad request" }, { status: 400 });
-  }
-  if (typeof body?.gameId !== "string") return Response.json({ error: "bad request" }, { status: 400 });
-
+async function createRoom(_request: Request, env: Env): Promise<Response> {
   // 使われていないコードが見つかるまで何度か試す
   for (let i = 0; i < 30; i++) {
     const code = randomRoomCode();
     const res = await roomStub(env, code).fetch("https://room/create", {
       method: "POST",
-      body: JSON.stringify({ code, gameId: body.gameId, options: body.options }),
+      body: JSON.stringify({ code }),
     });
     if (res.status === 201) return new Response(res.body, { status: 201, headers: { "content-type": "application/json" } });
   }
