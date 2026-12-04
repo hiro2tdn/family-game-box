@@ -493,8 +493,8 @@ export function OnlinePlay(props: Props) {
   const matchLabels = match && game ? seatLabels(props.labelsOf(game), match.session.names) : [];
   /** 対局をやめられるとき（自分が参加していて、まだ勝負がついていない） */
   const canQuit = match !== null && mySeat !== null && !!replayed && !result && goneInMatch === undefined && !hostGone && !timedOut;
-  /** 勝負がついたあと、対局した人は下のメニューから部屋の中の設定に戻れる */
-  const canBack = match !== null && mySeat !== null && !!result && !hostGone;
+  /** 対局した人は、下のメニューから部屋の中の設定に戻る（ゲームの画面からは部屋を出られない）。勝負がつく前は canQuit で確かめてから */
+  const canBack = match !== null && mySeat !== null && !canQuit && !hostGone;
 
   /** 部屋の中の設定に戻る（みんなそろって戻る）。対局の途中なら by で誰がやめたかを伝える */
   const backToSetup = (quit = false) => {
@@ -756,10 +756,7 @@ export function OnlinePlay(props: Props) {
               {hostGone ? (
                 <button className="btn btn-primary" onClick={leave}>部屋を出る</button>
               ) : (
-                <>
-                  <button className="btn btn-quiet" onClick={leave}>部屋を出る</button>
-                  <button className="btn btn-primary" onClick={() => backToSetup()} disabled={!online}>部屋に戻る</button>
-                </>
+                <button className="btn btn-primary" onClick={() => backToSetup()} disabled={!online}>部屋に戻る</button>
               )}
             </div>
           </div>
