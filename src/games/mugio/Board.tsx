@@ -70,6 +70,7 @@ function Guide({ state, focus, onClose }: { state: MugioState; focus: CardKind |
           <li><strong>むぎおチームの勝ち</strong>：「むぎお」を最後の1枚として出せたとき。持っていた人と「むぎおの味方」を出した人が勝ち。</li>
           <li><strong>当てた側の勝ち</strong>：「ずばり当てる」「1枚くんくん」でむぎおを持っている人を当てたとき。むぎおチーム以外のみんなが勝ち。</li>
           <li>自分の番には、手札を1枚出します。カードは動くので、むぎおが自分の手元に来ることもあります。</li>
+          <li>入っているカードは毎回変わります。今回のゲームに入っているカードと枚数は下のとおりです。</li>
         </ul>
         <ul className="mg-guide-cards">
           {(Object.keys(CARD_DEFS) as CardKind[])
