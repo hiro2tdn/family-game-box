@@ -6,7 +6,7 @@ export interface Choice<T> {
 }
 
 /**
- * 見出しつきの「どれか1つを選ぶ」ボタンの列（部屋の中の設定や、ゲームの開始オプションで使う）。
+ * 見出しつきの「どれか1つを選ぶ」ボタンの列（ゲームを選ぶ画面や、ゲームの開始オプションで使う）。
  * 選ばれているボタンは is-selected になる
  */
 export function ChoiceGroup<T extends string | number>({

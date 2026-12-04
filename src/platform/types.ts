@@ -56,10 +56,10 @@ export interface GameModule<S = unknown, A = unknown, O = unknown> {
   howToPlay?: string[];
   /** 席ごとの呼び名（任意。省略時は「先手」「後手」。例：いぬねこ将棋は「いぬ」「ねこ」） */
   playerNames?: string[];
-  /** 部屋の中の設定で、自分の席を選ぶ欄の見出し（任意。省略時は「あなたのチーム」。例：リバーシは「あなたの色」） */
+  /** ゲームを選ぶ画面で、自分の席を選ぶ欄の見出し（任意。省略時は「あなたのチーム」。例：リバーシは「あなたの色」） */
   seatLabel?: string;
   /**
-   * 遊ぶ人が入力した名前を、席の呼び名に使うか（任意）。true なら部屋の中の設定に「あなたの名前」の欄が出て、
+   * 遊ぶ人が入力した名前を、席の呼び名に使うか（任意）。true ならゲームを選ぶ画面に「あなたの名前」の欄が出て、
    * 入力した名前が createInitialState の names と、画面の playerLabels に入る（名前がなければ playerNames）
    */
   usesNames?: boolean;
@@ -86,7 +86,7 @@ export interface GameModule<S = unknown, A = unknown, O = unknown> {
   getTurn(state: S): number;
   /** 終了判定（未終了なら null） */
   getResult(state: S): GameResult | null;
-  /** 対戦画面 */
+  /** ゲーム中の画面に出す盤 */
   Board: ComponentType<BoardProps<S, A>>;
   /** 開始オプションの選択UI（任意） */
   OptionsEditor?: ComponentType<OptionsEditorProps<O>>;

@@ -107,7 +107,7 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 .game-guide-rules summary { cursor: pointer; font-weight: 700; color: var(--p1-ink); padding: 6px 0; }
 .game-guide-rules ul { margin: 4px 0 0; padding-left: 1.2em; display: grid; gap: 6px; font-size: 0.92rem; line-height: 1.7; }
 
-/* ---- 部屋の中の設定 ---- */
+/* ---- ゲームを選ぶ画面 ---- */
 .lobby-body { flex: 1; min-height: 0; overflow-y: auto; display: grid; align-content: start; gap: 18px; padding: 8px 2px 16px; }
 /* あなたの名前（名前を使うゲームだけ） */
 .name-field { display: grid; gap: 10px; }

@@ -5,7 +5,7 @@ export type Pos = [number, number];
 /** マス：石の持ち主（席0＝黒、席1＝白）か、空き（null） */
 export type Stone = PlayerId | null;
 
-/** 開始オプションはなし（黒が先に打つ。どちらが黒かは部屋の中の設定の「あなたの色」で決める） */
+/** 開始オプションはなし（黒が先に打つ。どちらが黒かはゲームを選ぶ画面の「あなたの色」で決める） */
 export type ReversiOptions = Record<string, never>;
 
 export type ReversiAction = { type: "place"; to: Pos };

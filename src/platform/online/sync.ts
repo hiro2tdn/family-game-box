@@ -1,7 +1,7 @@
 /**
  * オンライン対戦の同期の決まりごと（通信を含まない純粋な関数。テストしやすいように分けている）
  *
- * 部屋に人がそろったら、まず「部屋の中の設定」（遊ぶゲーム・席・開始オプション）を決める。
+ * 部屋に人がそろったら、まず「ゲームを選ぶ画面」（遊ぶゲーム・席・開始オプション）を決める。
  * 対局中は「履歴に1件足した」ことだけを送る。つながり直したときは、お互いに
  * 進み具合を伝え合い、進んでいる側が対局全体（マッチ）を送り直す。
  *
@@ -14,7 +14,7 @@ import type { LogEntry, Session } from "../session";
 /** 部屋を作った人（host）の席。"random" なら対局開始時にランダムで決める（2人で遊ぶときだけ使う） */
 export type HostSeatChoice = 0 | 1 | "random";
 
-/** 部屋の中の設定（対局前にみんなで決める） */
+/** ゲームを選ぶ画面（対局前にみんなで決める） */
 export interface Lobby {
   gameId: string;
   options: unknown;
@@ -35,7 +35,7 @@ export type PeerMessage =
   | { t: "roster"; members: MemberId[]; names?: string[] }
   /** guest → host：自分の名前を入力した・変えた */
   | { t: "name"; name: string }
-  /** 部屋の中の設定を変えた。みんなの画面にも反映する */
+  /** ゲームを選ぶ画面を変えた。みんなの画面にも反映する */
   | { t: "lobby"; lobby: Lobby }
   /** この設定で対局を始める */
   | { t: "start"; match: Match }
@@ -45,7 +45,7 @@ export type PeerMessage =
   | { t: "sync"; match: Match }
   /** 食い違ったので全体を送ってほしい */
   | { t: "need-sync" }
-  /** 部屋に戻る：部屋の中の設定に戻る。by は対局の途中で「部屋に戻る」を押した人の番号 */
+  /** 部屋に戻る：ゲームを選ぶ画面に戻る。by は対局の途中で「部屋に戻る」を押した人の番号 */
   | { t: "setup"; by?: MemberId };
 
 export interface Progress {

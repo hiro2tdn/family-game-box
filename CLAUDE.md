@@ -24,7 +24,7 @@
   - `registry.ts`：ゲーム一覧 `GAMES`（新しいゲームはここに1行足す）
   - `ui/`：ゲーム画面で使う共通の部品（投了ボタン `ResignButton`、選ぶボタンの列 `ChoiceGroup`）
   - `session.ts`：対局＝開始オプション＋シード＋履歴。`replay` で履歴から局面を再現
-  - `online/OnlinePlay.tsx`：部屋の画面（待機 → 部屋の中の設定 → 対局）
+  - `online/OnlinePlay.tsx`：部屋に入ってからの画面（ゲームを選ぶ画面 ⇄ ゲーム中の画面。画面は「トップ」「ゲームを選ぶ画面」「ゲーム中の画面」の3つで、一度に1つずつしか移らない。`docs/spec.md` の 2.7）
   - `online/link.ts`：部屋への WebSocket と WebRTC（DataChannel）。部屋を作った人（host）にみんながつながる星形（部屋は6人まで）
   - `online/sync.ts`：送り合うメッセージの型と同期の決まり（純粋関数。テストあり）
 - `src/worker/`：Cloudflare Worker（`/api/rooms`、`/api/rooms/:code/ws`、`/api/ice`）と部屋の Durable Object（`room.ts`）。部屋のサーバーはゲームの中身を知らない
