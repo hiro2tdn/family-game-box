@@ -3,6 +3,11 @@ import type { ComponentType } from "react";
 /** 勝敗・引き分けと、その理由。winner が null なら引き分け。 */
 export interface GameResult {
   winner: number | null;
+  /**
+   * 勝った席の一覧（任意）。CPU も加わるゲームのように「2人とも勝ち」「2人とも負け」がありうるときに使う。
+   * あれば winner より優先して、自分が入っていれば「あなたの勝ち」、いなければ「あなたの負け」と出す
+   */
+  winners?: number[];
   /** 画面に表示する理由（例：「キャッチ」） */
   reason: string;
 }

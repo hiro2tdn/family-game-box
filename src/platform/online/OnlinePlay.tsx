@@ -393,9 +393,15 @@ export function OnlinePlay(props: Props) {
 
         {result && !ended && (
           <div className="result" role="dialog" aria-label="対局結果">
-            <p className={"result-title" + (result.winner === null ? "" : ` result-p${result.winner}`)}>
-              {result.winner === null ? "引き分け" : result.winner === seat ? "あなたの勝ち" : `${labels[result.winner]}の勝ち`}
-            </p>
+            {result.winners ? (
+              <p className={"result-title" + (result.winners.includes(seat) ? ` result-p${seat}` : "")}>
+                {result.winners.includes(seat) ? "あなたの勝ち" : "あなたの負け"}
+              </p>
+            ) : (
+              <p className={"result-title" + (result.winner === null ? "" : ` result-p${result.winner}`)}>
+                {result.winner === null ? "引き分け" : result.winner === seat ? "あなたの勝ち" : `${labels[result.winner]}の勝ち`}
+              </p>
+            )}
             <p className="result-reason">{result.reason}</p>
             <div className="button-row">
               <button className="btn btn-quiet" onClick={leave}>トップへ</button>
