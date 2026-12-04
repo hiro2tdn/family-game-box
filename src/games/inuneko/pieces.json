@@ -83,11 +83,13 @@
       "looks": [
         {
           "name": "豆柴",
-          "symbol": "🐾"
+          "symbol": "🐾",
+          "icon": "mameshiba.svg"
         },
         {
           "name": "マンチカン",
-          "symbol": "🐾"
+          "symbol": "🐾",
+          "icon": "munchkin.svg"
         }
       ],
       "isKing": false,

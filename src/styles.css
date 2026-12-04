@@ -211,7 +211,9 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 .hand-empty { color: var(--ink-dim); font-size: 0.85rem; opacity: 0.7; }
 .hand-piece { position: relative; width: 52px; height: 52px; padding: 2px; border-radius: 12px; border: 2px solid transparent; background: none; }
 .hand-piece:disabled { cursor: default; }
-.hand-piece.selected { border-color: var(--ink); background: rgba(38, 50, 79, 0.08); }
+.hand-piece.selected { border-color: #e0a800; background: #ffe27a; }
+.hand-piece.selected .piece { filter: drop-shadow(0 0 4px #ffcf33); }
+.hand-piece.selected .piece-body { box-shadow: 0 0 0 3px #ffcf33; }
 .hand-resign { flex: none; display: flex; align-items: center; gap: 6px; font-size: 0.85rem; }
 .btn-small { min-height: 36px; padding: 0 12px; border-radius: 18px; font-size: 0.85rem; }
 .hand-count {
@@ -253,7 +255,10 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 .square > .piece { z-index: 2; }
 .square.last-from { box-shadow: inset 0 0 0 3px rgba(38, 50, 79, 0.22); }
 .square.last-to { box-shadow: inset 0 0 0 3px rgba(38, 50, 79, 0.5); }
-.square.selected { box-shadow: inset 0 0 0 4px var(--ink); }
+/* 選んだ駒：マスを明るい黄色にし、駒に黄色の輪を付けて光らせる（大きさは変えない） */
+.square.selected { background: var(--weave), #ffe27a; box-shadow: inset 0 0 0 4px #e0a800; }
+.square.selected > .piece { filter: drop-shadow(0 0 6px #ffcf33) drop-shadow(0 0 2px #e0a800) drop-shadow(0 3px 0 rgba(38, 50, 79, 0.35)); }
+.square.selected .piece-body { box-shadow: 0 0 0 4px #ffcf33, 0 0 0 7px #fff; }
 .square.target { cursor: pointer; }
 .dot {
   position: absolute;
@@ -265,20 +270,11 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
   border: 3px solid #fff;
   pointer-events: none;
 }
-/* 相手の駒を取れるマス：マスの縁を赤くし、駒の上に赤い的（◎）を重ねる。上下どちらから見ても同じ形 */
-.square.target:has(.piece) { box-shadow: inset 0 0 0 4px var(--alert); background: var(--weave), #f1b7a6; }
-.square:has(.piece) .dot {
-  width: 62%;
-  border-radius: 50%;
-  border: 6px solid var(--alert);
-  background: radial-gradient(circle, var(--alert) 0 22%, rgba(255, 255, 255, 0.55) 23% 100%);
-  box-shadow: 0 0 0 3px #fff, 0 2px 8px rgba(38, 50, 79, 0.35);
-}
 
-/* ---- 駒：将棋らしい五角形。縁の色がチーム、三角が動ける方向 ---- */
+/* ---- 駒：角の丸い四角。縁の色がチーム、三角が動ける方向 ---- */
 .piece {
-  height: 96%;
-  aspect-ratio: 0.9;
+  height: 92%;
+  aspect-ratio: 1;
   /* 中の絵の元の大きさに引っぱられて駒が大きくならないように */
   min-width: 0;
   min-height: 0;
@@ -293,40 +289,26 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
   align-content: center;
   width: 100%;
   height: 100%;
-  clip-path: polygon(50% 0%, 88% 16%, 100% 100%, 0% 100%, 12% 16%);
-  background: #fff;
-  color: var(--ink);
-}
-/* チームの色の縁取り（内側に一回り小さい地を重ねる） */
-.piece-body::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  clip-path: polygon(50% 0%, 88% 16%, 100% 100%, 0% 100%, 12% 16%);
-  background: var(--owner);
-  z-index: 0;
-}
-.piece-body::after {
-  content: "";
-  position: absolute;
-  inset: 5px;
-  clip-path: polygon(50% 0%, 88% 16%, 100% 100%, 0% 100%, 12% 16%);
+  border-radius: 16%;
+  /* 外側の色の縁と、内側の地 */
+  border: 5px solid var(--owner);
   background: #fffdf8;
-  z-index: 0;
+  color: var(--ink);
 }
 .piece-p0 { --owner: var(--p0); --owner-ink: var(--p0-ink); }
 .piece-p1 { --owner: var(--p1); --owner-ink: var(--p1-ink); }
-.piece-symbol { position: relative; z-index: 1; font-size: 2.1rem; line-height: 1; margin-top: 16%; }
+.piece-symbol { position: relative; z-index: 1; font-size: 2.1rem; line-height: 1; }
 .piece-name { position: relative; z-index: 1; font-size: 0.72rem; font-weight: 700; line-height: 1.3; color: var(--ink); }
-.hand .piece-symbol { font-size: 1.5rem; margin-top: 18%; }
-.piece-icon { position: relative; z-index: 1; width: 52%; min-width: 0; height: auto; margin-top: 16%; }
-.hand .piece-icon { width: 60%; margin-top: 18%; }
+.hand .piece-body { border-width: 3px; }
+.hand .piece-symbol { font-size: 1.5rem; }
 .hand .piece-name { display: none; }
+.piece-icon { position: relative; z-index: 1; width: 52%; min-width: 0; height: auto; }
+.hand .piece-icon { width: 64%; }
 /* 動ける方向：外向きの三角 */
 .piece-mark {
   position: absolute;
   z-index: 1;
-  width: 13%;
+  width: 12%;
   aspect-ratio: 1.15;
   clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
   background: var(--owner-ink);
