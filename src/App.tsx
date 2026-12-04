@@ -18,7 +18,7 @@ export function App() {
   const [screen, setScreen] = useState<Screen>({ name: "top" });
   const goTop = () => setScreen({ name: "top" });
   return (
-    <div className="app">
+    <div className={"app" + (screen.name === "play" ? " is-playing" : "")}>
       {screen.name !== "top" && (
         <header className="app-bar">
           <button className="app-bar-home" onClick={goTop}>

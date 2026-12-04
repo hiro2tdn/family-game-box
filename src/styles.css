@@ -1,17 +1,19 @@
 /*
- * かぞくゲームボックス — 「星座早見盤」テーマ
- * 夜空の紙に星図の線。先手は琥珀、後手は空色。
+ * かぞくゲームボックス — 「日なたの縁側」テーマ
+ * 昼の空から芝生へ移る背景に、畳の盤。いぬは琥珀、ねこは青。
  */
 :root {
-  --night: #141d45;      /* 背景の夜空 */
-  --night-deep: #0d1433; /* 背景の下側 */
-  --chart: #213068;      /* 盤のマス */
-  --chart-line: #4a64b8; /* 星図の線 */
-  --paper: #f4f2ff;      /* 文字・駒の地 */
-  --dim: #a9b2df;        /* 補足の文字 */
-  --p0: #ffc23d;         /* 先手：琥珀 */
-  --p1: #74d0ff;         /* 後手：空色 */
-  --alert: #ff8b8b;
+  --sky: #dcedf8;        /* 背景の上側：昼の空 */
+  --lawn: #e9f2d8;       /* 背景の下側：芝生の明るいところ */
+  --ink: #26324f;        /* 文字・畳の縁（へり） */
+  --ink-dim: #5b6787;    /* 補足の文字 */
+  --surface: #ffffff;    /* カード・欄の地 */
+  --tatami: #d9d59c;     /* 盤のマス */
+  --p0: #ec9a22;         /* いぬ：琥珀 */
+  --p0-ink: #9a5b00;
+  --p1: #3f7fc8;         /* ねこ：青 */
+  --p1-ink: #1d4f8c;
+  --alert: #d4463c;
 
   --display: "Dela Gothic One", "Hiragino Sans", "Noto Sans JP", sans-serif;
   --body: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif;
@@ -20,21 +22,11 @@
 * { box-sizing: border-box; }
 html, body, #root { min-height: 100%; margin: 0; }
 body {
-  color: var(--paper);
+  color: var(--ink);
   font-family: var(--body);
   font-weight: 500;
   line-height: 1.6;
-  background-color: var(--night-deep);
-  /* 小さな星を散らした夜空 */
-  background-image:
-    radial-gradient(1px 1px at 12% 18%, rgba(255, 255, 255, 0.7), transparent 60%),
-    radial-gradient(1px 1px at 78% 9%, rgba(255, 255, 255, 0.55), transparent 60%),
-    radial-gradient(1.5px 1.5px at 62% 34%, rgba(255, 255, 255, 0.5), transparent 60%),
-    radial-gradient(1px 1px at 28% 62%, rgba(255, 255, 255, 0.45), transparent 60%),
-    radial-gradient(1px 1px at 88% 71%, rgba(255, 255, 255, 0.5), transparent 60%),
-    radial-gradient(1.5px 1.5px at 8% 88%, rgba(255, 255, 255, 0.4), transparent 60%),
-    linear-gradient(180deg, var(--night) 0%, var(--night-deep) 100%);
-  background-attachment: fixed;
+  background: linear-gradient(180deg, var(--sky) 0%, var(--sky) 35%, var(--lawn) 100%) fixed;
   -webkit-tap-highlight-color: transparent;
 }
 button, input { font: inherit; color: inherit; }
@@ -50,20 +42,25 @@ button:disabled { cursor: default; }
   flex-direction: column;
   padding: calc(env(safe-area-inset-top) + 8px) 16px calc(env(safe-area-inset-bottom) + 16px);
 }
-.app-main { flex: 1; display: flex; flex-direction: column; }
+.app-main { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+
+/* 対局中は画面の高さに収め、スクロールさせない */
+.app.is-playing { height: 100dvh; min-height: 0; overflow: hidden; }
+body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
+.is-playing button { touch-action: manipulation; }
 
 /* ---- 上部バー（トップ以外） ---- */
 .app-bar { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 6px 0 10px; }
-.app-bar-home { background: none; border: 0; padding: 4px 0; font-family: var(--display); font-size: 0.95rem; color: var(--dim); }
+.app-bar-home { background: none; border: 0; padding: 4px 0; font-family: var(--display); font-size: 0.95rem; color: var(--ink-dim); }
 .app-bar-game { font-family: var(--display); font-size: 1.05rem; }
 
 /* ---- ボタン ---- */
 .button-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
 .btn { min-height: 48px; padding: 0 24px; border-radius: 24px; border: 2px solid transparent; font-weight: 700; }
-.btn-primary { background: var(--p0); color: #2c1d00; }
-.btn-quiet { background: transparent; border-color: rgba(244, 242, 255, 0.35); }
-.btn-danger { background: var(--alert); color: #3b0606; }
-.btn-text { background: none; border: 0; color: var(--dim); text-decoration: underline; text-underline-offset: 4px; padding: 8px; }
+.btn-primary { background: var(--ink); color: #fff; }
+.btn-quiet { background: var(--surface); border-color: rgba(38, 50, 79, 0.25); }
+.btn-danger { background: var(--alert); color: #fff; }
+.btn-text { background: none; border: 0; color: var(--ink-dim); text-decoration: underline; text-underline-offset: 4px; padding: 8px; }
 
 /* ---- トップ ---- */
 .top { display: flex; flex-direction: column; padding-top: 28px; }
@@ -71,7 +68,7 @@ button:disabled { cursor: default; }
 .wordmark span { display: block; }
 .wordmark span:first-child { font-size: 3.4rem; color: var(--p0); letter-spacing: 0.04em; }
 .wordmark span:last-child { font-size: 1.9rem; letter-spacing: 0.02em; }
-.top-lead { margin: 14px 0 32px; color: var(--dim); }
+.top-lead { margin: 14px 0 32px; color: var(--ink-dim); }
 
 .game-list { display: grid; gap: 14px; }
 .game-card {
@@ -80,19 +77,18 @@ button:disabled { cursor: default; }
   text-align: left;
   padding: 20px 20px 16px;
   border-radius: 20px;
-  border: 2px solid var(--chart-line);
-  background:
-    radial-gradient(circle at 100% 0%, rgba(116, 208, 255, 0.22), transparent 55%),
-    var(--chart);
+  border: 3px solid var(--ink);
+  background: var(--surface);
+  box-shadow: 0 5px 0 var(--ink);
 }
-.game-card:active { transform: translateY(1px); }
+.game-card:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--ink); }
 .game-card-name { font-family: var(--display); font-size: 1.7rem; line-height: 1.2; }
-.game-card-desc { color: var(--dim); font-size: 0.95rem; }
+.game-card-desc { color: var(--ink-dim); font-size: 0.95rem; }
 .game-card-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; }
-.game-card-mode { font-size: 0.85rem; color: var(--p1); }
-.game-card-play { background: var(--p0); color: #2c1d00; font-weight: 700; border-radius: 18px; padding: 6px 18px; }
+.game-card-mode { font-size: 0.85rem; color: var(--p1-ink); }
+.game-card-play { background: var(--p0); color: var(--ink); font-weight: 700; border-radius: 18px; padding: 6px 18px; }
 
-.join { margin-top: 36px; padding-top: 20px; border-top: 1px dashed rgba(169, 178, 223, 0.35); }
+.join { margin-top: 36px; padding-top: 20px; border-top: 2px dashed rgba(38, 50, 79, 0.2); }
 .join-label { display: block; font-weight: 700; margin-bottom: 8px; }
 .join-row { display: flex; gap: 8px; }
 .join-row input {
@@ -101,20 +97,20 @@ button:disabled { cursor: default; }
   min-height: 48px;
   padding: 0 14px;
   border-radius: 14px;
-  border: 2px solid rgba(169, 178, 223, 0.3);
-  background: rgba(13, 20, 51, 0.6);
+  border: 2px solid rgba(38, 50, 79, 0.25);
+  background: var(--surface);
   font-size: 1.3rem;
   letter-spacing: 0.5em;
 }
-.join-row button { min-height: 48px; padding: 0 18px; border-radius: 14px; border: 2px solid rgba(169, 178, 223, 0.3); background: transparent; }
+.join-row button { min-height: 48px; padding: 0 18px; border-radius: 14px; border: 2px solid rgba(38, 50, 79, 0.25); background: var(--surface); }
 .join-row :disabled { opacity: 0.5; }
-.join-note { margin: 8px 0 0; font-size: 0.85rem; color: var(--dim); }
+.join-note { margin: 8px 0 0; font-size: 0.85rem; color: var(--ink-dim); }
 
 /* ---- 開始前の設定 ---- */
-.setup-desc { color: var(--dim); }
+.setup-desc { color: var(--ink-dim); }
 
 /* ---- 対局 ---- */
-.play { display: flex; flex-direction: column; gap: 10px; }
+.play { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
 .turn {
   align-self: center;
   display: flex;
@@ -124,18 +120,18 @@ button:disabled { cursor: default; }
   border-radius: 20px;
   font-family: var(--display);
   font-size: 1.05rem;
-  background: rgba(13, 20, 51, 0.7);
-  border: 2px solid currentColor;
+  color: #fff;
+  background: var(--ink);
 }
-.turn::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: currentColor; }
-.turn-p0 { color: var(--p0); }
-.turn-p1 { color: var(--p1); }
-.turn.is-over { color: var(--dim); }
+.turn::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--dot, transparent); }
+.turn-p0 { background: var(--p0-ink); --dot: var(--p0); }
+.turn-p1 { background: var(--p1-ink); --dot: #9cc6f2; }
+.turn.is-over { background: var(--ink-dim); }
 .turn.is-over::before { display: none; }
 
-.play-board { position: relative; }
-.play-error { margin: 0; text-align: center; color: var(--alert); }
-.resign { display: flex; gap: 8px; align-items: center; justify-content: center; flex-wrap: wrap; min-height: 48px; }
+.play-board { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.play-error { margin: 0; text-align: center; color: var(--alert); font-weight: 700; }
+.resign { flex: none; display: flex; gap: 8px; align-items: center; justify-content: center; flex-wrap: wrap; min-height: 48px; }
 
 .result {
   position: absolute;
@@ -144,39 +140,41 @@ button:disabled { cursor: default; }
   padding: 22px 16px 18px;
   text-align: center;
   border-radius: 22px;
-  background: rgba(13, 20, 51, 0.94);
-  border: 2px solid var(--chart-line);
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+  background: var(--surface);
+  border: 3px solid var(--ink);
+  box-shadow: 0 6px 0 var(--ink), 0 18px 40px rgba(38, 50, 79, 0.25);
   animation: rise 360ms ease-out;
 }
 .result-title { margin: 0; font-family: var(--display); font-size: 2.2rem; line-height: 1.2; }
-.result-p0 { color: var(--p0); }
-.result-p1 { color: var(--p1); }
-.result-reason { margin: 6px 0 18px; color: var(--dim); }
+.result-p0 { color: var(--p0-ink); }
+.result-p1 { color: var(--p1-ink); }
+.result-reason { margin: 6px 0 18px; color: var(--ink-dim); }
 
 /* ---- いぬねこしょうぎの盤 ---- */
-.inuneko { display: grid; gap: 10px; }
+.inuneko { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+.board-area { flex: 1; min-height: 0; container-type: size; display: grid; place-items: center; }
 
 .hand {
+  flex: none;
   display: flex;
   align-items: center;
   gap: 10px;
   min-height: 64px;
   padding: 6px 12px;
   border-radius: 16px;
-  border: 2px solid transparent;
-  background: rgba(13, 20, 51, 0.55);
+  border: 3px solid transparent;
+  background: rgba(255, 255, 255, 0.7);
 }
 .hand-p0.active { border-color: var(--p0); }
 .hand-p1.active { border-color: var(--p1); }
 /* 向かいに座る人が読めるよう、奥側の持ち駒欄は上下逆さに */
 .hand-far { transform: rotate(180deg); }
-.hand-label { flex: none; font-size: 0.8rem; color: var(--dim); writing-mode: horizontal-tb; }
+.hand-label { flex: none; font-size: 0.8rem; color: var(--ink-dim); }
 .hand-pieces { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
-.hand-empty { color: var(--dim); font-size: 0.85rem; opacity: 0.7; }
+.hand-empty { color: var(--ink-dim); font-size: 0.85rem; opacity: 0.7; }
 .hand-piece { position: relative; width: 52px; height: 52px; padding: 2px; border-radius: 12px; border: 2px solid transparent; background: none; }
 .hand-piece:disabled { cursor: default; }
-.hand-piece.selected { border-color: var(--paper); background: rgba(244, 242, 255, 0.12); }
+.hand-piece.selected { border-color: var(--ink); background: rgba(38, 50, 79, 0.08); }
 .hand-count {
   position: absolute;
   right: -4px;
@@ -186,36 +184,39 @@ button:disabled { cursor: default; }
   border-radius: 11px;
   font-size: 0.75rem;
   font-weight: 700;
-  background: var(--paper);
-  color: var(--night);
+  background: var(--ink);
+  color: #fff;
 }
 
+/* 盤：畳のマスと、紺の縁（へり） */
 .grid {
   position: relative;
+  /* 3列×4段：幅は「残りの幅」と「残りの高さ×3/4」の小さいほう */
+  width: min(100cqw, 75cqh);
   display: grid;
-  gap: 6px;
-  padding: 10px;
-  border-radius: 24px;
-  background: var(--night-deep);
-  border: 2px solid var(--chart-line);
+  gap: 4px;
+  padding: 8px;
+  border-radius: 18px;
+  background: var(--ink);
 }
 .square {
+  --weave: repeating-linear-gradient(0deg, transparent 0 5px, rgba(140, 132, 70, 0.18) 5px 6px);
   position: relative;
   aspect-ratio: 1 / 1;
   display: grid;
   place-items: center;
   padding: 0;
-  border-radius: 14px;
+  border-radius: 8px;
   border: 0;
-  background: rgba(33, 48, 104, 0.72);
+  background: var(--weave), var(--tatami);
 }
 .square > .piece { z-index: 2; }
 /* 相手陣の1段目（トライの目標）は、そこを目指す側の色でうっすら示す */
-.square.goal-p0 { background: linear-gradient(180deg, rgba(255, 194, 61, 0.2), rgba(33, 48, 104, 0.72) 70%); }
-.square.goal-p1 { background: linear-gradient(0deg, rgba(116, 208, 255, 0.2), rgba(33, 48, 104, 0.72) 70%); }
-.square.last-from { box-shadow: inset 0 0 0 2px rgba(244, 242, 255, 0.18); }
-.square.last-to { box-shadow: inset 0 0 0 2px rgba(244, 242, 255, 0.45); }
-.square.selected { box-shadow: inset 0 0 0 3px var(--paper); }
+.square.goal-p0 { background: var(--weave), linear-gradient(180deg, rgba(236, 154, 34, 0.38), var(--tatami) 75%); }
+.square.goal-p1 { background: var(--weave), linear-gradient(0deg, rgba(63, 127, 200, 0.32), var(--tatami) 75%); }
+.square.last-from { box-shadow: inset 0 0 0 3px rgba(38, 50, 79, 0.22); }
+.square.last-to { box-shadow: inset 0 0 0 3px rgba(38, 50, 79, 0.5); }
+.square.selected { box-shadow: inset 0 0 0 4px var(--ink); }
 .square.target { cursor: pointer; }
 .dot {
   position: absolute;
@@ -223,17 +224,17 @@ button:disabled { cursor: default; }
   width: 30%;
   aspect-ratio: 1;
   border-radius: 50%;
-  border: 3px solid var(--paper);
-  box-shadow: 0 0 12px rgba(244, 242, 255, 0.6);
+  background: rgba(38, 50, 79, 0.55);
+  border: 3px solid #fff;
   pointer-events: none;
 }
-.square:has(.piece) .dot { width: 86%; border-radius: 16px; border-color: var(--alert); box-shadow: 0 0 14px rgba(255, 139, 139, 0.6); }
+.square:has(.piece) .dot { width: 92%; border-radius: 12px; background: transparent; border: 4px solid var(--alert); }
 
-/* ---- 駒：将棋らしい五角形。縁の色が持ち主、点が動ける方向 ---- */
+/* ---- 駒：将棋らしい五角形。縁の色がチーム、三角が動ける方向 ---- */
 .piece {
   height: 96%;
   aspect-ratio: 0.9;
-  filter: drop-shadow(0 3px 0 rgba(0, 0, 0, 0.35));
+  filter: drop-shadow(0 3px 0 rgba(38, 50, 79, 0.35));
 }
 .hand .piece { height: 100%; }
 .piece.upside-down { transform: rotate(180deg); }
@@ -245,10 +246,10 @@ button:disabled { cursor: default; }
   width: 100%;
   height: 100%;
   clip-path: polygon(50% 0%, 88% 16%, 100% 100%, 0% 100%, 12% 16%);
-  background: var(--paper);
-  color: var(--night);
+  background: #fff;
+  color: var(--ink);
 }
-/* 持ち主の色の縁取り（内側に一回り小さい地を重ねる） */
+/* チームの色の縁取り（内側に一回り小さい地を重ねる） */
 .piece-body::before {
   content: "";
   position: absolute;
@@ -262,16 +263,16 @@ button:disabled { cursor: default; }
   position: absolute;
   inset: 5px;
   clip-path: polygon(50% 0%, 88% 16%, 100% 100%, 0% 100%, 12% 16%);
-  background: var(--paper);
+  background: #fffdf8;
   z-index: 0;
 }
-.piece-p0 { --owner: var(--p0); }
-.piece-p1 { --owner: var(--p1); }
+.piece-p0 { --owner: var(--p0); --owner-ink: var(--p0-ink); }
+.piece-p1 { --owner: var(--p1); --owner-ink: var(--p1-ink); }
 .piece-symbol { position: relative; z-index: 1; font-size: 2.1rem; line-height: 1; margin-top: 16%; }
-.piece-name { position: relative; z-index: 1; font-size: 0.72rem; font-weight: 700; line-height: 1.3; color: #2d3160; }
+.piece-name { position: relative; z-index: 1; font-size: 0.72rem; font-weight: 700; line-height: 1.3; color: var(--ink); }
 .hand .piece-symbol { font-size: 1.5rem; margin-top: 18%; }
 .hand .piece-name { display: none; }
-/* 動ける方向：外向きの三角（持ち主の色を濃くしたもの） */
+/* 動ける方向：外向きの三角 */
 .piece-mark {
   position: absolute;
   z-index: 1;
@@ -280,8 +281,6 @@ button:disabled { cursor: default; }
   clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
   background: var(--owner-ink);
 }
-.piece-p0 { --owner-ink: #b77900; }
-.piece-p1 { --owner-ink: #1f82b8; }
 /* 成長した駒（柴犬・三毛猫）は名前を朱色に（将棋の成り駒にならう） */
 .piece-grown .piece-name { color: #c4302b; }
 

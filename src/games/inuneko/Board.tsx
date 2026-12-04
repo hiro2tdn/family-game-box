@@ -147,6 +147,8 @@ export function Board({ state, myPlayer, onAction, disabled, playerLabels }: Boa
         selectable={actor === top}
         onSelect={tapHand}
       />
+      {/* 盤は残りの高さと幅の両方に収まる大きさにする（スクロールさせない） */}
+      <div className="board-area">
       <div className="grid" style={{ gridTemplateColumns: `repeat(${COLS}, 1fr)` }}>
         {rows.map((r) =>
           cols.map((c) => {
@@ -180,6 +182,7 @@ export function Board({ state, myPlayer, onAction, disabled, playerLabels }: Boa
             );
           }),
         )}
+      </div>
       </div>
       <Hand
         state={state}
