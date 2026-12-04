@@ -1,41 +1,41 @@
 {
   "pieces": [
     {
-      "id": "sun",
-      "name": "サン",
-      "symbol": "☀",
+      "id": "akita",
+      "name": "秋田犬",
+      "symbol": "🐶",
       "isKing": true,
       "moves": ["N", "NE", "E", "SE", "S", "SW", "W", "NW"],
       "promotesTo": null
     },
     {
-      "id": "moon",
-      "name": "ムーン",
-      "symbol": "☾",
+      "id": "poodle",
+      "name": "プードル",
+      "symbol": "🐩",
       "isKing": false,
       "moves": ["NE", "SE", "SW", "NW"],
       "promotesTo": null
     },
     {
-      "id": "rocket",
-      "name": "ロケット",
-      "symbol": "🚀",
+      "id": "dachshund",
+      "name": "ダックス",
+      "symbol": "🦮",
       "isKing": false,
       "moves": ["N", "E", "S", "W"],
       "promotesTo": null
     },
     {
-      "id": "comet",
-      "name": "コメット",
-      "symbol": "☄",
+      "id": "mameshiba",
+      "name": "豆柴",
+      "symbol": "🐾",
       "isKing": false,
       "moves": ["N"],
-      "promotesTo": "supernova"
+      "promotesTo": "shiba"
     },
     {
-      "id": "supernova",
-      "name": "スーパーノバ",
-      "symbol": "✹",
+      "id": "shiba",
+      "name": "柴犬",
+      "symbol": "🐕",
       "isKing": false,
       "moves": ["N", "NE", "E", "S", "W", "NW"],
       "promotesTo": null

@@ -22,25 +22,25 @@ export interface Cell {
 }
 
 /** 開始オプションはなし */
-export type HoshizoraOptions = Record<string, never>;
+export type OinuOptions = Record<string, never>;
 
-export type HoshizoraAction =
+export type OinuAction =
   | { type: "move"; from: Pos; to: Pos }
   | { type: "drop"; piece: string; to: Pos };
 
-export interface HoshizoraResult {
+export interface OinuResult {
   /** null は引き分け */
   winner: PlayerId | null;
   reason: "catch" | "try" | "repetition";
 }
 
-export interface HoshizoraState {
+export interface OinuState {
   board: (Cell | null)[][];
   /** 持ち駒（未成りの駒id） */
   hands: [string[], string[]];
   turn: PlayerId;
   /** 局面ごとの出現回数（千日手判定用） */
   positions: Record<string, number>;
-  result: HoshizoraResult | null;
+  result: OinuResult | null;
   lastMove: { from: Pos | null; to: Pos } | null;
 }

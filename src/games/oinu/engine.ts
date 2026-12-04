@@ -2,8 +2,8 @@ import piecesJson from "./pieces.json";
 import type {
   Cell,
   Dir,
-  HoshizoraAction,
-  HoshizoraState,
+  OinuAction,
+  OinuState,
   PieceDef,
   PlayerId,
   Pos,
@@ -57,25 +57,25 @@ const inBoard = (r: number, c: number) => r >= 0 && r < ROWS && c >= 0 && c < CO
 
 // ---- 初期状態 ----
 
-export function createInitialState(): HoshizoraState {
+export function createInitialState(): OinuState {
   const board: (Cell | null)[][] = Array.from({ length: ROWS }, () =>
     Array.from({ length: COLS }, () => null),
   );
-  // 後手（上）：ロケット・サン・ムーン／コメット。先手（下）はその 180° 反転。
+  // 後手（上）：ダックス・秋田犬・プードル／豆柴。先手（下）はその 180° 反転。
   board[0] = [
-    { piece: "rocket", owner: 1 },
-    { piece: "sun", owner: 1 },
-    { piece: "moon", owner: 1 },
+    { piece: "dachshund", owner: 1 },
+    { piece: "akita", owner: 1 },
+    { piece: "poodle", owner: 1 },
   ];
-  board[1][1] = { piece: "comet", owner: 1 };
-  board[2][1] = { piece: "comet", owner: 0 };
+  board[1][1] = { piece: "mameshiba", owner: 1 };
+  board[2][1] = { piece: "mameshiba", owner: 0 };
   board[3] = [
-    { piece: "moon", owner: 0 },
-    { piece: "sun", owner: 0 },
-    { piece: "rocket", owner: 0 },
+    { piece: "poodle", owner: 0 },
+    { piece: "akita", owner: 0 },
+    { piece: "dachshund", owner: 0 },
   ];
 
-  const state: HoshizoraState = {
+  const state: OinuState = {
     board,
     hands: [[], []],
     turn: 0,
@@ -87,7 +87,7 @@ export function createInitialState(): HoshizoraState {
   return state;
 }
 
-export function positionKey(s: HoshizoraState): string {
+export function positionKey(s: OinuState): string {
   const b = s.board
     .map((row) => row.map((c) => (c ? `${c.owner}${c.piece}` : "-")).join(","))
     .join("/");
@@ -97,7 +97,7 @@ export function positionKey(s: HoshizoraState): string {
 
 // ---- 合法手 ----
 
-export function movesFrom(state: HoshizoraState, from: Pos): Pos[] {
+export function movesFrom(state: OinuState, from: Pos): Pos[] {
   const cell = state.board[from[0]]?.[from[1]];
   if (!cell) return [];
   const out: Pos[] = [];
@@ -113,16 +113,16 @@ export function movesFrom(state: HoshizoraState, from: Pos): Pos[] {
   return out;
 }
 
-export function dropTargets(state: HoshizoraState): Pos[] {
+export function dropTargets(state: OinuState): Pos[] {
   const out: Pos[] = [];
   for (let r = 0; r < ROWS; r++)
     for (let c = 0; c < COLS; c++) if (!state.board[r][c]) out.push([r, c]);
   return out;
 }
 
-export function legalActions(state: HoshizoraState): HoshizoraAction[] {
+export function legalActions(state: OinuState): OinuAction[] {
   if (state.result) return [];
-  const actions: HoshizoraAction[] = [];
+  const actions: OinuAction[] = [];
   for (let r = 0; r < ROWS; r++) {
     for (let c = 0; c < COLS; c++) {
       const cell = state.board[r][c];
@@ -141,7 +141,7 @@ export function legalActions(state: HoshizoraState): HoshizoraAction[] {
 // ---- 指し手の適用 ----
 
 export type ApplyResult =
-  | { ok: true; state: HoshizoraState }
+  | { ok: true; state: OinuState }
   | { ok: false; reason: string };
 
 const isPos = (p: unknown): p is Pos =>
@@ -151,7 +151,7 @@ const isPos = (p: unknown): p is Pos =>
   Number.isInteger(p[1]) &&
   inBoard(p[0] as number, p[1] as number);
 
-function clone(s: HoshizoraState): HoshizoraState {
+function clone(s: OinuState): OinuState {
   return {
     board: s.board.map((row) => row.map((c) => (c ? { ...c } : null))),
     hands: [[...s.hands[0]], [...s.hands[1]]],
@@ -163,8 +163,8 @@ function clone(s: HoshizoraState): HoshizoraState {
 }
 
 export function applyAction(
-  state: HoshizoraState,
-  action: HoshizoraAction,
+  state: OinuState,
+  action: OinuAction,
   player: PlayerId,
 ): ApplyResult {
   if (state.result) return { ok: false, reason: "対局はすでに終了しています" };
@@ -230,7 +230,7 @@ export function applyAction(
   return { ok: true, state: s };
 }
 
-function kingOnGoal(s: HoshizoraState, owner: PlayerId): boolean {
+function kingOnGoal(s: OinuState, owner: PlayerId): boolean {
   const row = s.board[goalRow(owner)];
   return row.some((c) => c && c.owner === owner && pieceDef(c.piece).isKing);
 }

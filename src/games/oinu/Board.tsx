@@ -1,20 +1,20 @@
 import { useMemo, useState } from "react";
 import type { BoardProps } from "../../platform/types";
 import { COLS, movesFrom, dropTargets, pieceDef, ROWS } from "./engine";
-import type { Dir, HoshizoraAction, HoshizoraState, PlayerId, Pos } from "./types";
+import type { Dir, OinuAction, OinuState, PlayerId, Pos } from "./types";
 
 type Selection = { kind: "cell"; pos: Pos } | { kind: "hand"; piece: string } | null;
 
-/** 動ける方向の印の位置（駒の向きを基準とした、駒の中での位置 %） */
-const MARK_POS: Record<Dir, [number, number]> = {
-  N: [50, 17],
-  NE: [79, 30],
-  E: [86, 58],
-  SE: [84, 86],
-  S: [50, 88],
-  SW: [16, 86],
-  W: [14, 58],
-  NW: [21, 30],
+/** 動ける方向の印：駒の中での位置（%）と、外向きの角度（度）。駒の向きが基準 */
+const MARKS: Record<Dir, { x: number; y: number; angle: number }> = {
+  N: { x: 50, y: 14, angle: 0 },
+  NE: { x: 80, y: 27, angle: 45 },
+  E: { x: 88, y: 56, angle: 90 },
+  SE: { x: 86, y: 87, angle: 135 },
+  S: { x: 50, y: 89, angle: 180 },
+  SW: { x: 14, y: 87, angle: 225 },
+  W: { x: 12, y: 56, angle: 270 },
+  NW: { x: 20, y: 27, angle: 315 },
 };
 
 function PieceFace({ id, owner, upsideDown }: { id: string; owner: PlayerId; upsideDown: boolean }) {
@@ -27,7 +27,11 @@ function PieceFace({ id, owner, upsideDown }: { id: string; owner: PlayerId; ups
     >
       <span className="piece-body">
         {def.moves.map((d) => (
-          <span key={d} className="piece-mark" style={{ left: `${MARK_POS[d][0]}%`, top: `${MARK_POS[d][1]}%` }} />
+          <span
+            key={d}
+            className="piece-mark"
+            style={{ left: `${MARKS[d].x}%`, top: `${MARKS[d].y}%`, transform: `translate(-50%, -50%) rotate(${MARKS[d].angle}deg)` }}
+          />
         ))}
         <span className="piece-symbol" aria-hidden>{def.symbol}</span>
         <span className="piece-name" aria-hidden>{def.name}</span>
@@ -45,7 +49,7 @@ function Hand({
   selectable,
   onSelect,
 }: {
-  state: HoshizoraState;
+  state: OinuState;
   owner: PlayerId;
   upsideDown: boolean;
   label: string;
@@ -78,7 +82,7 @@ function Hand({
   );
 }
 
-export function Board({ state, myPlayer, onAction, disabled, playerLabels }: BoardProps<HoshizoraState, HoshizoraAction>) {
+export function Board({ state, myPlayer, onAction, disabled, playerLabels }: BoardProps<OinuState, OinuAction>) {
   const [selection, setSelection] = useState<Selection>(null);
 
   // 自分が後手のときは盤を 180° 回して、自分の駒が手前に見えるようにする
@@ -114,7 +118,7 @@ export function Board({ state, myPlayer, onAction, disabled, playerLabels }: Boa
     if (actor === null) return;
     const cell = state.board[r][c];
     if (selection && targets.has(`${r},${c}`)) {
-      const action: HoshizoraAction =
+      const action: OinuAction =
         selection.kind === "cell"
           ? { type: "move", from: selection.pos, to: [r, c] }
           : { type: "drop", piece: selection.piece, to: [r, c] };
@@ -132,7 +136,7 @@ export function Board({ state, myPlayer, onAction, disabled, playerLabels }: Boa
 
   const last = state.lastMove;
   return (
-    <div className="hoshizora">
+    <div className="oinu">
       <Hand
         state={state}
         owner={top}
@@ -143,12 +147,6 @@ export function Board({ state, myPlayer, onAction, disabled, playerLabels }: Boa
         onSelect={tapHand}
       />
       <div className="grid" style={{ gridTemplateColumns: `repeat(${COLS}, 1fr)` }}>
-        <svg className="grid-lines" viewBox="0 0 300 400" preserveAspectRatio="none" aria-hidden>
-          <circle cx="150" cy="200" r="190" />
-          <circle cx="150" cy="200" r="120" />
-          <line x1="150" y1="0" x2="150" y2="400" />
-          <line x1="0" y1="200" x2="300" y2="200" />
-        </svg>
         {rows.map((r) =>
           cols.map((c) => {
             const cell = state.board[r][c];
