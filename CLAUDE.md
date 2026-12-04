@@ -40,7 +40,7 @@
 
 1. `src/games/<id>/` に `GameModule` を満たすモジュールを作る（`name`・`description`・`howToPlay`・`playerNames`・開始オプションと `OptionsEditor`・`Board` など）
 2. `src/platform/registry.ts` の `GAMES` に1行足す。部屋の中のゲーム選択とトップページの「遊べるゲーム」に自動で並ぶ
-3. ルールは決定的に動くこと（乱数はシードから）。`Board` は `myPlayer`（自分の席）に合わせて向きを変え、手番表示と投了ボタン（`ResignButton` で `onResign` を呼ぶ）を自分の側に置く。開始オプションの選択は `ChoiceGroup` で作れる。見た目は `src/games/<id>/style.css` に書く
+3. ルールは決定的に動くこと（乱数はシードから）。`Board` は `myPlayer`（自分の席）に合わせて向きを変え、手番表示と投了ボタン（`ResignButton` で `onResign` を呼ぶ。投了のないゲームでは置かない）を自分の側に置く。開始オプションの選択は `ChoiceGroup` で作れる。見た目は `src/games/<id>/style.css` に書く
 4. ルールのテストを `tests/` に足し（`tests/harness.ts` の `test`・`done` を使う）、`package.json` の `test` に追加する
 5. ゲームの仕様書を `docs/games/<id>.md` に書き（`docs/games/inuneko.md` を参考に）、`docs/spec.md` の第3章の一覧に足す
 

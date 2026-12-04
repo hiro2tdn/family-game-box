@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { BoardProps } from "../../platform/types";
 import { sound } from "../../platform/sound";
-import { ResignButton } from "../../platform/ui/ResignButton";
 import { CHARACTER_ICONS } from "../../characters";
 import {
   actorPos,
@@ -96,7 +95,7 @@ function Guide({ state, focus, onClose }: { state: MugioState; focus: CardKind |
   );
 }
 
-export function Board({ state, myPlayer, onAction, onResign, disabled }: BoardProps<MugioState, MugioAction>) {
+export function Board({ state, myPlayer, onAction, disabled }: BoardProps<MugioState, MugioAction>) {
   const me = myPlayer === null ? actorPos(state) : posOfSeat(state, myPlayer);
   const n = state.players.length;
   const name = (pos: number) => renderText(state, `@${pos}`, me);
@@ -248,7 +247,6 @@ export function Board({ state, myPlayer, onAction, onResign, disabled }: BoardPr
           <strong className="mg-prompt" aria-live="polite">{prompt}</strong>
           {state.players[me]?.ally && <span className="mg-tag">味方</span>}
           <button type="button" className="btn-text mg-help" onClick={() => setGuide({ focus: selKind })}>カードの説明</button>
-          {!state.result && myPlayer !== null && <ResignButton onResign={() => onResign(myPlayer)} />}
         </div>
 
         {selDef && selKind && (
