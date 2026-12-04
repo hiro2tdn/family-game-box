@@ -113,7 +113,7 @@ export function OnlinePlay(props: Props) {
       : defaultLobby(),
   );
   const [message, setMessage] = useState<string | null>(null);
-  /** 下のメニューで確かめている操作（部屋を出る／ゲームをやめる） */
+  /** 下のメニューで確かめている操作（部屋を出る／対局の途中で部屋に戻る） */
   const [confirm, setConfirm] = useState<"exit" | "quit" | null>(null);
   const [lostAt, setLostAt] = useState<number | null>(null);
   const [now, setNow] = useState(Date.now());
@@ -235,7 +235,7 @@ export function OnlinePlay(props: Props) {
           break;
         }
         case "setup": {
-          // 対局の途中で誰かが「ゲームをやめる」を押したときは、誰がやめたかを知らせる
+          // 対局の途中で誰かが「部屋に戻る」を押したときは、誰がやめたかを知らせる
           const quitter = typeof msg.by === "number" ? msg.by : null;
           const playing = cur && quitter !== null && !replay(findGame(cur.session.gameId)!, cur.session).result;
           setMatch(null);
@@ -528,7 +528,7 @@ export function OnlinePlay(props: Props) {
         </>
       ) : confirm === "quit" && canQuit ? (
         <>
-          <span>ゲームをやめて部屋に戻る？</span>
+          <span>対局をやめて部屋に戻る？</span>
           <button className="btn btn-danger btn-small" onClick={() => backToSetup(true)} disabled={!online}>はい</button>
           <button className="btn btn-quiet btn-small" onClick={() => setConfirm(null)}>続ける</button>
         </>
@@ -543,9 +543,9 @@ export function OnlinePlay(props: Props) {
               </span>
             )}
           </span>
-          {/* 対局中は部屋を直接出られない。まず「ゲームをやめる」で部屋の中の設定に戻る */}
+          {/* 対局中は部屋を直接出られない。まず「部屋に戻る」で部屋の中の設定に戻る */}
           {canQuit ? (
-            <button className="btn-text" onClick={() => setConfirm("quit")} disabled={!online}>ゲームをやめる</button>
+            <button className="btn-text" onClick={() => setConfirm("quit")} disabled={!online}>部屋に戻る</button>
           ) : canBack ? (
             <button className="btn-text" onClick={() => backToSetup()} disabled={!online}>部屋に戻る</button>
           ) : (
