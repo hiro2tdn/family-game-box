@@ -139,6 +139,7 @@ button:disabled { cursor: default; }
 
 .result {
   position: absolute;
+  z-index: 10;
   inset: 22% 6% auto;
   padding: 22px 16px 18px;
   text-align: center;
