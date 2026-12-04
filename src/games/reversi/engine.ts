@@ -2,8 +2,8 @@ import type { PlayerId, Pos, ReversiAction, ReversiState, Stone } from "./types"
 
 export const SIZE = 8;
 
-/** チーム名（席番号順）。席0＝黒（先に打つ）、席1＝白 */
-export const TEAM_NAMES = ["くろ", "しろ"];
+/** 石の色の呼び名（席番号順）。席0＝黒（先に打つ）、席1＝白 */
+export const COLOR_NAMES = ["くろ", "しろ"];
 
 export const other = (p: PlayerId): PlayerId => (p === 0 ? 1 : 0);
 const inBoard = (r: number, c: number) => r >= 0 && r < SIZE && c >= 0 && c < SIZE;
