@@ -154,8 +154,8 @@ button:disabled { cursor: default; }
 .result-p1 { color: var(--p1); }
 .result-reason { margin: 6px 0 18px; color: var(--dim); }
 
-/* ---- お犬将棋の盤 ---- */
-.oinu { display: grid; gap: 10px; }
+/* ---- いぬねこしょうぎの盤 ---- */
+.inuneko { display: grid; gap: 10px; }
 
 .hand {
   display: flex;
@@ -282,8 +282,8 @@ button:disabled { cursor: default; }
 }
 .piece-p0 { --owner-ink: #b77900; }
 .piece-p1 { --owner-ink: #1f82b8; }
-/* 成長した柴犬は名前を赤く（将棋の成り駒の朱色にならう） */
-.piece-shiba .piece-name { color: #c4302b; }
+/* 成長した駒（柴犬・三毛猫）は名前を朱色に（将棋の成り駒にならう） */
+.piece-grown .piece-name { color: #c4302b; }
 
 /* 指した駒が置かれたときの小さな動き */
 .square.last-to > .piece:not(.upside-down) { animation: land 220ms ease-out; }

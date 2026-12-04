@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import type { BoardProps } from "../../platform/types";
 import { COLS, movesFrom, dropTargets, pieceDef, ROWS } from "./engine";
-import type { Dir, OinuAction, OinuState, PlayerId, Pos } from "./types";
+import type { Dir, InunekoAction, InunekoState, PlayerId, Pos } from "./types";
 
 type Selection = { kind: "cell"; pos: Pos } | { kind: "hand"; piece: string } | null;
 
@@ -19,11 +19,12 @@ const MARKS: Record<Dir, { x: number; y: number; angle: number }> = {
 
 function PieceFace({ id, owner, upsideDown }: { id: string; owner: PlayerId; upsideDown: boolean }) {
   const def = pieceDef(id);
+  const look = def.looks[owner];
   return (
     <span
       className={`piece piece-p${owner} piece-${id}` + (upsideDown ? " upside-down" : "")}
       role="img"
-      aria-label={def.name}
+      aria-label={look.name}
     >
       <span className="piece-body">
         {def.moves.map((d) => (
@@ -33,8 +34,8 @@ function PieceFace({ id, owner, upsideDown }: { id: string; owner: PlayerId; ups
             style={{ left: `${MARKS[d].x}%`, top: `${MARKS[d].y}%`, transform: `translate(-50%, -50%) rotate(${MARKS[d].angle}deg)` }}
           />
         ))}
-        <span className="piece-symbol" aria-hidden>{def.symbol}</span>
-        <span className="piece-name" aria-hidden>{def.name}</span>
+        <span className="piece-symbol" aria-hidden>{look.symbol}</span>
+        <span className="piece-name" aria-hidden>{look.name}</span>
       </span>
     </span>
   );
@@ -49,7 +50,7 @@ function Hand({
   selectable,
   onSelect,
 }: {
-  state: OinuState;
+  state: InunekoState;
   owner: PlayerId;
   upsideDown: boolean;
   label: string;
@@ -82,7 +83,7 @@ function Hand({
   );
 }
 
-export function Board({ state, myPlayer, onAction, disabled, playerLabels }: BoardProps<OinuState, OinuAction>) {
+export function Board({ state, myPlayer, onAction, disabled, playerLabels }: BoardProps<InunekoState, InunekoAction>) {
   const [selection, setSelection] = useState<Selection>(null);
 
   // 自分が後手のときは盤を 180° 回して、自分の駒が手前に見えるようにする
@@ -118,7 +119,7 @@ export function Board({ state, myPlayer, onAction, disabled, playerLabels }: Boa
     if (actor === null) return;
     const cell = state.board[r][c];
     if (selection && targets.has(`${r},${c}`)) {
-      const action: OinuAction =
+      const action: InunekoAction =
         selection.kind === "cell"
           ? { type: "move", from: selection.pos, to: [r, c] }
           : { type: "drop", piece: selection.piece, to: [r, c] };
@@ -136,7 +137,7 @@ export function Board({ state, myPlayer, onAction, disabled, playerLabels }: Boa
 
   const last = state.lastMove;
   return (
-    <div className="oinu">
+    <div className="inuneko">
       <Hand
         state={state}
         owner={top}
@@ -169,7 +170,7 @@ export function Board({ state, myPlayer, onAction, disabled, playerLabels }: Boa
                 onClick={() => tapCell(r, c)}
                 aria-label={
                   `${"ABC"[c]}${r + 1}` +
-                  (cell ? ` ${playerLabels[cell.owner]}の${pieceDef(cell.piece).name}` : " 空き") +
+                  (cell ? ` ${pieceDef(cell.piece).looks[cell.owner].name}（${playerLabels[cell.owner]}）` : " 空き") +
                   (targets.has(key) ? "（ここに指せます）" : "")
                 }
               >

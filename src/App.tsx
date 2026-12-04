@@ -9,8 +9,10 @@ type Screen =
   | { name: "setup"; game: AnyGameModule; options: unknown }
   | { name: "play"; game: AnyGameModule; session: Session };
 
-// 席ごとの表示名（部屋成立時にランダムで先手・後手を決める処理はフェーズ2で追加）
-const PLAYER_LABELS = ["先手", "後手"];
+// 席ごとの表示名の既定値（ゲームが playerNames を持っていればそちらを使う）
+// 部屋成立時にランダムで先手・後手を決める処理はフェーズ2で追加
+const DEFAULT_LABELS = ["先手", "後手"];
+const labelsOf = (game: AnyGameModule) => game.playerNames ?? DEFAULT_LABELS;
 
 export function App() {
   const [screen, setScreen] = useState<Screen>({ name: "top" });
@@ -105,6 +107,7 @@ function SetupScreen(props: {
 }) {
   const { game } = props;
   const Editor = game.OptionsEditor;
+  const PLAYER_LABELS = labelsOf(game);
   return (
     <section className="setup">
       <p className="setup-desc">{game.description}</p>
@@ -131,6 +134,7 @@ function PlayScreen(props: {
   const { state, result } = replayed;
   const turn = game.getTurn(state);
   const Board = game.Board;
+  const PLAYER_LABELS = labelsOf(game);
 
   function handleAction(action: unknown) {
     // ローカル対戦では、いまの手番のプレイヤーの手として扱う
