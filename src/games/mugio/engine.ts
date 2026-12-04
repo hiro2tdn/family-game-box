@@ -491,34 +491,34 @@ function play(s: MugioState, pos: number, card: number, target?: number, giveMug
   endTurn(s);
 }
 
+/** 1枚交換：actor が give を、target が back を渡し合う */
 function resolveTrade(s: MugioState, actor: number, target: number, give: number, back: number) {
-  const p = { actor, target, give };
-  const a = s.players[p.actor];
-  const b = s.players[p.target];
-  removeCard(a, p.give);
+  const a = s.players[actor];
+  const b = s.players[target];
+  removeCard(a, give);
   removeCard(b, back);
   addCard(a, back);
-  addCard(b, p.give);
+  addCard(b, give);
   s.log.push({
-    text: `@${p.actor}と@${p.target}が1枚ずつ交換した`,
+    text: `@${actor}と@${target}が1枚ずつ交換した`,
     quiet: true,
     moves: [
-      [p.actor, p.target],
-      [p.target, p.actor],
+      [actor, target],
+      [target, actor],
     ],
   });
   s.log.push({
-    text: `@${p.target}に${q(kindOf(s, p.give))}を渡して、${q(kindOf(s, back))}をもらった`,
-    to: [p.actor],
-    swap: { gave: p.give, to: p.target, got: back, from: p.target },
+    text: `@${target}に${q(kindOf(s, give))}を渡して、${q(kindOf(s, back))}をもらった`,
+    to: [actor],
+    swap: { gave: give, to: target, got: back, from: target },
   });
   s.log.push({
-    text: `@${p.actor}に${q(kindOf(s, back))}を渡して、${q(kindOf(s, p.give))}をもらった`,
-    to: [p.target],
-    swap: { gave: back, to: p.actor, got: p.give, from: p.actor },
+    text: `@${actor}に${q(kindOf(s, back))}を渡して、${q(kindOf(s, give))}をもらった`,
+    to: [target],
+    swap: { gave: back, to: actor, got: give, from: actor },
   });
-  if (kindOf(s, p.give) === "mugio") s.memo[p.actor] = p.target;
-  if (kindOf(s, back) === "mugio") s.memo[p.target] = p.actor;
+  if (kindOf(s, give) === "mugio") s.memo[actor] = target;
+  if (kindOf(s, back) === "mugio") s.memo[target] = actor;
 }
 
 /** みんな前へ1枚：全員が chosen[i] を一つ前の番の人に渡す（全員同時） */
