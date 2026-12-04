@@ -166,7 +166,8 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
   display: flex;
   align-items: center;
   gap: 10px;
-  min-height: 64px;
+  /* 持ち駒の有無や投了の確認で高さが変わらないよう固定（盤がずれないように） */
+  height: 72px;
   padding: 6px 12px;
   border-radius: 16px;
   border: 3px solid transparent;
@@ -183,7 +184,7 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 .hand-label strong { font-family: var(--display); font-weight: 400; font-size: 1.05rem; color: var(--ink); }
 .hand-label span { font-size: 0.75rem; }
 .hand.active .hand-label strong { font-size: 1.3rem; color: var(--owner-ink); }
-.hand-pieces { flex: 1; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.hand-pieces { flex: 1; min-width: 0; display: flex; gap: 6px; flex-wrap: nowrap; align-items: center; overflow: hidden; }
 .hand-empty { color: var(--ink-dim); font-size: 0.85rem; opacity: 0.7; }
 .hand-piece { position: relative; width: 52px; height: 52px; padding: 2px; border-radius: 12px; border: 2px solid transparent; background: none; }
 .hand-piece:disabled { cursor: default; }
