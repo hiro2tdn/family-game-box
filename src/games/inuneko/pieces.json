@@ -1,57 +1,122 @@
 {
   "teams": [
-    { "id": "dog", "name": "いぬ" },
-    { "id": "cat", "name": "ねこ" }
+    {
+      "id": "dog",
+      "name": "いぬ"
+    },
+    {
+      "id": "cat",
+      "name": "ねこ"
+    }
   ],
   "pieces": [
     {
       "id": "king",
       "looks": [
-        { "name": "秋田犬", "symbol": "🐶" },
-        { "name": "メインクーン", "symbol": "🐱" }
+        {
+          "name": "むぎお",
+          "symbol": "🐶",
+          "icon": "mugio.svg"
+        },
+        {
+          "name": "メインクーン",
+          "symbol": "🐱"
+        }
       ],
       "isKing": true,
-      "moves": ["N", "NE", "E", "SE", "S", "SW", "W", "NW"],
+      "moves": [
+        "N",
+        "NE",
+        "E",
+        "SE",
+        "S",
+        "SW",
+        "W",
+        "NW"
+      ],
       "promotesTo": null
     },
     {
       "id": "diagonal",
       "looks": [
-        { "name": "プードル", "symbol": "🐩" },
-        { "name": "シャム", "symbol": "🐈" }
+        {
+          "name": "プードル",
+          "symbol": "🐩"
+        },
+        {
+          "name": "シャム",
+          "symbol": "🐈"
+        }
       ],
       "isKing": false,
-      "moves": ["NE", "SE", "SW", "NW"],
+      "moves": [
+        "NE",
+        "SE",
+        "SW",
+        "NW"
+      ],
       "promotesTo": null
     },
     {
       "id": "straight",
       "looks": [
-        { "name": "ダックス", "symbol": "🦮" },
-        { "name": "黒猫", "symbol": "🐈‍⬛" }
+        {
+          "name": "ダックス",
+          "symbol": "🦮"
+        },
+        {
+          "name": "ボンベイ",
+          "symbol": "🐈‍⬛"
+        }
       ],
       "isKing": false,
-      "moves": ["N", "E", "S", "W"],
+      "moves": [
+        "N",
+        "E",
+        "S",
+        "W"
+      ],
       "promotesTo": null
     },
     {
       "id": "pup",
       "looks": [
-        { "name": "豆柴", "symbol": "🐾" },
-        { "name": "子猫", "symbol": "🐾" }
+        {
+          "name": "豆柴",
+          "symbol": "🐾"
+        },
+        {
+          "name": "子猫",
+          "symbol": "🐾"
+        }
       ],
       "isKing": false,
-      "moves": ["N"],
+      "moves": [
+        "N"
+      ],
       "promotesTo": "grown"
     },
     {
       "id": "grown",
       "looks": [
-        { "name": "柴犬", "symbol": "🐕" },
-        { "name": "三毛猫", "symbol": "😺" }
+        {
+          "name": "柴犬",
+          "symbol": "🐕"
+        },
+        {
+          "name": "三毛猫",
+          "symbol": "😺"
+        }
       ],
       "isKing": false,
-      "moves": ["N", "NE", "E", "S", "W", "NW"],
+      "moves": [
+        "N",
+        "NE",
+        "E",
+        "S",
+        "W",
+        "NW"
+      ],
       "promotesTo": null
     }
   ]
