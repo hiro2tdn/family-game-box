@@ -34,25 +34,40 @@ export const CARD_DEFS: Record<CardKind, CardDef> = {
   nap: { name: "なにもなし", symbol: "☀️", text: "何も起きません。", target: false, give: false, tone: "plain" },
 };
 
-/** 配るカードのもと。人数 × 4 枚を前から使う（どの人数でも、スタート・むぎお・ずばり当てる・当てられガードは入る） */
-export const DECK_ORDER: CardKind[] = [
-  "start", "mugio", "found", "sleep", "ally", "trade", "peek", "pass", "sniff", "lottery", "secret", "nap", // 3人
-  "found", "trade", "ally", "nap", // 4人
-  "sleep", "pass", "peek", "found", // 5人
-  "trade", "sniff", "lottery", "nap", // 6人
-];
-
 /**
- * バランスの調整（CPU どうしのシミュレーションで、むぎおが逃げきる割合が4〜5割になるように）。
- * 4人では「ずばり当てる」1枚を「なにもなし」に、5・6人では「むぎおの味方」に入れかえる
+ * 配るカード＝人数ごとの「必ず入るカード」＋「ランダムに引くカード」。
+ * 合わせて 人数×4 枚。ランダムな分は山（POOL）からシードで引くので、毎回中身が変わる
  */
-const SWAP: Record<number, CardKind | undefined> = { 4: "nap", 5: "ally", 6: "ally" };
+const BASE: CardKind[] = ["start", "mugio", "found", "sleep"];
+export const REQUIRED: Record<number, CardKind[]> = {
+  3: [...BASE],
+  4: [...BASE, "ally"],
+  5: [...BASE, "ally", "ally"],
+  6: [...BASE, "found", "ally", "ally", "sleep", "sleep"],
+};
 
-/** その人数で配るカード */
-export function deckFor(n: number): CardKind[] {
-  const deck = DECK_ORDER.slice(0, n * HAND_SIZE);
-  const to = SWAP[n];
-  if (to) deck[deck.lastIndexOf("found")] = to;
+/** ランダムに引く山（種類ごとの枚数）。ここから 人数×4 −「必ず入るカード」の枚数だけ引く */
+export const POOL: Partial<Record<CardKind, number>> = {
+  found: 1,
+  sleep: 1,
+  ally: 2,
+  trade: 3,
+  pass: 2,
+  lottery: 2,
+  peek: 2,
+  sniff: 2,
+  secret: 2,
+  nap: 5,
+};
+
+/** その人数で配るカード。`rand` は 0 以上 1 未満の乱数（シードから） */
+export function deckFor(n: number, rand: () => number): CardKind[] {
+  const required = REQUIRED[n] ?? REQUIRED[MIN_TABLE];
+  const pool = (Object.entries(POOL) as [CardKind, number][]).flatMap(([k, c]) => Array<CardKind>(c).fill(k));
+  const deck = [...required];
+  while (deck.length < n * HAND_SIZE && pool.length > 0) {
+    deck.push(pool.splice(Math.floor(rand() * pool.length), 1)[0]);
+  }
   return deck;
 }
 
@@ -190,7 +205,7 @@ export function createInitialState(options: MugioOptions, seed: number, humanCou
   const n = humans + cpus;
   const s: MugioState = {
     players: [],
-    cards: deckFor(n),
+    cards: [],
     turn: 0,
     turnsTaken: 0,
     pending: null,
@@ -199,6 +214,8 @@ export function createInitialState(options: MugioOptions, seed: number, humanCou
     result: null,
     memo: Array(n).fill(null),
   };
+  // 配るカード（必ず入るカード＋ランダムに引くカード）をシードで決める
+  s.cards = deckFor(n, () => random(s));
   // 席順（人の場所）をシードで決める
   const order = shuffle(s, [...Array.from({ length: humans }, (_, i) => i), ...CPU_NAMES.slice(0, cpus)]);
   s.players = order.map(

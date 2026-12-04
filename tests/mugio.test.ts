@@ -10,7 +10,9 @@ import {
   holderOf,
   needsGive,
   playableCards,
+  POOL,
   posOfSeat,
+  REQUIRED,
   targetsFor,
   visibleLog,
   winnerSeats,
@@ -229,17 +231,33 @@ test("どんな配りでも最後まで進み、必ず決着する（人もラ�
   console.log(`    決着：見つかった ${outcomes.caught} / 逃げきった ${outcomes.escaped}`);
 });
 
-test("配るカード：人数×4枚。バランス調整で「ずばり当てる」の枚数を人数ごとに変える", () => {
-  const count = (n: number, k: CardKind) => deckFor(n).filter((c) => c === k).length;
+test("配るカード：人数ごとの必ず入るカード＋山からランダム。合わせて人数×4枚", () => {
+  const poolCount = (k: CardKind) => POOL[k] ?? 0;
   for (let n = 3; n <= 6; n++) {
-    assert.equal(deckFor(n).length, n * 4);
-    for (const k of ["start", "mugio", "found", "sleep"] as CardKind[]) assert.ok(count(n, k) >= 1);
-    assert.equal(count(n, "start"), 1);
-    assert.equal(count(n, "mugio"), 1);
+    const seen = new Set<string>();
+    for (let seed = 1; seed <= 50; seed++) {
+      const s = createInitialState({ cpus: n - 2 }, seed, 2);
+      assert.equal(s.cards.length, n * 4);
+      const count = (k: CardKind) => s.cards.filter((c) => c === k).length;
+      assert.equal(count("start"), 1);
+      assert.equal(count("mugio"), 1);
+      // 必ず入るカードはそろっていて、それ以外は山の枚数をこえない
+      const req = (k: CardKind) => REQUIRED[n].filter((c) => c === k).length;
+      for (const k of new Set([...REQUIRED[n], ...s.cards])) {
+        assert.ok(count(k) >= req(k), `${n}人 ${k} が足りない`);
+        assert.ok(count(k) <= req(k) + poolCount(k), `${n}人 ${k} が多すぎる`);
+      }
+      seen.add([...s.cards].sort().join());
+      // 同じシードなら同じカード（どの端末でも同じになる）
+      assert.deepEqual(createInitialState({ cpus: n - 2 }, seed, 2).cards, s.cards);
+    }
+    assert.ok(seen.size > 5, `${n}人：ゲームごとにカードの中身が変わる（${seen.size}通り）`);
   }
-  assert.deepEqual([3, 4, 5, 6].map((n) => count(n, "found")), [1, 1, 2, 2]);
-  assert.deepEqual([3, 4, 5, 6].map((n) => count(n, "ally")), [1, 2, 3, 3]);
-  assert.deepEqual([3, 4, 5, 6].map((n) => count(n, "nap")), [1, 3, 2, 3]);
+  // 山が足りること
+  const poolSize = Object.values(POOL).reduce((a, b) => a + (b ?? 0), 0);
+  for (let n = 3; n <= 6; n++) assert.ok(REQUIRED[n].length + poolSize >= n * 4);
+  // deckFor は渡した乱数だけで決まる
+  assert.deepEqual(deckFor(4, () => 0), deckFor(4, () => 0));
 });
 
 test("人数に合わせて CPU の人数を3〜6人に収める", () => {
