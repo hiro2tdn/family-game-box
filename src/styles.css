@@ -161,6 +161,8 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
   border: 3px solid var(--ink);
   box-shadow: 0 5px 0 var(--ink);
 }
+.invite { display: grid; gap: 10px; justify-items: center; width: 100%; }
+.invite-url { margin: 0; font-size: 0.85rem; color: var(--ink-dim); word-break: break-all; }
 .room-code-small { font-size: 2rem; padding: 6px 4px 6px 12px; box-shadow: 0 3px 0 var(--ink); }
 .online-status { display: flex; gap: 12px; color: var(--ink-dim); }
 

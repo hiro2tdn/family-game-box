@@ -201,8 +201,9 @@ export function OnlinePlay(props: Props) {
       <section className="online-center">
         {isHost ? (
           <>
-            <p className="online-text">相手にこの部屋コードを伝えてください</p>
+            <p className="online-text">相手にこのリンクか部屋コードを送ってください</p>
             <p className="room-code" aria-label={`部屋コード ${props.code}`}>{props.code}</p>
+            <InviteButtons code={props.code} gameName={game.name} />
             <p className="online-text">
               {phase === "linking" ? "相手が入りました。つないでいます…" : "相手が入るのを待っています…"}
             </p>
@@ -335,5 +336,42 @@ export function OnlinePlay(props: Props) {
         )}
       </div>
     </section>
+  );
+}
+
+/** 招待リンクを送る（共有メニュー／コピー） */
+function InviteButtons({ code, gameName }: { code: string; gameName: string }) {
+  const [copied, setCopied] = useState(false);
+  const url = `${location.origin}/?room=${code}`;
+  const text = `${gameName}で対戦しよう！部屋コード ${code}`;
+  const canShare = typeof navigator.share === "function";
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      window.prompt("このリンクを相手に送ってください", url);
+    }
+  }
+
+  return (
+    <div className="invite">
+      <p className="invite-url">{url}</p>
+      <div className="button-row">
+        {canShare && (
+          <button
+            className="btn btn-primary"
+            onClick={() => navigator.share({ title: gameName, text, url }).catch(() => undefined)}
+          >
+            LINE などで送る
+          </button>
+        )}
+        <button className="btn btn-quiet" onClick={copy}>
+          {copied ? "コピーしました" : "リンクをコピー"}
+        </button>
+      </div>
+    </div>
   );
 }
