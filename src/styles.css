@@ -270,15 +270,6 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
   border: 3px solid #fff;
   pointer-events: none;
 }
-/* 相手の駒を取れるマス：マスの縁を赤くし、駒の上に赤い的（◎）を重ねる。上下どちらから見ても同じ形 */
-.square.target:has(.piece) { box-shadow: inset 0 0 0 4px var(--alert); background: var(--weave), #f1b7a6; }
-.square:has(.piece) .dot {
-  width: 62%;
-  border-radius: 50%;
-  border: 6px solid var(--alert);
-  background: radial-gradient(circle, var(--alert) 0 22%, rgba(255, 255, 255, 0.55) 23% 100%);
-  box-shadow: 0 0 0 3px #fff, 0 2px 8px rgba(38, 50, 79, 0.35);
-}
 
 /* ---- 駒：角の丸い四角。縁の色がチーム、三角が動ける方向 ---- */
 .piece {
