@@ -39,7 +39,10 @@ export class Room {
   constructor(
     private ctx: DurableObjectState,
     _env: unknown,
-  ) {}
+  ) {
+    // ブラウザからの生存確認（"ping"）には、部屋を起こさずに "pong" を返す
+    ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair("ping", "pong"));
+  }
 
   async fetch(request: Request): Promise<Response> {
     const url = new URL(request.url);
