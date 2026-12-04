@@ -331,7 +331,7 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
   clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
   background: var(--owner-ink);
 }
-/* 成長した駒（柴犬・三毛猫）は名前を朱色に（将棋の成り駒にならう） */
+/* 成長した駒（柴犬・ラグドール）は名前を朱色に（将棋の成り駒にならう） */
 .piece-grown .piece-name { color: #c4302b; }
 
 /* 指した駒が置かれたときの小さな動き */
