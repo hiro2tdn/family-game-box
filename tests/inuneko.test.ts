@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { applyAction, createInitialState, legalActions, positionKey, unpromoted } from "../src/games/inuneko/engine";
+import { applyAction, createInitialState, firstPlayer, legalActions, positionKey, unpromoted } from "../src/games/inuneko/engine";
 import type { Cell, InunekoAction, InunekoState } from "../src/games/inuneko/types";
 
 let passed = 0;
@@ -191,6 +191,15 @@ test("千日手：持ち駒が違えば同一局面ではない", () => {
   const c = make(["S..", "...", "...", "..s"], 1, [["pup"], []]);
   assert.notEqual(positionKey(a), positionKey(b));
   assert.notEqual(positionKey(a), positionKey(c)); // 手番違いも別局面
+});
+
+test("先手の選択：ねこが先手なら最初の手番はねこ。ランダムはシードで決まる", () => {
+  assert.equal(createInitialState(1).turn, 1);
+  assert.equal(firstPlayer({ first: "dog" }, 7), 0);
+  assert.equal(firstPlayer({ first: "cat" }, 8), 1);
+  assert.equal(firstPlayer({ first: "random" }, 12345), firstPlayer({ first: "random" }, 12345)); // 同じシードなら同じ
+  const seen = new Set([0, 1, 2, 3].map((seed) => firstPlayer({ first: "random" }, seed)));
+  assert.equal(seen.size, 2); // どちらも起こりうる
 });
 
 test("状態はJSONで往復できる（再接続での全状態送信に使える）", () => {

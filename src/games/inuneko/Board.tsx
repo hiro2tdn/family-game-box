@@ -196,8 +196,6 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
               selection?.kind === "cell" && selection.pos[0] === r && selection.pos[1] === c ? "selected" : "",
               last && last.to[0] === r && last.to[1] === c ? "last-to" : "",
               last?.from && last.from[0] === r && last.from[1] === c ? "last-from" : "",
-              r === 0 ? "goal-p0" : "",
-              r === ROWS - 1 ? "goal-p1" : "",
             ]
               .filter(Boolean)
               .join(" ");

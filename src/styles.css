@@ -1,5 +1,5 @@
 /*
- * かぞくゲームボックス — 「日なたの縁側」テーマ
+ * ファミリーゲームボックス — 「日なたの縁側」テーマ
  * 昼の空から芝生へ移る背景に、畳の盤。いぬは琥珀、ねこは青。
  */
 :root {
@@ -64,10 +64,19 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 
 /* ---- トップ ---- */
 .top { display: flex; flex-direction: column; padding-top: 28px; }
-.wordmark { margin: 0; font-family: var(--display); font-weight: 400; line-height: 1.05; }
-.wordmark span { display: block; }
-.wordmark span:first-child { font-size: 3.4rem; color: var(--p0); letter-spacing: 0.04em; }
-.wordmark span:last-child { font-size: 1.9rem; letter-spacing: 0.02em; }
+/* タイトルは1行。画面幅に合わせて文字の大きさを変え、折り返さない */
+.wordmark {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(1.4rem, 8.2vw, 2.4rem);
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--ink);
+  padding-bottom: 6px;
+  border-bottom: 6px solid var(--p0);
+  align-self: flex-start;
+}
 .top-lead { margin: 14px 0 32px; color: var(--ink-dim); }
 
 .game-list { display: grid; gap: 14px; }
@@ -107,7 +116,19 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 .join-note { margin: 8px 0 0; font-size: 0.85rem; color: var(--ink-dim); }
 
 /* ---- 開始前の設定 ---- */
-.setup-desc { color: var(--ink-dim); }
+.setup { display: flex; flex-direction: column; gap: 20px; }
+.setup-desc { margin: 0; color: var(--ink-dim); }
+.choice-group { margin: 0; padding: 0; border: 0; display: grid; gap: 10px; }
+.choice-group legend { margin-bottom: 10px; font-family: var(--display); font-size: 1.2rem; }
+.choice {
+  min-height: 56px;
+  border-radius: 16px;
+  border: 3px solid rgba(38, 50, 79, 0.2);
+  background: var(--surface);
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+.choice.is-selected { border-color: var(--ink); box-shadow: 0 4px 0 var(--ink); }
 
 /* ---- 対局 ---- */
 .play { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
@@ -230,9 +251,6 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
   background: var(--weave), var(--tatami);
 }
 .square > .piece { z-index: 2; }
-/* 相手陣の1段目（トライの目標）は、そこを目指す側の色でうっすら示す */
-.square.goal-p0 { background: var(--weave), linear-gradient(180deg, rgba(236, 154, 34, 0.38), var(--tatami) 75%); }
-.square.goal-p1 { background: var(--weave), linear-gradient(0deg, rgba(63, 127, 200, 0.32), var(--tatami) 75%); }
 .square.last-from { box-shadow: inset 0 0 0 3px rgba(38, 50, 79, 0.22); }
 .square.last-to { box-shadow: inset 0 0 0 3px rgba(38, 50, 79, 0.5); }
 .square.selected { box-shadow: inset 0 0 0 4px var(--ink); }

@@ -1,5 +1,6 @@
 import { defineGame } from "../../platform/types";
-import { applyAction, createInitialState, TEAM_NAMES } from "./engine";
+import { applyAction, createInitialState, firstPlayer, TEAM_NAMES } from "./engine";
+import { OptionsEditor } from "./OptionsEditor";
 import { Board } from "./Board";
 import type { InunekoAction, InunekoOptions, InunekoState } from "./types";
 
@@ -12,11 +13,12 @@ export const inuneko = defineGame<InunekoState, InunekoAction, InunekoOptions>({
   minPlayers: 2,
   maxPlayers: 2,
   playerNames: TEAM_NAMES,
-  defaultOptions: {},
-  createInitialState: () => createInitialState(),
+  defaultOptions: { first: "random" },
+  createInitialState: (options, seed) => createInitialState(firstPlayer(options ?? { first: "dog" }, seed)),
   applyAction,
   getTurn: (s) => s.turn,
   getResult: (s) =>
     s.result ? { winner: s.result.winner, reason: REASONS[s.result.reason] } : null,
   Board,
+  OptionsEditor,
 });
