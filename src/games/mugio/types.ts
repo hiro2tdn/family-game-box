@@ -28,6 +28,8 @@ export interface Table {
   turn: number;
   /** 何周目か（1から） */
   round: number;
+  /** この周の番の順（並び順の番号）。点数の多い人から */
+  order: number[];
   /** この番にめくって、場に出ているカード（めくった順。追い払われたカラスとむぎおは除く） */
   field: CardKind[];
   /** 床に落ちているおやつ（次に持ち帰った人がもらえる） */
@@ -46,7 +48,7 @@ export interface Table {
  */
 export type MugioEvent =
   /** by の番が始まった */
-  | { t: "turn"; by: number; round: number }
+  | { t: "turn"; by: number; round: number; order: number[] }
   /** 袋から1枚めくった */
   | { t: "draw"; by: number; card: CardKind }
   /** むぎおが踊って、カラスを1羽追い払った（場のむぎお1枚とカラス1羽がなくなる） */
