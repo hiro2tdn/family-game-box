@@ -1,6 +1,6 @@
 # 開発ルール
 
-- 仕様は `docs/spec.md`。仕様に関わる変更をしたら仕様書も合わせて更新する
+- 仕様は、全体（部屋・接続・画面の流れ）が `docs/spec.md`、ゲームごとが `docs/games/<id>.md`。仕様に関わる変更をしたら、該当する仕様書も合わせて更新する
 - 変更はブランチを切って PR を作る（main への直接 push はしない）
 - PR のチェックがすべて成功したら、Claude がそのままマージしてよい（GitHub Actions の `test` と Cloudflare の `Workers Builds: family-game-box` の両方）
 - チェックが1つでも失敗・未完了ならマージしない。原因がコード以外（設定など）でも同じで、ユーザーに伝えて対応を待つ
@@ -13,7 +13,7 @@
 - 家族だけで遊ぶオンライン対戦のミニゲーム集「ファミリーゲームボックス」。遊び方はそれぞれのスマホからのオンライン対戦のみ（1台で遊ぶモードはない）
 - 本番：https://family-game-box.hiro2tdn.workers.dev/ （main への push で Workers Builds が自動デプロイ）
 - PR のプレビュー：`https://<ブランチ名の / を - にしたもの>-family-game-box.hiro2tdn.workers.dev/`（例：`feat/game-guide` → `feat-game-guide-family-game-box…`）。プレビューごとに Durable Objects は本番と別
-- 第1弾ゲーム「いぬねこしょうぎ」：どうぶつしょうぎと同じルール。名称「どうぶつしょうぎ」と公式の絵柄は使わない（仕様書 3.2）
+- 第1弾ゲーム「いぬねこしょうぎ」：どうぶつしょうぎと同じルール。名称「どうぶつしょうぎ」と公式の絵柄は使わない（`docs/games/inuneko.md` の 2.）
 - いぬチームの王「むぎお」はユーザーの飼い犬（アプリコットのマルプー）。名前と見た目は変えない
 
 # コードの地図
@@ -37,7 +37,7 @@
 2. `src/platform/registry.ts` の `GAMES` に1行足す。部屋の中のゲーム選択とトップページの「遊べるゲーム」に自動で並ぶ
 3. ルールは決定的に動くこと（乱数はシードから）。`Board` は `myPlayer`（自分の席）に合わせて向きを変え、手番表示と投了ボタン（`onResign`）を自分の側に置く
 4. ルールのテストを `tests/` に足し、`package.json` の `test` に追加する
-5. 仕様書に章を足す（第3章を参考に）
+5. ゲームの仕様書を `docs/games/<id>.md` に書き（`docs/games/inuneko.md` を参考に）、`docs/spec.md` の第3章の一覧に足す
 
 # 確認のコツ
 

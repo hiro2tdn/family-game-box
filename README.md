@@ -3,7 +3,7 @@
 家族だけで遊ぶ、オンライン対戦のミニゲーム集。それぞれのスマホから部屋を作って・入って遊ぶ。第1弾は「いぬねこしょうぎ」。
 
 - 本番：https://family-game-box.hiro2tdn.workers.dev/
-- 仕様：[docs/spec.md](docs/spec.md)
+- 仕様：全体は [docs/spec.md](docs/spec.md)、ゲームごとは [docs/games/](docs/games/)（いぬねこしょうぎ：[docs/games/inuneko.md](docs/games/inuneko.md)）
 - 開発ルールとコードの地図：[CLAUDE.md](CLAUDE.md)
 
 ## 使い方
