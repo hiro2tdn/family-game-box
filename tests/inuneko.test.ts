@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { applyAction, createInitialState, firstPlayer, legalActions, positionKey, unpromoted } from "../src/games/inuneko/engine";
 import type { Cell, InunekoAction, InunekoState } from "../src/games/inuneko/types";
+import { cpuAction } from "../src/games/inuneko/cpu";
 import { done, test } from "./harness";
 
 /** 盤面を文字列で指定してテスト用の状態を作る。小文字が席0（いぬ・下側）、大文字が席1（ねこ・上側）。例: "s" = いぬの王, "S" = ねこの王。テスト名の「先手／後手」は席0／席1のこと */
@@ -199,6 +200,41 @@ test("先手の選択：ねこが先手なら最初の手番はねこ。ラン�
 test("状態はJSONで往復できる（再接続での全状態送信に使える）", () => {
   const s = ok(applyAction(createInitialState(), mv(2, 1, 1, 1), 0));
   assert.deepEqual(JSON.parse(JSON.stringify(s)), s);
+});
+
+test("CPU：いつも合法手を選び、CPU どうしで決着がつく。同じシードなら同じ手", () => {
+  for (let game = 0; game < 3; game++) {
+    let s = createInitialState(game % 2 === 0 ? 0 : 1);
+    let n = 0;
+    while (!s.result && n < 300) {
+      const a = cpuAction(s, s.turn, game * 1000 + n);
+      assert.deepEqual(a, cpuAction(s, s.turn, game * 1000 + n));
+      const r = applyAction(s, a, s.turn);
+      if (!r.ok) throw new Error(r.reason);
+      s = r.state;
+      n++;
+    }
+    assert.ok(s.result);
+  }
+});
+
+test("CPU：相手の王を取れるときは取る", () => {
+  // 席0の前後左右に動ける駒（r）が、席1の王（S）の真下にいる
+  const s = make(["..S", "..r", "...", "s.."], 0);
+  assert.deepEqual(cpuAction(s, 0, 3), { type: "move", from: [1, 2], to: [0, 2] });
+});
+
+test("CPU：王を取られる手は指さない（逃げる）", () => {
+  // 席1の王（S）の真下に、席0の前後左右に動ける駒（r）。席1の番
+  const s = make(["S..", "r..", "...", "..s"], 1);
+  const a = cpuAction(s, 1, 9);
+  const r = applyAction(s, a, 1);
+  if (!r.ok) throw new Error(r.reason);
+  // 次の席0の手で王が取られない
+  for (const b of legalActions(r.state)) {
+    const r2 = applyAction(r.state, b, 0);
+    assert.ok(!r2.ok || r2.state.result?.winner !== 0 || r2.state.result.reason !== "catch");
+  }
 });
 
 done();

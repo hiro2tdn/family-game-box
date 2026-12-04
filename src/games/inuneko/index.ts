@@ -2,6 +2,7 @@ import { defineGame } from "../../platform/types";
 import { applyAction, createInitialState, firstPlayer, TEAM_NAMES } from "./engine";
 import { OptionsEditor } from "./OptionsEditor";
 import { Board } from "./Board";
+import { cpuAction } from "./cpu";
 import type { InunekoAction, InunekoOptions, InunekoState } from "./types";
 
 const REASONS = { catch: "王をつかまえた", try: "トライ成功", repetition: "同じ局面が3回あらわれました" } as const;
@@ -9,9 +10,11 @@ const REASONS = { catch: "王をつかまえた", try: "トライ成功", repeti
 export const inuneko = defineGame<InunekoState, InunekoAction, InunekoOptions>({
   id: "inuneko",
   name: "いぬねこ将棋",
-  description: "3×4マスの小さな盤で、いぬチームとねこチームが相手の王をつかまえにいく2人対戦",
-  minPlayers: 2,
+  description: "3×4マスの小さな盤で、いぬチームとねこチームが相手の王をつかまえにいく2人対戦（ひとりなら CPU と対戦）",
+  minPlayers: 1,
   maxPlayers: 2,
+  seats: 2,
+  cpuAction: (s, player, seed) => cpuAction(s, player, seed),
   playerNames: TEAM_NAMES,
   howToPlay: [
     "3×4マスの盤で、いぬチームとねこチームが1手ずつ交互に指します。",

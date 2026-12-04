@@ -79,12 +79,18 @@ export function resolveHostSeat(choice: HostSeatChoice, seed: number): number {
 
 /**
  * 対局開始時に、部屋にいる人の席を決める（seats[人の番号] = 席）。
- * - 2人なら、host の席の選び方（あなたのチーム／ランダム）に従い、もう1人は残りの席
+ * - 1人で2席のゲームなら、host の席の選び方（あなたのチーム／ランダム）に従う。もう1席は CPU
+ * - 2人なら、host の席の選び方に従い、もう1人は残りの席
  * - 3人以上なら、シードから決まる順番で 0, 1, 2… の席に割り当てる
+ * seatCount はゲームの席の数（省略すると人数と同じ）
  */
-export function assignSeats(members: MemberId[], hostSeat: HostSeatChoice, seed: number): number[] {
+export function assignSeats(members: MemberId[], hostSeat: HostSeatChoice, seed: number, seatCount?: number): number[] {
   const list = [...new Set(members)].sort((a, b) => a - b);
   const seats: number[] = Array(Math.max(0, ...list) + 1).fill(-1);
+  if (list.length === 1) {
+    seats[list[0]] = (seatCount ?? 1) >= 2 ? resolveHostSeat(hostSeat, seed) : 0;
+    return seats;
+  }
   if (list.length === 2) {
     const hs = resolveHostSeat(hostSeat, seed);
     seats[list[0]] = hs;
@@ -112,6 +118,18 @@ export function seatOfMember(match: Match, member: MemberId): number | null {
 /** 対局に参加している人の番号 */
 export function playersOf(match: Match): MemberId[] {
   return match.seats.map((s, m) => (s >= 0 ? m : -1)).filter((m) => m >= 0);
+}
+
+/** CPU が受け持つ席（だれも座っていない席） */
+export function cpuSeatsOf(match: Match): number[] {
+  const n = match.session.players ?? 2;
+  const taken = new Set(match.seats.filter((s) => s >= 0));
+  return Array.from({ length: n }, (_, i) => i).filter((i) => !taken.has(i));
+}
+
+/** ゲームの席の数（席の数が決まっていないゲームは、遊ぶ人数） */
+export function seatCountFor(game: { seats?: number }, humans: number): number {
+  return game.seats ?? humans;
 }
 
 /** 2人までだったころの保存形式（hostSeat）を、いまの形（seats）に直す */

@@ -203,7 +203,7 @@ test("どんな配りでも最後まで進み、必ず決着する（人もラ�
   let x = 1;
   const rnd = () => ((x = (x * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
   const outcomes = { caught: 0, escaped: 0 };
-  for (let humans = 2; humans <= 6; humans++) {
+  for (let humans = 1; humans <= 6; humans++) {
     for (let cpus = Math.max(0, 3 - humans); cpus <= 6 - humans; cpus++) {
       for (let seed = 0; seed < 60; seed++) {
         let s = createInitialState({ cpus }, seed * 7919 + cpus, humans);

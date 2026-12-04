@@ -75,16 +75,16 @@ export const HAND_SIZE = 4;
 /** 人と CPU を合わせた人数 */
 export const MIN_TABLE = 3;
 export const MAX_TABLE = 6;
-export const MIN_HUMANS = 2;
+export const MIN_HUMANS = 1;
 export const MAX_HUMANS = 6;
 
 /** 人の席ごとの呼び名（部屋の中の設定の「あなたのキャラ」） */
 export const HUMAN_NAMES = ["まめしば", "マンチカン", "パンダ", "きつね", "ペンギン", "くま"];
 /** 人の絵（席0・1はオリジナルの絵。席2からは絵文字） */
 export const HUMAN_SYMBOLS = ["", "", "🐼", "🦊", "🐧", "🐻"];
-export const CPU_NAMES = ["うさぎ", "ハムスター", "インコ", "カメ"];
+export const CPU_NAMES = ["うさぎ", "ハムスター", "インコ", "カメ", "ひよこ"];
 /** CPU の絵（人はオリジナルの絵を使う） */
-export const CPU_SYMBOLS: Record<string, string> = { うさぎ: "🐰", ハムスター: "🐹", インコ: "🦜", カメ: "🐢" };
+export const CPU_SYMBOLS: Record<string, string> = { うさぎ: "🐰", ハムスター: "🐹", インコ: "🦜", カメ: "🐢", ひよこ: "🐤" };
 
 // ---------------------------------------------------------------------------
 // 乱数（シードから決まる。両端末で同じ結果になる）

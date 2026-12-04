@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { applyAction, countStones, createInitialState, flipsFor, legalMoves } from "../src/games/reversi/engine";
 import type { ReversiAction, ReversiState, Stone } from "../src/games/reversi/types";
+import { cpuAction } from "../src/games/reversi/cpu";
 import { done, test } from "./harness";
 
 /** 盤面を文字列で指定してテスト用の状態を作る。x が席0（黒）、o が席1（白）、. が空き */
@@ -152,6 +153,37 @@ test("最後まで打つと必ず終局し、石の数は合う", () => {
     assert.deepEqual(countStones(s.board), [b, w]);
     assert.equal(s.result.winner, b === w ? null : b > w ? 0 : 1);
   }
+});
+
+test("CPU：いつも置けるマスを選び、CPU どうしで最後まで打てる。同じシードなら同じ手", () => {
+  for (let game = 0; game < 3; game++) {
+    let s = createInitialState();
+    let n = 0;
+    while (!s.result) {
+      const a = cpuAction(s, s.turn, game * 1000 + n);
+      assert.deepEqual(a, cpuAction(s, s.turn, game * 1000 + n));
+      const r = applyAction(s, a, s.turn);
+      if (!r.ok) throw new Error(r.reason);
+      s = r.state;
+      n++;
+    }
+  }
+});
+
+test("CPU：角を取れるときは角を取る", () => {
+  // しろ（席1）の番。左上の角（0,0）にも、まん中のまわりにも置ける
+  const s = make([
+    ".xo.....",
+    "........",
+    "........",
+    "...ox...",
+    "...xo...",
+    "........",
+    "........",
+    "........",
+  ], 1);
+  assert.ok(legalMoves(s.board, 1).length > 1);
+  assert.deepEqual(cpuAction(s, 1, 1), { type: "place", to: [0, 0] });
 });
 
 done();
