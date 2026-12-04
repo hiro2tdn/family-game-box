@@ -141,6 +141,8 @@
 .mg-chip .mg-avatar { width: 22px; height: 22px; font-size: 0.95rem; }
 .mg-chip .mg-card-small { padding: 2px 6px; }
 .mg-chip .mg-card-small .mg-card-name { font-size: 0.75rem; }
+.mg-chip-mugio.is-selected { background: #ffd2a8; }
+.mg-pick > .mg-pick-note { font-weight: 400; font-size: 0.8rem; color: rgba(38, 50, 79, 0.75); }
 .mg-go { min-height: 44px; }
 .mg-hand { display: flex; gap: 6px; justify-content: center; align-items: flex-start; }
 .mg-hand-card { position: relative; flex: 1 1 0; min-width: 0; max-width: 78px; aspect-ratio: 5 / 7; padding: 0; border: 0; background: none; border-radius: 12px; transition: translate 120ms; }

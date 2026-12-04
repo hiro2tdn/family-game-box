@@ -3,6 +3,7 @@ import {
   actorPos,
   applyAction,
   cannotPlay,
+  canGiveMugio,
   cpuRange,
   createInitialState,
   deckFor,
@@ -177,6 +178,28 @@ test("みんな前へ1枚：全員がランダムに1枚ずつ前の人に渡す
   assert.equal(s.cards[mine!.got!], "sleep");
 });
 
+test("むぎおを持っている人は、1枚交換・みんな前へ1枚で、むぎおを渡すか選べる", () => {
+  for (let rng = 1; rng < 30; rng++) {
+    // 渡す：必ずむぎおが動く
+    let s = make([["trade", "mugio", "nap", "peek"], ["sleep"], ["nap"]], [0, 1], { rng });
+    assert.equal(canGiveMugio(s, 0, cardOf(s, 0, "trade")), true);
+    s = ok(applyAction(s, { type: "play", card: cardOf(s, 0, "trade"), target: 1, giveMugio: true }, 0));
+    assert.equal(holderOf(s), 1);
+    // 渡さない：むぎおは手元に残る
+    let k = make([["pass", "mugio", "nap", "peek"], ["sleep"], ["nap"]], [0, 1], { rng });
+    k = ok(applyAction(k, { type: "play", card: cardOf(k, 0, "pass"), giveMugio: false }, 0));
+    assert.equal(holderOf(k), 0);
+    let g = make([["pass", "mugio", "nap"], ["sleep"], ["nap"]], [0, 1], { rng });
+    g = ok(applyAction(g, { type: "play", card: cardOf(g, 0, "pass"), giveMugio: true }, 0));
+    assert.equal(holderOf(g), 2, "前の人へ");
+  }
+  // むぎおを持っていない人・ほかのカードでは選べない
+  const s = make([["trade", "peek", "nap"], ["mugio"], ["nap"]], [0, 1]);
+  assert.equal(canGiveMugio(s, 0, cardOf(s, 0, "trade")), false);
+  const t = make([["peek", "mugio", "nap"], ["nap"], ["nap"]], [0, 1]);
+  assert.equal(canGiveMugio(t, 0, cardOf(t, 0, "peek")), false);
+});
+
 test("前の人から1枚：全員が前の人から1枚引く（枚数は変わらない）", () => {
   let s = make([["lottery", "nap", "nap"], ["mugio", "sleep"], ["peek", "found"]], [0, 1]);
   s = ok(applyAction(s, { type: "play", card: cardOf(s, 0, "lottery") }, 0));
@@ -227,7 +250,7 @@ function randomAction(s: MugioState, rnd: () => number): MugioAction {
   const card = pickOne(playableCards(s, pos));
   const kind = s.cards[card];
   const target = ["found", "sniff", "trade", "peek"].includes(kind) ? pickOne(targetsFor(s, pos)) : undefined;
-  return { type: "play", card, target };
+  return { type: "play", card, target, giveMugio: canGiveMugio(s, pos, card) ? rnd() < 0.5 : undefined };
 }
 
 test("どんな配りでも最後まで進み、必ず決着する（人もランダムに操作。人1〜5人）", () => {

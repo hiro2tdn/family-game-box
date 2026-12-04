@@ -5,6 +5,7 @@ import { sound } from "../../platform/sound";
 import { CARD_ART, CPU_ART, HUMAN_ART } from "./art";
 import {
   actorPos,
+  canGiveMugio,
   CARD_DEFS,
   cannotPlay,
   HUMAN_NAMES,
@@ -355,12 +356,15 @@ export function Board({ state, myPlayer, onAction, disabled, onBusyChange }: Boa
   const myTurn = !disabled && !state.result && !catchingUp && actor === me;
   const [selected, setSelected] = useState<number | null>(null);
   const [target, setTarget] = useState<number | null>(null);
+  // むぎおを持っていて1枚交換・みんな前へ1枚を出すとき、むぎおを渡すか
+  const [giveMugio, setGiveMugio] = useState(false);
 
   // 局面が変わったら、選びかけを消す
   const stamp = `${state.log.length}`;
   useEffect(() => {
     setSelected(null);
     setTarget(null);
+    setGiveMugio(false);
   }, [stamp]);
 
   const myHand = view.hand;
@@ -383,10 +387,16 @@ export function Board({ state, myPlayer, onAction, disabled, onBusyChange }: Boa
   function submit() {
     if (!ready || selected === null) return;
     setFresh(new Set(myHand));
-    onAction({ type: "play", card: selected, target: selDef?.target ? (target ?? undefined) : undefined });
+    onAction({
+      type: "play",
+      card: selected,
+      target: selDef?.target ? (target ?? undefined) : undefined,
+      giveMugio: askMugio ? giveMugio : undefined,
+    });
   }
 
   const pickingTarget = myTurn && !why && !!selDef?.target;
+  const askMugio = myTurn && !why && selected !== null && canGiveMugio(state, me, selected);
   const targets = pickingTarget ? targetsFor(state, me) : [];
 
   // ---- 案内 ----
@@ -670,6 +680,20 @@ export function Board({ state, myPlayer, onAction, disabled, onBusyChange }: Boa
                 ))}
               </div>
             )}
+            {askMugio && (
+              <div className="mg-pick" role="group" aria-label="むぎおを渡すか">
+                <button
+                  type="button"
+                  className={"mg-chip mg-chip-mugio" + (giveMugio ? " is-selected" : "")}
+                  aria-pressed={giveMugio}
+                  onClick={() => setGiveMugio(!giveMugio)}
+                >
+                  <CardFace kind="mugio" small />
+                  むぎおを渡す
+                </button>
+                <span className="mg-pick-note">{giveMugio ? "むぎおを渡します" : "むぎお以外からランダムに渡します"}</span>
+              </div>
+            )}
             {myTurn && (
               <button className="btn btn-primary mg-go" disabled={!ready} onClick={submit}>
                 出す
@@ -692,6 +716,7 @@ export function Board({ state, myPlayer, onAction, disabled, onBusyChange }: Boa
                   onClick={() => {
                     setSelected(selected === c ? null : c);
                     setTarget(null);
+                    setGiveMugio(false);
                   }}
                 >
                   <CardFace kind={kindOf(state, c)} />

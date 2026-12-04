@@ -82,5 +82,8 @@ export interface MugioState {
   memo: (number | null)[];
 }
 
-/** 手札を出す。target は指名する人 */
-export type MugioAction = { type: "play"; card: number; target?: number };
+/**
+ * 手札を出す。target は指名する人。
+ * giveMugio は、むぎおを持っている人が1枚交換・みんな前へ1枚を出すとき、むぎおを渡すか（渡さないなら、むぎお以外からランダム）
+ */
+export type MugioAction = { type: "play"; card: number; target?: number; giveMugio?: boolean };

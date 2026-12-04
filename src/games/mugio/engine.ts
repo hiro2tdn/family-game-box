@@ -338,7 +338,26 @@ function endTurn(s: MugioState) {
 }
 
 /** カードを出す（出せるかどうかは確かめ済み） */
-function play(s: MugioState, pos: number, card: number, target?: number) {
+/**
+ * 1枚交換・みんな前へ1枚で、その人が渡すカード。ふつうはランダム。
+ * むぎおを持っている人は、むぎおを渡すか（giveMugio）を決められる：渡すならむぎお、渡さないならむぎお以外からランダム
+ */
+function giveOf(s: MugioState, pos: number, giveMugio: boolean | undefined): number {
+  const hand = s.players[pos].hand;
+  const mugio = hand.find((c) => kindOf(s, c) === "mugio");
+  if (mugio === undefined || giveMugio === undefined) return pick(s, hand);
+  if (giveMugio) return mugio;
+  const rest = hand.filter((c) => c !== mugio);
+  return pick(s, rest.length ? rest : hand);
+}
+
+/** 出すとき「むぎおを渡す」かを選べるか（むぎおを持っていて、1枚交換・みんな前へ1枚を出すとき） */
+export function canGiveMugio(s: MugioState, pos: number, card: number): boolean {
+  const kind = kindOf(s, card);
+  return (kind === "trade" || kind === "pass") && has(s, pos, "mugio");
+}
+
+function play(s: MugioState, pos: number, card: number, target?: number, giveMugio?: boolean) {
   const me = s.players[pos];
   const kind = kindOf(s, card);
   removeCard(me, card);
@@ -409,17 +428,18 @@ function play(s: MugioState, pos: number, card: number, target?: number) {
         s.log.push({ text: "交換できるカードがなかった" });
         break;
       }
-      // お互いの手札からランダムに1枚ずつ
-      const give = pick(s, me.hand);
+      // お互いの手札からランダムに1枚ずつ（むぎおを持っている出した人は、むぎおを渡すか選べる）
+      const give = giveOf(s, pos, giveMugio);
       const back = pick(s, s.players[t].hand);
       resolveTrade(s, pos, t, give, back);
       break;
     }
     case "pass": {
       // 全員が、手札からランダムに1枚を一つ前の人へ（全員同時。渡す前の手札から決める）
+      // むぎおを持っている出した人は、むぎおを渡すか選べる
       const chosen: Record<number, number> = {};
       s.players.forEach((p, i) => {
-        if (p.hand.length > 0) chosen[i] = pick(s, p.hand);
+        if (p.hand.length > 0) chosen[i] = i === pos ? giveOf(s, i, giveMugio) : pick(s, p.hand);
       });
       resolvePass(s, chosen);
       break;
@@ -534,7 +554,7 @@ function runAuto(s: MugioState) {
   for (let guard = 0; guard < 500 && !s.result; guard++) {
     if (s.players[s.turn].seat !== null) return;
     const m = cpuPlay(s, s.turn);
-    play(s, s.turn, m.card, m.target);
+    play(s, s.turn, m.card, m.target, m.giveMugio);
   }
 }
 
@@ -542,7 +562,7 @@ function runAuto(s: MugioState) {
 // CPU の考え方（シードの乱数で決まる）
 // ---------------------------------------------------------------------------
 
-function cpuPlay(s: MugioState, pos: number): { card: number; target?: number } {
+function cpuPlay(s: MugioState, pos: number): { card: number; target?: number; giveMugio?: boolean } {
   const me = s.players[pos];
   const legal = playableCards(s, pos);
   const byKind = (k: CardKind) => legal.find((c) => kindOf(s, c) === k);
@@ -553,7 +573,8 @@ function cpuPlay(s: MugioState, pos: number): { card: number; target?: number } 
   const onTeam = iHold || me.ally;
   const suspect = s.memo[pos] !== null && s.memo[pos] !== pos ? s.memo[pos] : null;
 
-  const done = (card: number, target?: number) => ({ card, target });
+  // むぎおを持っていたら、渡せるときは渡す
+  const done = (card: number, target?: number) => ({ card, target, giveMugio: canGiveMugio(s, pos, card) ? true : undefined });
 
   if (legal.length === 1) {
     const only = legal[0];
@@ -561,7 +582,7 @@ function cpuPlay(s: MugioState, pos: number): { card: number; target?: number } 
   }
 
   if (onTeam) {
-    // むぎおを持っていたら、まず手放したい（渡るカードはランダムだが、うまくいけば手放せる）
+    // むぎおを持っていたら、まず手放したい
     if (iHold) {
       const trade = byKind("trade");
       if (trade !== undefined && withCards.length) return done(trade, pick(s, withCards));
@@ -631,7 +652,9 @@ export function applyAction(state: MugioState, action: MugioAction, player: numb
     }
     target = action.target;
   }
-  play(s, pos, action.card, target);
+  let giveMugio: boolean | undefined;
+  if (canGiveMugio(s, pos, action.card)) giveMugio = action.giveMugio === true;
+  play(s, pos, action.card, target, giveMugio);
   runAuto(s);
   return { ok: true, state: s };
 }
