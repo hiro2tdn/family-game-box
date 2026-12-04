@@ -20,21 +20,21 @@ export interface CardDef {
 }
 
 export const CARD_DEFS: Record<CardKind, CardDef> = {
-  start: { name: "おやつタイム", symbol: "🍪", text: "これを持っている人から始めます。最初の番にこれを出します。", target: false, give: false, tone: "plain" },
-  mugio: { name: "むぎお", symbol: "🐶", text: "手札がこの1枚だけのときに出せます。出せたら、むぎおは逃げきり！ むぎおチームの勝ちです。", target: false, give: false, tone: "mugio" },
-  found: { name: "みつけた！", symbol: "🔍", text: "1人を指名。その人が「むぎお」を持っていたら、見つけた側の勝ち。「ねたふり」を持っている人には効きません。1周目は出せません。", target: true, give: false, tone: "hunt" },
-  sniff: { name: "くんくん", symbol: "👃", text: "1人を指名して、その人の手札を1枚だけランダムにかぎます（自分だけ見られます）。それが「むぎお」なら、見つけた側の勝ち。1周目は出せません。", target: true, give: false, tone: "hunt" },
-  sleep: { name: "ねたふり", symbol: "😪", text: "持っている間は「みつけた！」が効きません。出しても何も起きません。", target: false, give: false, tone: "plain" },
-  ally: { name: "なかま", symbol: "🤝", text: "むぎおのなかまになります。むぎおが逃げきれば勝ち、見つかったら負けです。", target: false, give: false, tone: "mugio" },
-  trade: { name: "とりかえっこ", symbol: "🔄", text: "1人を指名して、おたがいに1枚ずつえらんで交換します。", target: true, give: true, tone: "move" },
-  pass: { name: "みんなでパス", symbol: "🎁", text: "全員が手札を1枚えらんで、次の番の人に渡します。", target: false, give: true, tone: "move" },
-  lottery: { name: "くじびき", symbol: "🎟️", text: "全員が、ひとつ前の番の人の手札から1枚ランダムにひきます。", target: false, give: false, tone: "move" },
-  peek: { name: "のぞきみ", symbol: "👀", text: "1人を指名して、その人の手札を全部こっそり見ます。", target: true, give: false, tone: "info" },
-  secret: { name: "ないしょばなし", symbol: "🤫", text: "いま「むぎお」を持っている人が、自分だけにわかります。", target: false, give: false, tone: "info" },
-  nap: { name: "おひるね", symbol: "☀️", text: "何も起きません。", target: false, give: false, tone: "plain" },
+  start: { name: "スタート", symbol: "🍪", text: "これを持っている人から始めます。最初の番にこれを出します。出しても何も起きません。", target: false, give: false, tone: "plain" },
+  mugio: { name: "むぎお", symbol: "🐶", text: "これを持っている人が、むぎおをかくしている人。手札がこの1枚だけのときに出せます。出せたら、むぎおは逃げきり！ むぎおチームの勝ちです。", target: false, give: false, tone: "mugio" },
+  found: { name: "ずばり当てる", symbol: "🔍", text: "1人を指名。その人が「むぎお」を持っていたら、当てた側の勝ち。はずれたら何も起きません。「当てられガード」を持っている人には効きません。1周目は出せません。", target: true, give: false, tone: "hunt" },
+  sniff: { name: "1枚くんくん", symbol: "👃", text: "1人を指名して、その人の手札を1枚だけランダムに見ます（自分だけ見られます）。それが「むぎお」なら、当てた側の勝ち。1周目は出せません。", target: true, give: false, tone: "hunt" },
+  sleep: { name: "当てられガード", symbol: "🛡️", text: "手札に持っている間は、「ずばり当てる」で当てられません。出しても何も起きません。", target: false, give: false, tone: "plain" },
+  ally: { name: "むぎおの味方", symbol: "🤝", text: "出すと、むぎおの味方になります（みんなにわかります）。むぎおが逃げきれば勝ち、見つかったら負けです。", target: false, give: false, tone: "mugio" },
+  trade: { name: "1枚こうかん", symbol: "🔄", text: "1人を指名して、おたがいに1枚ずつえらんで交換します。", target: true, give: true, tone: "move" },
+  pass: { name: "みんな次へ1枚", symbol: "🎁", text: "全員が手札を1枚えらんで、次の番の人に渡します。", target: false, give: true, tone: "move" },
+  lottery: { name: "前の人から1枚", symbol: "🎟️", text: "全員が、ひとつ前の番の人の手札から1枚ランダムにひきます。", target: false, give: false, tone: "move" },
+  peek: { name: "手札ぜんぶ見る", symbol: "👀", text: "1人を指名して、その人の手札を全部こっそり見ます（自分だけ見られます）。", target: true, give: false, tone: "info" },
+  secret: { name: "むぎおのありか", symbol: "🤫", text: "いま「むぎお」を持っている人が、自分だけにわかります。", target: false, give: false, tone: "info" },
+  nap: { name: "なにもなし", symbol: "☀️", text: "何も起きません。", target: false, give: false, tone: "plain" },
 };
 
-/** 配るカード。人数 × 4 枚を前から使う（どの人数でも、おやつタイム・むぎお・みつけた！・ねたふりは入る） */
+/** 配るカード。人数 × 4 枚を前から使う（どの人数でも、スタート・むぎお・ずばり当てる・当てられガードは入る） */
 export const DECK_ORDER: CardKind[] = [
   "start", "mugio", "found", "sleep", "ally", "trade", "peek", "pass", "sniff", "lottery", "secret", "nap", // 3人
   "found", "trade", "ally", "nap", // 4人
@@ -105,7 +105,7 @@ export function cannotPlay(s: MugioState, pos: number, card: number): string | n
   const hand = s.players[pos].hand;
   if (!hand.includes(card)) return "手札にないカードです";
   const kind = kindOf(s, card);
-  if (s.turnsTaken === 0) return kind === "start" ? null : "最初は「おやつタイム」を出します";
+  if (s.turnsTaken === 0) return kind === "start" ? null : "最初は「スタート」を出します";
   if (kind === "mugio") return hand.length === 1 ? null : "「むぎお」は最後の1枚のときしか出せません";
   if ((kind === "found" || kind === "sniff") && isFirstRound(s)) {
     // ほかに出せるカードがなければ、1周目でも出してよい
@@ -124,12 +124,13 @@ export function playableCards(s: MugioState, pos: number): number[] {
 
 /** 指名できる人 */
 export function targetsFor(s: MugioState, pos: number): number[] {
-  return s.players.map((_, i) => i).filter((i) => i !== pos);
+  // 自分の次の番の人から順に
+  return Array.from({ length: s.players.length - 1 }, (_, i) => (pos + 1 + i) % s.players.length);
 }
 
 /**
  * そのカードを出すとき、渡すカードも要るか（出したあと手元にカードが残っていて、
- * とりかえっこなら相手もカードを持っているとき）
+ * 1枚こうかんなら相手もカードを持っているとき）
  */
 export function needsGive(s: MugioState, pos: number, card: number, target?: number): boolean {
   const kind = kindOf(s, card);
@@ -205,7 +206,7 @@ function finish(s: MugioState, how: MugioResult["how"], holder: number, finder: 
   const all = s.players.map((_, i) => i);
   const winners = how === "escaped" ? all.filter((i) => team.has(i)) : all.filter((i) => !team.has(i));
   const allies = [...team].filter((i) => i !== holder);
-  const allyText = allies.length ? `（なかま：${allies.map((i) => `@${i}`).join("・")}）` : "";
+  const allyText = allies.length ? `（味方：${allies.map((i) => `@${i}`).join("・")}）` : "";
   const text =
     how === "escaped"
       ? `むぎおは逃げきって踊っています！ かくしていたのは@${holder}${allyText}`
@@ -261,7 +262,7 @@ function play(s: MugioState, pos: number, card: number, target?: number, give?: 
         break;
       }
       const c = pick(s, hand);
-      s.log.push({ text: `@${pos}は@${t}の手札を1枚くんくん…` });
+      s.log.push({ text: `@${pos}は@${t}の手札を1枚くんくん` });
       s.log.push({ text: `@${t}の${q(kindOf(s, c))}をかいだ`, to: [pos] });
       if (kindOf(s, c) === "mugio") {
         finish(s, "caught", t, pos);
@@ -283,14 +284,14 @@ function play(s: MugioState, pos: number, card: number, target?: number, give?: 
     }
     case "secret": {
       const h = holderOf(s);
-      s.log.push({ text: `@${pos}はないしょばなしを聞いた` });
+      s.log.push({ text: `@${pos}は、むぎおのありかをこっそり知った` });
       s.log.push({ text: `いま「むぎお」を持っているのは@${h}`, to: [pos] });
       s.memo[pos] = h;
       break;
     }
     case "ally":
       me.ally = true;
-      s.log.push({ text: `@${pos}はむぎおのなかまになった` });
+      s.log.push({ text: `@${pos}はむぎおの味方になった` });
       break;
     case "trade": {
       if (me.hand.length === 0 || s.players[t].hand.length === 0) {
@@ -419,7 +420,7 @@ function runAuto(s: MugioState) {
 // CPU の考え方（シードの乱数で決まる）
 // ---------------------------------------------------------------------------
 
-/** 渡すカード：むぎおを持っていたら手放す。それ以外は「ねたふり」「みつけた！」をなるべく残す */
+/** 渡すカード：むぎおを持っていたら手放す。それ以外は「当てられガード」「ずばり当てる」をなるべく残す */
 function cpuGive(s: MugioState, pos: number, except?: number): number {
   const hand = s.players[pos].hand.filter((c) => c !== except);
   const mugio = hand.find((c) => kindOf(s, c) === "mugio");
@@ -491,7 +492,7 @@ function cpuPlay(s: MugioState, pos: number): { card: number; target?: number; g
   const k = kindOf(s, card);
   if (!CARD_DEFS[k].target) return done(card);
   if (k === "found" || k === "sniff") return done(card, suspect ?? pick(s, anyone));
-  // とりかえっこ・のぞきみは、あやしい人以外へ（むぎおを受け取らないように）
+  // 1枚こうかん・手札ぜんぶ見るは、あやしい人以外へ（むぎおを受け取らないように）
   const notSuspect = withCards.filter((i) => i !== suspect);
   return done(card, pick(s, notSuspect.length ? notSuspect : anyone));
 }

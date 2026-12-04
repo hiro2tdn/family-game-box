@@ -1,17 +1,17 @@
 /** カードの種類 */
 export type CardKind =
-  | "start" // おやつタイム：これを持っている人から始める
+  | "start" // スタート：これを持っている人から始める
   | "mugio" // むぎお：最後の1枚として出せたら、むぎおチームの勝ち
-  | "found" // みつけた！：指名した人がむぎおを持っていたら勝ち
-  | "sleep" // ねたふり：持っている間は「みつけた！」が効かない
-  | "ally" // なかま：むぎおチームに入る
-  | "trade" // とりかえっこ：指名した人と1枚ずつ交換
-  | "peek" // のぞきみ：指名した人の手札を全部見る
-  | "pass" // みんなでパス：全員が1枚えらんで次の人に渡す
-  | "lottery" // くじびき：全員が前の人の手札から1枚ひく
-  | "sniff" // くんくん：指名した人の手札から1枚かぐ。むぎおなら勝ち
-  | "secret" // ないしょばなし：むぎおを持っている人がわかる
-  | "nap"; // おひるね：何も起きない
+  | "found" // ずばり当てる：指名した人がむぎおを持っていたら勝ち
+  | "sleep" // 当てられガード：持っている間は「ずばり当てる」が効かない
+  | "ally" // むぎおの味方：むぎおチームに入る
+  | "trade" // 1枚こうかん：指名した人と1枚ずつ交換
+  | "peek" // 手札ぜんぶ見る：指名した人の手札を全部見る
+  | "pass" // みんな次へ1枚：全員が1枚えらんで次の人に渡す
+  | "lottery" // 前の人から1枚：全員が前の人の手札から1枚ひく
+  | "sniff" // 1枚くんくん：指名した人の手札から1枚かぐ。むぎおなら勝ち
+  | "secret" // むぎおのありか：むぎおを持っている人がわかる
+  | "nap"; // なにもなし：何も起きない
 
 export interface MugioOptions {
   /** CPU の人数（1〜4。全体で3〜6人） */
@@ -24,7 +24,7 @@ export interface Player {
   seat: 0 | 1 | null;
   /** 手札（カード番号） */
   hand: number[];
-  /** 「なかま」を出して、むぎおチームに入ったか */
+  /** 「むぎおの味方」を出して、むぎおチームに入ったか */
   ally: boolean;
 }
 
@@ -44,9 +44,9 @@ export interface LogLine {
 
 /** 手番の人以外に、えらんでもらうことがあるとき */
 export type Pending =
-  /** とりかえっこ：target が渡すカードをえらぶ */
+  /** 1枚こうかん：target が渡すカードをえらぶ */
   | { kind: "trade"; actor: number; target: number; give: number }
-  /** みんなでパス：queue の先頭の人が渡すカードをえらぶ。chosen は、えらび終わった人の分 */
+  /** みんな次へ1枚：queue の先頭の人が渡すカードをえらぶ。chosen は、えらび終わった人の分 */
   | { kind: "pass"; actor: number; queue: number[]; chosen: Record<number, number> };
 
 export interface MugioResult {
@@ -79,7 +79,7 @@ export interface MugioState {
 }
 
 export type MugioAction =
-  /** 手札を出す。target は指名する人、give はとりかえっこ・みんなでパスで渡すカード */
+  /** 手札を出す。target は指名する人、give は1枚こうかん・みんな次へ1枚で渡すカード */
   | { type: "play"; card: number; target?: number; give?: number }
-  /** とりかえっこ・みんなでパスで、渡すカードをえらぶ */
+  /** 1枚こうかん・みんな次へ1枚で、渡すカードをえらぶ */
   | { type: "choose"; card: number };

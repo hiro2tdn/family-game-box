@@ -47,6 +47,47 @@ function CardFace({ kind, small }: { kind: CardKind; small?: boolean }) {
   );
 }
 
+/** カードの説明（このゲームに入っているカードと枚数、勝ち方） */
+function Guide({ state, focus, onClose }: { state: MugioState; focus: CardKind | null; onClose: () => void }) {
+  const counts = new Map<CardKind, number>();
+  for (const k of state.cards) counts.set(k, (counts.get(k) ?? 0) + 1);
+  const focusRef = useRef<HTMLLIElement>(null);
+  useEffect(() => {
+    focusRef.current?.scrollIntoView({ block: "center" });
+  }, [focus]);
+  return (
+    <div className="mg-guide" role="dialog" aria-label="カードの説明">
+      <div className="mg-guide-head">
+        <strong>カードの説明</strong>
+        <button className="btn btn-primary btn-small" onClick={onClose}>とじる</button>
+      </div>
+      <div className="mg-guide-body">
+        <ul className="mg-guide-rules">
+          <li>「むぎお」を持っている人が、むぎおをかくしている人です。</li>
+          <li><strong>むぎおチームの勝ち</strong>：「むぎお」を最後の1枚として出せたとき。持っていた人と「むぎおの味方」を出した人が勝ち。</li>
+          <li><strong>当てた側の勝ち</strong>：「ずばり当てる」「1枚くんくん」でむぎおを持っている人を当てたとき。むぎおチーム以外のみんなが勝ち。</li>
+          <li>自分の番には、手札を1枚出します。カードは動くので、むぎおが自分の手元に来ることもあります。</li>
+        </ul>
+        <ul className="mg-guide-cards">
+          {(Object.keys(CARD_DEFS) as CardKind[])
+            .filter((k) => counts.has(k))
+            .map((k) => (
+              <li key={k} ref={k === focus ? focusRef : undefined} className={k === focus ? "is-focus" : ""}>
+                <span className="mg-guide-card"><CardFace kind={k} /></span>
+                <span>
+                  <strong>{CARD_DEFS[k].name}</strong>
+                  <span className="mg-guide-count">×{counts.get(k)}</span>
+                  <br />
+                  {CARD_DEFS[k].text}
+                </span>
+              </li>
+            ))}
+        </ul>
+      </div>
+    </div>
+  );
+}
+
 function Resign({ onResign }: { onResign: () => void }) {
   const [confirming, setConfirming] = useState(false);
   return (
@@ -94,6 +135,11 @@ export function Board({ state, myPlayer, onAction, onResign, disabled }: BoardPr
     return () => window.clearTimeout(id);
   }, [shown, lines, me]);
   const catchingUp = shown < lines.length && !state.result;
+
+  // カードの説明：新しいゲームの始めに一度出す。手札・テーブルのカードからも開ける
+  const [guide, setGuide] = useState<{ focus: CardKind | null } | null>(() =>
+    shown === 1 && lines.length > 0 ? { focus: null } : null,
+  );
   const visible = state.result ? lines : lines.slice(0, shown);
 
   const logRef = useRef<HTMLOListElement>(null);
@@ -143,8 +189,8 @@ export function Board({ state, myPlayer, onAction, onResign, disabled }: BoardPr
   let prompt: string;
   if (state.result) prompt = state.result.how === "escaped" ? "むぎおは踊る！" : "むぎお、見つかっちゃった";
   else if (catchingUp) prompt = "…";
-  else if (choosing && state.pending?.kind === "trade") prompt = `${name(state.pending.actor)}ととりかえっこ：渡すカードをえらんでね`;
-  else if (choosing) prompt = `みんなでパス：${name((me + 1) % n)}に渡すカードをえらんでね`;
+  else if (choosing && state.pending?.kind === "trade") prompt = `${name(state.pending.actor)}と1枚こうかん：渡すカードをえらんでね`;
+  else if (choosing) prompt = `みんな次へ1枚：${name((me + 1) % n)}に渡すカードをえらんでね`;
   else if (myTurn) prompt = "あなたの番：出すカードをえらんでね";
   else if (state.pending) prompt = `${name(actor)}が渡すカードをえらんでいます`;
   else prompt = `${name(actor)}の番です`;
@@ -179,7 +225,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled }: BoardPr
                 </span>
               </span>
               {i === 0 && <span className="mg-next">次の人</span>}
-              {p.ally && <span className="mg-tag">なかま</span>}
+              {p.ally && <span className="mg-tag">味方</span>}
             </li>
           );
         })}
@@ -188,7 +234,11 @@ export function Board({ state, myPlayer, onAction, onResign, disabled }: BoardPr
       <ol className="mg-log" ref={logRef} aria-live="polite">
         {visible.map((l, i) => (
           <li key={i} className={(l.to ? "mg-secret" : "") + (i === visible.length - 1 ? " mg-new" : "")}>
-            {l.card && <CardFace kind={l.card} small />}
+            {l.card && (
+              <button type="button" className="mg-log-card" aria-label={`${CARD_DEFS[l.card].name}の説明`} onClick={() => setGuide({ focus: l.card! })}>
+                <CardFace kind={l.card} small />
+              </button>
+            )}
             <span>
               {l.to && <span className="mg-secret-mark">ないしょ</span>}
               {renderText(state, l.text, me)}
@@ -205,7 +255,8 @@ export function Board({ state, myPlayer, onAction, onResign, disabled }: BoardPr
             <Avatar player={state.players[me]} />
           )}
           <strong className="mg-prompt" aria-live="polite">{prompt}</strong>
-          {state.players[me]?.ally && <span className="mg-tag">なかま</span>}
+          {state.players[me]?.ally && <span className="mg-tag">味方</span>}
+          <button type="button" className="btn-text mg-help" onClick={() => setGuide({ focus: selKind })}>カードの説明</button>
           {!state.result && myPlayer !== null && <Resign onResign={() => onResign(myPlayer)} />}
         </div>
 
@@ -280,6 +331,8 @@ export function Board({ state, myPlayer, onAction, onResign, disabled }: BoardPr
           {myHand.length === 0 && <p className="mg-empty">手札はもうありません</p>}
         </div>
       </div>
+
+      {guide && <Guide state={state} focus={guide.focus} onClose={() => setGuide(null)} />}
     </div>
   );
 }
