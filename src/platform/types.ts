@@ -49,7 +49,7 @@ export interface GameModule<S = unknown, A = unknown, O = unknown> {
   description: string;
   /** 遊び方（トップページの「遊べるゲーム」に箇条書きで出す。任意） */
   howToPlay?: string[];
-  /** 席ごとの呼び名（任意。省略時は「先手」「後手」。例：いぬねこ将棋は「いぬ」「ねこ」） */
+  /** 席ごとの呼び名（任意。省略時は「先手」「後手」。例：いぬねこ将棋は「犬」「猫」） */
   playerNames?: string[];
   /** 部屋の中の設定で、自分の席を選ぶ欄の見出し（任意。省略時は「あなたのチーム」。例：リバーシは「あなたの色」） */
   seatLabel?: string;

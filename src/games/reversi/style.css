@@ -21,7 +21,7 @@
 .rv-count { flex: none; font-family: var(--display); font-size: 1.6rem; line-height: 1; min-width: 1.6em; text-align: right; }
 
 .rv-grid {
-  /* 8列×8段：残りの幅と高さの小さいほうに合わせた正方形 */
+  /* 8列×8段：残りの幅と高さの小さい方に合わせた正方形 */
   width: min(100cqw, 100cqh);
   display: grid;
   gap: 2px;

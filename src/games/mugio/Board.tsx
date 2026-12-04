@@ -62,15 +62,15 @@ function Guide({ state, focus, onClose }: { state: MugioState; focus: CardKind |
     <div className="mg-guide" role="dialog" aria-label="カードの説明">
       <div className="mg-guide-head">
         <strong>カードの説明</strong>
-        <button className="btn btn-primary btn-small" onClick={onClose}>とじる</button>
+        <button className="btn btn-primary btn-small" onClick={onClose}>閉じる</button>
       </div>
       <div className="mg-guide-body">
         <ul className="mg-guide-rules">
-          <li>「むぎお」を持っている人が、むぎおをかくしている人です。</li>
+          <li>「むぎお」を持っている人が、むぎおを隠している人です。</li>
           <li><strong>むぎおチームの勝ち</strong>：「むぎお」を最後の1枚として出せたとき。持っていた人と「むぎおの味方」を出した人が勝ち。</li>
           <li><strong>当てた側の勝ち</strong>：「ずばり当てる」「1枚くんくん」でむぎおを持っている人を当てたとき。むぎおチーム以外のみんなが勝ち。</li>
           <li>自分の番には、手札を1枚出します。カードは動くので、むぎおが自分の手元に来ることもあります。</li>
-          <li>入っているカードは毎回変わります。今回のゲームに入っているカードと枚数は下のとおりです。</li>
+          <li>入っているカードは毎回変わります。今回のゲームに入っているカードと枚数は下の通りです。</li>
         </ul>
         <ul className="mg-guide-cards">
           {(Object.keys(CARD_DEFS) as CardKind[])
@@ -100,7 +100,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled }: BoardPr
   // ---- 記録を1行ずつ出す（CPU が何をしたか追えるように） ----
   const lines = useMemo(() => visibleLog(state, me), [state, me]);
   const [shown, setShown] = useState(() => {
-    // まだだれも操作していない新しいゲームなら、配ったところから順に見せる
+    // まだ誰も操作していない新しいゲームなら、配ったところから順に見せる
     const humanActed = state.log.some((l) => l.by !== undefined && state.players[l.by].seat !== null);
     return humanActed || state.result ? lines.length : 1;
   });
@@ -143,7 +143,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled }: BoardPr
   const [target, setTarget] = useState<number | null>(null);
   const [give, setGive] = useState<number | null>(null);
 
-  // 局面が変わったら、えらびかけを消す
+  // 局面が変わったら、選びかけを消す
   const stamp = `${state.log.length}:${state.pending ? "p" : ""}`;
   useEffect(() => {
     setSelected(null);
@@ -176,19 +176,19 @@ export function Board({ state, myPlayer, onAction, onResign, disabled }: BoardPr
   let prompt: string;
   if (state.result) prompt = state.result.how === "escaped" ? "むぎおは踊る！" : "むぎお、見つかっちゃった";
   else if (catchingUp) prompt = "…";
-  else if (choosing && state.pending?.kind === "trade") prompt = `${name(state.pending.actor)}と1枚こうかん：渡すカードをえらんでね`;
-  else if (choosing) prompt = `みんな次へ1枚：${name((me + 1) % n)}に渡すカードをえらんでね`;
-  else if (myTurn) prompt = "あなたの番：出すカードをえらんでね";
-  else if (state.pending) prompt = `${name(actor)}が渡すカードをえらんでいます`;
+  else if (choosing && state.pending?.kind === "trade") prompt = `${name(state.pending.actor)}と1枚交換：渡すカードを選んでね`;
+  else if (choosing) prompt = `みんな次へ1枚：${name((me + 1) % n)}に渡すカードを選んでね`;
+  else if (myTurn) prompt = "あなたの番：出すカードを選んでね";
+  else if (state.pending) prompt = `${name(actor)}が渡すカードを選んでいます`;
   else prompt = `${name(actor)}の番です`;
 
-  // 自分の次の人から順に並べる（番のまわる順）
+  // 自分の次の人から順に並べる（番の回る順）
   const others = Array.from({ length: n - 1 }, (_, i) => (me + 1 + i) % n);
   const holder = state.result?.holder ?? null;
 
   return (
     <div className="mg">
-      <ul className="mg-players" aria-label="ほかの人">
+      <ul className="mg-players" aria-label="他の人">
         {others.map((pos, i) => {
           const p = state.players[pos];
           const active = !state.result && !catchingUp && actor === pos;
@@ -227,7 +227,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled }: BoardPr
               </button>
             )}
             <span>
-              {l.to && <span className="mg-secret-mark">ないしょ</span>}
+              {l.to && <span className="mg-secret-mark">内緒</span>}
               {renderText(state, l.text, me)}
             </span>
           </li>
@@ -256,7 +256,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled }: BoardPr
             {myTurn && !choosing && why && <p className="mg-why">{why}</p>}
             {myTurn && !choosing && !why && selDef.target && (
               <div className="mg-pick" role="group" aria-label="指名する人">
-                <span>だれに？</span>
+                <span>誰に？</span>
                 {targetsFor(state, me).map((t) => (
                   <button
                     key={t}
