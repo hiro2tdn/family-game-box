@@ -49,10 +49,15 @@ export interface GameModule<S = unknown, A = unknown, O = unknown> {
   description: string;
   /** 遊び方（トップページの「遊べるゲーム」に箇条書きで出す。任意） */
   howToPlay?: string[];
-  /** 席ごとの呼び名（任意。省略時は「先手」「後手」。例：いぬねこ将棋は「犬」「猫」） */
+  /** 席ごとの呼び名（任意。省略時は「先手」「後手」。例：いぬねこ将棋は「いぬ」「ねこ」） */
   playerNames?: string[];
   /** 部屋の中の設定で、自分の席を選ぶ欄の見出し（任意。省略時は「あなたのチーム」。例：リバーシは「あなたの色」） */
   seatLabel?: string;
+  /**
+   * 遊ぶ人が入力した名前を、席の呼び名に使うか（任意）。true なら部屋の中の設定に「あなたの名前」の欄が出て、
+   * 入力した名前が createInitialState の names と、画面の playerLabels に入る（名前がなければ playerNames）
+   */
+  usesNames?: boolean;
   /** 対応する人数（人だけ。部屋にいる人数がこの範囲のときに遊べる） */
   minPlayers: number;
   maxPlayers: number;
@@ -68,8 +73,8 @@ export interface GameModule<S = unknown, A = unknown, O = unknown> {
    */
   cpuAction?(state: S, player: number, seed: number): A;
   defaultOptions: O;
-  /** 初期状態の生成（開始オプション・シード・遊ぶ人数を受け取る） */
-  createInitialState(options: O, seed: number, players: number): S;
+  /** 初期状態の生成（開始オプション・シード・遊ぶ人数・遊ぶ人の名前を受け取る。names は席の順で、名前がなければ ""） */
+  createInitialState(options: O, seed: number, players: number, names: string[]): S;
   /** 現在の状態＋アクション → 新しい状態。合法手でなければ ok:false で弾く */
   applyAction(state: S, action: A, player: number): ApplyResult<S>;
   /** 次に指す席番号 */

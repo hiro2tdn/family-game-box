@@ -2,11 +2,11 @@
   "teams": [
     {
       "id": "dog",
-      "name": "犬"
+      "name": "いぬ"
     },
     {
       "id": "cat",
-      "name": "猫"
+      "name": "ねこ"
     }
   ],
   "pieces": [

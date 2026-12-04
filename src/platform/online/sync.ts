@@ -31,8 +31,10 @@ export interface Match {
 export type PeerMessage =
   /** つながった直後に、手元の対局の進み具合を伝える（対局していなければ null） */
   | { t: "hello"; progress: Progress | null }
-  /** host → guest：いま host とつながっている人の一覧（host 自身を含む） */
-  | { t: "roster"; members: MemberId[] }
+  /** host → guest：今 host とつながっている人の一覧（host 自身を含む）と、その人たちの名前（names[人の番号]） */
+  | { t: "roster"; members: MemberId[]; names?: string[] }
+  /** guest → host：自分の名前を入力した・変えた */
+  | { t: "name"; name: string }
   /** 部屋の中の設定を変えた。みんなの画面にも反映する */
   | { t: "lobby"; lobby: Lobby }
   /** この設定で対局を始める */
@@ -132,11 +134,51 @@ export function seatCountFor(game: { seats?: number }, humans: number): number {
   return game.seats ?? humans;
 }
 
+/** 名前の長さの上限（文字数） */
+export const NAME_MAX = 6;
+
+/** 入力された名前を整える（前後の空白を取り、改行などを除いて NAME_MAX 文字まで） */
+export function cleanName(name: unknown): string {
+  if (typeof name !== "string") return "";
+  return Array.from(name.replace(/[\u0000-\u001f\u007f]/g, "").trim()).slice(0, NAME_MAX).join("");
+}
+
+/** 名前を入れていない人の呼び名（人の番号の順。部屋は6人まで） */
+export const DEFAULT_NAMES = ["豆柴", "こねこ", "パンダ", "きつね", "ペンギン", "くま"];
+
+/** その人の呼び名（入力した名前、なければ人の番号ごとの動物の名前） */
+export function displayName(names: string[], member: MemberId): string {
+  return cleanName(names[member]) || DEFAULT_NAMES[member % DEFAULT_NAMES.length];
+}
+
+/** 対局を始めるときの、席ごとの名前（memberNames[人の番号] から。名前がない席・CPU の席は ""） */
+export function seatNames(seats: number[], memberNames: string[], seatCount: number): string[] {
+  const names: string[] = Array(seatCount).fill("");
+  seats.forEach((s, m) => {
+    if (s >= 0 && s < seatCount) names[s] = cleanName(memberNames[m]);
+  });
+  return names;
+}
+
+/** 席の呼び名：入力した名前があればそれ、なければゲームの呼び名 */
+export function seatLabels(defaults: string[], names: string[] | undefined): string[] {
+  const n = Math.max(defaults.length, names?.length ?? 0);
+  return Array.from({ length: n }, (_, i) => names?.[i] || defaults[i] || "");
+}
+
 /** 2人までだったころの保存形式（hostSeat）を、今の形（seats）に直す */
 export function normalizeMatch(m: unknown): Match | null {
   if (!m || typeof m !== "object") return null;
   const x = m as Partial<Match> & { hostSeat?: unknown };
   if (!x.session || typeof x.session !== "object") return null;
+  // 名前は文字列だけを受け取る（おかしなものは名前なしにする）
+  const names = (x.session as { names?: unknown }).names;
+  if (names !== undefined) {
+    const session: Session = { ...x.session };
+    if (Array.isArray(names)) session.names = names.map(cleanName);
+    else delete session.names;
+    x.session = session;
+  }
   if (Array.isArray(x.seats) && x.seats.every((s) => typeof s === "number")) return { session: x.session, seats: x.seats };
   if (x.hostSeat === 0 || x.hostSeat === 1) return { session: x.session, seats: [x.hostSeat, 1 - x.hostSeat] };
   return null;

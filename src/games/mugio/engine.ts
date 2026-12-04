@@ -78,9 +78,9 @@ export const MAX_TABLE = 6;
 export const MIN_HUMANS = 1;
 export const MAX_HUMANS = 6;
 
-/** 人の席ごとの呼び名（部屋の中の設定の「あなたのキャラ」） */
-export const HUMAN_NAMES = ["豆柴", "マンチカン", "パンダ", "きつね", "ペンギン", "くま"];
-/** 人の絵（席0・1はオリジナルの絵。席2からは絵文字） */
+/** 人の呼び名の既定値（部屋で入れた名前がないときに使う。部屋の既定の名前と同じ並び） */
+export const HUMAN_NAMES = ["豆柴", "こねこ", "パンダ", "きつね", "ペンギン", "くま"];
+/** 人の絵（HUMAN_NAMES の順。豆柴・こねこはオリジナルの絵。ほかは絵文字） */
 export const HUMAN_SYMBOLS = ["", "", "🐼", "🦊", "🐧", "🐻"];
 export const CPU_NAMES = ["うさぎ", "ハムスター", "インコ", "カメ", "ひよこ"];
 /** CPU の絵（人はオリジナルの絵を使う） */
@@ -199,7 +199,7 @@ const q = (kind: CardKind) => `「${CARD_DEFS[kind].name}」`;
 // 始めの状態
 // ---------------------------------------------------------------------------
 
-export function createInitialState(options: MugioOptions, seed: number, humanCount = 2): MugioState {
+export function createInitialState(options: MugioOptions, seed: number, humanCount = 2, names: string[] = []): MugioState {
   const humans = clampHumans(humanCount);
   const cpus = clampCpus(options?.cpus, humans);
   const n = humans + cpus;
@@ -221,7 +221,7 @@ export function createInitialState(options: MugioOptions, seed: number, humanCou
   s.players = order.map(
     (o): Player =>
       typeof o === "number"
-        ? { name: HUMAN_NAMES[o], seat: o, hand: [], ally: false }
+        ? { name: names[o] || HUMAN_NAMES[o], seat: o, hand: [], ally: false }
         : { name: o, seat: null, hand: [], ally: false },
   );
   const deck = shuffle(s, s.cards.map((_, i) => i));

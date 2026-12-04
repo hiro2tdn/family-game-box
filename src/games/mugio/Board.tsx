@@ -8,6 +8,7 @@ import {
   CARD_DEFS,
   cannotPlay,
   CPU_SYMBOLS,
+  HUMAN_NAMES,
   HUMAN_SYMBOLS,
   kindOf,
   needsGive,
@@ -26,12 +27,15 @@ const HUMAN_ICONS = [CHARACTER_ICONS.mameshiba, CHARACTER_ICONS.munchkin];
 const mugioIcon = CHARACTER_ICONS.mugio;
 
 function Avatar({ player }: { player: Player }) {
-  if (player.seat !== null && HUMAN_ICONS[player.seat]) {
-    return <img className="mg-avatar" src={HUMAN_ICONS[player.seat]} alt="" aria-hidden />;
+  // 動物の名前（既定の名前）ならその動物の絵。自分で入れた名前なら席ごとの絵
+  const named = HUMAN_NAMES.indexOf(player.name);
+  const k = player.seat === null ? null : named >= 0 ? named : player.seat;
+  if (k !== null && HUMAN_ICONS[k]) {
+    return <img className="mg-avatar" src={HUMAN_ICONS[k]} alt="" aria-hidden />;
   }
   return (
     <span className="mg-avatar mg-avatar-cpu" aria-hidden>
-      {(player.seat !== null ? HUMAN_SYMBOLS[player.seat] : CPU_SYMBOLS[player.name]) || "🙂"}
+      {(k !== null ? HUMAN_SYMBOLS[k] : CPU_SYMBOLS[player.name]) || "🙂"}
     </span>
   );
 }
