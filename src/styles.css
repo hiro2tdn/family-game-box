@@ -119,7 +119,6 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 .lobby-body { flex: 1; min-height: 0; overflow-y: auto; display: grid; align-content: start; gap: 18px; padding: 8px 2px 16px; }
 /* あなたの名前（名前を使うゲームだけ） */
 .name-field { display: grid; gap: 10px; }
-.name-field .choice-legend { font-family: var(--display); font-size: 1.2rem; }
 .name-input {
   min-height: 56px;
   padding: 0 16px;
@@ -131,7 +130,6 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 }
 .name-input:focus { outline: none; border-color: var(--ink); }
 .name-note { font-size: 0.85rem; color: var(--ink-dim); }
-.online-center .name-field { width: min(100%, 320px); text-align: left; }
 .member-names { margin: 4px 0 0; font-weight: 700; }
 
 /* ---- 開始前の設定 ---- */
