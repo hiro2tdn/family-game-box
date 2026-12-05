@@ -755,6 +755,13 @@ export function OnlinePlay(props: Props) {
               </p>
             )}
             <p className="result-reason">{result.reason}</p>
+            {result.details && result.details.length > 0 && (
+              <ul className="result-details">
+                {result.details.map((d, i) => (
+                  <li key={i}>{d}</li>
+                ))}
+              </ul>
+            )}
             <div className="button-row">
               <button className="btn btn-quiet" onClick={() => setResultOpen(false)}>盤面を見る</button>
               <button className="btn btn-primary" onClick={rematch} disabled={!canRematch}>もう一度</button>

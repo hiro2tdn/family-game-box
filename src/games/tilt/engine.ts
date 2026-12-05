@@ -1,5 +1,5 @@
 import type { ApplyResult, GameResult } from "../../platform/types";
-import type { Boost, Course, Level, Point, Shortcut, TiltAction, TiltOptions, TiltState, Warp } from "./types";
+import type { Boost, Course, Level, Point, Shortcut, TiltAction, TiltOptions, TiltState, TiltStats, Warp } from "./types";
 
 // ---------------------------------------------------------------------------
 // 大きさと動き（コースの横の幅を 1 とする）
@@ -17,7 +17,7 @@ export const SURFACES = {
   /** 道 */
   road: { accel: 1.5, friction: 0.8, cap: 0.9, decay: 1.5 },
   /** 草むら（道の外）。とてもおそい */
-  grass: { accel: 1.2, friction: 5, cap: 0.07, decay: 8 },
+  grass: { accel: 1.2, friction: 5, cap: 0.12, decay: 8 },
   /** 氷。すべって止まりにくく、曲がりにくい */
   ice: { accel: 0.5, friction: 0.05, cap: 1, decay: 0.3 },
 } as const;
@@ -28,9 +28,11 @@ export const BOOST_SPEED = 1.5;
 export const BUMPER_R = 0.022;
 export const BUMPER_BOUNCE = 1;
 /** ワープの入口の大きさ（半径） */
-export const WARP_R = 0.03;
-/** コースのわくではね返るときに残る速さ */
+export const WARP_R = 0.035;
+/** コースのわく・森ではね返るときに残る速さ */
 export const EDGE_BOUNCE = 0.4;
+/** 道のふちから外の草むらの幅。その外は森で、入れない（はね返る） */
+export const GRASS_BAND = 0.045;
 /** これより速いと、ゴールの穴の上を通りすぎる */
 export const CAPTURE_SPEED = 1;
 /** 何度傾けたら「いっぱい」か */
@@ -103,7 +105,7 @@ export function separated(c: Course): boolean {
   const gap = Math.ceil((c.width * 3) / STEP);
   for (let i = 0; i < c.path.length; i += 2) {
     for (let j = i + gap; j < c.path.length; j += 2) {
-      if (dist(c.path[i], c.path[j]) < c.width + 0.04) return false;
+      if (dist(c.path[i], c.path[j]) < c.width + GRASS_BAND * 2 + 0.02) return false;
     }
   }
   return true;
@@ -268,7 +270,7 @@ function makeGimmicks(c: Course, seed: number, level: Level): Pick<Course, "boos
     if (from < 35 || to > n - 35) return false;
     if (used.some(([a, b]) => from < b + gap && to > a - gap)) return false;
     for (let i = from; i <= to; i++) {
-      if (c.shortcuts.some((s) => dist(c.path[i], s.from) < c.width || dist(c.path[i], s.to) < c.width)) return false;
+      if (c.shortcuts.some((s) => dist(c.path[i], s.from) < c.width * 0.8 || dist(c.path[i], s.to) < c.width * 0.8)) return false;
     }
     used.push([from, to]);
     return true;
@@ -287,12 +289,18 @@ function makeGimmicks(c: Course, seed: number, level: Level): Pick<Course, "boos
     return -1;
   };
 
+  const ice: { from: number; to: number }[] = [];
+  for (let k = 0; k < spec.ice; k++) {
+    const len = 30 + Math.floor(rand() * 15);
+    const i = pick(len);
+    if (i >= 0) ice.push({ from: i, to: i + len });
+  }
   const warps: Warp[] = [];
-  for (let tries = 0; warps.length < spec.warps && tries < 60; tries++) {
-    // 入口は道のはしの方、出口は道の長さで 2〜3割先
-    const i = pick(0, 0.15, 0.5);
+  for (let tries = 0; warps.length < spec.warps && tries < 200; tries++) {
+    // 入口は道のはしの方、出口は道の長さで 2〜3割ほど先
+    const i = pick(0, 0.1, 0.6);
     if (i < 0) break;
-    const jump = Math.floor(n * (0.2 + rand() * 0.1));
+    const jump = Math.floor(n * (0.18 + rand() * 0.14));
     if (!take(i + jump, i + jump)) {
       used.pop();
       continue;
@@ -303,12 +311,6 @@ function makeGimmicks(c: Course, seed: number, level: Level): Pick<Course, "boos
     const from = { x: r4(c.path[i].x - tg.y * off), y: r4(c.path[i].y + tg.x * off) };
     const q = c.path[i + jump];
     warps.push({ from, to: { x: r4(q.x), y: r4(q.y) } });
-  }
-  const ice: { from: number; to: number }[] = [];
-  for (let k = 0; k < spec.ice; k++) {
-    const len = 30 + Math.floor(rand() * 15);
-    const i = pick(len);
-    if (i >= 0) ice.push({ from: i, to: i + len });
   }
   const boosts: Boost[] = [];
   for (let k = 0; k < spec.boosts; k++) {
@@ -329,8 +331,8 @@ function makeGimmicks(c: Course, seed: number, level: Level): Pick<Course, "boos
 }
 
 /** 道のまん中の線でいちばん近い点（何番めか）と、そこまでの距離 */
-export function nearest(c: Course, p: Point): { index: number; dist: number } {
-  let best = { index: 0, dist: Infinity };
+export function nearest(c: Course, p: Point): { index: number; dist: number; at: Point } {
+  let best = { index: 0, dist: Infinity, at: c.path[0] };
   for (let i = 0; i < c.path.length - 1; i++) {
     const a = c.path[i];
     const b = c.path[i + 1];
@@ -339,7 +341,7 @@ export function nearest(c: Course, p: Point): { index: number; dist: number } {
     const l2 = dx * dx + dy * dy || 1;
     const t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / l2));
     const d = Math.hypot(p.x - (a.x + dx * t), p.y - (a.y + dy * t));
-    if (d < best.dist) best = { index: t < 0.5 ? i : i + 1, dist: d };
+    if (d < best.dist) best = { index: t < 0.5 ? i : i + 1, dist: d, at: { x: a.x + dx * t, y: a.y + dy * t } };
   }
   return best;
 }
@@ -365,11 +367,36 @@ export function tiltFromAngles(beta: number, gamma: number): Point {
   return { x: c(gamma), y: c(beta) };
 }
 
-/** その場所の地面 */
+/**
+ * いちばん近い道（本道か近道）と、道のふちからの距離（道の上ならマイナス）。
+ * out は道から外へ向かう向き（長さ1）
+ */
+export function roadNear(
+  c: Course,
+  p: Point,
+): { edge: number; index: number; onMain: boolean; shortcut: number; at: Point; out: Point; half: number } {
+  const m = nearest(c, p);
+  let best = { edge: m.dist - c.width / 2, index: m.index, onMain: true, shortcut: -1, at: m.at, half: c.width / 2 };
+  c.shortcuts.forEach((s, k) => {
+    const dx = s.to.x - s.from.x;
+    const dy = s.to.y - s.from.y;
+    const l2 = dx * dx + dy * dy || 1;
+    const t = Math.max(0, Math.min(1, ((p.x - s.from.x) * dx + (p.y - s.from.y) * dy) / l2));
+    const at = { x: s.from.x + dx * t, y: s.from.y + dy * t };
+    const edge = Math.hypot(p.x - at.x, p.y - at.y) - s.width / 2;
+    if (edge < best.edge) best = { edge, index: m.index, onMain: false, shortcut: k, at, half: s.width / 2 };
+  });
+  const d = Math.hypot(p.x - best.at.x, p.y - best.at.y);
+  const out = d > 1e-9 ? { x: (p.x - best.at.x) / d, y: (p.y - best.at.y) / d } : { x: 0, y: 0 };
+  return { ...best, out };
+}
+
+/** その場所の地面（森の中は草むらとして扱う） */
 export function surfaceAt(c: Course, p: Point): keyof typeof SURFACES {
-  const at = nearest(c, p);
-  if (at.dist <= c.width / 2) return c.ice.some((z) => at.index >= z.from && at.index <= z.to) ? "ice" : "road";
-  return c.shortcuts.some((s) => segDist(p, s.from, s.to) <= s.width / 2) ? "road" : "grass";
+  const r = roadNear(c, p);
+  if (r.edge > 0) return "grass";
+  if (r.onMain && c.ice.some((z) => r.index >= z.from && r.index <= z.to)) return "ice";
+  return "road";
 }
 
 export type BallEvent = "boost" | "bump" | "warp" | null;
@@ -423,6 +450,18 @@ export function stepBall(c: Course, b: Ball, tilt: Point, dt: number): { ball: B
       event = "bump";
     }
   }
+  // 森：草むらの外には入れない（道の方へはね返る）
+  const near = roadNear(c, { x, y });
+  if (near.edge > GRASS_BAND && (near.out.x || near.out.y)) {
+    const keep = near.half + GRASS_BAND;
+    x = near.at.x + near.out.x * keep;
+    y = near.at.y + near.out.y * keep;
+    const vn = vx * near.out.x + vy * near.out.y;
+    if (vn > 0) {
+      vx -= (1 + EDGE_BOUNCE) * vn * near.out.x;
+      vy -= (1 + EDGE_BOUNCE) * vn * near.out.y;
+    }
+  }
   // コースのわく
   const r = c.ballR;
   if (x < r) [x, vx] = [r, Math.abs(vx) * EDGE_BOUNCE];
@@ -463,8 +502,23 @@ export function createInitialState(options: TiltOptions, seed: number, players: 
     ready: Array(n).fill(false),
     pos: Array.from({ length: n }, () => ({ ...course.start })),
     winner: null,
+    stats: Array(n).fill(null),
   };
 }
+
+/** 送られてきた記録を、おかしな値をはじいて整える（だめなら null） */
+export function cleanStats(v: unknown): TiltStats | null {
+  if (!v || typeof v !== "object") return null;
+  const o = v as Record<string, unknown>;
+  const keys = ["grass", "shortcuts", "bumps", "boosts", "warps", "progress"] as const;
+  if (!keys.every((k) => finite(o[k]) && (o[k] as number) >= 0)) return null;
+  const n = (k: (typeof keys)[number], max: number) => Math.min(max, Math.round(o[k] as number));
+  return { grass: n("grass", 3_600_000), shortcuts: n("shortcuts", 99), bumps: n("bumps", 9999), boosts: n("boosts", 9999), warps: n("warps", 9999), progress: n("progress", 100) };
+}
+const withStats = (state: TiltState, player: number, st: unknown) => {
+  const c = cleanStats(st);
+  return c ? state.stats.map((q, i) => (i === player ? c : q)) : state.stats;
+};
 
 const finite = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
 const round = (v: number) => Math.round(v * 1000) / 1000;
@@ -479,7 +533,7 @@ export function applyAction(state: TiltState, action: TiltAction, player: number
       if (!allReady(state)) return { ok: false, reason: "まだスタートしていません" };
       if (!finite(action.x) || !finite(action.y)) return { ok: false, reason: "場所がおかしいです" };
       const p = { x: round(Math.max(0, Math.min(1, action.x))), y: round(Math.max(0, Math.min(HEIGHT, action.y))) };
-      return { ok: true, state: { ...state, pos: state.pos.map((q, i) => (i === player ? p : q)) } };
+      return { ok: true, state: { ...state, pos: state.pos.map((q, i) => (i === player ? p : q)), stats: withStats(state, player, action.st) } };
     }
     case "goal": {
       if (!allReady(state)) return { ok: false, reason: "まだスタートしていません" };
@@ -490,6 +544,7 @@ export function applyAction(state: TiltState, action: TiltAction, player: number
           ...state,
           pos: state.pos.map((q, i) => (i === player ? { ...state.course.goal } : q)),
           winner: { seat: player, ms: Math.round(action.ms) },
+          stats: withStats(state, player, action.st),
         },
       };
     }
@@ -504,5 +559,21 @@ export function getResult(s: TiltState): GameResult | null {
   if (!s.winner) return null;
   const { seat, ms } = s.winner;
   const reason = s.names.length > 1 ? `${s.names[seat]}が${seconds(ms)}秒で穴に入れた！` : `${seconds(ms)}秒でクリア！`;
-  return { winner: seat, winners: [seat], reason };
+  return { winner: seat, winners: [seat], reason, details: statLines(s) };
+}
+
+/** 結果に出す、みんなの記録（ゲームの難しさを調べるため） */
+export function statLines(s: TiltState): string[] {
+  const order = s.names.map((_, i) => i).sort((a, b) => {
+    if (s.winner?.seat === a) return -1;
+    if (s.winner?.seat === b) return 1;
+    return (s.stats[b]?.progress ?? 0) - (s.stats[a]?.progress ?? 0);
+  });
+  return order.map((i) => {
+    const st = s.stats[i];
+    const who = s.names.length > 1 ? `${s.names[i]}：` : "";
+    const head = s.winner?.seat === i ? `${seconds(s.winner.ms)}秒でゴール` : `コースの${st?.progress ?? 0}%まで`;
+    if (!st) return `${who}${head}`;
+    return `${who}${head}／草むら${seconds(st.grass)}秒／近道${st.shortcuts}本／くい${st.bumps}回／ダッシュ${st.boosts}回／ワープ${st.warps}回`;
+  });
 }

@@ -10,6 +10,8 @@ export interface GameResult {
   winners?: number[];
   /** 画面に表示する理由（例：「キャッチ」） */
   reason: string;
+  /** 理由の下に出す、くわしい記録（任意。1行ずつ） */
+  details?: string[];
 }
 
 export type ApplyResult<S> = { ok: true; state: S } | { ok: false; reason: string };
