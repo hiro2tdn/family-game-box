@@ -123,29 +123,65 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 .room-item-code { font-weight: 800; white-space: nowrap; }
 .room-item-count { font-weight: 700; font-size: 0.9rem; white-space: nowrap; }
 
-/* ゲーム選択の下の欄：えらんでいるゲームの説明と「始める」。画面の下にいつも出し、一覧や設定はその上でスクロールする */
-.game-guide {
+/* ---- ゲーム選択 ----
+ * その1：ゲームの一覧（上に部屋の人、種類のタブ。スクロールするのはゲームの一覧だけ。下に「えらんでいるゲーム」と「つぎへ」）
+ * その2：えらんだゲームの説明と設定（下に「始める」をいつも出す）
+ */
+.lobby-members { flex: none; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 8px; padding: 8px 12px; border-radius: 16px; background: rgba(255, 255, 255, 0.7); }
+.lobby-members .member-list { margin: 0; }
+.lobby-profile-toggle { padding: 4px 0; font-size: 0.85rem; font-weight: 700; color: var(--p1-ink); white-space: nowrap; }
+.lobby-invite-note { grid-column: 1 / -1; font-size: 0.85rem; }
+.lobby-invite { grid-column: 1 / -1; }
+.cat-tabs { flex: none; display: flex; gap: 6px; overflow-x: auto; padding: 2px 2px 6px; margin: 0 -2px; scrollbar-width: none; }
+.cat-tabs::-webkit-scrollbar { display: none; }
+.cat-tab {
   flex: none;
-  padding: 10px 14px 6px;
-  border-radius: 18px;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 20px;
+  border: 2px solid rgba(38, 50, 79, 0.2);
   background: var(--surface);
-  box-shadow: 0 -4px 16px rgba(38, 50, 79, 0.1);
+  font-weight: 700;
+  font-size: 0.9rem;
+  white-space: nowrap;
 }
-.game-guide-head { display: flex; align-items: center; gap: 10px; }
-.game-guide-name { flex: 1; min-width: 0; margin: 0; font-family: var(--display); font-size: 1.15rem; line-height: 1.3; overflow-wrap: anywhere; }
-.lobby-start { flex: none; min-width: 112px; min-height: 46px; padding: 0 18px; font-size: 1.05rem; }
-.game-guide-desc { margin: 2px 0 0; color: var(--ink-dim); font-size: 0.86rem; line-height: 1.5; }
-.game-guide .setup-error, .game-guide .online-text { margin: 4px 0 0; font-size: 0.85rem; }
-.game-guide-foot { position: relative; min-height: 28px; margin-top: 2px; }
-.game-guide-rules summary { display: inline-block; }
-.game-guide-rules summary { cursor: pointer; font-weight: 700; color: var(--p1-ink); padding: 4px 0; font-size: 0.92rem; }
-.game-guide-rules summary::-webkit-details-marker { display: none; }
-.game-guide-rules summary::before { content: "▶"; display: inline-block; width: 1.1em; font-size: 0.75em; }
-.game-guide-rules[open] summary::before { content: "▼"; }
-.game-guide-rules ul { max-height: 30dvh; overflow-y: auto; margin: 4px 0 0; padding-left: 1.2em; display: grid; gap: 6px; font-size: 0.9rem; line-height: 1.7; }
-.game-guide-link { position: absolute; top: 0; right: 0; padding: 4px 0; font-size: 0.88rem; font-weight: 700; color: var(--p1-ink); }
-.lobby-settings { display: grid; gap: 18px; scroll-margin-top: 8px; }
-.lobby-settings:empty { display: none; }
+.cat-tab.is-selected { background: var(--ink); border-color: var(--ink); color: #fff; }
+.lobby-games { gap: 0; padding-top: 2px; }
+.game-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.game-tile {
+  min-height: 56px;
+  padding: 6px 8px;
+  border-radius: 14px;
+  border: 3px solid rgba(38, 50, 79, 0.15);
+  background: var(--surface);
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 1px;
+  line-height: 1.3;
+}
+.game-tile.is-selected { border-color: var(--ink); box-shadow: 0 3px 0 var(--ink); }
+.game-tile-name { font-weight: 700; font-size: 0.92rem; letter-spacing: -0.02em; }
+.game-tile-note { font-size: 0.72rem; color: var(--ink-dim); }
+.game-tiles > .game-tile:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.lobby-dock { flex: none; display: flex; align-items: center; gap: 12px; padding: 10px 12px 10px 16px; border-radius: 18px; background: var(--surface); box-shadow: 0 -2px 12px rgba(38, 50, 79, 0.08); }
+.lobby-dock-label { flex: 1; min-width: 0; margin: 0; display: grid; line-height: 1.3; }
+.lobby-dock-label small { font-size: 0.75rem; color: var(--ink-dim); }
+.lobby-dock-label strong { font-family: var(--display); font-weight: 400; font-size: 1.05rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lobby-back { justify-self: start; padding: 4px 0; font-weight: 700; color: var(--p1-ink); text-decoration: none; }
+.game-guide { padding: 14px 16px; border-radius: 18px; background: var(--surface); }
+.game-guide-name { margin: 0; font-family: var(--display); font-size: 1.35rem; line-height: 1.3; }
+.game-guide-note { margin-left: 10px; font-family: var(--body); font-weight: 700; font-size: 0.8rem; color: var(--ink-dim); }
+.game-guide-desc { margin: 6px 0 0; color: var(--ink-dim); font-size: 0.92rem; line-height: 1.6; }
+.game-guide-rules { margin-top: 6px; }
+.game-guide-rules summary { cursor: pointer; font-weight: 700; color: var(--p1-ink); padding: 4px 0; }
+.game-guide-rules ul { margin: 4px 0 0; padding-left: 1.2em; display: grid; gap: 6px; font-size: 0.9rem; line-height: 1.7; }
+.lobby-settings { display: grid; gap: 16px; padding: 14px 16px; border-radius: 18px; background: rgba(255, 255, 255, 0.6); }
+.lobby-settings .choice-group { grid-template-columns: repeat(auto-fit, minmax(88px, 1fr)); gap: 8px; }
+.lobby-settings .choice-group legend { grid-column: 1 / -1; margin-bottom: 6px; font-size: 1rem; }
+.lobby-settings .choice { min-height: 46px; padding: 4px 6px; font-size: 0.95rem; line-height: 1.3; }
+.lobby-start-bar { flex: none; display: grid; gap: 6px; }
+.lobby-start-bar .setup-error, .lobby-start-bar .online-text { margin: 0; font-size: 0.88rem; text-align: center; }
 .game-guide-name { margin: 0; font-family: var(--display); font-size: 1.3rem; }
 .game-guide-desc { margin: 4px 0 0; color: var(--ink-dim); font-size: 0.95rem; }
 .game-guide-rules { margin-top: 8px; }
@@ -207,7 +243,6 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
   font-size: 1.05rem;
 }
 .choice-note { margin-left: 8px; font-size: 0.75rem; font-weight: 500; color: var(--ink-dim); }
-.lobby-members { display: grid; gap: 8px; justify-items: start; padding: 12px; border-radius: 16px; background: rgba(255, 255, 255, 0.7); }
 .invite-compact .button-row { justify-content: flex-start; }
 .choice.is-selected { border-color: var(--ink); box-shadow: 0 4px 0 var(--ink); }
 
