@@ -15,7 +15,7 @@ import type { MemberId } from "../../shared/room-protocol";
 import { loadName } from "../name";
 import { findGame, GAMES } from "../registry";
 import { mixSeed } from "../random";
-import { makeSession, replay, tryAppend, type LogEntry } from "../session";
+import { makeSession, playerCount, replay, tryAppend, type LogEntry } from "../session";
 import { sound } from "../sound";
 import type { AnyGameModule } from "../types";
 import { ChoiceGroup } from "../ui/ChoiceGroup";
@@ -788,7 +788,7 @@ export function OnlinePlay(props: Props) {
 
   const won = result ? (result.winners ? result.winners.includes(seat) : result.winner === seat) : false;
   /** 結果の見出しの色（2席のゲームだけ席の色。3席以上は席の色が2つにおさまらないので付けない） */
-  const resultColor = (s: number | null) => (s === null || labels.length !== 2 ? "" : ` result-p${s}`);
+  const resultColor = (s: number | null) => (s === null || playerCount(match.session) !== 2 ? "" : ` result-p${s}`);
 
   return (
     <section className="play">
