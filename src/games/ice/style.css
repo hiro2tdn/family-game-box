@@ -1,0 +1,4 @@
+.ice-board { background: #3f7fc8; }
+.ice-board .kit-cell.is-ice { background: #e8f4fb; }
+.ice-board .kit-cell.is-ice.can { background: #fff8d6; }
+.ice-board .kit-cell.is-hole { background: #2b5e99; }

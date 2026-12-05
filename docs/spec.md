@@ -53,7 +53,7 @@
 - マス目の道具（`src/platform/kit/grid.ts`）とカードの道具（`src/platform/kit/cards.ts`。4つのマーク×数の山・配る・ならべる）。サイコロを何こかふる `diceRoll`（`random.ts`）
 - マス目の盤 `GridBoard`（`src/platform/ui/GridBoard.tsx`）、画面の枠 `GameFrame`（`src/platform/ui/GameFrame.tsx`）：上にほかの人の札、まん中にゲームの中身、下に自分の欄（番の案内・点数・降参ボタン）。札と自分の欄には、席ごとの小さなメモ（`notes`。「手札 5まい」など）も出せる。中身でよく使う見た目（マス目の盤・ボタン・パネル・表・カード）は共通のクラス（`src/platform/ui/kit.css`）で作れる。カード1枚の絵は `PlayingCard`
 - 3つの遊び方の型。ゲームは型を1つえらび、ゲームの中身だけを書く：
-  - 順番に操作する（ふつうのゲーム）：`getTurn` で番の席を返す
+  - 順番に操作する（ふつうのゲーム）：`getTurn` で番の席を返す。盤は `GameFrame` で作り、`turnFrame(props, 今の番)` で「自分の番か」と枠に渡すもの（呼び名・降参など）がそろう
   - みんなで同時にえらぶ（`src/platform/kit/rounds.ts` の `roundsRules` と、画面 `src/platform/ui/RoundsBoard.tsx` の `roundsGame`）：ラウンドごとにみんなが1つえらび、みんながえらんだら点を決める。ほかの人のえらんだものは、みんながえらぶまで見えない（画面には「えらんだ」だけ出す）。ゲームは、えらべるもの（`choices`）・点の決め方（`resolve`）・CPU のえらび方（`cpuPick`）と、えらぶものの見せ方を書く
   - みんなで同時にチャレンジ（`src/platform/kit/challenge.ts` の `challengeRules` と、画面 `src/platform/ui/ChallengeBoard.tsx` の `challengeGame`）：ラウンドごとに、みんなが同じ課題（シードで決まる）にそれぞれの画面で挑み、点（または時間）を送る。画面は「スタート」→ 3・2・1 → 課題 → みんなを待つ（それまでのラウンドの点の表）をくり返す。今のラウンドの点は、みんなが終わるまで見せない。ゲームは課題の画面（`Play`。終わったら点を1回だけ返す）と、CPU の点の決め方を書く。のこり時間の棒 `TimeBar`・制限時間 `useTimeLimit`・経過時間 `useClock` も使える。「時間内に問題にどんどん答える」ゲームは `src/platform/ui/QuizPlay.tsx` の `quizPlay`（問題の作り方と見せ方だけ書く）で `Play` を作れる
 - 同時に操作するゲームは `getActors`（今操作できる席の一覧）を返す。基盤は、この中の CPU の席に CPU の手を打たせ、下のメニューの「あなたの番」もこれで決める
@@ -221,3 +221,8 @@
 | どこにあった？ | `spatial` | [games/brain.md#spatial](games/brain.md#spatial) |
 | めいろきょうそう | `maze` | [games/brain.md#maze](games/brain.md#maze) |
 | ライトけし | `lights` | [games/brain.md#lights](games/brain.md#lights) |
+| とくちょうならべ | `quarto` | [games/board.md#quarto](games/board.md#quarto) |
+| こおりわり | `ice` | [games/board.md#ice](games/board.md#ice) |
+| ゆきがっせん | `artillery` | [games/board.md#artillery](games/board.md#artillery) |
+| いきおいレース | `vector` | [games/board.md#vector](games/board.md#vector) |
+| とおせんぼ | `domino` | [games/board.md#domino](games/board.md#domino) |
