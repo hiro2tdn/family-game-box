@@ -47,16 +47,17 @@
   - `src/games/cards/`：カードだし（色か数が同じカードを出して手札をなくす）
   - `src/games/yacht/`：サイコロ役づくり（5つのサイコロで役を作って点を競う）
 - 2〜4人のゲームを作る共通の道具（`docs/spec.md` の 2.1.1）：
-  - `src/platform/kit/`：`party.ts`（`SEAT_NAMES`・`partyRules()`・`partyBase`・`nextSeat`）、`cpu.ts`（`pick`・`pickBest`）、`grid.ts`、`cards.ts`、遊び方の型 `rounds.ts`（みんなで同時にえらぶ）・`challenge.ts`（みんなで同時にチャレンジ）
+  - `src/platform/kit/`：`party.ts`（`SEAT_NAMES`・`partyRules()`・`partyBase`・`nextSeat`）、`cpu.ts`（`pick`・`pickBest`）、`grid.ts`、`cards.ts`、ことばの一覧 `words.ts`、遊び方の型 `rounds.ts`（みんなで同時にえらぶ）・`challenge.ts`（みんなで同時にチャレンジ）
   - `src/platform/ui/`：画面の枠 `GameFrame`（順番のゲームは `turnFrame` で番と降参をそろえる）、マス目の盤 `GridBoard`、共通の見た目 `kit.css`（`.kit-grid`・`.kit-btn`・`.kit-panel` など）、`PlayingCard`、`RoundsBoard`（`roundsGame`）、`ChallengeBoard`（`challengeGame`・`TimeBar`・`useTimeLimit`）、時間内に答えるチャレンジの `QuizPlay`（`quizPlay`）、共通の小さな絵 `Pictures`（`PICTURES`・`PictureArt`）
   - ゲームの種類（`category`）でゲーム選択とトップページを分ける
 - 2〜4人のゲーム（種類ごと。仕様は `docs/games/<種類>.md`）：
   - はやさ・アクション（`action.md`）：れんだきょうそう `renda`・ぴったり10びょう `stopwatch`・もぐらたたき `mole`・はやおし `hayaoshi`・まとあて `darts`・だるまさんがころんだ `daruma`・フルーツキャッチ `fruit`・ジャンプでよけて `runner`・ブロックくずし `breakout`・えあわせかるた `karuta`
-  - あたま・記憶（`brain.md`）：じゅんばんタッチ `order`・けいさんバトル `calc`・いろことば `stroop`・おぼえてならべ `simon`・なかまはずれ `odd`・かぞえてみよう `count`・どのカップ？ `shell`・どこにあった？ `spatial`・めいろきょうそう `maze`・ライトけし `lights`
-  - かけひき（`mind.md`）：じゃんけんバトル `rps`・まんなか当て `average`・ひとりだけの数 `unique`
+  - あたま・記憶（`brain.md`）：じゅんばんタッチ `order`・けいさんバトル `calc`・いろことば `stroop`・おぼえてならべ `simon`・なかまはずれ `odd`・かぞえてみよう `count`・どのカップ？ `shell`・どこにあった？ `spatial`・めいろきょうそう `maze`・ライトけし `lights`・いろあてコード `code`
+  - かけひき（`mind.md`）：じゃんけんバトル `rps`・まんなか当て `average`・ひとりだけの数 `unique`・なかよし？ひとりじめ？ `trust`・みんなとおなじ `together`・えらんでビンゴ `bingo`
   - 盤・陣取り（`board.md`）：おかしの山とり `nim`・たねまきリング `mancala`・へびのじんち `snake`・かこみどり `surround`・じらいさがし `mines`・となりとり `neighbors`・ぴょんぴょんおひっこし `halma`・おしだしずもう `pushout`・かさねて陣取り `stacks`・ふねさがし `battleship`・かべおきレース `walls`・とくちょうならべ `quarto`・こおりわり `ice`・ゆきがっせん `artillery`・いきおいレース `vector`・とおせんぼ `domino`
-  - サイコロ・運（`dice.md`）：ふりつづけ `pig`・ふたしめ `shutbox`・サイコロ合戦 `dicewar`
-  - カード（`cards-party.md`）：ジョーカーのこし `oldmaid`・あつめてカード `gofish`・トリックとり `tricks`・ならべてカード `sevens`・かいだん出し `climb`・ぴったり21 `twentyone`・つぎは大きい？小さい？ `hilo`・カードゴルフ `cardgolf`・たしざん取り `sumcapture`・うそっこ出し `cheat`
+  - サイコロ・運（`dice.md`）：ふりつづけ `pig`・ふたしめ `shutbox`・サイコロ合戦 `dicewar`・おうまさんよそう `horses`・ふうせんふくらまし `balloon`
+  - ことば・お絵かき（`words.md`。ことばは `src/platform/kit/words.ts`）：ならべかえことば `anagram`・ことばさがし `wordsearch`・ことばあて `hangman`・ふくわらい `fukuwarai`
+  - カード（`cards-party.md`）：ジョーカーのこし `oldmaid`・あつめてカード `gofish`・トリックとり `tricks`・ならべてカード `sevens`・かいだん出し `climb`・ぴったり21 `twentyone`・つぎは大きい？小さい？ `hilo`・カードゴルフ `cardgolf`・たしざん取り `sumcapture`・うそっこ出し `cheat`・えらんで勝負 `bidcards`
 - `tests/`：`npm test` で実行（`tsx` で動く純粋なロジックだけを読み込むこと。React や `import.meta.glob` を使うファイルを読むと失敗する）。`tests/games.test.ts` は `src/games/*/rules.ts` をぜんぶ見つけて、CPU どうしで最後まで遊んで確かめる
 
 # ゲームを追加するとき
