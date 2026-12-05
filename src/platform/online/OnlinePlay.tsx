@@ -991,9 +991,15 @@ export function OnlinePlay(props: Props) {
                   const st = lastStamp(m);
                   return (
                     <li key={m} className={yes ? "is-yes" : ""}>
+                      <span className="member-dot" style={dotStyle(colorOfMember(m))} aria-hidden />
                       <span className="again-name">{m === me ? "あなた" : nameOf(m)}</span>
-                      <span className="again-state">{yes ? "もう一度！" : "…"}</span>
-                      {st && <span className="again-stamp">「{STAMPS[st.stamp].text}」</span>}
+                      <span className="again-state">{yes ? "もう一度！" : "まだ"}</span>
+                      {st && (
+                        <span key={st.key} className="again-stamp">
+                          <img src={STAMP_ICONS[STAMPS[st.stamp].icon]} alt="" />
+                          {STAMPS[st.stamp].text}
+                        </span>
+                      )}
                     </li>
                   );
                 })}
@@ -1032,7 +1038,10 @@ export function OnlinePlay(props: Props) {
           </div>
         )}
 
-        <StampBubbles stamps={stamps} nameOf={(m) => (m === me ? "あなた" : nameOf(m))} />
+        {/* 結果の画面が開いているときは、スタンプは「もう一度」の欄のその人の行に出す（吹き出しで欄を隠さない） */}
+        {!(result && !ended && resultReady && resultOpen && againPlayers.length > 1) && (
+          <StampBubbles stamps={stamps} nameOf={(m) => (m === me ? "あなた" : nameOf(m))} colorOf={colorOfMember} />
+        )}
 
         {message && (
           <div className="toast" role="alert">
@@ -1053,8 +1062,9 @@ export function OnlinePlay(props: Props) {
             <ul className="again-chips" aria-label="もう一度したい人">
               {againPlayers.map((m) => (
                 <li key={m} className={voted(m) ? "is-yes" : ""}>
+                  <span className="member-dot" style={dotStyle(colorOfMember(m))} aria-hidden />
                   {m === me ? "あなた" : nameOf(m)}
-                  <small>{voted(m) ? "もう一度！" : "…"}</small>
+                  <small>{voted(m) ? "もう一度！" : "まだ"}</small>
                 </li>
               ))}
             </ul>
@@ -1081,7 +1091,15 @@ function seatColorStyle(colors: number[] | undefined): CSSProperties | undefined
 }
 
 /** 届いたスタンプを、盤の上に少しのあいだ出す（盤に入るだけ並べる） */
-function StampBubbles({ stamps, nameOf }: { stamps: { by: MemberId; stamp: number; key: number }[]; nameOf: (m: MemberId) => string }) {
+function StampBubbles({
+  stamps,
+  nameOf,
+  colorOf,
+}: {
+  stamps: { by: MemberId; stamp: number; key: number }[];
+  nameOf: (m: MemberId) => string;
+  colorOf: (m: MemberId) => number;
+}) {
   const [now, setNow] = useState(Date.now());
   const last = stamps[stamps.length - 1]?.key ?? 0;
   useEffect(() => {
@@ -1122,10 +1140,13 @@ function StampBubbles({ stamps, nameOf }: { stamps: { by: MemberId; stamp: numbe
   return (
     <div ref={boxRef} className="stamp-bubbles" aria-live="polite" style={limit === null ? undefined : { maxHeight: limit }}>
       {shown.map((s) => (
-        <div key={s.key} className="stamp-bubble">
+        <div key={s.key} className="stamp-bubble" style={isColor(colorOf(s.by)) ? { borderColor: `var(--color${colorOf(s.by)})` } : undefined}>
           <img src={STAMP_ICONS[STAMPS[s.stamp].icon]} alt="" />
           <span>
-            <small>{nameOf(s.by)}</small>
+            <span className="stamp-bubble-name">
+              <span className="member-dot" style={dotStyle(colorOf(s.by))} aria-hidden />
+              {nameOf(s.by)}
+            </span>
             {STAMPS[s.stamp].text}
           </span>
         </div>
