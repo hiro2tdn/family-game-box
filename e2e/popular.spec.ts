@@ -19,9 +19,10 @@ test("ゲーム選択の「人気」から、ゲームをえらんで始めら�
   const reversi = choiceGroup(page, "人気のゲーム").getByRole("button", { name: /リバーシ/ });
   await reversi.click();
   await expect(reversi).toHaveAttribute("aria-pressed", "true");
-  // 選んだゲームの説明が、スクロールしなくても見えている
+  // 選んだゲームの説明と「始める」が、スクロールしなくても見えている
   await expect(page.locator(".game-guide-name")).toHaveText("リバーシ");
-  await expect(page.locator(".game-guide-name")).toBeInViewport();
+  await expect(page.locator(".game-guide-desc")).toBeInViewport();
+  await expect(startButton(page)).toBeInViewport();
 
   await startButton(page).click();
   await expect(page.locator(".play-menu").getByRole("button", { name: "ゲーム選択に戻る" })).toBeVisible();

@@ -136,6 +136,8 @@ export function OnlinePlay(props: Props) {
     const g = findGame(lobby.gameId);
     if (g) setCategory((c) => (c === "popular" && popularRef.current.some((p) => p.game === g.id) ? c : categoryOf(g)));
   }, [lobby.gameId]);
+  /** ゲーム選択の設定の欄（下の「設定を見る」でここまでスクロールする） */
+  const settingsRef = useRef<HTMLDivElement>(null);
   const [message, setMessage] = useState<string | null>(null);
   /** 下のメニューで確かめている操作（部屋を出る／ゲームの途中でゲーム選択に戻る） */
   const [confirm, setConfirm] = useState<"exit" | "quit" | null>(null);
@@ -724,6 +726,8 @@ export function OnlinePlay(props: Props) {
       if (fits) startMatch(lobbyGame, lobby.options, lobby.cpus);
     };
     const myColor = colorOfMember(me);
+    /** ゲームを選んだあとに変えられる設定（席・CPU・開始オプション）があるか */
+    const hasSettings = canPickSeat || cpuList.length > 0 || (!!Editor && fits);
 
     return (
       <section className="play lobby">
@@ -845,8 +849,7 @@ export function OnlinePlay(props: Props) {
             value={lobby.gameId}
             onChange={(id) => change({ gameId: id, options: findGame(id)!.defaultOptions, hostSeat: lobby.hostSeat })}
           />
-          <GameGuide key={lobbyGame.id} game={lobbyGame} />
-
+          <div className="lobby-settings" ref={settingsRef}>
           {canPickSeat && (
             <ChoiceGroup<number | "random">
               legend={lobbyGame.seatLabel ?? "あなたのチーム"}
@@ -879,17 +882,39 @@ export function OnlinePlay(props: Props) {
             />
           )}
 
-          {!fits && (
-            <p className="setup-error">
-              {lobbyGame.name}は{range(lobbyGame)}のゲームです（今は{count}人）
-            </p>
-          )}
-          <button className="btn btn-primary btn-wide" onClick={start} disabled={!online || !fits || count < 1}>
-            {!online || count < 1 ? "つないでいます…" : "始める"}
-          </button>
-          {everConnected && online && reconnecting && <p className="online-text">{reconnecting}</p>}
-          {message && <p className="online-text">{message}</p>}
+          </div>
         </div>
+        <GameGuide
+          key={lobbyGame.id}
+          game={lobbyGame}
+          action={
+            <button className="btn btn-primary lobby-start" onClick={start} disabled={!online || !fits || count < 1}>
+              {!online || count < 1 ? "つないでいます…" : "始める"}
+            </button>
+          }
+          notice={
+            <>
+              {!fits && (
+                <p className="setup-error">
+                  {lobbyGame.name}は{range(lobbyGame)}のゲームです（今は{count}人）
+                </p>
+              )}
+              {everConnected && online && reconnecting && <p className="online-text">{reconnecting}</p>}
+              {message && <p className="online-text">{message}</p>}
+            </>
+          }
+          links={
+            hasSettings && (
+              <button
+                type="button"
+                className="btn-text game-guide-link"
+                onClick={() => settingsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })}
+              >
+                設定を見る
+              </button>
+            )
+          }
+        />
         {menu}
       </section>
     );
