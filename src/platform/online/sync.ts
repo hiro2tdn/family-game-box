@@ -42,8 +42,8 @@ export type PeerMessage =
   | { t: "lobby"; lobby: Lobby }
   /** この設定でゲームを始める */
   | { t: "start"; match: Match }
-  /** 履歴の index 番目に entry を追加した */
-  | { t: "entry"; index: number; entry: LogEntry }
+  /** 履歴の index 番目に entry を追加した。seed はどのゲームの履歴か（前の版は送らないので任意） */
+  | { t: "entry"; index: number; entry: LogEntry; seed?: number }
   /** ゲーム全体を送り直す（再接続時・食い違い時） */
   | { t: "sync"; match: Match }
   /** 食い違ったので全体を送ってほしい */
@@ -71,6 +71,26 @@ export function shouldSendSync(mine: Progress | null, theirs: Progress | null, i
   if (!theirs) return true;
   if (mine.seed === theirs.seed) return mine.len > theirs.len;
   return isHost;
+}
+
+/**
+ * 中継役が hello を受け取ったときの返事。
+ * - sync：自分のゲーム全体を送る（shouldSendSync と同じ）
+ * - setup：相手が持っているのは、自分がもう抜けたゲーム（ゲーム選択に戻った・次のゲームを始めた）。
+ *   相手は切れている間に「ゲーム選択に戻る」を受け取れなかったので、ゲーム選択に戻ってもらう
+ *   （そうしないと、相手から送り直されたゲームに、みんなが引き戻される）
+ * - lobby：どちらもゲームしていない。今のゲーム選択を送る
+ * left は、自分が抜けたゲームのシード
+ */
+export function hostHelloReply(
+  mine: Progress | null,
+  theirs: Progress | null,
+  left: readonly number[],
+): "sync" | "setup" | "lobby" | null {
+  if (shouldSendSync(mine, theirs, true)) return "sync";
+  if (!mine && theirs && left.includes(theirs.seed)) return "setup";
+  if (!mine && !theirs) return "lobby";
+  return null;
 }
 
 /**
