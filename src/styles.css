@@ -123,21 +123,29 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 .room-item-code { font-weight: 800; white-space: nowrap; }
 .room-item-count { font-weight: 700; font-size: 0.9rem; white-space: nowrap; }
 
-.game-guide { padding: 14px 16px; border-radius: 18px; background: rgba(255, 255, 255, 0.75); }
-/* ゲーム選択：ゲームの一覧が長くても、選んだゲームの説明は画面の下にはり付けて見せる（一覧の下までスクロールすると元の場所に収まる） */
-.lobby-body > .game-guide {
-  position: sticky;
-  bottom: 0;
-  z-index: 1;
+/* ゲーム選択の下の欄：えらんでいるゲームの説明と「始める」。画面の下にいつも出し、一覧や設定はその上でスクロールする */
+.game-guide {
+  flex: none;
+  padding: 10px 14px 6px;
+  border-radius: 18px;
   background: var(--surface);
-  box-shadow: 0 -4px 16px rgba(38, 50, 79, 0.12);
+  box-shadow: 0 -4px 16px rgba(38, 50, 79, 0.1);
 }
-.lobby-body > .game-guide { padding: 10px 14px; }
-.lobby-body > .game-guide .game-guide-name { font-size: 1.1rem; }
-.lobby-body > .game-guide .game-guide-desc { margin-top: 2px; font-size: 0.88rem; line-height: 1.55; }
-.lobby-body > .game-guide .game-guide-rules { margin-top: 2px; }
-.lobby-body > .game-guide .game-guide-rules summary { padding: 2px 0; }
-.lobby-body > .game-guide .game-guide-rules ul { max-height: 32dvh; overflow-y: auto; }
+.game-guide-head { display: flex; align-items: center; gap: 10px; }
+.game-guide-name { flex: 1; min-width: 0; margin: 0; font-family: var(--display); font-size: 1.15rem; line-height: 1.3; overflow-wrap: anywhere; }
+.lobby-start { flex: none; min-width: 112px; min-height: 46px; padding: 0 18px; font-size: 1.05rem; }
+.game-guide-desc { margin: 2px 0 0; color: var(--ink-dim); font-size: 0.86rem; line-height: 1.5; }
+.game-guide .setup-error, .game-guide .online-text { margin: 4px 0 0; font-size: 0.85rem; }
+.game-guide-foot { position: relative; min-height: 28px; margin-top: 2px; }
+.game-guide-rules summary { display: inline-block; }
+.game-guide-rules summary { cursor: pointer; font-weight: 700; color: var(--p1-ink); padding: 4px 0; font-size: 0.92rem; }
+.game-guide-rules summary::-webkit-details-marker { display: none; }
+.game-guide-rules summary::before { content: "▶"; display: inline-block; width: 1.1em; font-size: 0.75em; }
+.game-guide-rules[open] summary::before { content: "▼"; }
+.game-guide-rules ul { max-height: 30dvh; overflow-y: auto; margin: 4px 0 0; padding-left: 1.2em; display: grid; gap: 6px; font-size: 0.9rem; line-height: 1.7; }
+.game-guide-link { position: absolute; top: 0; right: 0; padding: 4px 0; font-size: 0.88rem; font-weight: 700; color: var(--p1-ink); }
+.lobby-settings { display: grid; gap: 18px; scroll-margin-top: 8px; }
+.lobby-settings:empty { display: none; }
 .game-guide-name { margin: 0; font-family: var(--display); font-size: 1.3rem; }
 .game-guide-desc { margin: 4px 0 0; color: var(--ink-dim); font-size: 0.95rem; }
 .game-guide-rules { margin-top: 8px; }
