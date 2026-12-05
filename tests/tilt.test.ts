@@ -28,7 +28,7 @@ import {
   tiltFromAngles,
   type Ball,
 } from "../src/games/tilt/engine";
-import type { Course, TiltState } from "../src/games/tilt/types";
+import type { Course, Point, TiltState } from "../src/games/tilt/types";
 import { done, test } from "./harness";
 
 function ok(r: ReturnType<typeof applyAction>): TiltState {
@@ -257,7 +257,20 @@ test("ギミックとアイテムの箱は道の上。スタート・ゴール�
   assert.ok(hit.ball.vx * t.x + hit.ball.vy * t.y < 0);
   // 氷の上は止まりにくい
   const z = c.ice[0];
-  assert.equal(surfaceAt(c, c.path[Math.floor((z.from + z.to) / 2)]), "ice");
+  const zi = Math.floor((z.from + z.to) / 2);
+  assert.equal(surfaceAt(c, c.path[zi]), "ice");
+  // 氷の上は、横に傾けてもほとんど曲がれず、止まらない（道とくらべる）
+  const turn = (at: Point) => {
+    const tt = along(c, roadNear(c, at).index);
+    let b: Ball = { ...at, vx: tt.x * 0.6, vy: tt.y * 0.6 };
+    for (let k = 0; k < 60; k++) b = stepBall(c, b, { x: -tt.y, y: tt.x }, 1 / 240).ball;
+    return { side: Math.abs(b.vx * -tt.y + b.vy * tt.x), fwd: b.vx * tt.x + b.vy * tt.y };
+  };
+  const onIce = turn(c.path[zi]);
+  const plain = Array.from({ length: c.path.length - 1 }, (_, i) => i).find((i) => surfaceAt(c, c.path[i]) === "road" && !c.bumpers.some((o) => Math.hypot(o.x - c.path[i].x, o.y - c.path[i].y) < 0.15) && !c.boosts.some((o) => Math.hypot(o.x - c.path[i].x, o.y - c.path[i].y) < 0.15))!;
+  const onRoadTurn = turn(c.path[plain]);
+  assert.ok(onIce.side < onRoadTurn.side * 0.2, `氷で曲がれすぎ ${onIce.side} ${onRoadTurn.side}`);
+  assert.ok(onIce.fwd > 0.59, `氷で止まった ${onIce.fwd}`);
 });
 
 test("アイテム：ダッシュは進む向きに速く。うしろの人ほどかみなりが出やすい", () => {

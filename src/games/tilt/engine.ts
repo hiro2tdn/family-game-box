@@ -19,8 +19,8 @@ export const SURFACES = {
   road: { accel: 1.5, friction: 0.8, cap: 0.9, decay: 1.5 },
   /** 草むら（道のまわり）。とてもおそい */
   grass: { accel: 1.2, friction: 5, cap: 0.12, decay: 8 },
-  /** 氷。すべって止まりにくく、曲がりにくい */
-  ice: { accel: 0.5, friction: 0.05, cap: 1, decay: 0.3 },
+  /** 氷。つるつるで、ほとんど止まらず曲がれない（入ったときの向きのまますべっていく） */
+  ice: { accel: 0.15, friction: 0, cap: 1.4, decay: 0.05 },
 } as const;
 /** うんち・かみなりでおそくなっているときは、出せる速さがこの割合になる */
 export const SLOW_FACTOR = 0.35;
