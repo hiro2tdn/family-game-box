@@ -9,7 +9,7 @@
  * 部屋にいる人が席の数より少ないゲーム（一人で遊ぶときなど）は、空いた席を CPU が受け持つ。
  * CPU の手は中継役の端末が決めて、人の手と同じく履歴に足して送る。
  */
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { CHARACTER_ICONS } from "../../characters";
 import { MAX_MEMBERS, type MemberId } from "../../shared/room-protocol";
 import { loadColor, loadName, storeColor, storeName } from "../name";
@@ -1074,9 +1074,36 @@ function StampBubbles({ stamps, nameOf }: { stamps: { by: MemberId; stamp: numbe
     return () => window.clearTimeout(id);
   }, [last]);
   const shown = stamps.filter((s) => now - s.key < STAMP_SHOW_MS); // 数では切らない（入りきらない古いものは上で切れる）
-  if (!shown.length) return null;
+  // 結果の画面が開いていたら、吹き出しはスタンプのボタンの上までにする（ボタンを隠さない）
+  const boxRef = useRef<HTMLDivElement>(null);
+  const [limit, setLimit] = useState<number | null>(null);
+  const showing = shown.length > 0;
+  useLayoutEffect(() => {
+    const box = boxRef.current;
+    const board = box?.parentElement;
+    if (!box || !board) return;
+    const measure = () => {
+      const picker = board.querySelector(".result .stamp-picker");
+      if (!picker) return setLimit(null);
+      const top = board.getBoundingClientRect().top;
+      const r = picker.getBoundingClientRect();
+      if (r.bottom <= top) return setLimit(null); // ボタンが上に隠れているときは気にしない
+      setLimit(Math.max(0, r.top - top - 8 - 6)); // 吹き出しの上の余白 8px、ボタンとのすき間 6px
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    document.addEventListener("scroll", measure, true); // 結果の画面のスクロール
+    const watch = new MutationObserver(measure); // 結果の画面が開いた・閉じた
+    watch.observe(board, { childList: true });
+    return () => {
+      watch.disconnect();
+      window.removeEventListener("resize", measure);
+      document.removeEventListener("scroll", measure, true);
+    };
+  }, [showing, last]);
+  if (!showing) return null;
   return (
-    <div className="stamp-bubbles" aria-live="polite">
+    <div ref={boxRef} className="stamp-bubbles" aria-live="polite" style={limit === null ? undefined : { maxHeight: limit }}>
       {shown.map((s) => (
         <div key={s.key} className="stamp-bubble">
           <img src={CHARACTER_ICONS[STAMPS[s.stamp].icon]} alt="" />
