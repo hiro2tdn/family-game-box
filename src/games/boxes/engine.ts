@@ -2,8 +2,8 @@ import { rankResult } from "../../platform/ranking";
 import type { ApplyResult, GameResult } from "../../platform/types";
 import type { BoxesAction, BoxesOptions, BoxesSize, BoxesState, Grid } from "./types";
 
-/** 席の呼び名（名前を入れていない席・CPU の席）。色は共通の席の色（styles.css の --seat0〜3） */
-export const SEAT_NAMES = ["オレンジ", "あお", "ピンク", "みどり"];
+import { SEAT_NAMES } from "../../platform/kit/party";
+export { SEAT_NAMES };
 
 /** 盤の大きさごとの、はこの並び（どれも縦長） */
 export const GRIDS: Record<BoxesSize, Grid> = {

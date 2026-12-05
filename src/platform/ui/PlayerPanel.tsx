@@ -15,9 +15,16 @@ export interface PlayerPanelProps {
   /** 今の番の席（番がないとき・勝負がついたあとは -1） */
   turn: number;
   /** 席ごとの点数（任意） */
-  scores?: number[];
+  scores?: (number | string)[];
   /** 点数の単位（任意。例：「こ」） */
   unit?: string;
+  /**
+   * 今操作できる席（任意。みんなが同時にえらぶゲーム用。turn より優先）。
+   * ほかの人の札は「考え中」、自分が入っていれば自分の欄は「あなたの番」になる
+   */
+  actors?: number[];
+  /** 席ごとの小さなメモ（任意。札の下の段と自分の欄に出す。例：「手札 5まい」「えらんだ」） */
+  notes?: (string | undefined)[];
   /** 自分の欄に出す案内（任意。例：「線を1本引けます」） */
   hint?: ReactNode;
   /** 降参ボタンを出すか（勝負がついたあと・操作できない間は false） */
@@ -31,36 +38,43 @@ export function othersInTurnOrder(count: number, me: number | null): number[] {
   return Array.from({ length: count }, (_, i) => (start + 1 + i + count) % count).filter((s) => s !== me);
 }
 
-export function PlayerChips({ labels, myPlayer, turn, scores, unit }: Omit<PlayerPanelProps, "hint" | "canResign" | "onResign">) {
+export function PlayerChips({ labels, myPlayer, turn, scores, unit, actors, notes }: Omit<PlayerPanelProps, "hint" | "canResign" | "onResign">) {
+  const active = (s: number) => (actors ? actors.includes(s) : turn === s);
+  const tag = actors ? "考え中" : "の番";
   return (
     <ul className="player-chips" aria-label="遊ぶ人">
       {othersInTurnOrder(labels.length, myPlayer).map((s) => (
-        <li key={s} className={`player-chip seat-c${s}` + (turn === s ? " is-turn" : "")}>
+        <li key={s} className={`player-chip seat-c${s}` + (active(s) ? " is-turn" : "")}>
           <span className="seat-dot" aria-hidden />
           <span className="player-chip-name">{labels[s]}</span>
           {scores && (
             <span className="player-chip-score">
               {scores[s]}
               {unit && <small>{unit}</small>}
-              {turn === s && <small className="player-chip-turn">の番</small>}
+              {active(s) && <small className="player-chip-turn">{tag}</small>}
             </span>
           )}
-          {!scores && turn === s && <span className="player-chip-turn">の番</span>}
+          {!scores && active(s) && <span className="player-chip-turn">{tag}</span>}
+          {notes?.[s] && <span className="player-chip-note">{notes[s]}</span>}
         </li>
       ))}
     </ul>
   );
 }
 
-export function MyBar({ labels, myPlayer, turn, scores, unit, hint, canResign, onResign }: PlayerPanelProps) {
+export function MyBar({ labels, myPlayer, turn, scores, unit, actors, notes, hint, canResign, onResign }: PlayerPanelProps) {
   if (myPlayer === null) return null;
-  const myTurn = turn === myPlayer;
+  const myTurn = actors ? actors.includes(myPlayer) : turn === myPlayer;
+  const waiting = actors ? (actors.length > 0 ? "ほかの人を待っています" : "") : turn >= 0 ? `${labels[turn]}の番です` : "";
   return (
     <div className={`my-bar seat-c${myPlayer}` + (myTurn ? " is-turn" : "")}>
       <span className="seat-dot" aria-hidden />
       <span className="my-bar-label" aria-live="polite">
         <strong>{myTurn ? "あなたの番" : labels[myPlayer]}</strong>
-        <span>{myTurn ? hint : turn >= 0 ? `${labels[turn]}の番です` : ""}</span>
+        <span>
+          {myTurn ? hint : waiting}
+          {notes?.[myPlayer] && <em className="my-bar-note">{notes[myPlayer]}</em>}
+        </span>
       </span>
       {scores && (
         <span className="my-bar-score" aria-label={`あなたの点 ${scores[myPlayer]}`}>

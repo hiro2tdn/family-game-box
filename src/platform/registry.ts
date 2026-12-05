@@ -8,11 +8,37 @@ import { reversi } from "../games/reversi";
 import { sugoroku } from "../games/sugoroku";
 import { tilt } from "../games/tilt";
 import { yacht } from "../games/yacht";
-import type { AnyGameModule } from "./types";
+import { renda } from "../games/renda";
+import { stopwatch } from "../games/stopwatch";
+import { mole } from "../games/mole";
+import { order } from "../games/order";
+import { calc } from "../games/calc";
+import { stroop } from "../games/stroop";
+import { simon } from "../games/simon";
+import { rps } from "../games/rps";
+import { average } from "../games/average";
+import { unique } from "../games/unique";
+import { nim } from "../games/nim";
+import { pig } from "../games/pig";
+import { shutbox } from "../games/shutbox";
+import { mancala } from "../games/mancala";
+import { CATEGORIES, type AnyGameModule, type GameCategory } from "./types";
 
 /** ゲーム一覧。新しいゲームはここに1行足すだけで追加できる。 */
-export const GAMES: AnyGameModule[] = [inuneko, reversi, tilt, boxes, pairs, sugoroku, paint, connect, cards, yacht];
+export const GAMES: AnyGameModule[] = [inuneko, reversi, tilt, boxes, pairs, sugoroku, paint, connect, cards, yacht,
+  // 2〜4人で遊ぶゲーム（種類ごとに分けて出る）
+  renda, stopwatch, mole, order, calc, stroop, simon, rps, average, unique, nim, pig, shutbox, mancala,
+];
 
 export function findGame(id: string): AnyGameModule | undefined {
   return GAMES.find((g) => g.id === id);
 }
+
+/** ゲームの種類（省略したゲームは「定番」） */
+export const categoryOf = (g: AnyGameModule): GameCategory => g.category ?? "classic";
+
+/** その種類のゲーム（一覧の順） */
+export const gamesOf = (c: GameCategory): AnyGameModule[] => GAMES.filter((g) => categoryOf(g) === c);
+
+/** ゲームが1つ以上ある種類（決めた順） */
+export const categoriesInUse = () => CATEGORIES.filter((c) => gamesOf(c.id).length > 0);

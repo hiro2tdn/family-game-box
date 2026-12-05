@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { loadName, storeName } from "./platform/name";
 import { createRoom } from "./platform/online/link";
-import { GAMES } from "./platform/registry";
+import { categoriesInUse, gamesOf } from "./platform/registry";
 import { OnlinePlay, validMatch, type OnlineSave } from "./platform/online/OnlinePlay";
 import type { AnyGameModule } from "./platform/types";
 import { cleanName, displayName, isRoomCode, MAX_MEMBERS, NAME_MAX, type RoomSummary } from "./shared/room-protocol";
@@ -228,24 +228,32 @@ function TopScreen({ onCreate, onJoin }: { onCreate: () => Promise<void>; onJoin
       </div>
 
       <h2 className="games-heading">遊べるゲーム</h2>
-      <ul className="games">
-        {GAMES.map((g) => (
-          <li key={g.id} className="game-guide">
-            <p className="game-guide-name">{g.name}</p>
-            <p className="game-guide-desc">{g.description}</p>
-            {g.howToPlay && (
-              <details className="game-guide-rules">
-                <summary>遊び方</summary>
-                <ul>
-                  {g.howToPlay.map((line) => (
-                    <li key={line}>{line}</li>
-                  ))}
-                </ul>
-              </details>
-            )}
-          </li>
-        ))}
-      </ul>
+      {categoriesInUse().map((c) => (
+        <details key={c.id} className="games-category" open={c.id === "classic"}>
+          <summary>
+            {c.name}
+            <span className="games-count">{gamesOf(c.id).length}こ</span>
+          </summary>
+          <ul className="games">
+            {gamesOf(c.id).map((g) => (
+              <li key={g.id} className="game-guide">
+                <p className="game-guide-name">{g.name}</p>
+                <p className="game-guide-desc">{g.description}</p>
+                {g.howToPlay && (
+                  <details className="game-guide-rules">
+                    <summary>遊び方</summary>
+                    <ul>
+                      {g.howToPlay.map((line) => (
+                        <li key={line}>{line}</li>
+                      ))}
+                    </ul>
+                  </details>
+                )}
+              </li>
+            ))}
+          </ul>
+        </details>
+      ))}
     </section>
   );
 }

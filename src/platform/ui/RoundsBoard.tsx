@@ -1,0 +1,89 @@
+import type { ReactNode } from "react";
+import { roundsOver, type Pick, type RoundsAction, type RoundsSpec, type RoundsState, roundsRules } from "../kit/rounds";
+import { defineGame, type BoardProps } from "../types";
+import { GameFrame } from "./GameFrame";
+
+export interface RoundsView<X> {
+  /** えらぶものの見せ方（ボタンの中身・結果の表） */
+  label(p: Pick, s: RoundsState<X>): ReactNode;
+  /** ボタンを何列にならべるか（省略は3） */
+  columns?: number;
+  /** ゲームごとの状態の見せ方（場の数・手札など。任意） */
+  extra?(s: RoundsState<X>, myPlayer: number | null): ReactNode;
+  /** 自分の欄に出す案内（任意） */
+  hint?(s: RoundsState<X>, myPlayer: number): string;
+  /** 席ごとのメモ（任意） */
+  notes?(s: RoundsState<X>): (string | undefined)[];
+}
+
+/**
+ * 「みんなで同時にえらぶ」型の共通の画面：
+ * 上に前のラウンドの結果（だれが何をえらんで何点か）、まん中にゲームの状態、下にえらぶボタン
+ */
+export function makeRoundsBoard<X>(spec: RoundsSpec<X>, view: RoundsView<X>) {
+  return function RoundsBoard({ state, myPlayer, onAction, disabled, playerLabels, onResign }: BoardProps<RoundsState<X>, RoundsAction>) {
+    const over = roundsOver(spec, state);
+    const actors = over ? [] : state.picks.map((x, i) => (x === null ? i : -1)).filter((i) => i >= 0);
+    const mine = myPlayer !== null ? state.picks[myPlayer] : null;
+    const canPick = !disabled && !over && myPlayer !== null && mine === null;
+    const last = state.history[state.history.length - 1];
+    const choices = myPlayer !== null && !over ? spec.choices(state, myPlayer) : [];
+    const notes = view.notes?.(state) ?? state.picks.map((x) => (x !== null && !over ? "えらんだ" : undefined));
+    return (
+      <GameFrame
+        className={`rounds rd-${spec.id}`}
+        labels={playerLabels}
+        myPlayer={myPlayer}
+        turn={-1}
+        actors={actors}
+        scores={state.scores}
+        unit={spec.unit}
+        notes={notes}
+        hint={myPlayer !== null ? (view.hint?.(state, myPlayer) ?? "1つえらんでね") : ""}
+        canResign={!disabled && !over}
+        onResign={() => myPlayer !== null && onResign(myPlayer)}
+      >
+        <p className="kit-sub">
+          {over ? "おわり" : `ラウンド ${state.round + 1} / ${state.rounds}`}
+        </p>
+        {last && (
+          <div className="kit-panel rd-last" aria-live="polite">
+            <p className="kit-sub">前のラウンド</p>
+            <ul className="rd-picks">
+              {last.picks.map((p, i) => (
+                <li key={i} className={`seat-c${i}`}>
+                  <span className="seat-dot" aria-hidden />
+                  <span className="rd-name">{playerLabels[i]}</span>
+                  <span className="rd-pick">{view.label(p, state)}</span>
+                  <span className="rd-pts">{last.points[i] > 0 ? `+${last.points[i]}` : last.points[i] < 0 ? last.points[i] : ""}</span>
+                </li>
+              ))}
+            </ul>
+            <p className="kit-msg">{last.note}</p>
+          </div>
+        )}
+        {view.extra?.(state, myPlayer)}
+        {!over && myPlayer !== null && (
+          mine !== null ? (
+            <p className="kit-lead">
+              <strong>{view.label(mine, state)}</strong> をえらびました。みんなを待っています…
+            </p>
+          ) : (
+            <div className="rd-choices" style={{ gridTemplateColumns: `repeat(${view.columns ?? 3}, minmax(0, 1fr))` }}>
+              {choices.map((c) => (
+                <button key={c} type="button" className="kit-btn" disabled={!canPick} onClick={() => onAction({ type: "pick", value: c })}>
+                  {view.label(c, state)}
+                </button>
+              ))}
+            </div>
+          )
+        )}
+      </GameFrame>
+    );
+  };
+}
+
+/** 同時にえらぶゲームのモジュール（rules.ts の roundsRules と見せ方をあわせる） */
+export function roundsGame<X>(rules: ReturnType<typeof roundsRules<X>>, view: RoundsView<X>) {
+  return defineGame({ ...rules, Board: makeRoundsBoard(rules.spec, view) });
+}

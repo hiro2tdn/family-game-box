@@ -1,0 +1,5 @@
+/* ---- ぴったり10びょう：大きな時計の数字 ---- */
+.sw-face {
+  padding: 18px 26px; border-radius: 22px; background: var(--ink); color: #9ff5c4;
+  font-family: var(--display); font-size: 3.2rem; letter-spacing: 0.05em; font-variant-numeric: tabular-nums;
+}

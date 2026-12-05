@@ -8,7 +8,7 @@
     "build": "tsc --noEmit && tsc --noEmit -p tsconfig.worker.json && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.worker.json",
-    "test": "tsx tests/inuneko.test.ts && tsx tests/reversi.test.ts && tsx tests/online.test.ts && tsx tests/session.test.ts && tsx tests/tilt.test.ts && tsx tests/boxes.test.ts && tsx tests/pairs.test.ts && tsx tests/sugoroku.test.ts && tsx tests/paint.test.ts && tsx tests/connect.test.ts && tsx tests/cards.test.ts && tsx tests/yacht.test.ts"
+    "test": "tsx tests/inuneko.test.ts && tsx tests/reversi.test.ts && tsx tests/online.test.ts && tsx tests/session.test.ts && tsx tests/tilt.test.ts && tsx tests/boxes.test.ts && tsx tests/pairs.test.ts && tsx tests/sugoroku.test.ts && tsx tests/paint.test.ts && tsx tests/connect.test.ts && tsx tests/cards.test.ts && tsx tests/yacht.test.ts && tsx tests/games.test.ts"
   },
   "dependencies": {
     "react": "^18.3.1",

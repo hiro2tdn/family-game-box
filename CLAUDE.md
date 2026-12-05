@@ -1,6 +1,6 @@
 # 開発ルール
 
-- 仕様は、全体（部屋・接続・画面の流れ）が `docs/spec.md`、ゲームごとが `docs/games/<id>.md`。仕様に関わる変更をしたら、該当する仕様書も合わせて更新する
+- 仕様は、全体（部屋・接続・画面の流れ）が `docs/spec.md`、ゲームごとが `docs/games/<id>.md`（2〜4人のゲームの多くは種類ごとの `docs/games/<種類>.md` にまとめている）。仕様に関わる変更をしたら、該当する仕様書も合わせて更新する
 - 変更はブランチを切って PR を作る（main への直接 push はしない）
 - PR のチェックがすべて成功したら、Claude がそのままマージしてよい（GitHub Actions の `test` と Cloudflare の `Workers Builds: family-game-box` の両方）
 - チェックが1つでも失敗・未完了ならマージしない。原因がコード以外（設定など）でも同じで、ユーザーに伝えて対応を待つ
@@ -46,15 +46,32 @@
   - `src/games/connect/`：つなげて4（こまを落として4つならべる）
   - `src/games/cards/`：カードだし（色か数が同じカードを出して手札をなくす）
   - `src/games/yacht/`：サイコロ役づくり（5つのサイコロで役を作って点を競う）
-- `tests/`：`npm test` で実行（`tsx` で動く純粋なロジックだけを読み込むこと。React や `import.meta.glob` を使うファイルを読むと失敗する）
+- 2〜4人のゲームを作る共通の道具（`docs/spec.md` の 2.1.1）：
+  - `src/platform/kit/`：`party.ts`（`SEAT_NAMES`・`partyRules()`・`partyBase`・`nextSeat`）、`cpu.ts`（`pick`・`pickBest`）、`grid.ts`、`cards.ts`、遊び方の型 `rounds.ts`（みんなで同時にえらぶ）・`challenge.ts`（みんなで同時にチャレンジ）
+  - `src/platform/ui/`：画面の枠 `GameFrame`、共通の見た目 `kit.css`（`.kit-grid`・`.kit-btn`・`.kit-panel` など）、`PlayingCard`、`RoundsBoard`（`roundsGame`）、`ChallengeBoard`（`challengeGame`・`TimeBar`・`useTimeLimit`）
+  - ゲームの種類（`category`）でゲーム選択とトップページを分ける
+- 2〜4人のゲーム（種類ごと。仕様は `docs/games/<種類>.md`）：
+  - はやさ・アクション（`action.md`）：れんだきょうそう `renda`・ぴったり10びょう `stopwatch`・もぐらたたき `mole`
+  - あたま・記憶（`brain.md`）：じゅんばんタッチ `order`・けいさんバトル `calc`・いろことば `stroop`・おぼえてならべ `simon`
+  - かけひき（`mind.md`）：じゃんけんバトル `rps`・まんなか当て `average`・ひとりだけの数 `unique`
+  - 盤・陣取り（`board.md`）：おかしの山とり `nim`・たねまきリング `mancala`
+  - サイコロ・運（`dice.md`）：ふりつづけ `pig`・ふたしめ `shutbox`
+- `tests/`：`npm test` で実行（`tsx` で動く純粋なロジックだけを読み込むこと。React や `import.meta.glob` を使うファイルを読むと失敗する）。`tests/games.test.ts` は `src/games/*/rules.ts` をぜんぶ見つけて、CPU どうしで最後まで遊んで確かめる
 
 # ゲームを追加するとき
 
-1. `src/games/<id>/` に `GameModule` を満たすモジュールを作る（`name`・`description`・`howToPlay`・`playerNames`・開始オプションと `OptionsEditor`・`Board` など）
-2. `src/platform/registry.ts` の `GAMES` に1行足す。部屋の中のゲーム選択とトップページの「遊べるゲーム」に自動で並ぶ
-3. ルールは決定的に動くこと（乱数はシードから）。`Board` は `myPlayer`（自分の席）に合わせて向きを変え、手番表示と降参ボタン（`ResignButton` で `onResign` を呼ぶ。降参のないゲームでは置かない）を自分の側に置く。開始オプションの選択は `ChoiceGroup` で作れる。3人以上の順番のゲームは `PlayerPanel` で遊ぶ人の欄を作れる。CPU の数を選べるようにするなら `seats: { min, max }` と `cpuAction`（ゲーム選択の「CPU」欄は基盤が出す）。見た目は `src/games/<id>/style.css` に書く
-4. ルールのテストを `tests/` に足し（`tests/harness.ts` の `test`・`done` を使う）、`package.json` の `test` に追加する
-5. ゲームの仕様書を `docs/games/<id>.md` に書き（`docs/games/inuneko.md` を参考に）、`docs/spec.md` の第3章の一覧に足す
+2〜4人のゲーム（いちばん多い）は、`docs/spec.md` の 2.1.1 の形で作る：
+
+1. 遊び方の型を1つえらぶ：順番に操作する／みんなで同時にえらぶ（`roundsRules`）／みんなで同時にチャレンジ（`challengeRules`）
+2. `src/games/<id>/rules.ts` に `export const rules = ...`（ルールと CPU。`...partyRules()` で人数・CPU・呼び名の設定がそろう。`category` も書く）。React・CSS は読まない
+3. `src/games/<id>/index.ts(x)` で画面とあわせる：順番のゲームは `defineGame({ ...rules, Board })`（`Board` は `GameFrame` で作る）、同時にえらぶゲームは `roundsGame(rules, { label })`、チャレンジは `challengeGame(rules, Play)`
+4. `src/platform/registry.ts` の `GAMES` に1行足す。ゲーム選択とトップページの種類のところに自動で並ぶ
+5. テストは `tests/games.test.ts` が自動で行う（ルールに細かいしかけがあれば、`tests/` に専用のテストも足す）
+6. 仕様を `docs/games/<種類>.md` に節で足し、`docs/spec.md` の第3章の一覧と、この CLAUDE.md の地図に足す
+
+席の数が決まったゲーム（いぬねこ将棋・リバーシのような2人用）は `GameModule` を直接満たす：`Board` は `myPlayer`（自分の席）に合わせて向きを変え、手番表示と降参ボタン（`ResignButton` で `onResign`。降参のないゲームでは置かない）を自分の側に置く。開始オプションの選択は `ChoiceGroup` で作れる。
+
+共通の決まり：ルールは決定的に動くこと（乱数はシードから）。似たゲームは作らない。画面はスマホの縦長（375px）に収める。
 
 # 確認のコツ
 

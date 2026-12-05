@@ -13,11 +13,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CHARACTER_ICONS } from "../../characters";
 import type { MemberId } from "../../shared/room-protocol";
 import { loadName } from "../name";
-import { findGame, GAMES } from "../registry";
+import { categoriesInUse, categoryOf, findGame, GAMES, gamesOf } from "../registry";
 import { mixSeed } from "../random";
 import { makeSession, playerCount, replay, tryAppend, type LogEntry } from "../session";
 import { sound } from "../sound";
-import type { AnyGameModule } from "../types";
+import type { AnyGameModule, GameCategory } from "../types";
 import { ChoiceGroup } from "../ui/ChoiceGroup";
 import { OnlineLink, type LinkPhase } from "./link";
 import {
@@ -103,6 +103,12 @@ export function OnlinePlay(props: Props) {
       ? { gameId: props.initialMatch.session.gameId, options: props.initialMatch.session.options, hostSeat: "random" }
       : defaultLobby(),
   );
+  // ゲーム選択で見ている種類（自分の画面だけ）。だれかが別の種類のゲームを選んだら、その種類に合わせる
+  const [category, setCategory] = useState<GameCategory>(() => categoryOf(findGame(lobby.gameId) ?? GAMES[0]));
+  useEffect(() => {
+    const g = findGame(lobby.gameId);
+    if (g) setCategory(categoryOf(g));
+  }, [lobby.gameId]);
   const [message, setMessage] = useState<string | null>(null);
   /** 下のメニューで確かめている操作（部屋を出る／ゲームの途中でゲーム選択に戻る） */
   const [confirm, setConfirm] = useState<"exit" | "quit" | null>(null);
@@ -459,15 +465,20 @@ export function OnlinePlay(props: Props) {
   }, [isHub, match, result, votes, rosterKey]);
 
   // ---- CPU の番：中継役の端末が CPU の手を考え、少し間をおいてから指す ----
+  // みんなが同時にえらぶゲーム（getActors のあるゲーム）は、まだえらんでいない CPU の席を1つずつ受け持つ
   useEffect(() => {
     if (!isHub || !match || !game?.cpuAction || !replayed || replayed.result) return;
-    const turn = game.getTurn(replayed.state);
-    if (!cpuSeatsOf(match).includes(turn)) return;
+    const cpus = cpuSeatsOf(match);
+    const turn = game.getActors
+      ? (game.getActors(replayed.state).find((s) => cpus.includes(s)) ?? -1)
+      : game.getTurn(replayed.state);
+    if (!cpus.includes(turn)) return;
     let timer = 0;
     // 人の手が画面に出てから考えはじめる。考えた時間も「間」に含める
     timer = window.setTimeout(() => {
       const begin = Date.now();
-      const action = game.cpuAction!(replayed.state, turn, mixSeed(match.session.seed, match.session.log.length));
+      const base = mixSeed(match.session.seed, match.session.log.length);
+      const action = game.cpuAction!(replayed.state, turn, game.getActors ? mixSeed(base, turn) : base);
       timer = window.setTimeout(() => {
         const cur = matchRef.current;
         if (cur !== match) return;
@@ -478,7 +489,7 @@ export function OnlinePlay(props: Props) {
         share({ t: "entry", index: cur.session.log.length, entry, seed: cur.session.seed });
         if (replay(game, r.session).result) sound.end();
         else if (!game.quietAction?.(action)) sound.move();
-      }, Math.max(0, CPU_DELAY_MS - (Date.now() - begin)));
+      }, Math.max(0, (game.getActors ? CPU_DELAY_MS / 2 : CPU_DELAY_MS) - (Date.now() - begin)));
     }, 50);
     return () => window.clearTimeout(timer);
   }, [isHub, match, game, replayed, setMatch, share]);
@@ -513,7 +524,8 @@ export function OnlinePlay(props: Props) {
   }
 
   const mySeat = match ? seatOfMember(match, me) : null;
-  const matchLabels = match && game ? seatLabels(props.labelsOf(game), match.session.names) : [];
+  // 呼び名は遊ぶ席の数だけ（4人まで遊べるゲームを2人で遊ぶときは2つ）
+  const matchLabels = match && game ? seatLabels(props.labelsOf(game), match.session.names).slice(0, playerCount(match.session)) : [];
   /** ゲームをやめられるとき（自分が参加していて、まだ勝負がついていない） */
   const canQuit = match !== null && mySeat !== null && !!replayed && !result && goneInMatch === undefined && !timedOut;
   /** ゲームした人は、下のメニューからゲーム選択に戻る（ゲームの画面からは部屋を出られない）。勝負がつく前は canQuit で確かめてから */
@@ -574,7 +586,7 @@ export function OnlinePlay(props: Props) {
             {match && game && replayed && mySeat !== null && (
               <span>
                 あなたは{matchLabels[mySeat]}
-                {game.getTurn(replayed.state) === mySeat && !result && online ? "（あなたの番）" : ""}
+                {(game.getActors ? game.getActors(replayed.state).includes(mySeat) : game.getTurn(replayed.state) === mySeat) && !result && online ? "（あなたの番）" : ""}
               </span>
             )}
           </span>
@@ -644,10 +656,21 @@ export function OnlinePlay(props: Props) {
           <p className="online-text">どの画面から選んでも、みんなの画面に反映されます</p>
 
 
+          <ChoiceGroup<GameCategory>
+            legend="ゲームの種類"
+            columns={2}
+            choices={categoriesInUse().map((c) => ({ value: c.id, label: c.name }))}
+            value={category}
+            onChange={(c) => {
+              setCategory(c);
+              const first = gamesOf(c)[0];
+              if (first && categoryOf(lobbyGame) !== c) change({ gameId: first.id, options: first.defaultOptions, hostSeat: lobby.hostSeat });
+            }}
+          />
           <ChoiceGroup
             legend="ゲーム"
             columns={2}
-            choices={GAMES.map((g) => ({
+            choices={gamesOf(category).map((g) => ({
               value: g.id,
               label: (
                 <>

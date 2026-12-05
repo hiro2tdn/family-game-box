@@ -2,7 +2,8 @@ import { seededRandom } from "../../platform/random";
 import { rankResult } from "../../platform/ranking";
 import type { ApplyResult, GameResult } from "../../platform/types";
 
-export const SEAT_NAMES = ["オレンジ", "あお", "ピンク", "みどり"];
+import { SEAT_NAMES } from "../../platform/kit/party";
+export { SEAT_NAMES };
 
 /** ぬれる色（6色）。席の色とは別 */
 export const PAINTS = [

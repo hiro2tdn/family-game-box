@@ -39,7 +39,25 @@
    - 画面で使える共通の部品：降参ボタン（`src/platform/ui/ResignButton.tsx`）、選ぶボタンの列（`src/platform/ui/ChoiceGroup.tsx`。開始オプションの選択に）、3人以上でも使える遊ぶ人の欄（`src/platform/ui/PlayerPanel.tsx`。上にほかの人の札、下に自分の欄（番の案内・点数・降参ボタン））、席の色（`styles.css` の `--seat0`〜`--seat5` と `seat-c0`〜`seat-c5`）、サイコロの絵（`src/platform/ui/Die.tsx`）、家族のキャラクターの絵（`src/characters/`）
    - ゲームのルールで使える共通の処理：シードから決まる乱数（`src/platform/random.ts` の `seededRandom`・`mixSeed`）、並べかえ（`shuffled`。カードをまぜるなど）、サイコロの目（`dieRoll`。シードと「何回目にふったか」で決まるので、どの端末でも同じ目）、点数の多い人（少ない人）の勝ちの結果と順位（`src/platform/ranking.ts` の `rankResult`）
    - ゲームの見た目は `src/games/<id>/style.css` に書き、`Board.tsx` から読み込む（共通の見た目は `src/styles.css`）
-3. ゲームの仕様書を `docs/games/<id>.md` に書き、第3章の一覧に足す
+3. ゲームの仕様書を書き、第3章の一覧に足す（2〜4人のゲームは、種類ごとの仕様書 `docs/games/<種類>.md` に節を足す。それ以外は `docs/games/<id>.md`）
+
+### 2.1.1 ゲームを作りやすくする共通の道具
+
+ゲームの数が多いので、2〜4人で遊ぶゲーム（パーティーゲーム）は次の形と道具で作る。
+
+- ルールと画面を分ける：`src/games/<id>/rules.ts` にルール（`GameRules`。画面を除いたモジュール。React も CSS も使わない）を `rules` という名前で書き、`index.ts` で画面とあわせる（`defineGame({ ...rules, Board })`）
+- すべての `rules.ts` は、自動のテスト（`tests/games.test.ts`）が見つけて、2〜4人の CPU どうしで最後まで遊ぶ（いくつかのシードで）。CPU の手がいつもルールに合うこと・決まった手数で終わること・同じシードなら同じ結果になること・おかしな操作を弾くことを確かめる。新しいゲームは、ここに何も足さなくてもテストされる
+- ゲームの種類（`category`）：定番・盤・陣取り・カード・サイコロ・運・かけひき・ことば・お絵かき・はやさ・アクション・あたま・記憶（`src/platform/types.ts` の `CATEGORIES`）。ゲーム選択とトップページは種類ごとに分けて出す（2.7）
+- 共通の決まり（`src/platform/kit/party.ts`）：席の呼び名 `SEAT_NAMES`（オレンジ・あお・ピンク・みどり・むらさき・みずいろ。席の色の名前）、人数・CPU・呼び名の設定 `partyRules()`（部屋の1〜4人で遊べて、席は2〜4。足りない席やゲーム選択で選んだ分は CPU。入力した名前を呼び名に使う）、遊び方の最後の1行 `PARTY_HOWTO`、席の数と呼び名 `partyBase`、次の席 `nextSeat`
+- CPU の道具（`src/platform/kit/cpu.ts`）：ランダムに1つ `pick`、点のいちばん高い手（同じならランダム）`pickBest`、`randInt`
+- マス目の道具（`src/platform/kit/grid.ts`）とカードの道具（`src/platform/kit/cards.ts`。4つのマーク×数の山・配る・ならべる）。サイコロを何こかふる `diceRoll`（`random.ts`）
+- 画面の枠 `GameFrame`（`src/platform/ui/GameFrame.tsx`）：上にほかの人の札、まん中にゲームの中身、下に自分の欄（番の案内・点数・降参ボタン）。札と自分の欄には、席ごとの小さなメモ（`notes`。「手札 5まい」など）も出せる。中身でよく使う見た目（マス目の盤・ボタン・パネル・表・カード）は共通のクラス（`src/platform/ui/kit.css`）で作れる。カード1枚の絵は `PlayingCard`
+- 3つの遊び方の型。ゲームは型を1つえらび、ゲームの中身だけを書く：
+  - 順番に操作する（ふつうのゲーム）：`getTurn` で番の席を返す
+  - みんなで同時にえらぶ（`src/platform/kit/rounds.ts` の `roundsRules` と、画面 `src/platform/ui/RoundsBoard.tsx` の `roundsGame`）：ラウンドごとにみんなが1つえらび、みんながえらんだら点を決める。ほかの人のえらんだものは、みんながえらぶまで見えない（画面には「えらんだ」だけ出す）。ゲームは、えらべるもの（`choices`）・点の決め方（`resolve`）・CPU のえらび方（`cpuPick`）と、えらぶものの見せ方を書く
+  - みんなで同時にチャレンジ（`src/platform/kit/challenge.ts` の `challengeRules` と、画面 `src/platform/ui/ChallengeBoard.tsx` の `challengeGame`）：ラウンドごとに、みんなが同じ課題（シードで決まる）にそれぞれの画面で挑み、点（または時間）を送る。画面は「スタート」→ 3・2・1 → 課題 → みんなを待つ（それまでのラウンドの点の表）をくり返す。今のラウンドの点は、みんなが終わるまで見せない。ゲームは課題の画面（`Play`。終わったら点を1回だけ返す）と、CPU の点の決め方を書く。のこり時間の棒 `TimeBar`・制限時間 `useTimeLimit`・経過時間 `useClock` も使える
+- 同時に操作するゲームは `getActors`（今操作できる席の一覧）を返す。基盤は、この中の CPU の席に CPU の手を打たせ、下のメニューの「あなたの番」もこれで決める
+- 小さな絵は、ゲームの画面の中に SVG で書いてよい（絵文字は使わない）
 
 ### 2.2 対戦の同期方式
 
@@ -125,9 +143,9 @@
 
 「部屋」は、4桁の部屋コードで集まった人たちのこと（画面の名前には使わない）。画面に出す言葉で「部屋」を使うのは、部屋を作る・部屋に入る・部屋を出る（と部屋コード）だけ。ゲーム中も部屋の中にいる
 
-- トップ：「あなたの名前」（入れるとブラウザに残る）／「遊んでいる部屋」（今遊んでいる部屋の一覧。選ぶとその部屋に入る）／「部屋を作る」（一人で遊ぶときも部屋を作る）／「遊べるゲーム」（ゲームごとの説明と、タップで開く遊び方）
+- トップ：「あなたの名前」（入れるとブラウザに残る）／「遊んでいる部屋」（今遊んでいる部屋の一覧。選ぶとその部屋に入る）／「部屋を作る」（一人で遊ぶときも部屋を作る）／「遊べるゲーム」（種類ごとにまとめ、タップで開く。はじめは「定番」だけ開いている。ゲームごとの説明と、タップで開く遊び方）
 - ゲーム選択：部屋に入ったら、まずこの画面。部屋を作った人も、あとから入った人も同じ画面。下のメニューに部屋コードと「部屋を出る」（「部屋を出る？ はい／やめる」で確かめてからトップに戻る）
-  - 部屋にいる人数と名前（1人のときは「ほかの人は、トップの『遊んでいる部屋』から選んで入れます」も）、招待リンク、ゲーム（対応する人数）、自分の席（2人か、一人で2席のゲームのとき。「あなたのチーム」「あなたの色」など）、CPU（席の数を選べるゲームのとき）、ゲームの開始オプション、「始める」
+  - 部屋にいる人数と名前（1人のときは「ほかの人は、トップの『遊んでいる部屋』から選んで入れます」も）、招待リンク、ゲームの種類（えらぶと、その種類のゲームだけがならぶ。自分の画面だけ。だれかが別の種類のゲームをえらんだら、その種類に合わせる）、ゲーム（対応する人数）、自分の席（2人か、一人で2席のゲームのとき。「あなたのチーム」「あなたの色」など）、CPU（席の数を選べるゲームのとき）、ゲームの開始オプション、「始める」
   - ゲームの途中で入ってきた人：「ゲーム中です」と出して、終わるまで待つ（この人はゲーム中には入っていない）
 - ゲーム中：ゲームモジュールの画面（自分の側が手前になる向き）と、下のメニューに部屋コード・自分の席（「あなたは黒」など）・手番・「ゲーム選択に戻る」。この画面には「部屋を出る」は置かない
   - 「ゲーム選択に戻る」はみんなそろってゲーム選択に戻る。勝負がつく前は「ゲームをやめる？ はい／続ける」で確かめる
@@ -142,7 +160,7 @@
 
 ## 3. ゲーム
 
-ゲームごとのルール・駒・画面の仕様は、それぞれの仕様書に書く。
+ゲームごとのルール・駒・画面の仕様は、それぞれの仕様書に書く。2〜4人のゲームの多くは、種類ごとの仕様書にまとめている。
 
 | ゲーム | id | 仕様書 |
 |---|---|---|
@@ -156,3 +174,17 @@
 | つなげて4 | `connect` | [games/connect.md](games/connect.md) |
 | カードだし | `cards` | [games/cards.md](games/cards.md) |
 | サイコロ役づくり | `yacht` | [games/yacht.md](games/yacht.md) |
+| れんだきょうそう | `renda` | [games/action.md#renda](games/action.md#renda) |
+| ぴったり10びょう | `stopwatch` | [games/action.md#stopwatch](games/action.md#stopwatch) |
+| もぐらたたき | `mole` | [games/action.md#mole](games/action.md#mole) |
+| じゅんばんタッチ | `order` | [games/brain.md#order](games/brain.md#order) |
+| けいさんバトル | `calc` | [games/brain.md#calc](games/brain.md#calc) |
+| いろことば | `stroop` | [games/brain.md#stroop](games/brain.md#stroop) |
+| おぼえてならべ | `simon` | [games/brain.md#simon](games/brain.md#simon) |
+| じゃんけんバトル | `rps` | [games/mind.md#rps](games/mind.md#rps) |
+| まんなか当て | `average` | [games/mind.md#average](games/mind.md#average) |
+| ひとりだけの数 | `unique` | [games/mind.md#unique](games/mind.md#unique) |
+| おかしの山とり | `nim` | [games/board.md#nim](games/board.md#nim) |
+| たねまきリング | `mancala` | [games/board.md#mancala](games/board.md#mancala) |
+| ふりつづけ | `pig` | [games/dice.md#pig](games/dice.md#pig) |
+| ふたしめ | `shutbox` | [games/dice.md#shutbox](games/dice.md#shutbox) |

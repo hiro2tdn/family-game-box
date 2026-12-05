@@ -6,8 +6,8 @@ export const ROWS = 8;
 /** 何個ならべたら勝ちか */
 export const LINE = 4;
 
-/** 席の呼び名（名前を入れていない席・CPU の席）。色は共通の席の色 */
-export const SEAT_NAMES = ["オレンジ", "あお", "ピンク", "みどり"];
+import { SEAT_NAMES } from "../../platform/kit/party";
+export { SEAT_NAMES };
 
 /** 列を選んで、こまを落とす */
 export type ConnectAction = { type: "drop"; col: number };

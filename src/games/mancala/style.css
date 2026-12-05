@@ -1,0 +1,14 @@
+/* ---- たねまきリング：席ごとに 穴4つ＋倉 の行。行は上から下へ、そしてまた上へつながる ---- */
+.mc-ring { width: 100%; display: grid; gap: 8px; }
+.mc-row { display: grid; grid-template-columns: repeat(4, 1fr) 1.2fr; grid-template-rows: auto auto; gap: 4px; padding: 6px; border-radius: 14px; background: color-mix(in srgb, var(--seat) 20%, #fff); border: 3px solid transparent; position: relative; }
+.mc-row.is-turn { border-color: var(--seat); }
+.mc-row::after { content: "→"; position: absolute; right: -2px; bottom: -14px; font-size: 0.8rem; color: var(--ink-dim); }
+.mc-name { grid-column: 1 / -1; font-size: 0.72rem; font-weight: 700; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.mc-pit { position: relative; height: 54px; padding: 4px; border-radius: 50%; border: 2px solid #8b6a3e; background: #d9b77e; display: grid; place-items: center; }
+.mc-pit.can { box-shadow: 0 0 0 3px #f1c40f; background: #f0d49a; }
+.mc-pit.is-from { background: #bf9a5f; }
+.mc-pit.is-end, .mc-store.is-end { box-shadow: 0 0 0 3px var(--alert); }
+.mc-seeds { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; max-width: 38px; }
+.mc-seeds i { width: 7px; height: 7px; border-radius: 50%; background: #5a3d1a; }
+.mc-n { position: absolute; right: 2px; bottom: -2px; font-size: 0.7rem; font-weight: 700; }
+.mc-store { height: 54px; border-radius: 18px; border: 2px solid #8b6a3e; background: #c99a55; display: grid; place-items: center; font-family: var(--display); font-size: 1.3rem; color: #fff; }
