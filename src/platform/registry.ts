@@ -55,6 +55,11 @@ import { shell } from "../games/shell";
 import { spatial } from "../games/spatial";
 import { maze } from "../games/maze";
 import { lights } from "../games/lights";
+import { quarto } from "../games/quarto";
+import { ice } from "../games/ice";
+import { artillery } from "../games/artillery";
+import { vector } from "../games/vector";
+import { domino } from "../games/domino";
 import { CATEGORIES, type AnyGameModule, type GameCategory } from "./types";
 
 /** ゲーム一覧。新しいゲームはここに1行足すだけで追加できる。 */
@@ -64,6 +69,7 @@ export const GAMES: AnyGameModule[] = [inuneko, reversi, tilt, boxes, pairs, sug
   oldmaid, gofish, tricks, sevens, climb, twentyone, hilo, cardgolf, sumcapture, cheat,
   snake, surround, mines, neighbors, halma, pushout, stacks, battleship, walls, dicewar,
   hayaoshi, darts, daruma, fruit, runner, breakout, karuta, odd, count, shell, spatial, maze, lights,
+  quarto, ice, artillery, vector, domino,
 ];
 
 export function findGame(id: string): AnyGameModule | undefined {
