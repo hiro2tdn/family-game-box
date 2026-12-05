@@ -1,0 +1,37 @@
+name: Cleanup preview
+
+# PR を閉じたら（マージしたときも）、その PR のプレビュー（Workers Builds が作る）を消す。
+# プレビューごとに Durable Objects の入れ物が3つでき、無料プランではアカウントで100個までなので、残すとすぐ上限になる。
+# 秘密情報 CLOUDFLARE_API_TOKEN（Cloudflare の「Edit Cloudflare Workers」のトークン）を使う
+
+on:
+  pull_request:
+    types: [closed]
+
+permissions: {}
+
+jobs:
+  delete-preview:
+    runs-on: ubuntu-latest
+    steps:
+      - name: プレビューを消す
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          BRANCH: ${{ github.event.pull_request.head.ref }}
+          API: https://api.cloudflare.com/client/v4/accounts/c9b9dcb6c53d914145442d33a7fca9e8/workers/workers/family-game-box/previews
+        run: |
+          set -euo pipefail
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::warning::CLOUDFLARE_API_TOKEN が設定されていないので、プレビューを消せません"
+            exit 0
+          fi
+          ids=$(curl -sf -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$API?per_page=100" \
+            | jq -r --arg name "$BRANCH" '.result[] | select(.name == $name) | .id')
+          if [ -z "$ids" ]; then
+            echo "$BRANCH のプレビューはありません"
+            exit 0
+          fi
+          for id in $ids; do
+            curl -sf -X DELETE -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$API/$id" > /dev/null
+            echo "$BRANCH のプレビューを消しました"
+          done

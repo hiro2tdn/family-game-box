@@ -13,7 +13,7 @@
 
 - 家族だけで遊ぶオンライン対戦のミニゲーム集「ファミリーゲームボックス」。遊び方はそれぞれのスマホからのオンライン対戦のみ（1台で遊ぶモードはない）
 - 本番：https://family-game-box.hiro2tdn.workers.dev/ （main への push で Workers Builds が自動デプロイ）
-- PR のプレビュー：`https://<ブランチ名の / を - にしたもの>-family-game-box.hiro2tdn.workers.dev/`（例：`feat/game-guide` → `feat-game-guide-family-game-box…`）。プレビューごとに Durable Objects は本番と別
+- PR のプレビュー：`https://<ブランチ名の / を - にしたもの>-family-game-box.hiro2tdn.workers.dev/`（例：`feat/game-guide` → `feat-game-guide-family-game-box…`）。プレビューごとに Durable Objects は本番と別（1つのプレビューで3つ使い、無料プランではアカウントで100個まで。PR を閉じると `.github/workflows/cleanup-preview.yml` がそのプレビューを消す。秘密情報 `CLOUDFLARE_API_TOKEN` を使う）
 - 第1弾ゲーム「いぬねこ将棋」：ルールは `docs/games/inuneko.md`
 - いぬチームの王「むぎお」はユーザーの飼い犬（アプリコットのマルプー）。名前と見た目は変えない
 
