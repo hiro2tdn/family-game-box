@@ -443,35 +443,32 @@ export function dash(c: Course, b: Ball): Ball {
   return { ...b, vx: (dx / l) * BOOST_SPEED, vy: (dy / l) * BOOST_SPEED };
 }
 
-/** うんちを落としたボールと、うんちとのすきま（落とした瞬間に自分が当たらないように） */
-export const MUD_GAP = 0.04;
+/** うんちを落としたボールと、うんちとのすきま（ボールのすぐうしろに、少しだけはなして置く） */
+export const MUD_GAP = 0.005;
 
 /**
- * うんちを落とす場所：ボールから道を少しもどった所（道の進む向きのうしろ）。
- * 道のまん中からのずれはボールと同じにするが、うんちが道からはみ出さないようにする。
- * ボールの中心から ballR + MUD_R + MUD_GAP 以上はなす
+ * うんちを落とす場所：ボールのすぐうしろ（今進んでいる向きの反対。止まっていれば道の進む向きの反対）。
+ * ボールの中心から ballR + MUD_R + MUD_GAP はなす。森の中（ボールが入れない所）には置かない
  */
-export function mudSpot(c: Course, b: Point): Point {
-  const n = c.path.length - 1;
-  const i = nearest(c, b).index;
-  const tan = (k: number) => {
-    const p = c.path[(k - 2 + n) % n];
-    const q = c.path[(k + 2) % n];
-    const l = dist(p, q) || 1;
-    return { x: (q.x - p.x) / l, y: (q.y - p.y) / l };
-  };
-  // 道のまん中からの横のずれ（道の中に収める）
-  const t0 = tan(i);
-  const lim = Math.max(0, c.width / 2 - MUD_R * 0.6);
-  const side = Math.max(-lim, Math.min(lim, (b.x - c.path[i].x) * -t0.y + (b.y - c.path[i].y) * t0.x));
-  const need = c.ballR + MUD_R + MUD_GAP;
-  let spot = c.path[i];
-  for (let k = 1; k < n / 2; k++) {
-    const j = (i - k + n) % n;
-    const t = tan(j);
-    spot = { x: c.path[j].x - t.y * side, y: c.path[j].y + t.x * side };
-    if (dist(spot, b) >= need) break;
+export function mudSpot(c: Course, b: Point & { vx?: number; vy?: number }): Point {
+  let dx = b.vx ?? 0;
+  let dy = b.vy ?? 0;
+  let l = Math.hypot(dx, dy);
+  if (l < 0.05) {
+    const i = nearest(c, b).index;
+    const n = c.path.length - 1;
+    const p = c.path[(i - 1 + n) % n];
+    const q = c.path[(i + 1) % n];
+    dx = q.x - p.x;
+    dy = q.y - p.y;
+    l = Math.hypot(dx, dy) || 1;
   }
+  const back = c.ballR + MUD_R + MUD_GAP;
+  let spot = { x: b.x - (dx / l) * back, y: b.y - (dy / l) * back };
+  // 森の中なら、ボールが入れる所（草むらのふち）までもどす
+  const near = roadNear(c, spot);
+  const keepAt = c.width / 2 + GRASS_BAND;
+  if (near.edge > GRASS_BAND) spot = { x: near.at.x + near.out.x * keepAt, y: near.at.y + near.out.y * keepAt };
   return { x: r4(spot.x), y: r4(spot.y) };
 }
 

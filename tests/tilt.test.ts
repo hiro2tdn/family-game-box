@@ -280,21 +280,34 @@ test("アイテム：ダッシュは進む向きに速く。うしろの人ほ�
   assert.ok(thunderRate(0) > 0 && thunderRate(3) < 1);
 });
 
-test("うんちを落とす場所：道を少しもどった所で、落とした瞬間には当たらない。道からはみ出さない", () => {
+test("うんちを落とす場所：ボールのすぐうしろ（進んでいる向きの反対）。森の中には置かない", () => {
+  const need = (c: { ballR: number }) => c.ballR + MUD_R + MUD_GAP;
   for (const level of LEVEL_NAMES) {
     const c = makeCourse(21, level);
     const n = c.path.length - 1;
     for (let i = 0; i < n; i += 7) {
       const t = along(c, i);
-      for (const off of [-c.width / 2 - 0.03, -c.width / 4, 0, c.width / 3, c.width / 2]) {
-        const b = { x: c.path[i].x - t.y * off, y: c.path[i].y + t.x * off };
-        const m = mudSpot(c, b);
-        const d = Math.hypot(m.x - b.x, m.y - b.y);
-        assert.ok(d > c.ballR + MUD_R + MUD_GAP * 0.9, `${level} ${i} ${off} 近すぎる ${d}`);
-        assert.ok(d < 0.25, `${level} ${i} ${off} 遠すぎる ${d}`);
-        assert.ok(roadNear(c, m).edge <= -MUD_R * 0.5 + 1e-3, `${level} ${i} ${off} 道の外`);
-        // うしろ（道の進む向きと逆）にある
-        assert.ok((m.x - b.x) * t.x + (m.y - b.y) * t.y < 0, `${level} ${i} ${off} 前にある`);
+      for (const off of [-c.width / 4, 0, c.width / 3]) {
+        const at = { x: c.path[i].x - t.y * off, y: c.path[i].y + t.x * off };
+        // 道の進む向きに走っているとき：その真うしろ
+        const m = mudSpot(c, { ...at, vx: t.x * 0.4, vy: t.y * 0.4 });
+        assert.ok(Math.abs(m.x - (at.x - t.x * need(c))) < 1e-3 && Math.abs(m.y - (at.y - t.y * need(c))) < 1e-3, `${level} ${i} ${off} 真うしろでない`);
+        // 横に走っているときは、その反対がわ
+        const s = mudSpot(c, { ...at, vx: -t.y * 0.4, vy: t.x * 0.4 });
+        if (roadNear(c, s).edge < GRASS_BAND - 1e-3) {
+          assert.ok(Math.abs(s.x - (at.x + t.y * need(c))) < 1e-3 && Math.abs(s.y - (at.y - t.x * need(c))) < 1e-3, `${level} ${i} ${off} 横うしろでない`);
+        }
+        // 止まっているときは、道の進む向きのうしろ
+        const z = mudSpot(c, { ...at, vx: 0, vy: 0 });
+        const d = Math.hypot(z.x - at.x, z.y - at.y);
+        assert.ok(Math.abs(d - need(c)) < 1e-3, `${level} ${i} ${off} はなれ方 ${d}`);
+        assert.ok((z.x - at.x) * t.x + (z.y - at.y) * t.y < 0, `${level} ${i} ${off} 前にある`);
+      }
+      // 森のきわで外へ向かって走っていても、うんちは森の中に入らない
+      const edge = { x: c.path[i].x - t.y * (c.width / 2 + GRASS_BAND), y: c.path[i].y + t.x * (c.width / 2 + GRASS_BAND) };
+      for (const v of [{ vx: t.y * 0.4, vy: -t.x * 0.4 }, { vx: -t.y * 0.4, vy: t.x * 0.4 }]) {
+        const m = mudSpot(c, { ...edge, ...v });
+        assert.ok(roadNear(c, m).edge <= GRASS_BAND + 1e-3, `${level} ${i} 森の中`);
       }
     }
   }
