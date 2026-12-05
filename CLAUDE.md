@@ -19,7 +19,7 @@
 
 # コードの地図
 
-- `src/App.tsx`：トップ画面（遊んでいる部屋の一覧（部屋コードと人数）／部屋を作る／人気のゲーム）と保存。名前と色はトップでは入れず、部屋に入ってからゲーム選択で入れる・えらぶ（`OnlinePlay.tsx`。保存は `src/platform/name.ts`）。部屋にいる間はアドレスに部屋コード（`/?room=1234`）を付ける
+- `src/App.tsx`：トップ画面（遊んでいる部屋の一覧（部屋コードと人数）／部屋を作る）と保存。名前と色はトップでは入れず、部屋に入ってからゲーム選択で入れる・えらぶ（`OnlinePlay.tsx`。保存は `src/platform/name.ts`）。部屋にいる間はアドレスに部屋コード（`/?room=1234`）を付ける
 - `src/platform/`：ゲームに依存しない基盤
   - `types.ts`：ゲームモジュールの規約 `GameModule`（新しいゲームはこれを満たす）
   - `registry.ts`：ゲーム一覧 `GAMES`（新しいゲームはここに1行足す）
@@ -31,7 +31,7 @@
   - `online/link.ts`：部屋への WebSocket と WebRTC（DataChannel）。中継役（hub。部屋のサーバーが決め、出たら引き継ぐ）にみんながつながる星形（部屋は4人まで）。中継役は通信の裏方で、画面やできることは部屋の人みんな同じ
   - `online/sync.ts`：送り合うメッセージの型と同期の決まり（純粋関数。テストあり）
 - `src/worker/`：Cloudflare Worker（`/api/rooms`（GET は部屋の一覧。`room-index.ts`）、`/api/rooms/:code/ws`、`/api/ice`、`/api/stats`（遊ばれた回数））と部屋の Durable Object（`room.ts`）。部屋のサーバーはゲームの中身を知らない
-- 遊ばれた回数（`docs/spec.md` の 2.8）：保存は Durable Object `src/worker/stats.ts`、型と決まりは `src/shared/stats.ts`、ブラウザから知らせるのは `src/platform/stats.ts`、トップの「人気のゲーム」は `src/App.tsx`
+- 遊ばれた回数（`docs/spec.md` の 2.8）：保存は Durable Object `src/worker/stats.ts`、型と決まりは `src/shared/stats.ts`、ブラウザから知らせるのは `src/platform/stats.ts`、ゲーム選択の「人気」は `src/platform/online/OnlinePlay.tsx`
 - `src/shared/room-protocol.ts`：Worker とブラウザで共有する型
 - `src/characters/`：家族のキャラクターのオリジナルの絵（むぎお・豆柴・マンチカン）。どのゲームからも `CHARACTER_ICONS` で使う
 - 絵はすべてオリジナルの SVG（絵文字は使わない）。ゲームだけで使う絵は `src/games/<id>/art/` に置き、`src/games/<id>/art.ts` でまとめる

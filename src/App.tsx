@@ -1,8 +1,5 @@
 import { useEffect, useState } from "react";
 import { createRoom } from "./platform/online/link";
-import { findGame } from "./platform/registry";
-import { useGameStats } from "./platform/stats";
-import { byPopularity } from "./shared/stats";
 import { OnlinePlay, validMatch, type OnlineSave } from "./platform/online/OnlinePlay";
 import type { AnyGameModule } from "./platform/types";
 import { isRoomCode, MAX_MEMBERS, type RoomSummary } from "./shared/room-protocol";
@@ -147,9 +144,6 @@ function TopScreen({ onCreate, onJoin }: { onCreate: () => Promise<void>; onJoin
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const rooms = useRooms();
-  const stats = useGameStats();
-  /** 人気のゲーム（遊ばれた回数の多い順に5つ。今あるゲームだけ） */
-  const popular = stats ? byPopularity([...stats.values()]).filter((g) => g.plays > 0 && findGame(g.game)).slice(0, 5) : [];
   return (
     <section className="top">
       <h1 className="wordmark">ファミリーゲームボックス</h1>
@@ -202,20 +196,6 @@ function TopScreen({ onCreate, onJoin }: { onCreate: () => Promise<void>; onJoin
         </button>
         {error && <p className="setup-error" role="alert">{error}</p>}
       </div>
-
-      {popular.length > 0 && (
-        <div className="top-block">
-          <h2 className="setup-heading">人気のゲーム</h2>
-          <ol className="popular-list">
-            {popular.map((g) => (
-              <li key={g.game}>
-                <span className="popular-name">{findGame(g.game)!.name}</span>
-                <span className="popular-count">{g.plays}回</span>
-              </li>
-            ))}
-          </ol>
-        </div>
-      )}
 
     </section>
   );
