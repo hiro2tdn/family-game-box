@@ -8,26 +8,28 @@
  */
 import { expect, test } from "@playwright/test";
 import { CATEGORIES } from "../src/platform/types";
-import { backToSelect, choiceGroup, collectErrors, createRoom, expectFitsWidth, startButton } from "./helpers";
+import { backToList, backToSelect, categoryTab, collectErrors, createRoom, expectFitsWidth, gameTiles, startButton } from "./helpers";
 
 for (const category of CATEGORIES) {
   test(`${category.name}のゲームを、ひとりで始められる`, async ({ page }) => {
     const errors = collectErrors(page);
     await createRoom(page);
-    await choiceGroup(page, "ゲームの種類").getByRole("button", { name: category.name, exact: true }).click();
-    const games = choiceGroup(page, "ゲーム").getByRole("button");
+    await categoryTab(page, category.name).click();
+    await expectFitsWidth(page, `${category.name}のゲームの一覧`);
+    const games = gameTiles(page);
     const count = await games.count();
     expect(count).toBeGreaterThan(0);
     const skipped: string[] = [];
 
     for (let i = 0; i < count; i++) {
       const button = games.nth(i);
-      await button.click();
-      await expect(button).toHaveAttribute("aria-pressed", "true");
       const name = (await button.innerText()).split("\n")[0];
+      await button.click();
+      await expect(page.locator(".game-guide-name")).toContainText(name);
       await expectFitsWidth(page, `${name}のゲーム選択`);
       if (await startButton(page).isDisabled()) {
         skipped.push(name); // 人どうしでしか遊べない
+        await backToList(page);
         continue;
       }
 
@@ -38,6 +40,7 @@ for (const category of CATEGORIES) {
         await expectFitsWidth(page, `${name}のゲーム中`);
         expect(errors, `${name}でエラーが起きた`).toEqual([]);
         await backToSelect(page);
+        await backToList(page);
       });
     }
     expect(errors).toEqual([]);

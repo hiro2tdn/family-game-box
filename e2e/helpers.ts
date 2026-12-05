@@ -6,11 +6,30 @@ export const choiceGroup = (page: Page, name: string) =>
 
 export const startButton = (page: Page) => page.getByRole("button", { name: "始める", exact: true });
 
-/** トップから部屋を作って、ゲーム選択まで進む。部屋コードを返す */
+/** ゲーム選択の、ゲームの種類のタブ */
+export const categoryTab = (page: Page, name: string) =>
+  page.getByRole("group", { name: "ゲームの種類", exact: true }).getByRole("button", { name, exact: true });
+
+/** ゲーム選択の、ゲームの一覧のボタン */
+export const gameTiles = (page: Page) => page.getByRole("group", { name: "ゲーム", exact: true }).getByRole("button");
+
+/** ゲーム選択で、えらんでいるゲームの画面（説明と設定と「始める」）へ進む */
+export async function openSelectedGame(page: Page) {
+  await page.getByRole("button", { name: "つぎへ", exact: true }).click();
+  await expect(startButton(page)).toBeVisible();
+}
+
+/** ゲームの画面から、ゲームの一覧へ戻る */
+export async function backToList(page: Page) {
+  await page.getByRole("button", { name: "‹ ゲーム一覧", exact: true }).click();
+  await expect(page.getByRole("group", { name: "ゲームの種類", exact: true })).toBeVisible();
+}
+
+/** トップから部屋を作って、ゲーム選択（ゲームの一覧）まで進む。部屋コードを返す */
 export async function createRoom(page: Page): Promise<string> {
   await page.goto("/");
   await page.getByRole("button", { name: "部屋を作る", exact: true }).click();
-  await expect(startButton(page)).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole("button", { name: "つぎへ", exact: true })).toBeEnabled({ timeout: 30_000 });
   await expect(page).toHaveURL(/\?room=\d{4}/);
   return new URL(page.url()).searchParams.get("room")!;
 }
