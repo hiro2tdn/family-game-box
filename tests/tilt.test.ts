@@ -1,30 +1,62 @@
 import assert from "node:assert/strict";
 import {
   applyAction,
+  BOOST_SPEED,
+  cleanStats,
   createInitialState,
+  dash,
   getResult,
+  GRASS_BAND,
   HEIGHT,
+  LAPS,
+  lapStep,
+  LEVEL_SPEC,
   makeCourse,
-  MIN_SHORTCUT_WIDTH,
+  MAX_MUDS,
   onRoad,
   roadNear,
-  GRASS_BAND,
-  cleanStats,
+  rollItem,
+  separated,
+  SLOW_FACTOR,
+  startLap,
+  stepBall,
   SURFACES,
   surfaceAt,
-  BOOST_SPEED,
-  LEVEL_SPEC,
-  separated,
-  stepBall,
   tiltFromAngles,
   type Ball,
 } from "../src/games/tilt/engine";
-import type { TiltState } from "../src/games/tilt/types";
+import type { Course, TiltState } from "../src/games/tilt/types";
 import { done, test } from "./harness";
 
 function ok(r: ReturnType<typeof applyAction>): TiltState {
   if (!r.ok) throw new Error(`操作が拒否されました: ${r.reason}`);
   return r.state;
+}
+const LEVEL_NAMES = ["easy", "normal", "hard"] as const;
+
+/** 道の i 番めでの進む向き */
+function along(c: Course, i: number) {
+  const n = c.path.length - 1;
+  const a = c.path[(i - 2 + n) % n];
+  const b = c.path[(i + 2) % n];
+  const l = Math.hypot(b.x - a.x, b.y - a.y);
+  return { x: (b.x - a.x) / l, y: (b.y - a.y) / l };
+}
+
+/** 少し先の道をめざして傾ける、かんたんなロボット */
+function drive(c: Course, b: Ball, slow = false): { ball: Ball; index: number } {
+  const n = c.path.length - 1;
+  const i = roadNear(c, b).index;
+  const t = c.path[(i + 8) % n];
+  const dx = t.x - b.x;
+  const dy = t.y - b.y;
+  const l = Math.hypot(dx, dy) || 1;
+  // 速すぎるときは、今の向きと逆に少しブレーキ
+  const sp = Math.hypot(b.vx, b.vy);
+  const k = sp > 0.6 ? 0.4 : 1;
+  const tilt = { x: (dx / l) * k - (sp > 0.6 ? b.vx / sp : 0) * 0.3, y: (dy / l) * k - (sp > 0.6 ? b.vy / sp : 0) * 0.3 };
+  const ball = stepBall(c, b, tilt, 1 / 240, slow).ball;
+  return { ball, index: roadNear(c, ball).index };
 }
 
 test("同じシード・同じむずかしさなら同じコース（どの端末でも同じ）", () => {
@@ -32,97 +64,135 @@ test("同じシード・同じむずかしさなら同じコース（どの端�
   assert.notDeepEqual(makeCourse(123, "normal"), makeCourse(124, "normal"));
 });
 
-test("コース：1本の道が、くっつかずに、コースいっぱいを使って下から上へ続く", () => {
+test("コース：ひとまわりの道が、くっつかずに、コースいっぱいを使う", () => {
   const widths: number[] = [];
-  for (const level of ["easy", "normal", "hard"] as const) {
+  for (const level of LEVEL_NAMES) {
     for (let seed = 1; seed <= 60; seed++) {
       const c = makeCourse(seed * 101, level);
       assert.ok(separated(c), `${level} ${seed}`);
       const xs = c.path.map((p) => p.x);
       const ys = c.path.map((p) => p.y);
-      // 道がコースの外にはみ出さない
-      assert.ok(Math.min(...xs) >= c.width / 2 && Math.max(...xs) <= 1 - c.width / 2);
-      assert.ok(Math.min(...ys) >= c.width / 2 && Math.max(...ys) <= HEIGHT - c.width / 2);
+      // 道と草むらがコースの外にはみ出さない
+      const m = c.width / 2 + GRASS_BAND;
+      assert.ok(Math.min(...xs) >= m && Math.max(...xs) <= 1 - m);
+      assert.ok(Math.min(...ys) >= m && Math.max(...ys) <= HEIGHT - m);
       // 左右も上下もいっぱいに使う
       assert.ok(Math.max(...xs) - Math.min(...xs) > 0.6 && Math.max(...ys) - Math.min(...ys) > 1.1);
-      assert.ok(c.start.y > 1.2 && c.goal.y < 0.3, "スタートは下、ゴールは上");
+      // 輪になっている（最後の点は最初の点）。スタート・ゴールの線はいちばん下
+      assert.deepEqual(c.path[c.path.length - 1], c.path[0]);
+      assert.equal(Math.max(...ys), c.path[0].y);
+      // スタートは線の少し手前の道の上
+      assert.ok(onRoad(c, c.start));
+      assert.ok(roadNear(c, c.start).index > c.path.length * 0.9);
     }
     widths.push(makeCourse(1, level).width);
   }
   assert.ok(widths[0] > widths[1] && widths[1] > widths[2], "むずかしいほど道がせまい");
 });
 
-test("近道：本道の折り返しを省く細い橋。近くなる分が多いほどせまい", () => {
-  for (const level of ["easy", "normal", "hard"] as const) {
-    for (let seed = 1; seed <= 40; seed++) {
-      const c = makeCourse(seed * 101, level);
-      assert.ok(c.shortcuts.length >= 2, `${level} ${seed}`);
-      for (const s of c.shortcuts) {
-        assert.ok(s.width < c.width && s.width >= MIN_SHORTCUT_WIDTH, "本道よりせまい");
-        assert.ok(s.saves >= 0.3, "近くなる");
-        // 両はしは本道の上。橋のまん中も道の上で、横に出ると落ちる
-        assert.ok(onRoad(c, s.from) && onRoad(c, s.to));
-        const mid = { x: (s.from.x + s.to.x) / 2, y: (s.from.y + s.to.y) / 2 };
-        assert.ok(onRoad(c, mid));
-        assert.ok(!onRoad(c, { x: mid.x + s.width / 2 + 0.005, y: mid.y }), `${level} ${seed} 橋の横`);
+test("周回：見はり所（1/4・2/4・3/4）を順に通ってから線をこえると1周。3周でおしまい", () => {
+  const c = makeCourse(7, "normal");
+  const n = c.path.length - 1;
+  let s = startLap();
+  // スタートから少し逆に進んで線をこえても、数えない
+  s = lapStep(c, s, n - 3);
+  s = lapStep(c, s, 2);
+  assert.equal(s.lap, 0);
+  // 見はり所を通らずに、線の前後を行ったり来たりしても数えない
+  s = lapStep(c, s, n - 2);
+  s = lapStep(c, s, 1);
+  assert.equal(s.lap, 0);
+  // 道を順に進むと、1周ごとに lap が増え、progress もふえていく
+  let prev = -1;
+  for (let lap = 1; lap <= LAPS; lap++) {
+    for (let i = 0; i <= n; i += 2) {
+      s = lapStep(c, s, i % n);
+      assert.ok(s.progress >= prev - 1e-9, `progress が戻った ${lap} ${i}`);
+      prev = s.progress;
+    }
+    s = lapStep(c, s, 1);
+    assert.equal(s.lap, lap);
+  }
+  assert.equal(s.progress, LAPS);
+  // 3周したら、それ以上は増えない
+  assert.equal(lapStep(c, s, n / 2).lap, LAPS);
+  // 途中の進み：半周で 0.5 くらい
+  let h = startLap();
+  for (let i = 0; i <= n / 2 + 3; i++) h = lapStep(c, h, i);
+  assert.ok(Math.abs(h.progress - 0.5) < 0.05, `${h.progress}`);
+});
+
+test("ロボットがコースにそって走ると、3周できる（どのむずかしさでも）", () => {
+  for (const level of LEVEL_NAMES) {
+    for (const seed of [11, 222, 3333]) {
+      const c = makeCourse(seed, level);
+      let b: Ball = { ...c.start, vx: 0, vy: 0 };
+      let s = startLap();
+      let t = 0;
+      while (s.lap < LAPS && t < 240 * 240) {
+        const r = drive(c, b);
+        b = r.ball;
+        s = lapStep(c, s, r.index);
+        t++;
       }
-      const sorted = [...c.shortcuts].sort((a, b) => a.saves - b.saves);
-      for (let i = 1; i < sorted.length; i++) assert.ok(sorted[i].width <= sorted[i - 1].width, "近いほどせまい");
+      assert.equal(s.lap, LAPS, `${level} ${seed}`);
     }
   }
 });
 
-test("じゅんびがそろうまでは動かせない。そろったら場所を知らせられ、穴に入れた人の勝ち", () => {
+test("じゅんびがそろうまでは動かせない。そろったら場所を知らせられ、先に3周した人の勝ち", () => {
   let s = createInitialState({ level: "easy" }, 5, 3, ["", "はなこ", ""]);
   assert.deepEqual(s.names, ["豆柴", "はなこ", "パンダ"]);
   assert.equal(applyAction(s, { type: "pos", x: 0.5, y: 0.5 }, 0).ok, false);
   s = ok(applyAction(s, { type: "ready" }, 0));
   s = ok(applyAction(s, { type: "ready" }, 2));
   assert.equal(applyAction(s, { type: "goal", ms: 1000 }, 0).ok, false);
+  assert.equal(applyAction(s, { type: "thunder" }, 0).ok, false);
   s = ok(applyAction(s, { type: "ready" }, 1));
   s = ok(applyAction(s, { type: "pos", x: 0.31234, y: 9 }, 1));
   assert.deepEqual(s.pos[1], { x: 0.312, y: HEIGHT });
   assert.equal(applyAction(s, { type: "pos", x: NaN, y: 1 }, 1).ok, false);
   assert.equal(getResult(s), null);
-  s = ok(applyAction(s, { type: "goal", ms: 12345 }, 1));
+  s = ok(applyAction(s, { type: "goal", ms: 62345 }, 1));
   const res = getResult(s)!;
-  assert.deepEqual({ ...res, details: undefined }, { winner: 1, winners: [1], reason: "はなこが12.3秒で穴に入れた！", details: undefined });
-  assert.equal(applyAction(s, { type: "goal", ms: 13000 }, 0).ok, false, "先に入れた人だけが勝ち");
+  assert.deepEqual({ ...res, details: undefined }, { winner: 1, winners: [1], reason: "はなこが62.3秒で3周ゴール！", details: undefined });
+  assert.equal(applyAction(s, { type: "goal", ms: 63000 }, 0).ok, false, "先に3周した人だけが勝ち");
   assert.equal(applyAction(s, { type: "ready" }, 9).ok, false);
 });
 
 test("1人ならタイムアタック", () => {
   let s = createInitialState({ level: "hard" }, 9, 1, []);
   s = ok(applyAction(s, { type: "ready" }, 0));
-  s = ok(applyAction(s, { type: "goal", ms: 8000 }, 0));
-  assert.equal(getResult(s)!.reason, "8.0秒でクリア！");
+  s = ok(applyAction(s, { type: "goal", ms: 48000 }, 0));
+  assert.equal(getResult(s)!.reason, "3周 48.0秒でゴール！");
 });
 
 test("ボール：傾けた向きにころがる。道の外の草むらでは、とてもおそくなる", () => {
-  const c = { ...makeCourse(1, "normal"), boosts: [], bumpers: [], warps: [], ice: [] };
+  const c = { ...makeCourse(1, "normal"), boosts: [], bumpers: [], ice: [] };
   const i0 = Math.floor(c.path.length / 2);
   const p = c.path[i0];
   const r1 = stepBall(c, { ...p, vx: 0, vy: 0 }, { x: 1, y: 0 }, 1 / 60);
-  assert.ok(r1.ball.x > p.x && r1.ball.vx > 0 && !r1.goal, "右に傾けると右へ");
+  assert.ok(r1.ball.x > p.x && r1.ball.vx > 0, "右に傾けると右へ");
   // 道のまん中から真横に道幅の半分より出ると草むら
-  const q = c.path[i0 + 1];
-  const l = Math.hypot(q.x - p.x, q.y - p.y);
-  const side = { x: p.x - ((q.y - p.y) / l) * (c.width / 2 + 0.01), y: p.y + ((q.x - p.x) / l) * (c.width / 2 + 0.01) };
+  const t = along(c, i0);
+  const side = { x: p.x - t.y * (c.width / 2 + 0.01), y: p.y + t.x * (c.width / 2 + 0.01) };
   assert.equal(surfaceAt(c, p), "road");
   assert.equal(surfaceAt(c, side), "grass");
   assert.ok(onRoad(c, p) && !onRoad(c, side));
   // 同じだけ傾けつづけても、草むらでは道よりずっとおそい
-  const run = (start: { x: number; y: number }, n: number, d: { x: number; y: number }) => {
+  const run = (start: { x: number; y: number }, n: number, d: { x: number; y: number }, slow = false) => {
     let b: Ball = { ...start, vx: 0, vy: 0 };
     let far = 0;
     for (let i = 0; i < n; i++) {
-      b = stepBall(c, b, d, 1 / 240).ball;
+      b = stepBall(c, b, d, 1 / 240, slow).ball;
       far = Math.max(far, Math.hypot(b.vx, b.vy));
     }
     return far;
   };
-  assert.ok(run(side, 60, { x: -(q.y - p.y) / l, y: (q.x - p.x) / l }) <= SURFACES.grass.cap + 1e-9, "草むらはおそい");
-  assert.ok(run(p, 60, { x: (q.x - p.x) / l, y: (q.y - p.y) / l }) > SURFACES.grass.cap * 2, "道は速い");
+  assert.ok(run(side, 60, { x: -t.y, y: t.x }) <= SURFACES.grass.cap + 1e-9, "草むらはおそい");
+  assert.ok(run(p, 60, t) > SURFACES.grass.cap * 2, "道は速い");
+  // どろ・かみなりのあいだは、道でもおそい
+  assert.ok(run(p, 240, t, true) <= SURFACES.road.cap * SLOW_FACTOR + 1e-9);
   // 草むらに速いまま入ると、すぐにおそくなる
   let b: Ball = { ...side, vx: 0.9, vy: 0 };
   for (let i = 0; i < 120; i++) b = stepBall(c, b, { x: 0, y: 0 }, 1 / 240).ball;
@@ -131,57 +201,44 @@ test("ボール：傾けた向きにころがる。道の外の草むらでは�
   assert.deepEqual(tiltFromAngles(50, -12.5), { x: -0.5, y: 1 });
 });
 
-test("森：草むらの外には入れず、はね返る。となりの道へ草むらを突っ切ることはできない", () => {
-  for (const level of ["easy", "normal", "hard"] as const) {
-    const c = { ...makeCourse(3, level), boosts: [], bumpers: [], warps: [] };
-    // 真上にずっと傾けつづけても、道と草むらからは出ない
-    let b: Ball = { ...c.start, vx: 0, vy: 0 };
-    let worst = -1;
-    for (let i = 0; i < 240 * 20; i++) {
-      b = stepBall(c, b, { x: 0.3, y: -1 }, 1 / 240).ball;
-      worst = Math.max(worst, roadNear(c, b).edge);
+test("森：草むらの外には入れず、はね返る", () => {
+  for (const level of LEVEL_NAMES) {
+    const c = { ...makeCourse(3, level), boosts: [], bumpers: [] };
+    for (const dir of [
+      { x: 0.3, y: -1 },
+      { x: -1, y: 0.2 },
+      { x: 1, y: 1 },
+    ]) {
+      let b: Ball = { ...c.start, vx: 0, vy: 0 };
+      let worst = -1;
+      for (let i = 0; i < 240 * 10; i++) {
+        b = stepBall(c, b, dir, 1 / 240).ball;
+        worst = Math.max(worst, roadNear(c, b).edge);
+      }
+      assert.ok(worst <= GRASS_BAND + 1e-6, `${level} 森に入った ${worst}`);
     }
-    assert.ok(worst <= GRASS_BAND + 1e-6, `${level} 森に入った ${worst}`);
-    // スタートの段から上の段へは、道を回らないと行けない（上へ傾けるだけでは届かない）
-    assert.ok(roadNear(c, b).index < c.path.length * 0.4, `${level} 突っ切れてしまう`);
   }
 });
 
-test("記録：場所の知らせといっしょに送られ、結果にみんなの記録が出る", () => {
-  let s = createInitialState({ level: "easy" }, 5, 2, ["はなこ", "たろう"]);
-  s = ok(applyAction(s, { type: "ready" }, 0));
-  s = ok(applyAction(s, { type: "ready" }, 1));
-  const st = { grass: 2345, shortcuts: 1, bumps: 3, boosts: 2, warps: 0, progress: 55.4 };
-  s = ok(applyAction(s, { type: "pos", x: 0.5, y: 1, st }, 1));
-  assert.deepEqual(s.stats[1], { ...st, progress: 55 });
-  // おかしな記録は無視する（場所は受け付ける）
-  s = ok(applyAction(s, { type: "pos", x: 0.5, y: 1, st: { grass: -1 } as never }, 1));
-  assert.equal(s.stats[1]!.grass, 2345);
-  s = ok(applyAction(s, { type: "goal", ms: 15000, st: { grass: 500, shortcuts: 2, bumps: 0, boosts: 1, warps: 1, progress: 100 } }, 0));
-  assert.deepEqual(getResult(s)!.details, [
-    "はなこ：15.0秒でゴール／草むら0.5秒／近道2本／くい0回／ダッシュ1回／ワープ1回",
-    "たろう：コースの55%まで／草むら2.3秒／近道1本／くい3回／ダッシュ2回／ワープ0回",
-  ]);
-  assert.equal(cleanStats(null), null);
-});
-
-test("ギミック：ダッシュ板・氷・くい・ワープ", () => {
-  for (const level of ["easy", "normal", "hard"] as const) {
-    let warps = 0;
+test("ギミックとアイテムの箱は道の上。スタート・ゴールの線のそばにはない", () => {
+  for (const level of LEVEL_NAMES) {
     let ice = 0;
     for (let seed = 1; seed <= 40; seed++) {
       const c = makeCourse(seed * 101, level);
-      // ダッシュ板とくいは決まった数。ワープと氷は、置ける所がないコースでは減る
-      assert.equal(c.boosts.length, LEVEL_SPEC[level].boosts, `${level} ${seed}`);
-      assert.equal(c.bumpers.length, LEVEL_SPEC[level].bumpers, `${level} ${seed}`);
-      assert.ok(c.warps.length <= LEVEL_SPEC[level].warps && c.ice.length <= LEVEL_SPEC[level].ice);
-      warps += c.warps.length;
+      const spec = LEVEL_SPEC[level];
+      assert.equal(c.boosts.length, spec.boosts, `${level} ${seed}`);
+      assert.equal(c.bumpers.length, spec.bumpers, `${level} ${seed}`);
+      assert.equal(c.itemBoxes.length, spec.items * 2, `${level} ${seed}`);
+      assert.ok(c.ice.length <= spec.ice);
       ice += c.ice.length;
-      // どれも道の上
-      for (const o of [...c.boosts, ...c.bumpers, ...c.warps.flatMap((w) => [w.from, w.to])]) assert.ok(onRoad(c, o));
+      const n = c.path.length - 1;
+      for (const o of [...c.boosts, ...c.bumpers, ...c.itemBoxes]) {
+        assert.ok(onRoad(c, o), `${level} ${seed}`);
+        const i = roadNear(c, o).index;
+        assert.ok(i >= 20 && i <= n - 20, `${level} ${seed} 線のそば`);
+      }
     }
-    // ほとんどのコースにはある
-    assert.ok(warps >= 36 * LEVEL_SPEC[level].warps && ice >= 30 * LEVEL_SPEC[level].ice, level);
+    assert.ok(ice >= 30 * LEVEL_SPEC[level].ice, level);
   }
   const c = makeCourse(5, "hard");
   // ダッシュ板に乗ると、矢印の向きに速くなる
@@ -191,29 +248,76 @@ test("ギミック：ダッシュ板・氷・くい・ワープ", () => {
   assert.ok(r.ball.vx * o.dx + r.ball.vy * o.dy >= BOOST_SPEED * 0.99);
   // くいに向かうと、はね返る
   const k = c.bumpers[0];
-  const ki = roadNear(c, k).index;
-  const t0 = c.path[ki - 2];
-  const t1 = c.path[ki + 2];
-  const tl = Math.hypot(t1.x - t0.x, t1.y - t0.y);
-  const t = { x: (t1.x - t0.x) / tl, y: (t1.y - t0.y) / tl };
+  const t = along(c, roadNear(c, k).index);
   const hit = stepBall(c, { x: k.x - t.x * 0.05, y: k.y - t.y * 0.05, vx: t.x * 0.8, vy: t.y * 0.8 }, { x: 0, y: 0 }, 1 / 240);
   assert.equal(hit.event, "bump");
   assert.ok(hit.ball.vx * t.x + hit.ball.vy * t.y < 0);
-  // ワープの入口に入ると出口へ
-  const w = c.warps[0];
-  const wr = stepBall(c, { ...w.from, vx: 0.1, vy: 0 }, { x: 0, y: 0 }, 1 / 240);
-  assert.equal(wr.event, "warp");
-  assert.deepEqual({ x: wr.ball.x, y: wr.ball.y }, w.to);
   // 氷の上は止まりにくい
   const z = c.ice[0];
-  const ip = c.path[Math.floor((z.from + z.to) / 2)];
-  assert.equal(surfaceAt(c, ip), "ice");
+  assert.equal(surfaceAt(c, c.path[Math.floor((z.from + z.to) / 2)]), "ice");
 });
 
-test("ゴールの穴は、ゆっくりなら入り、速すぎると通りすぎる", () => {
-  const c = makeCourse(2, "normal");
-  assert.equal(stepBall(c, { ...c.goal, vx: 0.1, vy: 0 }, { x: 0, y: 0 }, 1 / 240).goal, true);
-  assert.equal(stepBall(c, { ...c.goal, vx: 1.15, vy: 0 }, { x: 0, y: 0 }, 1 / 240).goal, false);
+test("アイテム：ダッシュは進む向きに速く。うしろの人ほどかみなりが出やすい", () => {
+  const c = makeCourse(4, "normal");
+  // 止まっていても、道の進む向きにビューン
+  const d = dash(c, { ...c.path[100], vx: 0, vy: 0 });
+  const t = along(c, 100);
+  assert.ok(d.vx * t.x + d.vy * t.y > BOOST_SPEED * 0.95);
+  // 動いていれば、その向きに
+  const d2 = dash(c, { ...c.path[100], vx: 0, vy: -0.3 });
+  assert.ok(Math.abs(d2.vy + BOOST_SPEED) < 1e-9);
+  // 1人ならかみなりは出ない
+  for (let r = 0; r < 1; r += 0.01) assert.notEqual(rollItem(r, 0, 1), "thunder");
+  const thunderRate = (rank: number) => {
+    let k = 0;
+    for (let r = 0; r < 1; r += 0.001) if (rollItem(r, rank, 4) === "thunder") k++;
+    return k / 1000;
+  };
+  assert.ok(thunderRate(0) < thunderRate(1) && thunderRate(1) < thunderRate(3));
+  assert.ok(thunderRate(0) > 0 && thunderRate(3) < 1);
+});
+
+test("どろ：落とすと番号がつき、当たると消える。かみなりは使った人が記録される", () => {
+  let s = createInitialState({ level: "easy" }, 5, 2, ["はなこ", "たろう"]);
+  s = ok(applyAction(s, { type: "ready" }, 0));
+  s = ok(applyAction(s, { type: "ready" }, 1));
+  s = ok(applyAction(s, { type: "mud", x: 0.4, y: 0.7 }, 0));
+  s = ok(applyAction(s, { type: "mud", x: 0.5, y: 0.8 }, 1));
+  assert.deepEqual(s.muds, [
+    { id: 0, x: 0.4, y: 0.7, by: 0 },
+    { id: 1, x: 0.5, y: 0.8, by: 1 },
+  ]);
+  s = ok(applyAction(s, { type: "hit", id: 0 }, 1));
+  assert.deepEqual(
+    s.muds.map((m) => m.id),
+    [1],
+  );
+  // 同じどろには2人は当たれない
+  assert.equal(applyAction(s, { type: "hit", id: 0 }, 0).ok, false);
+  // たくさん落としても、古いものから消える
+  for (let i = 0; i < MAX_MUDS + 3; i++) s = ok(applyAction(s, { type: "mud", x: 0.5, y: 1 }, 0));
+  assert.equal(s.muds.length, MAX_MUDS);
+  assert.equal(s.nextMud, MAX_MUDS + 5);
+  s = ok(applyAction(s, { type: "thunder" }, 1));
+  assert.deepEqual(s.thunders, [1]);
+});
+
+test("記録：場所の知らせといっしょに送られ、結果にみんなの記録が出る", () => {
+  let s = createInitialState({ level: "easy" }, 5, 2, ["はなこ", "たろう"]);
+  s = ok(applyAction(s, { type: "ready" }, 0));
+  s = ok(applyAction(s, { type: "ready" }, 1));
+  const st = { grass: 2345, bumps: 3, boosts: 2, items: 4, progress: 550.4 };
+  s = ok(applyAction(s, { type: "pos", x: 0.5, y: 1, st }, 1));
+  assert.deepEqual(s.stats[1], { ...st, progress: 550 });
+  // おかしな記録は無視する（場所は受け付ける）
+  s = ok(applyAction(s, { type: "pos", x: 0.5, y: 1, st: { grass: -1 } as never }, 1));
+  assert.equal(s.stats[1]!.grass, 2345);
+  s = ok(applyAction(s, { type: "goal", ms: 45000, st: { grass: 500, bumps: 0, boosts: 1, items: 2, progress: 1000 } }, 0));
+  assert.deepEqual(getResult(s)!.details, [
+    "はなこ：45.0秒でゴール／草むら0.5秒／くい0回／ダッシュ板1回／アイテム2回",
+    "たろう：2周め（レースの55%）／草むら2.3秒／くい3回／ダッシュ板2回／アイテム4回",
+  ]);
+  assert.equal(cleanStats(null), null);
 });
 
 done();

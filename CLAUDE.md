@@ -34,7 +34,7 @@
 - `src/styles.css`：共通の見た目。ゲームごとの見た目は `src/games/<id>/style.css`（`Board.tsx` で読み込む）
 - `src/games/inuneko/`：いぬねこ将棋（ルールは `engine.ts`、駒は `pieces.json`、画面は `Board.tsx`）
 - `src/games/reversi/`：リバーシ（ひとりなら CPU と。CPU は `cpu.ts`。いぬねこ将棋も同じ）
-- `src/games/tilt/`：ころころボール（スマホの傾きセンサーでボールを転がし、くねくね道（本道・細い近道・ギミック）を進んでゴールへ。道のまわりは草むらでおそくなり、その外は森で入れない。1〜6人が同時に遊ぶ。ボールの動きは `engine.ts` の `stepBall`）
+- `src/games/tilt/`：ころころボール（スマホの傾きセンサーでボールを転がし、森の中のひとまわりの道を3周するレース。ギミックと「？」の箱のアイテム（ダッシュ・どろ・かみなり）がある。道のまわりは草むらでおそくなり、その外は森で入れない。1〜6人が同時に遊ぶ。周回は `lapStep`、ボールの動きは `engine.ts` の `stepBall`）
 - `tests/`：`npm test` で実行（`tsx` で動く純粋なロジックだけを読み込むこと。React や `import.meta.glob` を使うファイルを読むと失敗する）
 
 # ゲームを追加するとき
