@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { cpuAction } from "../src/games/paint/cpu";
 import { applyAction, choices, createInitialState, gainOf, getResult, getTurn, GRIDS, scoresOf, type PaintState } from "../src/games/paint/engine";
 import { mixSeed } from "../src/platform/random";
-import { done, test } from "./harness";
+import { test } from "vitest";
 
 function ok(r: ReturnType<typeof applyAction>): PaintState {
   if (!r.ok) throw new Error(r.reason);
@@ -57,4 +57,3 @@ test("CPU は広がる色をえらぶ。CPU どうしで最後まで遊べる", 
   }
 });
 
-done();

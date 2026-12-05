@@ -42,7 +42,11 @@ export function distOf(walls: boolean[], seat: number, from: number): number {
   while (q.length) {
     const i = q.shift()!;
     if (atGoal(seat, i)) return dist.get(i)!;
-    for (const n of neighborsOf(G, i)) if (!walls[n] && !dist.has(n)) (dist.set(n, dist.get(i)! + 1), q.push(n));
+    for (const n of neighborsOf(G, i))
+      if (!walls[n] && !dist.has(n)) {
+        dist.set(n, dist.get(i)! + 1);
+        q.push(n);
+      }
   }
   return Infinity;
 }

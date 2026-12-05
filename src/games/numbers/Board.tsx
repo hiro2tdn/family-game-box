@@ -34,7 +34,8 @@ export function Board({ state: s, myPlayer, onAction, disabled, playerLabels }: 
   const over = s.winner !== null;
   const myTurn = !disabled && !over && (setting || (both && s.turn === me));
   const [digits, setDigits] = useState<number[]>([]);
-  useEffect(() => setDigits([]), [s.guesses[me].length, setting]);
+  const guessCount = s.guesses[me].length;
+  useEffect(() => setDigits([]), [guessCount, setting]);
   const tap = (d: number) => setDigits((x) => (x.includes(d) ? x.filter((y) => y !== d) : x.length < LEN ? [...x, d] : x));
   const actors = over ? [] : both ? [s.turn] : s.secrets.flatMap((x, i) => (x ? [] : [i]));
   const hint = setting ? "ひみつの数をえらんで「決める」" : both ? `相手の数をよそうして「これだ！」（${s.guesses[me].length + 1}/${MAX_GUESSES}回め）` : "";

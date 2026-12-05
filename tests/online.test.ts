@@ -27,7 +27,7 @@ import { makeSession } from "../src/platform/session";
 import { HUMAN_NAMES } from "../src/games/tilt/engine";
 import type { Session } from "../src/platform/session";
 import { isRoomCode, randomRoomCode } from "../src/shared/room-protocol";
-import { done, test } from "./harness";
+import { test } from "vitest";
 
 test("部屋コードは4桁の数字（先頭の0も残す）", () => {
   assert.equal(randomRoomCode(() => 0), "0000");
@@ -247,4 +247,3 @@ test("保存したゲームの席の色は、正しいときだけ残す", () =>
   assert.equal(normalizeMatch({ session, seats: [0, 1], colors: [3, 7] })?.colors, undefined);
 });
 
-done();

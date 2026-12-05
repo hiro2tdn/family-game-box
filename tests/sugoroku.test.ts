@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { applyAction, cellAt, COURSES, createInitialState, getResult, getTurn, type SugorokuState } from "../src/games/sugoroku/engine";
 import { dieRoll } from "../src/platform/random";
-import { done, test } from "./harness";
+import { test } from "vitest";
 
 function ok(r: ReturnType<typeof applyAction>): SugorokuState {
   if (!r.ok) throw new Error(r.reason);
@@ -52,7 +52,7 @@ test("出た目だけ進む。しかけ：すすむ・もどる・1回休み・�
   const base = createInitialState({ course: "long" }, 3, 3, []);
   base.specials = base.specials.map(() => null);
   const d = dieRoll(base.seed, 0);
-  let s = ok(applyAction(base, roll, 0));
+  const s = ok(applyAction(base, roll, 0));
   assert.equal(s.pos[0], d);
   assert.equal(s.turn, 1);
   assert.equal(applyAction(s, roll, 0).ok, false, "番でない");
@@ -93,4 +93,3 @@ test("ゴールに着いたら勝ち（ぴったりでなくてよい）。最�
   }
 });
 
-done();

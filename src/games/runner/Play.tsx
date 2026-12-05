@@ -26,7 +26,7 @@ export function Play({ seed, onDone }: ChallengePlayProps) {
       setOver(v);
       setTimeout(() => onDone(v), 1000);
     }
-  });
+  }, [hit, t, onDone]);
   const jump = () => {
     if (over === null && t - jumpAt.current >= JUMP) jumpAt.current = t;
   };

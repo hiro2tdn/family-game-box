@@ -7,7 +7,7 @@ import * as inuneko from "../src/games/inuneko/engine";
 import * as tilt from "../src/games/tilt/engine";
 import { makeSession, replay, tryAppend, type LogEntry, type Session } from "../src/platform/session";
 import type { AnyGameModule } from "../src/platform/types";
-import { done, test } from "./harness";
+import { test } from "vitest";
 
 const inunekoGame = {
   createInitialState: (o: { first: "dog" | "cat" | "random" }, seed: number) => inuneko.createInitialState(inuneko.firstPlayer(o, seed)),
@@ -86,4 +86,3 @@ test("履歴から再現：同じ開始条件と履歴なら同じ状態（JSON 
   assert.deepEqual(replay(inunekoGame, copy).state, replay(inunekoGame, s).state);
 });
 
-done();

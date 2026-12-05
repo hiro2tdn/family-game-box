@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { cpuAction } from "../src/games/pairs/cpu";
 import { applyAction, createInitialState, FACE_COUNT, getResult, getTurn, GRIDS, scoresOf, type PairsState } from "../src/games/pairs/engine";
 import { mixSeed } from "../src/platform/random";
-import { done, test } from "./harness";
+import { test } from "vitest";
 
 function ok(r: ReturnType<typeof applyAction>): PairsState {
   if (!r.ok) throw new Error(r.reason);
@@ -83,4 +83,3 @@ test("CPU どうしで最後まで遊べる（2〜4人）。組の合計はカ�
   }
 });
 
-done();
