@@ -734,7 +734,7 @@ export function OnlinePlay(props: Props) {
             )}
             {online && count <= 1 && (
               <p className="online-text">
-                ほかの人は、トップの「遊んでいる部屋」から部屋 <strong className="online-you">{props.code}</strong> を選んで入れます（リンクを送ることもできます）。入ってきたら、そのまま一緒に遊べます
+                ほかの人は、トップから部屋 <strong className="online-you">{props.code}</strong> を選んで入れます
               </p>
             )}
             <InviteButtons code={props.code} compact />
