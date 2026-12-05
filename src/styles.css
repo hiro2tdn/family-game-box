@@ -431,19 +431,6 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 @media (min-width: 560px) {
   .app { padding-top: 24px; }
 }
-/* 結果：このゲーム、たのしかった？（評価） */
-.rate { margin: 0 0 14px; padding: 8px 8px 10px; border-radius: 14px; background: rgba(38, 50, 79, 0.05); }
-.rate-q { margin: 0 0 6px; font-size: 0.85rem; font-weight: 700; }
-.rate-choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-.rate-btn {
-  display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 2px; border-radius: 12px;
-  border: 2px solid rgba(38, 50, 79, 0.25); background: #fff; font: inherit; font-size: 0.72rem; font-weight: 700; color: var(--ink); cursor: pointer;
-}
-.rate-btn.is-on { border-color: var(--ink); background: #fff3cf; }
-.rate-btn:active { transform: scale(0.95); }
-.rate-comment { display: flex; gap: 6px; margin-top: 8px; }
-.rate-comment input { flex: 1; min-width: 0; padding: 6px 10px; border-radius: 10px; border: 2px solid rgba(38, 50, 79, 0.3); font: inherit; font-size: 0.85rem; }
-.rate-thanks { margin: 0; font-size: 0.8rem; color: var(--ink-dim); }
 /* トップ：人気のゲーム */
 .popular-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; counter-reset: rank; }
 .popular-list li { display: flex; align-items: baseline; gap: 10px; padding: 8px 14px; border-radius: 14px; background: rgba(255, 255, 255, 0.75); counter-increment: rank; }

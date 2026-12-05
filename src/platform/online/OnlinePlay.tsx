@@ -21,7 +21,6 @@ import type { AnyGameModule, GameCategory } from "../types";
 import { ChoiceGroup } from "../ui/ChoiceGroup";
 import { GameGuide } from "../ui/GameGuide";
 import { OnlineLink, type LinkPhase } from "./link";
-import { RateGame } from "./RateGame";
 import { reportFinish, reportPlay } from "../stats";
 import { playId } from "../../shared/stats";
 import {
@@ -1006,7 +1005,6 @@ export function OnlinePlay(props: Props) {
                 })}
               </ul>
             )}
-            {mySeat !== null && <RateGame key={match.session.seed} roomCode={props.code} seed={match.session.seed} game={game.id} me={me} />}
             {againPlayers.length > 1 && <p className="again-note">みんなが「もう一度」を押すと、次のゲームが始まります</p>}
             {againPlayers.length > 1 && stampPicker(false)}
             <div className="button-row">
