@@ -2,7 +2,7 @@ import { seededRandom } from "../../platform/random";
 import { canFlip, type PairsAction, type PairsState } from "./engine";
 
 /** CPU が、一度見たカードを覚えている確率（人と同じく、ときどき忘れる） */
-const MEMORY = 0.75;
+const MEMORY = 0.6;
 
 /**
  * CPU のめくるカード（決定的）。CPU は、めくられたことのあるカードの絵だけを使う（伏せたままの絵は見ない）。

@@ -5,6 +5,9 @@ import { MyBar, PlayerChips } from "../../platform/ui/PlayerPanel";
 import { BONUS, BONUS_AT, CATEGORIES, getTurn, isOver, ROLLS, scoreFor, totalOf, UPPER, upperSum, type YachtAction, type YachtState } from "./engine";
 import "./style.css";
 
+/** 表の見出しに出す短い呼び名（「（CPU）」は外して4文字まで。CPU かどうかは上の札で分かる） */
+const shortName = (label: string) => [...label.replace(/（CPU）$/, "")].slice(0, 4).join("");
+
 export function Board({ state, myPlayer, onAction, onResign, disabled, playerLabels }: BoardProps<YachtState, YachtAction>) {
   const { sheet, dice, left, last, players } = state;
   const turn = getTurn(state);
@@ -42,7 +45,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
               {order.map((p) => (
                 <th key={p} className={`seat-c${p}` + (p === turn ? " is-turn" : "")}>
                   <span className="seat-dot" />
-                  {p === myPlayer ? "あなた" : [...(playerLabels[p] ?? "")].slice(0, 3).join("")}
+                  {p === myPlayer ? "あなた" : shortName(playerLabels[p] ?? "")}
                 </th>
               ))}
             </tr>

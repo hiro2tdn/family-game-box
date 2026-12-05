@@ -363,7 +363,7 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 /* ゲーム選択のゲームの一覧は2列（ゲームが多いので） */
 .choice-group.is-2col { grid-template-columns: 1fr 1fr; }
 .choice-group.is-2col legend { grid-column: 1 / -1; }
-.choice-group.is-2col .choice { min-height: 52px; padding: 4px 6px; line-height: 1.3; }
+.choice-group.is-2col .choice { min-height: 52px; padding: 4px 4px; line-height: 1.3; font-size: 0.92rem; letter-spacing: -0.02em; }
 .choice-group.is-2col .choice-note { display: block; margin-left: 0; }
 
 .btn-small { min-height: 36px; padding: 0 12px; border-radius: 18px; font-size: 0.85rem; }

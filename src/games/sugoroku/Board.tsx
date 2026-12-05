@@ -12,7 +12,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
   const left = pos.map((p) => length - 1 - p);
   const lastText = last
     ? `${playerLabels[last.player]}：${last.die}が出て、` +
-      (last.special ? `「${specialText(last.special)}」のマス` : `${last.to}マス目へ`) +
+      (last.to >= length - 1 ? "ゴール！" : last.special ? `「${specialText(last.special)}」のマス` : `${last.to}マス目へ`) +
       (last.skipped.length ? `。${last.skipped.map((p) => playerLabels[p]).join("・")}は1回休み` : "")
     : "サイコロをふって、ゴールをめざそう";
 
