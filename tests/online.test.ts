@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import {
   againReady,
   assignSeats,
+  resolveColor,
+  seatColorsFor,
   classifyEntry,
   cleanName,
   cleanStamp,
@@ -222,6 +224,27 @@ test("スタンプは決まったものだけ", () => {
   assert.equal(cleanStamp(0), 0);
   assert.equal(cleanStamp(STAMPS.length - 1), STAMPS.length - 1);
   for (const v of [-1, STAMPS.length, 1.5, "1", null]) assert.equal(cleanStamp(v), null);
+});
+
+test("色：ほしい色がほかの人に使われていなければその色、使われていたら空いている色", () => {
+  assert.equal(resolveColor(3, [0, 1]), 3);
+  assert.equal(resolveColor(1, [0, 1]), 2, "使われているので、空いている色のうち番号の小さいもの");
+  assert.equal(resolveColor(-1, []), 0, "まだ決めていない");
+  assert.equal(resolveColor(9, [0]), 1, "ない色");
+  assert.equal(resolveColor("2", []), 0);
+});
+
+test("席の色：人の席はその人の色、CPU の席は残りの色", () => {
+  // 人0 は席1（色4）、人1 は席0（色0）。席2・3 は CPU
+  assert.deepEqual(seatColorsFor([1, 0], [4, 0], 4), [0, 4, 1, 2]);
+  // 色が決まっていない人の席も、残りの色
+  assert.deepEqual(seatColorsFor([0, 1], [2, -1], 2), [2, 0]);
+});
+
+test("保存したゲームの席の色は、正しいときだけ残す", () => {
+  const session = makeSession("boxes", {}, 1, 2);
+  assert.deepEqual(normalizeMatch({ session, seats: [0, 1], colors: [3, 1] })?.colors, [3, 1]);
+  assert.equal(normalizeMatch({ session, seats: [0, 1], colors: [3, 7] })?.colors, undefined);
 });
 
 done();

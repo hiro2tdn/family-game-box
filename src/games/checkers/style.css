@@ -1,0 +1,9 @@
+/* チェッカー */
+.ck-board { gap: 0; padding: 4px; }
+.ck-board .kit-cell { border-radius: 0; }
+.ck-board .kit-cell.ck-light { background: #f3e6c8; }
+.ck-board .kit-cell.ck-dark { background: #8c6a45; }
+.ck-board .kit-cell.ck-dark.can { background: #c9a35a; box-shadow: inset 0 0 0 3px #f1c40f; }
+.ck-board .kit-cell.is-selected { box-shadow: inset 0 0 0 3px #fff; }
+.ck-board .kit-cell.ck-jumped { background: #b5574c; }
+.ck-board .kit-dot { background: #fff; }

@@ -14,13 +14,23 @@
   --p1: #3f7fc8;         /* ねこ：青 */
   --p1-ink: #1d4f8c;
   --alert: #d4463c;
-  /* 3人以上のゲームの席の色（席0〜5。PlayerPanel やゲームの絵で使う） */
-  --seat0: #ec9a22;
-  --seat1: #3f7fc8;
-  --seat2: #d0508e;
-  --seat3: #3a9a5c;
-  --seat4: #8a5cc8;
-  --seat5: #2a9fa8;
+  /* 部屋の人がえらべる色（色0〜5。src/platform/colors.ts の COLORS と同じならび） */
+  --color0: #ec9a22;
+  --color1: #3f7fc8;
+  --color2: #d0508e;
+  --color3: #3a9a5c;
+  --color4: #8a5cc8;
+  --color5: #2a9fa8;
+  /*
+   * 席の色（席0〜3。PlayerPanel やゲームの絵で使う）。ゲーム中は、その席の人がえらんだ色に
+   * 基盤（OnlinePlay）が置きかえる。ゲームは席の番号の色（seat-cN / var(--seatN)）を使えばよい
+   */
+  --seat0: var(--color0);
+  --seat1: var(--color1);
+  --seat2: var(--color2);
+  --seat3: var(--color3);
+  --seat4: var(--color4);
+  --seat5: var(--color5);
 
   --display: "Dela Gothic One", "Hiragino Sans", "Noto Sans JP", sans-serif;
   --body: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif;
@@ -94,7 +104,7 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
   width: 100%;
   min-height: 56px;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 10px;
   padding: 10px 14px;
@@ -109,7 +119,6 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 .room-item:active { transform: translateY(1px); }
 .room-item:disabled { opacity: 0.45; cursor: default; }
 .room-item-code { font-weight: 800; white-space: nowrap; }
-.room-item-names { color: var(--ink-dim); font-size: 0.9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .room-item-count { font-weight: 700; font-size: 0.9rem; white-space: nowrap; }
 
 /* ---- トップ：遊べるゲーム（種類ごとに開け閉めできる） ---- */
@@ -144,7 +153,31 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 }
 .name-input:focus { outline: none; border-color: var(--ink); }
 .name-note { font-size: 0.85rem; color: var(--ink-dim); }
-.member-names { margin: 4px 0 0; font-weight: 700; }
+.member-list { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 14px; font-weight: 700; }
+.member-item { display: flex; align-items: center; gap: 5px; }
+.member-item small { font-weight: 500; color: var(--ink-dim); }
+.member-dot { width: 14px; height: 14px; border-radius: 50%; background: #c9c2a9; border: 2px solid var(--ink); }
+/* ゲーム選択の「あなたの名前」「あなたの色」 */
+.profile { display: grid; gap: 14px; padding: 14px; border-radius: 16px; background: rgba(255, 255, 255, 0.7); }
+.color-field { border: 0; margin: 0; padding: 0; display: grid; gap: 8px; }
+.color-field legend { padding: 0; margin-bottom: 8px; }
+.color-choices { display: flex; flex-wrap: wrap; gap: 10px; }
+.color-choice {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 3px solid #fff;
+  box-shadow: 0 0 0 2px var(--ink);
+  color: #fff;
+  font-weight: 800;
+  font-size: 0.85rem;
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+.color-choice.is-selected { box-shadow: 0 0 0 4px var(--ink); }
+.color-choice.is-selected::after { content: "✓"; font-size: 1.2rem; }
+.color-choice:disabled { opacity: 0.35; cursor: default; }
 
 /* ---- 開始前の設定 ---- */
 .setup { display: flex; flex-direction: column; gap: 20px; }
@@ -338,7 +371,7 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 .player-chip-name { min-width: 0; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow-wrap: anywhere; }
 .player-chip-score { grid-column: 1 / -1; font-family: var(--display); font-size: 1.05rem; }
 .player-chip-score small, .my-bar-score small { font-family: var(--body); font-size: 0.7rem; margin-left: 1px; }
-.player-chip-turn { grid-column: 1 / -1; font-family: var(--body); font-size: 0.7rem; font-weight: 700; margin-left: 6px; }
+.player-chip-turn { font-family: var(--body); font-weight: 800; white-space: nowrap; }
 .my-bar {
   flex: none;
   display: flex;

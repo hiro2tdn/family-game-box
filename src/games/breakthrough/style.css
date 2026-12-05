@@ -1,0 +1,3 @@
+/* とっぱレース */
+.bt-board .kit-cell.is-selected { box-shadow: inset 0 0 0 3px var(--ink); background: #fff; }
+.bt-board .kit-cell.is-seat { background: color-mix(in srgb, var(--seat) 22%, #fff); }

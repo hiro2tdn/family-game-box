@@ -13,9 +13,10 @@ export interface WorkExtra {
 const newReward = (seed: number, round: number) => JOBS.map((_j, k) => 2 + Math.floor(seededRandom(mixSeed(seed, 1200 + round * 4 + k))() * 6));
 export const rules = roundsRules<WorkExtra>({
   id: "workers",
+  minSeats: 3,
   name: "おしごとえらび",
   category: "mind",
-  description: "ごほうびの多いおしごとをえらびたい。でも同じおしごとをえらんだ人とは、ごほうびをわけることに（2〜4人。足りない席は CPU）",
+  description: "ごほうびの多いおしごとをえらびたい。でも同じおしごとをえらんだ人とは、ごほうびをわけることに（3〜4人。足りない席は CPU）",
   howToPlay: [
     "4つのおしごとに、ごほうびの点がついています。みんな同時に1つえらびます。",
     "同じおしごとをえらんだ人どうしは、ごほうびをわけます（切りすて）。だれもえらばなかったおしごとは、次の回にそのごほうびがのこって、新しいごほうびが足されます。",

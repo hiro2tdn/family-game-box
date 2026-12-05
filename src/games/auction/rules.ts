@@ -15,9 +15,10 @@ export interface AuctionExtra {
 }
 export const rules = roundsRules<AuctionExtra>({
   id: "auction",
+  minSeats: 3,
   name: "せりおとし",
   category: "cards",
-  description: "出てきたお宝に、手もちのコインをいくつ出すか同時にえらぶ。いちばん多く出した人のもの。コインのつかいどころが大事（2〜4人。足りない席は CPU）",
+  description: "出てきたお宝に、手もちのコインをいくつ出すか同時にえらぶ。いちばん多く出した人のもの。コインのつかいどころが大事（3〜4人。足りない席は CPU）",
   howToPlay: [
     `コインは1人${COINS}まい。お宝（1〜9点）が1つずつ出てくるので、出すコインの数（0〜${MAX_BID}）を同時にえらびます。`,
     "いちばん多く出した人がお宝をもらい、そのコインをはらいます。いちばん多い人が2人以上なら、だれももらわず、だれもはらいません。",

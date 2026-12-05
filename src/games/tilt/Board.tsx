@@ -37,8 +37,14 @@ const COUNTDOWN_MS = 3000;
 const SEND_MS = 350;
 /** 指で引っぱるとき、これだけ引くと「いっぱいに傾けた」 */
 const DRAG_FULL_PX = 70;
-/** 席ごとのボールの色 */
-const COLORS = ["#ec9a22", "#3f7fc8", "#d4463c", "#3f9a55", "#8a5ad0", "#d0609a"];
+/** 席ごとのボールの色（基盤が席の色 --seat0〜 を、その席の人がえらんだ色にする。読めないときはこの色） */
+const COLORS = ["#ec9a22", "#3f7fc8", "#d0508e", "#3a9a5c", "#8a5cc8", "#2a9fa8"];
+/** 席の色を画面の CSS（--seat0〜）から読む */
+function seatColors(el: Element | null): string[] {
+  if (!el) return COLORS;
+  const css = getComputedStyle(el);
+  return COLORS.map((c, i) => css.getPropertyValue(`--seat${i}`).trim() || c);
+}
 
 const ITEM_NAMES: Record<ItemKind, string> = { dash: "ダッシュ", mud: "うんち", thunder: "かみなり" };
 
@@ -289,6 +295,13 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<TiltSt
   const iAmReady = state.ready[me];
 
   const wrapRef = useRef<HTMLDivElement>(null);
+  /** 席ごとの色（その席の人がえらんだ色） */
+  const colorsRef = useRef<string[]>(COLORS);
+  const [, setColorsRead] = useState(false);
+  useEffect(() => {
+    colorsRef.current = seatColors(wrapRef.current);
+    setColorsRead(true);
+  }, []);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [size, setSize] = useState({ w: 320, h: 480 });
 
@@ -664,7 +677,7 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<TiltSt
         if (hitSentRef.current.has(m.id)) continue;
         const q = at(m);
         const r = MUD_R * u;
-        ctx.fillStyle = COLORS[m.by % COLORS.length];
+        ctx.fillStyle = colorsRef.current[m.by % COLORS.length];
         ctx.globalAlpha = 0.85;
         ctx.beginPath();
         ctx.ellipse(q.x, q.y + r * 0.55, r * 1.05, r * 0.5, 0, 0, Math.PI * 2);
@@ -700,7 +713,7 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<TiltSt
         const q = at(p);
         const r = c.ballR * u * scale;
         if (r <= 0.5) return;
-        const color = COLORS[seat % COLORS.length];
+        const color = colorsRef.current[seat % COLORS.length];
         ctx.globalAlpha = mine ? 1 : 0.85;
         ctx.fillStyle = "rgba(0,0,0,0.25)";
         ctx.beginPath();
@@ -774,7 +787,7 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<TiltSt
           const tw = ctx.measureText(text).width + 10;
           const x = Math.max(tw / 2 + 2, Math.min(w - tw / 2 - 2, t.x));
           const y = Math.max(10, t.y - 8);
-          ctx.fillStyle = COLORS[t.seat % COLORS.length];
+          ctx.fillStyle = colorsRef.current[t.seat % COLORS.length];
           ctx.beginPath();
           ctx.roundRect(x - tw / 2, y - 8, tw, 16, 8);
           ctx.fill();
@@ -833,7 +846,7 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<TiltSt
             <li
               key={i}
               className={(i === me ? "is-me" : "") + (state.winner?.seat === i ? " is-win" : "")}
-              style={{ background: COLORS[i % COLORS.length] }}
+              style={{ background: colorsRef.current[i % COLORS.length] }}
             >
               {i === me ? "あなた" : nm}
               <small>{!started ? (state.ready[i] ? "OK" : "…") : state.winner?.seat === i ? "ゴール" : lapOf(i)}</small>

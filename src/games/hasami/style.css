@@ -1,0 +1,6 @@
+/* はさみしょうぎ */
+.hs-board { background: #8a6a3a; gap: 2px; }
+.hs-board .kit-cell { background: #e9cf8f; border-radius: 3px; }
+.hs-board .kit-cell.can { background: #fff1b8; }
+.hs-board .kit-cell.is-selected { box-shadow: inset 0 0 0 3px var(--ink); }
+.hs-board .kit-cell.hs-caught { background: #f6c3bd; }

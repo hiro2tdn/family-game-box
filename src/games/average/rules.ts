@@ -7,8 +7,9 @@ export const targetOf = (picks: number[]) => picks.reduce((a, b) => a + b, 0) / 
 
 export const rules = roundsRules({
   id: "average",
+  minSeats: 3,
   name: "まんなか当て",
-  description: "0〜20の数をえらぶ。みんなの数の平均の、さらに半分にいちばん近い人が点をもらう読みあい（2〜4人。足りない席は CPU）",
+  description: "0〜20の数をえらぶ。みんなの数の平均の、さらに半分にいちばん近い人が点をもらう読みあい（3〜4人。足りない席は CPU）",
   category: "mind",
   howToPlay: [`0〜${MAX}の数を1つえらびます。`, "みんなの数の平均を出して、その半分が「当たりの数」。当たりの数にいちばん近い人に1点（同じくらい近い人がいれば、その人たちみんなに1点）。", "みんなが何をえらびそうか、読みあいましょう。5回で点の多い人の勝ち。"],
   rounds: 5,

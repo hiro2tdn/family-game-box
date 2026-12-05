@@ -7,9 +7,10 @@ import { roundsRules } from "../../platform/kit/rounds";
  */
 export const rules = roundsRules({
   id: "trust",
+  minSeats: 3,
   name: "なかよし？ひとりじめ？",
   category: "mind",
-  description: "「わける」か「ひとりじめ」かを同時にえらぶ。みんなでわければ全員に点。でもひとりじめが多いと…（2〜4人。足りない席は CPU）",
+  description: "「わける」か「ひとりじめ」かを同時にえらぶ。みんなでわければ全員に点。でもひとりじめが多いと…（3〜4人。足りない席は CPU）",
   howToPlay: [
     "みんなで「わける」なら、全員3点。",
     "「ひとりじめ」が1人だけなら、その人が6点、ほかの人は0点。",

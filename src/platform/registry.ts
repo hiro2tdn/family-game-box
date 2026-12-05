@@ -27,8 +27,6 @@ import { gofish } from "../games/gofish";
 import { tricks } from "../games/tricks";
 import { sevens } from "../games/sevens";
 import { climb } from "../games/climb";
-import { twentyone } from "../games/twentyone";
-import { hilo } from "../games/hilo";
 import { cardgolf } from "../games/cardgolf";
 import { sumcapture } from "../games/sumcapture";
 import { cheat } from "../games/cheat";
@@ -52,7 +50,6 @@ import { karuta } from "../games/karuta";
 import { odd } from "../games/odd";
 import { count } from "../games/count";
 import { shell } from "../games/shell";
-import { spatial } from "../games/spatial";
 import { maze } from "../games/maze";
 import { lights } from "../games/lights";
 import { quarto } from "../games/quarto";
@@ -60,11 +57,8 @@ import { ice } from "../games/ice";
 import { artillery } from "../games/artillery";
 import { vector } from "../games/vector";
 import { domino } from "../games/domino";
-import { bidcards } from "../games/bidcards";
 import { horses } from "../games/horses";
-import { balloon } from "../games/balloon";
 import { trust } from "../games/trust";
-import { together } from "../games/together";
 import { bingo } from "../games/bingo";
 import { code } from "../games/code";
 import { anagram } from "../games/anagram";
@@ -73,46 +67,55 @@ import { hangman } from "../games/hangman";
 import { fukuwarai } from "../games/fukuwarai";
 import { tower } from "../games/tower";
 import { slide } from "../games/slide";
-import { ten } from "../games/ten";
 import { rhythm } from "../games/rhythm";
 import { kingyo } from "../games/kingyo";
 import { tone } from "../games/tone";
 import { pyramid } from "../games/pyramid";
 import { balance } from "../games/balance";
 import { draft } from "../games/draft";
-import { plinko } from "../games/plinko";
 import { stock } from "../games/stock";
 import { rollwrite } from "../games/rollwrite";
 import { balloonrace } from "../games/balloonrace";
 import { workers } from "../games/workers";
 import { auction } from "../games/auction";
 import { chain } from "../games/chain";
-import { gomoku } from "../games/gomoku";
 import { corners } from "../games/corners";
 import { colors } from "../games/colors";
-import { liar } from "../games/liar";
 import { amida } from "../games/amida";
-import { shadow } from "../games/shadow";
-import { pop } from "../games/pop";
 import { bowling } from "../games/bowling";
 import { robot } from "../games/robot";
 import { rummy } from "../games/rummy";
 import { garden } from "../games/garden";
+import { kabuse } from "../games/kabuse";
+import { hasami } from "../games/hasami";
+import { checkers } from "../games/checkers";
+import { mill } from "../games/mill";
+import { jungle } from "../games/jungle";
+import { hex } from "../games/hex";
+import { breakthrough } from "../games/breakthrough";
+import { wolf } from "../games/wolf";
+import { ultimate } from "../games/ultimate";
+import { numbers } from "../games/numbers";
+import { flags } from "../games/flags";
+import { fakeartist } from "../games/fakeartist";
 import { CATEGORIES, type AnyGameModule, type GameCategory } from "./types";
 
 /** ゲーム一覧。新しいゲームはここに1行足すだけで追加できる。 */
 export const GAMES: AnyGameModule[] = [inuneko, reversi, tilt, boxes, pairs, sugoroku, paint, connect, cards, yacht,
+  // 2人で対戦するゲーム
+  kabuse, hasami, checkers, mill, jungle, hex, breakthrough, wolf, ultimate, numbers, flags,
   // 2〜4人で遊ぶゲーム（種類ごとに分けて出る）
   renda, stopwatch, mole, order, calc, stroop, simon, rps, average, unique, nim, pig, shutbox, mancala,
-  oldmaid, gofish, tricks, sevens, climb, twentyone, hilo, cardgolf, sumcapture, cheat,
+  oldmaid, gofish, tricks, sevens, climb, cardgolf, sumcapture, cheat,
   snake, surround, mines, neighbors, halma, pushout, stacks, battleship, walls, dicewar,
-  hayaoshi, darts, daruma, fruit, runner, breakout, karuta, odd, count, shell, spatial, maze, lights,
+  hayaoshi, darts, daruma, fruit, runner, breakout, karuta, odd, count, shell, maze, lights,
   quarto, ice, artillery, vector, domino,
-  bidcards, horses, balloon, trust, together, bingo, code, anagram, wordsearch, hangman, fukuwarai,
-  tower, slide, ten, rhythm, kingyo, tone, pyramid, balance,
-  draft, plinko, stock, rollwrite, balloonrace, workers, auction,
-  chain, gomoku, corners, colors, liar, amida,
-  shadow, pop, bowling, robot, rummy, garden,
+  horses, trust, bingo, code, anagram, wordsearch, hangman, fukuwarai,
+  tower, slide, rhythm, kingyo, tone, pyramid, balance,
+  draft, stock, rollwrite, balloonrace, workers, auction,
+  chain, corners, colors, amida,
+  bowling, robot, rummy, garden,
+  fakeartist,
 ];
 
 export function findGame(id: string): AnyGameModule | undefined {
