@@ -23,9 +23,10 @@ export function scoreAll(taken: number[][]): number[] {
 
 export const rules = roundsRules<DraftExtra>({
   id: "draft",
+  minSeats: 3,
   name: "まわしどり",
   category: "cards",
-  description: "手札から1まいとって、のこりをとなりにわたす。りんご・ほし・ケーキ・はなを上手に集めて点をかせぐ（2〜4人。足りない席は CPU）",
+  description: "手札から1まいとって、のこりをとなりにわたす。りんご・ほし・ケーキ・はなを上手に集めて点をかせぐ（3〜4人。足りない席は CPU）",
   howToPlay: [
     "みんな6まいの手札を持っています。毎回1まいえらんで自分のものにし、のこりの手札はとなりの人にわたします。",
     "点：りんご2まいで5点／ほし1まいで2点／ケーキ3まいで10点／はなはいちばん多く集めた人に6点（同じ数なら3点ずつ）。",

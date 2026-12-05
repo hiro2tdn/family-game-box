@@ -1,0 +1,92 @@
+import { useEffect, useState } from "react";
+import type { BoardProps } from "../../platform/types";
+import { GameFrame } from "../../platform/ui/GameFrame";
+import { LEN, MAX_GUESSES, ready, type Guess, type NumbersAction, type NumbersState } from "./rules";
+import "./style.css";
+
+function History({ list, title, seat }: { list: Guess[]; title: string; seat: number }) {
+  return (
+    <div className={`nb-history seat-c${seat}`}>
+      <p className="nb-title">{title}</p>
+      {list.length === 0 ? (
+        <p className="kit-sub">まだありません</p>
+      ) : (
+        <ol>
+          {list.map((g, k) => (
+            <li key={k} className={g.hit === LEN ? "is-hit" : ""}>
+              <span className="nb-digits">{g.digits.join(" ")}</span>
+              <span className="nb-res">
+                <b>{g.hit}</b>ヒット <b>{g.blow}</b>ブロー
+              </span>
+            </li>
+          ))}
+        </ol>
+      )}
+    </div>
+  );
+}
+
+export function Board({ state: s, myPlayer, onAction, disabled, playerLabels }: BoardProps<NumbersState, NumbersAction>) {
+  const me = myPlayer ?? 0;
+  const foe = 1 - me;
+  const setting = !s.secrets[me];
+  const both = ready(s);
+  const over = s.winner !== null;
+  const myTurn = !disabled && !over && (setting || (both && s.turn === me));
+  const [digits, setDigits] = useState<number[]>([]);
+  useEffect(() => setDigits([]), [s.guesses[me].length, setting]);
+  const tap = (d: number) => setDigits((x) => (x.includes(d) ? x.filter((y) => y !== d) : x.length < LEN ? [...x, d] : x));
+  const actors = over ? [] : both ? [s.turn] : s.secrets.flatMap((x, i) => (x ? [] : [i]));
+  const hint = setting ? "ひみつの数をえらんで「決める」" : both ? `相手の数をよそうして「これだ！」（${s.guesses[me].length + 1}/${MAX_GUESSES}回め）` : "";
+  return (
+    <GameFrame
+      className="numbers"
+      labels={playerLabels}
+      myPlayer={myPlayer}
+      turn={-1}
+      actors={actors}
+      notes={[0, 1].map((p) => (!both ? (s.secrets[p] ? "決めた" : "考え中") : `${s.guesses[p].length}回`))}
+      hint={hint}
+      canResign={false}
+      onResign={() => undefined}
+    >
+      <div className="nb-secret">
+        あなたのひみつの数：<strong>{s.secrets[me] ? s.secrets[me]!.join(" ") : "まだ"}</strong>
+      </div>
+      {!setting && (
+        <div className="nb-logs">
+          <History list={s.guesses[me]} title="あなたのよそう" seat={me} />
+          <History list={s.guesses[foe]} title={`${playerLabels[foe]}のよそう`} seat={foe} />
+        </div>
+      )}
+      {setting && <p className="kit-lead">1〜9からちがう数字を3つえらんで、ひみつの数を決めよう</p>}
+      {!setting && !both && <p className="kit-lead">{playerLabels[foe]}がひみつの数を決めるのを待っています</p>}
+      {myTurn && (
+        <div className="kit-panel kit-center">
+          <div className="nb-slots">
+            {Array.from({ length: LEN }, (_, k) => (
+              <span key={k} className="nb-slot">
+                {digits[k] ?? ""}
+              </span>
+            ))}
+          </div>
+          <div className="nb-pad">
+            {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((d) => (
+              <button key={d} type="button" className={"kit-btn" + (digits.includes(d) ? " is-selected" : "")} onClick={() => tap(d)}>
+                {d}
+              </button>
+            ))}
+          </div>
+          <button
+            type="button"
+            className="kit-btn is-primary"
+            disabled={digits.length !== LEN}
+            onClick={() => onAction({ type: setting ? "secret" : "guess", digits })}
+          >
+            {setting ? "決める" : "これだ！"}
+          </button>
+        </div>
+      )}
+    </GameFrame>
+  );
+}

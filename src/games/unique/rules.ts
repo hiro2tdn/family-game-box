@@ -5,8 +5,9 @@ import { randInt } from "../../platform/kit/cpu";
 export const MAX = 8;
 export const rules = roundsRules({
   id: "unique",
+  minSeats: 3,
   name: "ひとりだけの数",
-  description: "1〜8の数をえらぶ。だれともかぶらなければ、その数だけ点が入る。大きい数はかぶりやすい？（2〜4人。足りない席は CPU）",
+  description: "1〜8の数をえらぶ。だれともかぶらなければ、その数だけ点が入る。大きい数はかぶりやすい？（3〜4人。足りない席は CPU）",
   category: "mind",
   howToPlay: [`1〜${MAX}の数を1つえらびます。`, "ほかのだれともかぶらなかった人は、えらんだ数がそのまま点。かぶった人は0点です。", "6回やって、点の多い人の勝ち。"],
   rounds: 6,

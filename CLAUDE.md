@@ -19,16 +19,16 @@
 
 # コードの地図
 
-- `src/App.tsx`：トップ画面（遊んでいる部屋の一覧／部屋を作る／遊べるゲーム）と保存。部屋にいる間はアドレスに部屋コード（`/?room=1234`）を付ける
+- `src/App.tsx`：トップ画面（遊んでいる部屋の一覧（部屋コードと人数）／部屋を作る／遊べるゲーム）と保存。名前と色はトップでは入れず、部屋に入ってからゲーム選択で入れる・えらぶ（`OnlinePlay.tsx`。保存は `src/platform/name.ts`）。部屋にいる間はアドレスに部屋コード（`/?room=1234`）を付ける
 - `src/platform/`：ゲームに依存しない基盤
   - `types.ts`：ゲームモジュールの規約 `GameModule`（新しいゲームはこれを満たす）
   - `registry.ts`：ゲーム一覧 `GAMES`（新しいゲームはここに1行足す）
-  - `ui/`：ゲーム画面で使う共通の部品（降参ボタン `ResignButton`、選ぶボタンの列 `ChoiceGroup`、サイコロの絵 `Die`、3人以上でも使える遊ぶ人の欄 `PlayerPanel`（`PlayerChips`・`MyBar`）。席の色は `styles.css` の `--seat0`〜`--seat5`）
+  - `ui/`：ゲーム画面で使う共通の部品（降参ボタン `ResignButton`、選ぶボタンの列 `ChoiceGroup`、サイコロの絵 `Die`、3人以上でも使える遊ぶ人の欄 `PlayerPanel`（`PlayerChips`・`MyBar`）。席の色は `styles.css` の `--seat0`〜`--seat5`。ゲーム中は基盤がその席の人のえらんだ色（`--color0`〜`5`）に置きかえるので、ゲームは席の番号の色を使うだけでよい）
   - `random.ts`：シードから決まる乱数 `seededRandom`・`mixSeed`、並べかえ `shuffled`、サイコロの目 `dieRoll`（どれも決定的）
   - `ranking.ts`：点数の多い人（少ない人）の勝ちの結果と順位 `rankResult`
   - `session.ts`：ゲーム＝開始オプション＋シード＋履歴。`replay` で履歴から状態を再現
   - `online/OnlinePlay.tsx`：部屋に入ってからの画面（ゲーム選択 ⇄ ゲーム中。画面は「トップ」「ゲーム選択」「ゲーム中」の3つで、一度に1つずつしか移らない。`docs/spec.md` の 2.7）。結果の画面・スタンプ・「もう一度」（みんなが押したら始まる）もここで、どのゲームにも共通
-  - `online/link.ts`：部屋への WebSocket と WebRTC（DataChannel）。中継役（hub。部屋のサーバーが決め、出たら引き継ぐ）にみんながつながる星形（部屋は6人まで）。中継役は通信の裏方で、画面やできることは部屋の人みんな同じ
+  - `online/link.ts`：部屋への WebSocket と WebRTC（DataChannel）。中継役（hub。部屋のサーバーが決め、出たら引き継ぐ）にみんながつながる星形（部屋は4人まで）。中継役は通信の裏方で、画面やできることは部屋の人みんな同じ
   - `online/sync.ts`：送り合うメッセージの型と同期の決まり（純粋関数。テストあり）
 - `src/worker/`：Cloudflare Worker（`/api/rooms`（GET は部屋の一覧。`room-index.ts`）、`/api/rooms/:code/ws`、`/api/ice`）と部屋の Durable Object（`room.ts`）。部屋のサーバーはゲームの中身を知らない
 - `src/shared/room-protocol.ts`：Worker とブラウザで共有する型
@@ -37,7 +37,7 @@
 - `src/styles.css`：共通の見た目。ゲームごとの見た目は `src/games/<id>/style.css`（`Board.tsx` で読み込む）
 - `src/games/inuneko/`：いぬねこ将棋（ルールは `engine.ts`、駒は `pieces.json`、画面は `Board.tsx`）
 - `src/games/reversi/`：リバーシ（ひとりなら CPU と。CPU は `cpu.ts`。いぬねこ将棋も同じ）
-- `src/games/tilt/`：ころころレース（スマホの傾きセンサーでボールを転がし、森の中のひとまわりの道を3周するレース。ギミックと「？」の箱のアイテム（ダッシュ・うんち・かみなり）がある。道のまわりは草むらでおそくなり、その外は森で入れない。1〜6人が同時に遊ぶ。周回は `lapStep`、ボールの動きは `engine.ts` の `stepBall`）
+- `src/games/tilt/`：ころころレース（スマホの傾きセンサーでボールを転がし、森の中のひとまわりの道を3周するレース。ギミックと「？」の箱のアイテム（ダッシュ・うんち・かみなり）がある。道のまわりは草むらでおそくなり、その外は森で入れない。1〜4人が同時に遊ぶ。周回は `lapStep`、ボールの動きは `engine.ts` の `stepBall`）
 - `src/games/boxes/`：はこ取り（2〜4人で順番に線を引き、はこを取り合う。席の数を `seats: { min: 2, max: 4 }` で選べ、足りない分やゲーム選択の「CPU」で選んだ分は CPU（`cpu.ts`））
 - 2〜4人の順番のゲーム（どれも `seats: { min: 2, max: 4 }`・`usesNames`・`PlayerPanel`・CPU あり。盤は縦長）：
   - `src/games/pairs/`：ペアさがし（カードを2枚めくって同じ絵をそろえる。絵は `art/`）
@@ -50,14 +50,15 @@
   - `src/platform/kit/`：`party.ts`（`SEAT_NAMES`・`partyRules()`・`partyBase`・`nextSeat`）、`cpu.ts`（`pick`・`pickBest`）、`grid.ts`、`cards.ts`、ことばの一覧 `words.ts`、遊び方の型 `rounds.ts`（みんなで同時にえらぶ）・`challenge.ts`（みんなで同時にチャレンジ）
   - `src/platform/ui/`：画面の枠 `GameFrame`（順番のゲームは `turnFrame` で番と降参をそろえる）、マス目の盤 `GridBoard`、共通の見た目 `kit.css`（`.kit-grid`・`.kit-btn`・`.kit-panel` など）、`PlayingCard`、`RoundsBoard`（`roundsGame`）、`ChallengeBoard`（`challengeGame`・`TimeBar`・`useTimeLimit`）、時間内に答えるチャレンジの `QuizPlay`（`quizPlay`）、共通の小さな絵 `Pictures`（`PICTURES`・`PictureArt`）
   - ゲームの種類（`category`）でゲーム選択とトップページを分ける
-- 2〜4人のゲーム（種類ごと。仕様は `docs/games/<種類>.md`）：
-  - はやさ・アクション（`action.md`）：れんだきょうそう `renda`・ぴったり10びょう `stopwatch`・もぐらたたき `mole`・はやおし `hayaoshi`・まとあて `darts`・だるまさんがころんだ `daruma`・フルーツキャッチ `fruit`・ジャンプでよけて `runner`・ブロックくずし `breakout`・えあわせかるた `karuta`・つみあげタワー `tower`・リズムタップ `rhythm`・きんぎょすくい `kingyo`・ふうせんわり `pop`・ボウリング `bowling`
-  - あたま・記憶（`brain.md`）：じゅんばんタッチ `order`・けいさんバトル `calc`・いろことば `stroop`・おぼえてならべ `simon`・なかまはずれ `odd`・かぞえてみよう `count`・どのカップ？ `shell`・どこにあった？ `spatial`・めいろきょうそう `maze`・ライトけし `lights`・いろあてコード `code`・スライドパズル `slide`・10をつくろう `ten`・おとあてクイズ `tone`・てんびんパズル `balance`・かげあて `shadow`・プログラムロボ `robot`
-  - かけひき（`mind.md`）：じゃんけんバトル `rps`・まんなか当て `average`・ひとりだけの数 `unique`・なかよし？ひとりじめ？ `trust`・みんなとおなじ `together`・えらんでビンゴ `bingo`・ききゅうレース `balloonrace`・おしごとえらび `workers`・あみだづくり `amida`
-  - 盤・陣取り（`board.md`）：おかしの山とり `nim`・たねまきリング `mancala`・へびのじんち `snake`・かこみどり `surround`・じらいさがし `mines`・となりとり `neighbors`・ぴょんぴょんおひっこし `halma`・おしだしずもう `pushout`・かさねて陣取り `stacks`・ふねさがし `battleship`・かべおきレース `walls`・とくちょうならべ `quarto`・こおりわり `ice`・ゆきがっせん `artillery`・いきおいレース `vector`・とおせんぼ `domino`・れんさばくはつ `chain`・はさんで5つ `gomoku`・かどつなぎ `corners`・にわづくり `garden`
-  - サイコロ・運（`dice.md`）：ふりつづけ `pig`・ふたしめ `shutbox`・サイコロ合戦 `dicewar`・おうまさんよそう `horses`・ふうせんふくらまし `balloon`・ころころおとし `plinko`・かぶかぶマーケット `stock`・ふってかく `rollwrite`・うそつきサイコロ `liar`
-  - ことば・お絵かき（`words.md`。ことばは `src/platform/kit/words.ts`）：ならべかえことば `anagram`・ことばさがし `wordsearch`・ことばあて `hangman`・ふくわらい `fukuwarai`
-  - カード（`cards-party.md`）：ジョーカーのこし `oldmaid`・あつめてカード `gofish`・トリックとり `tricks`・ならべてカード `sevens`・かいだん出し `climb`・ぴったり21 `twentyone`・つぎは大きい？小さい？ `hilo`・カードゴルフ `cardgolf`・たしざん取り `sumcapture`・うそっこ出し `cheat`・えらんで勝負 `bidcards`・ピラミッドけし `pyramid`・まわしどり `draft`・せりおとし `auction`・いろあつめ `colors`・そろえて出し `rummy`
+- 2人で対戦するゲーム（`duo.md`。`seats: 2`・`usesNames`・CPU あり。共通の設定 `duoRules()` と CPU の読み `searchBest` は `src/platform/kit/duo.ts`。盤に向きがあれば、席1 には盤を180度回して見せる）：かぶせて三目 `kabuse`・はさみしょうぎ `hasami`・チェッカー `checkers`・ならべてとる `mill`・どうぶつ大将 `jungle`・つなぎばし `hex`・とっぱレース `breakthrough`・おおかみとひつじ `wolf`・スーパーまるばつ `ultimate`・かずあてバトル `numbers`・はたとり `flags`
+- 2〜4人のゲーム（種類ごと。仕様は `docs/games/<種類>.md`。2人だとつまらないゲームは席を3〜4にする：`partyRules(3)`・`partyBase(…, 3)`、同時にえらぶゲームは `minSeats: 3`）：
+  - はやさ・アクション（`action.md`）：れんだきょうそう `renda`・ぴったり10びょう `stopwatch`・もぐらたたき `mole`・はやおし `hayaoshi`・まとあて `darts`・だるまさんがころんだ `daruma`・フルーツキャッチ `fruit`・ジャンプでよけて `runner`・ブロックくずし `breakout`・えあわせかるた `karuta`・つみあげタワー `tower`・リズムタップ `rhythm`・きんぎょすくい `kingyo`・ボウリング `bowling`
+  - あたま・記憶（`brain.md`）：じゅんばんタッチ `order`・けいさんバトル `calc`・いろことば `stroop`・おぼえてならべ `simon`・なかまはずれ `odd`・かぞえてみよう `count`・どのカップ？ `shell`・めいろきょうそう `maze`・ライトけし `lights`・いろあてコード `code`・スライドパズル `slide`・おとあてクイズ `tone`・てんびんパズル `balance`・プログラムロボ `robot`
+  - かけひき（`mind.md`）：じゃんけんバトル `rps`・まんなか当て `average`・ひとりだけの数 `unique`・なかよし？ひとりじめ？ `trust`・えらんでビンゴ `bingo`・ききゅうレース `balloonrace`・おしごとえらび `workers`・あみだづくり `amida`
+  - 盤・陣取り（`board.md`）：おかしの山とり `nim`・たねまきリング `mancala`・へびのじんち `snake`・かこみどり `surround`・じらいさがし `mines`・となりとり `neighbors`・ぴょんぴょんおひっこし `halma`・おしだしずもう `pushout`・かさねて陣取り `stacks`・ふねさがし `battleship`・かべおきレース `walls`・とくちょうならべ `quarto`・こおりわり `ice`・ゆきがっせん `artillery`・いきおいレース `vector`・とおせんぼ `domino`・れんさばくはつ `chain`・かどつなぎ `corners`・にわづくり `garden`
+  - サイコロ・運（`dice.md`）：ふりつづけ `pig`・ふたしめ `shutbox`・サイコロ合戦 `dicewar`・おうまさんよそう `horses`・かぶかぶマーケット `stock`・ふってかく `rollwrite`
+  - ことば・お絵かき（`words.md`。ことばは `src/platform/kit/words.ts`）：ならべかえことば `anagram`・ことばさがし `wordsearch`・ことばあて `hangman`・ふくわらい `fukuwarai`・にせものアーティスト `fakeartist`（エセ芸術家風のお絵かき。人どうしの3〜4人で、CPU なし）
+  - カード（`cards-party.md`）：ジョーカーのこし `oldmaid`・あつめてカード `gofish`・トリックとり `tricks`・ならべてカード `sevens`・かいだん出し `climb`・カードゴルフ `cardgolf`・たしざん取り `sumcapture`・うそっこ出し `cheat`・ピラミッドけし `pyramid`・まわしどり `draft`・せりおとし `auction`・いろあつめ `colors`・そろえて出し `rummy`
 - `tests/`：`npm test` で実行（`tsx` で動く純粋なロジックだけを読み込むこと。React や `import.meta.glob` を使うファイルを読むと失敗する）。`tests/games.test.ts` は `src/games/*/rules.ts` をぜんぶ見つけて、CPU どうしで最後まで遊んで確かめる
 
 # ゲームを追加するとき
@@ -71,9 +72,11 @@
 5. テストは `tests/games.test.ts` が自動で行う（ルールに細かいしかけがあれば、`tests/` に専用のテストも足す）
 6. 仕様を `docs/games/<種類>.md` に節で足し、`docs/spec.md` の第3章の一覧と、この CLAUDE.md の地図に足す
 
-席の数が決まったゲーム（いぬねこ将棋・リバーシのような2人用）は `GameModule` を直接満たす：`Board` は `myPlayer`（自分の席）に合わせて向きを変え、手番表示と降参ボタン（`ResignButton` で `onResign`。降参のないゲームでは置かない）を自分の側に置く。開始オプションの選択は `ChoiceGroup` で作れる。
+新しい2人で対戦するゲームは、2〜4人のゲームと同じ形（`rules.ts`＋`Board`）で、`...partyRules()` のかわりに `...duoRules()` を書く（CPU は `searchBest` で作れる）。
 
-共通の決まり：ルールは決定的に動くこと（乱数はシードから）。似たゲームは作らない。画面はスマホの縦長（375px）に収める。
+いぬねこ将棋・リバーシは `GameModule` を直接満たす：`Board` は `myPlayer`（自分の席）に合わせて向きを変え、手番表示と降参ボタン（`ResignButton` で `onResign`。降参のないゲームでは置かない）を自分の側に置く。開始オプションの選択は `ChoiceGroup` で作れる。
+
+共通の決まり：ルールは決定的に動くこと（乱数はシードから）。似たゲームは作らない。ゲームの数は100にそろえている（足すときは、似たものやつまらないものと入れかえる）。画面はスマホの縦長（375px）に収める。
 
 # 確認のコツ
 

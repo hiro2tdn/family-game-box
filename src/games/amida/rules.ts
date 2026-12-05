@@ -50,16 +50,16 @@ export const rules = defineRules<AmidaState, AmidaAction, Record<string, never>>
   id: "amida",
   name: "あみだづくり",
   category: "mind",
-  description: "みんなで横の線を足して、あみだくじを作る。自分は大きいごほうびへ、ほかの人は小さいごほうびへ（2〜4人。足りない席は CPU）",
+  description: "みんなで横の線を足して、あみだくじを作る。自分は大きいごほうびへ、ほかの人は小さいごほうびへ（3〜4人。足りない席は CPU）",
   howToPlay: [
     "たての線5本のあみだくじ。上にみんなのスタート、下にごほうびの点が見えています。",
     `自分の番に、横の線を1本足します（同じ高さのとなりあう線とはつなげられません）。1人${PER_PLAYER}本。`,
     "ぜんぶ足したら、あみだをたどって、着いたところのごほうびがもらえます。点の多い人の勝ち。今の道は画面に出ています。",
     PARTY_HOWTO,
   ],
-  ...partyRules(),
+  ...partyRules(3),
   defaultOptions: {},
-  createInitialState: (_o, seed, players, names) => ({ ...partyBase(players, names), prizes: shuffled(PRIZES, seededRandom(seed)), rungs: [], turn: 0 }),
+  createInitialState: (_o, seed, players, names) => ({ ...partyBase(players, names, 3), prizes: shuffled(PRIZES, seededRandom(seed)), rungs: [], turn: 0 }),
   applyAction: (s, a, player) => {
     if (isOver(s)) return { ok: false, reason: "ゲームはもう終わっています" };
     if (player !== s.turn) return { ok: false, reason: "あなたの番ではありません" };

@@ -47,17 +47,17 @@ export const rules = defineRules<OldMaidState, OldMaidAction, Record<string, nev
   id: "oldmaid",
   name: "ジョーカーのこし",
   category: "cards",
-  description: "となりの人の手札から1枚ずつひき、同じ数がそろったらすてる。最後にジョーカーがのこった人の負け（2〜4人。足りない席は CPU）",
+  description: "となりの人の手札から1枚ずつひき、同じ数がそろったらすてる。最後にジョーカーがのこった人の負け（3〜4人。足りない席は CPU）",
   howToPlay: [
     `カードは 1〜${RANKS} が2枚ずつと、ジョーカーが1枚。はじめに全部配り、同じ数の2枚はすてます。`,
     "自分の番に、次の人の手札（うら向き）から1枚えらんでひきます。同じ数がそろったら2枚ともすてます。",
     "手札がなくなったらあがり。最後にジョーカーを持っていた人の負けで、ほかのみんなの勝ちです。",
     PARTY_HOWTO,
   ],
-  ...partyRules(),
+  ...partyRules(3),
   defaultOptions: {},
   createInitialState: (_o, seed, players, names) => {
-    const base = partyBase(players, names);
+    const base = partyBase(players, names, 3);
     const deck = shuffledIds(RANKS * 2 + 1, seededRandom(seed));
     const hands = Array.from({ length: base.players }, (_, p) => dropPairs(deck.filter((_c, i) => i % base.players === p)));
     const s: OldMaidState = { ...base, hands, turn: 0, out: [], last: null };

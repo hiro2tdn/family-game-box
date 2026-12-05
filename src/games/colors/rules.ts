@@ -68,7 +68,7 @@ export const rules = defineRules<ColorsState, ColorsAction, Record<string, never
   id: "colors",
   name: "いろあつめ",
   category: "cards",
-  description: "めくったカードを列にならべるか、列をまるごと取るか。集める色は2つにしぼろう（2〜4人。足りない席は CPU）",
+  description: "めくったカードを列にならべるか、列をまるごと取るか。集める色は2つにしぼろう（3〜4人。足りない席は CPU）",
   howToPlay: [
     `自分の番には「めくる」か「列を取る」。めくったカードは、人数分ある列（1列に${ROW_MAX}まいまで）のどれかにならべます。`,
     "列を取ると、そのカードは自分のものになり、その回はおやすみ。みんなが列を取ったら、次の回（取った列はなくなり、新しい列が出ます）。",
@@ -76,10 +76,10 @@ export const rules = defineRules<ColorsState, ColorsAction, Record<string, never
     "山札がなくなったら、その回でおわり。点の多い人の勝ち。",
     PARTY_HOWTO,
   ],
-  ...partyRules(),
+  ...partyRules(3),
   defaultOptions: {},
   createInitialState: (_o, seed, players, names) => {
-    const base = partyBase(players, names);
+    const base = partyBase(players, names, 3);
     const deck = shuffled([...Array.from({ length: 5 }, (_c, k) => Array(8).fill(k)).flat(), ...Array(5).fill(STAR)], seededRandom(seed));
     return { ...base, deck, rows: Array.from({ length: base.players }, () => []), takenBy: Array(base.players).fill(-1), done: Array(base.players).fill(false), collected: Array.from({ length: base.players }, () => []), turn: 0, drawn: -1, over: false, log: "" };
   },

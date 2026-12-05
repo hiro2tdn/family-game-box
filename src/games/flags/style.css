@@ -1,0 +1,13 @@
+/* はたとり */
+.flags .kit-body { justify-content: flex-start; gap: 6px; }
+.fl-field { width: 100%; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+.fl-col { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 2px; border: 2px solid transparent; border-radius: 12px; background: rgba(255, 255, 255, 0.55); font: inherit; color: inherit; }
+.fl-col.can { border-color: #f1c40f; background: #fff8d6; cursor: pointer; }
+.fl-side { min-height: 96px; display: flex; flex-direction: column; align-items: center; gap: 0; }
+.fl-side.is-foe { flex-direction: column-reverse; justify-content: flex-start; }
+.fl-side .pcard { margin: -10px 0; }
+.fl-side small { font-size: 0.6rem; color: var(--ink-dim); min-height: 1em; margin: 10px 0; white-space: nowrap; }
+.fl-flag svg { width: 30px; height: 30px; display: block; }
+.fl-cloth { fill: #d8d2bd; }
+.fl-flag.is-taken .fl-cloth { fill: var(--seat); }
+.fl-hand { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }

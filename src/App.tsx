@@ -1,10 +1,9 @@
 import { useEffect, useState } from "react";
-import { loadName, storeName } from "./platform/name";
 import { createRoom } from "./platform/online/link";
 import { categoriesInUse, gamesOf } from "./platform/registry";
 import { OnlinePlay, validMatch, type OnlineSave } from "./platform/online/OnlinePlay";
 import type { AnyGameModule } from "./platform/types";
-import { cleanName, displayName, isRoomCode, MAX_MEMBERS, NAME_MAX, type RoomSummary } from "./shared/room-protocol";
+import { isRoomCode, MAX_MEMBERS, type RoomSummary } from "./shared/room-protocol";
 
 /**
  * 画面は「トップ」と「部屋（オンライン対戦）」の2つ。
@@ -146,35 +145,10 @@ function TopScreen({ onCreate, onJoin }: { onCreate: () => Promise<void>; onJoin
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const rooms = useRooms();
-  /** あなたの名前（入力中のまま。保存するときに整える。部屋に入るときに使い、部屋の中では変えない） */
-  const [name, setName] = useState(loadName);
   return (
     <section className="top">
       <h1 className="wordmark">ファミリーゲームボックス</h1>
       <p className="top-lead">家族で一緒に遊ぶ、小さなゲームの詰め合わせ。それぞれのスマホから、オンラインで遊べます。</p>
-
-      <div className="top-block">
-        <label className="name-field">
-          <span className="setup-heading">あなたの名前</span>
-          <input
-            className="name-input"
-            type="text"
-            value={name}
-            maxLength={NAME_MAX * 2}
-            placeholder="なまえ"
-            onChange={(e) => {
-              setName(e.target.value);
-              storeName(e.target.value);
-            }}
-            onBlur={() => setName(cleanName(name))}
-            enterKeyHint="done"
-            autoComplete="nickname"
-          />
-          <span className="name-note">
-            {NAME_MAX}文字まで。部屋に入る前に入れてください。入れないときは、部屋に入った順に「豆柴」「こねこ」などになります
-          </span>
-        </label>
-      </div>
 
       <div className="top-block">
         <h2 className="setup-heading">遊んでいる部屋</h2>
@@ -187,14 +161,11 @@ function TopScreen({ onCreate, onJoin }: { onCreate: () => Promise<void>; onJoin
             <p className="setup-note">入りたい部屋を選んでください。</p>
             <ul className="room-list">
               {rooms.map((r) => {
-                const names: string[] = [];
-                for (const m of r.members) names[m.member] = m.name;
                 const full = r.members.length >= MAX_MEMBERS;
                 return (
                   <li key={r.code}>
                     <button className="room-item" onClick={() => onJoin(r.code)} disabled={full}>
                       <span className="room-item-code">部屋 {r.code}</span>
-                      <span className="room-item-names">{r.members.map((m) => displayName(names, m.member)).join("・")}</span>
                       <span className="room-item-count">{full ? "満員" : `${r.members.length}人`}</span>
                     </button>
                   </li>
