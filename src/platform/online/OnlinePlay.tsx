@@ -21,8 +21,8 @@ import type { AnyGameModule, GameCategory } from "../types";
 import { ChoiceGroup } from "../ui/ChoiceGroup";
 import { GameGuide } from "../ui/GameGuide";
 import { OnlineLink, type LinkPhase } from "./link";
-import { reportFinish, reportPlay } from "../stats";
-import { playId } from "../../shared/stats";
+import { reportFinish, reportPlay, useGameStats } from "../stats";
+import { byPopularity, playId } from "../../shared/stats";
 import {
   assignSeats,
   classifyEntry,
@@ -57,6 +57,8 @@ import {
 
 /** 盤の動きが終わってから結果を出すまでの間（ミリ秒） */
 const RESULT_DELAY_MS = 700;
+/** ゲーム選択の「人気」に出すゲームの数 */
+const POPULAR_COUNT = 10;
 /** 届いたスタンプを盤の上に出しておく時間 */
 const STAMP_SHOW_MS = 3500;
 
@@ -112,11 +114,27 @@ export function OnlinePlay(props: Props) {
       ? { gameId: props.initialMatch.session.gameId, options: props.initialMatch.session.options, hostSeat: "random" }
       : defaultLobby(),
   );
+  /** 人気のゲーム（遊ばれた回数の多い順。今あるゲームだけ。docs/spec.md の 2.8） */
+  const stats = useGameStats();
+  const popular = useMemo(
+    () =>
+      stats
+        ? byPopularity([...stats.values()])
+            .filter((g) => g.plays > 0 && findGame(g.game))
+            .slice(0, POPULAR_COUNT)
+        : [],
+    [stats],
+  );
+  const popularRef = useRef(popular);
+  useEffect(() => {
+    popularRef.current = popular;
+  }, [popular]);
   // ゲーム選択で見ている種類（自分の画面だけ）。だれかが別の種類のゲームを選んだら、その種類に合わせる
-  const [category, setCategory] = useState<GameCategory>(() => categoryOf(findGame(lobby.gameId) ?? GAMES[0]));
+  // （「人気」を見ているときは、選ばれたゲームが人気の中にあればそのまま）
+  const [category, setCategory] = useState<GameCategory | "popular">(() => categoryOf(findGame(lobby.gameId) ?? GAMES[0]));
   useEffect(() => {
     const g = findGame(lobby.gameId);
-    if (g) setCategory(categoryOf(g));
+    if (g) setCategory((c) => (c === "popular" && popularRef.current.some((p) => p.game === g.id) ? c : categoryOf(g)));
   }, [lobby.gameId]);
   const [message, setMessage] = useState<string | null>(null);
   /** 下のメニューで確かめている操作（部屋を出る／ゲームの途中でゲーム選択に戻る） */
@@ -779,29 +797,51 @@ export function OnlinePlay(props: Props) {
             </fieldset>
           </div>
 
-          <ChoiceGroup<GameCategory>
+          <ChoiceGroup<GameCategory | "popular">
             legend="ゲームの種類"
             columns={2}
-            choices={categoriesInUse().map((c) => ({ value: c.id, label: c.name }))}
+            choices={[
+              ...(popular.length > 0 ? [{ value: "popular" as const, label: "人気" }] : []),
+              ...categoriesInUse().map((c) => ({ value: c.id, label: c.name })),
+            ]}
             value={category}
             onChange={(c) => {
               setCategory(c);
-              const first = gamesOf(c)[0];
-              if (first && categoryOf(lobbyGame) !== c) change({ gameId: first.id, options: first.defaultOptions, hostSeat: lobby.hostSeat });
+              const list = c === "popular" ? popular.map((p) => findGame(p.game)!) : gamesOf(c);
+              const first = list[0];
+              if (first && !list.includes(lobbyGame)) change({ gameId: first.id, options: first.defaultOptions, hostSeat: lobby.hostSeat });
             }}
           />
           <ChoiceGroup
-            legend="ゲーム"
+            legend={category === "popular" ? "人気のゲーム" : "ゲーム"}
             columns={2}
-            choices={gamesOf(category).map((g) => ({
-              value: g.id,
-              label: (
-                <>
-                  {g.name}
-                  <span className="choice-note">{range(g)}</span>
-                </>
-              ),
-            }))}
+            choices={
+              category === "popular"
+                ? popular.map((p, i) => {
+                    const g = findGame(p.game)!;
+                    return {
+                      value: g.id,
+                      label: (
+                        <>
+                          <span className="choice-rank">{i + 1}</span>
+                          {g.name}
+                          <span className="choice-note">
+                            {p.plays}回・{range(g)}
+                          </span>
+                        </>
+                      ),
+                    };
+                  })
+                : gamesOf(category).map((g) => ({
+                    value: g.id,
+                    label: (
+                      <>
+                        {g.name}
+                        <span className="choice-note">{range(g)}</span>
+                      </>
+                    ),
+                  }))
+            }
             value={lobby.gameId}
             onChange={(id) => change({ gameId: id, options: findGame(id)!.defaultOptions, hostSeat: lobby.hostSeat })}
           />
