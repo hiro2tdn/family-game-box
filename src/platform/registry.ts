@@ -42,6 +42,19 @@ import { stacks } from "../games/stacks";
 import { battleship } from "../games/battleship";
 import { walls } from "../games/walls";
 import { dicewar } from "../games/dicewar";
+import { hayaoshi } from "../games/hayaoshi";
+import { darts } from "../games/darts";
+import { daruma } from "../games/daruma";
+import { fruit } from "../games/fruit";
+import { runner } from "../games/runner";
+import { breakout } from "../games/breakout";
+import { karuta } from "../games/karuta";
+import { odd } from "../games/odd";
+import { count } from "../games/count";
+import { shell } from "../games/shell";
+import { spatial } from "../games/spatial";
+import { maze } from "../games/maze";
+import { lights } from "../games/lights";
 import { CATEGORIES, type AnyGameModule, type GameCategory } from "./types";
 
 /** ゲーム一覧。新しいゲームはここに1行足すだけで追加できる。 */
@@ -50,6 +63,7 @@ export const GAMES: AnyGameModule[] = [inuneko, reversi, tilt, boxes, pairs, sug
   renda, stopwatch, mole, order, calc, stroop, simon, rps, average, unique, nim, pig, shutbox, mancala,
   oldmaid, gofish, tricks, sevens, climb, twentyone, hilo, cardgolf, sumcapture, cheat,
   snake, surround, mines, neighbors, halma, pushout, stacks, battleship, walls, dicewar,
+  hayaoshi, darts, daruma, fruit, runner, breakout, karuta, odd, count, shell, spatial, maze, lights,
 ];
 
 export function findGame(id: string): AnyGameModule | undefined {

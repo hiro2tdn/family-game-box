@@ -1,0 +1,5 @@
+/* ---- はやおし：大きなボタン。「いま！」で緑に ---- */
+.hy-pad { width: min(86cqw, 60cqh); aspect-ratio: 1 / 1; border-radius: 32px; border: 4px solid var(--ink); font-family: var(--display); font-size: 2.2rem; touch-action: manipulation; user-select: none; }
+.hy-pad.is-wait { background: #d4463c; color: #fff; }
+.hy-pad.is-now { background: #3a9a5c; color: #fff; }
+.hy-pad.is-show { background: #fff; color: var(--ink); font-size: 1.6rem; }

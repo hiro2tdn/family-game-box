@@ -108,3 +108,15 @@ button.pcard.can { cursor: pointer; box-shadow: 0 0 0 3px #f1c40f; }
 .kit-cell.is-wall { background: #5b6787; }
 .kit-cell.is-hole { background: #26324f; }
 .kit-dot { width: 30%; height: 30%; border-radius: 50%; background: var(--seat, var(--ink)); }
+
+/* quizPlay（時間内にどんどん答えるチャレンジ） */
+.quiz-prompt { font-size: 1.5rem; font-weight: 700; text-align: center; min-height: 2.2em; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; }
+.quiz-prompt.is-miss { color: var(--alert); }
+.quiz-choices { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: 100%; }
+.quiz-choices.is-grid { display: grid; max-width: min(92cqw, 60cqh); }
+.quiz-choice { min-width: 64px; min-height: 56px; padding: 4px; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; }
+.quiz-choices.is-grid .quiz-choice { min-width: 0; aspect-ratio: 1; }
+.quiz-choice svg { width: 100%; height: 100%; max-width: 72px; max-height: 72px; }
+/* 正解・まちがいのマス */
+.kit-cell.is-ok { background: #cdeccd; box-shadow: inset 0 0 0 3px #3a9a5c; }
+.kit-cell.is-ng { background: #f6c9c4; box-shadow: inset 0 0 0 3px var(--alert); }
