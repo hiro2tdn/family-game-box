@@ -245,3 +245,10 @@
 | おとあてクイズ | `tone` | [games/brain.md#tone](games/brain.md#tone) |
 | てんびんパズル | `balance` | [games/brain.md#balance](games/brain.md#balance) |
 | ピラミッドけし | `pyramid` | [games/cards-party.md#pyramid](games/cards-party.md#pyramid) |
+| まわしどり | `draft` | [games/cards-party.md#draft](games/cards-party.md#draft) |
+| せりおとし | `auction` | [games/cards-party.md#auction](games/cards-party.md#auction) |
+| ころころおとし | `plinko` | [games/dice.md#plinko](games/dice.md#plinko) |
+| かぶかぶマーケット | `stock` | [games/dice.md#stock](games/dice.md#stock) |
+| ふってかく | `rollwrite` | [games/dice.md#rollwrite](games/dice.md#rollwrite) |
+| ききゅうレース | `balloonrace` | [games/mind.md#balloonrace](games/mind.md#balloonrace) |
+| おしごとえらび | `workers` | [games/mind.md#workers](games/mind.md#workers) |
