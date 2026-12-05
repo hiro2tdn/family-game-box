@@ -14,14 +14,17 @@ export function ChoiceGroup<T extends string | number>({
   choices,
   value,
   onChange,
+  columns,
 }: {
   legend: ReactNode;
+  /** 2 なら2列に並べる（選ぶものが多いとき） */
+  columns?: 2;
   choices: Choice<T>[];
   value: T;
   onChange: (value: T) => void;
 }) {
   return (
-    <fieldset className="choice-group">
+    <fieldset className={"choice-group" + (columns === 2 ? " is-2col" : "")}>
       <legend>{legend}</legend>
       {choices.map((c) => (
         <button

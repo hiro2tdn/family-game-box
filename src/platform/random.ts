@@ -15,3 +15,21 @@ export function mixSeed(a: number, b: number): number {
   h = Math.imul(h ^ (b | 0) ^ (h >>> 13), 0xc2b2ae35);
   return (h ^ (h >>> 16)) | 0;
 }
+
+/** シードから決まる順番に並べかえた新しい配列（元の配列は変えない） */
+export function shuffled<T>(list: readonly T[], rand: () => number): T[] {
+  const a = [...list];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+/**
+ * サイコロの目（1〜6）。ゲームのシードと「何回目にふったか」から決まるので、どの端末でも同じ目になる。
+ * サイコロを使うゲームは、状態にふった回数を持っておき、ふるたびに1つ増やす
+ */
+export function dieRoll(seed: number, count: number): number {
+  return 1 + Math.floor(seededRandom(mixSeed(seed, count))() * 6);
+}

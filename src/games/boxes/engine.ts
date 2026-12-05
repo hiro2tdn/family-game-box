@@ -1,3 +1,4 @@
+import { rankResult } from "../../platform/ranking";
 import type { ApplyResult, GameResult } from "../../platform/types";
 import type { BoxesAction, BoxesOptions, BoxesSize, BoxesState, Grid } from "./types";
 
@@ -112,15 +113,5 @@ export function getTurn(state: BoxesState): number {
 
 export function getResult(state: BoxesState): GameResult | null {
   if (!isOver(state)) return null;
-  const scores = scoresOf(state);
-  const best = Math.max(...scores);
-  const top = scores.map((s, i) => (s === best ? i : -1)).filter((i) => i >= 0);
-  const label = (i: number) => state.names[i] || SEAT_NAMES[i];
-  const order = scores.map((s, i) => ({ s, i })).sort((a, b) => b.s - a.s || a.i - b.i);
-  const details = order.map(({ s, i }) => `${scores.filter((x) => x > s).length + 1}位　${label(i)}　${s}こ`);
-  const reason = `はこの数（全部で${state.boxes.length}こ）`;
-  if (top.length === state.players) return { winner: null, reason, details };
-  if (top.length === 1) return { winner: top[0], reason, details };
-  // 1位が何人かいるとき：その人たちみんなの勝ち
-  return { winner: null, winners: top, reason, details };
+  return rankResult(scoresOf(state), (i) => state.names[i] || SEAT_NAMES[i], "こ", `はこの数（全部で${state.boxes.length}こ）`);
 }

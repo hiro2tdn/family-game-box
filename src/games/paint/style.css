@@ -1,0 +1,31 @@
+/* ---- いろぬり陣地：色のマス目。陣地は白いしまもようと、紺のさかいめ ---- */
+.paint { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+.pt-board { display: grid; padding: 4px; border-radius: 12px; background: var(--ink); grid-auto-rows: 1fr; }
+.pt-cell { position: relative; display: grid; place-items: center; transition: background-color 0.4s ease; }
+.pt-cell.is-own::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.38) 0 3px, transparent 3px 8px);
+  pointer-events: none;
+}
+.pt-home {
+  position: relative;
+  z-index: 1;
+  width: 80%;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  background: var(--seat);
+  border: 2px solid #fff;
+  color: #fff;
+  font-size: 0.65rem;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+}
+.pt-colors { flex: none; display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.pt-color { position: relative; height: 46px; border-radius: 12px; border: 3px solid #fff; box-shadow: 0 3px 0 rgba(38, 50, 79, 0.3); display: grid; place-items: center; padding: 0; }
+.pt-color:disabled { opacity: 0.45; }
+.pt-color:not(:disabled):active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(38, 50, 79, 0.3); }
+.pt-gain { font-family: var(--display); font-size: 0.9rem; color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5); }
+.pt-taken { width: 24px; height: 24px; border-radius: 50%; background: var(--seat); border: 2px solid #fff; color: #fff; font-size: 0.7rem; font-weight: 700; display: grid; place-items: center; }

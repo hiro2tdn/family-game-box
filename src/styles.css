@@ -350,6 +350,22 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 .my-bar-label span { font-size: 0.75rem; }
 .my-bar-score { flex: none; font-family: var(--display); font-size: 1.6rem; line-height: 1; }
 
+/* ---- サイコロ（src/platform/ui/Die.tsx） ---- */
+.die { flex: none; display: block; }
+.die-face { fill: #fff; stroke: var(--ink); stroke-width: 3; }
+.die.is-held .die-face { fill: #ffe7a8; stroke: var(--p0-ink); stroke-width: 4; }
+.die-pip { fill: var(--ink); }
+.die-pip.is-one { fill: var(--alert); }
+.die-q { font-family: var(--display); font-size: 26px; fill: var(--ink-dim); }
+.die.is-rolling { animation: die-roll 0.45s ease-out; }
+@keyframes die-roll { 0% { transform: rotate(-30deg) scale(0.8); } 60% { transform: rotate(12deg) scale(1.05); } 100% { transform: none; } }
+
+/* ゲーム選択のゲームの一覧は2列（ゲームが多いので） */
+.choice-group.is-2col { grid-template-columns: 1fr 1fr; }
+.choice-group.is-2col legend { grid-column: 1 / -1; }
+.choice-group.is-2col .choice { min-height: 52px; padding: 4px 6px; line-height: 1.3; }
+.choice-group.is-2col .choice-note { display: block; margin-left: 0; }
+
 .btn-small { min-height: 36px; padding: 0 12px; border-radius: 18px; font-size: 0.85rem; }
 
 @keyframes appear { from { opacity: 0; } to { opacity: 1; } }
