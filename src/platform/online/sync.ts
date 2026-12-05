@@ -257,14 +257,14 @@ export function fitsPlayers(game: { minPlayers: number; maxPlayers: number }, co
 /** 切断から何秒でゲームを終わりにするか */
 export const RECONNECT_LIMIT_MS = 60_000;
 
-/** ゲームのあとに送れるスタンプ（ことばと、いっしょに出すキャラクター） */
+/** ゲームのあとに送れるスタンプ（ことばと、いっしょに出す絵。絵は `ui/stamps/` でスタンプごとに別） */
 export const STAMPS = [
-  { text: "たのしかった！", icon: "mugio" },
-  { text: "おめでとう！", icon: "mameshiba" },
-  { text: "くやしい〜", icon: "munchkin" },
-  { text: "もう1回！", icon: "mugio" },
-  { text: "つぎは勝つ！", icon: "mameshiba" },
-  { text: "またね", icon: "munchkin" },
+  { text: "たのしかった！", icon: "fun" },
+  { text: "おめでとう！", icon: "congrats" },
+  { text: "くやしい〜", icon: "frustrated" },
+  { text: "もう1回！", icon: "again" },
+  { text: "つぎは勝つ！", icon: "next" },
+  { text: "またね", icon: "bye" },
 ] as const;
 
 /** 受け取ったスタンプの番号を確かめる（だめなら null） */

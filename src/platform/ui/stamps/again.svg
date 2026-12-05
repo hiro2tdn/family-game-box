@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>スタンプ：もう1回！（むぎお）</title>
+  <g transform="translate(2 12) scale(0.78)">
+  <!-- 垂れ耳（もこもこ） -->
+  <g fill="#c98a4f">
+    <circle cx="13" cy="30" r="7"/>
+    <circle cx="11" cy="38" r="6.5"/>
+    <circle cx="14" cy="45" r="6"/>
+    <circle cx="51" cy="30" r="7"/>
+    <circle cx="53" cy="38" r="6.5"/>
+    <circle cx="50" cy="45" r="6"/>
+  </g>
+  <!-- 頭のもこもこ -->
+  <g fill="#e9b27a">
+    <circle cx="32" cy="14" r="8"/>
+    <circle cx="23" cy="17" r="7"/>
+    <circle cx="41" cy="17" r="7"/>
+    <circle cx="18" cy="24" r="6"/>
+    <circle cx="46" cy="24" r="6"/>
+  </g>
+  <!-- 顔 -->
+  <ellipse cx="32" cy="34" rx="17" ry="16" fill="#efc08c"/>
+  <!-- 口まわりの明るい毛 -->
+  <ellipse cx="32" cy="42" rx="9" ry="7" fill="#f6d5ad"/>
+  <!-- 目 -->
+  <circle cx="25" cy="32" r="3.2" fill="#2b1d14"/>
+  <circle cx="39" cy="32" r="3.2" fill="#2b1d14"/>
+  <circle cx="26" cy="31" r="1" fill="#fff"/>
+  <circle cx="40" cy="31" r="1" fill="#fff"/>
+  <!-- 鼻と口 -->
+  <ellipse cx="32" cy="39" rx="3.4" ry="2.6" fill="#2b1d14"/>
+  <path d="M32 41.5 v2.5 M32 44 q-2.5 2 -4.5 0.5 M32 44 q2.5 2 4.5 0.5" stroke="#2b1d14" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+  </g>
+  <g fill="none" stroke="#3cb46e" stroke-width="3.2" stroke-linecap="round"><path d="M58 13 A9 9 0 1 1 52 4.5"/></g>
+  <path d="M50 0.5 L57.5 4 L50.5 9.5 Z" fill="#3cb46e"/>
+  <text x="49" y="17" font-size="9" font-weight="700" font-family="sans-serif" text-anchor="middle" fill="#3cb46e">1</text>
+</svg>

@@ -10,7 +10,7 @@
  * CPU の手は中継役の端末が決めて、人の手と同じく履歴に足して送る。
  */
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { CHARACTER_ICONS } from "../../characters";
+import { STAMP_ICONS } from "../ui/stamps";
 import { MAX_MEMBERS, type MemberId } from "../../shared/room-protocol";
 import { loadColor, loadName, storeColor, storeName } from "../name";
 import { categoriesInUse, categoryOf, findGame, GAMES, gamesOf } from "../registry";
@@ -925,7 +925,7 @@ export function OnlinePlay(props: Props) {
     <div className={"stamp-picker" + (small ? " stamp-picker-small" : "")} aria-label="スタンプ">
       {STAMPS.map((st, i) => (
         <button key={i} className="stamp-btn" onClick={() => sendStamp(i)} disabled={!online}>
-          <img src={CHARACTER_ICONS[st.icon]} alt="" />
+          <img src={STAMP_ICONS[st.icon]} alt="" />
           {st.text}
         </button>
       ))}
@@ -1112,7 +1112,7 @@ function StampBubbles({ stamps, nameOf }: { stamps: { by: MemberId; stamp: numbe
     <div ref={boxRef} className="stamp-bubbles" aria-live="polite" style={limit === null ? undefined : { maxHeight: limit }}>
       {shown.map((s) => (
         <div key={s.key} className="stamp-bubble">
-          <img src={CHARACTER_ICONS[STAMPS[s.stamp].icon]} alt="" />
+          <img src={STAMP_ICONS[STAMPS[s.stamp].icon]} alt="" />
           <span>
             <small>{nameOf(s.by)}</small>
             {STAMPS[s.stamp].text}
