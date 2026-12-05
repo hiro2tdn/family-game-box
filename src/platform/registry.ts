@@ -79,6 +79,13 @@ import { kingyo } from "../games/kingyo";
 import { tone } from "../games/tone";
 import { pyramid } from "../games/pyramid";
 import { balance } from "../games/balance";
+import { draft } from "../games/draft";
+import { plinko } from "../games/plinko";
+import { stock } from "../games/stock";
+import { rollwrite } from "../games/rollwrite";
+import { balloonrace } from "../games/balloonrace";
+import { workers } from "../games/workers";
+import { auction } from "../games/auction";
 import { CATEGORIES, type AnyGameModule, type GameCategory } from "./types";
 
 /** ゲーム一覧。新しいゲームはここに1行足すだけで追加できる。 */
@@ -91,6 +98,7 @@ export const GAMES: AnyGameModule[] = [inuneko, reversi, tilt, boxes, pairs, sug
   quarto, ice, artillery, vector, domino,
   bidcards, horses, balloon, trust, together, bingo, code, anagram, wordsearch, hangman, fukuwarai,
   tower, slide, ten, rhythm, kingyo, tone, pyramid, balance,
+  draft, plinko, stock, rollwrite, balloonrace, workers, auction,
 ];
 
 export function findGame(id: string): AnyGameModule | undefined {

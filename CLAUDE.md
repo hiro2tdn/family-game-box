@@ -53,11 +53,11 @@
 - 2〜4人のゲーム（種類ごと。仕様は `docs/games/<種類>.md`）：
   - はやさ・アクション（`action.md`）：れんだきょうそう `renda`・ぴったり10びょう `stopwatch`・もぐらたたき `mole`・はやおし `hayaoshi`・まとあて `darts`・だるまさんがころんだ `daruma`・フルーツキャッチ `fruit`・ジャンプでよけて `runner`・ブロックくずし `breakout`・えあわせかるた `karuta`・つみあげタワー `tower`・リズムタップ `rhythm`・きんぎょすくい `kingyo`
   - あたま・記憶（`brain.md`）：じゅんばんタッチ `order`・けいさんバトル `calc`・いろことば `stroop`・おぼえてならべ `simon`・なかまはずれ `odd`・かぞえてみよう `count`・どのカップ？ `shell`・どこにあった？ `spatial`・めいろきょうそう `maze`・ライトけし `lights`・いろあてコード `code`・スライドパズル `slide`・10をつくろう `ten`・おとあてクイズ `tone`・てんびんパズル `balance`
-  - かけひき（`mind.md`）：じゃんけんバトル `rps`・まんなか当て `average`・ひとりだけの数 `unique`・なかよし？ひとりじめ？ `trust`・みんなとおなじ `together`・えらんでビンゴ `bingo`
+  - かけひき（`mind.md`）：じゃんけんバトル `rps`・まんなか当て `average`・ひとりだけの数 `unique`・なかよし？ひとりじめ？ `trust`・みんなとおなじ `together`・えらんでビンゴ `bingo`・ききゅうレース `balloonrace`・おしごとえらび `workers`
   - 盤・陣取り（`board.md`）：おかしの山とり `nim`・たねまきリング `mancala`・へびのじんち `snake`・かこみどり `surround`・じらいさがし `mines`・となりとり `neighbors`・ぴょんぴょんおひっこし `halma`・おしだしずもう `pushout`・かさねて陣取り `stacks`・ふねさがし `battleship`・かべおきレース `walls`・とくちょうならべ `quarto`・こおりわり `ice`・ゆきがっせん `artillery`・いきおいレース `vector`・とおせんぼ `domino`
-  - サイコロ・運（`dice.md`）：ふりつづけ `pig`・ふたしめ `shutbox`・サイコロ合戦 `dicewar`・おうまさんよそう `horses`・ふうせんふくらまし `balloon`
+  - サイコロ・運（`dice.md`）：ふりつづけ `pig`・ふたしめ `shutbox`・サイコロ合戦 `dicewar`・おうまさんよそう `horses`・ふうせんふくらまし `balloon`・ころころおとし `plinko`・かぶかぶマーケット `stock`・ふってかく `rollwrite`
   - ことば・お絵かき（`words.md`。ことばは `src/platform/kit/words.ts`）：ならべかえことば `anagram`・ことばさがし `wordsearch`・ことばあて `hangman`・ふくわらい `fukuwarai`
-  - カード（`cards-party.md`）：ジョーカーのこし `oldmaid`・あつめてカード `gofish`・トリックとり `tricks`・ならべてカード `sevens`・かいだん出し `climb`・ぴったり21 `twentyone`・つぎは大きい？小さい？ `hilo`・カードゴルフ `cardgolf`・たしざん取り `sumcapture`・うそっこ出し `cheat`・えらんで勝負 `bidcards`・ピラミッドけし `pyramid`
+  - カード（`cards-party.md`）：ジョーカーのこし `oldmaid`・あつめてカード `gofish`・トリックとり `tricks`・ならべてカード `sevens`・かいだん出し `climb`・ぴったり21 `twentyone`・つぎは大きい？小さい？ `hilo`・カードゴルフ `cardgolf`・たしざん取り `sumcapture`・うそっこ出し `cheat`・えらんで勝負 `bidcards`・ピラミッドけし `pyramid`・まわしどり `draft`・せりおとし `auction`
 - `tests/`：`npm test` で実行（`tsx` で動く純粋なロジックだけを読み込むこと。React や `import.meta.glob` を使うファイルを読むと失敗する）。`tests/games.test.ts` は `src/games/*/rules.ts` をぜんぶ見つけて、CPU どうしで最後まで遊んで確かめる
 
 # ゲームを追加するとき
