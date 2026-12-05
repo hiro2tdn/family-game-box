@@ -25,6 +25,11 @@ const RELEASE_MS = 60_000;
 const HANDOFF_MS = 15_000;
 /** 部屋がいっぱいのとき、これだけ前から戻ってこない人の枠は、新しく来た人に譲る */
 const RECLAIM_MS = 60_000;
+/**
+ * ブラウザは20秒ごとに "ping" を送る。これだけ届いていない接続は、開いたままでも、もういないものとみなす
+ * （アプリを裏に回したスマホなどは、接続が切れないまま止まっていることがある）
+ */
+const STALE_MS = 70_000;
 
 interface StoredRoom {
   code: string;
@@ -53,6 +58,8 @@ interface LegacyRoom {
 
 interface Attachment {
   member: MemberId | null;
+  /** つながった時刻 */
+  since?: number;
 }
 
 const WS_OPEN = 1;
@@ -73,6 +80,9 @@ interface Env {
 }
 
 export class Room {
+  /** ping が届かなくなって、こちらから閉じた接続（閉じ終わるまで、つながっていないものとして扱う） */
+  private stale = new WeakSet<WebSocket>();
+
   constructor(
     private ctx: DurableObjectState,
     private env: Env,
@@ -124,6 +134,9 @@ export class Room {
       server.close(4000, reason);
       return new Response(null, { status: 101, webSocket: client });
     };
+
+    // 開いたままでも、しばらく ping が届いていない接続は閉じて、その時から戻ってこないものとして数える
+    this.closeStale(room, now);
 
     // 接続が切れたのに、切れた時刻が残っていない人（サーバーの入れかえ（更新）で接続が消えたときなど）は、
     // 今から「戻ってこない」時間を数える。そうしないと、その枠がいつまでも譲られない
@@ -185,7 +198,7 @@ export class Room {
     await this.save(room);
 
     this.ctx.acceptWebSocket(server, [tagOf(member)]);
-    server.serializeAttachment({ member } satisfies Attachment);
+    server.serializeAttachment({ member, since: now } satisfies Attachment);
 
     const others = this.othersOf(member);
     this.send(server, {
@@ -337,14 +350,44 @@ export class Room {
     return best;
   }
 
+  /** ping がしばらく届いていない接続を閉じる。その人のほかの接続も生きていなければ、最後に届いた時刻から戻ってこないものとする */
+  private closeStale(room: StoredRoom, now: number) {
+    const lost = new Map<MemberId, number>();
+    for (const ws of this.ctx.getWebSockets()) {
+      const member = this.memberOf(ws);
+      if (member === null || !this.open(ws)) continue;
+      const since = (ws.deserializeAttachment() as Attachment | null)?.since ?? 0;
+      const seen = Math.max(since, this.ctx.getWebSocketAutoResponseTimestamp(ws)?.getTime() ?? 0);
+      if (now - seen < STALE_MS) continue;
+      this.stale.add(ws);
+      try {
+        ws.close(1000, "stale");
+      } catch {
+        /* すでに閉じている */
+      }
+      lost.set(member, Math.max(lost.get(member) ?? 0, seen));
+    }
+    for (const [member, seen] of lost) {
+      if (!room.members[member] || this.isOnline(member)) continue;
+      room.leftAt[member] = seen;
+      if (room.hub === member) room.hubLostAt = seen;
+      for (const o of this.othersOf(member)) this.send(o.ws, { type: "peer-left", member, final: false });
+    }
+  }
+
+  /** 接続が開いているか（ping が届かなくなって閉じたものは除く） */
+  private open(ws: WebSocket): boolean {
+    return ws.readyState === WS_OPEN && !this.stale.has(ws);
+  }
+
   /** その人の接続が開いているか（except の接続は数えない） */
   private isOnline(member: MemberId, except?: WebSocket): boolean {
-    return this.ctx.getWebSockets(tagOf(member)).some((s) => s !== except && s.readyState === WS_OPEN);
+    return this.ctx.getWebSockets(tagOf(member)).some((s) => s !== except && this.open(s));
   }
 
   /** 誰かつながっているか（except の接続は数えない） */
   private anyOnline(except?: WebSocket): boolean {
-    return this.ctx.getWebSockets().some((s) => s !== except && s.readyState === WS_OPEN && this.memberOf(s) !== null);
+    return this.ctx.getWebSockets().some((s) => s !== except && this.open(s) && this.memberOf(s) !== null);
   }
 
   /** 保存して、次に確かめる時刻（中継役の引き継ぎか、部屋の開放）を決める。except は閉じかけの接続 */
@@ -409,7 +452,7 @@ export class Room {
     const list: { member: MemberId; ws: WebSocket }[] = [];
     for (const ws of this.ctx.getWebSockets()) {
       const m = this.memberOf(ws);
-      if (m === null || m === member || ws.readyState !== WS_OPEN) continue;
+      if (m === null || m === member || !this.open(ws)) continue;
       if (!list.some((x) => x.member === m)) list.push({ member: m, ws });
     }
     return list;

@@ -164,7 +164,7 @@ function TopScreen({ onCreate, onJoin }: { onCreate: () => Promise<void>; onJoin
                 const full = r.members.length >= MAX_MEMBERS;
                 return (
                   <li key={r.code}>
-                    <button className="room-item" onClick={() => onJoin(r.code)} disabled={full}>
+                    <button className="room-item" onClick={() => onJoin(r.code)}>
                       <span className="room-item-code">部屋 {r.code}</span>
                       <span className="room-item-count">{full ? "満員" : `${r.members.length}人`}</span>
                     </button>
