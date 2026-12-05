@@ -10,7 +10,7 @@
  * CPU の手は中継役の端末が決めて、人の手と同じく履歴に足して送る。
  */
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { CHARACTER_ICONS } from "../../characters";
+import { STAMP_ICONS } from "../ui/stamps";
 import { MAX_MEMBERS, type MemberId } from "../../shared/room-protocol";
 import { loadColor, loadName, storeColor, storeName } from "../name";
 import { categoriesInUse, categoryOf, findGame, GAMES, gamesOf } from "../registry";
@@ -19,6 +19,7 @@ import { makeSession, playerCount, replay, tryAppend, type LogEntry } from "../s
 import { sound } from "../sound";
 import type { AnyGameModule, GameCategory } from "../types";
 import { ChoiceGroup } from "../ui/ChoiceGroup";
+import { GameGuide } from "../ui/GameGuide";
 import { OnlineLink, type LinkPhase } from "./link";
 import { RateGame } from "./RateGame";
 import { reportFinish, reportPlay } from "../stats";
@@ -810,6 +811,7 @@ export function OnlinePlay(props: Props) {
             value={lobby.gameId}
             onChange={(id) => change({ gameId: id, options: findGame(id)!.defaultOptions, hostSeat: lobby.hostSeat })}
           />
+          <GameGuide key={lobbyGame.id} game={lobbyGame} />
 
           {canPickSeat && (
             <ChoiceGroup<number | "random">
@@ -917,7 +919,13 @@ export function OnlinePlay(props: Props) {
   /** 「もう一度」を待つ人（参加していて、今部屋にいる人） */
   const againPlayers = players.filter((m) => roster.includes(m));
   const againCount = againPlayers.filter((m) => votes.seed === match.session.seed && votes.members.includes(m)).length;
-  const againLabel = iWantAgain ? `みんなを待っています（${againCount}/${againPlayers.length}）` : "もう一度";
+  /** 「もう一度」のボタンの文字。押す前と後の文字を重ねて置き、広い方の幅にそろえる（押してもボタンの大きさが変わらず、まわりがずれない） */
+  const againLabel = (
+    <span className="again-label">
+      <span className={iWantAgain ? "is-off" : ""}>もう一度</span>
+      <span className={iWantAgain ? "" : "is-off"}>{`待っています ${againCount}/${againPlayers.length}`}</span>
+    </span>
+  );
   const sendStamp = (stamp: number) => {
     if (!online) return;
     addStamp(me, stamp);
@@ -929,7 +937,7 @@ export function OnlinePlay(props: Props) {
     <div className={"stamp-picker" + (small ? " stamp-picker-small" : "")} aria-label="スタンプ">
       {STAMPS.map((st, i) => (
         <button key={i} className="stamp-btn" onClick={() => sendStamp(i)} disabled={!online}>
-          <img src={CHARACTER_ICONS[st.icon]} alt="" />
+          <img src={STAMP_ICONS[st.icon]} alt="" />
           {st.text}
         </button>
       ))}
@@ -1041,7 +1049,7 @@ export function OnlinePlay(props: Props) {
             <span className="result-bar-more">結果 ›</span>
           </button>
           <button className="btn btn-primary btn-small" onClick={rematch} disabled={!canRematch || iWantAgain}>
-            {iWantAgain ? `待っています ${againCount}/${againPlayers.length}` : "もう一度"}
+            {againLabel}
           </button>
           {againPlayers.length > 1 && (
             <ul className="again-chips" aria-label="もう一度したい人">
@@ -1117,7 +1125,7 @@ function StampBubbles({ stamps, nameOf }: { stamps: { by: MemberId; stamp: numbe
     <div ref={boxRef} className="stamp-bubbles" aria-live="polite" style={limit === null ? undefined : { maxHeight: limit }}>
       {shown.map((s) => (
         <div key={s.key} className="stamp-bubble">
-          <img src={CHARACTER_ICONS[STAMPS[s.stamp].icon]} alt="" />
+          <img src={STAMP_ICONS[STAMPS[s.stamp].icon]} alt="" />
           <span>
             <small>{nameOf(s.by)}</small>
             {STAMPS[s.stamp].text}

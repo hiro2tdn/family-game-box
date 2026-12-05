@@ -5,6 +5,7 @@ import { useGameStats } from "./platform/stats";
 import { byPopularity } from "./shared/stats";
 import { OnlinePlay, validMatch, type OnlineSave } from "./platform/online/OnlinePlay";
 import type { AnyGameModule } from "./platform/types";
+import { GameGuide } from "./platform/ui/GameGuide";
 import { isRoomCode, MAX_MEMBERS, type RoomSummary } from "./shared/room-protocol";
 
 /**
@@ -226,23 +227,7 @@ function TopScreen({ onCreate, onJoin }: { onCreate: () => Promise<void>; onJoin
           </summary>
           <ul className="games">
             {gamesOf(c.id).map((g) => (
-              <li key={g.id} className="game-guide">
-                <p className="game-guide-name">
-                  {g.name}
-                  {!!stats?.get(g.id)?.plays && <span className="game-guide-plays">{stats.get(g.id)!.plays}回遊ばれた</span>}
-                </p>
-                <p className="game-guide-desc">{g.description}</p>
-                {g.howToPlay && (
-                  <details className="game-guide-rules">
-                    <summary>遊び方</summary>
-                    <ul>
-                      {g.howToPlay.map((line) => (
-                        <li key={line}>{line}</li>
-                      ))}
-                    </ul>
-                  </details>
-                )}
-              </li>
+              <GameGuide key={g.id} game={g} as="li" plays={stats?.get(g.id)?.plays} />
             ))}
           </ul>
         </details>
