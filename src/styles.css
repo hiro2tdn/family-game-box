@@ -316,7 +316,7 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
   min-width: 0;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
+  align-items: start;
   column-gap: 5px;
   padding: 5px 8px;
   border-radius: 12px;
@@ -325,9 +325,10 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
   font-size: 0.75rem;
   line-height: 1.25;
 }
-.player-chip .seat-dot { width: 12px; height: 12px; }
+.player-chip .seat-dot { width: 12px; height: 12px; margin-top: 2px; }
 .player-chip.is-turn { border-color: var(--seat); background: #fff; }
-.player-chip-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* 呼び名は2行まで（「ピンク（CPU）」なども読めるように） */
+.player-chip-name { min-width: 0; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow-wrap: anywhere; }
 .player-chip-score { grid-column: 1 / -1; font-family: var(--display); font-size: 1.05rem; }
 .player-chip-score small, .my-bar-score small { font-family: var(--body); font-size: 0.7rem; margin-left: 1px; }
 .player-chip-turn { grid-column: 1 / -1; font-family: var(--body); font-size: 0.7rem; font-weight: 700; margin-left: 6px; }

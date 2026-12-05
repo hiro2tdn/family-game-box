@@ -787,6 +787,8 @@ export function OnlinePlay(props: Props) {
   const lastStamp = (m: MemberId) => [...stamps].reverse().find((x) => x.by === m);
 
   const won = result ? (result.winners ? result.winners.includes(seat) : result.winner === seat) : false;
+  /** 結果の見出しの色（2席のゲームだけ席の色。3席以上は席の色が2つにおさまらないので付けない） */
+  const resultColor = (s: number | null) => (s === null || labels.length !== 2 ? "" : ` result-p${s}`);
 
   return (
     <section className="play">
@@ -809,9 +811,9 @@ export function OnlinePlay(props: Props) {
         {result && !ended && resultReady && resultOpen && (
           <div className="result" role="dialog" aria-label="結果">
             {result.winners ? (
-              <p className={"result-title" + (won ? ` result-p${seat % 2}` : "")}>{won ? "あなたの勝ち" : "あなたの負け"}</p>
+              <p className={"result-title" + (won ? resultColor(seat) : "")}>{won ? "あなたの勝ち" : "あなたの負け"}</p>
             ) : (
-              <p className={"result-title" + (result.winner === null ? "" : ` result-p${result.winner % 2}`)}>
+              <p className={"result-title" + resultColor(result.winner)}>
                 {result.winner === null ? "引き分け" : won ? "あなたの勝ち" : `${labels[result.winner]}の勝ち`}
               </p>
             )}
