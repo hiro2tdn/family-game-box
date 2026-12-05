@@ -7,7 +7,7 @@ import type { ReversiAction, ReversiOptions, ReversiState } from "./types";
 export const reversi = defineGame<ReversiState, ReversiAction, ReversiOptions>({
   id: "reversi",
   name: "リバーシ",
-  category: "classic",
+  category: "duo",
   description: "8×8マスの盤で、相手の石を挟んで自分の色に裏返していく2人対戦（一人なら CPU と対戦）",
   minPlayers: 1,
   maxPlayers: 2,

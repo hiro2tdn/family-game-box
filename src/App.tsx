@@ -199,8 +199,8 @@ function TopScreen({ onCreate, onJoin }: { onCreate: () => Promise<void>; onJoin
       </div>
 
       <h2 className="games-heading">遊べるゲーム</h2>
-      {categoriesInUse().map((c) => (
-        <details key={c.id} className="games-category" open={c.id === "classic"}>
+      {categoriesInUse().map((c, i) => (
+        <details key={c.id} className="games-category" open={i === 0}>
           <summary>
             {c.name}
             <span className="games-count">{gamesOf(c.id).length}こ</span>
