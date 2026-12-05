@@ -754,6 +754,7 @@ export function OnlinePlay(props: Props) {
     <section className="play">
       <div className="play-board">
         <Board
+          key={match.session.seed /* 新しいゲーム（「もう一度」も）では画面を作り直し、ゲームの画面が持つ途中の状態を残さない */}
           state={replayed.state}
           myPlayer={seat}
           onAction={(action) => {
