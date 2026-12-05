@@ -118,6 +118,7 @@ export interface GameModule<S = unknown, A = unknown, O = unknown> {
 /** ゲームの種類（ゲーム選択とトップページの分け方）。ならびはこの順 */
 export const CATEGORIES = [
   { id: "classic", name: "定番" },
+  { id: "duo", name: "2人で対戦" },
   { id: "board", name: "盤・陣取り" },
   { id: "cards", name: "カード" },
   { id: "dice", name: "サイコロ・運" },

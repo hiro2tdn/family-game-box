@@ -27,20 +27,27 @@ export interface Lobby {
   cpus?: number;
 }
 
-/** 進行中のゲーム。seats[人の番号] がその人の席（参加していない人は -1 か、なし） */
+/**
+ * 進行中のゲーム。seats[人の番号] がその人の席（参加していない人は -1 か、なし）。
+ * colors[席] はその席の色（COLOR_NAMES の番号。人の席はその人がえらんだ色、CPU の席は残りの色。前の版にはない）
+ */
 export interface Match {
   session: Session;
   seats: number[];
+  colors?: number[];
 }
 
 /** DataChannel で送り合うメッセージ */
 export type PeerMessage =
   /** つながった直後に、手元のゲームの進み具合を伝える（ゲームしていなければ null） */
   | { t: "hello"; progress: Progress | null }
-  /** 中継役 → ほかの人：今中継役とつながっている人の一覧（中継役自身を含む）と、その人たちの名前（names[人の番号]） */
-  | { t: "roster"; members: MemberId[]; names?: string[] }
-  /** 中継役へ：自分の名前を入力した・変えた */
-  | { t: "name"; name: string }
+  /**
+   * 中継役 → ほかの人：今中継役とつながっている人の一覧（中継役自身を含む）と、その人たちの名前（names[人の番号]）・
+   * 色（colors[人の番号]。COLOR_NAMES の番号。まだ決まっていない人は -1）
+   */
+  | { t: "roster"; members: MemberId[]; names?: string[]; colors?: number[] }
+  /** 中継役へ：自分の名前・色（ほしい色。ほかの人が使っていたら中継役が空いている色にする）を入れた・変えた */
+  | { t: "name"; name: string; color?: number }
   /** ゲーム選択を変えた。みんなの画面にも反映する */
   | { t: "lobby"; lobby: Lobby }
   /** この設定でゲームを始める */
@@ -232,7 +239,12 @@ export function normalizeMatch(m: unknown): Match | null {
     else delete session.names;
     x.session = session;
   }
-  if (Array.isArray(x.seats) && x.seats.every((s) => typeof s === "number")) return { session: x.session, seats: x.seats };
+  if (Array.isArray(x.seats) && x.seats.every((s) => typeof s === "number")) {
+    const colors = x.colors;
+    return Array.isArray(colors) && colors.every(isColor)
+      ? { session: x.session, seats: x.seats, colors }
+      : { session: x.session, seats: x.seats };
+  }
   if (x.hostSeat === 0 || x.hostSeat === 1) return { session: x.session, seats: [x.hostSeat, 1 - x.hostSeat] };
   return null;
 }
@@ -267,4 +279,36 @@ export function cleanStamp(v: unknown): number | null {
 export function againReady(match: Match, present: readonly MemberId[], votes: readonly MemberId[]): boolean {
   const need = playersOf(match).filter((m) => present.includes(m));
   return need.length > 0 && need.every((m) => votes.includes(m));
+}
+
+/** えらべる色の名前（色の番号の順。styles.css の --color0〜5 と同じならび） */
+export const COLOR_NAMES = ["オレンジ", "あお", "ピンク", "みどり", "むらさき", "みずいろ"] as const;
+
+/** 色の番号か */
+export function isColor(c: unknown): c is number {
+  return typeof c === "number" && Number.isInteger(c) && c >= 0 && c < COLOR_NAMES.length;
+}
+
+/**
+ * その人の色を決める：ほしい色（want）がほかの人に使われていなければそれ、使われていたら（またはまだ決めていなければ）
+ * 空いている色のうち番号の小さいもの。taken はほかの人の色
+ */
+export function resolveColor(want: unknown, taken: readonly number[]): number {
+  if (isColor(want) && !taken.includes(want)) return want;
+  for (let c = 0; c < COLOR_NAMES.length; c++) if (!taken.includes(c)) return c;
+  return 0;
+}
+
+/**
+ * ゲームを始めるときの、席ごとの色（colors[席]）。人の席はその人の色（memberColors[人の番号]）、
+ * CPU の席や色が決まっていない人の席は、まだ使われていない色を番号の小さい順に
+ */
+export function seatColorsFor(seats: number[], memberColors: readonly number[], seatCount: number): number[] {
+  const colors: number[] = Array(seatCount).fill(-1);
+  seats.forEach((s, m) => {
+    const c = memberColors[m];
+    if (s >= 0 && s < seatCount && isColor(c) && !colors.includes(c)) colors[s] = c;
+  });
+  for (let s = 0; s < seatCount; s++) if (colors[s] < 0) colors[s] = resolveColor(-1, colors.filter((c) => c >= 0));
+  return colors;
 }

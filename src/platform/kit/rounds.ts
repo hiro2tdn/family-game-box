@@ -28,6 +28,8 @@ export type RoundsAction = { type: "pick"; value: Pick };
 
 export interface RoundsSpec<X = null> {
   id: string;
+  /** いちばん少ない席の数（任意。既定は2。2人だとつまらないゲームは3にする。足りない席は CPU） */
+  minSeats?: number;
   name: string;
   description: string;
   category: GameCategory;
@@ -62,11 +64,11 @@ export function roundsRules<X>(spec: RoundsSpec<X>): GameRules<RoundsState<X>, R
     description: spec.description,
     category: spec.category,
     howToPlay: [...spec.howToPlay, "みんな同時にえらびます。ほかの人が何をえらんだかは、みんながえらび終わるまで見えません。", PARTY_HOWTO],
-    ...partyRules(),
+    ...partyRules(spec.minSeats ?? 2),
     cpuAction: (s, p, seed) => ({ type: "pick", value: spec.cpuPick(s, p, seededRandom(seed)) }),
     defaultOptions: {},
     createInitialState: (_o, seed, players, names) => {
-      const base = partyBase(players, names);
+      const base = partyBase(players, names, spec.minSeats ?? 2);
       const rounds = typeof spec.rounds === "number" ? spec.rounds : spec.rounds(base.players);
       return {
         ...base,

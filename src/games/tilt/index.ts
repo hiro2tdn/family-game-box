@@ -8,9 +8,9 @@ export const tilt = defineGame<TiltState, TiltAction, TiltOptions>({
   id: "tilt",
   name: "ころころレース",
   category: "action",
-  description: "スマホを傾けてボールをころがすレース。ひとまわりの道を3周した人の勝ち。「？」の箱でアイテム（ダッシュ・うんち・かみなり）がもらえるよ（1〜6人。みんな同時に）",
+  description: "スマホを傾けてボールをころがすレース。ひとまわりの道を3周した人の勝ち。「？」の箱でアイテム（ダッシュ・うんち・かみなり）がもらえるよ（1〜4人。みんな同時に）",
   minPlayers: 1,
-  maxPlayers: 6,
+  maxPlayers: 4,
   playerNames: HUMAN_NAMES,
   usesNames: true,
   howToPlay: [

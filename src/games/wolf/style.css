@@ -1,0 +1,12 @@
+/* おおかみとひつじ */
+.wf-board { gap: 0; padding: 4px; }
+.wf-board .kit-cell { border-radius: 0; }
+.wf-board .kit-cell.wf-light { background: #eef3dd; }
+.wf-board .kit-cell.wf-dark { background: #7a9a52; }
+.wf-board .kit-cell.wf-dark.can { background: #b8cc72; box-shadow: inset 0 0 0 3px #f1c40f; }
+.wf-board .kit-cell.is-selected { box-shadow: inset 0 0 0 3px #fff; }
+.wf-board .kit-dot { background: #fff; }
+.wf-piece { width: 88%; height: 88%; border-radius: 50%; background: var(--seat); display: grid; place-items: center; box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.2); }
+.wf-art { width: 86%; height: 86%; }
+.wf-piece.seat-c0 .wf-body { fill: #fff; stroke: #26324f; stroke-width: 1.2; }
+.wf-piece.seat-c1 .wf-body { fill: #8b8f99; stroke: #26324f; stroke-width: 1.2; }

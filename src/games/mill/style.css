@@ -1,0 +1,13 @@
+/* ならべてとる */
+.ml-board { width: min(100cqw, 82cqh); aspect-ratio: 1; }
+.ml-bg { fill: #efd9a6; stroke: var(--ink); stroke-width: 1.2; }
+.ml-line { stroke: #6b4f2a; stroke-width: 1.2; }
+.ml-hit { fill: transparent; }
+.ml-can { cursor: pointer; }
+.ml-dot { fill: #6b4f2a; }
+.ml-dot.is-target { fill: #f1c40f; stroke: var(--ink); stroke-width: 0.6; }
+.ml-piece { fill: var(--seat); stroke: var(--ink); stroke-width: 0.9; }
+.ml-piece.is-selected { stroke: #fff; stroke-width: 1.6; }
+.ml-piece.is-last { stroke: var(--alert); stroke-width: 1.4; }
+.ml-piece.is-target { stroke: #f1c40f; stroke-width: 1.8; }
+.ml-removed { fill: none; stroke: var(--alert); stroke-width: 0.8; stroke-dasharray: 1.5 1.2; }

@@ -7,7 +7,7 @@
  */
 
 /** 1つの部屋に入れる人数（部屋を作った人を含む） */
-export const MAX_MEMBERS = 6;
+export const MAX_MEMBERS = 4;
 
 /**
  * 部屋の中の人の番号（0〜5）。部屋に入るときに、空いている番号のうち小さいものを使う。
@@ -62,7 +62,7 @@ export function cleanName(name: unknown): string {
   return Array.from(name.replace(/[\u0000-\u001f\u007f]/g, "").trim()).slice(0, NAME_MAX).join("");
 }
 
-/** 名前を入れていない人の呼び名（人の番号の順。部屋は6人まで） */
+/** 名前を入れていない人の呼び名（人の番号の順。部屋は4人まで） */
 export const DEFAULT_NAMES = ["豆柴", "こねこ", "パンダ", "きつね", "ペンギン", "くま"];
 
 /** その人の呼び名（入力した名前、なければ人の番号ごとの動物の名前） */

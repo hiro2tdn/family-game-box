@@ -43,7 +43,9 @@ for (const id of ids) {
     if (!g.cpuAction) throw new Error("cpuAction がない");
     if (!g.howToPlay?.length) throw new Error("遊び方がない");
   });
-  const range = typeof g.seats === "object" ? g.seats : { min: 2, max: 2 };
+  // 席の数を選べるゲームはその範囲、決まっているゲームはその数、決まっていないゲームは遊べる人数
+  const range =
+    typeof g.seats === "object" ? g.seats : typeof g.seats === "number" ? { min: g.seats, max: g.seats } : { min: g.minPlayers, max: g.maxPlayers };
   for (let n = range.min; n <= range.max; n++) {
     test(`${id}: ${n}人の CPU どうしで最後まで遊べる`, () => {
       for (const seed of [1, 42, 20261205]) {

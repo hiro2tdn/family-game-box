@@ -1,0 +1,8 @@
+/* つなぎばし */
+.hx-board { width: min(100cqw, 84cqh * 1.15); max-height: 84cqh; }
+.hx-cell { fill: #f3efe2; stroke: var(--ink); stroke-width: 0.8; }
+.hx-can .hx-cell { fill: #fff8d6; cursor: pointer; }
+.hx-cell.is-last { stroke: var(--alert); stroke-width: 1.8; }
+.hx-cell.is-path { fill: #ffe7a8; }
+.hx-stone { fill: var(--seat); stroke: var(--ink); stroke-width: 0.8; }
+.hx-edge { fill: none; stroke: var(--seat); stroke-width: 4; stroke-linecap: round; }

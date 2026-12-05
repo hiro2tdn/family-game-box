@@ -40,21 +40,23 @@ export function othersInTurnOrder(count: number, me: number | null): number[] {
 
 export function PlayerChips({ labels, myPlayer, turn, scores, unit, actors, notes }: Omit<PlayerPanelProps, "hint" | "canResign" | "onResign">) {
   const active = (s: number) => (actors ? actors.includes(s) : turn === s);
-  const tag = actors ? "考え中" : "の番";
+  const tag = actors ? " 考え中" : "の番";
   return (
     <ul className="player-chips" aria-label="遊ぶ人">
       {othersInTurnOrder(labels.length, myPlayer).map((s) => (
         <li key={s} className={`player-chip seat-c${s}` + (active(s) ? " is-turn" : "")}>
           <span className="seat-dot" aria-hidden />
-          <span className="player-chip-name">{labels[s]}</span>
+          {/* 「の番」は呼び名のすぐ後ろ（点数の後ろだと「0この番」のように読めてしまうため） */}
+          <span className="player-chip-name">
+            {labels[s]}
+            {active(s) && <span className="player-chip-turn">{tag}</span>}
+          </span>
           {scores && (
             <span className="player-chip-score">
               {scores[s]}
               {unit && <small>{unit}</small>}
-              {active(s) && <small className="player-chip-turn">{tag}</small>}
             </span>
           )}
-          {!scores && active(s) && <span className="player-chip-turn">{tag}</span>}
           {notes?.[s] && <span className="player-chip-note">{notes[s]}</span>}
         </li>
       ))}

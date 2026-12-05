@@ -48,7 +48,7 @@ export const rules = defineRules<ClimbState, ClimbAction, Record<string, never>>
   id: "climb",
   name: "かいだん出し",
   category: "cards",
-  description: "前の人より大きい数のカードを、同じ枚数で出していく。みんながパスしたら流れる。手札を先になくした人の勝ち（2〜4人。足りない席は CPU）",
+  description: "前の人より大きい数のカードを、同じ枚数で出していく。みんながパスしたら流れる。手札を先になくした人の勝ち（3〜4人。足りない席は CPU）",
   howToPlay: [
     `カードは4マーク × 1〜${RANKS}。1人${HAND}枚ずつ配ります。数が大きいほど強いカードです。`,
     "場に何もないときは、同じ数のカードを何枚でも（1〜4枚）出せます。",
@@ -57,10 +57,10 @@ export const rules = defineRules<ClimbState, ClimbAction, Record<string, never>>
     "手札を先にぜんぶ出した人の勝ち。ほかの人は、のこった枚数で順位が決まります。",
     PARTY_HOWTO,
   ],
-  ...partyRules(),
+  ...partyRules(3),
   defaultOptions: {},
   createInitialState: (_o, seed, players, names) => {
-    const base = partyBase(players, names);
+    const base = partyBase(players, names, 3);
     const deck = shuffledIds(RANKS * 4, seededRandom(seed));
     const hands = Array.from({ length: base.players }, (_, p) => deck.slice(p * HAND, (p + 1) * HAND));
     return { ...base, hands, top: null, passCount: 0, turn: 0, winner: -1, last: null };

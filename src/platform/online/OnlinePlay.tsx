@@ -2,17 +2,17 @@
  * 部屋に入ってからの画面（ゲーム選択 ⇄ ゲーム中）。トップとの行き来は App.tsx。画面は一度に1つずつしか移らない（ゲーム中からトップへは直接行かない）。
  * 盤そのものはゲームモジュールの Board を使い、ここは通信と同期だけを受け持つ。
  *
- * 部屋には6人まで入れる。部屋の人はみんな同じ画面で、同じことができる（部屋を作った人も、あとから入った人も同じ）。
+ * 部屋には4人まで入れる。部屋の人はみんな同じ画面で、同じことができる（部屋を作った人も、あとから入った人も同じ）。
  * 通信は中継役（hub。部屋のサーバーが決める）を真ん中にした星形で、中継役の手元を正とする。
  * ほかの人からのメッセージは中継役が確かめてから、残りの人へ中継する。中継役は画面には出さない。
  *
  * 部屋にいる人が席の数より少ないゲーム（一人で遊ぶときなど）は、空いた席を CPU が受け持つ。
  * CPU の手は中継役の端末が決めて、人の手と同じく履歴に足して送る。
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { CHARACTER_ICONS } from "../../characters";
-import type { MemberId } from "../../shared/room-protocol";
-import { loadName } from "../name";
+import { MAX_MEMBERS, type MemberId } from "../../shared/room-protocol";
+import { loadColor, loadName, storeColor, storeName } from "../name";
 import { categoriesInUse, categoryOf, findGame, GAMES, gamesOf } from "../registry";
 import { mixSeed } from "../random";
 import { makeSession, playerCount, replay, tryAppend, type LogEntry } from "../session";
@@ -24,7 +24,9 @@ import {
   assignSeats,
   classifyEntry,
   cleanName,
+  DEFAULT_NAMES,
   displayName,
+  NAME_MAX,
   cpuChoices,
   cpuSeatsOf,
   fitsPlayers,
@@ -43,6 +45,10 @@ import {
   type PeerMessage,
   againReady,
   cleanStamp,
+  COLOR_NAMES,
+  isColor,
+  resolveColor,
+  seatColorsFor,
   STAMPS,
 } from "./sync";
 
@@ -115,10 +121,14 @@ export function OnlinePlay(props: Props) {
   const [lostAt, setLostAt] = useState<number | null>(null);
   const [now, setNow] = useState(Date.now());
   const [everConnected, setEverConnected] = useState(false);
-  /** 自分の名前（トップで入れたもの。部屋の中では変えない） */
-  const [myName] = useState(loadName);
+  /** 自分の名前（ゲーム選択で入れる。入力中のまま。送るときに整える） */
+  const [myName, setMyName] = useState(loadName);
+  /** 自分のほしい色（ゲーム選択でえらぶ。ほかの人が使っていたら、中継役が空いている色にする） */
+  const [myColorWant, setMyColorWant] = useState(loadColor);
   /** 部屋にいる人の名前（names[人の番号]）。中継役が集めて、みんなに知らせる */
   const [memberNames, setMemberNames] = useState<string[]>([]);
+  /** 部屋にいる人の色（colors[人の番号]。決まっていない人は -1）。中継役が決めて、みんなに知らせる */
+  const [memberColors, setMemberColors] = useState<number[]>([]);
 
   /** ゲームのあとのスタンプ（新しいものが後ろ。ゲームが変わったら消す） */
   const [stamps, setStamps] = useState<{ by: MemberId; stamp: number; key: number }[]>([]);
@@ -141,8 +151,11 @@ export function OnlinePlay(props: Props) {
   /** 自分が中継役か */
   const amHub = () => meRef.current !== null && meRef.current === hubRef.current;
   const myNameRef = useRef(cleanName(myName));
+  const myColorRef = useRef(myColorWant);
   /** 中継役：部屋にいる人の名前（names[人の番号]） */
   const namesRef = useRef<string[]>([]);
+  /** 中継役：部屋にいる人の色（colors[人の番号]） */
+  const colorsRef = useRef<number[]>([]);
 
   const save = useCallback(() => {
     props.onSave({ code: props.code, token: tokenRef.current, match: matchRef.current });
@@ -193,19 +206,33 @@ export function OnlinePlay(props: Props) {
     const link = linkRef.current;
     if (!link || !amHub()) return;
     const ls = [...link.links()];
-    const msg: PeerMessage = { t: "roster", members: [meRef.current!, ...ls].sort((a, b) => a - b), names: namesRef.current };
+    const msg: PeerMessage = {
+      t: "roster",
+      members: [meRef.current!, ...ls].sort((a, b) => a - b),
+      names: namesRef.current,
+      colors: colorsRef.current,
+    };
     for (const m of ls) link.send(msg, m);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  /** 中継役：その人の名前を覚えて、みんなに知らせる */
-  const setNameOf = useCallback(
-    (member: MemberId, name: string) => {
+  /**
+   * 中継役：その人の名前と色を覚えて、みんなに知らせる。色はほしい色（want）がほかの人に使われていなければそれ、
+   * 使われていたら空いている色。want が null なら色をなくす（部屋を出た人）
+   */
+  const setProfileOf = useCallback(
+    (member: MemberId, name: string, want: number | null) => {
       const names = [...namesRef.current];
       names[member] = name;
       for (let i = 0; i < names.length; i++) names[i] ??= "";
+      const present = [meRef.current!, ...(linkRef.current?.links() ?? [])].filter((m) => m !== member);
+      const colors = [...colorsRef.current];
+      colors[member] = want === null ? -1 : resolveColor(want, present.map((m) => colors[m]).filter(isColor));
+      for (let i = 0; i < colors.length; i++) colors[i] ??= -1;
       namesRef.current = names;
+      colorsRef.current = colors;
       setMemberNames(names);
+      setMemberColors(colors);
       sendRoster();
     },
     [sendRoster],
@@ -240,9 +267,13 @@ export function OnlinePlay(props: Props) {
             namesRef.current = msg.names.map(cleanName);
             setMemberNames(namesRef.current);
           }
+          if (!host && Array.isArray(msg.colors)) {
+            colorsRef.current = msg.colors.map((c) => (isColor(c) ? c : -1));
+            setMemberColors(colorsRef.current);
+          }
           break;
         case "name":
-          if (host) setNameOf(from, cleanName(msg.name));
+          if (host) setProfileOf(from, cleanName(msg.name), isColor(msg.color) ? msg.color : -1);
           break;
         case "lobby":
           if (findGame(msg.lobby?.gameId)) {
@@ -343,8 +374,8 @@ export function OnlinePlay(props: Props) {
       hubRef.current = h;
       setHub(h);
       setHubRoster([]);
-      // 中継役になったら、自分の名前も一覧に入れてみんなに知らせる
-      if (amHub()) setNameOf(meRef.current!, myNameRef.current);
+      // 中継役になったら、自分の名前と色も一覧に入れてみんなに知らせる
+      if (amHub()) setProfileOf(meRef.current!, myNameRef.current, myColorRef.current);
     };
 
     const link = new OnlineLink(props.code, props.token, {
@@ -372,17 +403,16 @@ export function OnlinePlay(props: Props) {
       onOpen: (m) => {
         setEverConnected(true);
         link.send({ t: "hello", progress: progressOf(matchRef.current) }, m);
-        if (!amHub()) link.send({ t: "name", name: myNameRef.current }, m);
+        if (!amHub()) link.send({ t: "name", name: myNameRef.current, color: myColorRef.current }, m);
       },
       onMessage: onPeerMessage,
       onPeerGone: (m) => {
         setGone((g) => (g.includes(m) ? g : [...g, m]));
-        if (amHub()) setNameOf(m, "");
+        if (amHub()) setProfileOf(m, "", null);
       },
       onError: (text) => setError(text),
     });
     linkRef.current = link;
-    link.setName(myNameRef.current);
     link.start();
     return () => link.close();
     // 部屋コードが変わらない限り、つなぎ直さない
@@ -498,6 +528,24 @@ export function OnlinePlay(props: Props) {
   const namesNow = [...memberNames];
   namesNow[me] = cleanName(myName);
   const nameOfMember = (m: MemberId) => displayName(namesNow, m);
+  /** 部屋にいる人の色（中継役が決めたもの。自分の色がまだ届いていなければ、ほしい色を空いている色に直したもの） */
+  const colorOfMember = (m: MemberId): number => {
+    if (isColor(memberColors[m])) return memberColors[m];
+    if (m !== me) return -1;
+    return resolveColor(myColorWant, roster.filter((x) => x !== me).map((x) => memberColors[x]).filter(isColor));
+  };
+
+  /** ゲーム選択で、自分の名前・色を変えた：ブラウザに残し、中継役に伝える（中継役ならみんなに知らせる） */
+  const updateMe = (name: string, color: number) => {
+    setMyName(name);
+    setMyColorWant(color);
+    storeName(name);
+    storeColor(color);
+    myNameRef.current = cleanName(name);
+    myColorRef.current = color;
+    if (amHub()) setProfileOf(me, myNameRef.current, color);
+    else if (hubRef.current !== null) linkRef.current?.send({ t: "name", name: myNameRef.current, color }, hubRef.current);
+  };
 
   const leave = () => {
     linkRef.current?.leave();
@@ -547,8 +595,12 @@ export function OnlinePlay(props: Props) {
     // 自分の席を選べないとき（ゲーム選択に欄が出ないとき）は、前に選んだものを使わずランダムにする
     const hostSeat = seatCount === 2 && roster.length <= 2 && !g.usesNames ? lobby.hostSeat : "random";
     const seats = assignSeats(roster, hostSeat, seed, seatCount);
-    const names = g.usesNames ? seatNames(seats, seats.map((_, m) => nameOfMember(m)), seatCount) : undefined;
-    const m: Match = { session: makeSession(g.id, options, seed, seatCount, names), seats };
+    const colors = seatColorsFor(seats, seats.map((_, m) => colorOfMember(m)), seatCount);
+    // CPU の席の呼び名は、その席の色の名前
+    const names = g.usesNames
+      ? seatNames(seats, seats.map((_, m) => nameOfMember(m)), seatCount).map((n, s) => n || COLOR_NAMES[colors[s]])
+      : undefined;
+    const m: Match = { session: makeSession(g.id, options, seed, seatCount, names), seats, colors };
     share({ t: "start", match: m });
     setConfirm(null);
     setMatch(m);
@@ -630,6 +682,7 @@ export function OnlinePlay(props: Props) {
     const start = () => {
       if (fits) startMatch(lobbyGame, lobby.options, lobby.cpus);
     };
+    const myColor = colorOfMember(me);
 
     return (
       <section className="play lobby">
@@ -639,9 +692,17 @@ export function OnlinePlay(props: Props) {
               <>
                 <p className="online-text">
                   部屋にいる人：<strong className="online-you">{count}人</strong>
-                  {count < 6 && "（後から入ることもできます）"}
+                  {count < MAX_MEMBERS && "（後から入ることもできます）"}
                 </p>
-                <p className="online-text member-names">{roster.map(nameOfMember).join("・")}</p>
+                <ul className="member-list" aria-label="部屋にいる人">
+                  {roster.map((m) => (
+                    <li key={m} className="member-item">
+                      <span className="member-dot" style={dotStyle(colorOfMember(m))} aria-hidden />
+                      {nameOfMember(m)}
+                      {m === me && <small>（あなた）</small>}
+                    </li>
+                  ))}
+                </ul>
               </>
             ) : (
               <p className="online-text">{everConnected && reconnecting ? reconnecting : "部屋の人とつないでいます…"}</p>
@@ -651,7 +712,47 @@ export function OnlinePlay(props: Props) {
                 ほかの人は、トップの「遊んでいる部屋」から部屋 <strong className="online-you">{props.code}</strong> を選んで入れます（リンクを送ることもできます）。入ってきたら、そのまま一緒に遊べます
               </p>
             )}
-            {count < 6 && <InviteButtons code={props.code} compact />}
+            {count < MAX_MEMBERS && <InviteButtons code={props.code} compact />}
+          </div>
+          <div className="profile">
+            <label className="name-field">
+              <span className="setup-heading">あなたの名前</span>
+              <input
+                className="name-input"
+                type="text"
+                value={myName}
+                maxLength={NAME_MAX * 2}
+                placeholder={DEFAULT_NAMES[me % DEFAULT_NAMES.length]}
+                onChange={(e) => updateMe(e.target.value, myColor)}
+                onBlur={() => setMyName(cleanName(myName))}
+                enterKeyHint="done"
+                autoComplete="nickname"
+              />
+              <span className="name-note">{NAME_MAX}文字まで。入れないときは「{DEFAULT_NAMES[me % DEFAULT_NAMES.length]}」になります</span>
+            </label>
+            <fieldset className="color-field">
+              <legend className="setup-heading">あなたの色</legend>
+              <div className="color-choices">
+                {COLOR_NAMES.map((name, c) => {
+                  const by = roster.find((m) => m !== me && colorOfMember(m) === c);
+                  return (
+                    <button
+                      key={c}
+                      type="button"
+                      className={"color-choice" + (c === myColor ? " is-selected" : "")}
+                      style={dotStyle(c)}
+                      disabled={by !== undefined}
+                      aria-pressed={c === myColor}
+                      aria-label={by !== undefined ? `${name}（${nameOfMember(by)}）` : name}
+                      onClick={() => updateMe(myName, c)}
+                    >
+                      {by !== undefined ? [...nameOfMember(by)][0] : ""}
+                    </button>
+                  );
+                })}
+              </div>
+              <span className="name-note">ゲームの中で、あなたのこまや札がこの色になります</span>
+            </fieldset>
           </div>
           <p className="online-text">どの画面から選んでも、みんなの画面に反映されます</p>
 
@@ -816,7 +917,7 @@ export function OnlinePlay(props: Props) {
 
   return (
     <section className="play">
-      <div className="play-board">
+      <div className="play-board" style={seatColorStyle(match.colors)}>
         <Board
           key={match.session.seed /* 新しいゲーム（「もう一度」も）では画面を作り直し、ゲームの画面が持つ途中の状態を残さない */}
           state={replayed.state}
@@ -930,6 +1031,19 @@ export function OnlinePlay(props: Props) {
       {menu}
     </section>
   );
+}
+
+/** 色の丸（えらべる色 --color0〜5） */
+const dotStyle = (c: number): CSSProperties => (isColor(c) ? { background: `var(--color${c})` } : {});
+
+/** ゲーム中の席の色：席 i の色（--seat{i}）を、その席の人がえらんだ色にする。ゲームは席の色を使うだけでよい */
+function seatColorStyle(colors: number[] | undefined): CSSProperties | undefined {
+  if (!colors) return undefined;
+  const style: Record<string, string> = {};
+  colors.forEach((c, i) => {
+    if (isColor(c)) style[`--seat${i}`] = `var(--color${c})`;
+  });
+  return style as CSSProperties;
 }
 
 /** 届いたスタンプを、盤の上に少しのあいだ出す（盤に入るだけ並べる） */
