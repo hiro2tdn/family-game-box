@@ -907,7 +907,13 @@ export function OnlinePlay(props: Props) {
   /** 「もう一度」を待つ人（参加していて、今部屋にいる人） */
   const againPlayers = players.filter((m) => roster.includes(m));
   const againCount = againPlayers.filter((m) => votes.seed === match.session.seed && votes.members.includes(m)).length;
-  const againLabel = iWantAgain ? `みんなを待っています（${againCount}/${againPlayers.length}）` : "もう一度";
+  /** 「もう一度」のボタンの文字。押す前と後の文字を重ねて置き、広い方の幅にそろえる（押してもボタンの大きさが変わらず、まわりがずれない） */
+  const againLabel = (
+    <span className="again-label">
+      <span className={iWantAgain ? "is-off" : ""}>もう一度</span>
+      <span className={iWantAgain ? "" : "is-off"}>{`待っています ${againCount}/${againPlayers.length}`}</span>
+    </span>
+  );
   const sendStamp = (stamp: number) => {
     if (!online) return;
     addStamp(me, stamp);
@@ -1030,7 +1036,7 @@ export function OnlinePlay(props: Props) {
             <span className="result-bar-more">結果 ›</span>
           </button>
           <button className="btn btn-primary btn-small" onClick={rematch} disabled={!canRematch || iWantAgain}>
-            {iWantAgain ? `待っています ${againCount}/${againPlayers.length}` : "もう一度"}
+            {againLabel}
           </button>
           {againPlayers.length > 1 && (
             <ul className="again-chips" aria-label="もう一度したい人">

@@ -423,3 +423,9 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 @media (min-width: 560px) {
   .app { padding-top: 24px; }
 }
+/* 「もう一度」のボタン：押す前と後の文字を重ね、広い方の幅に固定する（押しても大きさが変わらない） */
+.again-label { display: inline-grid; white-space: nowrap; }
+.again-label > span { grid-area: 1 / 1; }
+.again-label > .is-off { visibility: hidden; }
+.result .button-row { flex-wrap: nowrap; gap: 8px; }
+.result .button-row .btn { padding: 0 14px; white-space: nowrap; }
