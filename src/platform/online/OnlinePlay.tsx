@@ -48,8 +48,8 @@ import {
 
 /** 盤の動きが終わってから結果を出すまでの間（ミリ秒） */
 const RESULT_DELAY_MS = 700;
-/** 届いたスタンプを盤の上に出しておく時間（その前に、あとから来たスタンプで押し出されることもある） */
-const STAMP_SHOW_MS = 15000;
+/** 届いたスタンプを盤の上に出しておく時間 */
+const STAMP_SHOW_MS = 3500;
 
 export interface OnlineSave {
   code: string;
@@ -125,7 +125,7 @@ export function OnlinePlay(props: Props) {
   /** 「もう一度」を押した人（seed のゲームのあと） */
   const [votes, setVotes] = useState<{ seed: number; members: MemberId[] }>({ seed: -1, members: [] });
   const addStamp = useCallback((by: MemberId, stamp: number) => {
-    setStamps((list) => [...list.slice(-29), { by, stamp, key: Date.now() + Math.random() }]);
+    setStamps((list) => [...list.slice(-11), { by, stamp, key: Date.now() + Math.random() }]);
     sound.move();
   }, []);
   const addVote = useCallback((seed: number, by: MemberId) => {
@@ -932,29 +932,27 @@ export function OnlinePlay(props: Props) {
   );
 }
 
-/** 届いたスタンプを、盤の上にコメントの流れのように出す（新しいものが下。古いものは上へ押し出されるか、時間がたつと消える） */
+/** 届いたスタンプを、盤の上に少しのあいだ出す（盤に入るだけ並べる） */
 function StampBubbles({ stamps, nameOf }: { stamps: { by: MemberId; stamp: number; key: number }[]; nameOf: (m: MemberId) => string }) {
   const [now, setNow] = useState(Date.now());
-  const shown = stamps.filter((s) => now - s.key < STAMP_SHOW_MS);
-  const oldest = shown[0]?.key;
-  const last = stamps[stamps.length - 1]?.key;
+  const last = stamps[stamps.length - 1]?.key ?? 0;
   useEffect(() => {
     setNow(Date.now());
-  }, [last]);
-  useEffect(() => {
-    if (oldest === undefined) return;
-    // いちばん古いものが消えるときに描き直す
-    const id = window.setTimeout(() => setNow(Date.now()), Math.max(0, oldest + STAMP_SHOW_MS - Date.now()) + 50);
+    if (!last) return;
+    const id = window.setTimeout(() => setNow(Date.now()), STAMP_SHOW_MS + 50);
     return () => window.clearTimeout(id);
-  }, [oldest, now]);
+  }, [last]);
+  const shown = stamps.filter((s) => now - s.key < STAMP_SHOW_MS); // 数では切らない（入りきらない古いものは上で切れる）
   if (!shown.length) return null;
   return (
     <div className="stamp-bubbles" aria-live="polite">
       {shown.map((s) => (
         <div key={s.key} className="stamp-bubble">
           <img src={CHARACTER_ICONS[STAMPS[s.stamp].icon]} alt="" />
-          <small>{nameOf(s.by)}</small>
-          <span>{STAMPS[s.stamp].text}</span>
+          <span>
+            <small>{nameOf(s.by)}</small>
+            {STAMPS[s.stamp].text}
+          </span>
         </div>
       ))}
     </div>
