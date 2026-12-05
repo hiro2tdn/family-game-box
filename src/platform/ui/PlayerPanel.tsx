@@ -42,9 +42,10 @@ export function PlayerChips({ labels, myPlayer, turn, scores, unit }: Omit<Playe
             <span className="player-chip-score">
               {scores[s]}
               {unit && <small>{unit}</small>}
+              {turn === s && <small className="player-chip-turn">の番</small>}
             </span>
           )}
-          {turn === s && <span className="player-chip-turn">の番</span>}
+          {!scores && turn === s && <span className="player-chip-turn">の番</span>}
         </li>
       ))}
     </ul>

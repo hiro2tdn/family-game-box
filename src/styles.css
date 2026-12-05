@@ -310,24 +310,27 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 .seat-c5 { --seat: var(--seat5); }
 .seat-dot { flex: none; width: 14px; height: 14px; border-radius: 50%; background: var(--seat); }
 .player-chips { flex: none; display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; }
+/* 札は2段：上に色と呼び名、下にはこの数など（4人でも呼び名が読めるように） */
 .player-chip {
   flex: 1 1 0;
   min-width: 0;
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  gap: 4px;
-  padding: 6px 8px;
+  column-gap: 5px;
+  padding: 5px 8px;
   border-radius: 12px;
   border: 3px solid transparent;
   background: rgba(255, 255, 255, 0.7);
-  font-size: 0.85rem;
-  line-height: 1.2;
+  font-size: 0.75rem;
+  line-height: 1.25;
 }
+.player-chip .seat-dot { width: 12px; height: 12px; }
 .player-chip.is-turn { border-color: var(--seat); background: #fff; }
-.player-chip-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.player-chip-score { flex: none; font-family: var(--display); font-size: 1.1rem; }
+.player-chip-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.player-chip-score { grid-column: 1 / -1; font-family: var(--display); font-size: 1.05rem; }
 .player-chip-score small, .my-bar-score small { font-family: var(--body); font-size: 0.7rem; margin-left: 1px; }
-.player-chip-turn { display: none; }
+.player-chip-turn { grid-column: 1 / -1; font-family: var(--body); font-size: 0.7rem; font-weight: 700; margin-left: 6px; }
 .my-bar {
   flex: none;
   display: flex;
