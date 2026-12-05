@@ -1,0 +1,73 @@
+import type { ReactNode } from "react";
+import { ResignButton } from "./ResignButton";
+
+/**
+ * 3人以上でも使える「遊ぶ人の欄」（順番に操作するゲーム向け）。
+ * - 上：ほかの人の小さな札（自分の次の人から番の順に並ぶ）。番の人は目立たせる
+ * - 下（自分の側）：自分の欄。番の案内・点数・降参ボタン
+ * 席の色は共通の seat-c0〜seat-c5（styles.css）。ゲームの絵でも同じ色を使うと、だれのものか分かりやすい
+ */
+export interface PlayerPanelProps {
+  /** 席ごとの呼び名（基盤から渡される playerLabels） */
+  labels: string[];
+  /** 自分の席（基盤から渡される myPlayer） */
+  myPlayer: number | null;
+  /** 今の番の席（番がないとき・勝負がついたあとは -1） */
+  turn: number;
+  /** 席ごとの点数（任意） */
+  scores?: number[];
+  /** 点数の単位（任意。例：「こ」） */
+  unit?: string;
+  /** 自分の欄に出す案内（任意。例：「線を1本引けます」） */
+  hint?: ReactNode;
+  /** 降参ボタンを出すか（勝負がついたあと・操作できない間は false） */
+  canResign: boolean;
+  onResign: () => void;
+}
+
+/** 自分の次の席から順に（自分は除く） */
+export function othersInTurnOrder(count: number, me: number | null): number[] {
+  const start = me ?? -1;
+  return Array.from({ length: count }, (_, i) => (start + 1 + i + count) % count).filter((s) => s !== me);
+}
+
+export function PlayerChips({ labels, myPlayer, turn, scores, unit }: Omit<PlayerPanelProps, "hint" | "canResign" | "onResign">) {
+  return (
+    <ul className="player-chips" aria-label="遊ぶ人">
+      {othersInTurnOrder(labels.length, myPlayer).map((s) => (
+        <li key={s} className={`player-chip seat-c${s}` + (turn === s ? " is-turn" : "")}>
+          <span className="seat-dot" aria-hidden />
+          <span className="player-chip-name">{labels[s]}</span>
+          {scores && (
+            <span className="player-chip-score">
+              {scores[s]}
+              {unit && <small>{unit}</small>}
+            </span>
+          )}
+          {turn === s && <span className="player-chip-turn">の番</span>}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function MyBar({ labels, myPlayer, turn, scores, unit, hint, canResign, onResign }: PlayerPanelProps) {
+  if (myPlayer === null) return null;
+  const myTurn = turn === myPlayer;
+  return (
+    <div className={`my-bar seat-c${myPlayer}` + (myTurn ? " is-turn" : "")}>
+      <span className="seat-dot" aria-hidden />
+      <span className="my-bar-label" aria-live="polite">
+        <strong>{myTurn ? "あなたの番" : labels[myPlayer]}</strong>
+        <span>{myTurn ? hint : turn >= 0 ? `${labels[turn]}の番です` : ""}</span>
+      </span>
+      {scores && (
+        <span className="my-bar-score" aria-label={`あなたの点 ${scores[myPlayer]}`}>
+          {scores[myPlayer]}
+          {unit && <small>{unit}</small>}
+        </span>
+      )}
+      {canResign && <ResignButton onResign={onResign} />}
+    </div>
+  );
+}

@@ -9,6 +9,7 @@
  * ほかの人からのメッセージは中継役が確かめてから、残りの人へ中継する。中継役かどうかで、できることは変わらない。
  */
 import { cleanName, type MemberId } from "../../shared/room-protocol";
+import { seededRandom } from "../random";
 import type { LogEntry, Session } from "../session";
 
 /**
@@ -22,6 +23,8 @@ export interface Lobby {
   gameId: string;
   options: unknown;
   hostSeat: HostSeatChoice;
+  /** 入れる CPU の数（席の数を選べるゲームだけ。なければ、足りない分だけ） */
+  cpus?: number;
 }
 
 /** 進行中のゲーム。seats[人の番号] がその人の席（参加していない人は -1 か、なし） */
@@ -119,30 +122,32 @@ export function resolveHostSeat(choice: HostSeatChoice, seed: number): number {
 
 /**
  * ゲーム開始時に、部屋にいる人の席を決める（seats[人の番号] = 席）。
+ * 席が2つまでのとき：
  * - 1人で2席のゲームなら、席の選び方（あなたのチーム／ランダム）に従う。もう1席は CPU
  * - 2人なら、番号の小さい人の席の選び方に従い、もう1人は残りの席
- * - 3人以上なら、シードから決まる順番で 0, 1, 2… の席に割り当てる
+ * 席が3つ以上のとき（3人以上や、CPU を入れて3席以上）は、シードから決まる順番で席に割り当てる。
+ * どの人もどの席にもなりうる。人が座らなかった席は CPU
  * seatCount はゲームの席の数（省略すると人数と同じ）
  */
 export function assignSeats(members: MemberId[], hostSeat: HostSeatChoice, seed: number, seatCount?: number): number[] {
   const list = [...new Set(members)].sort((a, b) => a - b);
   const seats: number[] = Array(Math.max(0, ...list) + 1).fill(-1);
-  if (list.length === 1) {
-    seats[list[0]] = (seatCount ?? 1) >= 2 ? resolveHostSeat(hostSeat, seed) : 0;
+  const count = Math.max(seatCount ?? list.length, list.length);
+  if (list.length === 1 && count <= 2) {
+    seats[list[0]] = count >= 2 ? resolveHostSeat(hostSeat, seed) : 0;
     return seats;
   }
-  if (list.length === 2) {
+  if (list.length === 2 && count <= 2) {
     const hs = resolveHostSeat(hostSeat, seed);
     seats[list[0]] = hs;
     seats[list[1]] = 1 - hs;
     return seats;
   }
-  // シードで並べかえる（線形合同法。両端末で同じになる）
-  const order = list.map((_, i) => i);
-  let x = seed >>> 0 || 1;
+  // シードで並べかえる（両端末で同じになる）
+  const order = Array.from({ length: count }, (_, i) => i);
+  const rand = seededRandom(seed);
   for (let i = order.length - 1; i > 0; i--) {
-    x = (Math.imul(x, 1103515245) + 12345) >>> 0;
-    const j = x % (i + 1);
+    const j = Math.floor(rand() * (i + 1));
     [order[i], order[j]] = [order[j], order[i]];
   }
   list.forEach((m, i) => (seats[m] = order[i]));
@@ -167,9 +172,34 @@ export function cpuSeatsOf(match: Match): number[] {
   return Array.from({ length: n }, (_, i) => i).filter((i) => !taken.has(i));
 }
 
-/** ゲームの席の数（席の数が決まっていないゲームは、遊ぶ人数） */
-export function seatCountFor(game: { seats?: number }, humans: number): number {
-  return game.seats ?? humans;
+type SeatSpec = { seats?: number | { min: number; max: number } };
+
+/**
+ * ゲームの席の数。
+ * - 席の数が決まっているゲームは、その数
+ * - 席の数を選べるゲームは、人＋CPU（cpus）。範囲に収める（人だけで足りないときは CPU で埋める）
+ * - 席の数が決まっていないゲームは、遊ぶ人数
+ */
+export function seatCountFor(game: SeatSpec, humans: number, cpus = 0): number {
+  const s = game.seats;
+  if (s === undefined) return humans;
+  if (typeof s === "number") return s;
+  // 届いたゲーム選択の値がおかしくても、範囲に収める
+  const c = Number.isInteger(cpus) && cpus > 0 ? cpus : 0;
+  return Math.max(s.min, humans, Math.min(s.max, humans + c));
+}
+
+/**
+ * ゲーム選択で選べる CPU の数（小さい順）。席の数を選べるゲームで、選べるものが2つ以上あるときだけ並ぶ。
+ * それ以外のゲームは空（CPU を選ぶ欄を出さない）
+ */
+export function cpuChoices(game: SeatSpec, humans: number): number[] {
+  const s = game.seats;
+  if (s === undefined || typeof s === "number") return [];
+  const from = Math.max(0, s.min - humans);
+  const to = Math.max(0, s.max - humans);
+  const list = Array.from({ length: to - from + 1 }, (_, i) => from + i);
+  return list.length >= 2 ? list : [];
 }
 
 // 名前の決まりは、部屋のサーバーと共通（トップの部屋の一覧にも出すため）
