@@ -1046,7 +1046,7 @@ function seatColorStyle(colors: number[] | undefined): CSSProperties | undefined
   return style as CSSProperties;
 }
 
-/** 届いたスタンプを、盤の上に少しのあいだ出す */
+/** 届いたスタンプを、盤の上に少しのあいだ出す（盤に入るだけ並べる） */
 function StampBubbles({ stamps, nameOf }: { stamps: { by: MemberId; stamp: number; key: number }[]; nameOf: (m: MemberId) => string }) {
   const [now, setNow] = useState(Date.now());
   const last = stamps[stamps.length - 1]?.key ?? 0;
@@ -1056,7 +1056,7 @@ function StampBubbles({ stamps, nameOf }: { stamps: { by: MemberId; stamp: numbe
     const id = window.setTimeout(() => setNow(Date.now()), STAMP_SHOW_MS + 50);
     return () => window.clearTimeout(id);
   }, [last]);
-  const shown = stamps.filter((s) => now - s.key < STAMP_SHOW_MS).slice(-3);
+  const shown = stamps.filter((s) => now - s.key < STAMP_SHOW_MS); // 数では切らない（入りきらない古いものは上で切れる）
   if (!shown.length) return null;
   return (
     <div className="stamp-bubbles" aria-live="polite">
