@@ -74,7 +74,7 @@ async function stats(request: Request, env: Env, path: string): Promise<Response
   }
   if (path === "/api/stats" && request.method === "GET") {
     const res = await stub.fetch("https://stats/summary");
-    return new Response(res.body, { status: res.status, headers: { "content-type": "application/json", "cache-control": "max-age=60" } });
+    return new Response(res.body, { status: res.status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
   }
   if (path === "/api/stats/feedback" && request.method === "GET") {
     const url = new URL(request.url);
