@@ -88,7 +88,7 @@ export interface GameModule<S = unknown, A = unknown, O = unknown> {
   getTurn(state: S): number;
   /**
    * 鳴らさない手（任意）。true を返した手は、履歴に足しても「コツ」の音を鳴らさない
-   * （例：ころころボールのボールの位置の知らせ。何度も送るので）
+   * （例：ころころレースのボールの位置の知らせ。何度も送るので）
    */
   quietAction?(action: A): boolean;
   /** 終了判定（未終了なら null） */

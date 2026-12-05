@@ -16,6 +16,7 @@ import {
   lapStep,
   MUD_R,
   MUD_SLOW_MS,
+  mudSpot,
   roadNear,
   rollItem,
   seconds,
@@ -462,19 +463,9 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<TiltSt
       ballRef.current = dash(stateRef.current.course, b);
       sound.move();
     } else if (k === "mud") {
-      // ボールのうしろに落とす
-      const c = stateRef.current.course;
-      let dx = b.vx;
-      let dy = b.vy;
-      let l = Math.hypot(dx, dy);
-      if (l < 0.05) {
-        const t = tangent(c, roadNear(c, b).index);
-        dx = t.x;
-        dy = t.y;
-        l = 1;
-      }
-      const back = c.ballR + MUD_R + 0.01;
-      onActionRef.current({ type: "mud", x: b.x - (dx / l) * back, y: b.y - (dy / l) * back });
+      // ボールのうしろ（道を少しもどった所）に落とす。落とした瞬間には当たらない所に
+      const spot = mudSpot(stateRef.current.course, b);
+      onActionRef.current({ type: "mud", x: spot.x, y: spot.y });
     } else {
       onActionRef.current({ type: "thunder" });
       showToast("かみなりを落とした！");
@@ -546,23 +537,22 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<TiltSt
         const near = roadNear(c, b);
         if (near.edge > 0) statRef.current.grassMs += dt * 1000;
 
-        // アイテムの箱（持っていないときだけもらえる。通った箱は少しのあいだ消える）
+        // アイテムの箱（持っていないときだけ取れる。持っているときは通りぬけ、箱はそのまま。取った箱は少しのあいだ消える）
         const gone = boxGoneRef.current;
         c.itemBoxes.forEach((box, i) => {
+          if (itemRef.current) return;
           if (now < (gone[i] ?? 0)) return;
           if (Math.hypot(b.x - box.x, b.y - box.y) > c.ballR + ITEM_R) return;
           gone[i] = now + ITEM_RESPAWN_MS;
-          if (itemRef.current) return;
           const k = rollItem(Math.random(), myRank(), s.names.length);
           setItem(k);
           sound.move();
           showToast(`${ITEM_NAMES[k]}をゲット！`);
         });
 
-        // どろ（当たると少しのあいだおそくなる。自分で落としたどろには当たらない）
+        // どろ（当たると少しのあいだおそくなる。自分で落としたどろにも当たる）
         for (const m of s.muds) {
           if (hitSentRef.current.has(m.id)) continue;
-          if (m.by === me) continue;
           if (Math.hypot(b.x - m.x, b.y - m.y) > c.ballR + MUD_R) continue;
           hitSentRef.current.add(m.id);
           slowUntilRef.current = Math.max(slowUntilRef.current, now + MUD_SLOW_MS);

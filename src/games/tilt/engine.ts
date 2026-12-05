@@ -443,6 +443,38 @@ export function dash(c: Course, b: Ball): Ball {
   return { ...b, vx: (dx / l) * BOOST_SPEED, vy: (dy / l) * BOOST_SPEED };
 }
 
+/** どろを落としたボールと、どろとのすきま（落とした瞬間に自分が当たらないように） */
+export const MUD_GAP = 0.04;
+
+/**
+ * どろを落とす場所：ボールから道を少しもどった所（道の進む向きのうしろ）。
+ * 道のまん中からのずれはボールと同じにするが、どろが道からはみ出さないようにする。
+ * ボールの中心から ballR + MUD_R + MUD_GAP 以上はなす
+ */
+export function mudSpot(c: Course, b: Point): Point {
+  const n = c.path.length - 1;
+  const i = nearest(c, b).index;
+  const tan = (k: number) => {
+    const p = c.path[(k - 2 + n) % n];
+    const q = c.path[(k + 2) % n];
+    const l = dist(p, q) || 1;
+    return { x: (q.x - p.x) / l, y: (q.y - p.y) / l };
+  };
+  // 道のまん中からの横のずれ（道の中に収める）
+  const t0 = tan(i);
+  const lim = Math.max(0, c.width / 2 - MUD_R * 0.6);
+  const side = Math.max(-lim, Math.min(lim, (b.x - c.path[i].x) * -t0.y + (b.y - c.path[i].y) * t0.x));
+  const need = c.ballR + MUD_R + MUD_GAP;
+  let spot = c.path[i];
+  for (let k = 1; k < n / 2; k++) {
+    const j = (i - k + n) % n;
+    const t = tan(j);
+    spot = { x: c.path[j].x - t.y * side, y: c.path[j].y + t.x * side };
+    if (dist(spot, b) >= need) break;
+  }
+  return { x: r4(spot.x), y: r4(spot.y) };
+}
+
 /** アイテムの箱から出るアイテム。前の人ほどダッシュとどろ、うしろの人ほどかみなりが出やすい（r：0〜1の乱数、rank：0 が1位、players：人数） */
 export function rollItem(r: number, rank: number, players: number): ItemKind {
   if (players <= 1) return r < 0.6 ? "dash" : "mud";
