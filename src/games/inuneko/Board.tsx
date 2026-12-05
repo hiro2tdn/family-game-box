@@ -167,7 +167,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
         owner={top}
         rotate={myPlayer === null}
         piecesUpsideDown={myPlayer !== null}
-        canResign={myPlayer === null || myPlayer === top}
+        canResign={!disabled && (myPlayer === null || myPlayer === top)}
         label={playerLabels[top]}
         selection={selection}
         selectable={actor === top}
@@ -214,7 +214,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
         owner={bottom}
         rotate={false}
         piecesUpsideDown={false}
-        canResign={myPlayer === null || myPlayer === bottom}
+        canResign={!disabled && (myPlayer === null || myPlayer === bottom)}
         label={playerLabels[bottom]}
         selection={selection}
         selectable={actor === bottom}

@@ -79,7 +79,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
         label={playerLabels[top]}
         count={counts[top]}
         isMe={myPlayer === null || myPlayer === top}
-        canResign={myPlayer === null || myPlayer === top}
+        canResign={!disabled && (myPlayer === null || myPlayer === top)}
         onResign={() => onResign(top)}
       />
       <div className="board-area">
@@ -119,7 +119,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
         label={playerLabels[bottom]}
         count={counts[bottom]}
         isMe={myPlayer === null || myPlayer === bottom}
-        canResign={myPlayer === null || myPlayer === bottom}
+        canResign={!disabled && (myPlayer === null || myPlayer === bottom)}
         onResign={() => onResign(bottom)}
       />
     </div>

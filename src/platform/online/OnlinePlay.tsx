@@ -35,6 +35,7 @@ import {
   seatNames,
   seatOfMember,
   shouldSendSync,
+  hostHelloReply,
   type HostSeatChoice,
   type Lobby,
   type Match,
@@ -141,8 +142,15 @@ export function OnlinePlay(props: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [props.code]);
 
+  /** 自分が抜けたゲーム（ゲーム選択に戻った・次のゲームを始めた）のシード。中継役になったとき、戻ってきた人に引き戻されないように使う */
+  const leftSeedsRef = useRef<number[]>([]);
+
   const setMatch = useCallback(
     (m: Match | null) => {
+      const old = matchRef.current;
+      if (old && (!m || m.session.seed !== old.session.seed) && !leftSeedsRef.current.includes(old.session.seed)) {
+        leftSeedsRef.current = [...leftSeedsRef.current.slice(-19), old.session.seed];
+      }
       matchRef.current = m;
       setMatchState(m);
       save();
@@ -208,10 +216,17 @@ export function OnlinePlay(props: Props) {
       if (!host && from !== hubRef.current) return;
       const cur = matchRef.current;
       switch (msg.t) {
-        case "hello":
-          if (shouldSendSync(progressOf(cur), msg.progress, host)) link.send({ t: "sync", match: cur! }, from);
-          else if (host && !cur && !msg.progress) link.send({ t: "lobby", lobby: lobbyRef.current }, from);
+        case "hello": {
+          if (!host) {
+            if (shouldSendSync(progressOf(cur), msg.progress, false)) link.send({ t: "sync", match: cur! }, from);
+            break;
+          }
+          const reply = hostHelloReply(progressOf(cur), msg.progress, leftSeedsRef.current);
+          if (reply === "sync") link.send({ t: "sync", match: cur! }, from);
+          else if (reply === "setup") link.send({ t: "setup" }, from);
+          else if (reply === "lobby") link.send({ t: "lobby", lobby: lobbyRef.current }, from);
           break;
+        }
         case "roster":
           if (!host && Array.isArray(msg.members)) setHubRoster([...msg.members].sort((a, b) => a - b));
           if (!host && Array.isArray(msg.names)) {
@@ -250,6 +265,11 @@ export function OnlinePlay(props: Props) {
         case "sync": {
           const m = validMatch(msg.match);
           if (!m) return;
+          if (host && leftSeedsRef.current.includes(m.session.seed) && cur?.session.seed !== m.session.seed) {
+            // 中継役がもう抜けたゲーム（切れている間に、みんなでゲーム選択に戻った）：引き戻さず、今の画面にそろえてもらう
+            link.send(cur ? { t: "sync", match: cur } : { t: "setup" }, from);
+            return;
+          }
           setMatch(m);
           if (host) share({ t: "sync", match: m }, from);
           break;
@@ -278,6 +298,11 @@ export function OnlinePlay(props: Props) {
             link.send(host ? { t: "setup" } : { t: "need-sync" }, from);
             return;
           }
+          if (typeof msg.seed === "number" && msg.seed !== cur.session.seed) {
+            // 別のゲームの操作（切れている間にゲームが変わった）：中継役は今のゲームを送り、ほかの人は送ってもらう
+            link.send(host ? { t: "sync", match: cur } : { t: "need-sync" }, from);
+            return;
+          }
           const g = findGame(cur.session.gameId)!;
           const kind = classifyEntry(cur.session.log, msg.index, msg.entry);
           if (kind === "duplicate") return;
@@ -296,7 +321,7 @@ export function OnlinePlay(props: Props) {
           setMatch(next);
           if (host) {
             // 同時に送られた手（conflict）は後ろに足し、送った人には順番を直したゲーム全体を送り返す
-            share({ t: "entry", index: cur.session.log.length, entry: msg.entry }, from);
+            share({ t: "entry", index: cur.session.log.length, entry: msg.entry, seed: cur.session.seed }, from);
             if (kind === "conflict") link.send({ t: "sync", match: next }, from);
           }
           if (replay(g, r.session).result) sound.end();
@@ -449,7 +474,7 @@ export function OnlinePlay(props: Props) {
         const r = tryAppend(game, cur.session, entry);
         if (!r.ok) return;
         setMatch({ ...cur, session: r.session });
-        share({ t: "entry", index: cur.session.log.length, entry });
+        share({ t: "entry", index: cur.session.log.length, entry, seed: cur.session.seed });
         if (replay(game, r.session).result) sound.end();
         else if (!game.quietAction?.(action)) sound.move();
       }, Math.max(0, CPU_DELAY_MS - (Date.now() - begin)));
@@ -710,7 +735,7 @@ export function OnlinePlay(props: Props) {
       return false;
     }
     setMatch({ ...cur, session: r.session });
-    share({ t: "entry", index: cur.session.log.length, entry });
+    share({ t: "entry", index: cur.session.log.length, entry, seed: cur.session.seed });
     if (replay(game, r.session).result) sound.end();
     else if (!game.quietAction?.(entry.kind === "action" ? entry.action : null)) sound.move();
     return true;

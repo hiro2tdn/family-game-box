@@ -57,8 +57,14 @@ export function tryAppend(
   session: Session,
   entry: LogEntry,
 ): { ok: true; session: Session } | { ok: false; reason: string } {
-  const next = { ...session, log: [...session.log, entry] };
-  const r = replay(game, next);
-  if (r.error) return { ok: false, reason: r.error };
-  return { ok: true, session: next };
+  const base = replay(game, session);
+  if (base.error) return { ok: false, reason: base.error };
+  // 勝負がついたあとの操作は足さない（足しても再現では無視されるが、履歴だけが伸びて結果の画面が出し直しになる）
+  if (base.result) return { ok: false, reason: "ゲームはもう終わっています" };
+  if (!entry || typeof entry !== "object") return { ok: false, reason: "その操作はできません" };
+  if (entry.kind !== "resign") {
+    const r = game.applyAction(base.state, entry.action, entry.player);
+    if (!r.ok) return { ok: false, reason: r.reason };
+  }
+  return { ok: true, session: { ...session, log: [...session.log, entry] } };
 }

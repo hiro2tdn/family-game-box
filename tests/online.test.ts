@@ -9,6 +9,7 @@ import {
   DEFAULT_NAMES,
   displayName,
   fitsPlayers,
+  hostHelloReply,
   normalizeMatch,
   playersOf,
   resolveHostSeat,
@@ -47,6 +48,20 @@ test("再接続：自分だけがゲーム中なら送る。どちらもゲー�
   assert.equal(shouldSendSync({ len: 0, seed: 1 }, null, false), true);
   assert.equal(shouldSendSync(null, { len: 3, seed: 1 }, true), false);
   assert.equal(shouldSendSync(null, null, true), false);
+});
+
+test("再接続：みんながゲーム選択に戻ったあとで戻ってきた人は、前のゲームにみんなを引き戻さず、ゲーム選択に戻る", () => {
+  // 中継役はゲーム選択にいて、戻ってきた人は切れる前のゲーム（シード7）を持っている
+  assert.equal(hostHelloReply(null, { len: 12, seed: 7 }, [7]), "setup");
+  // 中継役が知らないゲームなら（中継役が入れかわった直後など）、今までどおり送ってもらって続ける
+  assert.equal(hostHelloReply(null, { len: 12, seed: 7 }, [3]), null);
+  // 中継役が別のゲーム中なら、中継役のゲームを送る
+  assert.equal(hostHelloReply({ len: 2, seed: 9 }, { len: 12, seed: 7 }, [7]), "sync");
+  // 同じゲームなら、履歴が長い側が送る
+  assert.equal(hostHelloReply({ len: 5, seed: 7 }, { len: 3, seed: 7 }, []), "sync");
+  assert.equal(hostHelloReply({ len: 3, seed: 7 }, { len: 5, seed: 7 }, []), null);
+  // どちらもゲームしていなければ、ゲーム選択を送る
+  assert.equal(hostHelloReply(null, null, [7]), "lobby");
 });
 
 test("席：2人なら host の選んだ席と残りの席。ランダムはシードで決まる", () => {
