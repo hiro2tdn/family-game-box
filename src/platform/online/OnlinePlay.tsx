@@ -48,8 +48,6 @@ import {
 
 /** 盤の動きが終わってから結果を出すまでの間（ミリ秒） */
 const RESULT_DELAY_MS = 700;
-/** 届いたスタンプを盤の上に出しておく時間 */
-const STAMP_SHOW_MS = 3500;
 
 export interface OnlineSave {
   code: string;
@@ -932,17 +930,11 @@ export function OnlinePlay(props: Props) {
   );
 }
 
-/** 届いたスタンプを、盤の上に少しのあいだ出す */
+/** 届いたスタンプを、盤の上に出しておく（1人1つ。その人が次のスタンプを送るか、次のゲームが始まるまで消さない） */
 function StampBubbles({ stamps, nameOf }: { stamps: { by: MemberId; stamp: number; key: number }[]; nameOf: (m: MemberId) => string }) {
-  const [now, setNow] = useState(Date.now());
-  const last = stamps[stamps.length - 1]?.key ?? 0;
-  useEffect(() => {
-    setNow(Date.now());
-    if (!last) return;
-    const id = window.setTimeout(() => setNow(Date.now()), STAMP_SHOW_MS + 50);
-    return () => window.clearTimeout(id);
-  }, [last]);
-  const shown = stamps.filter((s) => now - s.key < STAMP_SHOW_MS).slice(-3);
+  const latest = new Map<MemberId, { by: MemberId; stamp: number; key: number }>();
+  for (const s of stamps) latest.set(s.by, s);
+  const shown = [...latest.values()].sort((a, b) => a.key - b.key);
   if (!shown.length) return null;
   return (
     <div className="stamp-bubbles" aria-live="polite">
