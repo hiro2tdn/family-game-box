@@ -23,7 +23,7 @@ export const boxes = defineGame<BoxesState, BoxesAction, BoxesOptions>({
     "全部のはこが取られたら終わり。はこをいちばん多く取った人の勝ちです。",
     "2〜4人で遊べます。人が足りないときや、もっと大ぜいで遊びたいときは CPU を入れられます。順番はゲームのはじめにランダムで決まります。",
   ],
-  defaultOptions: { size: 4 },
+  defaultOptions: { size: "medium" },
   createInitialState: (options, _seed, players, names) => createInitialState(options, players, names),
   applyAction,
   getTurn,

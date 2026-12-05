@@ -1,51 +1,57 @@
 import type { ApplyResult, GameResult } from "../../platform/types";
-import type { BoxesAction, BoxesOptions, BoxesSize, BoxesState } from "./types";
+import type { BoxesAction, BoxesOptions, BoxesSize, BoxesState, Grid } from "./types";
 
 /** 席の呼び名（名前を入れていない席・CPU の席）。色は共通の席の色（styles.css の --seat0〜3） */
 export const SEAT_NAMES = ["オレンジ", "あお", "ピンク", "みどり"];
 
-export const SIZES: BoxesSize[] = [3, 4, 5];
+/** 盤の大きさごとの、はこの並び（どれも縦長） */
+export const GRIDS: Record<BoxesSize, Grid> = {
+  small: { cols: 3, rows: 4 },
+  medium: { cols: 4, rows: 6 },
+  large: { cols: 5, rows: 7 },
+};
+export const SIZES = Object.keys(GRIDS) as BoxesSize[];
 
 /** よこ線の数 */
-export const hCount = (size: number) => (size + 1) * size;
+export const hCount = (g: Grid) => (g.rows + 1) * g.cols;
 /** 線の数（よこ＋たて） */
-export const lineCount = (size: number) => 2 * (size + 1) * size;
+export const lineCount = (g: Grid) => hCount(g) + g.rows * (g.cols + 1);
 
 /** 線の形：よこ線なら h、たて線なら v と、行・列 */
-export function lineAt(size: number, line: number): { dir: "h" | "v"; r: number; c: number } {
-  const H = hCount(size);
-  if (line < H) return { dir: "h", r: Math.floor(line / size), c: line % size };
+export function lineAt(g: Grid, line: number): { dir: "h" | "v"; r: number; c: number } {
+  const H = hCount(g);
+  if (line < H) return { dir: "h", r: Math.floor(line / g.cols), c: line % g.cols };
   const k = line - H;
-  return { dir: "v", r: Math.floor(k / (size + 1)), c: k % (size + 1) };
+  return { dir: "v", r: Math.floor(k / (g.cols + 1)), c: k % (g.cols + 1) };
 }
 
-export const hLine = (size: number, r: number, c: number) => r * size + c;
-export const vLine = (size: number, r: number, c: number) => hCount(size) + r * (size + 1) + c;
+export const hLine = (g: Grid, r: number, c: number) => r * g.cols + c;
+export const vLine = (g: Grid, r: number, c: number) => hCount(g) + r * (g.cols + 1) + c;
 
 /** はこの4辺の線の番号（上・下・左・右） */
-export function sidesOf(size: number, box: number): number[] {
-  const r = Math.floor(box / size);
-  const c = box % size;
-  return [hLine(size, r, c), hLine(size, r + 1, c), vLine(size, r, c), vLine(size, r, c + 1)];
+export function sidesOf(g: Grid, box: number): number[] {
+  const r = Math.floor(box / g.cols);
+  const c = box % g.cols;
+  return [hLine(g, r, c), hLine(g, r + 1, c), vLine(g, r, c), vLine(g, r, c + 1)];
 }
 
 /** 線に接するはこ（1つか2つ） */
-export function boxesOf(size: number, line: number): number[] {
-  const { dir, r, c } = lineAt(size, line);
+export function boxesOf(g: Grid, line: number): number[] {
+  const { dir, r, c } = lineAt(g, line);
   const list: number[] = [];
   if (dir === "h") {
-    if (r > 0) list.push((r - 1) * size + c);
-    if (r < size) list.push(r * size + c);
+    if (r > 0) list.push((r - 1) * g.cols + c);
+    if (r < g.rows) list.push(r * g.cols + c);
   } else {
-    if (c > 0) list.push(r * size + c - 1);
-    if (c < size) list.push(r * size + c);
+    if (c > 0) list.push(r * g.cols + c - 1);
+    if (c < g.cols) list.push(r * g.cols + c);
   }
   return list;
 }
 
 /** はこの、引いてある辺の数 */
-export function sideCount(size: number, lines: readonly number[], box: number): number {
-  return sidesOf(size, box).filter((l) => lines[l] >= 0).length;
+export function sideCount(g: Grid, lines: readonly number[], box: number): number {
+  return sidesOf(g, box).filter((l) => lines[l] >= 0).length;
 }
 
 /** まだ引いていない線 */
@@ -56,14 +62,15 @@ export function openLines(lines: readonly number[]): number[] {
 }
 
 export function createInitialState(options: BoxesOptions, players: number, names: string[]): BoxesState {
-  const size = SIZES.includes(options?.size) ? options.size : 4;
+  const { cols, rows } = GRIDS[SIZES.includes(options?.size) ? options.size : "medium"];
   const n = Math.max(2, Math.min(4, players));
   return {
-    size,
+    cols,
+    rows,
     players: n,
     names: Array.from({ length: n }, (_, i) => names[i] ?? ""),
-    lines: Array(lineCount(size)).fill(-1),
-    boxes: Array(size * size).fill(-1),
+    lines: Array(lineCount({ cols, rows })).fill(-1),
+    boxes: Array(cols * rows).fill(-1),
     turn: 0,
     last: null,
   };
@@ -79,8 +86,8 @@ export function applyAction(state: BoxesState, action: BoxesAction, player: numb
   lines[line] = player;
   const boxes = [...state.boxes];
   const made: number[] = [];
-  for (const b of boxesOf(state.size, line)) {
-    if (sideCount(state.size, lines, b) === 4) {
+  for (const b of boxesOf(state, line)) {
+    if (sideCount(state, lines, b) === 4) {
       boxes[b] = player;
       made.push(b);
     }

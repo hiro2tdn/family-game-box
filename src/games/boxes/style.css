@@ -1,8 +1,7 @@
 /* ---- はこ取りの盤：白い紙に点と線。線とはこは引いた人の席の色 ---- */
 .boxes { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
 .bx-board {
-  width: min(100cqw, 100cqh);
-  height: min(100cqw, 100cqh);
+  /* 幅と縦横比は Board.tsx で盤の大きさに合わせて決める */
   border-radius: 16px;
   background: #fffdf6;
   box-shadow: 0 4px 0 rgba(38, 50, 79, 0.25);
