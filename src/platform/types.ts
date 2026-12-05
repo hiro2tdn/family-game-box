@@ -60,9 +60,9 @@ export interface GameModule<S = unknown, A = unknown, O = unknown> {
   id: string;
   name: string;
   description: string;
-  /** ゲームの種類（ゲーム選択とトップページで、種類ごとに分けて出す） */
+  /** ゲームの種類（ゲーム選択で、種類ごとに分けて出す） */
   category: GameCategory;
-  /** 遊び方（トップページの「遊べるゲーム」に箇条書きで出す。任意） */
+  /** 遊び方（ゲーム選択のゲームの説明に箇条書きで出す。任意） */
   howToPlay?: string[];
   /** 席ごとの呼び名（任意。省略時は「先手」「後手」。例：いぬねこ将棋は「いぬ」「ねこ」） */
   playerNames?: string[];
@@ -115,7 +115,7 @@ export interface GameModule<S = unknown, A = unknown, O = unknown> {
   OptionsEditor?: ComponentType<OptionsEditorProps<O>>;
 }
 
-/** ゲームの種類（ゲーム選択とトップページの分け方）。ならびはこの順 */
+/** ゲームの種類（ゲーム選択の分け方）。ならびはこの順 */
 export const CATEGORIES = [
   { id: "duo", name: "2人で対戦" },
   { id: "board", name: "盤・陣取り" },
