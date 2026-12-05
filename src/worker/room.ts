@@ -125,6 +125,12 @@ export class Room {
       return new Response(null, { status: 101, webSocket: client });
     };
 
+    // 接続が切れたのに、切れた時刻が残っていない人（サーバーの入れかえ（更新）で接続が消えたときなど）は、
+    // 今から「戻ってこない」時間を数える。そうしないと、その枠がいつまでも譲られない
+    for (let i = 0; i < MAX_MEMBERS; i++) {
+      if (room.members[i] && room.leftAt[i] == null && !this.isOnline(i)) room.leftAt[i] = now;
+    }
+
     let member = token ? room.members.indexOf(token) : -1;
     if (member < 0) {
       // 新しく入る人：空いている枠のうち小さい番号を使う
@@ -138,7 +144,13 @@ export class Room {
       if (member < 0) {
         // いっぱい：しばらく戻ってこない人の枠を譲ってもらう
         member = this.reclaimable(room, now);
-        if (member < 0) return reject("full", `この部屋はもう${MAX_MEMBERS}人そろっています`);
+        if (member < 0) {
+          await this.save(room);
+          return reject(
+            "full",
+            `この部屋はもう${MAX_MEMBERS}人そろっています。接続が切れたままの人がいれば、1分ほどで入れるようになります`,
+          );
+        }
         this.dropMember(room, member, now);
       }
       room.members[member] = crypto.randomUUID();
