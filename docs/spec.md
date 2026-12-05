@@ -55,9 +55,9 @@
 - 3つの遊び方の型。ゲームは型を1つえらび、ゲームの中身だけを書く：
   - 順番に操作する（ふつうのゲーム）：`getTurn` で番の席を返す
   - みんなで同時にえらぶ（`src/platform/kit/rounds.ts` の `roundsRules` と、画面 `src/platform/ui/RoundsBoard.tsx` の `roundsGame`）：ラウンドごとにみんなが1つえらび、みんながえらんだら点を決める。ほかの人のえらんだものは、みんながえらぶまで見えない（画面には「えらんだ」だけ出す）。ゲームは、えらべるもの（`choices`）・点の決め方（`resolve`）・CPU のえらび方（`cpuPick`）と、えらぶものの見せ方を書く
-  - みんなで同時にチャレンジ（`src/platform/kit/challenge.ts` の `challengeRules` と、画面 `src/platform/ui/ChallengeBoard.tsx` の `challengeGame`）：ラウンドごとに、みんなが同じ課題（シードで決まる）にそれぞれの画面で挑み、点（または時間）を送る。画面は「スタート」→ 3・2・1 → 課題 → みんなを待つ（それまでのラウンドの点の表）をくり返す。今のラウンドの点は、みんなが終わるまで見せない。ゲームは課題の画面（`Play`。終わったら点を1回だけ返す）と、CPU の点の決め方を書く。のこり時間の棒 `TimeBar`・制限時間 `useTimeLimit`・経過時間 `useClock` も使える
+  - みんなで同時にチャレンジ（`src/platform/kit/challenge.ts` の `challengeRules` と、画面 `src/platform/ui/ChallengeBoard.tsx` の `challengeGame`）：ラウンドごとに、みんなが同じ課題（シードで決まる）にそれぞれの画面で挑み、点（または時間）を送る。画面は「スタート」→ 3・2・1 → 課題 → みんなを待つ（それまでのラウンドの点の表）をくり返す。今のラウンドの点は、みんなが終わるまで見せない。ゲームは課題の画面（`Play`。終わったら点を1回だけ返す）と、CPU の点の決め方を書く。のこり時間の棒 `TimeBar`・制限時間 `useTimeLimit`・経過時間 `useClock` も使える。「時間内に問題にどんどん答える」ゲームは `src/platform/ui/QuizPlay.tsx` の `quizPlay`（問題の作り方と見せ方だけ書く）で `Play` を作れる
 - 同時に操作するゲームは `getActors`（今操作できる席の一覧）を返す。基盤は、この中の CPU の席に CPU の手を打たせ、下のメニューの「あなたの番」もこれで決める
-- 小さな絵は、ゲームの画面の中に SVG で書いてよい（絵文字は使わない）
+- 小さな絵は、ゲームの画面の中に SVG で書いてよい（絵文字は使わない）。いろいろなゲームで使える共通の絵（いぬ・ねこ・りんごなど。ひらがなの名前つき）は `src/platform/ui/Pictures.tsx` の `PICTURES`・`PictureArt`
 
 ### 2.2 対戦の同期方式
 
@@ -208,3 +208,16 @@
 | ふねさがし | `battleship` | [games/board.md#battleship](games/board.md#battleship) |
 | かべおきレース | `walls` | [games/board.md#walls](games/board.md#walls) |
 | サイコロ合戦 | `dicewar` | [games/dice.md#dicewar](games/dice.md#dicewar) |
+| はやおし | `hayaoshi` | [games/action.md#hayaoshi](games/action.md#hayaoshi) |
+| まとあて | `darts` | [games/action.md#darts](games/action.md#darts) |
+| だるまさんがころんだ | `daruma` | [games/action.md#daruma](games/action.md#daruma) |
+| フルーツキャッチ | `fruit` | [games/action.md#fruit](games/action.md#fruit) |
+| ジャンプでよけて | `runner` | [games/action.md#runner](games/action.md#runner) |
+| ブロックくずし | `breakout` | [games/action.md#breakout](games/action.md#breakout) |
+| えあわせかるた | `karuta` | [games/action.md#karuta](games/action.md#karuta) |
+| なかまはずれ | `odd` | [games/brain.md#odd](games/brain.md#odd) |
+| かぞえてみよう | `count` | [games/brain.md#count](games/brain.md#count) |
+| どのカップ？ | `shell` | [games/brain.md#shell](games/brain.md#shell) |
+| どこにあった？ | `spatial` | [games/brain.md#spatial](games/brain.md#spatial) |
+| めいろきょうそう | `maze` | [games/brain.md#maze](games/brain.md#maze) |
+| ライトけし | `lights` | [games/brain.md#lights](games/brain.md#lights) |
