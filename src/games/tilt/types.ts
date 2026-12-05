@@ -10,16 +10,6 @@ export interface Point {
   y: number;
 }
 
-/** 近道（本道の、となり合う2か所をまっすぐつなぐ細い橋） */
-export interface Shortcut {
-  from: Point;
-  to: Point;
-  /** 道幅（近くなる分が多いほどせまい） */
-  width: number;
-  /** 本道を通るより、どれだけ近いか（道の長さ） */
-  saves: number;
-}
-
 /** ダッシュ板（乗ると、矢印の向きにいきおいがつく） */
 export interface Boost extends Point {
   /** 向き（長さ1） */
@@ -27,48 +17,42 @@ export interface Boost extends Point {
   dy: number;
 }
 
-/** ワープ（入口に入ると出口へ飛ぶ。出口からは入れない） */
-export interface Warp {
-  from: Point;
-  to: Point;
-}
-
 /**
- * コース。横の幅が 1、縦が HEIGHT（engine.ts）。y は下向き。
- * 草原の中の道で、道の外（草むら）ではボールがおそくなる。本道のほかに、細い近道がある
+ * コース（ひとまわりの道）。横の幅が 1、縦が HEIGHT（engine.ts）。y は下向き。
+ * 道のまわりは草むら（ボールがおそくなる）、その外は森（入れない）
  */
 export interface Course {
-  /** 本道のまん中の線（スタートからゴールまで、ほぼ等間隔の点） */
+  /** 道のまん中の線。path[0] がスタート・ゴールの線で、ほぼ等間隔の点で一周する（最後の点は path[0] と同じ） */
   path: Point[];
-  /** 本道の道幅 */
+  /** 道幅 */
   width: number;
-  shortcuts: Shortcut[];
   /** ダッシュ板 */
   boosts: Boost[];
-  /** 氷の道（本道の path の何番めから何番めまで）。すべって、思うように止まれない */
+  /** 氷の道（path の何番めから何番めまで）。すべって、思うように止まれない */
   ice: { from: number; to: number }[];
   /** じゃまなくい（当たるとはね返る） */
   bumpers: Point[];
-  warps: Warp[];
+  /** アイテムの箱（通ると、アイテムを1つもらえる） */
+  itemBoxes: Point[];
   ballR: number;
-  goalR: number;
+  /** スタートの場所（スタート・ゴールの線の少し手前） */
   start: Point;
-  goal: Point;
 }
+
+/** アイテム。dash：自分がビューンと速くなる、mud：うしろにどろを落とす、thunder：前を走る人をおそくする */
+export type ItemKind = "dash" | "mud" | "thunder";
 
 /** 遊んだ記録（それぞれの端末ではかって、場所の知らせといっしょに送る） */
 export interface TiltStats {
   /** 草むらにいた時間（ミリ秒） */
   grass: number;
-  /** 通った近道の数 */
-  shortcuts: number;
   /** くいに当たった回数 */
   bumps: number;
   /** ダッシュ板に乗った回数 */
   boosts: number;
-  /** ワープした回数 */
-  warps: number;
-  /** 本道のどこまで進んだか（0〜100） */
+  /** アイテムを使った回数 */
+  items: number;
+  /** どこまで進んだか（0〜1000。1000 で3周） */
   progress: number;
 }
 
@@ -81,10 +65,16 @@ export interface TiltState {
   ready: boolean[];
   /** 席ごとの最後に知らされたボールの場所 */
   pos: Point[];
-  /** ゴールした人（席）とタイム（ミリ秒） */
+  /** 3周した人（席）とタイム（ミリ秒） */
   winner: { seat: number; ms: number } | null;
   /** 席ごとの最後に知らされた記録 */
   stats: (TiltStats | null)[];
+  /** コースに落ちているどろ（当たると少しのあいだおそくなり、どろは消える） */
+  muds: { id: number; x: number; y: number; by: number }[];
+  /** 次に落とすどろの番号 */
+  nextMud: number;
+  /** これまでに使われた「かみなり」（使った人の席）。画面は新しく増えたものを見て、効きめを出す */
+  thunders: number[];
 }
 
 export type TiltAction =
@@ -92,5 +82,11 @@ export type TiltAction =
   | { type: "ready" }
   /** 自分のボールの場所を知らせる（ほかの人の画面に出す） */
   | { type: "pos"; x: number; y: number; st?: TiltStats }
-  /** 穴に入れた */
-  | { type: "goal"; ms: number; st?: TiltStats };
+  /** 3周した */
+  | { type: "goal"; ms: number; st?: TiltStats }
+  /** どろを落とした */
+  | { type: "mud"; x: number; y: number }
+  /** どろに当たった（どろは消える） */
+  | { type: "hit"; id: number }
+  /** かみなりを使った */
+  | { type: "thunder" };
