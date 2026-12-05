@@ -781,8 +781,6 @@ export function OnlinePlay(props: Props) {
               <span className="name-note">ゲームの中で、あなたのこまや札がこの色になります</span>
             </fieldset>
           </div>
-          <p className="online-text">どの画面から選んでも、みんなの画面に反映されます</p>
-
 
           <ChoiceGroup<GameCategory>
             legend="ゲームの種類"
