@@ -23,7 +23,9 @@
 - `src/platform/`：ゲームに依存しない基盤
   - `types.ts`：ゲームモジュールの規約 `GameModule`（新しいゲームはこれを満たす）
   - `registry.ts`：ゲーム一覧 `GAMES`（新しいゲームはここに1行足す）
-  - `ui/`：ゲーム画面で使う共通の部品（降参ボタン `ResignButton`、選ぶボタンの列 `ChoiceGroup`、3人以上でも使える遊ぶ人の欄 `PlayerPanel`（`PlayerChips`・`MyBar`）。席の色は `styles.css` の `--seat0`〜`--seat5`）
+  - `ui/`：ゲーム画面で使う共通の部品（降参ボタン `ResignButton`、選ぶボタンの列 `ChoiceGroup`、サイコロの絵 `Die`、3人以上でも使える遊ぶ人の欄 `PlayerPanel`（`PlayerChips`・`MyBar`）。席の色は `styles.css` の `--seat0`〜`--seat5`）
+  - `random.ts`：シードから決まる乱数 `seededRandom`・`mixSeed`、並べかえ `shuffled`、サイコロの目 `dieRoll`（どれも決定的）
+  - `ranking.ts`：点数の多い人（少ない人）の勝ちの結果と順位 `rankResult`
   - `session.ts`：ゲーム＝開始オプション＋シード＋履歴。`replay` で履歴から状態を再現
   - `online/OnlinePlay.tsx`：部屋に入ってからの画面（ゲーム選択 ⇄ ゲーム中。画面は「トップ」「ゲーム選択」「ゲーム中」の3つで、一度に1つずつしか移らない。`docs/spec.md` の 2.7）。結果の画面・スタンプ・「もう一度」（みんなが押したら始まる）もここで、どのゲームにも共通
   - `online/link.ts`：部屋への WebSocket と WebRTC（DataChannel）。中継役（hub。部屋のサーバーが決め、出たら引き継ぐ）にみんながつながる星形（部屋は6人まで）。中継役は通信の裏方で、画面やできることは部屋の人みんな同じ
@@ -37,6 +39,13 @@
 - `src/games/reversi/`：リバーシ（ひとりなら CPU と。CPU は `cpu.ts`。いぬねこ将棋も同じ）
 - `src/games/tilt/`：ころころレース（スマホの傾きセンサーでボールを転がし、森の中のひとまわりの道を3周するレース。ギミックと「？」の箱のアイテム（ダッシュ・うんち・かみなり）がある。道のまわりは草むらでおそくなり、その外は森で入れない。1〜6人が同時に遊ぶ。周回は `lapStep`、ボールの動きは `engine.ts` の `stepBall`）
 - `src/games/boxes/`：はこ取り（2〜4人で順番に線を引き、はこを取り合う。席の数を `seats: { min: 2, max: 4 }` で選べ、足りない分やゲーム選択の「CPU」で選んだ分は CPU（`cpu.ts`））
+- 2〜4人の順番のゲーム（どれも `seats: { min: 2, max: 4 }`・`usesNames`・`PlayerPanel`・CPU あり。盤は縦長）：
+  - `src/games/pairs/`：ペアさがし（カードを2枚めくって同じ絵をそろえる。絵は `art/`）
+  - `src/games/sugoroku/`：わんにゃんすごろく（サイコロでマスを進むレース。しかけのマスはシードで決まる）
+  - `src/games/paint/`：いろぬり陣地（色をえらんで陣地を広げる）
+  - `src/games/connect/`：つなげて4（こまを落として4つならべる）
+  - `src/games/cards/`：カードだし（色か数が同じカードを出して手札をなくす）
+  - `src/games/yacht/`：サイコロ役づくり（5つのサイコロで役を作って点を競う）
 - `tests/`：`npm test` で実行（`tsx` で動く純粋なロジックだけを読み込むこと。React や `import.meta.glob` を使うファイルを読むと失敗する）
 
 # ゲームを追加するとき

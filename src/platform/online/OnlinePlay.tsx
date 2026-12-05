@@ -646,6 +646,7 @@ export function OnlinePlay(props: Props) {
 
           <ChoiceGroup
             legend="ゲーム"
+            columns={2}
             choices={GAMES.map((g) => ({
               value: g.id,
               label: (

@@ -1,0 +1,45 @@
+/* ---- わんにゃんすごろく：芝生のマスがじぐざぐにつながる。こまは席の色 ---- */
+.sugoroku { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+.sg-board { position: relative; display: grid; gap: 4px; padding: 6px; border-radius: 16px; background: #b9d98a; grid-auto-rows: 1fr; grid-auto-columns: 1fr; }
+.sg-cell {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  border-radius: 10px;
+  background: #fffdf2;
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1.1;
+  text-align: center;
+  color: var(--ink);
+  overflow: hidden;
+}
+.sg-cell small { color: var(--ink-dim); font-weight: 500; }
+.sg-start { background: #fff; border: 3px solid var(--ink); }
+.sg-goal { background: #ffe7a8; border: 3px solid var(--p0-ink); }
+.sg-goal img { width: 60%; max-height: 60%; }
+.sg-go { background: #d6f0d0; color: #2f6b22; }
+.sg-back { background: #fbd9d3; color: #8a2a1c; }
+.sg-rest { background: #e3e3ef; color: #4a4a6a; }
+.sg-again { background: #fff2b8; color: #8a6a00; }
+.sg-token {
+  position: absolute;
+  width: 9%;
+  aspect-ratio: 1 / 1;
+  min-width: 22px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: var(--seat);
+  border: 3px solid #fff;
+  box-shadow: 0 3px 0 rgba(38, 50, 79, 0.35);
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 700;
+  transition: left 0.5s ease, top 0.5s ease;
+  pointer-events: none;
+}
+.sg-token.is-moved { z-index: 1; }
+.sg-roll { flex: none; display: flex; align-items: center; gap: 10px; padding: 4px 4px; }
+.sg-last { flex: 1; margin: 0; font-size: 0.8rem; line-height: 1.35; color: var(--ink-dim); }
