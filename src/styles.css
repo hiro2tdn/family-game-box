@@ -14,13 +14,15 @@
   --p1: #3f7fc8;         /* ねこ：青 */
   --p1-ink: #1d4f8c;
   --alert: #d4463c;
-  /* 部屋の人がえらべる色（色0〜5。src/platform/colors.ts の COLORS と同じならび） */
+  /* 部屋の人がえらべる色（色0〜7。src/platform/online/sync.ts の COLOR_NAMES と同じならび） */
   --color0: #ec9a22;
   --color1: #3f7fc8;
   --color2: #d0508e;
   --color3: #3a9a5c;
   --color4: #8a5cc8;
   --color5: #2a9fa8;
+  --color6: #d4463c;
+  --color7: #8b6440;
   /*
    * 席の色（席0〜3。PlayerPanel やゲームの絵で使う）。ゲーム中は、その席の人がえらんだ色に
    * 基盤（OnlinePlay）が置きかえる。ゲームは席の番号の色（seat-cN / var(--seatN)）を使えばよい
@@ -164,7 +166,7 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 .profile { display: grid; gap: 14px; padding: 14px; border-radius: 16px; background: rgba(255, 255, 255, 0.7); }
 .color-field { border: 0; margin: 0; padding: 0; display: grid; gap: 8px; }
 .color-field legend { padding: 0; margin-bottom: 8px; }
-.color-choices { display: flex; flex-wrap: wrap; gap: 10px; }
+.color-choices { display: grid; grid-template-columns: repeat(4, 42px); gap: 12px 14px; }
 .color-choice {
   width: 42px;
   height: 42px;

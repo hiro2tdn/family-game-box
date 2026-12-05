@@ -23,7 +23,7 @@
 - `src/platform/`：ゲームに依存しない基盤
   - `types.ts`：ゲームモジュールの規約 `GameModule`（新しいゲームはこれを満たす）
   - `registry.ts`：ゲーム一覧 `GAMES`（新しいゲームはここに1行足す）
-  - `ui/`：ゲーム画面で使う共通の部品（降参ボタン `ResignButton`、選ぶボタンの列 `ChoiceGroup`、サイコロの絵 `Die`、スタンプの絵 `stamps/`（スタンプごとに別の絵）、3人以上でも使える遊ぶ人の欄 `PlayerPanel`（`PlayerChips`・`MyBar`）。席の色は `styles.css` の `--seat0`〜`--seat5`。ゲーム中は基盤がその席の人のえらんだ色（`--color0`〜`5`）に置きかえるので、ゲームは席の番号の色を使うだけでよい）
+  - `ui/`：ゲーム画面で使う共通の部品（降参ボタン `ResignButton`、選ぶボタンの列 `ChoiceGroup`、サイコロの絵 `Die`、スタンプの絵 `stamps/`（スタンプごとに別の絵）、3人以上でも使える遊ぶ人の欄 `PlayerPanel`（`PlayerChips`・`MyBar`）。席の色は `styles.css` の `--seat0`〜`--seat5`。ゲーム中は基盤がその席の人のえらんだ色（`--color0`〜`7`）に置きかえるので、ゲームは席の番号の色を使うだけでよい）
   - `random.ts`：シードから決まる乱数 `seededRandom`・`mixSeed`、並べかえ `shuffled`、サイコロの目 `dieRoll`（どれも決定的）
   - `ranking.ts`：点数の多い人（少ない人）の勝ちの結果と順位 `rankResult`
   - `session.ts`：ゲーム＝開始オプション＋シード＋履歴。`replay` で履歴から状態を再現

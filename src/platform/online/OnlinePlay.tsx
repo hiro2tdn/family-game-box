@@ -1077,7 +1077,7 @@ export function OnlinePlay(props: Props) {
   );
 }
 
-/** 色の丸（えらべる色 --color0〜5） */
+/** 色の丸（えらべる色 --color0〜7） */
 const dotStyle = (c: number): CSSProperties => (isColor(c) ? { background: `var(--color${c})` } : {});
 
 /** ゲーム中の席の色：席 i の色（--seat{i}）を、その席の人がえらんだ色にする。ゲームは席の色を使うだけでよい */

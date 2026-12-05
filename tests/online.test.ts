@@ -244,7 +244,7 @@ test("席の色：人の席はその人の色、CPU の席は残りの色", () =
 test("保存したゲームの席の色は、正しいときだけ残す", () => {
   const session = makeSession("boxes", {}, 1, 2);
   assert.deepEqual(normalizeMatch({ session, seats: [0, 1], colors: [3, 1] })?.colors, [3, 1]);
-  assert.equal(normalizeMatch({ session, seats: [0, 1], colors: [3, 7] })?.colors, undefined);
+  assert.equal(normalizeMatch({ session, seats: [0, 1], colors: [3, 8] })?.colors, undefined);
 });
 
 done();

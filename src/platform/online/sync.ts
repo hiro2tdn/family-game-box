@@ -281,8 +281,8 @@ export function againReady(match: Match, present: readonly MemberId[], votes: re
   return need.length > 0 && need.every((m) => votes.includes(m));
 }
 
-/** えらべる色の名前（色の番号の順。styles.css の --color0〜5 と同じならび） */
-export const COLOR_NAMES = ["オレンジ", "あお", "ピンク", "みどり", "むらさき", "みずいろ"] as const;
+/** えらべる色の名前（色の番号の順。styles.css の --color0〜7 と同じならび） */
+export const COLOR_NAMES = ["オレンジ", "あお", "ピンク", "みどり", "むらさき", "みずいろ", "あか", "ちゃいろ"] as const;
 
 /** 色の番号か */
 export function isColor(c: unknown): c is number {
