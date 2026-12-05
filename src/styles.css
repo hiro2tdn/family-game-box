@@ -211,6 +211,31 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 .result-details { margin: -8px 0 16px; padding: 0; list-style: none; font-size: 0.78rem; line-height: 1.5; color: var(--ink-dim); text-align: left; }
 .result-details li + li { margin-top: 4px; }
 .result-back { display: block; margin: 8px auto 0; font-size: 0.9em; }
+/* 結果：もう一度したい人と、スタンプ */
+.result { max-height: calc(100% - 8px); overflow-y: auto; }
+.again-list { display: flex; flex-direction: column; gap: 4px; margin: -6px 0 12px; padding: 0; list-style: none; font-size: 0.85rem; text-align: left; }
+.again-list li { display: flex; align-items: baseline; gap: 8px; padding: 4px 10px; border-radius: 10px; background: rgba(38, 50, 79, 0.06); }
+.again-list li.is-yes { background: #e3f4e1; }
+.again-name { font-weight: 700; min-width: 4em; }
+.again-state { color: var(--ink-dim); font-weight: 700; }
+.again-list li.is-yes .again-state { color: #2f7a3b; }
+.again-stamp { margin-left: auto; font-size: 0.78rem; color: var(--ink-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stamp-picker { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 0 0 14px; }
+.stamp-btn {
+  display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 2px; border-radius: 12px;
+  border: 2px solid var(--ink); background: #fffaf0; font: inherit; font-size: 0.72rem; font-weight: 700; color: var(--ink); cursor: pointer;
+}
+.stamp-btn img { width: 30px; height: 30px; }
+.stamp-btn:active { transform: scale(0.95); }
+/* 届いたスタンプ：盤の上のほうに少しのあいだ出す */
+.stamp-bubbles { position: absolute; z-index: 12; top: 8px; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; }
+.stamp-bubble {
+  display: flex; align-items: center; gap: 8px; padding: 6px 14px 6px 8px; border-radius: 999px; background: #fff; border: 2px solid var(--ink);
+  box-shadow: 0 4px 10px rgba(38, 50, 79, 0.2); font-weight: 700; animation: appear 250ms ease-out;
+}
+.stamp-bubble img { width: 34px; height: 34px; }
+.stamp-bubble span { display: flex; flex-direction: column; line-height: 1.2; }
+.stamp-bubble small { font-size: 0.7rem; color: var(--ink-dim); }
 /* 結果を小さくしたとき：盤の下の帯（盤に重ねない） */
 .result-bar {
   flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px;
