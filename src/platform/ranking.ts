@@ -6,7 +6,7 @@ import type { GameResult } from "./types";
  * - 1位が何人かいるときは、その人たちみんなの勝ち（winners）
  * - 全員が同じ点なら引き分け
  * くわしい記録（details）に「1位　名前　5こ」のような順位を1人1行で出す。
- * lowerWins なら、点の少ない人が上（例：手札の残りが少ない人）
+ * lowerWins なら、点の少ない人が上（例：手札の残りが少ない人）。format で点の見せ方を変えられる（例：小数1けた）
  */
 export function rankResult(
   scores: number[],
@@ -14,12 +14,13 @@ export function rankResult(
   unit: string,
   reason: string,
   lowerWins = false,
+  format: (score: number) => string = String,
 ): GameResult {
   const key = (s: number) => (lowerWins ? -s : s);
   const best = Math.max(...scores.map(key));
   const top = scores.map((s, i) => (key(s) === best ? i : -1)).filter((i) => i >= 0);
   const order = scores.map((s, i) => ({ s, i })).sort((a, b) => key(b.s) - key(a.s) || a.i - b.i);
-  const details = order.map(({ s, i }) => `${scores.filter((x) => key(x) > key(s)).length + 1}位　${label(i)}　${s}${unit}`);
+  const details = order.map(({ s, i }) => `${scores.filter((x) => key(x) > key(s)).length + 1}位　${label(i)}　${format(s)}${unit}`);
   if (top.length === scores.length) return { winner: null, reason, details };
   if (top.length === 1) return { winner: top[0], reason, details };
   return { winner: null, winners: top, reason, details };

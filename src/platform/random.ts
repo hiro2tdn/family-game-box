@@ -33,3 +33,8 @@ export function shuffled<T>(list: readonly T[], rand: () => number): T[] {
 export function dieRoll(seed: number, count: number): number {
   return 1 + Math.floor(seededRandom(mixSeed(seed, count))() * 6);
 }
+
+/** サイコロを n こふった目（seed で決まる） */
+export function diceRoll(seed: number, n: number): number[] {
+  return Array.from({ length: n }, (_, i) => dieRoll(seed, i));
+}

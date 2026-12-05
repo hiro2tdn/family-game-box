@@ -7,6 +7,7 @@ import type { TiltAction, TiltOptions, TiltState } from "./types";
 export const tilt = defineGame<TiltState, TiltAction, TiltOptions>({
   id: "tilt",
   name: "ころころレース",
+  category: "action",
   description: "スマホを傾けてボールをころがすレース。ひとまわりの道を3周した人の勝ち。「？」の箱でアイテム（ダッシュ・うんち・かみなり）がもらえるよ（1〜6人。みんな同時に）",
   minPlayers: 1,
   maxPlayers: 6,

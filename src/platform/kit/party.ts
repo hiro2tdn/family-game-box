@@ -1,0 +1,47 @@
+/**
+ * 2〜4人で遊ぶゲーム（パーティーゲーム）の共通の決まり。
+ * 新しいゲームは rules.ts で `...partyRules()` を書くと、人数・CPU・呼び名の設定がそろう
+ */
+
+/** 席の呼び名（名前を入れていない席・CPU の席）。席の色（styles.css の --seat0〜5）の名前 */
+export const SEAT_NAMES = ["オレンジ", "あお", "ピンク", "みどり", "むらさき", "みずいろ"];
+
+/** 席 i の呼び名（入力した名前があればそれ） */
+export const labelOf = (names: readonly string[], i: number): string => names[i] || SEAT_NAMES[i] || `${i + 1}ばん`;
+
+/** 席の数を範囲に収める */
+export const clampSeats = (players: number, min = 2, max = 4): number => Math.max(min, Math.min(max, players));
+
+/** 席の数と呼び名（どのパーティーゲームの状態にも入れる） */
+export interface PartyBase {
+  players: number;
+  names: string[];
+}
+export function partyBase(players: number, names: readonly string[], min = 2, max = 4): PartyBase {
+  const n = clampSeats(players, min, max);
+  return { players: n, names: Array.from({ length: n }, (_, i) => names[i] ?? "") };
+}
+
+/** 次の席（番をまわす） */
+export const nextSeat = (s: { players: number }, seat: number): number => (seat + 1) % s.players;
+
+/** 席 seat から見た、ほかの席（番の順） */
+export const othersOf = (players: number, seat: number): number[] =>
+  Array.from({ length: players - 1 }, (_, i) => (seat + 1 + i) % players);
+
+/**
+ * パーティーゲームの共通の設定：部屋の1〜max人で遊べて、足りない席は CPU（ゲーム選択の「CPU」でふやせる）。
+ * 遊ぶ人の名前を呼び名に使う
+ */
+export function partyRules(min = 2, max = 4) {
+  return {
+    minPlayers: 1,
+    maxPlayers: max,
+    seats: { min, max },
+    usesNames: true,
+    playerNames: SEAT_NAMES.slice(0, max),
+  };
+}
+
+/** 共通の遊び方の最後の1行 */
+export const PARTY_HOWTO = "人が足りないときや、もっと大ぜいで遊びたいときは CPU を入れられます。順番はゲームのはじめにランダムで決まります。";

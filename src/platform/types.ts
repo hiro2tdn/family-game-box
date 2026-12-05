@@ -60,6 +60,8 @@ export interface GameModule<S = unknown, A = unknown, O = unknown> {
   id: string;
   name: string;
   description: string;
+  /** ゲームの種類（任意。ゲーム選択とトップページで、種類ごとに分けて出す。省略は「定番」） */
+  category?: GameCategory;
   /** 遊び方（トップページの「遊べるゲーム」に箇条書きで出す。任意） */
   howToPlay?: string[];
   /** 席ごとの呼び名（任意。省略時は「先手」「後手」。例：いぬねこ将棋は「いぬ」「ねこ」） */
@@ -96,6 +98,11 @@ export interface GameModule<S = unknown, A = unknown, O = unknown> {
   /** 次に指す席番号（みんなが同時に動くゲームでは -1） */
   getTurn(state: S): number;
   /**
+   * 今操作できる席の一覧（任意。みんなが同時にえらぶゲームで使う）。
+   * あれば、CPU の席がこの中にいるとき基盤が cpuAction を呼ぶ（getTurn より優先）。下のメニューの「あなたの番」もこれで決める
+   */
+  getActors?(state: S): number[];
+  /**
    * 鳴らさない手（任意）。true を返した手は、履歴に足しても「コツ」の音を鳴らさない
    * （例：ころころレースのボールの位置の知らせ。何度も送るので）
    */
@@ -106,6 +113,30 @@ export interface GameModule<S = unknown, A = unknown, O = unknown> {
   Board: ComponentType<BoardProps<S, A>>;
   /** 開始オプションの選択UI（任意） */
   OptionsEditor?: ComponentType<OptionsEditorProps<O>>;
+}
+
+/** ゲームの種類（ゲーム選択とトップページの分け方）。ならびはこの順 */
+export const CATEGORIES = [
+  { id: "classic", name: "定番" },
+  { id: "board", name: "盤・陣取り" },
+  { id: "cards", name: "カード" },
+  { id: "dice", name: "サイコロ・運" },
+  { id: "mind", name: "かけひき" },
+  { id: "words", name: "ことば・お絵かき" },
+  { id: "action", name: "はやさ・アクション" },
+  { id: "brain", name: "あたま・記憶" },
+] as const;
+export type GameCategory = (typeof CATEGORIES)[number]["id"];
+
+/**
+ * ゲームのルールの部分（画面を除いたもの）。React も CSS も使わないので、テストからそのまま読める。
+ * ゲームは src/games/<id>/rules.ts にこれを書き、index.ts で画面とあわせる（defineGame({ ...rules, Board })）
+ */
+export type GameRules<S = unknown, A = unknown, O = unknown> = Omit<GameModule<S, A, O>, "Board" | "OptionsEditor">;
+
+/** 型引数を保ったままルールを定義するためのヘルパー */
+export function defineRules<S, A, O>(r: GameRules<S, A, O>): GameRules<S, A, O> {
+  return r;
 }
 
 /** 型引数を保ったままモジュールを定義するためのヘルパー */
