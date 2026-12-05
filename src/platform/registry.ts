@@ -122,8 +122,8 @@ export function findGame(id: string): AnyGameModule | undefined {
   return GAMES.find((g) => g.id === id);
 }
 
-/** ゲームの種類（省略したゲームは「定番」） */
-export const categoryOf = (g: AnyGameModule): GameCategory => g.category ?? "classic";
+/** ゲームの種類 */
+export const categoryOf = (g: AnyGameModule): GameCategory => g.category;
 
 /** その種類のゲーム（一覧の順） */
 export const gamesOf = (c: GameCategory): AnyGameModule[] => GAMES.filter((g) => categoryOf(g) === c);

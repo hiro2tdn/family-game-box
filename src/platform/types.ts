@@ -60,8 +60,8 @@ export interface GameModule<S = unknown, A = unknown, O = unknown> {
   id: string;
   name: string;
   description: string;
-  /** ゲームの種類（任意。ゲーム選択とトップページで、種類ごとに分けて出す。省略は「定番」） */
-  category?: GameCategory;
+  /** ゲームの種類（ゲーム選択とトップページで、種類ごとに分けて出す） */
+  category: GameCategory;
   /** 遊び方（トップページの「遊べるゲーム」に箇条書きで出す。任意） */
   howToPlay?: string[];
   /** 席ごとの呼び名（任意。省略時は「先手」「後手」。例：いぬねこ将棋は「いぬ」「ねこ」） */
@@ -117,7 +117,6 @@ export interface GameModule<S = unknown, A = unknown, O = unknown> {
 
 /** ゲームの種類（ゲーム選択とトップページの分け方）。ならびはこの順 */
 export const CATEGORIES = [
-  { id: "classic", name: "定番" },
   { id: "duo", name: "2人で対戦" },
   { id: "board", name: "盤・陣取り" },
   { id: "cards", name: "カード" },
