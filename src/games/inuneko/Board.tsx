@@ -62,7 +62,7 @@ function Hand({
   rotate: boolean;
   /** 持ち駒を上下逆さに描く（オンライン対戦で相手の持ち駒を表示するとき） */
   piecesUpsideDown: boolean;
-  /** この欄に投了ボタンを出すか（オンライン対戦では自分の欄だけ） */
+  /** この欄に降参ボタンを出すか（オンライン対戦では自分の欄だけ） */
   canResign: boolean;
   label: string;
   selection: Selection;

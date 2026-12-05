@@ -1,6 +1,6 @@
 import type { AnyGameModule, GameResult } from "./types";
 
-/** 通信・保存の対象になるのは「開始条件＋指し手の履歴」だけ。 */
+/** 通信・保存の対象になるのは「開始条件＋操作の履歴」だけ。 */
 export type LogEntry =
   | { kind: "action"; player: number; action: unknown }
   | { kind: "resign"; player: number };
@@ -38,9 +38,9 @@ export function replay(game: AnyGameModule, session: Session): Replayed {
   for (const entry of session.log) {
     if (result) break;
     if (entry.kind === "resign") {
-      // 2人なら相手の勝ち。3人以上なら、投了した人以外みんなの勝ち
+      // 2人なら相手の勝ち。3人以上なら、降参した人以外みんなの勝ち
       const others = Array.from({ length: n }, (_, i) => i).filter((i) => i !== entry.player);
-      result = n === 2 ? { winner: others[0], reason: "投了" } : { winner: null, winners: others, reason: "投了" };
+      result = n === 2 ? { winner: others[0], reason: "降参" } : { winner: null, winners: others, reason: "降参" };
       break;
     }
     const r = game.applyAction(state, entry.action, entry.player);
@@ -51,7 +51,7 @@ export function replay(game: AnyGameModule, session: Session): Replayed {
   return { state, result, error: null };
 }
 
-/** 指し手を検証して履歴に追加する。不正なら理由を返す。 */
+/** 操作を検証して履歴に追加する。不正なら理由を返す。 */
 export function tryAppend(
   game: AnyGameModule,
   session: Session,

@@ -52,7 +52,7 @@ const STAMP_SHOW_MS = 3500;
 export interface OnlineSave {
   code: string;
   token: string | null;
-  /** 対局中なら、その対局（ゲーム選択をしている間は null） */
+  /** ゲーム中なら、そのゲーム（ゲーム選択をしている間は null） */
   match: Match | null;
 }
 
@@ -69,7 +69,7 @@ interface Props {
 
 const defaultLobby = (): Lobby => ({ gameId: GAMES[0].id, options: GAMES[0].defaultOptions, hostSeat: "random" });
 
-/** 受け取った（保存してあった）対局が、この端末で再現できるなら、その対局 */
+/** 受け取った（保存してあった）ゲームが、この端末で再現できるなら、そのゲーム */
 export function validMatch(m: unknown): Match | null {
   const match = normalizeMatch(m);
   if (!match) return null;
@@ -119,7 +119,7 @@ export function OnlinePlay(props: Props) {
       : defaultLobby(),
   );
   const [message, setMessage] = useState<string | null>(null);
-  /** 下のメニューで確かめている操作（部屋を出る／対局の途中でゲーム選択に戻る） */
+  /** 下のメニューで確かめている操作（部屋を出る／ゲームの途中でゲーム選択に戻る） */
   const [confirm, setConfirm] = useState<"exit" | "quit" | null>(null);
   const [lostAt, setLostAt] = useState<number | null>(null);
   const [now, setNow] = useState(Date.now());
@@ -246,7 +246,7 @@ export function OnlinePlay(props: Props) {
           const m = validMatch(msg.match);
           if (!m) return;
           if (host && cur && !replay(findGame(cur.session.gameId)!, cur.session).result && cur.session.seed !== m.session.seed) {
-            // host がすでに別の対局を始めていたら、host の対局にそろえる
+            // host がすでに別のゲームを始めていたら、host のゲームにそろえる
             link.send({ t: "sync", match: cur }, from);
             return;
           }
@@ -296,20 +296,20 @@ export function OnlinePlay(props: Props) {
           const kind = classifyEntry(cur.session.log, msg.index, msg.entry);
           if (kind === "duplicate") return;
           if (kind === "conflict" && !host) {
-            // host と順番が食い違った：host の対局を送ってもらう
+            // host と順番が食い違った：host のゲームを送ってもらう
             link.send({ t: "need-sync" }, from);
             return;
           }
           const r = kind === "gap" ? null : tryAppend(g, cur.session, msg.entry);
           if (!r || !r.ok) {
-            // 食い違い：host は正しい対局を送り返し、guest は送り直しを求める
+            // 食い違い：host は正しいゲームを送り返し、guest は送り直しを求める
             link.send(host ? { t: "sync", match: cur } : { t: "need-sync" }, from);
             return;
           }
           const next = { ...cur, session: r.session };
           setMatch(next);
           if (host) {
-            // 同時に送られた手（conflict）は後ろに足し、送った人には順番を直した対局全体を送り返す
+            // 同時に送られた手（conflict）は後ろに足し、送った人には順番を直したゲーム全体を送り返す
             share({ t: "entry", index: cur.session.log.length, entry: msg.entry }, from);
             if (kind === "conflict") link.send({ t: "sync", match: next }, from);
           }
@@ -359,7 +359,7 @@ export function OnlinePlay(props: Props) {
   const game = useMemo(() => (match ? findGame(match.session.gameId) : undefined), [match]);
   const replayed = useMemo(() => (game && match ? replay(game, match.session) : null), [game, match]);
   const result = replayed?.result ?? null;
-  // 結果は、盤の動きが終わって少ししてから出す（最後の一手を見られるように）。「盤面を見る」で小さくできる
+  // 結果は、盤の動きが終わって少ししてから出す（最後の一手を見られるように）。「画面を見る」で小さくできる
   const [boardBusy, setBoardBusy] = useState(false);
   const [resultReady, setResultReady] = useState(false);
   const [resultOpen, setResultOpen] = useState(true);
@@ -397,7 +397,7 @@ export function OnlinePlay(props: Props) {
       ? "通信が途切れました。つなぎ直しています…"
       : null;
 
-  // ---- 対局中の切断・退室 ----
+  // ---- ゲーム中の切断・退室 ----
   const players = match ? playersOf(match) : [];
   const goneInMatch = match && !result ? players.find((m) => gone.includes(m) && m !== me) : undefined;
   const hostGone = !isHost && gone.includes(HOST_MEMBER);
@@ -546,12 +546,12 @@ export function OnlinePlay(props: Props) {
 
   const mySeat = match ? seatOfMember(match, me) : null;
   const matchLabels = match && game ? seatLabels(props.labelsOf(game), match.session.names) : [];
-  /** 対局をやめられるとき（自分が参加していて、まだ勝負がついていない） */
+  /** ゲームをやめられるとき（自分が参加していて、まだ勝負がついていない） */
   const canQuit = match !== null && mySeat !== null && !!replayed && !result && goneInMatch === undefined && !hostGone && !timedOut;
-  /** 対局した人は、下のメニューからゲーム選択に戻る（ゲームの画面からは部屋を出られない）。勝負がつく前は canQuit で確かめてから */
+  /** ゲームした人は、下のメニューからゲーム選択に戻る（ゲームの画面からは部屋を出られない）。勝負がつく前は canQuit で確かめてから */
   const canBack = match !== null && mySeat !== null && !canQuit;
 
-  /** ゲーム選択に戻る（みんなそろって戻る）。対局の途中なら by で誰がやめたかを伝える */
+  /** ゲーム選択に戻る（みんなそろって戻る）。ゲームの途中なら by で誰がやめたかを伝える */
   const backToSetup = (quit = false) => {
     if (!online) return;
     share(quit ? { t: "setup", by: me } : { t: "setup" });
@@ -559,7 +559,7 @@ export function OnlinePlay(props: Props) {
     setMatch(null);
   };
 
-  /** 今部屋にいる人で対局を始める（みんなの画面も対局に切り替わる） */
+  /** 今部屋にいる人でゲームを始める（みんなの画面もゲームに切り替わる） */
   const startMatch = (g: AnyGameModule, options: unknown) => {
     if (!online || !fitsPlayers(g, roster.length)) return;
     const seatCount = seatCountFor(g, roster.length);
@@ -611,7 +611,7 @@ export function OnlinePlay(props: Props) {
               </span>
             )}
           </span>
-          {/* 対局中は部屋を直接出られない。まず「ゲーム選択に戻る」でゲーム選択に戻る */}
+          {/* ゲーム中は部屋を直接出られない。まず「ゲーム選択に戻る」でゲーム選択に戻る */}
           {canQuit ? (
             <button className="btn-text" onClick={() => setConfirm("quit")} disabled={!online}>ゲーム選択に戻る</button>
           ) : canBack ? (
@@ -720,7 +720,7 @@ export function OnlinePlay(props: Props) {
     );
   }
 
-  // ---- 画面：対局 ----
+  // ---- 画面：ゲーム ----
   if (!game || !replayed) {
     return (
       <section className="online-center">
@@ -734,7 +734,7 @@ export function OnlinePlay(props: Props) {
   const labels = matchLabels.map((l, i) => (cpuSeats.includes(i) ? `${l}（CPU）` : l));
   const nameOf = nameOfMember;
 
-  // 対局の途中で入ってきた人：終わるまで待つ
+  // ゲームの途中で入ってきた人：終わるまで待つ
   if (mySeat === null) {
     return (
       <section className="play">
@@ -853,7 +853,7 @@ export function OnlinePlay(props: Props) {
             {againPlayers.length > 1 && <p className="again-note">みんなが「もう一度」を押すと、次のゲームが始まります</p>}
             {againPlayers.length > 1 && stampPicker(false)}
             <div className="button-row">
-              <button className="btn btn-quiet" onClick={() => setResultOpen(false)}>盤面を見る</button>
+              <button className="btn btn-quiet" onClick={() => setResultOpen(false)}>画面を見る</button>
               <button className="btn btn-primary" onClick={rematch} disabled={!canRematch || iWantAgain}>{againLabel}</button>
             </div>
             <button className="btn-text result-back" onClick={backToSelect} disabled={!canGoBack}>ゲーム選択に戻る</button>

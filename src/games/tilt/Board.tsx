@@ -366,7 +366,7 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<TiltSt
   // 自分の記録（ゲームの難しさを調べるため。場所の知らせといっしょに送る）
   const statRef = useRef({ grassMs: 0, bumps: 0, boosts: 0, items: 0 });
 
-  // 新しい対局（コースが変わった）ら、はじめから
+  // 新しいゲーム（コースが変わった）ら、はじめから
   useEffect(() => {
     ballRef.current = { ...course.start, vx: 0, vy: 0 };
     lapRef.current = startLap();

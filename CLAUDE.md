@@ -7,7 +7,7 @@
 - マージ方法は「Merge」（マージコミット）
 - 見た目や動きが変わる PR は、マージ前にプレビュー URL をブラウザで開いて確認する（スマホ幅 375px で）
 - やりとりは日本語。説明はユーザー目線のことばで
-- 基盤（部屋・ゲーム選択・結果など、どのゲームでも出る画面）のことばは「対局」ではなく「ゲーム」にする（レースなど対局でないゲームもあるため）。ゲームの中のことばは、そのゲームに合わせる
+- 画面のことばは、どのゲームでも同じ汎用的なことばにそろえる（将棋やリバーシのような盤のゲームも、レースも同じ）。「対局」→「ゲーム」、「投了」→「降参」、「盤面を見る」→「画面を見る」、「指し手」→「操作」、「局面」→「状態」・「並び」。スタンプ・「もう一度」・結果の画面などは基盤（`src/platform/online/OnlinePlay.tsx`）の共通の仕組みで、ゲームごとには作らない
 
 # プロジェクトの要点
 
@@ -23,9 +23,9 @@
 - `src/platform/`：ゲームに依存しない基盤
   - `types.ts`：ゲームモジュールの規約 `GameModule`（新しいゲームはこれを満たす）
   - `registry.ts`：ゲーム一覧 `GAMES`（新しいゲームはここに1行足す）
-  - `ui/`：ゲーム画面で使う共通の部品（投了ボタン `ResignButton`、選ぶボタンの列 `ChoiceGroup`）
-  - `session.ts`：対局＝開始オプション＋シード＋履歴。`replay` で履歴から局面を再現
-  - `online/OnlinePlay.tsx`：部屋に入ってからの画面（ゲーム選択 ⇄ ゲーム中。画面は「トップ」「ゲーム選択」「ゲーム中」の3つで、一度に1つずつしか移らない。`docs/spec.md` の 2.7）
+  - `ui/`：ゲーム画面で使う共通の部品（降参ボタン `ResignButton`、選ぶボタンの列 `ChoiceGroup`）
+  - `session.ts`：ゲーム＝開始オプション＋シード＋履歴。`replay` で履歴から状態を再現
+  - `online/OnlinePlay.tsx`：部屋に入ってからの画面（ゲーム選択 ⇄ ゲーム中。画面は「トップ」「ゲーム選択」「ゲーム中」の3つで、一度に1つずつしか移らない。`docs/spec.md` の 2.7）。結果の画面・スタンプ・「もう一度」（みんなが押したら始まる）もここで、どのゲームにも共通
   - `online/link.ts`：部屋への WebSocket と WebRTC（DataChannel）。部屋を作った人（host）にみんながつながる星形（部屋は6人まで）
   - `online/sync.ts`：送り合うメッセージの型と同期の決まり（純粋関数。テストあり）
 - `src/worker/`：Cloudflare Worker（`/api/rooms`、`/api/rooms/:code/ws`、`/api/ice`）と部屋の Durable Object（`room.ts`）。部屋のサーバーはゲームの中身を知らない
@@ -42,7 +42,7 @@
 
 1. `src/games/<id>/` に `GameModule` を満たすモジュールを作る（`name`・`description`・`howToPlay`・`playerNames`・開始オプションと `OptionsEditor`・`Board` など）
 2. `src/platform/registry.ts` の `GAMES` に1行足す。部屋の中のゲーム選択とトップページの「遊べるゲーム」に自動で並ぶ
-3. ルールは決定的に動くこと（乱数はシードから）。`Board` は `myPlayer`（自分の席）に合わせて向きを変え、手番表示と投了ボタン（`ResignButton` で `onResign` を呼ぶ。投了のないゲームでは置かない）を自分の側に置く。開始オプションの選択は `ChoiceGroup` で作れる。見た目は `src/games/<id>/style.css` に書く
+3. ルールは決定的に動くこと（乱数はシードから）。`Board` は `myPlayer`（自分の席）に合わせて向きを変え、手番表示と降参ボタン（`ResignButton` で `onResign` を呼ぶ。降参のないゲームでは置かない）を自分の側に置く。開始オプションの選択は `ChoiceGroup` で作れる。見た目は `src/games/<id>/style.css` に書く
 4. ルールのテストを `tests/` に足し（`tests/harness.ts` の `test`・`done` を使う）、`package.json` の `test` に追加する
 5. ゲームの仕様書を `docs/games/<id>.md` に書き（`docs/games/inuneko.md` を参考に）、`docs/spec.md` の第3章の一覧に足す
 

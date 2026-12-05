@@ -6,7 +6,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  /* 持ち駒の有無や投了の確認で高さが変わらないよう固定（盤がずれないように） */
+  /* 持ち駒の有無や降参の確認で高さが変わらないよう固定（盤がずれないように） */
   height: 72px;
   padding: 6px 12px;
   border-radius: 16px;

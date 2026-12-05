@@ -5,7 +5,7 @@ import { Board } from "./Board";
 import { cpuAction } from "./cpu";
 import type { InunekoAction, InunekoOptions, InunekoState } from "./types";
 
-const REASONS = { catch: "王を捕まえた", try: "トライ成功", repetition: "同じ局面が3回現れました" } as const;
+const REASONS = { catch: "王を捕まえた", try: "トライ成功", repetition: "同じ並びが3回現れました" } as const;
 
 export const inuneko = defineGame<InunekoState, InunekoAction, InunekoOptions>({
   id: "inuneko",
@@ -23,7 +23,7 @@ export const inuneko = defineGame<InunekoState, InunekoAction, InunekoOptions>({
     "相手の王（むぎお・メインクーン）を取ったら勝ちです。",
     "自分の王が相手の陣地の一番奥の段まで進み、次の相手の番に取られなければ、それでも勝ちです。",
     "豆柴・マンチカンは、相手の一番奥の段まで進むと、柴犬・ラグドールに成長して動ける方向が増えます。",
-    "同じ局面が3回現れたら引き分けです。",
+    "同じ並び（駒の置き場所・持ち駒・番）が3回現れたら引き分けです。",
   ],
   defaultOptions: { first: "random" },
   createInitialState: (options, seed) => createInitialState(firstPlayer(options ?? { first: "dog" }, seed)),

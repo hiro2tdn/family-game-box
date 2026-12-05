@@ -178,9 +178,9 @@ export function applyAction(
   action: InunekoAction,
   player: PlayerId,
 ): ApplyResult {
-  if (state.result) return { ok: false, reason: "対局はすでに終了しています" };
+  if (state.result) return { ok: false, reason: "ゲームはもう終わっています" };
   if (player !== state.turn) return { ok: false, reason: "相手の手番です" };
-  if (!action || typeof action !== "object") return { ok: false, reason: "不正な指し手です" };
+  if (!action || typeof action !== "object") return { ok: false, reason: "その操作はできません" };
 
   const s = clone(state);
   const me = state.turn;
@@ -222,7 +222,7 @@ export function applyAction(
     s.board[action.to[0]][action.to[1]] = { piece: action.piece, owner: me };
     s.lastMove = { from: null, to: action.to };
   } else {
-    return { ok: false, reason: "不明な指し手です" };
+    return { ok: false, reason: "その操作はできません" };
   }
 
   s.turn = foe;

@@ -78,9 +78,9 @@ const isPos = (p: unknown): p is Pos =>
  * 次の人が置けなければ自動でパスし（手番はそのまま）、どちらも置けなければ終局。
  */
 export function applyAction(state: ReversiState, action: ReversiAction, player: PlayerId): ApplyResult {
-  if (state.result) return { ok: false, reason: "対局はすでに終了しています" };
+  if (state.result) return { ok: false, reason: "ゲームはもう終わっています" };
   if (player !== state.turn) return { ok: false, reason: "相手の手番です" };
-  if (!action || typeof action !== "object" || action.type !== "place") return { ok: false, reason: "不明な指し手です" };
+  if (!action || typeof action !== "object" || action.type !== "place") return { ok: false, reason: "その操作はできません" };
   if (!isPos(action.to)) return { ok: false, reason: "盤の外です" };
   const [r, c] = action.to;
   if (state.board[r][c] !== null) return { ok: false, reason: "もう石があります" };
