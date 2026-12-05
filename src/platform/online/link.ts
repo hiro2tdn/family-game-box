@@ -122,6 +122,7 @@ export class OnlineLink {
   /** 部屋の WebSocket につながっている、他の人（中継役でなければ、使うのは中継役だけ） */
   private present = new Set<MemberId>();
   private me: MemberId | null = null;
+  private name = "";
   private hub: MemberId | null = null;
   private token: string | null;
   private iceServers: RTCIceServer[] | null = null;
@@ -173,6 +174,12 @@ export class OnlineLink {
     this.sendRoom({ type: "leave" });
     // leave が届くよう、少し待ってから閉じる
     window.setTimeout(() => this.close(), 300);
+  }
+
+  /** 自分の名前を部屋に知らせる（トップの部屋の一覧に出る）。つなぎ直したときも送り直す */
+  setName(name: string) {
+    this.name = name;
+    this.sendRoom({ type: "name", name });
   }
 
   /** 直接つながっている相手。to を省くと全員に送る */
@@ -386,6 +393,7 @@ export class OnlineLink {
         this.hub = msg.hub;
         this.token = msg.token;
         this.h.onWelcome({ member: msg.member, token: msg.token, hub: msg.hub });
+        if (this.name) this.sendRoom({ type: "name", name: this.name });
         this.present = new Set(msg.present.filter((m) => m !== msg.member));
         this.applyHub();
         break;

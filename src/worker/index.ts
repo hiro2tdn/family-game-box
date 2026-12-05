@@ -1,17 +1,22 @@
 /**
  * Worker の入口。/api/* だけここで処理し、それ以外は静的ファイル（ゲーム画面）を返す。
  *
+ * - GET  /api/rooms            今遊んでいる部屋の一覧（トップに出す）
  * - POST /api/rooms            部屋を作る（4桁コードを発行。ゲームは部屋の中で決める）
  * - GET  /api/rooms/:code/ws   部屋に WebSocket で入る（Durable Object へ転送）
  * - GET  /api/ice              WebRTC で使う STUN / TURN サーバーの情報
  */
 import { isRoomCode, randomRoomCode } from "../shared/room-protocol";
 
+import { indexStub } from "./room-index";
+
 export { Room } from "./room";
+export { RoomIndex } from "./room-index";
 
 interface Env {
   ASSETS: Fetcher;
   ROOMS: DurableObjectNamespace;
+  ROOM_INDEX: DurableObjectNamespace;
   /** Cloudflare TURN の鍵（任意。設定すると直結できない環境でも中継で遊べる） */
   TURN_KEY_ID?: string;
   TURN_KEY_API_TOKEN?: string;
@@ -25,6 +30,7 @@ export default {
     const path = url.pathname;
 
     if (path === "/api/rooms" && request.method === "POST") return createRoom(request, env);
+    if (path === "/api/rooms" && request.method === "GET") return indexStub(env.ROOM_INDEX).fetch("https://index/list");
 
     const ws = path.match(/^\/api\/rooms\/(\d{4})\/ws$/);
     if (ws && isRoomCode(ws[1])) return roomStub(env, ws[1]).fetch(request);
