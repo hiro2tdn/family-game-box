@@ -784,6 +784,18 @@ export function OnlinePlay(props: Props) {
     addStamp(me, stamp);
     share({ t: "stamp", by: me, stamp });
   };
+  const voted = (m: MemberId) => votes.seed === match.session.seed && votes.members.includes(m);
+  /** スタンプのボタン（結果の画面と、小さくした帯の両方で使う） */
+  const stampPicker = (small: boolean) => (
+    <div className={"stamp-picker" + (small ? " stamp-picker-small" : "")} aria-label="スタンプ">
+      {STAMPS.map((st, i) => (
+        <button key={i} className="stamp-btn" onClick={() => sendStamp(i)} disabled={!online}>
+          <img src={CHARACTER_ICONS[st.icon]} alt="" />
+          {st.text}
+        </button>
+      ))}
+    </div>
+  );
   /** その人の最後のスタンプ */
   const lastStamp = (m: MemberId) => [...stamps].reverse().find((x) => x.by === m);
 
@@ -826,7 +838,7 @@ export function OnlinePlay(props: Props) {
             {againPlayers.length > 1 && (
               <ul className="again-list" aria-label="もう一度したい人">
                 {againPlayers.map((m) => {
-                  const yes = votes.seed === match.session.seed && votes.members.includes(m);
+                  const yes = voted(m);
                   const st = lastStamp(m);
                   return (
                     <li key={m} className={yes ? "is-yes" : ""}>
@@ -838,16 +850,8 @@ export function OnlinePlay(props: Props) {
                 })}
               </ul>
             )}
-            {againPlayers.length > 1 && (
-              <div className="stamp-picker" aria-label="スタンプ">
-                {STAMPS.map((st, i) => (
-                  <button key={i} className="stamp-btn" onClick={() => sendStamp(i)} disabled={!online}>
-                    <img src={CHARACTER_ICONS[st.icon]} alt="" />
-                    {st.text}
-                  </button>
-                ))}
-              </div>
-            )}
+            {againPlayers.length > 1 && <p className="again-note">みんなが「もう一度」を押すと、次のゲームが始まります</p>}
+            {againPlayers.length > 1 && stampPicker(false)}
             <div className="button-row">
               <button className="btn btn-quiet" onClick={() => setResultOpen(false)}>盤面を見る</button>
               <button className="btn btn-primary" onClick={rematch} disabled={!canRematch || iWantAgain}>{againLabel}</button>
@@ -898,6 +902,17 @@ export function OnlinePlay(props: Props) {
           <button className="btn btn-primary btn-small" onClick={rematch} disabled={!canRematch || iWantAgain}>
             {iWantAgain ? `待っています ${againCount}/${againPlayers.length}` : "もう一度"}
           </button>
+          {againPlayers.length > 1 && (
+            <ul className="again-chips" aria-label="もう一度したい人">
+              {againPlayers.map((m) => (
+                <li key={m} className={voted(m) ? "is-yes" : ""}>
+                  {m === me ? "あなた" : nameOf(m)}
+                  <small>{voted(m) ? "もう一度！" : "…"}</small>
+                </li>
+              ))}
+            </ul>
+          )}
+          {againPlayers.length > 1 && stampPicker(true)}
         </div>
       )}
       {menu}

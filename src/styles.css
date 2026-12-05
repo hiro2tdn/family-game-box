@@ -247,6 +247,16 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
   font-family: var(--display); font-size: 1.15rem; color: var(--ink);
 }
 .result-bar-more { font-family: var(--body); font-size: 0.78rem; font-weight: 700; color: var(--ink-dim); }
+/* 小さくした帯にも、もう一度したい人とスタンプを出す */
+.result-bar { flex-wrap: wrap; }
+.again-note { margin: -6px 0 10px; font-size: 0.75rem; color: var(--ink-dim); }
+.again-chips { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 0; list-style: none; font-size: 0.75rem; font-weight: 700; }
+.again-chips li { display: inline-flex; align-items: baseline; gap: 4px; padding: 2px 8px; border-radius: 999px; background: rgba(38, 50, 79, 0.08); }
+.again-chips li.is-yes { background: #e3f4e1; color: #2f7a3b; }
+.again-chips small { font-size: 0.7rem; }
+.stamp-picker-small { flex-basis: 100%; display: flex; gap: 4px; margin: 0; overflow-x: auto; }
+.stamp-picker-small .stamp-btn { flex: none; flex-direction: row; gap: 3px; padding: 3px 8px 3px 4px; font-size: 0.68rem; border-width: 1.5px; }
+.stamp-picker-small .stamp-btn img { width: 20px; height: 20px; }
 
 /* 画面の下のメニュー（部屋を出る／ゲーム選択に戻る）。高さ固定で盤をずらさない */
 .play-menu { flex: none; min-height: 40px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 0.9rem; }
