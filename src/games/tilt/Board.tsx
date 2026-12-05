@@ -39,7 +39,7 @@ const DRAG_FULL_PX = 70;
 /** 席ごとのボールの色 */
 const COLORS = ["#ec9a22", "#3f7fc8", "#d4463c", "#3f9a55", "#8a5ad0", "#d0609a"];
 
-const ITEM_NAMES: Record<ItemKind, string> = { dash: "ダッシュ", mud: "どろ", thunder: "かみなり" };
+const ITEM_NAMES: Record<ItemKind, string> = { dash: "ダッシュ", mud: "うんち", thunder: "かみなり" };
 
 type Phase = "wait" | "count" | "run" | "goal" | "over";
 
@@ -259,9 +259,11 @@ function ItemIcon({ kind }: { kind: ItemKind }) {
   if (kind === "mud")
     return (
       <svg viewBox="0 0 40 40" aria-hidden="true">
-        <path d="M7 26 C4 18 12 13 17 15 C19 9 28 9 30 15 C36 15 38 23 33 27 C30 32 12 33 7 26 Z" fill="#8a5a2b" />
-        <circle cx="15" cy="21" r="2.5" fill="#b5834f" />
-        <circle cx="25" cy="18" r="2" fill="#b5834f" />
+        <ellipse cx="20" cy="31" rx="14" ry="5.5" fill="#7a4a1f" />
+        <ellipse cx="20" cy="24" rx="10.5" ry="5" fill="#8f5a28" />
+        <ellipse cx="20" cy="17.5" rx="7" ry="4.2" fill="#a06a33" />
+        <path d="M17 14 Q20 6 24 9 Q21 10 22 13 Z" fill="#a06a33" />
+        <ellipse cx="15" cy="23" rx="2.2" ry="1.2" fill="#fff" opacity="0.35" />
       </svg>
     );
   return (
@@ -347,7 +349,9 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<TiltSt
   };
   /** 取った箱が、いつまで消えているか（箱ごと。自分の画面だけ） */
   const boxGoneRef = useRef<number[]>([]);
-  /** いつまでおそいか（どろ・かみなり） */
+  /** かみなりを受けたとき（いなずまを描く） */
+  const thunderAtRef = useRef(-1e9);
+  /** いつまでおそいか（うんち・かみなり） */
   const slowUntilRef = useRef(0);
   const hitSentRef = useRef(new Set<number>());
   const [toast, setToast] = useState<{ text: string; key: number } | null>(null);
@@ -418,8 +422,13 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<TiltSt
       const by = list[k];
       if (by === me || phaseRef.current !== "run") continue;
       if (myProgress() > (state.stats[by]?.progress ?? 0)) {
-        slowUntilRef.current = performance.now() + THUNDER_SLOW_MS;
-        navigator.vibrate?.([40, 30, 40]);
+        // その場で止まり、しばらくおそくなる。持っていたアイテムも落とす
+        const now = performance.now();
+        slowUntilRef.current = now + THUNDER_SLOW_MS;
+        thunderAtRef.current = now;
+        ballRef.current = { ...ballRef.current, vx: 0, vy: 0 };
+        setItem(null);
+        navigator.vibrate?.([80, 40, 80]);
         showToast(`${state.names[by]}のかみなり！`);
       }
     }
@@ -550,15 +559,16 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<TiltSt
           showToast(`${ITEM_NAMES[k]}をゲット！`);
         });
 
-        // どろ（当たると少しのあいだおそくなる。自分で落としたどろにも当たる）
+        // うんち（当たると少しのあいだおそくなる。自分で落としたうんちには当たらない）
         for (const m of s.muds) {
           if (hitSentRef.current.has(m.id)) continue;
+          if (m.by === me) continue;
           if (Math.hypot(b.x - m.x, b.y - m.y) > c.ballR + MUD_R) continue;
           hitSentRef.current.add(m.id);
           slowUntilRef.current = Math.max(slowUntilRef.current, now + MUD_SLOW_MS);
           ballRef.current = { ...ballRef.current, vx: ballRef.current.vx * 0.3, vy: ballRef.current.vy * 0.3 };
           navigator.vibrate?.(50);
-          showToast("どろにはまった！");
+          showToast(`${s.names[m.by] ?? ""}のうんちをふんだ！`);
           onActionRef.current({ type: "hit", id: m.id });
         }
 
@@ -648,28 +658,38 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<TiltSt
         ctx.restore();
       });
 
-      // どろ
+      // うんち（落とした人の色の輪の上に）
       for (const m of s.muds) {
         if (hitSentRef.current.has(m.id)) continue;
         const q = at(m);
         const r = MUD_R * u;
-        ctx.fillStyle = "#6e4520";
+        ctx.fillStyle = COLORS[m.by % COLORS.length];
+        ctx.globalAlpha = 0.85;
         ctx.beginPath();
-        ctx.ellipse(q.x, q.y, r, r * 0.8, 0, 0, Math.PI * 2);
+        ctx.ellipse(q.x, q.y + r * 0.55, r * 1.05, r * 0.5, 0, 0, Math.PI * 2);
         ctx.fill();
-        ctx.fillStyle = "#8a5a2b";
-        for (const [dx, dy, rr] of [
-          [-0.45, -0.2, 0.45],
-          [0.35, -0.3, 0.4],
-          [0.1, 0.3, 0.5],
-        ]) {
+        ctx.globalAlpha = 1;
+        ctx.strokeStyle = "#fff";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        const tier = (cy: number, rx: number, ry: number, color: string) => {
+          ctx.fillStyle = color;
           ctx.beginPath();
-          ctx.arc(q.x + dx * r, q.y + dy * r, rr * r, 0, Math.PI * 2);
+          ctx.ellipse(q.x, q.y + cy * r, rx * r, ry * r, 0, 0, Math.PI * 2);
           ctx.fill();
-        }
-        ctx.fillStyle = "rgba(255,255,255,0.25)";
+        };
+        tier(0.35, 0.8, 0.32, "#7a4a1f");
+        tier(0.0, 0.6, 0.28, "#8f5a28");
+        tier(-0.32, 0.4, 0.24, "#a06a33");
+        ctx.fillStyle = "#a06a33";
         ctx.beginPath();
-        ctx.arc(q.x - r * 0.3, q.y - r * 0.3, r * 0.15, 0, Math.PI * 2);
+        ctx.moveTo(q.x - r * 0.15, q.y - r * 0.45);
+        ctx.quadraticCurveTo(q.x, q.y - r * 0.95, q.x + r * 0.25, q.y - r * 0.75);
+        ctx.quadraticCurveTo(q.x + r * 0.05, q.y - r * 0.65, q.x + r * 0.12, q.y - r * 0.45);
+        ctx.fill();
+        ctx.fillStyle = "rgba(255,255,255,0.35)";
+        ctx.beginPath();
+        ctx.ellipse(q.x - r * 0.3, q.y - r * 0.02, r * 0.12, r * 0.06, 0, 0, Math.PI * 2);
         ctx.fill();
       }
 
@@ -717,6 +737,31 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<TiltSt
       });
       const phaseNow = phaseRef.current;
       ball(ballRef.current, me, true, phaseNow === "goal" ? 0.6 : 1, phaseNow === "run" && now < slowUntilRef.current);
+      // かみなりを受けた直後：画面が光り、ボールにいなずまが落ちる
+      const since = now - thunderAtRef.current;
+      if (since >= 0 && since < 900) {
+        const k = 1 - since / 900;
+        ctx.fillStyle = `rgba(255,250,200,${0.45 * k * (Math.floor(since / 90) % 2 ? 0.4 : 1)})`;
+        ctx.fillRect(0, 0, w, h);
+        const q = at(ballRef.current);
+        const top = Math.max(0, q.y - 120);
+        ctx.fillStyle = "#f5c518";
+        ctx.strokeStyle = "#b07d00";
+        ctx.lineWidth = 2;
+        ctx.globalAlpha = Math.min(1, k * 1.5);
+        ctx.beginPath();
+        ctx.moveTo(q.x + 6, top);
+        ctx.lineTo(q.x - 14, q.y - (q.y - top) * 0.45);
+        ctx.lineTo(q.x - 2, q.y - (q.y - top) * 0.45);
+        ctx.lineTo(q.x - 8, q.y - 4);
+        ctx.lineTo(q.x + 14, q.y - (q.y - top) * 0.6);
+        ctx.lineTo(q.x + 2, q.y - (q.y - top) * 0.6);
+        ctx.lineTo(q.x + 16, top);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
 
       // ボールの上に名前の札（その人の色）。2人以上のときだけ
       if (s.names.length > 1) {

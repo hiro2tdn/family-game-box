@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
 import {
+  againReady,
   assignSeats,
   classifyEntry,
   cleanName,
+  cleanStamp,
   cpuSeatsOf,
   DEFAULT_NAMES,
   displayName,
@@ -14,6 +16,7 @@ import {
   seatNames,
   seatOfMember,
   shouldSendSync,
+  STAMPS,
 } from "../src/platform/online/sync";
 import { makeSession } from "../src/platform/session";
 import { HUMAN_NAMES } from "../src/games/tilt/engine";
@@ -150,6 +153,20 @@ test("名前：入れていない人は人の番号ごとの動物の名前（�
   assert.equal(displayName(["", "はなこ"], 1), "はなこ");
   assert.equal(displayName([], 2), "パンダ");
   assert.ok(DEFAULT_NAMES.every((n) => Array.from(n).length <= 4));
+});
+
+test("もう一度：参加していて部屋にいる人がみんな押したらそろう。途中で入った人や出た人は待たない", () => {
+  const m = { session: makeSession("tilt", {}, 1, 3), seats: [0, 2, -1, 1] };
+  assert.equal(againReady(m, [0, 1, 2, 3], [0, 1]), false);
+  assert.equal(againReady(m, [0, 1, 2, 3], [0, 1, 3]), true, "2番の人は途中から入ったので待たない");
+  assert.equal(againReady(m, [0, 1, 2], [0, 1]), true, "3番の人は部屋を出た");
+  assert.equal(againReady(m, [2], []), false);
+});
+
+test("スタンプは決まったものだけ", () => {
+  assert.equal(cleanStamp(0), 0);
+  assert.equal(cleanStamp(STAMPS.length - 1), STAMPS.length - 1);
+  for (const v of [-1, STAMPS.length, 1.5, "1", null]) assert.equal(cleanStamp(v), null);
 });
 
 done();

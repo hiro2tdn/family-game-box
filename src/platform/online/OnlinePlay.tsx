@@ -9,6 +9,7 @@
  * CPU の手は host の端末が決めて、人の手と同じく履歴に足して送る。
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { CHARACTER_ICONS } from "../../characters";
 import { HOST_MEMBER, type MemberId } from "../../shared/room-protocol";
 import { findGame, GAMES } from "../registry";
 import { mixSeed } from "../random";
@@ -38,10 +39,15 @@ import {
   type Lobby,
   type Match,
   type PeerMessage,
+  againReady,
+  cleanStamp,
+  STAMPS,
 } from "./sync";
 
 /** 盤の動きが終わってから結果を出すまでの間（ミリ秒） */
 const RESULT_DELAY_MS = 700;
+/** 届いたスタンプを盤の上に出しておく時間 */
+const STAMP_SHOW_MS = 3500;
 
 export interface OnlineSave {
   code: string;
@@ -124,6 +130,18 @@ export function OnlinePlay(props: Props) {
   const [myName, setMyName] = useState(loadName);
   /** 部屋にいる人の名前（names[人の番号]）。host が集めて、みんなに知らせる */
   const [memberNames, setMemberNames] = useState<string[]>([]);
+
+  /** ゲームのあとのスタンプ（新しいものが後ろ。ゲームが変わったら消す） */
+  const [stamps, setStamps] = useState<{ by: MemberId; stamp: number; key: number }[]>([]);
+  /** 「もう一度」を押した人（seed のゲームのあと） */
+  const [votes, setVotes] = useState<{ seed: number; members: MemberId[] }>({ seed: -1, members: [] });
+  const addStamp = useCallback((by: MemberId, stamp: number) => {
+    setStamps((list) => [...list.slice(-11), { by, stamp, key: Date.now() + Math.random() }]);
+    sound.move();
+  }, []);
+  const addVote = useCallback((seed: number, by: MemberId) => {
+    setVotes((v) => (v.seed !== seed ? { seed, members: [by] } : v.members.includes(by) ? v : { seed, members: [...v.members, by] }));
+  }, []);
 
   const linkRef = useRef<OnlineLink | null>(null);
   const matchRef = useRef<Match | null>(props.initialMatch);
@@ -253,6 +271,22 @@ export function OnlinePlay(props: Props) {
         case "need-sync":
           if (cur) link.send({ t: "sync", match: cur }, from);
           break;
+        case "stamp": {
+          const st = cleanStamp(msg.stamp);
+          // host は送ってきた人を、guest は host が書いた人を使う
+          const by = host ? from : msg.by;
+          if (st === null || typeof by !== "number") return;
+          addStamp(by, st);
+          if (host) share({ t: "stamp", by, stamp: st }, from);
+          break;
+        }
+        case "again": {
+          const by = host ? from : msg.by;
+          if (typeof msg.seed !== "number" || typeof by !== "number") return;
+          addVote(msg.seed, by);
+          if (host) share({ t: "again", by, seed: msg.seed }, from);
+          break;
+        }
         case "entry": {
           if (!cur) {
             link.send(host ? { t: "setup" } : { t: "need-sync" }, from);
@@ -380,6 +414,17 @@ export function OnlinePlay(props: Props) {
   }, [lost]);
   const remainMs = lostAt ? RECONNECT_LIMIT_MS - (now - lostAt) : RECONNECT_LIMIT_MS;
   const timedOut = lost && remainMs <= 0;
+
+  // ---- ゲームのあと：スタンプと「もう一度」 ----
+  const matchSeed = match?.session.seed ?? -1;
+  useEffect(() => setStamps([]), [matchSeed]);
+  /** 同じゲームでもう一度始める（host が、みんなの「もう一度」がそろったときに使う） */
+  const startAgainRef = useRef<() => void>(() => {});
+  useEffect(() => {
+    if (!isHost || !match || !result || votes.seed !== match.session.seed) return;
+    if (againReady(match, roster, votes.members)) startAgainRef.current();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isHost, match, result, votes, rosterKey]);
 
   // ---- CPU の番：host の端末が CPU の手を考え、少し間をおいてから指す ----
   useEffect(() => {
@@ -525,6 +570,12 @@ export function OnlinePlay(props: Props) {
     share({ t: "start", match: m });
     setConfirm(null);
     setMatch(m);
+  };
+
+  startAgainRef.current = () => {
+    const m = matchRef.current;
+    const g = m ? findGame(m.session.gameId) : undefined;
+    if (m && g && fitsPlayers(g, roster.length)) startMatch(g, m.session.options);
   };
 
   /** ゲーム中から、ゲーム選択に戻る。部屋を作った人が出ていたら、自分だけ戻る（「部屋が閉じました」になる） */
@@ -716,11 +767,25 @@ export function OnlinePlay(props: Props) {
     return true;
   }
 
-  /** 再戦：同じゲーム・同じ設定で、今部屋にいる人ともう一度始める */
+  /** 再戦：同じゲーム・同じ設定で、今部屋にいる人ともう一度始める。ゲームに参加したみんなが「もう一度」を押したら、host が始める */
   const canRematch = online && fitsPlayers(game, roster.length);
+  const iWantAgain = votes.seed === match.session.seed && votes.members.includes(me);
   const rematch = () => {
-    if (match) startMatch(game, match.session.options);
+    if (!canRematch || iWantAgain) return;
+    addVote(match.session.seed, me);
+    share({ t: "again", by: me, seed: match.session.seed });
   };
+  /** 「もう一度」を待つ人（参加していて、今部屋にいる人） */
+  const againPlayers = players.filter((m) => roster.includes(m));
+  const againCount = againPlayers.filter((m) => votes.seed === match.session.seed && votes.members.includes(m)).length;
+  const againLabel = iWantAgain ? `みんなを待っています（${againCount}/${againPlayers.length}）` : "もう一度";
+  const sendStamp = (stamp: number) => {
+    if (!online) return;
+    addStamp(me, stamp);
+    share({ t: "stamp", by: me, stamp });
+  };
+  /** その人の最後のスタンプ */
+  const lastStamp = (m: MemberId) => [...stamps].reverse().find((x) => x.by === m);
 
   const won = result ? (result.winners ? result.winners.includes(seat) : result.winner === seat) : false;
 
@@ -758,9 +823,34 @@ export function OnlinePlay(props: Props) {
                 ))}
               </ul>
             )}
+            {againPlayers.length > 1 && (
+              <ul className="again-list" aria-label="もう一度したい人">
+                {againPlayers.map((m) => {
+                  const yes = votes.seed === match.session.seed && votes.members.includes(m);
+                  const st = lastStamp(m);
+                  return (
+                    <li key={m} className={yes ? "is-yes" : ""}>
+                      <span className="again-name">{m === me ? "あなた" : nameOf(m)}</span>
+                      <span className="again-state">{yes ? "もう一度！" : "…"}</span>
+                      {st && <span className="again-stamp">「{STAMPS[st.stamp].text}」</span>}
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+            {againPlayers.length > 1 && (
+              <div className="stamp-picker" aria-label="スタンプ">
+                {STAMPS.map((st, i) => (
+                  <button key={i} className="stamp-btn" onClick={() => sendStamp(i)} disabled={!online}>
+                    <img src={CHARACTER_ICONS[st.icon]} alt="" />
+                    {st.text}
+                  </button>
+                ))}
+              </div>
+            )}
             <div className="button-row">
               <button className="btn btn-quiet" onClick={() => setResultOpen(false)}>盤面を見る</button>
-              <button className="btn btn-primary" onClick={rematch} disabled={!canRematch}>もう一度</button>
+              <button className="btn btn-primary" onClick={rematch} disabled={!canRematch || iWantAgain}>{againLabel}</button>
             </div>
             <button className="btn-text result-back" onClick={backToSelect} disabled={!canGoBack}>ゲーム選択に戻る</button>
           </div>
@@ -791,6 +881,8 @@ export function OnlinePlay(props: Props) {
           </div>
         )}
 
+        <StampBubbles stamps={stamps} nameOf={(m) => (m === me ? "あなた" : nameOf(m))} />
+
         {message && (
           <div className="toast" role="alert">
             <p>{message}</p>
@@ -803,11 +895,40 @@ export function OnlinePlay(props: Props) {
             {result.winners ? (won ? "あなたの勝ち" : "あなたの負け") : result.winner === null ? "引き分け" : won ? "あなたの勝ち" : `${labels[result.winner]}の勝ち`}
             <span className="result-bar-more">結果 ›</span>
           </button>
-          <button className="btn btn-primary btn-small" onClick={rematch} disabled={!canRematch}>もう一度</button>
+          <button className="btn btn-primary btn-small" onClick={rematch} disabled={!canRematch || iWantAgain}>
+            {iWantAgain ? `待っています ${againCount}/${againPlayers.length}` : "もう一度"}
+          </button>
         </div>
       )}
       {menu}
     </section>
+  );
+}
+
+/** 届いたスタンプを、盤の上に少しのあいだ出す */
+function StampBubbles({ stamps, nameOf }: { stamps: { by: MemberId; stamp: number; key: number }[]; nameOf: (m: MemberId) => string }) {
+  const [now, setNow] = useState(Date.now());
+  const last = stamps[stamps.length - 1]?.key ?? 0;
+  useEffect(() => {
+    setNow(Date.now());
+    if (!last) return;
+    const id = window.setTimeout(() => setNow(Date.now()), STAMP_SHOW_MS + 50);
+    return () => window.clearTimeout(id);
+  }, [last]);
+  const shown = stamps.filter((s) => now - s.key < STAMP_SHOW_MS).slice(-3);
+  if (!shown.length) return null;
+  return (
+    <div className="stamp-bubbles" aria-live="polite">
+      {shown.map((s) => (
+        <div key={s.key} className="stamp-bubble">
+          <img src={CHARACTER_ICONS[STAMPS[s.stamp].icon]} alt="" />
+          <span>
+            <small>{nameOf(s.by)}</small>
+            {STAMPS[s.stamp].text}
+          </span>
+        </div>
+      ))}
+    </div>
   );
 }
 

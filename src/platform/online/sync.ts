@@ -46,7 +46,11 @@ export type PeerMessage =
   /** 食い違ったので全体を送ってほしい */
   | { t: "need-sync" }
   /** ゲーム選択に戻る：ゲーム選択に戻る。by は対局の途中で「ゲーム選択に戻る」を押した人の番号 */
-  | { t: "setup"; by?: MemberId };
+  | { t: "setup"; by?: MemberId }
+  /** ゲームのあとのスタンプ（stamp は STAMPS の番号）。by は送った人（host が中継するときにつける） */
+  | { t: "stamp"; by: MemberId; stamp: number }
+  /** 「もう一度」を押した（seed はどのゲームのあとか）。みんながそろったら host が始める */
+  | { t: "again"; by: MemberId; seed: number };
 
 export interface Progress {
   len: number;
@@ -202,3 +206,27 @@ export function fitsPlayers(game: { minPlayers: number; maxPlayers: number }, co
 
 /** 切断から何秒で対局を終わりにするか */
 export const RECONNECT_LIMIT_MS = 60_000;
+
+/** ゲームのあとに送れるスタンプ（ことばと、いっしょに出すキャラクター） */
+export const STAMPS = [
+  { text: "たのしかった！", icon: "mugio" },
+  { text: "おめでとう！", icon: "mameshiba" },
+  { text: "くやしい〜", icon: "munchkin" },
+  { text: "もう1回！", icon: "mugio" },
+  { text: "つぎは勝つ！", icon: "mameshiba" },
+  { text: "またね", icon: "munchkin" },
+] as const;
+
+/** 受け取ったスタンプの番号を確かめる（だめなら null） */
+export function cleanStamp(v: unknown): number | null {
+  return typeof v === "number" && Number.isInteger(v) && v >= 0 && v < STAMPS.length ? v : null;
+}
+
+/**
+ * 「もう一度」がそろったか：今のゲームに参加していて、今も部屋にいる人が、みんな押した。
+ * 途中から入ってきた人（参加していない人）は待たない（始めるときには加わる）
+ */
+export function againReady(match: Match, present: readonly MemberId[], votes: readonly MemberId[]): boolean {
+  const need = playersOf(match).filter((m) => present.includes(m));
+  return need.length > 0 && need.every((m) => votes.includes(m));
+}
