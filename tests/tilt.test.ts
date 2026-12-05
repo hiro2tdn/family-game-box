@@ -10,7 +10,7 @@ import {
   HEIGHT,
   LAPS,
   lapStep,
-  LEVEL_SPEC,
+  COURSES,
   makeCourse,
   MAX_MUDS,
   MUD_GAP,
@@ -28,14 +28,14 @@ import {
   tiltFromAngles,
   type Ball,
 } from "../src/games/tilt/engine";
-import type { Course, TiltState } from "../src/games/tilt/types";
+import type { Course, Point, TiltState } from "../src/games/tilt/types";
 import { done, test } from "./harness";
 
 function ok(r: ReturnType<typeof applyAction>): TiltState {
   if (!r.ok) throw new Error(`操作が拒否されました: ${r.reason}`);
   return r.state;
 }
-const LEVEL_NAMES = ["easy", "normal", "hard"] as const;
+const COURSE_IDS = COURSES.map((c) => c.id);
 
 /** 道の i 番めでの進む向き */
 function along(c: Course, i: number) {
@@ -62,39 +62,45 @@ function drive(c: Course, b: Ball, slow = false): { ball: Ball; index: number } 
   return { ball, index: roadNear(c, ball).index };
 }
 
-test("同じシード・同じむずかしさなら同じコース（どの端末でも同じ）", () => {
-  assert.deepEqual(makeCourse(123, "normal"), makeCourse(123, "normal"));
-  assert.notDeepEqual(makeCourse(123, "normal"), makeCourse(124, "normal"));
+test("コースは決まった形（どの端末でも、何回遊んでも同じ）。コースごとにちがうギミック", () => {
+  assert.deepEqual(COURSE_IDS, ["meadow", "lake", "forest"]);
+  for (const id of COURSE_IDS) assert.deepEqual(makeCourse(id), makeCourse(id));
+  assert.deepEqual(createInitialState({ course: "lake" }, 1, 2).course, createInitialState({ course: "lake" }, 999, 2).course);
+  // はらっぱ：ダッシュ板だけ、こおりの湖：氷だけ、くいの森：くいだけ
+  const kinds = (id: (typeof COURSE_IDS)[number]) => {
+    const c = makeCourse(id);
+    return [c.boosts.length > 0, c.ice.length > 0, c.bumpers.length > 0];
+  };
+  assert.deepEqual(kinds("meadow"), [true, false, false]);
+  assert.deepEqual(kinds("lake"), [false, true, false]);
+  assert.deepEqual(kinds("forest"), [false, false, true]);
+  // 知らないコース（むかしの「むずかしさ」の設定など）は、はらっぱ
+  assert.equal(createInitialState({ level: "hard" } as never, 1, 1).courseId, "meadow");
 });
 
 test("コース：ひとまわりの道が、くっつかずに、コースいっぱいを使う", () => {
-  const widths: number[] = [];
-  for (const level of LEVEL_NAMES) {
-    for (let seed = 1; seed <= 60; seed++) {
-      const c = makeCourse(seed * 101, level);
-      assert.ok(separated(c), `${level} ${seed}`);
-      const xs = c.path.map((p) => p.x);
-      const ys = c.path.map((p) => p.y);
-      // 道と草むらがコースの外にはみ出さない
-      const m = c.width / 2 + GRASS_BAND;
-      assert.ok(Math.min(...xs) >= m && Math.max(...xs) <= 1 - m);
-      assert.ok(Math.min(...ys) >= m && Math.max(...ys) <= HEIGHT - m);
-      // 左右も上下もいっぱいに使う
-      assert.ok(Math.max(...xs) - Math.min(...xs) > 0.6 && Math.max(...ys) - Math.min(...ys) > 1.1);
-      // 輪になっている（最後の点は最初の点）。スタート・ゴールの線はいちばん下
-      assert.deepEqual(c.path[c.path.length - 1], c.path[0]);
-      assert.equal(Math.max(...ys), c.path[0].y);
-      // スタートは線の少し手前の道の上
-      assert.ok(onRoad(c, c.start));
-      assert.ok(roadNear(c, c.start).index > c.path.length * 0.9);
-    }
-    widths.push(makeCourse(1, level).width);
+  for (const id of COURSE_IDS) {
+    const c = makeCourse(id);
+    assert.ok(separated(c), id);
+    const xs = c.path.map((p) => p.x);
+    const ys = c.path.map((p) => p.y);
+    // 道と草むらがコースの外にはみ出さない
+    const m = c.width / 2 + GRASS_BAND;
+    assert.ok(Math.min(...xs) >= m - 1e-6 && Math.max(...xs) <= 1 - m + 1e-6, id);
+    assert.ok(Math.min(...ys) >= m - 1e-6 && Math.max(...ys) <= HEIGHT - m + 1e-6, id);
+    // 左右も上下もいっぱいに使う
+    assert.ok(Math.max(...xs) - Math.min(...xs) > 0.6 && Math.max(...ys) - Math.min(...ys) > 1.1, id);
+    // 輪になっている（最後の点は最初の点）。スタート・ゴールの線はいちばん下
+    assert.deepEqual(c.path[c.path.length - 1], c.path[0]);
+    assert.equal(Math.max(...ys), c.path[0].y);
+    // スタートは線の少し手前の道の上
+    assert.ok(onRoad(c, c.start), id);
+    assert.ok(roadNear(c, c.start).index > c.path.length * 0.9, id);
   }
-  assert.ok(widths[0] > widths[1] && widths[1] > widths[2], "むずかしいほど道がせまい");
 });
 
 test("周回：見はり所（1/4・2/4・3/4）を順に通ってから線をこえると1周。3周でおしまい", () => {
-  const c = makeCourse(7, "normal");
+  const c = makeCourse("forest");
   const n = c.path.length - 1;
   let s = startLap();
   // スタートから少し逆に進んで線をこえても、数えない
@@ -125,26 +131,24 @@ test("周回：見はり所（1/4・2/4・3/4）を順に通ってから線を�
   assert.ok(Math.abs(h.progress - 0.5) < 0.05, `${h.progress}`);
 });
 
-test("ロボットがコースにそって走ると、3周できる（どのむずかしさでも）", () => {
-  for (const level of LEVEL_NAMES) {
-    for (const seed of [11, 222, 3333]) {
-      const c = makeCourse(seed, level);
-      let b: Ball = { ...c.start, vx: 0, vy: 0 };
-      let s = startLap();
-      let t = 0;
-      while (s.lap < LAPS && t < 240 * 240) {
-        const r = drive(c, b);
-        b = r.ball;
-        s = lapStep(c, s, r.index);
-        t++;
-      }
-      assert.equal(s.lap, LAPS, `${level} ${seed}`);
+test("ロボットがコースにそって走ると、3周できる（どのコースでも）", () => {
+  for (const id of COURSE_IDS) {
+    const c = makeCourse(id);
+    let b: Ball = { ...c.start, vx: 0, vy: 0 };
+    let s = startLap();
+    let t = 0;
+    while (s.lap < LAPS && t < 240 * 240) {
+      const r = drive(c, b);
+      b = r.ball;
+      s = lapStep(c, s, r.index);
+      t++;
     }
+    assert.equal(s.lap, LAPS, id);
   }
 });
 
 test("じゅんびがそろうまでは動かせない。そろったら場所を知らせられ、先に3周した人の勝ち", () => {
-  let s = createInitialState({ level: "easy" }, 5, 3, ["", "はなこ", ""]);
+  let s = createInitialState({ course: "meadow" }, 5, 3, ["", "はなこ", ""]);
   assert.deepEqual(s.names, ["豆柴", "はなこ", "パンダ"]);
   assert.equal(applyAction(s, { type: "pos", x: 0.5, y: 0.5 }, 0).ok, false);
   s = ok(applyAction(s, { type: "ready" }, 0));
@@ -164,14 +168,14 @@ test("じゅんびがそろうまでは動かせない。そろったら場所�
 });
 
 test("1人ならタイムアタック", () => {
-  let s = createInitialState({ level: "hard" }, 9, 1, []);
+  let s = createInitialState({ course: "forest" }, 9, 1, []);
   s = ok(applyAction(s, { type: "ready" }, 0));
   s = ok(applyAction(s, { type: "goal", ms: 48000 }, 0));
   assert.equal(getResult(s)!.reason, "3周 48.0秒でゴール！");
 });
 
 test("ボール：傾けた向きにころがる。道の外の草むらでは、とてもおそくなる", () => {
-  const c = { ...makeCourse(1, "normal"), boosts: [], bumpers: [], ice: [] };
+  const c = { ...makeCourse("meadow"), boosts: [], bumpers: [], ice: [] };
   const i0 = Math.floor(c.path.length / 2);
   const p = c.path[i0];
   const r1 = stepBall(c, { ...p, vx: 0, vy: 0 }, { x: 1, y: 0 }, 1 / 60);
@@ -205,8 +209,8 @@ test("ボール：傾けた向きにころがる。道の外の草むらでは�
 });
 
 test("森：草むらの外には入れず、はね返る", () => {
-  for (const level of LEVEL_NAMES) {
-    const c = { ...makeCourse(3, level), boosts: [], bumpers: [] };
+  for (const id of COURSE_IDS) {
+    const c = { ...makeCourse(id), boosts: [], bumpers: [] };
     for (const dir of [
       { x: 0.3, y: -1 },
       { x: -1, y: 0.2 },
@@ -218,50 +222,60 @@ test("森：草むらの外には入れず、はね返る", () => {
         b = stepBall(c, b, dir, 1 / 240).ball;
         worst = Math.max(worst, roadNear(c, b).edge);
       }
-      assert.ok(worst <= GRASS_BAND + 1e-6, `${level} 森に入った ${worst}`);
+      assert.ok(worst <= GRASS_BAND + 1e-6, `${id} 森に入った ${worst}`);
     }
   }
 });
 
 test("ギミックとアイテムの箱は道の上。スタート・ゴールの線のそばにはない", () => {
-  for (const level of LEVEL_NAMES) {
-    let ice = 0;
-    for (let seed = 1; seed <= 40; seed++) {
-      const c = makeCourse(seed * 101, level);
-      const spec = LEVEL_SPEC[level];
-      assert.equal(c.boosts.length, spec.boosts, `${level} ${seed}`);
-      assert.equal(c.bumpers.length, spec.bumpers, `${level} ${seed}`);
-      assert.equal(c.itemBoxes.length, spec.items * 2, `${level} ${seed}`);
-      assert.ok(c.ice.length <= spec.ice);
-      ice += c.ice.length;
-      const n = c.path.length - 1;
-      for (const o of [...c.boosts, ...c.bumpers, ...c.itemBoxes]) {
-        assert.ok(onRoad(c, o), `${level} ${seed}`);
-        const i = roadNear(c, o).index;
-        assert.ok(i >= 20 && i <= n - 20, `${level} ${seed} 線のそば`);
-      }
+  for (const spec of COURSES) {
+    const c = makeCourse(spec.id);
+    assert.equal(c.boosts.length, spec.boosts?.length ?? 0, spec.id);
+    assert.equal(c.bumpers.length, spec.bumpers?.length ?? 0, spec.id);
+    assert.equal(c.ice.length, spec.ice?.length ?? 0, spec.id);
+    assert.equal(c.itemBoxes.length, spec.items.length * 2, spec.id);
+    const n = c.path.length - 1;
+    for (const o of [...c.boosts, ...c.bumpers, ...c.itemBoxes]) {
+      assert.ok(onRoad(c, o), spec.id);
+      const i = roadNear(c, o).index;
+      assert.ok(i >= 20 && i <= n - 20, `${spec.id} 線のそば`);
     }
-    assert.ok(ice >= 30 * LEVEL_SPEC[level].ice, level);
+    for (const z of c.ice) assert.ok(z.from >= 20 && z.to <= n - 20 && z.from < z.to, `${spec.id} 氷`);
   }
-  const c = makeCourse(5, "hard");
+  let c = makeCourse("meadow");
   // ダッシュ板に乗ると、矢印の向きに速くなる
   const o = c.boosts[0];
   const r = stepBall(c, { x: o.x, y: o.y, vx: 0, vy: 0 }, { x: 0, y: 0 }, 1 / 240);
   assert.equal(r.event, "boost");
   assert.ok(r.ball.vx * o.dx + r.ball.vy * o.dy >= BOOST_SPEED * 0.99);
   // くいに向かうと、はね返る
+  c = makeCourse("forest");
   const k = c.bumpers[0];
   const t = along(c, roadNear(c, k).index);
   const hit = stepBall(c, { x: k.x - t.x * 0.05, y: k.y - t.y * 0.05, vx: t.x * 0.8, vy: t.y * 0.8 }, { x: 0, y: 0 }, 1 / 240);
   assert.equal(hit.event, "bump");
   assert.ok(hit.ball.vx * t.x + hit.ball.vy * t.y < 0);
   // 氷の上は止まりにくい
+  c = makeCourse("lake");
   const z = c.ice[0];
-  assert.equal(surfaceAt(c, c.path[Math.floor((z.from + z.to) / 2)]), "ice");
+  const zi = Math.floor((z.from + z.to) / 2);
+  assert.equal(surfaceAt(c, c.path[zi]), "ice");
+  // 氷の上は、横に傾けてもほとんど曲がれず、止まらない（道とくらべる）
+  const turn = (at: Point) => {
+    const tt = along(c, roadNear(c, at).index);
+    let b: Ball = { ...at, vx: tt.x * 0.6, vy: tt.y * 0.6 };
+    for (let k = 0; k < 60; k++) b = stepBall(c, b, { x: -tt.y, y: tt.x }, 1 / 240).ball;
+    return { side: Math.abs(b.vx * -tt.y + b.vy * tt.x), fwd: b.vx * tt.x + b.vy * tt.y };
+  };
+  const onIce = turn(c.path[zi]);
+  const plain = Array.from({ length: c.path.length - 1 }, (_, i) => i).find((i) => surfaceAt(c, c.path[i]) === "road" && !c.bumpers.some((o) => Math.hypot(o.x - c.path[i].x, o.y - c.path[i].y) < 0.15) && !c.boosts.some((o) => Math.hypot(o.x - c.path[i].x, o.y - c.path[i].y) < 0.15))!;
+  const onRoadTurn = turn(c.path[plain]);
+  assert.ok(onIce.side < onRoadTurn.side * 0.2, `氷で曲がれすぎ ${onIce.side} ${onRoadTurn.side}`);
+  assert.ok(onIce.fwd > 0.59, `氷で止まった ${onIce.fwd}`);
 });
 
 test("アイテム：ダッシュは進む向きに速く。うしろの人ほどかみなりが出やすい", () => {
-  const c = makeCourse(4, "normal");
+  const c = makeCourse("meadow");
   // 止まっていても、道の進む向きにビューン
   const d = dash(c, { ...c.path[100], vx: 0, vy: 0 });
   const t = along(c, 100);
@@ -280,28 +294,41 @@ test("アイテム：ダッシュは進む向きに速く。うしろの人ほ�
   assert.ok(thunderRate(0) > 0 && thunderRate(3) < 1);
 });
 
-test("うんちを落とす場所：道を少しもどった所で、落とした瞬間には当たらない。道からはみ出さない", () => {
-  for (const level of LEVEL_NAMES) {
-    const c = makeCourse(21, level);
+test("うんちを落とす場所：ボールのすぐうしろ（進んでいる向きの反対）。森の中には置かない", () => {
+  const need = (c: { ballR: number }) => c.ballR + MUD_R + MUD_GAP;
+  for (const level of COURSE_IDS) {
+    const c = makeCourse(level);
     const n = c.path.length - 1;
     for (let i = 0; i < n; i += 7) {
       const t = along(c, i);
-      for (const off of [-c.width / 2 - 0.03, -c.width / 4, 0, c.width / 3, c.width / 2]) {
-        const b = { x: c.path[i].x - t.y * off, y: c.path[i].y + t.x * off };
-        const m = mudSpot(c, b);
-        const d = Math.hypot(m.x - b.x, m.y - b.y);
-        assert.ok(d > c.ballR + MUD_R + MUD_GAP * 0.9, `${level} ${i} ${off} 近すぎる ${d}`);
-        assert.ok(d < 0.25, `${level} ${i} ${off} 遠すぎる ${d}`);
-        assert.ok(roadNear(c, m).edge <= -MUD_R * 0.5 + 1e-3, `${level} ${i} ${off} 道の外`);
-        // うしろ（道の進む向きと逆）にある
-        assert.ok((m.x - b.x) * t.x + (m.y - b.y) * t.y < 0, `${level} ${i} ${off} 前にある`);
+      for (const off of [-c.width / 4, 0, c.width / 3]) {
+        const at = { x: c.path[i].x - t.y * off, y: c.path[i].y + t.x * off };
+        // 道の進む向きに走っているとき：その真うしろ
+        const m = mudSpot(c, { ...at, vx: t.x * 0.4, vy: t.y * 0.4 });
+        assert.ok(Math.abs(m.x - (at.x - t.x * need(c))) < 1e-3 && Math.abs(m.y - (at.y - t.y * need(c))) < 1e-3, `${level} ${i} ${off} 真うしろでない`);
+        // 横に走っているときは、その反対がわ
+        const s = mudSpot(c, { ...at, vx: -t.y * 0.4, vy: t.x * 0.4 });
+        if (roadNear(c, s).edge < GRASS_BAND - 1e-3) {
+          assert.ok(Math.abs(s.x - (at.x + t.y * need(c))) < 1e-3 && Math.abs(s.y - (at.y - t.x * need(c))) < 1e-3, `${level} ${i} ${off} 横うしろでない`);
+        }
+        // 止まっているときは、道の進む向きのうしろ
+        const z = mudSpot(c, { ...at, vx: 0, vy: 0 });
+        const d = Math.hypot(z.x - at.x, z.y - at.y);
+        assert.ok(Math.abs(d - need(c)) < 1e-3, `${level} ${i} ${off} はなれ方 ${d}`);
+        assert.ok((z.x - at.x) * t.x + (z.y - at.y) * t.y < 0, `${level} ${i} ${off} 前にある`);
+      }
+      // 森のきわで外へ向かって走っていても、うんちは森の中に入らない
+      const edge = { x: c.path[i].x - t.y * (c.width / 2 + GRASS_BAND), y: c.path[i].y + t.x * (c.width / 2 + GRASS_BAND) };
+      for (const v of [{ vx: t.y * 0.4, vy: -t.x * 0.4 }, { vx: -t.y * 0.4, vy: t.x * 0.4 }]) {
+        const m = mudSpot(c, { ...edge, ...v });
+        assert.ok(roadNear(c, m).edge <= GRASS_BAND + 1e-3, `${level} ${i} 森の中`);
       }
     }
   }
 });
 
 test("うんち：落とすと番号がつき、当たると消える。かみなりは使った人が記録される", () => {
-  let s = createInitialState({ level: "easy" }, 5, 2, ["はなこ", "たろう"]);
+  let s = createInitialState({ course: "meadow" }, 5, 2, ["はなこ", "たろう"]);
   s = ok(applyAction(s, { type: "ready" }, 0));
   s = ok(applyAction(s, { type: "ready" }, 1));
   s = ok(applyAction(s, { type: "mud", x: 0.4, y: 0.7 }, 0));
@@ -326,7 +353,7 @@ test("うんち：落とすと番号がつき、当たると消える。かみ�
 });
 
 test("記録：場所の知らせといっしょに送られ、結果にみんなの記録が出る", () => {
-  let s = createInitialState({ level: "easy" }, 5, 2, ["はなこ", "たろう"]);
+  let s = createInitialState({ course: "meadow" }, 5, 2, ["はなこ", "たろう"]);
   s = ok(applyAction(s, { type: "ready" }, 0));
   s = ok(applyAction(s, { type: "ready" }, 1));
   const st = { grass: 2345, bumps: 3, boosts: 2, items: 4, progress: 550.4 };

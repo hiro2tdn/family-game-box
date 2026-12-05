@@ -6,6 +6,7 @@ import {
   allReady,
   BOOST_R,
   BUMPER_R,
+  courseSpec,
   dash,
   GRASS_BAND,
   HEIGHT,
@@ -472,7 +473,7 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<TiltSt
       ballRef.current = dash(stateRef.current.course, b);
       sound.move();
     } else if (k === "mud") {
-      // ボールのうしろ（道を少しもどった所）に落とす。落とした瞬間には当たらない所に
+      // ボールのすぐうしろ（進んでいる向きの反対）に落とす
       const spot = mudSpot(stateRef.current.course, b);
       onActionRef.current({ type: "mud", x: spot.x, y: spot.y });
     } else {
@@ -823,7 +824,7 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<TiltSt
     <div className="tl" ref={wrapRef}>
       <div className="tl-top">
         <span className="tl-status">{status}</span>
-        <span className="tl-level">{{ easy: "やさしい", normal: "ふつう", hard: "むずかしい" }[state.level]}コース</span>
+        <span className="tl-course">{courseSpec(state.courseId).label}</span>
       </div>
 
       {n > 1 && (
