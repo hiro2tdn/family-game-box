@@ -86,6 +86,18 @@ import { rollwrite } from "../games/rollwrite";
 import { balloonrace } from "../games/balloonrace";
 import { workers } from "../games/workers";
 import { auction } from "../games/auction";
+import { chain } from "../games/chain";
+import { gomoku } from "../games/gomoku";
+import { corners } from "../games/corners";
+import { colors } from "../games/colors";
+import { liar } from "../games/liar";
+import { amida } from "../games/amida";
+import { shadow } from "../games/shadow";
+import { pop } from "../games/pop";
+import { bowling } from "../games/bowling";
+import { robot } from "../games/robot";
+import { rummy } from "../games/rummy";
+import { garden } from "../games/garden";
 import { CATEGORIES, type AnyGameModule, type GameCategory } from "./types";
 
 /** ゲーム一覧。新しいゲームはここに1行足すだけで追加できる。 */
@@ -99,6 +111,8 @@ export const GAMES: AnyGameModule[] = [inuneko, reversi, tilt, boxes, pairs, sug
   bidcards, horses, balloon, trust, together, bingo, code, anagram, wordsearch, hangman, fukuwarai,
   tower, slide, ten, rhythm, kingyo, tone, pyramid, balance,
   draft, plinko, stock, rollwrite, balloonrace, workers, auction,
+  chain, gomoku, corners, colors, liar, amida,
+  shadow, pop, bowling, robot, rummy, garden,
 ];
 
 export function findGame(id: string): AnyGameModule | undefined {

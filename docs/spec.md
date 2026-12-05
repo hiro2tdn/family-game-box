@@ -252,3 +252,15 @@
 | ふってかく | `rollwrite` | [games/dice.md#rollwrite](games/dice.md#rollwrite) |
 | ききゅうレース | `balloonrace` | [games/mind.md#balloonrace](games/mind.md#balloonrace) |
 | おしごとえらび | `workers` | [games/mind.md#workers](games/mind.md#workers) |
+| れんさばくはつ | `chain` | [games/board.md#chain](games/board.md#chain) |
+| はさんで5つ | `gomoku` | [games/board.md#gomoku](games/board.md#gomoku) |
+| かどつなぎ | `corners` | [games/board.md#corners](games/board.md#corners) |
+| にわづくり | `garden` | [games/board.md#garden](games/board.md#garden) |
+| いろあつめ | `colors` | [games/cards-party.md#colors](games/cards-party.md#colors) |
+| そろえて出し | `rummy` | [games/cards-party.md#rummy](games/cards-party.md#rummy) |
+| うそつきサイコロ | `liar` | [games/dice.md#liar](games/dice.md#liar) |
+| あみだづくり | `amida` | [games/mind.md#amida](games/mind.md#amida) |
+| ふうせんわり | `pop` | [games/action.md#pop](games/action.md#pop) |
+| ボウリング | `bowling` | [games/action.md#bowling](games/action.md#bowling) |
+| かげあて | `shadow` | [games/brain.md#shadow](games/brain.md#shadow) |
+| プログラムロボ | `robot` | [games/brain.md#robot](games/brain.md#robot) |
