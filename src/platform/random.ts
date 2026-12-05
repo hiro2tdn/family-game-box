@@ -9,7 +9,7 @@ export function seededRandom(seed: number): () => number {
   };
 }
 
-/** 2つの数を混ぜて1つのシードにする（対局のシードと手数から、CPU の手ごとのシードを作る） */
+/** 2つの数を混ぜて1つのシードにする（ゲームのシードと手数から、CPU の手ごとのシードを作る） */
 export function mixSeed(a: number, b: number): number {
   let h = Math.imul((a | 0) ^ 0x9e3779b9, 0x85ebca6b);
   h = Math.imul(h ^ (b | 0) ^ (h >>> 13), 0xc2b2ae35);

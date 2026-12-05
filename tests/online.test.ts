@@ -32,18 +32,18 @@ test("部屋コードは4桁の数字（先頭の0も残す）", () => {
   assert.ok(!isRoomCode("123") && !isRoomCode("12345") && !isRoomCode("12a4"));
 });
 
-test("再接続：同じ対局なら履歴が長い側だけが全体を送り直す", () => {
+test("再接続：同じゲームなら履歴が長い側だけが全体を送り直す", () => {
   assert.equal(shouldSendSync({ len: 5, seed: 1 }, { len: 3, seed: 1 }, false), true);
   assert.equal(shouldSendSync({ len: 3, seed: 1 }, { len: 5, seed: 1 }, true), false);
   assert.equal(shouldSendSync({ len: 4, seed: 1 }, { len: 4, seed: 1 }, true), false); // そろっていれば送らない
 });
 
-test("再接続：別の対局になっていたら部屋を作った側（host）を正とする", () => {
+test("再接続：別のゲームになっていたら部屋を作った側（host）を正とする", () => {
   assert.equal(shouldSendSync({ len: 0, seed: 2 }, { len: 9, seed: 1 }, true), true);
   assert.equal(shouldSendSync({ len: 9, seed: 1 }, { len: 0, seed: 2 }, false), false);
 });
 
-test("再接続：自分だけが対局中なら送る。どちらも対局していなければ送らない", () => {
+test("再接続：自分だけがゲーム中なら送る。どちらもゲームしていなければ送らない", () => {
   assert.equal(shouldSendSync({ len: 0, seed: 1 }, null, false), true);
   assert.equal(shouldSendSync(null, { len: 3, seed: 1 }, true), false);
   assert.equal(shouldSendSync(null, null, true), false);
@@ -71,7 +71,7 @@ test("席：3人以上なら 0〜人数-1 の席をシードで割り当てる�
   assert.equal(firsts.size, 3, "どの席にもなりうる");
 });
 
-test("席：対局からその人の席と、参加している人を求める", () => {
+test("席：ゲームからその人の席と、参加している人を求める", () => {
   const session: Session = { gameId: "x", options: {}, seed: 1, log: [] };
   const m = { session, seats: [2, -1, 0, 1] };
   assert.equal(seatOfMember(m, 0), 2);
@@ -95,7 +95,7 @@ test("ゲームの人数：部屋にいる人数が範囲内なら遊べる", ()
   assert.equal(fitsPlayers({ minPlayers: 2, maxPlayers: 6 }, 1), false);
 });
 
-test("受け取った指し手：続きなら追加、同じものは無視、同じ位置に別の手なら食い違い、飛んでいれば全体を求める", () => {
+test("受け取った操作：続きなら追加、同じものは無視、同じ位置に別の手なら食い違い、飛んでいれば全体を求める", () => {
   const e = (n: number) => ({ kind: "action", player: n, action: { n } });
   const log = [e(0), e(1), e(2)];
   assert.equal(classifyEntry(log, 3, e(3)), "append");
@@ -138,7 +138,7 @@ test("名前：席の順に並べ、名前のない席・CPU の席は既定の�
   assert.deepEqual(seatLabels(["A", "B"], undefined), ["A", "B"]);
 });
 
-test("名前：名前があるときだけ対局に入り、保存してあった対局の名前も整える", () => {
+test("名前：名前があるときだけゲームに入り、保存してあったゲームの名前も整える", () => {
   assert.equal(makeSession("tilt", {}, 1, 3, ["", "", ""]).names, undefined);
   assert.deepEqual(makeSession("tilt", {}, 1, 3, ["", "はなこ", ""]).names, ["", "はなこ", ""]);
   const bad = normalizeMatch({ session: { ...makeSession("tilt", {}, 1, 2), names: [" たろう ", 5] }, seats: [0, 1] });

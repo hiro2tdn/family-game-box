@@ -22,11 +22,11 @@ export interface BoardProps<S, A> {
   myPlayer: number | null;
   /** 操作をアクションとして基盤へ渡す */
   onAction: (action: A) => void;
-  /** 対局終了後などで操作を止めたいとき true */
+  /** ゲーム終了後などで操作を止めたいとき true */
   disabled: boolean;
   playerLabels: string[];
   /**
-   * 投了を基盤へ伝える。投了ボタンはゲーム画面に置く
+   * 降参を基盤へ伝える。降参ボタンはゲーム画面に置く
    * （対面で遊ぶとき、それぞれの手元から押せる位置にするため）
    */
   onResign: (player: number) => void;
@@ -76,7 +76,7 @@ export interface GameModule<S = unknown, A = unknown, O = unknown> {
   seats?: number;
   /**
    * CPU の手（任意。seats と組で使う）。その席の番のときに基盤が呼び、返した手を履歴に足す。
-   * 合法手を返すこと。揺らぎがほしいときは seed を使う（同じ局面・同じ seed なら同じ手）
+   * 合法手を返すこと。揺らぎがほしいときは seed を使う（同じ状態・同じ seed なら同じ手）
    */
   cpuAction?(state: S, player: number, seed: number): A;
   defaultOptions: O;

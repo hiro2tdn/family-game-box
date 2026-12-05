@@ -93,7 +93,7 @@ export function makeCourse(seed: number, level: Level): Course {
   let c = buildTrack(seed, level, 0);
   for (let i = 1; i < 40 && !separated(c); i++) c = buildTrack(seed, level, i);
   c = { ...c, ...makeGimmicks(c, seed, level) };
-  // 対局は履歴から何度も作り直すので、同じコースは覚えておく
+  // ゲームは履歴から何度も作り直すので、同じコースは覚えておく
   if (courseCache.size > 20) courseCache.clear();
   courseCache.set(key, c);
   return c;
