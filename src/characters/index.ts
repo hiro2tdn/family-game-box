@@ -7,7 +7,7 @@ import mameshiba from "./mameshiba.svg?url";
 import munchkin from "./munchkin.svg?url";
 
 export const CHARACTER_ICONS = {
-  /** むぎお（いぬチームの王。ころころボールではゴールで待つ） */
+  /** むぎお（いぬチームの王。ころころレースではスタート・ゴールの線で待つ） */
   mugio,
   /** 豆柴 */
   mameshiba,
