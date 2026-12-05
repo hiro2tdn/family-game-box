@@ -6,6 +6,7 @@ import {
   allReady,
   BOOST_R,
   BUMPER_R,
+  courseSpec,
   dash,
   GRASS_BAND,
   HEIGHT,
@@ -823,7 +824,7 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<TiltSt
     <div className="tl" ref={wrapRef}>
       <div className="tl-top">
         <span className="tl-status">{status}</span>
-        <span className="tl-level">{{ easy: "やさしい", normal: "ふつう", hard: "むずかしい" }[state.level]}コース</span>
+        <span className="tl-course">{courseSpec(state.courseId).label}</span>
       </div>
 
       {n > 1 && (

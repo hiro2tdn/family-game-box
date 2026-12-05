@@ -1,5 +1,5 @@
 import type { ApplyResult, GameResult } from "../../platform/types";
-import type { Boost, Course, ItemKind, Level, Point, TiltAction, TiltOptions, TiltState, TiltStats } from "./types";
+import type { Boost, Course, CourseId, ItemKind, Point, TiltAction, TiltOptions, TiltState, TiltStats } from "./types";
 
 // ---------------------------------------------------------------------------
 // 大きさと動き（コースの横の幅を 1 とする）
@@ -48,35 +48,119 @@ export const FULL_TILT_DEG = 25;
 /** 道のまん中の線の点の間隔 */
 const STEP = 0.01;
 
-export const LEVELS: { value: Level; label: string }[] = [
-  { value: "easy", label: "やさしい" },
-  { value: "normal", label: "ふつう" },
-  { value: "hard", label: "むずかしい" },
+/**
+ * 決まったコース。道の形（まん中の線が通る点。ぐるっと一周する順に）と、そのコースだけのギミック。
+ * 場所は「スタート・ゴールの線から道のりで何割の所か」（0〜1）で書く。
+ * bumpers の side は道のまん中からのずれ（道幅の何割か。マイナスは左）
+ */
+export interface CourseSpec {
+  id: CourseId;
+  /** コースの名前 */
+  label: string;
+  /** どんなコースか（ひとこと） */
+  note: string;
+  width: number;
+  points: Point[];
+  items: number[];
+  boosts?: number[];
+  ice?: [number, number][];
+  bumpers?: [number, number][];
+}
+
+export const COURSES: CourseSpec[] = [
+  {
+    id: "meadow",
+    label: "はらっぱ",
+    note: "広い道に、ダッシュ板がたくさん",
+    width: 0.19,
+    points: [
+      { x: 0.5, y: 1.5 },
+      { x: 0.9, y: 1.38 },
+      { x: 1, y: 1.05 },
+      { x: 0.82, y: 0.75 },
+      { x: 0.97, y: 0.42 },
+      { x: 0.8, y: 0.07 },
+      { x: 0.35, y: 0.02 },
+      { x: 0.04, y: 0.3 },
+      { x: 0.2, y: 0.72 },
+      { x: 0.02, y: 1.08 },
+      { x: 0.13, y: 1.4 },
+    ],
+    items: [0.3, 0.72],
+    boosts: [0.1, 0.22, 0.42, 0.55, 0.64, 0.86],
+  },
+  {
+    id: "lake",
+    label: "こおりの湖",
+    note: "つるつるの氷で、曲がれずにすべる",
+    width: 0.17,
+    points: [
+      { x: 0.5, y: 1.5 },
+      { x: 0.92, y: 1.44 },
+      { x: 1, y: 1.12 },
+      { x: 0.98, y: 0.4 },
+      { x: 0.92, y: 0.04 },
+      { x: 0.7, y: 0 },
+      { x: 0.5, y: 0.2 },
+      { x: 0.3, y: 0 },
+      { x: 0.08, y: 0.04 },
+      { x: 0.02, y: 0.4 },
+      { x: 0, y: 1.12 },
+      { x: 0.08, y: 1.44 },
+    ],
+    items: [0.25, 0.75],
+    ice: [
+      [0.08, 0.2],
+      [0.36, 0.47],
+      [0.53, 0.64],
+      [0.8, 0.92],
+    ],
+  },
+  {
+    id: "forest",
+    label: "くいの森",
+    note: "せまい道に、じゃまなくいがいっぱい",
+    width: 0.13,
+    points: [
+      { x: 0.5, y: 1.5 },
+      { x: 0.95, y: 1.42 },
+      { x: 0.96, y: 1.1 },
+      { x: 0.68, y: 1.1 },
+      { x: 0.64, y: 0.96 },
+      { x: 0.68, y: 0.82 },
+      { x: 0.96, y: 0.7 },
+      { x: 0.97, y: 0.2 },
+      { x: 0.75, y: 0.02 },
+      { x: 0.45, y: 0.1 },
+      { x: 0.05, y: 0.02 },
+      { x: 0.02, y: 0.45 },
+      { x: 0.3, y: 0.46 },
+      { x: 0.34, y: 0.6 },
+      { x: 0.3, y: 0.74 },
+      { x: 0.03, y: 0.86 },
+      { x: 0.06, y: 1.42 },
+    ],
+    items: [0.3, 0.7],
+    bumpers: [
+      [0.08, 0.25],
+      [0.14, -0.3],
+      [0.2, 0.3],
+      [0.37, -0.25],
+      [0.44, 0.3],
+      [0.5, -0.3],
+      [0.58, 0.25],
+      [0.64, -0.3],
+      [0.78, 0.3],
+      [0.84, -0.25],
+      [0.9, 0.3],
+    ],
+  },
 ];
-/** 道幅、カーブのでこぼこの強さ、ギミックとアイテムの箱の場所の数 */
-export const LEVEL_SPEC: Record<Level, { width: number; wiggle: number; boosts: number; ice: number; bumpers: number; items: number }> = {
-  easy: { width: 0.2, wiggle: 0.22, boosts: 2, ice: 0, bumpers: 2, items: 2 },
-  normal: { width: 0.14, wiggle: 0.32, boosts: 2, ice: 1, bumpers: 3, items: 2 },
-  hard: { width: 0.1, wiggle: 0.4, boosts: 3, ice: 2, bumpers: 5, items: 3 },
-};
-export const clampLevel = (l: unknown): Level => (l === "easy" || l === "normal" || l === "hard" ? l : "normal");
+export const clampCourse = (id: unknown): CourseId => (COURSES.some((c) => c.id === id) ? (id as CourseId) : "meadow");
+export const courseSpec = (id: CourseId): CourseSpec => COURSES.find((c) => c.id === id) ?? COURSES[0];
 
 /** 人の呼び名の既定値（部屋で入れた名前がないときに使う。部屋の既定の名前と同じ並び） */
 export const HUMAN_NAMES = ["豆柴", "こねこ", "パンダ", "きつね", "ペンギン", "くま"];
-
-// ---------------------------------------------------------------------------
-// 乱数（シードから決まる。どの端末でも同じコースになる）
-// ---------------------------------------------------------------------------
-
-function rng(seed: number): () => number {
-  let a = seed | 0;
-  return () => {
-    let t = (a = (a + 0x6d2b79f5) | 0);
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
 
 const dist = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
 const r4 = (v: number) => Math.round(v * 1e4) / 1e4;
@@ -85,20 +169,17 @@ const r4 = (v: number) => Math.round(v * 1e4) / 1e4;
 // コースを作る
 // ---------------------------------------------------------------------------
 
-/** コースを作る（シードとむずかしさから決まる） */
-export function makeCourse(seed: number, level: Level): Course {
-  const key = `${seed}:${level}`;
-  const hit = courseCache.get(key);
+/** コースを作る（決まったコース。どの端末でも同じ） */
+export function makeCourse(id: CourseId): Course {
+  const hit = courseCache.get(id);
   if (hit) return hit;
-  let c = buildTrack(seed, level, 0);
-  for (let i = 1; i < 40 && !separated(c); i++) c = buildTrack(seed, level, i);
-  c = { ...c, ...makeGimmicks(c, seed, level) };
-  // ゲームは履歴から何度も作り直すので、同じコースは覚えておく
-  if (courseCache.size > 20) courseCache.clear();
-  courseCache.set(key, c);
-  return c;
+  const spec = courseSpec(id);
+  const c = buildTrack(spec);
+  const made = { ...c, ...placeGimmicks(c, spec) };
+  courseCache.set(id, made);
+  return made;
 }
-const courseCache = new Map<string, Course>();
+const courseCache = new Map<CourseId, Course>();
 
 /** 道の上で、2点のあいだの道のりの点の数（ひとまわりなので、近い方の向きで数える） */
 function along(c: Course, i: number, j: number): number {
@@ -167,24 +248,11 @@ function resampleLoop(line: Point[]): Point[] {
 }
 
 /**
- * ひとまわりの道を作る。まん中から見た角度ごとに、まん中からの距離をなめらかに変える（でこぼこの輪）。
- * 輪なので道が交差することはない。コースいっぱいに広げ、いちばん下の点をスタート・ゴールにする
+ * ひとまわりの道を作る。決まった点をなめらかにつなぎ、コースいっぱいに広げ、
+ * いちばん下の点をスタート・ゴールにする（右へ進む向き）
  */
-function buildTrack(seed: number, level: Level, attempt: number): Course {
-  const rand = rng((seed ^ 0x5bd1e995) + attempt * 7919);
-  const spec = LEVEL_SPEC[level];
-  const wiggle = spec.wiggle * Math.max(0.3, 1 - attempt / 25);
-  const waves = [2, 3, 4].map((h) => ({ h, a: wiggle * (0.4 + rand() * 0.6) * (h === 2 ? 0.8 : 1), ph: rand() * Math.PI * 2 }));
-  const K = 16;
-  const pts: Point[] = [];
-  for (let i = 0; i < K; i++) {
-    const th = (i / K) * Math.PI * 2;
-    let r = 1 + (rand() - 0.5) * wiggle * 0.5;
-    for (const w of waves) r += w.a * Math.sin(w.h * th + w.ph);
-    r = Math.max(0.35, r);
-    pts.push({ x: Math.cos(th) * r, y: Math.sin(th) * r });
-  }
-  let line = smoothLoop(pts, 24);
+function buildTrack(spec: CourseSpec): Course {
+  let line = smoothLoop(spec.points, 40);
   // コースいっぱいに広げる（道と草むらがはみ出さないように、まわりに余白をとる）
   const m = spec.width / 2 + GRASS_BAND + 0.01;
   const xs = line.map((p) => p.x);
@@ -205,24 +273,13 @@ function buildTrack(seed: number, level: Level, attempt: number): Course {
   return { path, width: spec.width, boosts: [], ice: [], bumpers: [], itemBoxes: [], ballR: BALL_R, start: { ...back } };
 }
 
-/**
- * ギミックとアイテムの箱を道に置く。スタート・ゴールの線のそばには置かない。
- * ギミックどうしは道のりで 0.18 以上（くいは 0.08 以上）はなす
- */
-function makeGimmicks(c: Course, seed: number, level: Level): Pick<Course, "boosts" | "ice" | "bumpers" | "itemBoxes"> {
-  const rand = rng((seed ^ 0x6a09e667) + 31);
-  const spec = LEVEL_SPEC[level];
+/** コースのギミックとアイテムの箱を、決まった場所に置く */
+function placeGimmicks(c: Course, spec: CourseSpec): Pick<Course, "boosts" | "ice" | "bumpers" | "itemBoxes"> {
   const n = c.path.length - 1;
-  const used: [number, number][] = [];
-  const take = (from: number, to: number, gap: number): boolean => {
-    if (from < 25 || to > n - 25) return false;
-    if (used.some(([a, b]) => from < b + gap && to > a - gap)) return false;
-    used.push([from, to]);
-    return true;
-  };
+  const at = (f: number) => Math.round(f * n) % n;
   const tangent = (i: number) => {
-    const a = c.path[Math.max(0, i - 2)];
-    const b = c.path[Math.min(n, i + 2)];
+    const a = c.path[(i - 2 + n) % n];
+    const b = c.path[(i + 2) % n];
     const l = dist(a, b) || 1;
     return { x: (b.x - a.x) / l, y: (b.y - a.y) / l };
   };
@@ -230,43 +287,15 @@ function makeGimmicks(c: Course, seed: number, level: Level): Pick<Course, "boos
     const t = tangent(i);
     return { x: r4(c.path[i].x - t.y * off), y: r4(c.path[i].y + t.x * off) };
   };
-  const pick = (len: number, gap = 18): number => {
-    for (let t = 0; t < 200; t++) {
-      const i = Math.floor(rand() * n);
-      if (take(i, i + len, gap)) return i;
-    }
-    return -1;
-  };
-  // アイテムの箱は、道のりで等間隔に近い所に（道幅いっぱいに2つならべる）
-  const itemBoxes: Point[] = [];
-  for (let k = 0; k < spec.items; k++) {
-    const base = Math.floor((n * (k + 0.5)) / spec.items);
-    for (let d = 0; d < 60; d += 3) {
-      const i = base + (d % 2 ? d : -d);
-      if (take(i, i, 18)) {
-        itemBoxes.push(side(i, c.width * 0.22), side(i, -c.width * 0.22));
-        break;
-      }
-    }
-  }
-  const ice: { from: number; to: number }[] = [];
-  for (let k = 0; k < spec.ice; k++) {
-    const len = 30 + Math.floor(rand() * 15);
-    const i = pick(len);
-    if (i >= 0) ice.push({ from: i, to: i + len });
-  }
-  const boosts: Boost[] = [];
-  for (let k = 0; k < spec.boosts; k++) {
-    const i = pick(0);
-    if (i < 0) continue;
+  // アイテムの箱は、道幅いっぱいに2つならべる
+  const itemBoxes = spec.items.flatMap((f) => [side(at(f), c.width * 0.22), side(at(f), -c.width * 0.22)]);
+  const ice = (spec.ice ?? []).map(([a, b]) => ({ from: at(a), to: at(b) }));
+  const boosts: Boost[] = (spec.boosts ?? []).map((f) => {
+    const i = at(f);
     const t = tangent(i);
-    boosts.push({ x: c.path[i].x, y: c.path[i].y, dx: r4(t.x), dy: r4(t.y) });
-  }
-  const bumpers: Point[] = [];
-  for (let k = 0; k < spec.bumpers; k++) {
-    const i = pick(0, 8);
-    if (i >= 0) bumpers.push(side(i, c.width * 0.22 * (rand() < 0.5 ? 1 : -1)));
-  }
+    return { x: c.path[i].x, y: c.path[i].y, dx: r4(t.x), dy: r4(t.y) };
+  });
+  const bumpers = (spec.bumpers ?? []).map(([f, s]) => side(at(f), c.width * s));
   return { boosts, ice, bumpers, itemBoxes };
 }
 
@@ -487,13 +516,13 @@ export function rollItem(r: number, rank: number, players: number): ItemKind {
 
 export const allReady = (s: TiltState) => s.ready.every((r) => r);
 
-export function createInitialState(options: TiltOptions, seed: number, players: number, names: string[] = []): TiltState {
+export function createInitialState(options: TiltOptions, _seed: number, players: number, names: string[] = []): TiltState {
   const n = Math.max(1, Math.min(6, Math.round(players) || 1));
-  const level = clampLevel(options?.level);
-  const course = makeCourse(seed, level);
+  const courseId = clampCourse(options?.course);
+  const course = makeCourse(courseId);
   return {
     names: Array.from({ length: n }, (_, i) => names[i] || HUMAN_NAMES[i]),
-    level,
+    courseId,
     course,
     ready: Array(n).fill(false),
     pos: Array.from({ length: n }, () => ({ ...course.start })),

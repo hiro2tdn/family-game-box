@@ -118,7 +118,7 @@ test("一人で2席のゲーム：自分の席は選んだ通り（ランダム�
 
 test("一人で、席の数が決まっていないゲーム（CPU はゲームの中）：席は0で CPU の席はなし", () => {
   assert.deepEqual(assignSeats([0], "random", 7), [0]);
-  const session: Session = { gameId: "tilt", options: { level: "normal" }, seed: 1, players: 1, log: [] };
+  const session: Session = { gameId: "tilt", options: { course: "meadow" }, seed: 1, players: 1, log: [] };
   assert.deepEqual(cpuSeatsOf({ session, seats: [0] }), []);
 });
 

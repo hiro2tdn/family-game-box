@@ -1,8 +1,9 @@
-export type Level = "easy" | "normal" | "hard";
+/** コース（はらっぱ：ダッシュ板、こおりの湖：氷、くいの森：くい） */
+export type CourseId = "meadow" | "lake" | "forest";
 
 export interface TiltOptions {
-  /** コースのむずかしさ */
-  level: Level;
+  /** どのコースで遊ぶか */
+  course: CourseId;
 }
 
 export interface Point {
@@ -59,7 +60,7 @@ export interface TiltStats {
 export interface TiltState {
   /** 席ごとの名前 */
   names: string[];
-  level: Level;
+  courseId: CourseId;
   course: Course;
   /** 席ごとに「じゅんびできた」を押したか。全員そろったらスタート */
   ready: boolean[];
