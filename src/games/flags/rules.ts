@@ -117,7 +117,7 @@ export const rules = defineRules<FlagsState, FlagsAction, Record<string, never>>
   id: "flags",
   name: "はたとり",
   ...duoRules(),
-  description: "5本のはたの自分の側に、カードを3まいずつ出して役をつくる。役の強いほうがはたを取る。先に3本取った人の勝ち（2人で対戦。ひとりなら CPU と）",
+  description: "5本のはたの自分の側に、カードを3まいずつ出して役をつくる。役の強いほうがはたを取る。先に3本取った人の勝ち",
   howToPlay: [
     `カードは4つのマーク×1〜${RANKS}。手札は${HAND}まい。自分の番に、手札を1まい、どれかのはたの自分の側に出して、山から1まいひきます。`,
     "はたの両側に3まいずつそろったら、役の強いほうがそのはたを取ります。",

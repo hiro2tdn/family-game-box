@@ -34,7 +34,7 @@ export const rules = defineRules<HangmanState, HangmanAction, Record<string, nev
   id: "hangman",
   name: "ことばあて",
   category: "words",
-  description: "かくれたことばの文字を、順番に1つずつえらんであける。あけた文字の数が点。さいごの文字をあけるとボーナス（2〜4人。足りない席は CPU）",
+  description: "かくれたことばの文字を、順番に1つずつえらんであける。あけた文字の数が点。さいごの文字をあけるとボーナス",
   howToPlay: [
     `かくれたことばがあります（ヒントになかまが出ます）。自分の番には、下の${POOL}文字から1つえらびます。`,
     "その文字がことばに入っていたら、あいた数だけ点。入っていなかったら0点。",

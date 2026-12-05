@@ -7,7 +7,7 @@ export const rules = defineRules<CardsState, CardsAction, Record<string, never>>
   id: "cards",
   name: "カードだし",
   category: "cards",
-  description: "色か数が同じカードを順番に出していき、手札を先になくした人の勝ち（2〜4人。足りない席は CPU）",
+  description: "色か数が同じカードを順番に出していき、手札を先になくした人の勝ち",
   minPlayers: 1,
   maxPlayers: 4,
   seats: { min: 2, max: 4 },

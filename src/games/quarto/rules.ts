@@ -44,7 +44,7 @@ export const rules = defineRules<QuartoState, QuartoAction, Record<string, never
   id: "quarto",
   name: "とくちょうならべ",
   category: "board",
-  description: "こまをおいて、色・高さ・形・あなのどれかが同じ4つをならべる。おくこまは前の人がえらぶ（2〜4人。足りない席は CPU）",
+  description: "こまをおいて、色・高さ・形・あなのどれかが同じ4つをならべる。おくこまは前の人がえらぶ",
   howToPlay: [
     "16このこまは「色（赤・青）」「高さ」「形（まる・しかく）」「あな（あり・なし）」がみんなちがいます。",
     "自分の番には、前の人がえらんだこまを盤のあいているところにおき、次の人がおくこまをえらんでわたします。",

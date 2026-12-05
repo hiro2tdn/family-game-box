@@ -65,7 +65,7 @@ export const rules = defineRules<RummyState, RummyAction, Record<string, never>>
   id: "rummy",
   name: "そろえて出し",
   category: "cards",
-  description: "1まいひいて、そろった組を出して、1まいすてる。さきに手札をなくした人の勝ち（2〜4人。足りない席は CPU）",
+  description: "1まいひいて、そろった組を出して、1まいすてる。さきに手札をなくした人の勝ち",
   howToPlay: [
     `手札は${HAND}まい。自分の番には、山札かすて札（いちばん上）から1まいひきます。`,
     "そろった組（同じ数が3まい以上、または同じマークで続いた数が3まい以上）があれば、えらんで「出す」で場に出せます。",

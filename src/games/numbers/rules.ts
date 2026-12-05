@@ -63,7 +63,7 @@ export const rules = defineRules<NumbersState, NumbersAction, Record<string, nev
   id: "numbers",
   name: "かずあてバトル",
   ...duoRules(),
-  description: "相手がかくした3けたの数を、ヒントをたよりに当てっこする。先にぴったり当てた人の勝ち（2人で対戦。ひとりなら CPU と）",
+  description: "相手がかくした3けたの数を、ヒントをたよりに当てっこする。先にぴったり当てた人の勝ち",
   howToPlay: [
     "はじめに、1〜9のちがう数字を3つえらんで、ひみつの数を決めます（例：3・7・1）。相手には見えません。",
     "順番に、相手のひみつの数をよそうします。",

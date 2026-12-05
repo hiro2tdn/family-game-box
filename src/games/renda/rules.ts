@@ -6,7 +6,7 @@ export const TIME = 10;
 export const rules = challengeRules({
   id: "renda",
   name: "れんだきょうそう",
-  description: "10びょうのあいだに、ボタンを何回おせるかをきそう（2〜4人。足りない席は CPU）",
+  description: "10びょうのあいだに、ボタンを何回おせるかをきそう",
   category: "action",
   howToPlay: [`スタートしたら、${TIME}びょうのあいだ、まん中の大きなボタンをどんどんおしてね。`, "指を何本つかってもいいよ。"],
   rounds: 2,

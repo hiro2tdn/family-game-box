@@ -62,7 +62,7 @@ export const rules = defineRules<PushState, PushAction, Record<string, never>>({
   id: "pushout",
   name: "おしだしずもう",
   category: "board",
-  description: "こまを1マス動かし、ならんだこまをまとめておす。土俵の外におしだされたらおしまい。最後までのこった人の勝ち（2〜4人。足りない席は CPU）",
+  description: "こまを1マス動かし、ならんだこまをまとめておす。土俵の外におしだされたらおしまい。最後までのこった人の勝ち",
   howToPlay: [
     `みんな土俵に${PIECES}このこまを持っています。自分の番に、自分のこまを1つえらび、たて・よこのどれかへ1マス動かします。`,
     "動く先にこまがあれば、そのむこうにならんだこまも、まとめて1マスおします（自分のこまもおされます）。",

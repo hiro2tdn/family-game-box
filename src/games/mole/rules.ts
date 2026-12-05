@@ -32,7 +32,7 @@ export function popsOf(seed: number): Pop[] {
 export const rules = challengeRules({
   id: "mole",
   name: "もぐらたたき",
-  description: "あなから出てくるもぐらを、20びょうのあいだにたくさんたたく。ねこをたたくとへるよ（2〜4人。足りない席は CPU）",
+  description: "あなから出てくるもぐらを、20びょうのあいだにたくさんたたく。ねこをたたくとへるよ",
   category: "action",
   howToPlay: ["あなから出てきたもぐらをタップしてたたくと1点。ねこをたたくと1点へります。", `時間は${TIME}びょう。出てくる場所と順番は、みんな同じです。`],
   rounds: 2,

@@ -12,7 +12,7 @@ export function obstaclesOf(seed: number): { at: number; tall: boolean }[] {
 export const rules = challengeRules({
   id: "runner",
   name: "ジャンプでよけて",
-  description: "走るいぬの前に出てくるじゃまものを、タップでジャンプしてよける。ながく走れた人の勝ち（2〜4人。足りない席は CPU）",
+  description: "走るいぬの前に出てくるじゃまものを、タップでジャンプしてよける。ながく走れた人の勝ち",
   category: "action",
   howToPlay: ["画面をタップするとジャンプします。じゃまものにぶつかったらおしまい。", `走れた時間が点（いちばん長くて${TIME}びょう）。だんだん速くなります。`],
   rounds: 2,

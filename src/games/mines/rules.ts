@@ -30,7 +30,7 @@ export const rules = defineRules<MinesState, MinesAction, Record<string, never>>
   id: "mines",
   name: "じらいさがし",
   category: "board",
-  description: "順番にマスをあけていく。あいたマスの数だけ点。でも、じらいをあけたら点がへる（2〜4人。足りない席は CPU）",
+  description: "順番にマスをあけていく。あいたマスの数だけ点。でも、じらいをあけたら点がへる",
   howToPlay: [
     `盤には${MINES}こ、じらいがかくれています。自分の番に、マスを1つあけます。`,
     "あいたマスの数字は、まわり8マスにあるじらいの数。0なら、まわりも自動でひらきます。",

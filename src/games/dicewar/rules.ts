@@ -46,7 +46,7 @@ export const rules = defineRules<DiceWarState, DiceWarAction, Record<string, nev
   id: "dicewar",
   name: "サイコロ合戦",
   category: "dice",
-  description: "サイコロがつまれた陣地を取りあう。せめこんでサイコロの合計が大きければ勝ち。陣地を広げた人の勝ち（2〜4人。足りない席は CPU）",
+  description: "サイコロがつまれた陣地を取りあう。せめこんでサイコロの合計が大きければ勝ち。陣地を広げた人の勝ち",
   howToPlay: [
     "盤のマスは、みんなの陣地に分かれていて、それぞれサイコロがつまれています（数字がサイコロの数）。",
     "自分の番に、サイコロが2こ以上ある自分のマスから、となり（たて・よこ）のほかの人のマスにせめこめます。何回でもせめられます。",

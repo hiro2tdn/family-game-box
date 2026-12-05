@@ -7,7 +7,7 @@ export const rules = defineRules<PairsState, PairsAction, PairsOptions>({
   id: "pairs",
   name: "ペアさがし",
   category: "brain",
-  description: "伏せたカードを2枚ずつめくり、同じ絵がそろったら自分のもの。いちばん多くそろえた人の勝ち（2〜4人。足りない席は CPU）",
+  description: "伏せたカードを2枚ずつめくり、同じ絵がそろったら自分のもの。いちばん多くそろえた人の勝ち",
   minPlayers: 1,
   maxPlayers: 4,
   seats: { min: 2, max: 4 },

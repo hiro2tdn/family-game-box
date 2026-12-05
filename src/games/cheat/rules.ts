@@ -36,7 +36,7 @@ export const rules = defineRules<CheatState, CheatAction, Record<string, never>>
   id: "cheat",
   name: "うそっこ出し",
   category: "cards",
-  description: "決まった数のカードを、うら向きで出す。うそでもいいけど、ばれたら場のカードを全部ひきとり。手札を先になくした人の勝ち（3〜4人。足りない席は CPU）",
+  description: "決まった数のカードを、うら向きで出す。うそでもいいけど、ばれたら場のカードを全部ひきとり。手札を先になくした人の勝ち",
   howToPlay: [
     `カードは4マーク × 1〜${RANKS}。全部配ります。出す数は 1 からはじまり、1回ごとに1つずつふえます（${RANKS}の次は1）。`,
     "自分の番に、その数のカードを1〜4枚、うら向きで出します。持っていなければ、ちがう数を出してもかまいません（うそ）。",

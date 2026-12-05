@@ -7,7 +7,7 @@ export const rules = defineRules<ConnectState, ConnectAction, ConnectOptions>({
   id: "connect",
   name: "つなげて4",
   category: "board",
-  description: "上からこまを落として積んでいき、たて・よこ・ななめに4つならべた人の勝ち（2〜4人。足りない席は CPU）",
+  description: "上からこまを落として積んでいき、たて・よこ・ななめに4つならべた人の勝ち",
   minPlayers: 1,
   maxPlayers: 4,
   seats: { min: 2, max: 4 },

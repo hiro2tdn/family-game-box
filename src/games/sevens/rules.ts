@@ -36,7 +36,7 @@ export const rules = defineRules<SevensState, SevensAction, Record<string, never
   id: "sevens",
   name: "ならべてカード",
   category: "cards",
-  description: "7 から外へ、となりの数のカードを順番にならべていく。手札を先になくした人の勝ち（2〜4人。足りない席は CPU）",
+  description: "7 から外へ、となりの数のカードを順番にならべていく。手札を先になくした人の勝ち",
   howToPlay: [
     "カードは4マーク × 1〜13 の52枚。7はさいしょから場にならんでいて、のこりを全部配ります。",
     "自分の番に、場のならびのとなり（たとえば 6 か 8）になるカードを1枚出します。出せるカードは光ります。",

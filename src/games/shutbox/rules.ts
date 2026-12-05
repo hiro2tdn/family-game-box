@@ -61,7 +61,7 @@ export const rules = defineRules<ShutState, ShutAction, Record<string, never>>({
   id: "shutbox",
   name: "ふたしめ",
   category: "dice",
-  description: "サイコロをふって、出た目の合計になるように1〜9のふたをしめていく。のこったふたの合計が少ない人の勝ち（2〜4人。足りない席は CPU）",
+  description: "サイコロをふって、出た目の合計になるように1〜9のふたをしめていく。のこったふたの合計が少ない人の勝ち",
   howToPlay: [
     "自分の番に、サイコロを2つふります（のこりのふたの合計が6以下なら1つ）。",
     "出た目の合計と同じになるように、あいているふたをえらんでしめます（例：8 なら 8、または 5 と 3 など）。",

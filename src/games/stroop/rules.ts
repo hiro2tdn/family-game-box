@@ -26,7 +26,7 @@ export function cardsOf(seed: number, count = 80): Card[] {
 export const rules = challengeRules({
   id: "stroop",
   name: "いろことば",
-  description: "「あか」「あお」などのことばが、ちがう色で書いてある。ことばではなく、文字の色をえらぶ（2〜4人。足りない席は CPU）",
+  description: "「あか」「あお」などのことばが、ちがう色で書いてある。ことばではなく、文字の色をえらぶ",
   category: "brain",
   howToPlay: [`書いてあることばではなく、文字の「色」のボタンをおしてね。正解は1点、まちがいは1点へります。時間は${TIME}びょう。`],
   rounds: 2,

@@ -32,7 +32,7 @@ export const rules = defineRules<NimState, NimAction, Record<string, never>>({
   id: "nim",
   name: "おかしの山とり",
   category: "board",
-  description: "おかしの山から順番に1〜3こずつ取る。山の最後の1こを取ると星がもらえる。星の多い人の勝ち（2〜4人。足りない席は CPU）",
+  description: "おかしの山から順番に1〜3こずつ取る。山の最後の1こを取ると星がもらえる。星の多い人の勝ち",
   howToPlay: [
     `自分の番に、どれか1つの山から1〜${MAX_TAKE}このおかしを取ります。取りたい数のところのおかしをタップしてね（上から数えて、そこまで取ります）。`,
     "山の最後の1こを取った人は、その山の星をもらえます。",

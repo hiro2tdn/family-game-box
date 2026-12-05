@@ -68,7 +68,7 @@ export const rules = defineRules<ArtilleryState, ArtilleryAction, Record<string,
   id: "artillery",
   name: "ゆきがっせん",
   category: "board",
-  description: "向き・角度・強さをえらんで雪玉を投げ合う。風に気をつけて。最後までのこった人の勝ち（2〜4人。足りない席は CPU）",
+  description: "向き・角度・強さをえらんで雪玉を投げ合う。風に気をつけて。最後までのこった人の勝ち",
   howToPlay: [
     "自分の番には、投げる向き（左・右）と角度と強さをえらんで、雪玉を投げます。風（上に出ます）で雪玉が流されます。",
     `だれかの近くに落ちると、その人のハートが1つへります（自分の近くでも）。ハートは${HEARTS}つ。なくなったらおしまい。`,

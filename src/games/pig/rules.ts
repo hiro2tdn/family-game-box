@@ -26,7 +26,7 @@ export const rules = defineRules<PigState, PigAction, Record<string, never>>({
   id: "pig",
   name: "ふりつづけ",
   category: "dice",
-  description: "サイコロをふるたびに点がたまる。でも1が出たら、その番の点はぜんぶなし。どこでやめるか（2〜4人。足りない席は CPU）",
+  description: "サイコロをふるたびに点がたまる。でも1が出たら、その番の点はぜんぶなし。どこでやめるか",
   howToPlay: [
     "自分の番に「ふる」でサイコロをふります。出た目がこの番の点にたまります。",
     "1が出たら、この番にためた点はなくなり、次の人の番です。",

@@ -24,7 +24,7 @@ export function puzzlesOf(seed: number, count = 20): boolean[][] {
 export const rules = challengeRules({
   id: "lights",
   name: "ライトけし",
-  description: "マスをおすと、そのマスと上下左右のライトがつく・消える。ぜんぶ消すパズルを、時間内にたくさんとく（2〜4人。足りない席は CPU）",
+  description: "マスをおすと、そのマスと上下左右のライトがつく・消える。ぜんぶ消すパズルを、時間内にたくさんとく",
   category: "brain",
   howToPlay: ["マスをおすと、そのマスと上下左右のライトが入れかわります（ついていたら消える、消えていたらつく）。", `ライトをぜんぶ消せたら1点で、次の問題へ。${TIME}びょうでといた数が点。問題はみんな同じ。`],
   rounds: 2,

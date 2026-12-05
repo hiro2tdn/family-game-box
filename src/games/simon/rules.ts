@@ -12,7 +12,7 @@ export const sequenceOf = (seed: number): number[] => {
 export const rules = challengeRules({
   id: "simon",
   name: "おぼえてならべ",
-  description: "光ったボタンの順番をおぼえて、同じ順におす。1つずつ長くなっていく。どこまでおぼえられるか（2〜4人。足りない席は CPU）",
+  description: "光ったボタンの順番をおぼえて、同じ順におす。1つずつ長くなっていく。どこまでおぼえられるか",
   category: "brain",
   howToPlay: ["4つのボタンが順番に光ります。光りおわったら、同じ順番でおしてね。", "できたら1つ長くなります。まちがえたら、そこまでにできた長さが点です。"],
   rounds: 2,

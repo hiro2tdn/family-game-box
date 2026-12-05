@@ -76,7 +76,7 @@ export const rules = defineRules<SnakeState, SnakeAction, Record<string, never>>
   id: "snake",
   name: "へびのじんち",
   category: "board",
-  description: "みんなのへびが同時に進み、通ったあとは壁になる。ぶつからずに最後までのこった人の勝ち（2〜4人。足りない席は CPU）",
+  description: "みんなのへびが同時に進み、通ったあとは壁になる。ぶつからずに最後までのこった人の勝ち",
   howToPlay: [
     "みんな同時に、へびの進む向き（うえ・みぎ・した・ひだり）をえらびます。うしろにはもどれません。",
     "みんながえらんだら、そろって1マス進みます。通ったあとは、ずっと壁になります。",

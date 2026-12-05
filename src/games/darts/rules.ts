@@ -8,7 +8,7 @@ export const pointsAt = (d: number) => (d < 0.1 ? 10 : d < 0.25 ? 7 : d < 0.45 ?
 export const rules = challengeRules({
   id: "darts",
   name: "まとあて",
-  description: "ゆれる線をタイミングよくとめて、まとのまん中をねらう。3回の合計点をきそう（2〜4人。足りない席は CPU）",
+  description: "ゆれる線をタイミングよくとめて、まとのまん中をねらう。3回の合計点をきそう",
   category: "action",
   howToPlay: ["よこに動く線をタップでとめ、次にたてに動く線をとめると、そこに当たります。", `まん中ほど高い点（10・7・5・3・1）。${THROWS}回投げた合計が点です。`],
   rounds: 2,

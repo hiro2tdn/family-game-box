@@ -23,7 +23,7 @@ export function questionsOf(seed: number, count = 60): OddQ[] {
 export const rules = challengeRules({
   id: "odd",
   name: "なかまはずれ",
-  description: "同じ絵の中に1つだけまじった、ちがう絵を見つける。たくさん見つけた人の勝ち（2〜4人。足りない席は CPU）",
+  description: "同じ絵の中に1つだけまじった、ちがう絵を見つける。たくさん見つけた人の勝ち",
   category: "brain",
   howToPlay: [`1つだけちがう絵をタッチしてね。正解は1点、まちがいは1点へります。時間は${TIME}びょう。`, "だんだん絵の数がふえます。問題はみんな同じ。"],
   rounds: 2,

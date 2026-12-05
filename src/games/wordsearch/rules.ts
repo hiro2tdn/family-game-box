@@ -45,7 +45,7 @@ export const rules = challengeRules({
   id: "wordsearch",
   name: "ことばさがし",
   category: "words",
-  description: "ひらがなのマスの中にかくれたことばを、時間内にさがす（2〜4人。足りない席は CPU）",
+  description: "ひらがなのマスの中にかくれたことばを、時間内にさがす",
   howToPlay: [
     `${SIZE}×${SIZE} のマスに、${COUNT}つのことばがかくれています（よこは左から右、たては上から下）。下にさがすことばが出ます。`,
     "ことばのさいしょの文字と、さいごの文字をタッチすると見つけたことになります。",

@@ -68,7 +68,7 @@ export const rules = defineRules<ColorsState, ColorsAction, Record<string, never
   id: "colors",
   name: "いろあつめ",
   category: "cards",
-  description: "めくったカードを列にならべるか、列をまるごと取るか。集める色は2つにしぼろう（3〜4人。足りない席は CPU）",
+  description: "めくったカードを列にならべるか、列をまるごと取るか。集める色は2つにしぼろう",
   howToPlay: [
     `自分の番には「めくる」か「列を取る」。めくったカードは、人数分ある列（1列に${ROW_MAX}まいまで）のどれかにならべます。`,
     "列を取ると、そのカードは自分のものになり、その回はおやすみ。みんなが列を取ったら、次の回（取った列はなくなり、新しい列が出ます）。",

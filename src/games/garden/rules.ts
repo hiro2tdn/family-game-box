@@ -46,7 +46,7 @@ export const rules = defineRules<GardenState, GardenAction, Record<string, never
   id: "garden",
   name: "にわづくり",
   category: "board",
-  description: "まん中のタイルを1まいずつとって、自分のにわに花をうえる。同じ色の花をつなげるほど高い点（2〜4人。足りない席は CPU）",
+  description: "まん中のタイルを1まいずつとって、自分のにわに花をうえる。同じ色の花をつなげるほど高い点",
   howToPlay: [
     "自分の番に、まん中の4まいから1まいえらび、自分のにわ（3×4）のあいているところにおきます。とった分は袋から足されます。",
     "同じ色の花がたて・よこにつながったまとまりは、2こで2点・3こで4点・4こで7点・5こで10点（そのあと1こごとに+3）。",

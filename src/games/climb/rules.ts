@@ -48,7 +48,7 @@ export const rules = defineRules<ClimbState, ClimbAction, Record<string, never>>
   id: "climb",
   name: "かいだん出し",
   category: "cards",
-  description: "前の人より大きい数のカードを、同じ枚数で出していく。みんながパスしたら流れる。手札を先になくした人の勝ち（3〜4人。足りない席は CPU）",
+  description: "前の人より大きい数のカードを、同じ枚数で出していく。みんながパスしたら流れる。手札を先になくした人の勝ち",
   howToPlay: [
     `カードは4マーク × 1〜${RANKS}。1人${HAND}枚ずつ配ります。数が大きいほど強いカードです。`,
     "場に何もないときは、同じ数のカードを何枚でも（1〜4枚）出せます。",

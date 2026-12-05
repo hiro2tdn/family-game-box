@@ -47,7 +47,7 @@ export const rules = defineRules<OldMaidState, OldMaidAction, Record<string, nev
   id: "oldmaid",
   name: "ジョーカーのこし",
   category: "cards",
-  description: "となりの人の手札から1枚ずつひき、同じ数がそろったらすてる。最後にジョーカーがのこった人の負け（3〜4人。足りない席は CPU）",
+  description: "となりの人の手札から1枚ずつひき、同じ数がそろったらすてる。最後にジョーカーがのこった人の負け",
   howToPlay: [
     `カードは 1〜${RANKS} が2枚ずつと、ジョーカーが1枚。はじめに全部配り、同じ数の2枚はすてます。`,
     "自分の番に、次の人の手札（うら向き）から1枚えらんでひきます。同じ数がそろったら2枚ともすてます。",

@@ -22,7 +22,7 @@ export function dropsOf(seed: number): Drop[] {
 export const rules = challengeRules({
   id: "fruit",
   name: "フルーツキャッチ",
-  description: "上から落ちてくるくだものを、かごでうける。いがぐりはさけてね（2〜4人。足りない席は CPU）",
+  description: "上から落ちてくるくだものを、かごでうける。いがぐりはさけてね",
   category: "action",
   howToPlay: ["画面を指でなぞると、かごが左右に動きます。", `くだものをうけると1点、いがぐりをうけると2点へります。時間は${TIME}びょう。落ちてくる順番はみんな同じ。`],
   rounds: 2,

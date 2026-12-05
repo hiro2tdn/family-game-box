@@ -31,7 +31,7 @@ export const rules = defineRules<NeighborsState, NeighborsAction, Record<string,
   id: "neighbors",
   name: "となりとり",
   category: "board",
-  description: "数字のマスを順番に取る。取れるのは前の人が取ったマスのとなりだけ。大きい数を取りつつ、次の人にはあげない（2〜4人。足りない席は CPU）",
+  description: "数字のマスを順番に取る。取れるのは前の人が取ったマスのとなりだけ。大きい数を取りつつ、次の人にはあげない",
   howToPlay: [
     "マスには 1〜9 の数字が書いてあります。自分の番にマスを1つ取り、その数字が自分の点になります。",
     "取れるのは、前の人が取ったマスのとなり（たて・よこ）だけ。となりがぜんぶ取られていたら、どこでも取れます。",
