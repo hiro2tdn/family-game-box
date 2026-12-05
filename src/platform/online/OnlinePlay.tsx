@@ -238,11 +238,8 @@ export function OnlinePlay(props: Props) {
           break;
         }
         case "setup": {
-          // 対局の途中で誰かが「ゲーム選択に戻る」を押したときは、誰がやめたかを知らせる
-          const quitter = typeof msg.by === "number" ? msg.by : null;
-          const playing = cur && quitter !== null && !replay(findGame(cur.session.gameId)!, cur.session).result;
+          // 誰かが「ゲーム選択に戻る」を押した。画面がゲーム選択に切り替わるので、お知らせは出さない
           setMatch(null);
-          if (playing && quitter !== null) toast(`${displayName(namesRef.current, quitter)}がゲームをやめました`);
           if (host) share(msg, from);
           break;
         }
@@ -515,7 +512,6 @@ export function OnlinePlay(props: Props) {
     share(quit ? { t: "setup", by: me } : { t: "setup" });
     setConfirm(null);
     setMatch(null);
-    if (quit) toast("ゲームをやめました");
   };
 
   /** 今部屋にいる人で対局を始める（みんなの画面も対局に切り替わる） */
@@ -549,7 +545,7 @@ export function OnlinePlay(props: Props) {
         </>
       ) : confirm === "quit" && canQuit ? (
         <>
-          <span>対局をやめる？</span>
+          <span>ゲームをやめる？</span>
           <button className="btn btn-danger btn-small" onClick={() => backToSetup(true)} disabled={!online}>はい</button>
           <button className="btn btn-quiet btn-small" onClick={() => setConfirm(null)}>続ける</button>
         </>
@@ -692,8 +688,8 @@ export function OnlinePlay(props: Props) {
     return (
       <section className="play">
         <div className="online-center">
-          <p className="online-title">対局中です</p>
-          <p className="online-text">{game.name}の対局が終わったら、一緒に遊べます。このまま待っていてください</p>
+          <p className="online-title">ゲーム中です</p>
+          <p className="online-text">{game.name}が終わったら、一緒に遊べます。このまま待っていてください</p>
         </div>
         {menu}
       </section>
@@ -746,7 +742,7 @@ export function OnlinePlay(props: Props) {
         />
 
         {result && !ended && resultReady && resultOpen && (
-          <div className="result" role="dialog" aria-label="対局結果">
+          <div className="result" role="dialog" aria-label="結果">
             {result.winners ? (
               <p className={"result-title" + (won ? ` result-p${seat % 2}` : "")}>{won ? "あなたの勝ち" : "あなたの負け"}</p>
             ) : (
@@ -771,14 +767,14 @@ export function OnlinePlay(props: Props) {
         )}
 
         {ended && (
-          <div className="result" role="dialog" aria-label="対局終了">
-            <p className="result-title">対局終了</p>
+          <div className="result" role="dialog" aria-label="ゲーム終了">
+            <p className="result-title">ゲーム終了</p>
             <p className="result-reason">
               {hostGone
                 ? "部屋を作った人が部屋を出ました"
                 : goneInMatch !== undefined
                   ? `${nameOf(goneInMatch)}が部屋を出ました`
-                  : "接続が戻らなかったため、対局を終わりにしました"}
+                  : "接続が戻らなかったため、ゲームを終わりにしました"}
             </p>
             <div className="button-row">
               <button className="btn btn-primary" onClick={backToSelect} disabled={!canGoBack}>ゲーム選択に戻る</button>

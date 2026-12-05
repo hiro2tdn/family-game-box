@@ -528,7 +528,7 @@ const withStats = (state: TiltState, player: number, st: unknown) => {
 
 export function applyAction(state: TiltState, action: TiltAction, player: number): ApplyResult<TiltState> {
   if (state.winner) return { ok: false, reason: "もう終わっています" };
-  if (!(player >= 0 && player < state.ready.length)) return { ok: false, reason: "この対局の人ではありません" };
+  if (!(player >= 0 && player < state.ready.length)) return { ok: false, reason: "このゲームの人ではありません" };
   if (action?.type === "ready") return { ok: true, state: { ...state, ready: state.ready.map((r, i) => r || i === player) } };
   if (!allReady(state)) return { ok: false, reason: "まだスタートしていません" };
   switch (action?.type) {
