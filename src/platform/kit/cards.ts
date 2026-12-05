@@ -30,3 +30,20 @@ export function sortHand(hand: readonly number[], deck: readonly PlayCard[]): nu
 export function deal(deck: number[], players: number, n: number): number[][] {
   return Array.from({ length: players }, () => deck.splice(Math.max(0, deck.length - n), n));
 }
+
+/** カードの番号 → マークと数（番号 = suit * ranks + (rank-1)） */
+export const cardOf = (id: number, ranks = 13): PlayCard => ({ suit: Math.floor(id / ranks), rank: (id % ranks) + 1 });
+
+/** 番号 0〜n-1 の山を、シードの乱数でまぜたもの */
+export function shuffledIds(n: number, rand: () => number): number[] {
+  const ids = Array.from({ length: n }, (_, i) => i);
+  for (let i = ids.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [ids[i], ids[j]] = [ids[j], ids[i]];
+  }
+  return ids;
+}
+
+/** 手札を数・マークの順にならべる（番号のまま） */
+export const sortByRank = (ids: readonly number[], ranks = 13): number[] =>
+  [...ids].sort((a, b) => cardOf(a, ranks).rank - cardOf(b, ranks).rank || cardOf(a, ranks).suit - cardOf(b, ranks).suit);
