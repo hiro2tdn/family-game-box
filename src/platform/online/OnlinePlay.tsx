@@ -19,6 +19,7 @@ import { makeSession, playerCount, replay, tryAppend, type LogEntry } from "../s
 import { sound } from "../sound";
 import type { AnyGameModule, GameCategory } from "../types";
 import { ChoiceGroup } from "../ui/ChoiceGroup";
+import { GameGuide } from "../ui/GameGuide";
 import { OnlineLink, type LinkPhase } from "./link";
 import {
   assignSeats,
@@ -800,6 +801,7 @@ export function OnlinePlay(props: Props) {
             value={lobby.gameId}
             onChange={(id) => change({ gameId: id, options: findGame(id)!.defaultOptions, hostSeat: lobby.hostSeat })}
           />
+          <GameGuide key={lobbyGame.id} game={lobbyGame} />
 
           {canPickSeat && (
             <ChoiceGroup<number | "random">
