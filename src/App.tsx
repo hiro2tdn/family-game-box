@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { createRoom } from "./platform/online/link";
-import { categoriesInUse, gamesOf } from "./platform/registry";
+import { categoriesInUse, findGame, gamesOf } from "./platform/registry";
+import { useGameStats } from "./platform/stats";
+import { byPopularity } from "./shared/stats";
 import { OnlinePlay, validMatch, type OnlineSave } from "./platform/online/OnlinePlay";
 import type { AnyGameModule } from "./platform/types";
 import { isRoomCode, MAX_MEMBERS, type RoomSummary } from "./shared/room-protocol";
@@ -145,6 +147,9 @@ function TopScreen({ onCreate, onJoin }: { onCreate: () => Promise<void>; onJoin
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const rooms = useRooms();
+  const stats = useGameStats();
+  /** 人気のゲーム（遊ばれた回数の多い順に5つ。今あるゲームだけ） */
+  const popular = stats ? byPopularity([...stats.values()]).filter((g) => g.plays > 0 && findGame(g.game)).slice(0, 5) : [];
   return (
     <section className="top">
       <h1 className="wordmark">ファミリーゲームボックス</h1>
@@ -198,6 +203,20 @@ function TopScreen({ onCreate, onJoin }: { onCreate: () => Promise<void>; onJoin
         {error && <p className="setup-error" role="alert">{error}</p>}
       </div>
 
+      {popular.length > 0 && (
+        <div className="top-block">
+          <h2 className="setup-heading">人気のゲーム</h2>
+          <ol className="popular-list">
+            {popular.map((g) => (
+              <li key={g.game}>
+                <span className="popular-name">{findGame(g.game)!.name}</span>
+                <span className="popular-count">{g.plays}回</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
+
       <h2 className="games-heading">遊べるゲーム</h2>
       {categoriesInUse().map((c, i) => (
         <details key={c.id} className="games-category" open={i === 0}>
@@ -208,7 +227,10 @@ function TopScreen({ onCreate, onJoin }: { onCreate: () => Promise<void>; onJoin
           <ul className="games">
             {gamesOf(c.id).map((g) => (
               <li key={g.id} className="game-guide">
-                <p className="game-guide-name">{g.name}</p>
+                <p className="game-guide-name">
+                  {g.name}
+                  {!!stats?.get(g.id)?.plays && <span className="game-guide-plays">{stats.get(g.id)!.plays}回遊ばれた</span>}
+                </p>
                 <p className="game-guide-desc">{g.description}</p>
                 {g.howToPlay && (
                   <details className="game-guide-rules">
