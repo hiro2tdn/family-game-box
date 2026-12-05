@@ -783,6 +783,20 @@ export function OnlinePlay(props: Props) {
             value={lobby.gameId}
             onChange={(id) => change({ gameId: id, options: findGame(id)!.defaultOptions, hostSeat: lobby.hostSeat })}
           />
+          <div className="game-guide" aria-live="polite">
+            <p className="game-guide-name">{lobbyGame.name}</p>
+            <p className="game-guide-desc">{lobbyGame.description}</p>
+            {lobbyGame.howToPlay && (
+              <details key={lobbyGame.id} className="game-guide-rules">
+                <summary>遊び方</summary>
+                <ul>
+                  {lobbyGame.howToPlay.map((line) => (
+                    <li key={line}>{line}</li>
+                  ))}
+                </ul>
+              </details>
+            )}
+          </div>
 
           {canPickSeat && (
             <ChoiceGroup<number | "random">
