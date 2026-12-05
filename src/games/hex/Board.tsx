@@ -44,12 +44,11 @@ export function Board(props: BoardProps<HexState, HexAction>) {
       {...frame}
       scores={[0, 1].map((p) => {
         const d = distance(s.board, p);
-        return d === Infinity ? "×" : d;
+        return d === Infinity ? "×" : `あと${d}`;
       })}
-      unit="あと"
-      hint={me === 0 ? "空いているマスをタップ（右上と左下の辺をつなぐ）" : "空いているマスをタップ（左上と右下の辺をつなぐ）"}
+      hint="空いているマスをタップ"
     >
-      <p className="kit-sub">数字は、つながるまでにあといくつ石がいるか</p>
+      <p className="kit-sub">{me === 0 ? "右上と左下" : "左上と右下"}の、あなたの色の辺どうしをつなごう。「あと」の数は、つながるまでにいる石の数</p>
       <svg className="hx-board" viewBox={`${minX} ${minY} ${w} ${h}`} role="img" aria-label="盤">
         {edge(row(0), 0, 1, -1)}
         {edge(row(N - 1), 0, -1, 1)}

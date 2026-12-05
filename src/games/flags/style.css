@@ -3,10 +3,12 @@
 .fl-field { width: 100%; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
 .fl-col { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 2px; border: 2px solid transparent; border-radius: 12px; background: rgba(255, 255, 255, 0.55); font: inherit; color: inherit; }
 .fl-col.can { border-color: #f1c40f; background: #fff8d6; cursor: pointer; }
-.fl-side { min-height: 96px; display: flex; flex-direction: column; align-items: center; gap: 0; }
-.fl-side.is-foe { flex-direction: column-reverse; justify-content: flex-start; }
-.fl-side .pcard { margin: -10px 0; }
-.fl-side small { font-size: 0.6rem; color: var(--ink-dim); min-height: 1em; margin: 10px 0; white-space: nowrap; }
+.fl-side { width: 100%; min-height: 96px; display: flex; flex-direction: column; align-items: stretch; gap: 3px; }
+/* 相手の側は、はたに近い方から下へならべる */
+.fl-side.is-foe { flex-direction: column-reverse; }
+.fl-side small { font-size: 0.58rem; line-height: 1.2; color: var(--ink-dim); min-height: 1.2em; text-align: center; overflow-wrap: anywhere; }
+.fl-mini { display: flex; align-items: baseline; justify-content: center; gap: 2px; height: 24px; border-radius: 6px; border: 2px solid currentColor; background: #fff; font-size: 0.75rem; line-height: 20px; }
+.fl-mini b { font-family: var(--display); font-weight: 400; font-size: 1rem; color: var(--ink); }
 .fl-flag svg { width: 30px; height: 30px; display: block; }
 .fl-cloth { fill: #d8d2bd; }
 .fl-flag.is-taken .fl-cloth { fill: var(--seat); }

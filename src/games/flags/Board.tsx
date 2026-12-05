@@ -1,9 +1,22 @@
 import { useEffect, useState } from "react";
 import type { BoardProps } from "../../platform/types";
 import { GameFrame, turnFrame } from "../../platform/ui/GameFrame";
+import { SUITS } from "../../platform/kit/cards";
 import { PlayingCard } from "../../platform/ui/PlayingCard";
 import { card, FLAGS, flagsOf, formOf, FORMS, movesOf, NEED, type FlagsAction, type FlagsState } from "./rules";
 import "./style.css";
+
+/** はたの横にならべる小さなカード（マークと数） */
+function Mini({ id }: { id: number }) {
+  const c = card(id);
+  const suit = SUITS[c.suit];
+  return (
+    <span className="fl-mini" style={{ color: suit.color }} aria-label={`${suit.name}の${c.rank}`}>
+      <b>{c.rank}</b>
+      {suit.mark}
+    </span>
+  );
+}
 
 export function Board(props: BoardProps<FlagsState, FlagsAction>) {
   const s = props.state;
@@ -32,7 +45,7 @@ export function Board(props: BoardProps<FlagsState, FlagsAction>) {
             <button key={f} type="button" className={"fl-col" + (canFlag(f) ? " can" : "")} disabled={!canFlag(f)} onClick={() => sel !== null && props.onAction({ type: "play", card: sel, flag: f })}>
               <div className="fl-side is-foe">
                 {s.lines[f][foe].map((c) => (
-                  <PlayingCard key={c} card={card(c)} small />
+                  <Mini key={c} id={c} />
                 ))}
                 <small>{formText(s.lines[f][foe])}</small>
               </div>
@@ -44,7 +57,7 @@ export function Board(props: BoardProps<FlagsState, FlagsAction>) {
               </div>
               <div className="fl-side is-me">
                 {s.lines[f][me].map((c) => (
-                  <PlayingCard key={c} card={card(c)} small />
+                  <Mini key={c} id={c} />
                 ))}
                 <small>{formText(s.lines[f][me])}</small>
               </div>
