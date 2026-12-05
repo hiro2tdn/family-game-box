@@ -11,13 +11,13 @@ import type { BoxesAction, BoxesState } from "./types";
 export function cpuAction(state: BoxesState, _player: number, seed: number): BoxesAction {
   const rand = seededRandom(seed);
   const pick = (list: number[]) => list[Math.floor(rand() * list.length)];
-  const { size, lines } = state;
+  const { lines } = state;
   const open = openLines(lines);
 
-  const closing = open.filter((l) => boxesOf(size, l).some((b) => sideCount(size, lines, b) === 3));
+  const closing = open.filter((l) => boxesOf(state, l).some((b) => sideCount(state, lines, b) === 3));
   if (closing.length) return { type: "line", line: pick(closing) };
 
-  const safe = open.filter((l) => boxesOf(size, l).every((b) => sideCount(size, lines, b) < 2));
+  const safe = open.filter((l) => boxesOf(state, l).every((b) => sideCount(state, lines, b) < 2));
   if (safe.length) return { type: "line", line: pick(safe) };
 
   let best: number[] = [];
@@ -34,14 +34,13 @@ export function cpuAction(state: BoxesState, _player: number, seed: number): Box
 
 /** 線 l を引いたあと、次の人が続けて取れるはこの数（閉じられる線を引き続けたとき） */
 function giveaway(state: BoxesState, l: number): number {
-  const { size } = state;
   const lines = [...state.lines];
   lines[l] = 0;
   let taken = 0;
   for (;;) {
-    const next = openLines(lines).find((x) => boxesOf(size, x).some((b) => sideCount(size, lines, b) === 3));
+    const next = openLines(lines).find((x) => boxesOf(state, x).some((b) => sideCount(state, lines, b) === 3));
     if (next === undefined) return taken;
     lines[next] = 0;
-    taken += boxesOf(size, next).filter((b) => sideCount(size, lines, b) === 4).length;
+    taken += boxesOf(state, next).filter((b) => sideCount(state, lines, b) === 4).length;
   }
 }
