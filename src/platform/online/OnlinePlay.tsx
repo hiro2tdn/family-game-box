@@ -727,7 +727,7 @@ export function OnlinePlay(props: Props) {
                 ほかの人は、トップの「遊んでいる部屋」から部屋 <strong className="online-you">{props.code}</strong> を選んで入れます（リンクを送ることもできます）。入ってきたら、そのまま一緒に遊べます
               </p>
             )}
-            {count < MAX_MEMBERS && <InviteButtons code={props.code} compact />}
+            <InviteButtons code={props.code} compact />
           </div>
           <div className="profile">
             <label className="name-field">
@@ -1124,6 +1124,15 @@ function InviteButtons({ code, compact }: { code: string; compact?: boolean }) {
   const text = `ファミリーゲームボックスで遊ぼう！部屋コード ${code}`;
   const canShare = typeof navigator.share === "function";
 
+  // 共有メニューのないブラウザ（パソコンなど）では、LINE の送る画面を開く
+  function send() {
+    if (canShare) {
+      navigator.share({ title: "ファミリーゲームボックス", text, url }).catch(() => undefined);
+    } else {
+      window.open(`https://line.me/R/msg/text/?${encodeURIComponent(`${text}\n${url}`)}`, "_blank", "noopener");
+    }
+  }
+
   async function copy() {
     try {
       await navigator.clipboard.writeText(url);
@@ -1138,14 +1147,9 @@ function InviteButtons({ code, compact }: { code: string; compact?: boolean }) {
     <div className={"invite" + (compact ? " invite-compact" : "")}>
       {!compact && <p className="invite-url">{url}</p>}
       <div className="button-row">
-        {canShare && (
-          <button
-            className={"btn btn-primary" + (compact ? " btn-small" : "")}
-            onClick={() => navigator.share({ title: "ファミリーゲームボックス", text, url }).catch(() => undefined)}
-          >
-            LINE などで送る
-          </button>
-        )}
+        <button className={"btn btn-primary" + (compact ? " btn-small" : "")} onClick={send}>
+          LINE などで送る
+        </button>
         <button className={"btn btn-quiet" + (compact ? " btn-small" : "")} onClick={copy}>
           {copied ? "コピーしました" : "リンクをコピー"}
         </button>
