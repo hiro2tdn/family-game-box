@@ -78,7 +78,7 @@ button.pcard.can { cursor: pointer; box-shadow: 0 0 0 3px #f1c40f; }
 .pcard.is-picked { transform: translateY(-10px); box-shadow: 0 0 0 3px var(--alert); }
 /* 手札：横に重ねてならべる（はみ出すときは重なりを深く） */
 .pcard-hand { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px; padding-top: 10px; }
-.pcard-hand.is-tight .pcard { margin-left: -18px; }
+.pcard-hand.is-tight .pcard { margin-left: -12px; }
 .pcard-hand.is-tight .pcard:first-child { margin-left: 0; }
 
 /* 同時にえらぶゲーム（RoundsBoard） */
@@ -95,3 +95,12 @@ button.pcard.can { cursor: pointer; box-shadow: 0 0 0 3px #f1c40f; }
 .kit-timebar span { position: absolute; inset: 0 auto 0 0; background: var(--p1); transition: width 0.1s linear; }
 .kit-timebar span.is-low { background: var(--alert); }
 .kit-timebar em { position: absolute; right: 6px; top: -2px; font-style: normal; font-size: 0.72rem; font-weight: 700; color: var(--ink); }
+.pcard.is-joker { background: #fffaf0; }
+.pcard-joker { font-size: 0.5rem; font-weight: 700; color: var(--ink); }
+/* 場：カードを置くところ */
+.kit-table-area { width: 100%; min-height: 96px; padding: 10px; border-radius: 18px; background: #2f7a55; box-shadow: inset 0 0 0 3px rgba(0, 0, 0, 0.15); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: #fff; }
+.kit-table-area .kit-sub { color: #d9f0e2; }
+/* 出したカードと、出した人の名前 */
+.kit-played { display: flex; flex-direction: column; align-items: center; gap: 3px; max-width: 64px; }
+.kit-played > span { display: flex; align-items: center; gap: 3px; max-width: 64px; font-size: 0.65rem; font-weight: 700; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.kit-played .seat-dot { width: 8px; height: 8px; }

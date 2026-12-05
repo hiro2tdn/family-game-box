@@ -1,0 +1,7 @@
+/* ---- ならべてカード：マークごとに 1〜13 の行 ---- */
+.sv-rows { width: 100%; display: grid; gap: 3px; padding: 6px; border-radius: 14px; background: #2f7a55; }
+.sv-row { display: grid; grid-template-columns: 1.2fr repeat(13, 1fr); gap: 2px; align-items: center; }
+.sv-mark { color: #fff; text-align: center; font-size: 0.9rem; }
+.sv-cell { height: 26px; border-radius: 4px; background: rgba(255, 255, 255, 0.15); display: grid; place-items: center; font-size: 0.7rem; font-weight: 700; color: var(--suit); }
+.sv-cell.is-on { background: #fff; }
+.sv-cell.is-last { box-shadow: 0 0 0 2px #f1c40f; }

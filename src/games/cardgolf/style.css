@@ -1,0 +1,11 @@
+/* ---- カードゴルフ：2だん×3れつ ---- */
+.gf-grid { display: grid; grid-template-columns: repeat(3, auto); gap: 6px; justify-content: center; }
+.gf-grid.is-small { gap: 3px; }
+.gf-grid.is-small .pcard { width: 26px; height: 38px; border-radius: 5px; }
+.gf-grid.is-small .pcard-rank { font-size: 0.8rem; }
+.gf-grid.is-small .pcard-mark { font-size: 0.55rem; margin-top: 1px; }
+.gf-others { display: flex; justify-content: center; gap: 10px; }
+.gf-other { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 0.65rem; font-weight: 700; }
+.gf-other > span { display: flex; align-items: center; gap: 3px; max-width: 90px; overflow: hidden; white-space: nowrap; }
+.gf-other .seat-dot { width: 8px; height: 8px; }
+.gf-drawn { display: flex; flex-direction: column; align-items: center; margin-left: 8px; }

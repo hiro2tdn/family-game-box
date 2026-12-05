@@ -1,6 +1,6 @@
 # 開発ルール
 
-- 仕様は、全体（部屋・接続・画面の流れ）が `docs/spec.md`、ゲームごとが `docs/games/<id>.md`（2〜4人のゲームの多くは種類ごとの `docs/games/<種類>.md` にまとめている）。仕様に関わる変更をしたら、該当する仕様書も合わせて更新する
+- 仕様は、全体（部屋・接続・画面の流れ）が `docs/spec.md`、ゲームごとが `docs/games/<id>.md`（2〜4人のゲームの多くは種類ごとの `docs/games/<種類>.md` にまとめている。カードは `cards-party.md`）。仕様に関わる変更をしたら、該当する仕様書も合わせて更新する
 - 変更はブランチを切って PR を作る（main への直接 push はしない）
 - PR のチェックがすべて成功したら、Claude がそのままマージしてよい（GitHub Actions の `test` と Cloudflare の `Workers Builds: family-game-box` の両方）
 - チェックが1つでも失敗・未完了ならマージしない。原因がコード以外（設定など）でも同じで、ユーザーに伝えて対応を待つ
@@ -56,6 +56,7 @@
   - かけひき（`mind.md`）：じゃんけんバトル `rps`・まんなか当て `average`・ひとりだけの数 `unique`
   - 盤・陣取り（`board.md`）：おかしの山とり `nim`・たねまきリング `mancala`
   - サイコロ・運（`dice.md`）：ふりつづけ `pig`・ふたしめ `shutbox`
+  - カード（`cards-party.md`）：ジョーカーのこし `oldmaid`・あつめてカード `gofish`・トリックとり `tricks`・ならべてカード `sevens`・かいだん出し `climb`・ぴったり21 `twentyone`・つぎは大きい？小さい？ `hilo`・カードゴルフ `cardgolf`・たしざん取り `sumcapture`・うそっこ出し `cheat`
 - `tests/`：`npm test` で実行（`tsx` で動く純粋なロジックだけを読み込むこと。React や `import.meta.glob` を使うファイルを読むと失敗する）。`tests/games.test.ts` は `src/games/*/rules.ts` をぜんぶ見つけて、CPU どうしで最後まで遊んで確かめる
 
 # ゲームを追加するとき

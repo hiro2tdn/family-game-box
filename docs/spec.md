@@ -188,3 +188,13 @@
 | たねまきリング | `mancala` | [games/board.md#mancala](games/board.md#mancala) |
 | ふりつづけ | `pig` | [games/dice.md#pig](games/dice.md#pig) |
 | ふたしめ | `shutbox` | [games/dice.md#shutbox](games/dice.md#shutbox) |
+| ジョーカーのこし | `oldmaid` | [games/cards-party.md#oldmaid](games/cards-party.md#oldmaid) |
+| あつめてカード | `gofish` | [games/cards-party.md#gofish](games/cards-party.md#gofish) |
+| トリックとり | `tricks` | [games/cards-party.md#tricks](games/cards-party.md#tricks) |
+| ならべてカード | `sevens` | [games/cards-party.md#sevens](games/cards-party.md#sevens) |
+| かいだん出し | `climb` | [games/cards-party.md#climb](games/cards-party.md#climb) |
+| ぴったり21 | `twentyone` | [games/cards-party.md#twentyone](games/cards-party.md#twentyone) |
+| つぎは大きい？小さい？ | `hilo` | [games/cards-party.md#hilo](games/cards-party.md#hilo) |
+| カードゴルフ | `cardgolf` | [games/cards-party.md#cardgolf](games/cards-party.md#cardgolf) |
+| たしざん取り | `sumcapture` | [games/cards-party.md#sumcapture](games/cards-party.md#sumcapture) |
+| うそっこ出し | `cheat` | [games/cards-party.md#cheat](games/cards-party.md#cheat) |

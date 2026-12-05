@@ -22,12 +22,23 @@ import { nim } from "../games/nim";
 import { pig } from "../games/pig";
 import { shutbox } from "../games/shutbox";
 import { mancala } from "../games/mancala";
+import { oldmaid } from "../games/oldmaid";
+import { gofish } from "../games/gofish";
+import { tricks } from "../games/tricks";
+import { sevens } from "../games/sevens";
+import { climb } from "../games/climb";
+import { twentyone } from "../games/twentyone";
+import { hilo } from "../games/hilo";
+import { cardgolf } from "../games/cardgolf";
+import { sumcapture } from "../games/sumcapture";
+import { cheat } from "../games/cheat";
 import { CATEGORIES, type AnyGameModule, type GameCategory } from "./types";
 
 /** ゲーム一覧。新しいゲームはここに1行足すだけで追加できる。 */
 export const GAMES: AnyGameModule[] = [inuneko, reversi, tilt, boxes, pairs, sugoroku, paint, connect, cards, yacht,
   // 2〜4人で遊ぶゲーム（種類ごとに分けて出る）
   renda, stopwatch, mole, order, calc, stroop, simon, rps, average, unique, nim, pig, shutbox, mancala,
+  oldmaid, gofish, tricks, sevens, climb, twentyone, hilo, cardgolf, sumcapture, cheat,
 ];
 
 export function findGame(id: string): AnyGameModule | undefined {
