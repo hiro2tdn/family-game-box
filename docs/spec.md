@@ -57,7 +57,7 @@
   - みんなで同時にえらぶ（`src/platform/kit/rounds.ts` の `roundsRules` と、画面 `src/platform/ui/RoundsBoard.tsx` の `roundsGame`）：ラウンドごとにみんなが1つえらび、みんながえらんだら点を決める。ほかの人のえらんだものは、みんながえらぶまで見えない（画面には「えらんだ」だけ出す）。ゲームは、えらべるもの（`choices`）・点の決め方（`resolve`）・CPU のえらび方（`cpuPick`）と、えらぶものの見せ方を書く
   - みんなで同時にチャレンジ（`src/platform/kit/challenge.ts` の `challengeRules` と、画面 `src/platform/ui/ChallengeBoard.tsx` の `challengeGame`）：ラウンドごとに、みんなが同じ課題（シードで決まる）にそれぞれの画面で挑み、点（または時間）を送る。画面は「スタート」→ 3・2・1 → 課題 → みんなを待つ（それまでのラウンドの点の表）をくり返す。今のラウンドの点は、みんなが終わるまで見せない。ゲームは課題の画面（`Play`。終わったら点を1回だけ返す）と、CPU の点の決め方を書く。のこり時間の棒 `TimeBar`・制限時間 `useTimeLimit`・経過時間 `useClock` も使える。「時間内に問題にどんどん答える」ゲームは `src/platform/ui/QuizPlay.tsx` の `quizPlay`（問題の作り方と見せ方だけ書く）で `Play` を作れる
 - 同時に操作するゲームは `getActors`（今操作できる席の一覧）を返す。基盤は、この中の CPU の席に CPU の手を打たせ、下のメニューの「あなたの番」もこれで決める
-- 小さな絵は、ゲームの画面の中に SVG で書いてよい（絵文字は使わない）。いろいろなゲームで使える共通の絵（いぬ・ねこ・りんごなど。ひらがなの名前つき）は `src/platform/ui/Pictures.tsx` の `PICTURES`・`PictureArt`
+- 小さな絵は、ゲームの画面の中に SVG で書いてよい（絵文字は使わない）。いろいろなゲームで使える共通の絵（いぬ・ねこ・りんごなど。ひらがなの名前つき）は `src/platform/ui/Pictures.tsx` の `PICTURES`・`PictureArt`。ことばのゲームで使うひらがなのことばの一覧は `src/platform/kit/words.ts` の `WORDS`
 
 ### 2.2 対戦の同期方式
 
@@ -226,3 +226,14 @@
 | ゆきがっせん | `artillery` | [games/board.md#artillery](games/board.md#artillery) |
 | いきおいレース | `vector` | [games/board.md#vector](games/board.md#vector) |
 | とおせんぼ | `domino` | [games/board.md#domino](games/board.md#domino) |
+| えらんで勝負 | `bidcards` | [games/cards-party.md#bidcards](games/cards-party.md#bidcards) |
+| おうまさんよそう | `horses` | [games/dice.md#horses](games/dice.md#horses) |
+| ふうせんふくらまし | `balloon` | [games/dice.md#balloon](games/dice.md#balloon) |
+| なかよし？ひとりじめ？ | `trust` | [games/mind.md#trust](games/mind.md#trust) |
+| みんなとおなじ | `together` | [games/mind.md#together](games/mind.md#together) |
+| えらんでビンゴ | `bingo` | [games/mind.md#bingo](games/mind.md#bingo) |
+| いろあてコード | `code` | [games/brain.md#code](games/brain.md#code) |
+| ならべかえことば | `anagram` | [games/words.md#anagram](games/words.md#anagram) |
+| ことばさがし | `wordsearch` | [games/words.md#wordsearch](games/words.md#wordsearch) |
+| ことばあて | `hangman` | [games/words.md#hangman](games/words.md#hangman) |
+| ふくわらい | `fukuwarai` | [games/words.md#fukuwarai](games/words.md#fukuwarai) |
