@@ -247,15 +247,20 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 }
 .stamp-btn img { width: 30px; height: 30px; }
 .stamp-btn:active { transform: scale(0.95); }
-/* 届いたスタンプ：盤の上のほうに出しておく（1人1つ） */
-.stamp-bubbles { position: absolute; z-index: 12; top: 8px; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; }
-.stamp-bubble {
-  display: flex; align-items: center; gap: 8px; padding: 6px 14px 6px 8px; border-radius: 999px; background: #fff; border: 2px solid var(--ink);
-  box-shadow: 0 4px 10px rgba(38, 50, 79, 0.2); font-weight: 700; animation: appear 250ms ease-out;
+/* 届いたスタンプ：盤の上のほうにコメントの流れのように出す（新しいものが下。あふれた古いものは上で切れる） */
+.stamp-bubbles {
+  position: absolute; z-index: 12; top: 8px; left: 8px; right: 8px; max-height: 45%;
+  display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: 4px;
+  overflow: hidden; pointer-events: none;
 }
-.stamp-bubble img { width: 34px; height: 34px; }
-.stamp-bubble span { display: flex; flex-direction: column; line-height: 1.2; }
-.stamp-bubble small { font-size: 0.7rem; color: var(--ink-dim); }
+.stamp-bubble {
+  flex: none; display: flex; align-items: center; gap: 6px; max-width: 100%; padding: 3px 12px 3px 4px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92); border: 2px solid var(--ink); box-shadow: 0 2px 6px rgba(38, 50, 79, 0.18);
+  font-size: 0.85rem; font-weight: 700; white-space: nowrap; animation: appear 250ms ease-out;
+}
+.stamp-bubble img { width: 24px; height: 24px; flex: none; }
+.stamp-bubble small { font-size: 0.72rem; color: var(--ink-dim); }
+.stamp-bubble span { overflow: hidden; text-overflow: ellipsis; }
 /* 結果を小さくしたとき：盤の下の帯（盤に重ねない） */
 .result-bar {
   flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px;

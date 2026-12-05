@@ -123,7 +123,7 @@ export function OnlinePlay(props: Props) {
   /** 「もう一度」を押した人（seed のゲームのあと） */
   const [votes, setVotes] = useState<{ seed: number; members: MemberId[] }>({ seed: -1, members: [] });
   const addStamp = useCallback((by: MemberId, stamp: number) => {
-    setStamps((list) => [...list.slice(-11), { by, stamp, key: Date.now() + Math.random() }]);
+    setStamps((list) => [...list.slice(-29), { by, stamp, key: Date.now() + Math.random() }]);
     sound.move();
   }, []);
   const addVote = useCallback((seed: number, by: MemberId) => {
@@ -930,21 +930,16 @@ export function OnlinePlay(props: Props) {
   );
 }
 
-/** 届いたスタンプを、盤の上に出しておく（1人1つ。その人が次のスタンプを送るか、次のゲームが始まるまで消さない） */
+/** 届いたスタンプを、盤の上にコメントの流れのように出しておく（新しいものが下。古いものは上へ押し出され、次のゲームが始まるまで消さない） */
 function StampBubbles({ stamps, nameOf }: { stamps: { by: MemberId; stamp: number; key: number }[]; nameOf: (m: MemberId) => string }) {
-  const latest = new Map<MemberId, { by: MemberId; stamp: number; key: number }>();
-  for (const s of stamps) latest.set(s.by, s);
-  const shown = [...latest.values()].sort((a, b) => a.key - b.key);
-  if (!shown.length) return null;
+  if (!stamps.length) return null;
   return (
     <div className="stamp-bubbles" aria-live="polite">
-      {shown.map((s) => (
+      {stamps.map((s) => (
         <div key={s.key} className="stamp-bubble">
           <img src={CHARACTER_ICONS[STAMPS[s.stamp].icon]} alt="" />
-          <span>
-            <small>{nameOf(s.by)}</small>
-            {STAMPS[s.stamp].text}
-          </span>
+          <small>{nameOf(s.by)}</small>
+          <span>{STAMPS[s.stamp].text}</span>
         </div>
       ))}
     </div>
