@@ -249,21 +249,22 @@ export function normalizeMatch(m: unknown): Match | null {
   return null;
 }
 
-/** その人数で遊べるゲームか */
-/** 遊べる人の数（ゲーム選択に出す。例：「1〜4人」「2人用」）。説明文には人数を書かず、これだけを使う */
-export function playersRange(game: { minPlayers: number; maxPlayers: number }): string {
-  return game.minPlayers === game.maxPlayers ? `${game.minPlayers}人用` : `${game.minPlayers}〜${game.maxPlayers}人`;
-}
-
-/** 遊べる人の数と、人が足りないときに CPU が入るか（例：「1〜4人（ひとりなら CPU と）」）。ゲームの設定の値から作る */
-export function playersNote(game: SeatSpec & { minPlayers: number; maxPlayers: number }): string {
+/**
+ * 遊ぶ人数（ゲーム選択に出す。例：「2〜4人」「2人用」）。説明文には人数を書かず、これだけを使う。
+ * 席のあるゲームは CPU も含めた人数（席の数）。席のないゲームは部屋の人数
+ */
+export function playersRange(game: SeatSpec & { minPlayers: number; maxPlayers: number }): string {
   const s = game.seats;
-  const minSeats = s === undefined ? 0 : typeof s === "number" ? s : s.min;
-  if (game.minPlayers >= minSeats) return playersRange(game);
-  const cpu = game.minPlayers === 1 && minSeats === 2 ? "ひとりなら CPU と" : `${minSeats}人より少ないときは CPU が入る`;
-  return `${playersRange(game)}（${cpu}）`;
+  const [min, max] = s === undefined ? [game.minPlayers, game.maxPlayers] : typeof s === "number" ? [s, s] : [s.min, s.max];
+  return min === max ? `${min}人用` : `${min}〜${max}人`;
 }
 
+/** 遊ぶ人数と、CPU が入るか（例：「2〜4人（人が足りない分は CPU）」）。ゲームの設定の値から作る */
+export function playersNote(game: SeatSpec & { minPlayers: number; maxPlayers: number }): string {
+  return game.seats === undefined ? playersRange(game) : `${playersRange(game)}（人が足りない分は CPU）`;
+}
+
+/** その人数で遊べるゲームか */
 export function fitsPlayers(game: { minPlayers: number; maxPlayers: number }, count: number): boolean {
   return count >= game.minPlayers && count <= game.maxPlayers;
 }
