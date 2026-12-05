@@ -40,8 +40,35 @@ export type RoomToClient =
   | { type: "signal"; from: MemberId; data: unknown }
   | { type: "error"; reason: JoinErrorReason; message: string };
 
-/** ブラウザ → サーバー（WebSocket）。signal は宛先の人にだけ届ける */
-export type ClientToRoom = { type: "signal"; to: MemberId; data: unknown } | { type: "leave" };
+/**
+ * ブラウザ → サーバー（WebSocket）。signal は宛先の人にだけ届ける。
+ * name は自分の名前（トップの部屋の一覧に出す。入っていない人は ""）
+ */
+export type ClientToRoom = { type: "signal"; to: MemberId; data: unknown } | { type: "leave" } | { type: "name"; name: string };
+
+/** トップに出す、今遊んでいる部屋（GET /api/rooms） */
+export interface RoomSummary {
+  code: string;
+  /** 今つながっている人（番号と名前。名前を入れていない人は ""） */
+  members: { member: MemberId; name: string }[];
+}
+
+/** 名前の長さの上限（文字数） */
+export const NAME_MAX = 6;
+
+/** 入力された名前を整える（前後の空白を取り、改行などを除いて NAME_MAX 文字まで） */
+export function cleanName(name: unknown): string {
+  if (typeof name !== "string") return "";
+  return Array.from(name.replace(/[\u0000-\u001f\u007f]/g, "").trim()).slice(0, NAME_MAX).join("");
+}
+
+/** 名前を入れていない人の呼び名（人の番号の順。部屋は6人まで） */
+export const DEFAULT_NAMES = ["豆柴", "こねこ", "パンダ", "きつね", "ペンギン", "くま"];
+
+/** その人の呼び名（入力した名前、なければ人の番号ごとの動物の名前） */
+export function displayName(names: string[], member: MemberId): string {
+  return cleanName(names[member]) || DEFAULT_NAMES[member % DEFAULT_NAMES.length];
+}
 
 /** 4桁の部屋コードか */
 export const isRoomCode = (s: string): boolean => /^\d{4}$/.test(s);

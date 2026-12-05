@@ -369,6 +369,7 @@ export function OnlinePlay(props: Props) {
       onError: (text) => setError(text),
     });
     linkRef.current = link;
+    link.setName(myNameRef.current);
     link.start();
     return () => link.close();
     // 部屋コードが変わらない限り、つなぎ直さない
@@ -481,6 +482,7 @@ export function OnlinePlay(props: Props) {
     if (name === myNameRef.current) return;
     myNameRef.current = name;
     storeName(name);
+    linkRef.current?.setName(name);
     if (amHub()) setNameOf(me, name);
     else if (hubRef.current !== null) linkRef.current?.send({ t: "name", name }, hubRef.current);
   };
@@ -654,7 +656,7 @@ export function OnlinePlay(props: Props) {
             )}
             {online && count <= 1 && (
               <p className="online-text">
-                一緒に遊ぶときは、リンクか部屋コード <strong className="online-you">{props.code}</strong> を送ってください。入ってきたら、そのまま一緒に遊べます
+                ほかの人は、トップの「遊んでいる部屋」から部屋 <strong className="online-you">{props.code}</strong> を選んで入れます（リンクを送ることもできます）。入ってきたら、そのまま一緒に遊べます
               </p>
             )}
             {count < 6 && <InviteButtons code={props.code} compact />}

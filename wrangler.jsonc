@@ -9,18 +9,27 @@
     // /api/* だけ Worker（部屋管理）で処理し、それ以外はゲーム画面のファイルを返す
     "run_worker_first": ["/api/*"]
   },
-  // 部屋 = Durable Object（部屋コードごとに1つ）
+  // 部屋 = Durable Object（部屋コードごとに1つ）。部屋の一覧（トップに出す）も Durable Object（全体で1つ）
   "durable_objects": {
-    "bindings": [{ "name": "ROOMS", "class_name": "Room" }]
+    "bindings": [
+      { "name": "ROOMS", "class_name": "Room" },
+      { "name": "ROOM_INDEX", "class_name": "RoomIndex" }
+    ]
   },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }],
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["Room"] },
+    { "tag": "v2", "new_sqlite_classes": ["RoomIndex"] }
+  ],
   "observability": { "enabled": true },
   // PR ごとのプレビュー（Workers Builds の npx wrangler preview）。
   // プレビューごとに部屋の Durable Object は本番と別に用意される
   "preview_urls": true,
   "previews": {
     "durable_objects": {
-      "bindings": [{ "name": "ROOMS", "class_name": "Room" }]
+      "bindings": [
+        { "name": "ROOMS", "class_name": "Room" },
+        { "name": "ROOM_INDEX", "class_name": "RoomIndex" }
+      ]
     }
   }
 }

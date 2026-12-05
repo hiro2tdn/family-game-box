@@ -8,7 +8,7 @@
  * つながり方は中継役（hub。部屋のサーバーが決める）を真ん中にした星形で、中継役が正。
  * ほかの人からのメッセージは中継役が確かめてから、残りの人へ中継する。中継役かどうかで、できることは変わらない。
  */
-import type { MemberId } from "../../shared/room-protocol";
+import { cleanName, type MemberId } from "../../shared/room-protocol";
 import type { LogEntry, Session } from "../session";
 
 /**
@@ -152,23 +152,8 @@ export function seatCountFor(game: { seats?: number }, humans: number): number {
   return game.seats ?? humans;
 }
 
-/** 名前の長さの上限（文字数） */
-export const NAME_MAX = 6;
-
-/** 入力された名前を整える（前後の空白を取り、改行などを除いて NAME_MAX 文字まで） */
-export function cleanName(name: unknown): string {
-  if (typeof name !== "string") return "";
-  return Array.from(name.replace(/[\u0000-\u001f\u007f]/g, "").trim()).slice(0, NAME_MAX).join("");
-}
-
-/** 名前を入れていない人の呼び名（人の番号の順。部屋は6人まで） */
-export const DEFAULT_NAMES = ["豆柴", "こねこ", "パンダ", "きつね", "ペンギン", "くま"];
-
-/** その人の呼び名（入力した名前、なければ人の番号ごとの動物の名前） */
-export function displayName(names: string[], member: MemberId): string {
-  return cleanName(names[member]) || DEFAULT_NAMES[member % DEFAULT_NAMES.length];
-}
-
+// 名前の決まりは、部屋のサーバーと共通（トップの部屋の一覧にも出すため）
+export { cleanName, DEFAULT_NAMES, displayName, NAME_MAX } from "../../shared/room-protocol";
 /** ゲームを始めるときの、席ごとの名前（memberNames[人の番号] から。名前がない席・CPU の席は ""） */
 export function seatNames(seats: number[], memberNames: string[], seatCount: number): string[] {
   const names: string[] = Array(seatCount).fill("");
