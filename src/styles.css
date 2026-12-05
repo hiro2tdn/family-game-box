@@ -267,12 +267,19 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 /* 結果：もう一度したい人と、スタンプ */
 .result { max-height: calc(100% - 8px); overflow-y: auto; }
 .again-list { display: flex; flex-direction: column; gap: 4px; margin: -6px 0 12px; padding: 0; list-style: none; font-size: 0.85rem; text-align: left; }
-.again-list li { display: flex; align-items: baseline; gap: 8px; padding: 4px 10px; border-radius: 10px; background: rgba(38, 50, 79, 0.06); }
+.again-list li { display: flex; align-items: center; gap: 6px; min-height: 34px; padding: 4px 10px; border-radius: 10px; background: rgba(38, 50, 79, 0.06); }
 .again-list li.is-yes { background: #e3f4e1; }
-.again-name { font-weight: 700; min-width: 4em; }
-.again-state { color: var(--ink-dim); font-weight: 700; }
+.again-list .member-dot, .again-chips .member-dot { flex: none; width: 12px; height: 12px; border-width: 1.5px; align-self: center; }
+.again-name { font-weight: 700; min-width: 3.5em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.again-state { flex: none; color: var(--ink-dim); font-weight: 700; }
 .again-list li.is-yes .again-state { color: #2f7a3b; }
-.again-stamp { margin-left: auto; font-size: 0.78rem; color: var(--ink-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.again-stamp {
+  margin-left: auto; min-width: 0; display: inline-flex; align-items: center; gap: 3px; padding: 1px 7px 1px 2px; border-radius: 999px;
+  background: #fff; border: 1.5px solid var(--ink); font-size: 0.72rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  animation: stamp-pop 400ms ease-out;
+}
+.again-stamp img { flex: none; width: 22px; height: 22px; }
+@keyframes stamp-pop { 0% { transform: scale(0.4); } 60% { transform: scale(1.15); } 100% { transform: scale(1); } }
 .stamp-picker { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 0 0 14px; }
 .stamp-btn {
   display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 2px; border-radius: 12px;
@@ -287,12 +294,13 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 }
 .stamp-bubble { flex: none; }
 .stamp-bubble {
-  display: flex; align-items: center; gap: 8px; padding: 6px 14px 6px 8px; border-radius: 999px; background: #fff; border: 2px solid var(--ink);
+  display: flex; align-items: center; gap: 8px; padding: 6px 14px 6px 8px; border-radius: 999px; background: #fff; border: 3px solid var(--ink);
   box-shadow: 0 4px 10px rgba(38, 50, 79, 0.2); font-weight: 700; animation: appear 250ms ease-out;
 }
 .stamp-bubble img { width: 34px; height: 34px; }
-.stamp-bubble span { display: flex; flex-direction: column; line-height: 1.2; }
-.stamp-bubble small { font-size: 0.7rem; color: var(--ink-dim); }
+.stamp-bubble > span { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.2; }
+.stamp-bubble-name { display: inline-flex; align-items: center; gap: 4px; font-size: 0.78rem; }
+.stamp-bubble-name .member-dot { width: 10px; height: 10px; border-width: 1.5px; }
 /* 結果を小さくしたとき：盤の下の帯（盤に重ねない） */
 .result-bar {
   flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px;
@@ -308,7 +316,7 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 .result-bar { flex-wrap: wrap; }
 .again-note { margin: -6px 0 10px; font-size: 0.75rem; color: var(--ink-dim); }
 .again-chips { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 0; list-style: none; font-size: 0.75rem; font-weight: 700; }
-.again-chips li { display: inline-flex; align-items: baseline; gap: 4px; padding: 2px 8px; border-radius: 999px; background: rgba(38, 50, 79, 0.08); }
+.again-chips li { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; background: rgba(38, 50, 79, 0.08); }
 .again-chips li.is-yes { background: #e3f4e1; color: #2f7a3b; }
 .again-chips small { font-size: 0.7rem; }
 .stamp-picker-small { flex-basis: 100%; display: flex; gap: 4px; margin: 0; overflow-x: auto; }
