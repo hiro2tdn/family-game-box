@@ -19,7 +19,7 @@
 
 # コードの地図
 
-- `src/App.tsx`：トップ画面（遊んでいる部屋の一覧（部屋コードと人数）／部屋を作る／遊べるゲーム）と保存。名前と色はトップでは入れず、部屋に入ってからゲーム選択で入れる・えらぶ（`OnlinePlay.tsx`。保存は `src/platform/name.ts`）。部屋にいる間はアドレスに部屋コード（`/?room=1234`）を付ける
+- `src/App.tsx`：トップ画面（遊んでいる部屋の一覧（部屋コードと人数）／部屋を作る／人気のゲーム）と保存。名前と色はトップでは入れず、部屋に入ってからゲーム選択で入れる・えらぶ（`OnlinePlay.tsx`。保存は `src/platform/name.ts`）。部屋にいる間はアドレスに部屋コード（`/?room=1234`）を付ける
 - `src/platform/`：ゲームに依存しない基盤
   - `types.ts`：ゲームモジュールの規約 `GameModule`（新しいゲームはこれを満たす）
   - `registry.ts`：ゲーム一覧 `GAMES`（新しいゲームはここに1行足す）
@@ -50,7 +50,7 @@
 - 2〜4人のゲームを作る共通の道具（`docs/spec.md` の 2.1.1）：
   - `src/platform/kit/`：`party.ts`（`SEAT_NAMES`・`partyRules()`・`partyBase`・`nextSeat`）、`cpu.ts`（`pick`・`pickBest`）、`grid.ts`、`cards.ts`、ことばの一覧 `words.ts`、遊び方の型 `rounds.ts`（みんなで同時にえらぶ）・`challenge.ts`（みんなで同時にチャレンジ）
   - `src/platform/ui/`：画面の枠 `GameFrame`（順番のゲームは `turnFrame` で番と降参をそろえる）、マス目の盤 `GridBoard`、共通の見た目 `kit.css`（`.kit-grid`・`.kit-btn`・`.kit-panel` など）、`PlayingCard`、`RoundsBoard`（`roundsGame`）、`ChallengeBoard`（`challengeGame`・`TimeBar`・`useTimeLimit`）、時間内に答えるチャレンジの `QuizPlay`（`quizPlay`）、共通の小さな絵 `Pictures`（`PICTURES`・`PictureArt`）
-  - ゲームの種類（`category`）でゲーム選択とトップページを分ける
+  - ゲームの種類（`category`）でゲーム選択を分ける
 - 2人で対戦するゲーム（`duo.md`。種類は「2人で対戦」で、いぬねこ将棋・リバーシもここ。`seats: 2`・`usesNames`・CPU あり。共通の設定 `duoRules()` と CPU の読み `searchBest` は `src/platform/kit/duo.ts`。盤に向きがあれば、席1 には盤を180度回して見せる）：かぶせて三目 `kabuse`・はさみしょうぎ `hasami`・チェッカー `checkers`・ならべてとる `mill`・どうぶつ大将 `jungle`・つなぎばし `hex`・とっぱレース `breakthrough`・おおかみとひつじ `wolf`・スーパーまるばつ `ultimate`・かずあてバトル `numbers`・はたとり `flags`
 - 2〜4人のゲーム（種類ごと。仕様は `docs/games/<種類>.md`。2人だとつまらないゲームは席を3〜4にする：`partyRules(3)`・`partyBase(…, 3)`、同時にえらぶゲームは `minSeats: 3`）：
   - はやさ・アクション（`action.md`）：れんだきょうそう `renda`・ぴったり10びょう `stopwatch`・もぐらたたき `mole`・はやおし `hayaoshi`・まとあて `darts`・だるまさんがころんだ `daruma`・フルーツキャッチ `fruit`・ジャンプでよけて `runner`・ブロックくずし `breakout`・えあわせかるた `karuta`・つみあげタワー `tower`・リズムタップ `rhythm`・きんぎょすくい `kingyo`・ボウリング `bowling`
@@ -69,7 +69,7 @@
 1. 遊び方の型を1つえらぶ：順番に操作する／みんなで同時にえらぶ（`roundsRules`）／みんなで同時にチャレンジ（`challengeRules`）
 2. `src/games/<id>/rules.ts` に `export const rules = ...`（ルールと CPU。`...partyRules()` で人数・CPU・呼び名の設定がそろう。`category` も書く）。React・CSS は読まない
 3. `src/games/<id>/index.ts(x)` で画面とあわせる：順番のゲームは `defineGame({ ...rules, Board })`（`Board` は `GameFrame` で作る）、同時にえらぶゲームは `roundsGame(rules, { label })`、チャレンジは `challengeGame(rules, Play)`
-4. `src/platform/registry.ts` の `GAMES` に1行足す。ゲーム選択とトップページの種類のところに自動で並ぶ
+4. `src/platform/registry.ts` の `GAMES` に1行足す。ゲーム選択の種類のところに自動で並ぶ
 5. テストは `tests/games.test.ts` が自動で行う（ルールに細かいしかけがあれば、`tests/` に専用のテストも足す）
 6. 仕様を `docs/games/<種類>.md` に節で足し、`docs/spec.md` の第3章の一覧と、この CLAUDE.md の地図に足す
 

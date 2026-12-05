@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { createRoom } from "./platform/online/link";
-import { categoriesInUse, findGame, gamesOf } from "./platform/registry";
+import { findGame } from "./platform/registry";
 import { useGameStats } from "./platform/stats";
 import { byPopularity } from "./shared/stats";
 import { OnlinePlay, validMatch, type OnlineSave } from "./platform/online/OnlinePlay";
@@ -217,26 +217,6 @@ function TopScreen({ onCreate, onJoin }: { onCreate: () => Promise<void>; onJoin
         </div>
       )}
 
-      <h2 className="games-heading">遊べるゲーム</h2>
-      {categoriesInUse().map((c, i) => (
-        <details key={c.id} className="games-category" open={i === 0}>
-          <summary>
-            {c.name}
-            <span className="games-count">{gamesOf(c.id).length}こ</span>
-          </summary>
-          <ul className="games">
-            {gamesOf(c.id).map((g) => {
-              const plays = stats?.get(g.id)?.plays;
-              return (
-                <li key={g.id} className="game-name-item">
-                  <span className="game-name">{g.name}</span>
-                  {!!plays && <span className="game-plays">{plays}回遊ばれた</span>}
-                </li>
-              );
-            })}
-          </ul>
-        </details>
-      ))}
     </section>
   );
 }
