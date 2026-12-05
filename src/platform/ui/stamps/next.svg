@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>スタンプ：つぎは勝つ！（豆柴）</title>
+  <g transform="translate(2 6) scale(0.9)">
+  <!-- 立ち耳 -->
+  <path d="M13 26 L16 8 L28 18 Z" fill="#d9822b"/>
+  <path d="M51 26 L48 8 L36 18 Z" fill="#d9822b"/>
+  <path d="M16.5 22 L18 13 L24.5 18.5 Z" fill="#f3c9a0"/>
+  <path d="M47.5 22 L46 13 L39.5 18.5 Z" fill="#f3c9a0"/>
+  <!-- 顔（赤柴） -->
+  <ellipse cx="32" cy="36" rx="20" ry="18" fill="#e0913a"/>
+  <!-- 白い頬と口まわり（裏白） -->
+  <path d="M14 40 Q20 30 32 38 Q44 30 50 40 Q46 54 32 54 Q18 54 14 40 Z" fill="#fff6ea"/>
+  <!-- 麻呂眉 -->
+  <ellipse cx="24" cy="26" rx="3" ry="1.8" fill="#fff6ea"/>
+  <ellipse cx="40" cy="26" rx="3" ry="1.8" fill="#fff6ea"/>
+  <!-- 目 -->
+  <ellipse cx="24.5" cy="32" rx="2.6" ry="3" fill="#2b1d14"/>
+  <ellipse cx="39.5" cy="32" rx="2.6" ry="3" fill="#2b1d14"/>
+  <circle cx="25.3" cy="31" r="0.9" fill="#fff"/>
+  <circle cx="40.3" cy="31" r="0.9" fill="#fff"/>
+  <!-- 鼻と口 -->
+  <ellipse cx="32" cy="40" rx="3.2" ry="2.4" fill="#2b1d14"/>
+  <path d="M32 42.2 v2.3 M32 44.5 q-2.6 2.2 -5 0.4 M32 44.5 q2.6 2.2 5 0.4" stroke="#2b1d14" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+  </g>
+  <path d="M13 24 Q32 17 51 24 L50.5 29 Q32 22.5 13.5 29 Z" fill="#e8505b"/>
+  <circle cx="32" cy="23.3" r="2.6" fill="#fff"/>
+  <path d="M50 25.5 L60 20 L58 25.5 Z M50 27.5 L61 30 L57 25.5 Z" fill="#e8505b"/>
+  <g stroke="#f2a530" stroke-width="2" stroke-linecap="round"><path d="M4 8 l4 4"/><path d="M2 17 h5"/><path d="M11 3 l1.5 5"/></g>
+</svg>
