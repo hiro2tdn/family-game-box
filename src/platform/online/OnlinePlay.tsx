@@ -2,15 +2,16 @@
  * 部屋に入ってからの画面（ゲーム選択 ⇄ ゲーム中）。トップとの行き来は App.tsx。画面は一度に1つずつしか移らない（ゲーム中からトップへは直接行かない）。
  * 盤そのものはゲームモジュールの Board を使い、ここは通信と同期だけを受け持つ。
  *
- * 部屋には6人まで入れる。つながり方は部屋を作った人（host）を真ん中にした星形で、host が正。
- * guest からのメッセージは host が確かめてから、他の guest へ中継する。
+ * 部屋には6人まで入れる。部屋の人はみんな同じ画面で、同じことができる（部屋を作った人も、あとから入った人も同じ）。
+ * 通信は中継役（hub。部屋のサーバーが決める）を真ん中にした星形で、中継役の手元を正とする。
+ * ほかの人からのメッセージは中継役が確かめてから、残りの人へ中継する。中継役は画面には出さない。
  *
  * 部屋にいる人が席の数より少ないゲーム（一人で遊ぶときなど）は、空いた席を CPU が受け持つ。
- * CPU の手は host の端末が決めて、人の手と同じく履歴に足して送る。
+ * CPU の手は中継役の端末が決めて、人の手と同じく履歴に足して送る。
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CHARACTER_ICONS } from "../../characters";
-import { HOST_MEMBER, type MemberId } from "../../shared/room-protocol";
+import type { MemberId } from "../../shared/room-protocol";
 import { findGame, GAMES } from "../registry";
 import { mixSeed } from "../random";
 import { makeSession, replay, tryAppend, type LogEntry } from "../session";
@@ -104,12 +105,13 @@ const sameMembers = (a: MemberId[], b: MemberId[]) => a.length === b.length && a
 export function OnlinePlay(props: Props) {
   const [phase, setPhase] = useState<LinkPhase>("connecting");
   const [error, setError] = useState<string | null>(null);
-  const [isHost, setIsHost] = useState<boolean | null>(null);
-  const [me, setMe] = useState<MemberId>(HOST_MEMBER);
-  /** host：直接つながっている guest。guest：host とつながっていれば [0] */
+  /** 中継役の番号（部屋に入るまでは null） */
+  const [hub, setHub] = useState<MemberId | null>(null);
+  const [me, setMe] = useState<MemberId>(0);
+  /** 中継役：直接つながっている人。ほかの人：中継役とつながっていれば [中継役] */
   const [links, setLinks] = useState<MemberId[]>([]);
-  /** guest が host から受け取った、部屋にいる人の一覧 */
-  const [hostRoster, setHostRoster] = useState<MemberId[]>([]);
+  /** 中継役から受け取った、部屋にいる人の一覧（自分が中継役でないとき） */
+  const [hubRoster, setHubRoster] = useState<MemberId[]>([]);
   /** 「部屋を出る」で部屋を出た人 */
   const [gone, setGone] = useState<MemberId[]>([]);
   const [match, setMatchState] = useState<Match | null>(props.initialMatch);
@@ -124,11 +126,9 @@ export function OnlinePlay(props: Props) {
   const [lostAt, setLostAt] = useState<number | null>(null);
   const [now, setNow] = useState(Date.now());
   const [everConnected, setEverConnected] = useState(false);
-  /** host が「一人で遊ぶ」を押した（誰も来ていなくてもゲーム選択に進む） */
-  const [solo, setSolo] = useState(false);
   /** 自分の名前（入力中のまま。送るときと使うときに整える） */
   const [myName, setMyName] = useState(loadName);
-  /** 部屋にいる人の名前（names[人の番号]）。host が集めて、みんなに知らせる */
+  /** 部屋にいる人の名前（names[人の番号]）。中継役が集めて、みんなに知らせる */
   const [memberNames, setMemberNames] = useState<string[]>([]);
 
   /** ゲームのあとのスタンプ（新しいものが後ろ。ゲームが変わったら消す） */
@@ -147,9 +147,12 @@ export function OnlinePlay(props: Props) {
   const matchRef = useRef<Match | null>(props.initialMatch);
   const lobbyRef = useRef<Lobby>(lobby);
   const tokenRef = useRef<string | null>(props.token);
-  const hostRef = useRef(false);
+  const hubRef = useRef<MemberId | null>(null);
+  const meRef = useRef<MemberId | null>(null);
+  /** 自分が中継役か */
+  const amHub = () => meRef.current !== null && meRef.current === hubRef.current;
   const myNameRef = useRef(cleanName(myName));
-  /** host：部屋にいる人の名前（names[人の番号]） */
+  /** 中継役：部屋にいる人の名前（names[人の番号]） */
   const namesRef = useRef<string[]>([]);
 
   const save = useCallback(() => {
@@ -179,25 +182,27 @@ export function OnlinePlay(props: Props) {
     toastTimer.current = window.setTimeout(() => setMessage(null), 2200);
   }, []);
 
-  /** host なら全員（except を除く）へ、guest なら host へ送る */
+  /** 中継役なら全員（except を除く）へ、そうでなければ中継役へ送る */
   const share = useCallback((msg: PeerMessage, except?: MemberId) => {
     const link = linkRef.current;
     if (!link) return;
-    if (hostRef.current) {
+    if (amHub()) {
       for (const m of link.links()) if (m !== except) link.send(msg, m);
-    } else link.send(msg, HOST_MEMBER);
+    } else if (hubRef.current !== null) link.send(msg, hubRef.current);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  /** host：部屋にいる人の一覧と名前を、みんなに知らせる */
+  /** 中継役：部屋にいる人の一覧と名前を、みんなに知らせる */
   const sendRoster = useCallback(() => {
     const link = linkRef.current;
-    if (!link || !hostRef.current) return;
-    const ls = [...link.links()].sort((a, b) => a - b);
-    const msg: PeerMessage = { t: "roster", members: [HOST_MEMBER, ...ls], names: namesRef.current };
+    if (!link || !amHub()) return;
+    const ls = [...link.links()];
+    const msg: PeerMessage = { t: "roster", members: [meRef.current!, ...ls].sort((a, b) => a - b), names: namesRef.current };
     for (const m of ls) link.send(msg, m);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  /** host：その人の名前を覚えて、みんなに知らせる */
+  /** 中継役：その人の名前を覚えて、みんなに知らせる */
   const setNameOf = useCallback(
     (member: MemberId, name: string) => {
       const names = [...namesRef.current];
@@ -217,9 +222,9 @@ export function OnlinePlay(props: Props) {
     const onPeerMessage = (msg: PeerMessage, from: MemberId) => {
       const link = linkRef.current;
       if (!link) return;
-      const host = hostRef.current;
-      // guest は host からのメッセージだけを受け取る
-      if (!host && from !== HOST_MEMBER) return;
+      const host = amHub();
+      // 中継役でなければ、中継役からのメッセージだけを受け取る
+      if (!host && from !== hubRef.current) return;
       const cur = matchRef.current;
       switch (msg.t) {
         case "hello":
@@ -227,7 +232,7 @@ export function OnlinePlay(props: Props) {
           else if (host && !cur && !msg.progress) link.send({ t: "lobby", lobby: lobbyRef.current }, from);
           break;
         case "roster":
-          if (!host && Array.isArray(msg.members)) setHostRoster([...msg.members].sort((a, b) => a - b));
+          if (!host && Array.isArray(msg.members)) setHubRoster([...msg.members].sort((a, b) => a - b));
           if (!host && Array.isArray(msg.names)) {
             namesRef.current = msg.names.map(cleanName);
             setMemberNames(namesRef.current);
@@ -246,7 +251,7 @@ export function OnlinePlay(props: Props) {
           const m = validMatch(msg.match);
           if (!m) return;
           if (host && cur && !replay(findGame(cur.session.gameId)!, cur.session).result && cur.session.seed !== m.session.seed) {
-            // host がすでに別のゲームを始めていたら、host のゲームにそろえる
+            // 中継役がすでに別のゲームを始めていたら、中継役のゲームにそろえる
             link.send({ t: "sync", match: cur }, from);
             return;
           }
@@ -273,7 +278,7 @@ export function OnlinePlay(props: Props) {
           break;
         case "stamp": {
           const st = cleanStamp(msg.stamp);
-          // host は送ってきた人を、guest は host が書いた人を使う
+          // 中継役は送ってきた人を、ほかの人は中継役が書いた人を使う
           const by = host ? from : msg.by;
           if (st === null || typeof by !== "number") return;
           addStamp(by, st);
@@ -296,13 +301,13 @@ export function OnlinePlay(props: Props) {
           const kind = classifyEntry(cur.session.log, msg.index, msg.entry);
           if (kind === "duplicate") return;
           if (kind === "conflict" && !host) {
-            // host と順番が食い違った：host のゲームを送ってもらう
+            // 中継役と順番が食い違った：中継役のゲームを送ってもらう
             link.send({ t: "need-sync" }, from);
             return;
           }
           const r = kind === "gap" ? null : tryAppend(g, cur.session, msg.entry);
           if (!r || !r.ok) {
-            // 食い違い：host は正しいゲームを送り返し、guest は送り直しを求める
+            // 食い違い：中継役は正しいゲームを送り返し、ほかの人は送り直しを求める
             link.send(host ? { t: "sync", match: cur } : { t: "need-sync" }, from);
             return;
           }
@@ -320,32 +325,46 @@ export function OnlinePlay(props: Props) {
       }
     };
 
+    /** 中継役が決まった・変わった */
+    const applyHub = (h: MemberId) => {
+      hubRef.current = h;
+      setHub(h);
+      setHubRoster([]);
+      // 中継役になったら、自分の名前も一覧に入れてみんなに知らせる
+      if (amHub()) setNameOf(meRef.current!, myNameRef.current);
+    };
+
     const link = new OnlineLink(props.code, props.token, {
       onWelcome: (w) => {
+        // 前の部屋が片付けられていて、新しく入り直した：前のゲームは続けられない
+        if (tokenRef.current && tokenRef.current !== w.token && matchRef.current) {
+          matchRef.current = null;
+          setMatchState(null);
+        }
         tokenRef.current = w.token;
-        hostRef.current = w.role === "host";
-        setIsHost(w.role === "host");
-        if (w.role === "host") setNameOf(HOST_MEMBER, myNameRef.current);
+        meRef.current = w.member;
         setMe(w.member);
+        applyHub(w.hub);
         save();
       },
+      onHub: applyHub,
       onPhase: (p) => setPhase(p),
       onLinks: (ls) => {
         const sorted = [...ls].sort((a, b) => a - b);
         setLinks((prev) => (sameMembers(prev, sorted) ? prev : sorted));
-        // host：部屋にいる人の一覧をみんなに知らせる
-        if (hostRef.current) sendRoster();
-        else if (!ls.includes(HOST_MEMBER)) setHostRoster([]);
+        // 中継役：部屋にいる人の一覧をみんなに知らせる
+        if (amHub()) sendRoster();
+        else if (hubRef.current === null || !ls.includes(hubRef.current)) setHubRoster([]);
       },
       onOpen: (m) => {
         setEverConnected(true);
         link.send({ t: "hello", progress: progressOf(matchRef.current) }, m);
-        if (!hostRef.current) link.send({ t: "name", name: myNameRef.current }, m);
+        if (!amHub()) link.send({ t: "name", name: myNameRef.current }, m);
       },
       onMessage: onPeerMessage,
       onPeerGone: (m) => {
         setGone((g) => (g.includes(m) ? g : [...g, m]));
-        if (hostRef.current) setNameOf(m, "");
+        if (amHub()) setNameOf(m, "");
       },
       onError: (text) => setError(text),
     });
@@ -373,11 +392,17 @@ export function OnlinePlay(props: Props) {
     const id = window.setTimeout(() => setResultReady(true), RESULT_DELAY_MS);
     return () => window.clearTimeout(id);
   }, [resultKey, boardBusy]);
-  const started = everConnected || match !== null || solo;
 
+  /** 自分が中継役か（通信のためだけに使う。画面やできることは変えない） */
+  const isHub = hub !== null && hub === me;
   /** 今部屋でつながっている人（自分を含む） */
-  const roster: MemberId[] = isHost ? [HOST_MEMBER, ...links] : links.includes(HOST_MEMBER) ? hostRoster : [];
-  const online = isHost ? true : links.includes(HOST_MEMBER);
+  const roster: MemberId[] = isHub
+    ? [me, ...links].sort((a, b) => a - b)
+    : hub !== null && links.includes(hub)
+      ? hubRoster
+      : [];
+  /** みんなとやりとりできる（中継役なら自分自身、そうでなければ中継役とつながっている） */
+  const online = isHub || (hub !== null && links.includes(hub));
 
   // 部屋を出た人の番号は、後から入った人が使うことがある。部屋に戻ってきたら「出た人」から外す
   const rosterKey = roster.join(",");
@@ -392,17 +417,16 @@ export function OnlinePlay(props: Props) {
   const reconnecting = !online
     ? phase === "connecting"
       ? "通信が途切れました。つなぎ直しています…"
-      : "部屋を作った人とつなぎ直しています…"
-    : phase === "connecting" && isHost
+      : "部屋の人とつなぎ直しています…"
+    : phase === "connecting"
       ? "通信が途切れました。つなぎ直しています…"
       : null;
 
   // ---- ゲーム中の切断・退室 ----
   const players = match ? playersOf(match) : [];
   const goneInMatch = match && !result ? players.find((m) => gone.includes(m) && m !== me) : undefined;
-  const hostGone = !isHost && gone.includes(HOST_MEMBER);
   const missing = match ? players.filter((m) => m !== me && !roster.includes(m)) : [];
-  const lost = match !== null && started && missing.length > 0 && !result && goneInMatch === undefined && !hostGone && !error;
+  const lost = match !== null && missing.length > 0 && !result && goneInMatch === undefined && !error;
   useEffect(() => {
     if (!lost) {
       setLostAt(null);
@@ -418,17 +442,17 @@ export function OnlinePlay(props: Props) {
   // ---- ゲームのあと：スタンプと「もう一度」 ----
   const matchSeed = match?.session.seed ?? -1;
   useEffect(() => setStamps([]), [matchSeed]);
-  /** 同じゲームでもう一度始める（host が、みんなの「もう一度」がそろったときに使う） */
+  /** 同じゲームでもう一度始める（中継役が、みんなの「もう一度」がそろったときに使う） */
   const startAgainRef = useRef<() => void>(() => {});
   useEffect(() => {
-    if (!isHost || !match || !result || votes.seed !== match.session.seed) return;
+    if (!isHub || !match || !result || votes.seed !== match.session.seed) return;
     if (againReady(match, roster, votes.members)) startAgainRef.current();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isHost, match, result, votes, rosterKey]);
+  }, [isHub, match, result, votes, rosterKey]);
 
-  // ---- CPU の番：host の端末が CPU の手を考え、少し間をおいてから指す ----
+  // ---- CPU の番：中継役の端末が CPU の手を考え、少し間をおいてから指す ----
   useEffect(() => {
-    if (!isHost || !match || !game?.cpuAction || !replayed || replayed.result) return;
+    if (!isHub || !match || !game?.cpuAction || !replayed || replayed.result) return;
     const turn = game.getTurn(replayed.state);
     if (!cpuSeatsOf(match).includes(turn)) return;
     let timer = 0;
@@ -449,7 +473,7 @@ export function OnlinePlay(props: Props) {
       }, Math.max(0, CPU_DELAY_MS - (Date.now() - begin)));
     }, 50);
     return () => window.clearTimeout(timer);
-  }, [isHost, match, game, replayed, setMatch, share]);
+  }, [isHub, match, game, replayed, setMatch, share]);
 
   const changeName = (text: string) => {
     setMyName(text);
@@ -457,8 +481,8 @@ export function OnlinePlay(props: Props) {
     if (name === myNameRef.current) return;
     myNameRef.current = name;
     storeName(name);
-    if (hostRef.current) setNameOf(HOST_MEMBER, name);
-    else linkRef.current?.send({ t: "name", name }, HOST_MEMBER);
+    if (amHub()) setNameOf(me, name);
+    else if (hubRef.current !== null) linkRef.current?.send({ t: "name", name }, hubRef.current);
   };
   /** 部屋にいる人の呼び名（自分の分は入力中のもの。名前がない人は動物の名前） */
   const namesNow = [...memberNames];
@@ -501,16 +525,7 @@ export function OnlinePlay(props: Props) {
       </section>
     );
   }
-  if (hostGone && !match) {
-    return (
-      <section className="online-center">
-        <p className="online-title">部屋が閉じました</p>
-        <p className="online-text">部屋を作った人が部屋を出ました</p>
-        <button className="btn btn-primary" onClick={props.onExit}>部屋を出る</button>
-      </section>
-    );
-  }
-  if (isHost === null) {
+  if (hub === null) {
     return (
       <section className="online-center">
         <p className="online-text">部屋 {props.code} につないでいます…</p>
@@ -519,35 +534,10 @@ export function OnlinePlay(props: Props) {
     );
   }
 
-  // ---- 画面：まだ誰も来ていない ----
-  if (!started) {
-    return (
-      <section className="online-center">
-        {isHost ? (
-          <>
-            <p className="online-text">一緒に遊ぶ人に、このリンクか部屋コードを送ってください</p>
-            <p className="room-code" aria-label={`部屋コード ${props.code}`}>{props.code}</p>
-            <InviteButtons code={props.code} />
-          </>
-        ) : (
-          <p className="room-code room-code-small">{props.code}</p>
-        )}
-        <p className="online-text">
-          {phase === "linking" ? "つないでいます…" : isHost ? "誰かが入るのを待っています…" : "部屋に入っています…"}
-        </p>
-        {nameField}
-        {isHost && (
-          <button className="btn btn-primary" onClick={() => setSolo(true)}>一人で遊ぶ（CPU と対戦）</button>
-        )}
-        <button className="btn btn-quiet" onClick={leave}>部屋を出る</button>
-      </section>
-    );
-  }
-
   const mySeat = match ? seatOfMember(match, me) : null;
   const matchLabels = match && game ? seatLabels(props.labelsOf(game), match.session.names) : [];
   /** ゲームをやめられるとき（自分が参加していて、まだ勝負がついていない） */
-  const canQuit = match !== null && mySeat !== null && !!replayed && !result && goneInMatch === undefined && !hostGone && !timedOut;
+  const canQuit = match !== null && mySeat !== null && !!replayed && !result && goneInMatch === undefined && !timedOut;
   /** ゲームした人は、下のメニューからゲーム選択に戻る（ゲームの画面からは部屋を出られない）。勝負がつく前は canQuit で確かめてから */
   const canBack = match !== null && mySeat !== null && !canQuit;
 
@@ -578,13 +568,9 @@ export function OnlinePlay(props: Props) {
     if (m && g && fitsPlayers(g, roster.length)) startMatch(g, m.session.options);
   };
 
-  /** ゲーム中から、ゲーム選択に戻る。部屋を作った人が出ていたら、自分だけ戻る（「部屋が閉じました」になる） */
-  const backToSelect = () => {
-    if (!hostGone) return backToSetup();
-    setConfirm(null);
-    setMatch(null);
-  };
-  const canGoBack = online || hostGone;
+  /** ゲーム中から、ゲーム選択に戻る（みんなそろって戻る） */
+  const backToSelect = () => backToSetup();
+  const canGoBack = online;
 
   const menu = (
     <div className="play-menu">
@@ -639,10 +625,11 @@ export function OnlinePlay(props: Props) {
       setLobby(l);
       share({ t: "lobby", lobby: l });
     };
-    // 「あなたが○○」を、host 基準の席に直す（2人のときだけ使う）
+    // 「あなたが○○」を、部屋にいる人のうち番号の小さい人を基準にした席に直す（2人までのときだけ使う。assignSeats と同じ基準）
+    const iAmFirst = roster.length === 0 || roster[0] === me;
     const pickMySeat = (mySeat: number | "random"): HostSeatChoice =>
-      mySeat === "random" ? "random" : ((isHost ? mySeat : 1 - mySeat) as 0 | 1);
-    const mySeatChoice = lobby.hostSeat === "random" ? "random" : isHost ? lobby.hostSeat : 1 - lobby.hostSeat;
+      mySeat === "random" ? "random" : ((iAmFirst ? mySeat : 1 - mySeat) as 0 | 1);
+    const mySeatChoice = lobby.hostSeat === "random" ? "random" : iAmFirst ? lobby.hostSeat : 1 - lobby.hostSeat;
     const range = (g: AnyGameModule) =>
       g.minPlayers === g.maxPlayers ? `${g.minPlayers}人用` : `${g.minPlayers}〜${g.maxPlayers}人`;
 
@@ -654,11 +641,22 @@ export function OnlinePlay(props: Props) {
       <section className="play lobby">
         <div className="lobby-body">
           <div className="lobby-members">
-            <p className="online-text">
-              部屋にいる人：<strong className="online-you">{count}人</strong>
-              {count < 6 && "（後から入ることもできます）"}
-            </p>
-            <p className="online-text member-names">{roster.map(nameOfMember).join("・")}</p>
+            {online ? (
+              <>
+                <p className="online-text">
+                  部屋にいる人：<strong className="online-you">{count}人</strong>
+                  {count < 6 && "（後から入ることもできます）"}
+                </p>
+                <p className="online-text member-names">{roster.map(nameOfMember).join("・")}</p>
+              </>
+            ) : (
+              <p className="online-text">{everConnected && reconnecting ? reconnecting : "部屋の人とつないでいます…"}</p>
+            )}
+            {online && count <= 1 && (
+              <p className="online-text">
+                一緒に遊ぶときは、リンクか部屋コード <strong className="online-you">{props.code}</strong> を送ってください。入ってきたら、そのまま一緒に遊べます
+              </p>
+            )}
             {count < 6 && <InviteButtons code={props.code} compact />}
           </div>
           {nameField}
@@ -710,9 +708,9 @@ export function OnlinePlay(props: Props) {
             </p>
           )}
           <button className="btn btn-primary btn-wide" onClick={start} disabled={!online || !fits || count < 1}>
-            {!online || count < 1 ? "他の人の接続を待っています…" : "始める"}
+            {!online || count < 1 ? "つないでいます…" : "始める"}
           </button>
-          {everConnected && reconnecting && <p className="online-text">{reconnecting}</p>}
+          {everConnected && online && reconnecting && <p className="online-text">{reconnecting}</p>}
           {message && <p className="online-text">{message}</p>}
         </div>
         {menu}
@@ -749,7 +747,7 @@ export function OnlinePlay(props: Props) {
 
   const seat = mySeat;
   const Board = game.Board;
-  const ended = goneInMatch !== undefined || hostGone || timedOut;
+  const ended = goneInMatch !== undefined || timedOut;
 
   function append(entry: LogEntry): boolean {
     const cur = matchRef.current;
@@ -767,7 +765,7 @@ export function OnlinePlay(props: Props) {
     return true;
   }
 
-  /** 再戦：同じゲーム・同じ設定で、今部屋にいる人ともう一度始める。ゲームに参加したみんなが「もう一度」を押したら、host が始める */
+  /** 再戦：同じゲーム・同じ設定で、今部屋にいる人ともう一度始める。ゲームに参加したみんなが「もう一度」を押したら、中継役が始める */
   const canRematch = online && fitsPlayers(game, roster.length);
   const iWantAgain = votes.seed === match.session.seed && votes.members.includes(me);
   const rematch = () => {
@@ -864,11 +862,9 @@ export function OnlinePlay(props: Props) {
           <div className="result" role="dialog" aria-label="ゲーム終了">
             <p className="result-title">ゲーム終了</p>
             <p className="result-reason">
-              {hostGone
-                ? "部屋を作った人が部屋を出ました"
-                : goneInMatch !== undefined
-                  ? `${nameOf(goneInMatch)}が部屋を出ました`
-                  : "接続が戻らなかったため、ゲームを終わりにしました"}
+              {goneInMatch !== undefined
+                ? `${nameOf(goneInMatch)}が部屋を出ました`
+                : "接続が戻らなかったため、ゲームを終わりにしました"}
             </p>
             <div className="button-row">
               <button className="btn btn-primary" onClick={backToSelect} disabled={!canGoBack}>ゲーム選択に戻る</button>
