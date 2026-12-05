@@ -2,51 +2,48 @@
  * オンライン対戦の接続を受け持つ。
  *
  * 1. 部屋（Durable Object）に WebSocket で入る。切れたら自動でつなぎ直す
- * 2. 部屋を作った人（host）と、部屋コードで入った人（guest）それぞれの間で、
- *    部屋経由で WebRTC の接続情報を交換する（host が申し込み、guest が応える）
+ * 2. 中継役（hub。部屋のサーバーが決める）と、ほかの人それぞれの間で、
+ *    部屋経由で WebRTC の接続情報を交換する（中継役が申し込み、ほかの人が応える）
  * 3. つながったら DataChannel で直接メッセージを送り合う（部屋のサーバーは通らない）
  *
- * つながり方は「host を真ん中にした星形」。guest は host とだけつながり、
- * guest 同士のやりとりは host が中継する（OnlinePlay.tsx）。
+ * つながり方は「中継役を真ん中にした星形」。ほかの人は中継役とだけつながり、
+ * そのほかの人どうしのやりとりは中継役が中継する（OnlinePlay.tsx）。
+ * 中継役が部屋を出たり戻ってこなかったりすると、部屋のサーバーが別の人に引き継ぎ、つなぎ直す。
+ * 中継役かどうかで、できることは変わらない。
  */
-import {
-  HOST_MEMBER,
-  type ClientToRoom,
-  type CreateRoomResponse,
-  type MemberId,
-  type Role,
-  type RoomToClient,
-} from "../../shared/room-protocol";
+import { type ClientToRoom, type CreateRoomResponse, type MemberId, type RoomToClient } from "../../shared/room-protocol";
 import type { PeerMessage } from "./sync";
 
 /** 自分の接続の段階 */
 export type LinkPhase =
   /** 部屋につないでいる */
   | "connecting"
-  /** 部屋に入ったが、他に誰もいない（guest なら host がいない） */
+  /** 部屋に入ったが、他に誰もいない（中継役でなければ、中継役がいない） */
   | "waiting"
   /** 相手がいて、直接の接続を作っている */
   | "linking"
-  /** 直接つながっている（host は、guest の誰か1人以上と） */
+  /** 直接つながっている（中継役は、ほかの誰か1人以上と） */
   | "connected";
 
 export interface Welcome {
-  role: Role;
   member: MemberId;
   token: string;
+  hub: MemberId;
 }
 
 export interface LinkHandlers {
   onWelcome: (w: Welcome) => void;
+  /** 中継役が変わった */
+  onHub: (hub: MemberId) => void;
   onPhase: (phase: LinkPhase) => void;
-  /** 直接つながっている相手が変わった（host：つながっている guest の一覧。guest：host とつながっていれば [0]） */
+  /** 直接つながっている相手が変わった（中継役：つながっている人の一覧。ほかの人：中継役とつながっていれば [中継役]） */
   onLinks: (members: MemberId[]) => void;
   /** member と直接つながった（または、つながり直した） */
   onOpen: (member: MemberId) => void;
   onMessage: (msg: PeerMessage, from: MemberId) => void;
-  /** member が「部屋を出る」で部屋を出た。host が出たときは部屋が閉じる */
+  /** member が「部屋を出る」で部屋を出た */
   onPeerGone: (member: MemberId) => void;
-  /** 部屋に入れなかった（部屋がない、満員など） */
+  /** 部屋に入れなかった（満員など） */
   onError: (message: string) => void;
 }
 
@@ -71,9 +68,9 @@ async function loadIceServers(): Promise<RTCIceServer[]> {
 }
 
 /**
- * 部屋経由で送り合う接続情報。id は host が申し込みごとに作る番号で、
+ * 部屋経由で送り合う接続情報。id は中継役が申し込みごとに作る番号で、
  * 古い申し込みの答えや候補が新しい接続に混ざらないようにする。
- * restart は guest から host への「つなぎ直して」のお願い。
+ * restart は中継役への「つなぎ直して」のお願い。
  */
 type Signal =
   | { sdp: RTCSessionDescriptionInit; id?: string }
@@ -122,9 +119,10 @@ const newId = () => Math.random().toString(36).slice(2, 10);
 export class OnlineLink {
   private ws: WebSocket | null = null;
   private peers = new Map<MemberId, Peer>();
-  /** 部屋の WebSocket につながっている、他の人 */
+  /** 部屋の WebSocket につながっている、他の人（中継役でなければ、使うのは中継役だけ） */
   private present = new Set<MemberId>();
-  private role: Role | null = null;
+  private me: MemberId | null = null;
+  private hub: MemberId | null = null;
   private token: string | null;
   private iceServers: RTCIceServer[] | null = null;
   private closed = false;
@@ -170,7 +168,7 @@ export class OnlineLink {
     this.ws?.close();
   }
 
-  /** 「部屋を出る」：部屋を出たことをみんなに知らせる（host なら部屋を閉じる） */
+  /** 「部屋を出る」：部屋を出たことをみんなに知らせる */
   leave() {
     this.sendRoom({ type: "leave" });
     // leave が届くよう、少し待ってから閉じる
@@ -300,7 +298,7 @@ export class OnlineLink {
     }
     // 部屋にいるのに直接つながらないまま時間がたった相手：もう一度つなぎ直す
     if (this.ws?.readyState === WebSocket.OPEN) {
-      for (const m of this.present) {
+      for (const m of this.wanted()) {
         if (this.peers.get(m)?.dc?.readyState === "open") continue;
         if (now - (this.attempts.get(m) ?? 0) > PEER_SILENT_MS) this.revive(m);
       }
@@ -325,10 +323,10 @@ export class OnlineLink {
     if (document.visibilityState === "visible") this.checkNow();
   };
 
-  /** 直接の接続から返事がない：host は申し込み直し、guest は host にお願いする */
+  /** 直接の接続から返事がない：中継役は申し込み直し、ほかの人は中継役にお願いする */
   private revive(member: MemberId) {
     this.attempts.set(member, Date.now());
-    if (this.role === "host") {
+    if (this.amHub()) {
       void this.startPeer(member);
     } else {
       this.resetPeer(member);
@@ -352,42 +350,65 @@ export class OnlineLink {
     if (this.ws?.readyState === WebSocket.OPEN) this.ws.send(JSON.stringify(msg));
   }
 
-  /** 直接つなぐ相手か（host は guest 全員と、guest は host とだけ） */
+  private amHub() {
+    return this.me !== null && this.me === this.hub;
+  }
+
+  /** 直接つなぐ相手か（中継役はほかの人全員と、ほかの人は中継役とだけ） */
   private wants(member: MemberId) {
-    return this.role === "host" ? member !== HOST_MEMBER : member === HOST_MEMBER;
+    if (this.me === null || member === this.me) return false;
+    return this.amHub() || member === this.hub;
+  }
+
+  /** 部屋にいて、直接つなぐ相手 */
+  private wanted(): MemberId[] {
+    return [...this.present].filter((m) => this.wants(m));
+  }
+
+  /** 中継役が決まった・変わった：つなぐ相手を入れかえる */
+  private applyHub() {
+    for (const m of [...this.peers.keys()]) if (!this.wants(m)) this.resetPeer(m);
+    const now = Date.now();
+    for (const m of this.wanted()) {
+      if (this.peers.get(m)?.dc?.readyState === "open") continue;
+      this.attempts.set(m, now);
+      // 中継役：まだつながっていない人に申し込む
+      if (this.amHub()) void this.startPeer(m);
+    }
+    this.emitLinks();
+    this.updatePhase();
   }
 
   private onRoomMessage(msg: RoomToClient) {
     switch (msg.type) {
       case "welcome":
-        this.role = msg.role;
+        this.me = msg.member;
+        this.hub = msg.hub;
         this.token = msg.token;
-        this.h.onWelcome({ role: msg.role, member: msg.member, token: msg.token });
-        this.present = new Set(msg.present.filter((m) => this.wants(m)));
-        for (const m of this.present) this.attempts.set(m, Date.now());
-        // host：まだつながっていない guest に申し込む
-        if (this.role === "host") {
-          for (const m of this.present) if (this.peers.get(m)?.dc?.readyState !== "open") void this.startPeer(m);
-        }
-        this.updatePhase();
+        this.h.onWelcome({ member: msg.member, token: msg.token, hub: msg.hub });
+        this.present = new Set(msg.present.filter((m) => m !== msg.member));
+        this.applyHub();
+        break;
+      case "hub":
+        if (this.hub === msg.member) return;
+        this.hub = msg.member;
+        this.h.onHub(msg.member);
+        this.applyHub();
         break;
       case "peer-joined":
-        if (!this.wants(msg.member)) return;
         this.present.add(msg.member);
+        if (!this.wants(msg.member)) return;
         this.attempts.set(msg.member, Date.now());
-        // 相手が入った（入り直した）：host から新しく接続を申し込む
-        if (this.role === "host") void this.startPeer(msg.member);
+        // 相手が入った（入り直した）：中継役から新しく接続を申し込む
+        if (this.amHub()) void this.startPeer(msg.member);
         this.updatePhase();
         break;
       case "peer-left":
+        this.present.delete(msg.member);
         if (msg.final) {
-          this.present.delete(msg.member);
-          if (this.wants(msg.member)) this.resetPeer(msg.member);
+          if (this.peers.has(msg.member)) this.resetPeer(msg.member);
           this.h.onPeerGone(msg.member);
-          if (msg.member === HOST_MEMBER) this.close();
           this.emitLinks();
-        } else if (this.wants(msg.member)) {
-          this.present.delete(msg.member);
         }
         this.updatePhase();
         break;
@@ -423,11 +444,11 @@ export class OnlineLink {
       if (this.peers.get(member) !== peer) return;
       if (pc.connectionState === "failed" || pc.connectionState === "disconnected") {
         this.updatePhase();
-        // しばらく戻らなければ host が申し込み直す
+        // しばらく戻らなければ中継役が申し込み直す
         window.clearTimeout(peer.retryTimer);
         peer.retryTimer = window.setTimeout(
           () => {
-            if (this.peers.get(member) === peer && pc.connectionState !== "connected" && this.role === "host") {
+            if (this.peers.get(member) === peer && pc.connectionState !== "connected" && this.amHub()) {
               void this.startPeer(member);
             }
           },
@@ -463,11 +484,13 @@ export class OnlineLink {
   private async onSignal(from: MemberId, data: Signal) {
     try {
       if ("restart" in data) {
-        // host：guest から「つなぎ直して」と頼まれた
-        if (this.role === "host") void this.startPeer(from);
+        // 中継役：「つなぎ直して」と頼まれた
+        if (this.amHub()) void this.startPeer(from);
       } else if ("sdp" in data) {
         if (data.sdp.type === "offer") {
-          // guest：申し込みが来たら、新しい接続を作って応える
+          // 中継役が変わった直後に、前の中継役から申し込みが届くことがある。中継役は申し込みに応えない
+          if (this.amHub()) return;
+          // 中継役でない人：申し込みが来たら、新しい接続を作って応える
           const id = data.id ?? newId();
           const peer = await this.newPeer(from, id);
           if (!peer) return;
@@ -559,8 +582,8 @@ export class OnlineLink {
   private updatePhase() {
     let p: LinkPhase;
     if (this.links().length > 0) p = "connected";
-    else if (this.ws?.readyState !== WebSocket.OPEN || this.role === null) p = "connecting";
-    else if (this.present.size === 0) p = "waiting";
+    else if (this.ws?.readyState !== WebSocket.OPEN || this.me === null) p = "connecting";
+    else if (this.wanted().length === 0) p = "waiting";
     else p = "linking";
     if (this.phase === p) return;
     this.phase = p;

@@ -6,31 +6,33 @@
  * 部屋に人がそろってからブラウザ同士で決める（サーバーは知らない）。
  */
 
-/** 部屋を作った人が host、部屋コードで入った人が guest */
-export type Role = "host" | "guest";
-
 /** 1つの部屋に入れる人数（部屋を作った人を含む） */
 export const MAX_MEMBERS = 6;
 
 /**
- * 部屋の中の人の番号。部屋を作った人（host）が 0、入った人（guest）は入った順に 1〜5。
+ * 部屋の中の人の番号（0〜5）。部屋に入るときに、空いている番号のうち小さいものを使う。
  * リロードしても同じ合言葉で入り直せば、同じ番号に戻る。
+ *
+ * 部屋の人はみんな同じことができる。ただし通信は「中継役」（hub）を真ん中にした星形で、
+ * 中継役は部屋のサーバーが決める（最初に入った人。その人が部屋を出たり、戻ってこなかったりしたら、残っている人に引き継ぐ）。
+ * 中継役は画面には出さない。
  */
 export type MemberId = number;
-export const HOST_MEMBER: MemberId = 0;
 
 export interface CreateRoomResponse {
   code: string;
-  /** 再接続のときに同じ役割で入り直すための合言葉（ブラウザに保存する） */
+  /** 再接続のときに同じ番号で入り直すための合言葉（ブラウザに保存する） */
   token: string;
 }
 
-export type JoinErrorReason = "not-found" | "full" | "closed";
+export type JoinErrorReason = "full";
 
 /** サーバー → ブラウザ（WebSocket） */
 export type RoomToClient =
-  /** present：今つながっている、他の人の番号 */
-  | { type: "welcome"; role: Role; member: MemberId; token: string; code: string; present: MemberId[] }
+  /** present：今つながっている、他の人の番号。hub：中継役の番号 */
+  | { type: "welcome"; member: MemberId; token: string; code: string; present: MemberId[]; hub: MemberId }
+  /** 中継役が変わった */
+  | { type: "hub"; member: MemberId }
   | { type: "peer-joined"; member: MemberId }
   /** final: その人が「部屋を出る」で部屋を出た（戻ってこない） */
   | { type: "peer-left"; member: MemberId; final: boolean }

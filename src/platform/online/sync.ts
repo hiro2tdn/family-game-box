@@ -5,13 +5,16 @@
  * ゲーム中は「履歴に1件足した」ことだけを送る。つながり直したときは、お互いに
  * 進み具合を伝え合い、進んでいる側がゲーム全体（マッチ）を送り直す。
  *
- * つながり方は host を真ん中にした星形で、host が正。guest からのメッセージは host が確かめてから、
- * 他の guest へ中継する。
+ * つながり方は中継役（hub。部屋のサーバーが決める）を真ん中にした星形で、中継役が正。
+ * ほかの人からのメッセージは中継役が確かめてから、残りの人へ中継する。中継役かどうかで、できることは変わらない。
  */
 import type { MemberId } from "../../shared/room-protocol";
 import type { LogEntry, Session } from "../session";
 
-/** 部屋を作った人（host）の席。"random" ならゲーム開始時にランダムで決める（2人で遊ぶときだけ使う） */
+/**
+ * 部屋にいる人のうち番号のいちばん小さい人の席。"random" ならゲーム開始時にランダムで決める（2人までで遊ぶときだけ使う）。
+ * 名前は、部屋を作った人の席だったころのなごり
+ */
 export type HostSeatChoice = 0 | 1 | "random";
 
 /** ゲーム選択（ゲーム前にみんなで決める） */
@@ -31,9 +34,9 @@ export interface Match {
 export type PeerMessage =
   /** つながった直後に、手元のゲームの進み具合を伝える（ゲームしていなければ null） */
   | { t: "hello"; progress: Progress | null }
-  /** host → guest：今 host とつながっている人の一覧（host 自身を含む）と、その人たちの名前（names[人の番号]） */
+  /** 中継役 → ほかの人：今中継役とつながっている人の一覧（中継役自身を含む）と、その人たちの名前（names[人の番号]） */
   | { t: "roster"; members: MemberId[]; names?: string[] }
-  /** guest → host：自分の名前を入力した・変えた */
+  /** 中継役へ：自分の名前を入力した・変えた */
   | { t: "name"; name: string }
   /** ゲーム選択を変えた。みんなの画面にも反映する */
   | { t: "lobby"; lobby: Lobby }
@@ -47,9 +50,9 @@ export type PeerMessage =
   | { t: "need-sync" }
   /** ゲーム選択に戻る：ゲーム選択に戻る。by はゲームの途中で「ゲーム選択に戻る」を押した人の番号 */
   | { t: "setup"; by?: MemberId }
-  /** ゲームのあとのスタンプ（stamp は STAMPS の番号）。by は送った人（host が中継するときにつける） */
+  /** ゲームのあとのスタンプ（stamp は STAMPS の番号）。by は送った人（中継役が中継するときにつける） */
   | { t: "stamp"; by: MemberId; stamp: number }
-  /** 「もう一度」を押した（seed はどのゲームのあとか）。みんながそろったら host が始める */
+  /** 「もう一度」を押した（seed はどのゲームのあとか）。みんながそろったら中継役が始める */
   | { t: "again"; by: MemberId; seed: number };
 
 export interface Progress {
@@ -61,7 +64,7 @@ export interface Progress {
  * hello を受け取ったとき、自分がゲーム全体を送り直すべきか。
  * - 自分だけがゲーム中なら送る（相手はリロード等でゲームを失っている）
  * - 同じゲーム（シードが同じ）なら、履歴が長い側が送る
- * - 別のゲームになっていたら、部屋を作った側（host）を正とする
+ * - 別のゲームになっていたら、中継役を正とする（isHost は自分が中継役か）
  */
 export function shouldSendSync(mine: Progress | null, theirs: Progress | null, isHost: boolean): boolean {
   if (!mine) return false;
@@ -75,7 +78,7 @@ export function shouldSendSync(mine: Progress | null, theirs: Progress | null, i
  * - append：続きなので足す
  * - duplicate：すでに同じものを持っている
  * - conflict：同じ位置に、手元では別の entry がある（みんなが同時に動くゲームで、2人がほぼ同時に送ったとき）。
- *   host は後ろに足して送った人にゲーム全体を送り返し、guest は送り直しを求める
+ *   中継役は後ろに足して送った人にゲーム全体を送り返し、ほかの人は送り直しを求める
  * - gap：途中が抜けている
  */
 export function classifyEntry(
@@ -88,7 +91,7 @@ export function classifyEntry(
   return JSON.stringify(log[index]) === JSON.stringify(entry) ? "duplicate" : "conflict";
 }
 
-/** ゲーム開始時に host の席を決める。ランダムはシードから決める（決定的） */
+/** ゲーム開始時に、番号のいちばん小さい人の席を決める。ランダムはシードから決める（決定的） */
 export function resolveHostSeat(choice: HostSeatChoice, seed: number): number {
   if (choice === "random") return Math.floor(seed / 2) % 2;
   return choice;
@@ -96,8 +99,8 @@ export function resolveHostSeat(choice: HostSeatChoice, seed: number): number {
 
 /**
  * ゲーム開始時に、部屋にいる人の席を決める（seats[人の番号] = 席）。
- * - 1人で2席のゲームなら、host の席の選び方（あなたのチーム／ランダム）に従う。もう1席は CPU
- * - 2人なら、host の席の選び方に従い、もう1人は残りの席
+ * - 1人で2席のゲームなら、席の選び方（あなたのチーム／ランダム）に従う。もう1席は CPU
+ * - 2人なら、番号の小さい人の席の選び方に従い、もう1人は残りの席
  * - 3人以上なら、シードから決まる順番で 0, 1, 2… の席に割り当てる
  * seatCount はゲームの席の数（省略すると人数と同じ）
  */
