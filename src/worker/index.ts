@@ -5,10 +5,8 @@
  * - POST /api/rooms            部屋を作る（4桁コードを発行。ゲームは部屋の中で決める）
  * - GET  /api/rooms/:code/ws   部屋に WebSocket で入る（Durable Object へ転送）
  * - GET  /api/ice              WebRTC で使う STUN / TURN サーバーの情報
- * - POST /api/stats/play|finish|rate  遊んだ回数・最後まで遊んだ・評価を知らせる
- * - GET  /api/stats            ゲームごとの遊ばれた回数と評価（人気の順）
- * - GET  /api/stats/feedback   開発用：評価の悪い順のゲームと、ひとこと（?game=<id> でしぼれる。
- *                              秘密情報 STATS_KEY を設定したら ?key=<STATS_KEY> が必要）
+ * - POST /api/stats/play|finish  遊んだ回数・最後まで遊んだことを知らせる
+ * - GET  /api/stats            ゲームごとの遊ばれた回数（人気の順）
  */
 import { isRoomCode, randomRoomCode } from "../shared/room-protocol";
 
@@ -24,8 +22,6 @@ interface Env {
   ROOMS: DurableObjectNamespace;
   ROOM_INDEX: DurableObjectNamespace;
   STATS: DurableObjectNamespace;
-  /** 任意。設定すると /api/stats/feedback に ?key= が必要になる */
-  STATS_KEY?: string;
   /** Cloudflare TURN の鍵（任意。設定すると直結できない環境でも中継で遊べる） */
   TURN_KEY_ID?: string;
   TURN_KEY_API_TOKEN?: string;
@@ -68,19 +64,13 @@ async function createRoom(_request: Request, env: Env): Promise<Response> {
 
 async function stats(request: Request, env: Env, path: string): Promise<Response> {
   const stub = statsStub(env.STATS);
-  const m = path.match(/^\/api\/stats\/(play|finish|rate)$/);
+  const m = path.match(/^\/api\/stats\/(play|finish)$/);
   if (m && request.method === "POST") {
     return stub.fetch(`https://stats/${m[1]}`, { method: "POST", body: await request.text() });
   }
   if (path === "/api/stats" && request.method === "GET") {
     const res = await stub.fetch("https://stats/summary");
     return new Response(res.body, { status: res.status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
-  }
-  if (path === "/api/stats/feedback" && request.method === "GET") {
-    const url = new URL(request.url);
-    if (env.STATS_KEY && url.searchParams.get("key") !== env.STATS_KEY) return Response.json({ error: "forbidden" }, { status: 403 });
-    const game = url.searchParams.get("game");
-    return stub.fetch(`https://stats/feedback${game ? `?game=${encodeURIComponent(game)}` : ""}`);
   }
   return Response.json({ error: "not found" }, { status: 404 });
 }

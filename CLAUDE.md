@@ -30,8 +30,8 @@
   - `online/OnlinePlay.tsx`：部屋に入ってからの画面（ゲーム選択 ⇄ ゲーム中。画面は「トップ」「ゲーム選択」「ゲーム中」の3つで、一度に1つずつしか移らない。`docs/spec.md` の 2.7）。結果の画面・スタンプ・「もう一度」（みんなが押したら始まる）もここで、どのゲームにも共通
   - `online/link.ts`：部屋への WebSocket と WebRTC（DataChannel）。中継役（hub。部屋のサーバーが決め、出たら引き継ぐ）にみんながつながる星形（部屋は4人まで）。中継役は通信の裏方で、画面やできることは部屋の人みんな同じ
   - `online/sync.ts`：送り合うメッセージの型と同期の決まり（純粋関数。テストあり）
-- `src/worker/`：Cloudflare Worker（`/api/rooms`（GET は部屋の一覧。`room-index.ts`）、`/api/rooms/:code/ws`、`/api/ice`、`/api/stats`）と部屋の Durable Object（`room.ts`）。部屋のサーバーはゲームの中身を知らない
-- 遊ばれた回数と評価（`docs/spec.md` の 2.8）：保存は Durable Object `src/worker/stats.ts`、型と決まりは `src/shared/stats.ts`、ブラウザから知らせるのは `src/platform/stats.ts`、結果の画面の「たのしかった？」は `src/platform/online/RateGame.tsx`、トップの「人気のゲーム」は `src/App.tsx`
+- `src/worker/`：Cloudflare Worker（`/api/rooms`（GET は部屋の一覧。`room-index.ts`）、`/api/rooms/:code/ws`、`/api/ice`、`/api/stats`（遊ばれた回数））と部屋の Durable Object（`room.ts`）。部屋のサーバーはゲームの中身を知らない
+- 遊ばれた回数（`docs/spec.md` の 2.8）：保存は Durable Object `src/worker/stats.ts`、型と決まりは `src/shared/stats.ts`、ブラウザから知らせるのは `src/platform/stats.ts`、トップの「人気のゲーム」は `src/App.tsx`
 - `src/shared/room-protocol.ts`：Worker とブラウザで共有する型
 - `src/characters/`：家族のキャラクターのオリジナルの絵（むぎお・豆柴・マンチカン）。どのゲームからも `CHARACTER_ICONS` で使う
 - 絵はすべてオリジナルの SVG（絵文字は使わない）。ゲームだけで使う絵は `src/games/<id>/art/` に置き、`src/games/<id>/art.ts` でまとめる
@@ -81,7 +81,6 @@
 
 # 確認のコツ
 
-- 評価の悪いゲームとひとことは `curl -s https://family-game-box.hiro2tdn.workers.dev/api/stats/feedback`（`?game=<id>` でしぼれる。`STATS_KEY` を設定していたら `&key=` も）で取り出せる。ゲームを直すときの手がかりにする
 - `npm run dev`（Vite）では `/api/*` が動かないので、オンライン対戦の確認はプレビュー URL で行う
 - この作業環境ではパッケージのインストールができないことがある。`tsx` は使えるので `npx tsx tests/…` でテストは回せる。型チェックとビルドは CI（`npm run build`）で確認する
 - 2人以上の対戦は、同じブラウザの複数のタブで試せる。ただしタブ同士は localStorage を共有するので、参加する側のタブは一度 `/api/ice` を開いて `localStorage.removeItem('kazoku-game-box:play')` してから招待リンク（`/?room=1234`）を開く（参加するタブごとに毎回）。そうしないと、作った側やほかの参加者として入り直してしまう
