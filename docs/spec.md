@@ -237,3 +237,11 @@
 | ことばさがし | `wordsearch` | [games/words.md#wordsearch](games/words.md#wordsearch) |
 | ことばあて | `hangman` | [games/words.md#hangman](games/words.md#hangman) |
 | ふくわらい | `fukuwarai` | [games/words.md#fukuwarai](games/words.md#fukuwarai) |
+| つみあげタワー | `tower` | [games/action.md#tower](games/action.md#tower) |
+| リズムタップ | `rhythm` | [games/action.md#rhythm](games/action.md#rhythm) |
+| きんぎょすくい | `kingyo` | [games/action.md#kingyo](games/action.md#kingyo) |
+| スライドパズル | `slide` | [games/brain.md#slide](games/brain.md#slide) |
+| 10をつくろう | `ten` | [games/brain.md#ten](games/brain.md#ten) |
+| おとあてクイズ | `tone` | [games/brain.md#tone](games/brain.md#tone) |
+| てんびんパズル | `balance` | [games/brain.md#balance](games/brain.md#balance) |
+| ピラミッドけし | `pyramid` | [games/cards-party.md#pyramid](games/cards-party.md#pyramid) |
