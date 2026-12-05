@@ -733,7 +733,6 @@ export function OnlinePlay(props: Props) {
     const myColor = colorOfMember(me);
     const pick = (g: AnyGameModule) => {
       if (g.id !== lobby.gameId) change({ gameId: g.id, options: g.defaultOptions, hostSeat: lobby.hostSeat });
-      setPickView("detail");
     };
     const shownGames =
       category === "popular"
@@ -824,7 +823,7 @@ export function OnlinePlay(props: Props) {
       </div>
     );
 
-    // ゲーム選択その1：ゲームの一覧（種類のタブで切りかえる。ゲームを押すと、そのゲームの画面へ）
+    // ゲーム選択その1：ゲームの一覧（種類のタブで切りかえる。ゲームを押すとえらび、下に名前と説明。「つぎへ」でそのゲームの画面へ）
     if (pickView === "list" || profileOpen) {
       return (
         <section className="play lobby">
@@ -867,13 +866,16 @@ export function OnlinePlay(props: Props) {
                 </div>
               </div>
               <div className="lobby-dock">
-                <p className="lobby-dock-label">
-                  <small>えらんでいるゲーム</small>
-                  <strong>{lobbyGame.name}</strong>
-                </p>
-                <button type="button" className="btn btn-primary" onClick={() => setPickView("detail")}>
-                  つぎへ
-                </button>
+                <div className="lobby-dock-row">
+                  <p className="lobby-dock-label">
+                    <small>えらんでいるゲーム</small>
+                    <strong>{lobbyGame.name}</strong>
+                  </p>
+                  <button type="button" className="btn btn-primary" onClick={() => setPickView("detail")}>
+                    つぎへ
+                  </button>
+                </div>
+                <p className="lobby-dock-desc">{lobbyGame.description}</p>
               </div>
             </>
           )}
