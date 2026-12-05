@@ -12,6 +12,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CHARACTER_ICONS } from "../../characters";
 import type { MemberId } from "../../shared/room-protocol";
+import { loadName } from "../name";
 import { findGame, GAMES } from "../registry";
 import { mixSeed } from "../random";
 import { makeSession, replay, tryAppend, type LogEntry } from "../session";
@@ -23,14 +24,12 @@ import {
   assignSeats,
   classifyEntry,
   cleanName,
-  DEFAULT_NAMES,
   displayName,
   cpuSeatsOf,
   fitsPlayers,
   normalizeMatch,
   playersOf,
   RECONNECT_LIMIT_MS,
-  NAME_MAX,
   seatCountFor,
   seatLabels,
   seatNames,
@@ -79,24 +78,6 @@ export function validMatch(m: unknown): Match | null {
   return match;
 }
 
-/** 自分の名前の保存先（部屋を出ても残し、次に遊ぶときにも使う） */
-const NAME_KEY = "kazoku-game-box:name";
-function loadName(): string {
-  try {
-    return cleanName(localStorage.getItem(NAME_KEY));
-  } catch {
-    return "";
-  }
-}
-function storeName(name: string) {
-  try {
-    if (name) localStorage.setItem(NAME_KEY, name);
-    else localStorage.removeItem(NAME_KEY);
-  } catch {
-    /* 保存できなくても遊べるので無視 */
-  }
-}
-
 /** CPU が手を指すまでの間（すぐ指すと、何が起きたか追いにくいため。考えている時間を含む） */
 const CPU_DELAY_MS = 700;
 
@@ -126,8 +107,8 @@ export function OnlinePlay(props: Props) {
   const [lostAt, setLostAt] = useState<number | null>(null);
   const [now, setNow] = useState(Date.now());
   const [everConnected, setEverConnected] = useState(false);
-  /** 自分の名前（入力中のまま。送るときと使うときに整える） */
-  const [myName, setMyName] = useState(loadName);
+  /** 自分の名前（トップで入れたもの。部屋の中では変えない） */
+  const [myName] = useState(loadName);
   /** 部屋にいる人の名前（names[人の番号]）。中継役が集めて、みんなに知らせる */
   const [memberNames, setMemberNames] = useState<string[]>([]);
 
@@ -476,41 +457,10 @@ export function OnlinePlay(props: Props) {
     return () => window.clearTimeout(timer);
   }, [isHub, match, game, replayed, setMatch, share]);
 
-  const changeName = (text: string) => {
-    setMyName(text);
-    const name = cleanName(text);
-    if (name === myNameRef.current) return;
-    myNameRef.current = name;
-    storeName(name);
-    linkRef.current?.setName(name);
-    if (amHub()) setNameOf(me, name);
-    else if (hubRef.current !== null) linkRef.current?.send({ t: "name", name }, hubRef.current);
-  };
-  /** 部屋にいる人の呼び名（自分の分は入力中のもの。名前がない人は動物の名前） */
+  /** 部屋にいる人の呼び名（名前がない人は動物の名前） */
   const namesNow = [...memberNames];
   namesNow[me] = cleanName(myName);
   const nameOfMember = (m: MemberId) => displayName(namesNow, m);
-
-  /** あなたの名前（部屋に入ったら、待っている間もゲーム選択でも変えられる） */
-  const nameField = (
-    <label className="name-field">
-      <span className="choice-legend">あなたの名前</span>
-      <input
-        className="name-input"
-        type="text"
-        value={myName}
-        maxLength={NAME_MAX * 2}
-        placeholder={DEFAULT_NAMES[me % DEFAULT_NAMES.length]}
-        onChange={(e) => changeName(e.target.value)}
-        onBlur={() => setMyName(cleanName(myName))}
-        enterKeyHint="done"
-        autoComplete="nickname"
-      />
-      <span className="name-note">
-        {NAME_MAX}文字まで。入れないときは「{DEFAULT_NAMES[me % DEFAULT_NAMES.length]}」になります
-      </span>
-    </label>
-  );
 
   const leave = () => {
     linkRef.current?.leave();
@@ -661,7 +611,6 @@ export function OnlinePlay(props: Props) {
             )}
             {count < 6 && <InviteButtons code={props.code} compact />}
           </div>
-          {nameField}
           <p className="online-text">どの画面から選んでも、みんなの画面に反映されます</p>
 
 

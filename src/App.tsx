@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
+import { loadName, storeName } from "./platform/name";
 import { createRoom } from "./platform/online/link";
 import { GAMES } from "./platform/registry";
 import { OnlinePlay, validMatch, type OnlineSave } from "./platform/online/OnlinePlay";
 import type { AnyGameModule } from "./platform/types";
-import { displayName, isRoomCode, MAX_MEMBERS, type RoomSummary } from "./shared/room-protocol";
+import { cleanName, displayName, isRoomCode, MAX_MEMBERS, NAME_MAX, type RoomSummary } from "./shared/room-protocol";
 
 /**
  * 画面は「トップ」と「部屋（オンライン対戦）」の2つ。
@@ -105,14 +106,15 @@ export function App() {
   );
 }
 
-/** 一覧を読み直す間隔 */
-const ROOMS_REFRESH_MS = 4000;
+/** 一覧を読み直す間隔（使用量を抑えるため、見ている間だけ読み直す） */
+const ROOMS_REFRESH_MS = 10_000;
 
-/** 今遊んでいる部屋の一覧（null は読み込み中） */
+/** 今遊んでいる部屋の一覧（null は読み込み中）。画面が見えていない間は読み直さず、戻ってきたらすぐ読み直す */
 function useRooms(): RoomSummary[] | null {
   const [rooms, setRooms] = useState<RoomSummary[] | null>(null);
   useEffect(() => {
     let alive = true;
+    let timer = 0;
     const load = async () => {
       try {
         const res = await fetch("/api/rooms", { cache: "no-store" });
@@ -122,14 +124,19 @@ function useRooms(): RoomSummary[] | null {
         if (alive) setRooms((r) => r ?? []);
       }
     };
-    void load();
-    const id = window.setInterval(load, ROOMS_REFRESH_MS);
-    const onVisible = () => document.visibilityState === "visible" && void load();
-    document.addEventListener("visibilitychange", onVisible);
+    const stop = () => window.clearInterval(timer);
+    const start = () => {
+      stop();
+      void load();
+      timer = window.setInterval(load, ROOMS_REFRESH_MS);
+    };
+    const onVisibility = () => (document.visibilityState === "visible" ? start() : stop());
+    if (document.visibilityState === "visible") start();
+    document.addEventListener("visibilitychange", onVisibility);
     return () => {
       alive = false;
-      window.clearInterval(id);
-      document.removeEventListener("visibilitychange", onVisible);
+      stop();
+      document.removeEventListener("visibilitychange", onVisibility);
     };
   }, []);
   return rooms;
@@ -139,10 +146,35 @@ function TopScreen({ onCreate, onJoin }: { onCreate: () => Promise<void>; onJoin
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const rooms = useRooms();
+  /** あなたの名前（入力中のまま。保存するときに整える。部屋に入るときに使い、部屋の中では変えない） */
+  const [name, setName] = useState(loadName);
   return (
     <section className="top">
       <h1 className="wordmark">ファミリーゲームボックス</h1>
       <p className="top-lead">家族で一緒に遊ぶ、小さなゲームの詰め合わせ。それぞれのスマホから、オンラインで遊べます。</p>
+
+      <div className="top-block">
+        <label className="name-field">
+          <span className="setup-heading">あなたの名前</span>
+          <input
+            className="name-input"
+            type="text"
+            value={name}
+            maxLength={NAME_MAX * 2}
+            placeholder="なまえ"
+            onChange={(e) => {
+              setName(e.target.value);
+              storeName(e.target.value);
+            }}
+            onBlur={() => setName(cleanName(name))}
+            enterKeyHint="done"
+            autoComplete="nickname"
+          />
+          <span className="name-note">
+            {NAME_MAX}文字まで。部屋に入る前に入れてください。入れないときは、部屋に入った順に「豆柴」「こねこ」などになります
+          </span>
+        </label>
+      </div>
 
       <div className="top-block">
         <h2 className="setup-heading">遊んでいる部屋</h2>
