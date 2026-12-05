@@ -16,6 +16,7 @@ import {
   lapStep,
   MUD_R,
   MUD_SLOW_MS,
+  mudSpot,
   roadNear,
   rollItem,
   seconds,
@@ -462,19 +463,9 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<TiltSt
       ballRef.current = dash(stateRef.current.course, b);
       sound.move();
     } else if (k === "mud") {
-      // ボールのうしろに落とす
-      const c = stateRef.current.course;
-      let dx = b.vx;
-      let dy = b.vy;
-      let l = Math.hypot(dx, dy);
-      if (l < 0.05) {
-        const t = tangent(c, roadNear(c, b).index);
-        dx = t.x;
-        dy = t.y;
-        l = 1;
-      }
-      const back = c.ballR + MUD_R + 0.01;
-      onActionRef.current({ type: "mud", x: b.x - (dx / l) * back, y: b.y - (dy / l) * back });
+      // ボールのうしろ（道を少しもどった所）に落とす。落とした瞬間には当たらない所に
+      const spot = mudSpot(stateRef.current.course, b);
+      onActionRef.current({ type: "mud", x: spot.x, y: spot.y });
     } else {
       onActionRef.current({ type: "thunder" });
       showToast("かみなりを落とした！");
@@ -559,10 +550,9 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<TiltSt
           showToast(`${ITEM_NAMES[k]}をゲット！`);
         });
 
-        // どろ（当たると少しのあいだおそくなる。自分で落としたどろには当たらない）
+        // どろ（当たると少しのあいだおそくなる。自分で落としたどろにも当たる）
         for (const m of s.muds) {
           if (hitSentRef.current.has(m.id)) continue;
-          if (m.by === me) continue;
           if (Math.hypot(b.x - m.x, b.y - m.y) > c.ballR + MUD_R) continue;
           hitSentRef.current.add(m.id);
           slowUntilRef.current = Math.max(slowUntilRef.current, now + MUD_SLOW_MS);
