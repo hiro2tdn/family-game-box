@@ -22,7 +22,7 @@ export const SURFACES = {
   /** 氷。すべって止まりにくく、曲がりにくい */
   ice: { accel: 0.5, friction: 0.05, cap: 1, decay: 0.3 },
 } as const;
-/** どろ・かみなりでおそくなっているときは、出せる速さがこの割合になる */
+/** うんち・かみなりでおそくなっているときは、出せる速さがこの割合になる */
 export const SLOW_FACTOR = 0.35;
 /** ダッシュ板の大きさ（半径）と、乗ったとき・アイテムのダッシュを使ったときの速さ */
 export const BOOST_R = 0.035;
@@ -33,11 +33,11 @@ export const BUMPER_BOUNCE = 1;
 /** アイテムの箱の大きさ（半径）。取ってからまた出てくるまで（ミリ秒） */
 export const ITEM_R = 0.03;
 export const ITEM_RESPAWN_MS = 3000;
-/** どろの大きさ（半径）、当たったらおそくなる時間、かみなりでおそくなる時間（ミリ秒） */
+/** うんちの大きさ（半径）、当たったらおそくなる時間、かみなりでおそくなる時間（ミリ秒） */
 export const MUD_R = 0.035;
 export const MUD_SLOW_MS = 1500;
-export const THUNDER_SLOW_MS = 2500;
-/** コースに落ちていられるどろの数（多いときは古いものから消える） */
+export const THUNDER_SLOW_MS = 4000;
+/** コースに落ちていられるうんちの数（多いときは古いものから消える） */
 export const MAX_MUDS = 8;
 /** 森ではね返るときに残る速さ */
 export const EDGE_BOUNCE = 0.4;
@@ -364,7 +364,7 @@ export type BallEvent = "boost" | "bump" | null;
 
 /**
  * ボールを dt 秒すすめる。tilt は傾き（-1〜1。x は右が下がると正、y は手前が下がると正）。
- * slow が true なら（どろ・かみなり）出せる速さが落ちる。ダッシュ板・くいに当たったら event
+ * slow が true なら（うんち・かみなり）出せる速さが落ちる。ダッシュ板・くいに当たったら event
  */
 export function stepBall(c: Course, b: Ball, tilt: Point, dt: number, slow = false): { ball: Ball; event: BallEvent } {
   const f = SURFACES[surfaceAt(c, b)];
@@ -443,12 +443,12 @@ export function dash(c: Course, b: Ball): Ball {
   return { ...b, vx: (dx / l) * BOOST_SPEED, vy: (dy / l) * BOOST_SPEED };
 }
 
-/** どろを落としたボールと、どろとのすきま（落とした瞬間に自分が当たらないように） */
+/** うんちを落としたボールと、うんちとのすきま（落とした瞬間に自分が当たらないように） */
 export const MUD_GAP = 0.04;
 
 /**
- * どろを落とす場所：ボールから道を少しもどった所（道の進む向きのうしろ）。
- * 道のまん中からのずれはボールと同じにするが、どろが道からはみ出さないようにする。
+ * うんちを落とす場所：ボールから道を少しもどった所（道の進む向きのうしろ）。
+ * 道のまん中からのずれはボールと同じにするが、うんちが道からはみ出さないようにする。
  * ボールの中心から ballR + MUD_R + MUD_GAP 以上はなす
  */
 export function mudSpot(c: Course, b: Point): Point {
@@ -475,7 +475,7 @@ export function mudSpot(c: Course, b: Point): Point {
   return { x: r4(spot.x), y: r4(spot.y) };
 }
 
-/** アイテムの箱から出るアイテム。前の人ほどダッシュとどろ、うしろの人ほどかみなりが出やすい（r：0〜1の乱数、rank：0 が1位、players：人数） */
+/** アイテムの箱から出るアイテム。前の人ほどダッシュとうんち、うしろの人ほどかみなりが出やすい（r：0〜1の乱数、rank：0 が1位、players：人数） */
 export function rollItem(r: number, rank: number, players: number): ItemKind {
   if (players <= 1) return r < 0.6 ? "dash" : "mud";
   const behind = rank / (players - 1); // 0（1位）〜1（最下位）
@@ -547,7 +547,7 @@ export function applyAction(state: TiltState, action: TiltAction, player: number
       return { ok: true, state: { ...state, muds: [...state.muds, mud].slice(-MAX_MUDS), nextMud: state.nextMud + 1 } };
     }
     case "hit": {
-      if (!state.muds.some((m) => m.id === action.id)) return { ok: false, reason: "そのどろはもうありません" };
+      if (!state.muds.some((m) => m.id === action.id)) return { ok: false, reason: "そのうんちはもうありません" };
       return { ok: true, state: { ...state, muds: state.muds.filter((m) => m.id !== action.id) } };
     }
     case "thunder":

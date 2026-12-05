@@ -194,7 +194,7 @@ test("ボール：傾けた向きにころがる。道の外の草むらでは�
   };
   assert.ok(run(side, 60, { x: -t.y, y: t.x }) <= SURFACES.grass.cap + 1e-9, "草むらはおそい");
   assert.ok(run(p, 60, t) > SURFACES.grass.cap * 2, "道は速い");
-  // どろ・かみなりのあいだは、道でもおそい
+  // うんち・かみなりのあいだは、道でもおそい
   assert.ok(run(p, 240, t, true) <= SURFACES.road.cap * SLOW_FACTOR + 1e-9);
   // 草むらに速いまま入ると、すぐにおそくなる
   let b: Ball = { ...side, vx: 0.9, vy: 0 };
@@ -280,7 +280,7 @@ test("アイテム：ダッシュは進む向きに速く。うしろの人ほ�
   assert.ok(thunderRate(0) > 0 && thunderRate(3) < 1);
 });
 
-test("どろを落とす場所：道を少しもどった所で、落とした瞬間には当たらない。道からはみ出さない", () => {
+test("うんちを落とす場所：道を少しもどった所で、落とした瞬間には当たらない。道からはみ出さない", () => {
   for (const level of LEVEL_NAMES) {
     const c = makeCourse(21, level);
     const n = c.path.length - 1;
@@ -300,7 +300,7 @@ test("どろを落とす場所：道を少しもどった所で、落とした�
   }
 });
 
-test("どろ：落とすと番号がつき、当たると消える。かみなりは使った人が記録される", () => {
+test("うんち：落とすと番号がつき、当たると消える。かみなりは使った人が記録される", () => {
   let s = createInitialState({ level: "easy" }, 5, 2, ["はなこ", "たろう"]);
   s = ok(applyAction(s, { type: "ready" }, 0));
   s = ok(applyAction(s, { type: "ready" }, 1));
@@ -315,7 +315,7 @@ test("どろ：落とすと番号がつき、当たると消える。かみな�
     s.muds.map((m) => m.id),
     [1],
   );
-  // 同じどろには2人は当たれない
+  // 同じうんちには2人は当たれない
   assert.equal(applyAction(s, { type: "hit", id: 0 }, 0).ok, false);
   // たくさん落としても、古いものから消える
   for (let i = 0; i < MAX_MUDS + 3; i++) s = ok(applyAction(s, { type: "mud", x: 0.5, y: 1 }, 0));

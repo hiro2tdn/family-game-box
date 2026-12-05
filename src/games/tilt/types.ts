@@ -39,7 +39,7 @@ export interface Course {
   start: Point;
 }
 
-/** アイテム。dash：自分がビューンと速くなる、mud：うしろにどろを落とす、thunder：前を走る人をおそくする */
+/** アイテム。dash：自分がビューンと速くなる、mud：うしろにうんちを落とす、thunder：前を走る人をおそくする */
 export type ItemKind = "dash" | "mud" | "thunder";
 
 /** 遊んだ記録（それぞれの端末ではかって、場所の知らせといっしょに送る） */
@@ -69,9 +69,9 @@ export interface TiltState {
   winner: { seat: number; ms: number } | null;
   /** 席ごとの最後に知らされた記録 */
   stats: (TiltStats | null)[];
-  /** コースに落ちているどろ（当たると少しのあいだおそくなり、どろは消える） */
+  /** コースに落ちているうんち（当たると少しのあいだおそくなり、うんちは消える） */
   muds: { id: number; x: number; y: number; by: number }[];
-  /** 次に落とすどろの番号 */
+  /** 次に落とすうんちの番号 */
   nextMud: number;
   /** これまでに使われた「かみなり」（使った人の席）。画面は新しく増えたものを見て、効きめを出す */
   thunders: number[];
@@ -84,9 +84,9 @@ export type TiltAction =
   | { type: "pos"; x: number; y: number; st?: TiltStats }
   /** 3周した */
   | { type: "goal"; ms: number; st?: TiltStats }
-  /** どろを落とした */
+  /** うんちを落とした */
   | { type: "mud"; x: number; y: number }
-  /** どろに当たった（どろは消える） */
+  /** うんちに当たった（うんちは消える） */
   | { type: "hit"; id: number }
   /** かみなりを使った */
   | { type: "thunder" };
