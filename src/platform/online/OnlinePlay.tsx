@@ -48,6 +48,8 @@ import {
 
 /** 盤の動きが終わってから結果を出すまでの間（ミリ秒） */
 const RESULT_DELAY_MS = 700;
+/** 届いたスタンプを盤の上に出しておく時間（その前に、あとから来たスタンプで押し出されることもある） */
+const STAMP_SHOW_MS = 15000;
 
 export interface OnlineSave {
   code: string;
@@ -930,12 +932,25 @@ export function OnlinePlay(props: Props) {
   );
 }
 
-/** 届いたスタンプを、盤の上にコメントの流れのように出しておく（新しいものが下。古いものは上へ押し出され、次のゲームが始まるまで消さない） */
+/** 届いたスタンプを、盤の上にコメントの流れのように出す（新しいものが下。古いものは上へ押し出されるか、時間がたつと消える） */
 function StampBubbles({ stamps, nameOf }: { stamps: { by: MemberId; stamp: number; key: number }[]; nameOf: (m: MemberId) => string }) {
-  if (!stamps.length) return null;
+  const [now, setNow] = useState(Date.now());
+  const shown = stamps.filter((s) => now - s.key < STAMP_SHOW_MS);
+  const oldest = shown[0]?.key;
+  const last = stamps[stamps.length - 1]?.key;
+  useEffect(() => {
+    setNow(Date.now());
+  }, [last]);
+  useEffect(() => {
+    if (oldest === undefined) return;
+    // いちばん古いものが消えるときに描き直す
+    const id = window.setTimeout(() => setNow(Date.now()), Math.max(0, oldest + STAMP_SHOW_MS - Date.now()) + 50);
+    return () => window.clearTimeout(id);
+  }, [oldest, now]);
+  if (!shown.length) return null;
   return (
     <div className="stamp-bubbles" aria-live="polite">
-      {stamps.map((s) => (
+      {shown.map((s) => (
         <div key={s.key} className="stamp-bubble">
           <img src={CHARACTER_ICONS[STAMPS[s.stamp].icon]} alt="" />
           <small>{nameOf(s.by)}</small>

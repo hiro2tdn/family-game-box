@@ -247,18 +247,18 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 }
 .stamp-btn img { width: 30px; height: 30px; }
 .stamp-btn:active { transform: scale(0.95); }
-/* 届いたスタンプ：盤の上のほうにコメントの流れのように出す（新しいものが下。あふれた古いものは上で切れる） */
+/* 届いたスタンプ：盤の上にコメントの流れのように出す（新しいものが下。あふれた古いものは上で切れる。1行を小さくしてたくさん出す） */
 .stamp-bubbles {
-  position: absolute; z-index: 12; top: 8px; left: 8px; right: 8px; max-height: 45%;
-  display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: 4px;
+  position: absolute; z-index: 12; top: 8px; left: 8px; right: 8px; max-height: 70%;
+  display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: 3px;
   overflow: hidden; pointer-events: none;
 }
 .stamp-bubble {
-  flex: none; display: flex; align-items: center; gap: 6px; max-width: 100%; padding: 3px 12px 3px 4px; border-radius: 999px;
+  flex: none; display: flex; align-items: center; gap: 6px; max-width: 100%; padding: 1px 10px 1px 3px; border-radius: 999px;
   background: rgba(255, 255, 255, 0.92); border: 2px solid var(--ink); box-shadow: 0 2px 6px rgba(38, 50, 79, 0.18);
-  font-size: 0.85rem; font-weight: 700; white-space: nowrap; animation: appear 250ms ease-out;
+  font-size: 0.8rem; line-height: 1.3; font-weight: 700; white-space: nowrap; animation: appear 250ms ease-out;
 }
-.stamp-bubble img { width: 24px; height: 24px; flex: none; }
+.stamp-bubble img { width: 20px; height: 20px; flex: none; }
 .stamp-bubble small { font-size: 0.72rem; color: var(--ink-dim); }
 .stamp-bubble span { overflow: hidden; text-overflow: ellipsis; }
 /* 結果を小さくしたとき：盤の下の帯（盤に重ねない） */
