@@ -87,7 +87,7 @@ export const rules = defineRules<KabuseState, KabuseAction, Record<string, never
   id: "kabuse",
   name: "かぶせて三目",
   ...duoRules(),
-  description: "大・中・小のこまの三目ならべ。小さいこまには大きいこまをかぶせて、ひっくり返せる（2人で対戦。ひとりなら CPU と）",
+  description: "大・中・小のこまの三目ならべ。小さいこまには大きいこまをかぶせて、ひっくり返せる",
   howToPlay: [
     "こまは大・中・小が2こずつ。自分の番に、手もちのこまを盤におくか、盤の上の自分のこまを動かします。",
     "どのこまも、自分より小さいこま（相手のでも自分のでも）の上にかぶせられます。",

@@ -55,7 +55,7 @@ export const rules = defineRules<ShipsState, ShipsAction, Record<string, never>>
   id: "battleship",
   name: "ふねさがし",
   category: "board",
-  description: "ほかの人の海にかくれたふねを、マスをえらんでうって見つける。ふねが最後までのこった人の勝ち（2〜4人。足りない席は CPU）",
+  description: "ほかの人の海にかくれたふねを、マスをえらんでうって見つける。ふねが最後までのこった人の勝ち",
   howToPlay: [
     `みんなの海（${G.cols}×${G.rows}）に、ふねが3そう（3マス・2マス・2マス）かくれています。自分のふねの場所は、下の小さな海で見られます。`,
     "自分の番に、うつ相手とマスをえらびます。当たったら、もう1回うてます。",

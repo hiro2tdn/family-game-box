@@ -52,7 +52,7 @@ export const rules = defineRules<TricksState, TricksAction, Record<string, never
   id: "tricks",
   name: "トリックとり",
   category: "cards",
-  description: "順番に1枚ずつ出して、いちばん強いカードを出した人がその回を取る。取った回の多い人の勝ち（2〜4人。足りない席は CPU）",
+  description: "順番に1枚ずつ出して、いちばん強いカードを出した人がその回を取る。取った回の多い人の勝ち",
   howToPlay: [
     `カードは4マーク × 1〜${RANKS}。1人${HAND}枚ずつ配ります。`,
     "1回ごとに、みんなが1枚ずつ出します。最初の人は何を出してもよく、あとの人は最初のカードと同じマークがあれば、それを出します（なければ何でも）。",

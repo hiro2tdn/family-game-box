@@ -6,7 +6,7 @@ export const rules = defineRules<SugorokuState, SugorokuAction, SugorokuOptions>
   id: "sugoroku",
   name: "わんにゃんすごろく",
   category: "dice",
-  description: "順番にサイコロをふって、マスを進むレース。しかけのマスもあるよ。いちばん先に、むぎおの待つゴールに着いた人の勝ち（2〜4人。足りない席は CPU）",
+  description: "順番にサイコロをふって、マスを進むレース。しかけのマスもあるよ。いちばん先に、むぎおの待つゴールに着いた人の勝ち",
   minPlayers: 1,
   maxPlayers: 4,
   seats: { min: 2, max: 4 },

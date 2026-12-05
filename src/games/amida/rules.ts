@@ -50,7 +50,7 @@ export const rules = defineRules<AmidaState, AmidaAction, Record<string, never>>
   id: "amida",
   name: "あみだづくり",
   category: "mind",
-  description: "みんなで横の線を足して、あみだくじを作る。自分は大きいごほうびへ、ほかの人は小さいごほうびへ（3〜4人。足りない席は CPU）",
+  description: "みんなで横の線を足して、あみだくじを作る。自分は大きいごほうびへ、ほかの人は小さいごほうびへ",
   howToPlay: [
     "たての線5本のあみだくじ。上にみんなのスタート、下にごほうびの点が見えています。",
     `自分の番に、横の線を1本足します（同じ高さのとなりあう線とはつなげられません）。1人${PER_PLAYER}本。`,

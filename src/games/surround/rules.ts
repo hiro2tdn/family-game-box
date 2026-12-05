@@ -59,7 +59,7 @@ export const rules = defineRules<SurroundState, SurroundAction, Record<string, n
   id: "surround",
   name: "かこみどり",
   category: "board",
-  description: "順番に石を置き、ほかの人の石のまわりをかこんで取る。盤の石と取った石の多い人の勝ち（2〜4人。足りない席は CPU）",
+  description: "順番に石を置き、ほかの人の石のまわりをかこんで取る。盤の石と取った石の多い人の勝ち",
   howToPlay: [
     "自分の番に、空いているマスに石を1つ置きます（パスもできます）。",
     "たて・よこにつながった石のまわり（たて・よこ）の空きが、ほかの人の石で全部ふさがったら、その石は取られます。",

@@ -8,7 +8,7 @@ export const rules = defineRules<BoxesState, BoxesAction, BoxesOptions>({
   id: "boxes",
   name: "はこ取り",
   category: "board",
-  description: "点と点のあいだに順番に線を引き、四角いはこを閉じたら自分のもの。はこをいちばん多く取った人の勝ち（2〜4人。足りない席は CPU）",
+  description: "点と点のあいだに順番に線を引き、四角いはこを閉じたら自分のもの。はこをいちばん多く取った人の勝ち",
   minPlayers: 1,
   maxPlayers: 4,
   seats: { min: 2, max: 4 },

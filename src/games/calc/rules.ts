@@ -44,7 +44,7 @@ export function quizzesOf(seed: number, count = 60): Quiz[] {
 export const rules = challengeRules({
   id: "calc",
   name: "けいさんバトル",
-  description: "30びょうのあいだに、計算の答えをどんどんえらぶ。正解の多い人の勝ち（2〜4人。足りない席は CPU）",
+  description: "30びょうのあいだに、計算の答えをどんどんえらぶ。正解の多い人の勝ち",
   category: "brain",
   howToPlay: [`出てきた計算の答えを、3つの中からえらんでね。正解は1点、まちがいは1点へります。時間は${TIME}びょう。`, "問題はみんな同じです。"],
   rounds: 2,

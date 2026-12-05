@@ -77,7 +77,7 @@ export const rules = defineRules<BreakState, BreakAction, Record<string, never>>
   id: "breakthrough",
   name: "とっぱレース",
   ...duoRules(),
-  description: "こまを前に進めて、相手の陣地のいちばん奥をめざす。ななめ前の相手は取れる。先にとっぱした人の勝ち（2人で対戦。ひとりなら CPU と）",
+  description: "こまを前に進めて、相手の陣地のいちばん奥をめざす。ななめ前の相手は取れる。先にとっぱした人の勝ち",
   howToPlay: [
     "自分のこまは手前の2列。自分の番に、こまを1つ、前かななめ前に1マス進めます。",
     "ななめ前に相手のこまがいたら、取って進めます（まっすぐ前のこまは取れません）。",

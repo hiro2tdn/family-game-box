@@ -7,7 +7,7 @@ export const rules = defineRules<YachtState, YachtAction, Record<string, never>>
   id: "yacht",
   name: "サイコロ役づくり",
   category: "dice",
-  description: "5つのサイコロを1回の番に3回までふって役を作り、表に点をつけていく。合計点がいちばん高い人の勝ち（2〜4人。足りない席は CPU）",
+  description: "5つのサイコロを1回の番に3回までふって役を作り、表に点をつけていく。合計点がいちばん高い人の勝ち",
   minPlayers: 1,
   maxPlayers: 4,
   seats: { min: 2, max: 4 },

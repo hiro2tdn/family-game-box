@@ -30,7 +30,7 @@ export function questionsOf(seed: number, count = 40): CountQ[] {
 export const rules = challengeRules({
   id: "count",
   name: "かぞえてみよう",
-  description: "ちらばった絵の中から、言われた絵がいくつあるか数えて答える。正解の多い人の勝ち（2〜4人。足りない席は CPU）",
+  description: "ちらばった絵の中から、言われた絵がいくつあるか数えて答える。正解の多い人の勝ち",
   category: "brain",
   howToPlay: [`上に出た絵が、いくつあるかな？ 数をえらんでね。正解は1点、まちがいは1点へります。時間は${TIME}びょう。`, "問題はみんな同じ。"],
   rounds: 2,

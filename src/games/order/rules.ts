@@ -7,7 +7,7 @@ export const numbersOf = (seed: number): number[] => shuffled(Array.from({ lengt
 export const rules = challengeRules({
   id: "order",
   name: "じゅんばんタッチ",
-  description: "ばらばらにならんだ 1〜16 の数を、1から順番にタッチする。はやくできた人の勝ち（2〜4人。足りない席は CPU）",
+  description: "ばらばらにならんだ 1〜16 の数を、1から順番にタッチする。はやくできた人の勝ち",
   category: "brain",
   howToPlay: [`1・2・3…と、${COUNT}まで順番に数をタッチしてね。かかった時間が点になります（少ないほどよい）。`, "まちがえたところをおしても、何もおきません。"],
   rounds: 2,

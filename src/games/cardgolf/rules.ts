@@ -65,7 +65,7 @@ export const rules = defineRules<GolfState, GolfAction, Record<string, never>>({
   id: "cardgolf",
   name: "カードゴルフ",
   category: "cards",
-  description: "うら向きの6枚を、ひいたカードと入れかえて点を小さくしていく。点の合計が少ない人の勝ち（2〜4人。足りない席は CPU）",
+  description: "うら向きの6枚を、ひいたカードと入れかえて点を小さくしていく。点の合計が少ない人の勝ち",
   howToPlay: [
     "1人6枚（2だん×3れつ）をうら向きにならべ、2枚だけ表にしてはじめます。カードの数が点で、13は0点です。",
     "自分の番に、山（うら）かすて札（表）から1枚ひきます。ひいたカードは、自分のカード1枚と入れかえます（入れかえたカードはすて札へ）。",

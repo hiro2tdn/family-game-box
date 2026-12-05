@@ -2,7 +2,7 @@
  * ゲーム選択の「人気」：遊ばれた回数の多いゲームがならび、そこからえらんで遊べる（docs/spec.md の 2.7・2.8）
  */
 import { expect, test } from "@playwright/test";
-import { backToList, backToSelect, categoryTab, collectErrors, createRoom, gameTiles, startButton } from "./helpers";
+import { backToList, backToSelect, categoryTab, collectErrors, createRoom, gameTiles, openSelectedGame, startButton } from "./helpers";
 
 test("ゲーム選択の「人気」から、ゲームをえらんで始められる", async ({ page, request }) => {
   const errors = collectErrors(page);
@@ -17,7 +17,11 @@ test("ゲーム選択の「人気」から、ゲームをえらんで始めら�
   await createRoom(page);
   await categoryTab(page, "人気").click();
   await gameTiles(page).filter({ hasText: "リバーシ" }).click();
-  // 選んだゲームの説明と「始める」が、スクロールしなくても見えている
+  // 選んだら、一覧のまま下にゲームの名前と説明が出る
+  await expect(page.locator(".lobby-dock-label")).toContainText("リバーシ");
+  await expect(page.locator(".lobby-dock-desc")).toBeInViewport();
+  await openSelectedGame(page);
+  // ゲームの画面では、説明と「始める」が、スクロールしなくても見えている
   await expect(page.locator(".game-guide-name")).toContainText("リバーシ");
   await expect(page.locator(".game-guide-desc")).toBeInViewport();
   await expect(startButton(page)).toBeInViewport();

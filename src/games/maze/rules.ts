@@ -46,7 +46,7 @@ export function mazesOf(seed: number): Maze[] {
 export const rules = challengeRules({
   id: "maze",
   name: "めいろきょうそう",
-  description: "めいろを、左上からゴールまで進む。時間内にたくさんゴールした人の勝ち（2〜4人。足りない席は CPU）",
+  description: "めいろを、左上からゴールまで進む。時間内にたくさんゴールした人の勝ち",
   category: "brain",
   howToPlay: ["やじるしのボタンか、となりのマスをタッチして進みます。かべは通れません。", `右下のゴールに着いたら、次のめいろへ。${TIME}びょうでゴールした数が点（とちゅうまでの分も少しつきます）。めいろはみんな同じ。`],
   rounds: 2,

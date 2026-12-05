@@ -11,7 +11,7 @@ export const waitsOf = (seed: number) => {
 export const rules = challengeRules({
   id: "hayaoshi",
   name: "はやおし",
-  description: "画面が「いま！」に変わったしゅんかんにおす。はやくおせた人の勝ち（2〜4人。足りない席は CPU）",
+  description: "画面が「いま！」に変わったしゅんかんにおす。はやくおせた人の勝ち",
   category: "action",
   howToPlay: [`「まって…」のあと、画面が「いま！」に変わったらすぐにおしてね。${TRIES}回の平均の時間が点です（少ないほどよい）。`, `「いま！」の前におすと、その回は${EARLY}びょうになります。`],
   rounds: 2,

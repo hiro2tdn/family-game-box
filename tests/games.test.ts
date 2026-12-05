@@ -43,6 +43,10 @@ for (const id of ids) {
     if (!g.cpuAction) throw new Error("cpuAction がない");
     if (!g.howToPlay?.length) throw new Error("遊び方がない");
   });
+  test(`${id}: 説明文に人数を書かない（ゲーム選択の人数の表示とずれないように。人数は playersNote で出す）`, () => {
+    if (/[0-9０-９一二三四]\s*(〜\s*[0-9０-９]\s*)?人(。|）|\)|用|で遊|まで)|CPU/.test(g.description))
+      throw new Error(`説明文に人数や CPU のことが書いてある：${g.description}`);
+  });
   // 席の数を選べるゲームはその範囲、決まっているゲームはその数、決まっていないゲームは遊べる人数
   const range =
     typeof g.seats === "object" ? g.seats : typeof g.seats === "number" ? { min: g.seats, max: g.seats } : { min: g.minPlayers, max: g.maxPlayers };

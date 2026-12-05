@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import {
+  playersNote,
+  playersRange,
   againReady,
   assignSeats,
   resolveColor,
@@ -247,3 +249,15 @@ test("保存したゲームの席の色は、正しいときだけ残す", () =>
   assert.equal(normalizeMatch({ session, seats: [0, 1], colors: [3, 8] })?.colors, undefined);
 });
 
+
+test("playersNote：遊べる人数と、CPU が入るかを、ゲームの設定から作る", () => {
+  const eq = (a: string, b: string) => {
+    if (a !== b) throw new Error(`${a} != ${b}`);
+  };
+  eq(playersNote({ minPlayers: 1, maxPlayers: 2, seats: 2 }), "1〜2人（ひとりなら CPU と）");
+  eq(playersNote({ minPlayers: 1, maxPlayers: 4, seats: { min: 2, max: 4 } }), "1〜4人（ひとりなら CPU と）");
+  eq(playersNote({ minPlayers: 1, maxPlayers: 4, seats: { min: 3, max: 4 } }), "1〜4人（3人より少ないときは CPU が入る）");
+  eq(playersNote({ minPlayers: 3, maxPlayers: 4, seats: { min: 3, max: 4 } }), "3〜4人");
+  eq(playersNote({ minPlayers: 1, maxPlayers: 4 }), "1〜4人");
+  eq(playersRange({ minPlayers: 2, maxPlayers: 2 }), "2人用");
+});

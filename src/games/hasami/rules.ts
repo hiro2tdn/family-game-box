@@ -113,7 +113,7 @@ export const rules = defineRules<HasamiState, HasamiAction, Record<string, never
   id: "hasami",
   name: "はさみしょうぎ",
   ...duoRules(),
-  description: "こまをたて・よこに動かして、相手のこまをはさんで取る。先に5こ取った人の勝ち（2人で対戦。ひとりなら CPU と）",
+  description: "こまをたて・よこに動かして、相手のこまをはさんで取る。先に5こ取った人の勝ち",
   howToPlay: [
     "自分のこまは手前の1列に9こ。自分の番に、こまを1つ、たてかよこにまっすぐ動かします。何マスでも進めますが、ほかのこまはとびこえられません。",
     "相手のこまを、自分のこまでたてかよこにはさむと取れます。ならんだ何こでも、まとめてはさめます。",

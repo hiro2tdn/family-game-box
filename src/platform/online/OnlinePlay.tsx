@@ -33,6 +33,8 @@ import {
   cpuChoices,
   cpuSeatsOf,
   fitsPlayers,
+  playersNote,
+  playersRange,
   normalizeMatch,
   playersOf,
   RECONNECT_LIMIT_MS,
@@ -724,8 +726,7 @@ export function OnlinePlay(props: Props) {
     const pickMySeat = (mySeat: number | "random"): HostSeatChoice =>
       mySeat === "random" ? "random" : ((iAmFirst ? mySeat : 1 - mySeat) as 0 | 1);
     const mySeatChoice = lobby.hostSeat === "random" ? "random" : iAmFirst ? lobby.hostSeat : 1 - lobby.hostSeat;
-    const range = (g: AnyGameModule) =>
-      g.minPlayers === g.maxPlayers ? `${g.minPlayers}人用` : `${g.minPlayers}〜${g.maxPlayers}人`;
+    const range = playersRange;
 
     const start = () => {
       if (fits) startMatch(lobbyGame, lobby.options, lobby.cpus);
@@ -733,7 +734,6 @@ export function OnlinePlay(props: Props) {
     const myColor = colorOfMember(me);
     const pick = (g: AnyGameModule) => {
       if (g.id !== lobby.gameId) change({ gameId: g.id, options: g.defaultOptions, hostSeat: lobby.hostSeat });
-      setPickView("detail");
     };
     const shownGames =
       category === "popular"
@@ -824,7 +824,7 @@ export function OnlinePlay(props: Props) {
       </div>
     );
 
-    // ゲーム選択その1：ゲームの一覧（種類のタブで切りかえる。ゲームを押すと、そのゲームの画面へ）
+    // ゲーム選択その1：ゲームの一覧（種類のタブで切りかえる。ゲームを押すとえらび、下に名前と説明。「つぎへ」でそのゲームの画面へ）
     if (pickView === "list" || profileOpen) {
       return (
         <section className="play lobby">
@@ -867,13 +867,19 @@ export function OnlinePlay(props: Props) {
                 </div>
               </div>
               <div className="lobby-dock">
-                <p className="lobby-dock-label">
-                  <small>えらんでいるゲーム</small>
-                  <strong>{lobbyGame.name}</strong>
+                <div className="lobby-dock-row">
+                  <p className="lobby-dock-label">
+                    <small>えらんでいるゲーム</small>
+                    <strong>{lobbyGame.name}</strong>
+                  </p>
+                  <button type="button" className="btn btn-primary" onClick={() => setPickView("detail")}>
+                    つぎへ
+                  </button>
+                </div>
+                <p className="lobby-dock-desc">
+                  {lobbyGame.description}
+                  <span className="lobby-dock-note">{playersNote(lobbyGame)}</span>
                 </p>
-                <button type="button" className="btn btn-primary" onClick={() => setPickView("detail")}>
-                  つぎへ
-                </button>
               </div>
             </>
           )}
@@ -891,7 +897,7 @@ export function OnlinePlay(props: Props) {
           <button type="button" className="btn-text lobby-back" onClick={() => setPickView("list")}>
             ‹ ゲーム一覧
           </button>
-          <GameGuide key={lobbyGame.id} game={lobbyGame} note={range(lobbyGame)} />
+          <GameGuide key={lobbyGame.id} game={lobbyGame} note={playersNote(lobbyGame)} />
           {hasSettings && (
             <div className="lobby-settings">
               <h2 className="setup-heading">このゲームの設定</h2>

@@ -35,7 +35,7 @@ export const rules = defineRules<DominoState, DominoAction, Record<string, never
   id: "domino",
   name: "とおせんぼ",
   category: "board",
-  description: "となりあう2マスに板をおいていく。自分の番におけるところがなかったら負け（2〜4人。足りない席は CPU）",
+  description: "となりあう2マスに板をおいていく。自分の番におけるところがなかったら負け",
   howToPlay: [
     "自分の番には、あいているマスを2つ（たてか よこにとなりあう）えらんで、板をおきます。",
     "自分の番に、もう板をおけるところがなかったら負け。そのときは、最後に板をおいた人の勝ちです。",

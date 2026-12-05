@@ -56,7 +56,7 @@ export const rules = defineRules<GoFishState, GoFishAction, Record<string, never
   id: "gofish",
   name: "あつめてカード",
   category: "cards",
-  description: "ほかの人に「この数ある？」と聞いてカードをもらい、同じ数を4枚あつめる。そろえた組の多い人の勝ち（2〜4人。足りない席は CPU）",
+  description: "ほかの人に「この数ある？」と聞いてカードをもらい、同じ数を4枚あつめる。そろえた組の多い人の勝ち",
   howToPlay: [
     `カードは4マーク × 1〜${RANKS}。はじめに5枚ずつ配ります（2人なら7枚）。`,
     "自分の番に、聞く人と、自分の手札にある数をえらんで「○ある？」と聞きます。",

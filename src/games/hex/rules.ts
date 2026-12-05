@@ -106,7 +106,7 @@ export const rules = defineRules<HexState, HexAction, Record<string, never>>({
   id: "hex",
   name: "つなぎばし",
   ...duoRules(),
-  description: "六角形のマスに石をおいて、自分の色の辺どうしをつなげる。相手の道をふさぎながら、先につないだ人の勝ち（2人で対戦。ひとりなら CPU と）",
+  description: "六角形のマスに石をおいて、自分の色の辺どうしをつなげる。相手の道をふさぎながら、先につないだ人の勝ち",
   howToPlay: [
     "自分の番に、空いているマスに石を1つおきます。",
     "1人は右上と左下の辺、もう1人は左上と右下の辺の担当です（辺の色が自分の色）。",

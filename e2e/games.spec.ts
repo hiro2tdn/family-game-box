@@ -8,7 +8,7 @@
  */
 import { expect, test } from "@playwright/test";
 import { CATEGORIES } from "../src/platform/types";
-import { backToList, backToSelect, categoryTab, collectErrors, createRoom, expectFitsWidth, gameTiles, startButton } from "./helpers";
+import { backToList, backToSelect, categoryTab, collectErrors, createRoom, expectFitsWidth, gameTiles, openSelectedGame, startButton } from "./helpers";
 
 for (const category of CATEGORIES) {
   test(`${category.name}のゲームを、ひとりで始められる`, async ({ page }) => {
@@ -25,6 +25,9 @@ for (const category of CATEGORIES) {
       const button = games.nth(i);
       const name = (await button.innerText()).split("\n")[0];
       await button.click();
+      await expect(button).toHaveAttribute("aria-pressed", "true");
+      await expect(page.locator(".lobby-dock-label")).toContainText(name);
+      await openSelectedGame(page);
       await expect(page.locator(".game-guide-name")).toContainText(name);
       await expectFitsWidth(page, `${name}のゲーム選択`);
       if (await startButton(page).isDisabled()) {

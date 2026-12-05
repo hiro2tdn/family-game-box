@@ -31,7 +31,7 @@ export const rules = roundsRules<HorseExtra>({
   id: "horses",
   name: "おうまさんよそう",
   category: "dice",
-  description: "4頭のうまのレース。どのうまが1着になるか、みんなでよそうする（2〜4人。足りない席は CPU）",
+  description: "4頭のうまのレース。どのうまが1着になるか、みんなでよそうする",
   howToPlay: [
     "どのうまが1着になるか、1頭えらびます。レースはサイコロで進みます。",
     `1着を当てたら、そのうまの点（あか${WIN_POINTS[0]}・あお${WIN_POINTS[1]}・きいろ${WIN_POINTS[2]}・みどり${WIN_POINTS[3]}点）。2着なら1点。あかは強く、みどりは弱いうまです。`,

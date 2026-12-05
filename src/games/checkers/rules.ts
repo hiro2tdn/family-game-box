@@ -121,7 +121,7 @@ export const rules = defineRules<CheckersState, CheckersAction, Record<string, n
   id: "checkers",
   name: "チェッカー",
   ...duoRules(),
-  description: "ななめに進んで、相手のこまをとびこえて取る。相手のこまをぜんぶ取るか、動けなくした人の勝ち（2人で対戦。ひとりなら CPU と）",
+  description: "ななめに進んで、相手のこまをとびこえて取る。相手のこまをぜんぶ取るか、動けなくした人の勝ち",
   howToPlay: [
     "こまは黒いマスだけを、ななめ前に1マスずつ進みます。",
     "ななめのとなりに相手のこまがいて、そのむこうが空いていたら、とびこえて取れます。取れるときは、必ず取ります。",

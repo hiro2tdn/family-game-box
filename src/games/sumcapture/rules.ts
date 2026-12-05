@@ -48,7 +48,7 @@ export const rules = defineRules<SumState, SumAction, Record<string, never>>({
   id: "sumcapture",
   name: "たしざん取り",
   category: "cards",
-  description: "手札を1枚出して、場の同じ数か、たして同じ数になるカードをまとめて取る。たくさん取った人の勝ち（2〜4人。足りない席は CPU）",
+  description: "手札を1枚出して、場の同じ数か、たして同じ数になるカードをまとめて取る。たくさん取った人の勝ち",
   howToPlay: [
     `カードは4マーク × 1〜${RANKS}。場に4枚ならべ、1人${HAND}枚ずつ配ります。`,
     "自分の番に手札を1枚出します。場に同じ数があれば取れます。場のカードを何枚かたして同じ数になるときも、まとめて取れます（例：7 で 3 と 4）。",

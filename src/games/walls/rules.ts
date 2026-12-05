@@ -82,7 +82,7 @@ export const rules = defineRules<WallsState, WallsAction, Record<string, never>>
   id: "walls",
   name: "かべおきレース",
   category: "board",
-  description: "自分のこまを、むかいの辺まで先に進めた人の勝ち。かべを置いて、ほかの人の道を遠回りさせよう（2〜4人。足りない席は CPU）",
+  description: "自分のこまを、むかいの辺まで先に進めた人の勝ち。かべを置いて、ほかの人の道を遠回りさせよう",
   howToPlay: [
     "みんな辺のまん中からスタートし、むかいの辺（うすく色がついたところ）をめざします。",
     "自分の番に、こまを1マス（たて・よこ）進めるか、空いているマスにかべを1つ置きます。となりにこまがいたら、とびこえられます。",

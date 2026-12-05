@@ -11,7 +11,7 @@ export const inuneko = defineGame<InunekoState, InunekoAction, InunekoOptions>({
   id: "inuneko",
   name: "いぬねこ将棋",
   category: "duo",
-  description: "3×4マスの小さな盤で、いぬチームとねこチームが相手の王を捕まえにいく2人対戦（一人なら CPU と対戦）",
+  description: "3×4マスの小さな盤で、いぬチームとねこチームが相手の王を捕まえにいく2人対戦",
   minPlayers: 1,
   maxPlayers: 2,
   seats: 2,

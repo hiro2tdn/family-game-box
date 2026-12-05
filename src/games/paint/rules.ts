@@ -7,7 +7,7 @@ export const rules = defineRules<PaintState, PaintAction, PaintOptions>({
   id: "paint",
   name: "いろぬり陣地",
   category: "board",
-  description: "色をえらんで自分の陣地をぬりかえ、となりの同じ色のマスをどんどん取りこむ陣取り。陣地がいちばん広い人の勝ち（2〜4人。足りない席は CPU）",
+  description: "色をえらんで自分の陣地をぬりかえ、となりの同じ色のマスをどんどん取りこむ陣取り。陣地がいちばん広い人の勝ち",
   minPlayers: 1,
   maxPlayers: 4,
   seats: { min: 2, max: 4 },

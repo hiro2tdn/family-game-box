@@ -10,7 +10,7 @@ const beats = (a: string, b: string) => (a === "gu" && b === "choki") || (a === 
 export const rules = roundsRules({
   id: "rps",
   name: "じゃんけんバトル",
-  description: "みんなで同時にじゃんけん。勝った人に1点。7回やって点の多い人の勝ち（2〜4人。足りない席は CPU）",
+  description: "みんなで同時にじゃんけん。勝った人に1点。7回やって点の多い人の勝ち",
   category: "mind",
   howToPlay: ["グー・チョキ・パーから1つえらびます。", "出た手が2種類なら、勝った手の人みんなに1点。3種類そろったり、みんな同じならあいこ（点なし）です。"],
   rounds: 7,

@@ -32,7 +32,7 @@ export const rules = defineRules<StacksState, StacksAction, Record<string, never
   id: "stacks",
   name: "かさねて陣取り",
   category: "board",
-  description: "マスにこまをかさねて、いちばん上をとった人がそのマスの持ち主。高いマスほど点が大きい（2〜4人。足りない席は CPU）",
+  description: "マスにこまをかさねて、いちばん上をとった人がそのマスの持ち主。高いマスほど点が大きい",
   howToPlay: [
     "自分の番に、こまを1つマスに置きます。空いているマスにも、だれかのこまの上にもかさねられます。",
     "いちばん上のこまの人が、そのマスの持ち主です。マスの点は高さ（1〜3）。",

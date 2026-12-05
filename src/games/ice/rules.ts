@@ -50,7 +50,7 @@ export const rules = defineRules<IceState, IceAction, Record<string, never>>({
   id: "ice",
   name: "こおりわり",
   category: "board",
-  description: "1歩うごいて、こおりを1まいわる。まわりのこおりがなくなってうごけなくなったら負け。最後までのこった人の勝ち（2〜4人。足りない席は CPU）",
+  description: "1歩うごいて、こおりを1まいわる。まわりのこおりがなくなってうごけなくなったら負け。最後までのこった人の勝ち",
   howToPlay: [
     "自分の番には、ペンギンをまわり8マス（ななめも）のどこかのこおりへ1歩うごかします。",
     "うごいたあと、だれもいないこおりを1まい好きにわります。われたところには、もう行けません。",

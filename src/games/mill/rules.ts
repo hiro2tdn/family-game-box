@@ -117,7 +117,7 @@ export const rules = defineRules<MillState, MillAction, Record<string, never>>({
   id: "mill",
   name: "ならべてとる",
   ...duoRules(),
-  description: "こまを点において、線の上に3つならべたら相手のこまを1つ取る。相手のこまを2こにした人の勝ち（2人で対戦。ひとりなら CPU と）",
+  description: "こまを点において、線の上に3つならべたら相手のこまを1つ取る。相手のこまを2こにした人の勝ち",
   howToPlay: [
     `はじめは手もちのこま${HAND}こを、1こずつ空いている点におきます。`,
     "線の上に自分のこまを3つならべたら、相手のこまを1つ取れます（3つならんでいるこまは、ほかに取れるこまがないときだけ取れます）。",

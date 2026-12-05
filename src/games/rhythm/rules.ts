@@ -23,7 +23,7 @@ export const rules = challengeRules({
   id: "rhythm",
   name: "リズムタップ",
   category: "action",
-  description: "落ちてくる音ぷが線にかさなったときにタップ。ぴったりのタイミングで、たくさん点をとった人の勝ち（2〜4人。足りない席は CPU）",
+  description: "落ちてくる音ぷが線にかさなったときにタップ。ぴったりのタイミングで、たくさん点をとった人の勝ち",
   howToPlay: ["音ぷが上から落ちてきます。下の線にかさなったときに、ボタンをタップしてね。", `ぴったりは2点、少しずれたら1点。音ぷは${NOTES}こ。ならびはみんな同じ。`],
   rounds: 2,
   min: 0,

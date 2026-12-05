@@ -74,7 +74,7 @@ export const rules = defineRules<MancalaState, MancalaAction, Record<string, nev
   id: "mancala",
   name: "たねまきリング",
   category: "board",
-  description: "自分の穴のたねを1つずつまいていく、輪になったたねまき。倉にたくさんためた人の勝ち（2〜4人。足りない席は CPU）",
+  description: "自分の穴のたねを1つずつまいていく、輪になったたねまき。倉にたくさんためた人の勝ち",
   howToPlay: [
     `みんなの穴（1人${PITS}つ）と倉が、輪になってならんでいます。たねは上の行から下の行へ、いちばん下の次はいちばん上へと進みます。`,
     "自分の番に、自分の穴を1つえらぶと、たねを全部とって、次の穴から1つずつまきます。自分の倉には入れますが、ほかの人の倉はとばします。",

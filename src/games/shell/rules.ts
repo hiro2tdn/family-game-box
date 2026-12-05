@@ -33,7 +33,7 @@ export function finalSpot(g: ShellGame): number {
 export const rules = challengeRules({
   id: "shell",
   name: "どのカップ？",
-  description: "ボールの入ったカップがまぜられる。目をはなさずに、どこにあるか当てよう（2〜4人。足りない席は CPU）",
+  description: "ボールの入ったカップがまぜられる。目をはなさずに、どこにあるか当てよう",
   category: "brain",
   howToPlay: [`ボールの入ったカップを見ておいてね。まぜおわったら、ボールがあると思うカップをタッチ。`, `${GAMES}回やって、当たった数が点。だんだん速くなります。`],
   rounds: 2,
