@@ -163,7 +163,6 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 .game-tile.is-selected { border-color: var(--ink); box-shadow: 0 3px 0 var(--ink); }
 .game-tile-name { font-weight: 700; font-size: 0.92rem; letter-spacing: -0.02em; }
 .game-tile-note { font-size: 0.72rem; color: var(--ink-dim); }
-.game-tiles > .game-tile:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .lobby-dock { flex: none; display: grid; gap: 4px; padding: 10px 12px 12px 16px; border-radius: 18px; background: var(--surface); box-shadow: 0 -2px 12px rgba(38, 50, 79, 0.08); }
 .lobby-dock-row { display: flex; align-items: center; gap: 12px; }
 .lobby-dock-desc { margin: 0; color: var(--ink-dim); font-size: 0.85rem; line-height: 1.5; }
