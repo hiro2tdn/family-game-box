@@ -37,7 +37,7 @@
 - 絵はすべてオリジナルの SVG（絵文字は使わない）。ゲームだけで使う絵は `src/games/<id>/art/` に置き、`src/games/<id>/art.ts` でまとめる
 - `src/styles.css`：共通の見た目。ゲームごとの見た目は `src/games/<id>/style.css`（`Board.tsx` で読み込む）
 - `src/games/inuneko/`：いぬねこ将棋（ルールは `engine.ts`、駒は `pieces.json`、画面は `Board.tsx`）
-- `src/games/reversi/`：リバーシ（ひとりなら CPU と。CPU は `cpu.ts`。いぬねこ将棋も同じ）
+- `src/games/reversi/`：リバーシ（人が足りない分は CPU。CPU は `cpu.ts`。いぬねこ将棋も同じ）
 - `src/games/tilt/`：ころころレース（スマホの傾きセンサーでボールを転がし、森の中のひとまわりの道を3周するレース。ギミックと「？」の箱のアイテム（ダッシュ・うんち・かみなり）がある。道のまわりは草むらでおそくなり、その外は森で入れない。1〜4人が同時に遊ぶ。周回は `lapStep`、ボールの動きは `engine.ts` の `stepBall`）
 - `src/games/boxes/`：はこ取り（2〜4人で順番に線を引き、はこを取り合う。席の数を `seats: { min: 2, max: 4 }` で選べ、足りない分やゲーム選択の「CPU」で選んだ分は CPU（`cpu.ts`））
 - 2〜4人の順番のゲーム（どれも `seats: { min: 2, max: 4 }`・`usesNames`・`PlayerPanel`・CPU あり。盤は縦長）：
