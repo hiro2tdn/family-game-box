@@ -524,7 +524,8 @@ export function OnlinePlay(props: Props) {
   }
 
   const mySeat = match ? seatOfMember(match, me) : null;
-  const matchLabels = match && game ? seatLabels(props.labelsOf(game), match.session.names) : [];
+  // 呼び名は遊ぶ席の数だけ（4人まで遊べるゲームを2人で遊ぶときは2つ）
+  const matchLabels = match && game ? seatLabels(props.labelsOf(game), match.session.names).slice(0, playerCount(match.session)) : [];
   /** ゲームをやめられるとき（自分が参加していて、まだ勝負がついていない） */
   const canQuit = match !== null && mySeat !== null && !!replayed && !result && goneInMatch === undefined && !timedOut;
   /** ゲームした人は、下のメニューからゲーム選択に戻る（ゲームの画面からは部屋を出られない）。勝負がつく前は canQuit で確かめてから */
