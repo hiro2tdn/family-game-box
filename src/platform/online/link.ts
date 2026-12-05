@@ -197,6 +197,11 @@ export class OnlineLink {
     return [...this.peers].filter(([, p]) => p.dc?.readyState === "open").map(([m]) => m);
   }
 
+  /** 部屋のサーバーから見て、部屋にいるほかの人（まだつながっていない人も含む） */
+  presentMembers(): MemberId[] {
+    return [...this.present];
+  }
+
   // ---- 部屋（WebSocket） ----
   private openSocket() {
     if (this.closed) return;

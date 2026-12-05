@@ -217,6 +217,16 @@ export function OnlinePlay(props: Props) {
   }, []);
 
   /**
+   * 中継役が決めた自分の色を、自分のほしい色にする（ブラウザには残さない）。中継役が変わって名前と色を送り直したときに、
+   * ほかの人に使われている色をほしがって、その人の色を取ってしまわないように
+   */
+  const adoptMyColor = useCallback((c: number | undefined) => {
+    if (!isColor(c) || c === myColorRef.current) return;
+    myColorRef.current = c;
+    setMyColorWant(c);
+  }, []);
+
+  /**
    * 中継役：その人の名前と色を覚えて、みんなに知らせる。色はほしい色（want）がほかの人に使われていなければそれ、
    * 使われていたら空いている色。want が null なら色をなくす（部屋を出た人）
    */
@@ -225,17 +235,20 @@ export function OnlinePlay(props: Props) {
       const names = [...namesRef.current];
       names[member] = name;
       for (let i = 0; i < names.length; i++) names[i] ??= "";
-      const present = [meRef.current!, ...(linkRef.current?.links() ?? [])].filter((m) => m !== member);
-      const colors = [...colorsRef.current];
-      colors[member] = want === null ? -1 : resolveColor(want, present.map((m) => colors[m]).filter(isColor));
+      // 部屋にいる人（中継役とまだつながっていない人も）の色は使用中。部屋を出た人の色は空ける
+      const link = linkRef.current;
+      const here = new Set([meRef.current!, ...(link?.presentMembers() ?? []), ...(link?.links() ?? [])]);
+      const colors = colorsRef.current.map((c, m) => (here.has(m) ? c : -1));
+      colors[member] = want === null ? -1 : resolveColor(want, colors.filter((c, m) => m !== member && isColor(c)));
       for (let i = 0; i < colors.length; i++) colors[i] ??= -1;
       namesRef.current = names;
       colorsRef.current = colors;
       setMemberNames(names);
       setMemberColors(colors);
+      if (member === meRef.current) adoptMyColor(colors[member]);
       sendRoster();
     },
-    [sendRoster],
+    [sendRoster, adoptMyColor],
   );
 
   // ---- 接続 ----
@@ -270,6 +283,7 @@ export function OnlinePlay(props: Props) {
           if (!host && Array.isArray(msg.colors)) {
             colorsRef.current = msg.colors.map((c) => (isColor(c) ? c : -1));
             setMemberColors(colorsRef.current);
+            adoptMyColor(colorsRef.current[meRef.current!]);
           }
           break;
         case "name":
@@ -408,7 +422,8 @@ export function OnlinePlay(props: Props) {
       onMessage: onPeerMessage,
       onPeerGone: (m) => {
         setGone((g) => (g.includes(m) ? g : [...g, m]));
-        if (amHub()) setProfileOf(m, "", null);
+        // 中継役が出たときは、次の中継役が決まる前に届くことがあるので、だれでも自分の一覧から消す（中継役ならみんなに知らせる）
+        setProfileOf(m, "", null);
       },
       onError: (text) => setError(text),
     });
@@ -734,7 +749,9 @@ export function OnlinePlay(props: Props) {
               <legend className="setup-heading">あなたの色</legend>
               <div className="color-choices">
                 {COLOR_NAMES.map((name, c) => {
-                  const by = roster.find((m) => m !== me && colorOfMember(m) === c);
+                  // 部屋のほかの人が使っている色（中継役が変わってつなぎ直している間も、えらべないままにする）
+                  const owner = memberColors.findIndex((x, m) => m !== me && x === c);
+                  const by = owner >= 0 ? owner : undefined;
                   return (
                     <button
                       key={c}
