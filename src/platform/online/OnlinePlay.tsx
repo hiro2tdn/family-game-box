@@ -126,8 +126,6 @@ export function OnlinePlay(props: Props) {
   const [lostAt, setLostAt] = useState<number | null>(null);
   const [now, setNow] = useState(Date.now());
   const [everConnected, setEverConnected] = useState(false);
-  /** 「一人で遊ぶ」を押した（誰も来ていなくてもゲーム選択に進む） */
-  const [solo, setSolo] = useState(false);
   /** 自分の名前（入力中のまま。送るときと使うときに整える） */
   const [myName, setMyName] = useState(loadName);
   /** 部屋にいる人の名前（names[人の番号]）。中継役が集めて、みんなに知らせる */
@@ -394,7 +392,6 @@ export function OnlinePlay(props: Props) {
     const id = window.setTimeout(() => setResultReady(true), RESULT_DELAY_MS);
     return () => window.clearTimeout(id);
   }, [resultKey, boardBusy]);
-  const started = everConnected || match !== null || solo;
 
   /** 自分が中継役か（通信のためだけに使う。画面やできることは変えない） */
   const isHub = hub !== null && hub === me;
@@ -429,7 +426,7 @@ export function OnlinePlay(props: Props) {
   const players = match ? playersOf(match) : [];
   const goneInMatch = match && !result ? players.find((m) => gone.includes(m) && m !== me) : undefined;
   const missing = match ? players.filter((m) => m !== me && !roster.includes(m)) : [];
-  const lost = match !== null && started && missing.length > 0 && !result && goneInMatch === undefined && !error;
+  const lost = match !== null && missing.length > 0 && !result && goneInMatch === undefined && !error;
   useEffect(() => {
     if (!lost) {
       setLostAt(null);
@@ -533,21 +530,6 @@ export function OnlinePlay(props: Props) {
       <section className="online-center">
         <p className="online-text">部屋 {props.code} につないでいます…</p>
         <button className="btn btn-quiet" onClick={props.onExit}>やめる</button>
-      </section>
-    );
-  }
-
-  // ---- 画面：まだ誰も来ていない ----
-  if (!started) {
-    return (
-      <section className="online-center">
-        <p className="online-text">一緒に遊ぶ人に、このリンクか部屋コードを送ってください</p>
-        <p className="room-code" aria-label={`部屋コード ${props.code}`}>{props.code}</p>
-        <InviteButtons code={props.code} />
-        <p className="online-text">{phase === "linking" ? "つないでいます…" : "誰かが入るのを待っています…"}</p>
-        {nameField}
-        <button className="btn btn-primary" onClick={() => setSolo(true)}>一人で遊ぶ（CPU と対戦）</button>
-        <button className="btn btn-quiet" onClick={leave}>部屋を出る</button>
       </section>
     );
   }
@@ -659,11 +641,22 @@ export function OnlinePlay(props: Props) {
       <section className="play lobby">
         <div className="lobby-body">
           <div className="lobby-members">
-            <p className="online-text">
-              部屋にいる人：<strong className="online-you">{count}人</strong>
-              {count < 6 && "（後から入ることもできます）"}
-            </p>
-            <p className="online-text member-names">{roster.map(nameOfMember).join("・")}</p>
+            {online ? (
+              <>
+                <p className="online-text">
+                  部屋にいる人：<strong className="online-you">{count}人</strong>
+                  {count < 6 && "（後から入ることもできます）"}
+                </p>
+                <p className="online-text member-names">{roster.map(nameOfMember).join("・")}</p>
+              </>
+            ) : (
+              <p className="online-text">{everConnected && reconnecting ? reconnecting : "部屋の人とつないでいます…"}</p>
+            )}
+            {online && count <= 1 && (
+              <p className="online-text">
+                一緒に遊ぶときは、リンクか部屋コード <strong className="online-you">{props.code}</strong> を送ってください。入ってきたら、そのまま一緒に遊べます
+              </p>
+            )}
             {count < 6 && <InviteButtons code={props.code} compact />}
           </div>
           {nameField}
@@ -715,9 +708,9 @@ export function OnlinePlay(props: Props) {
             </p>
           )}
           <button className="btn btn-primary btn-wide" onClick={start} disabled={!online || !fits || count < 1}>
-            {!online || count < 1 ? "他の人の接続を待っています…" : "始める"}
+            {!online || count < 1 ? "つないでいます…" : "始める"}
           </button>
-          {everConnected && reconnecting && <p className="online-text">{reconnecting}</p>}
+          {everConnected && online && reconnecting && <p className="online-text">{reconnecting}</p>}
           {message && <p className="online-text">{message}</p>}
         </div>
         {menu}
