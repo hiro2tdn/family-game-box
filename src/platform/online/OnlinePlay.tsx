@@ -201,7 +201,6 @@ export function OnlinePlay(props: Props) {
     if (amHub()) {
       for (const m of link.links()) if (m !== except) link.send(msg, m);
     } else if (hubRef.current !== null) link.send(msg, hubRef.current);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   /** 中継役：部屋にいる人の一覧と名前を、みんなに知らせる */
@@ -216,7 +215,6 @@ export function OnlinePlay(props: Props) {
       colors: colorsRef.current,
     };
     for (const m of ls) link.send(msg, m);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   /**

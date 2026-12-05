@@ -2,7 +2,7 @@
 
 - 仕様は、全体（部屋・接続・画面の流れ）が `docs/spec.md`、ゲームごとが `docs/games/<id>.md`（2〜4人のゲームの多くは種類ごとの `docs/games/<種類>.md` にまとめている。カードは `cards-party.md`）。仕様に関わる変更をしたら、該当する仕様書も合わせて更新する
 - 変更はブランチを切って PR を作る（main への直接 push はしない）
-- PR のチェックがすべて成功したら、Claude がそのままマージしてよい（GitHub Actions の `test` と Cloudflare の `Workers Builds: family-game-box` の両方）
+- PR のチェックがすべて成功したら、Claude がそのままマージしてよい（GitHub Actions の `test`・`lint`・`e2e` と Cloudflare の `Workers Builds: family-game-box` のすべて）
 - チェックが1つでも失敗・未完了ならマージしない。原因がコード以外（設定など）でも同じで、ユーザーに伝えて対応を待つ
 - マージ方法は「Merge」（マージコミット）
 - 見た目や動きが変わる PR は、マージ前にプレビュー URL をブラウザで開いて確認する（スマホ幅 375px で）
@@ -60,7 +60,9 @@
   - サイコロ・運（`dice.md`）：ふりつづけ `pig`・ふたしめ `shutbox`・サイコロ合戦 `dicewar`・おうまさんよそう `horses`・かぶかぶマーケット `stock`・ふってかく `rollwrite`
   - ことば・お絵かき（`words.md`。ことばは `src/platform/kit/words.ts`）：ならべかえことば `anagram`・ことばさがし `wordsearch`・ことばあて `hangman`・ふくわらい `fukuwarai`・にせものアーティスト `fakeartist`（エセ芸術家風のお絵かき。人どうしの3〜4人で、CPU なし）
   - カード（`cards-party.md`）：ジョーカーのこし `oldmaid`・あつめてカード `gofish`・トリックとり `tricks`・ならべてカード `sevens`・かいだん出し `climb`・カードゴルフ `cardgolf`・たしざん取り `sumcapture`・うそっこ出し `cheat`・ピラミッドけし `pyramid`・まわしどり `draft`・せりおとし `auction`・いろあつめ `colors`・そろえて出し `rummy`
-- `tests/`：`npm test` で実行（`tsx` で動く純粋なロジックだけを読み込むこと。React や `import.meta.glob` を使うファイルを読むと失敗する）。`tests/games.test.ts` は `src/games/*/rules.ts` をぜんぶ見つけて、CPU どうしで最後まで遊んで確かめる
+- `tests/`：ルールや同期のテスト。`npm test`（Vitest。`import { test } from "vitest"` で書く）で実行。`tests/games.test.ts` は `src/games/*/rules.ts` をぜんぶ見つけて、CPU どうしで最後まで遊んで確かめる
+- `e2e/`：画面のテスト。`npm run e2e`（Playwright。`vite build` のあと `wrangler dev` で部屋のサーバーごと手元で動かす）。`e2e/games.spec.ts` はゲーム選択のボタンからゲームをぜんぶ見つけて、スマホの幅（375px）で1つずつ始め、はみ出し・エラーがないか確かめる（新しいゲームも自動で入る）。`e2e/online.spec.ts` は2人が別々のブラウザで同じ部屋に入って遊べるか確かめる
+- コードの書き方の確認：`npm run lint`（ESLint。設定は `eslint.config.js`。React のフックの依存の書きもれなども見る）
 
 # ゲームを追加するとき
 
@@ -82,7 +84,8 @@
 # 確認のコツ
 
 - `npm run dev`（Vite）では `/api/*` が動かないので、オンライン対戦の確認はプレビュー URL で行う
-- この作業環境ではパッケージのインストールができないことがある。`tsx` は使えるので `npx tsx tests/…` でテストは回せる。型チェックとビルドは CI（`npm run build`）で確認する
+- PR を作る前に `npm test`・`npm run lint`・`npm run typecheck`・`npm run e2e` を回す（見た目や動きを変えたときは e2e も）。この作業環境では `npm install` でき、Playwright のブラウザも入っている（`npx playwright install` はしない）
+- 画面の確認は、まず `npm run e2e` で手元で行える（部屋のサーバーも動く）。PR のプレビュー URL での確認も今までどおり行う
 - 2人以上の対戦は、同じブラウザの複数のタブで試せる。ただしタブ同士は localStorage を共有するので、参加する側のタブは一度 `/api/ice` を開いて `localStorage.removeItem('kazoku-game-box:play')` してから招待リンク（`/?room=1234`）を開く（参加するタブごとに毎回）。そうしないと、作った側やほかの参加者として入り直してしまう
 - 同じ役割の接続が別のタブから来ると、古い方は「別の画面で開かれています」で止まる（仕様どおり）
 - デプロイ直後に古い HTML がキャッシュされて JS が 404 になることがある。URL に `?v=<コミット>` を付けて開き直す

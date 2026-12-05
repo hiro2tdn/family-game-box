@@ -80,7 +80,10 @@
 
 - コード管理：GitHub
 - ホスティング：Cloudflare Workers の静的アセット配信（Workers Builds の GitHub 連携で、main への push 時に自動デプロイ）。Durable Objects と同じ Worker にまとめられるため Pages ではなくこちらを使う
-- 自動テスト：GitHub Actions で PR と main への push 時に `npm test` と `npm run build` を実行
+- 自動テスト：GitHub Actions で PR と main への push 時に、3つのチェックを実行する
+  - `test`：ルールと同期のテスト（Vitest。`tests/`）と、型チェック・本番ビルド（`npm run build`）
+  - `lint`：コードの書き方の確認（ESLint。React のフックの使い方など）
+  - `e2e`：画面のテスト（Playwright。`e2e/`）。部屋のサーバーを手元で動かし（`wrangler dev`）、スマホの幅（375px）で全部のゲームを始めて、はみ出し・エラーがないか確かめる。2人が別々のブラウザで同じ部屋に入って遊べるかも確かめる
 - 部屋管理とシグナリング：Cloudflare Workers ＋ Durable Objects（部屋コードごとに1つ。`src/worker/`）。部屋に入れるのは4人まで。部屋のサーバーは、接続情報を宛先の人にだけ中継し、中継役を決める。つながっている人は、部屋の一覧（Durable Object `RoomIndex`。全体で1つ）に知らせる。API は `GET /api/rooms`（今遊んでいる部屋の一覧）、`POST /api/rooms`（部屋を作る）、`GET /api/rooms/:code/ws`（WebSocket で入る）、`GET /api/ice`（STUN / TURN の情報）。遊ばれた回数は、Durable Object `Stats`（全体で1つ。SQLite）に保存する（2.8）
 - 対戦通信：WebRTC（DataChannel）による P2P 直結（中継役とほかの人それぞれの間。中継役でない人どうしは直接つながらない）
 - P2P が直結できない環境向けの保険：Cloudflare の TURN サーバー。Worker の秘密情報 `TURN_KEY_ID` と `TURN_KEY_API_TOKEN` を設定したときだけ使う（未設定なら STUN のみ）

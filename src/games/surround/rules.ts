@@ -40,7 +40,11 @@ export function placeAt(cells: number[], at: number, p: number): { cells: number
   for (const n of neighborsOf(G, at)) {
     if (next[n] >= 0 && next[n] !== p) {
       const g = groupOf(next, n);
-      if (g.libs === 0) for (const i of g.stones) (took.push(i), (next[i] = -1));
+      if (g.libs === 0)
+        for (const i of g.stones) {
+          took.push(i);
+          next[i] = -1;
+        }
     }
   }
   // 自分から取られる形（息がない）には置けない

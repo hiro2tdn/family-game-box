@@ -17,7 +17,7 @@ import {
 } from "../src/games/boxes/engine";
 import type { BoxesSize, BoxesState, Grid } from "../src/games/boxes/types";
 import { mixSeed } from "../src/platform/random";
-import { done, test } from "./harness";
+import { test } from "vitest";
 
 function ok(r: ReturnType<typeof applyAction>): BoxesState {
   if (!r.ok) throw new Error(`操作が拒否されました: ${r.reason}`);
@@ -196,4 +196,3 @@ test("おかしな開始オプション（前の版の数の大きさなど）�
   assert.equal(s.players, 4);
 });
 
-done();

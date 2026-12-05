@@ -447,7 +447,8 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<TiltSt
       }
     }
     thundersSeen.current = list.length;
-  }, [state.thunders.length]);
+    // 読み直しても、見たかみなり（thundersSeen）より後だけを数えるので、何度動いても同じ
+  }, [state.thunders, state.stats, state.names, me]);
 
   // ---- 1コマごと：ボールを動かして描く ----
   const courseImgRef = useRef<HTMLCanvasElement | null>(null);
@@ -804,6 +805,8 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<TiltSt
 
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
+    // myRank・stats は ref だけを読むので、1コマごとの動きを作り直さなくてよい
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [course, size, me]);
 
   // 指で引っぱる

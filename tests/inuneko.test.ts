@@ -3,7 +3,7 @@ import { applyAction, createInitialState, firstPlayer, legalActions, positionKey
 import type { Cell, InunekoAction, InunekoState } from "../src/games/inuneko/types";
 import { cpuAction, internals } from "../src/games/inuneko/cpu";
 import { seededRandom } from "../src/platform/random";
-import { done, test } from "./harness";
+import { test } from "vitest";
 
 /** 盤面を文字列で指定してテスト用の状態を作る。小文字が席0（いぬ・下側）、大文字が席1（ねこ・上側）。例: "s" = いぬの王, "S" = ねこの王。テスト名の「先手／後手」は席0／席1のこと */
 function make(rows: string[], turn: 0 | 1 = 0, hands: [string[], string[]] = [[], []]): InunekoState {
@@ -272,4 +272,3 @@ test("CPU：トライで勝てるときは、王を奥の段へ進めて勝つ",
   }
 });
 
-done();

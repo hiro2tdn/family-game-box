@@ -134,7 +134,10 @@ export function scoresOf(s: PaintState): number[] {
 function decided(s: PaintState, owner: number[]): boolean {
   const scores = Array(s.players).fill(0);
   let free = 0;
-  for (const o of owner) o >= 0 ? scores[o]++ : free++;
+  for (const o of owner) {
+    if (o >= 0) scores[o]++;
+    else free++;
+  }
   const sorted = [...scores].sort((a, b) => b - a);
   return free === 0 || sorted[0] > sorted[1] + free;
 }

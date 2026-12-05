@@ -29,7 +29,7 @@ import {
   type Ball,
 } from "../src/games/tilt/engine";
 import type { Course, Point, TiltState } from "../src/games/tilt/types";
-import { done, test } from "./harness";
+import { test } from "vitest";
 
 function ok(r: ReturnType<typeof applyAction>): TiltState {
   if (!r.ok) throw new Error(`操作が拒否されました: ${r.reason}`);
@@ -370,4 +370,3 @@ test("記録：場所の知らせといっしょに送られ、結果にみん�
   assert.equal(cleanStats(null), null);
 });
 
-done();

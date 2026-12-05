@@ -1,0 +1,47 @@
+/**
+ * すべてのゲームを、スマホの幅（375px）で1つずつ始めて確かめる（新しいゲームも自動で入る）：
+ * - ゲームの画面が出ること
+ * - 画面が横にはみ出さないこと（ゲーム選択も）
+ * - エラーが起きないこと
+ * 一人で部屋を作り、空いた席は CPU。人どうしでしか遊べないゲーム（「始める」を押せない）は飛ばす。
+ * ゲームの種類ごとに1つのテストにして、並べて動かす
+ */
+import { expect, test } from "@playwright/test";
+import { CATEGORIES } from "../src/platform/types";
+import { backToSelect, choiceGroup, collectErrors, createRoom, expectFitsWidth, startButton } from "./helpers";
+
+for (const category of CATEGORIES) {
+  test(`${category.name}のゲームを、ひとりで始められる`, async ({ page }) => {
+    const errors = collectErrors(page);
+    await createRoom(page);
+    await choiceGroup(page, "ゲームの種類").getByRole("button", { name: category.name, exact: true }).click();
+    const games = choiceGroup(page, "ゲーム").getByRole("button");
+    const count = await games.count();
+    expect(count).toBeGreaterThan(0);
+    const skipped: string[] = [];
+
+    for (let i = 0; i < count; i++) {
+      const button = games.nth(i);
+      await button.click();
+      await expect(button).toHaveAttribute("aria-pressed", "true");
+      const name = (await button.innerText()).split("\n")[0];
+      await expectFitsWidth(page, `${name}のゲーム選択`);
+      if (await startButton(page).isDisabled()) {
+        skipped.push(name); // 人どうしでしか遊べない
+        continue;
+      }
+
+      await test.step(name, async () => {
+        await startButton(page).click();
+        await expect(page.locator(".play-menu").getByRole("button", { name: "ゲーム選択に戻る" })).toBeVisible();
+        await page.waitForTimeout(500); // 盤が描かれるのを待つ
+        await expectFitsWidth(page, `${name}のゲーム中`);
+        expect(errors, `${name}でエラーが起きた`).toEqual([]);
+        await backToSelect(page);
+      });
+    }
+    expect(errors).toEqual([]);
+    test.info().annotations.push({ type: "games", description: `${count - skipped.length}/${count}こ始めた（飛ばした：${skipped.join("・") || "なし"}）` });
+    expect(skipped.length, "ひとりで始められるゲームが1つもない").toBeLessThan(count);
+  });
+}

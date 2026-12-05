@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { cpuAction } from "../src/games/connect/cpu";
 import { applyAction, COLS, createInitialState, getResult, getTurn, ROWS, type ConnectState } from "../src/games/connect/engine";
 import { mixSeed } from "../src/platform/random";
-import { done, test } from "./harness";
+import { test } from "vitest";
 
 function ok(r: ReturnType<typeof applyAction>): ConnectState {
   if (!r.ok) throw new Error(r.reason);
@@ -88,4 +88,3 @@ test("CPU どうしで最後まで遊べる（2〜4人）。同じシードな�
   assert.deepEqual(cpuAction(s, 0, 9), cpuAction(s, 0, 9));
 });
 
-done();

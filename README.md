@@ -11,7 +11,9 @@
 ```bash
 npm install
 npm run dev      # 画面だけの開発サーバー（/api は動かないので、オンライン対戦は PR のプレビューで確認）
-npm test         # ルールと同期のテスト
+npm test         # ルールと同期のテスト（Vitest）
+npm run lint     # コードの書き方の確認（ESLint）
+npm run e2e      # 画面のテスト（Playwright。部屋のサーバーも手元で動かす）
 npm run build    # 型チェック（画面・Worker）＋ 本番ビルド
 ```
 

@@ -9,7 +9,7 @@
 import { readdirSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { done, test } from "./harness";
+import { test } from "vitest";
 import { mixSeed } from "../src/platform/random";
 import type { GameRules } from "../src/platform/types";
 
@@ -74,4 +74,3 @@ for (const id of ids) {
     }
   });
 }
-done();

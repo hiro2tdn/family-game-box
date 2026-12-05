@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { cpuAction } from "../src/games/cards/cpu";
 import { applyAction, canPlay, createInitialState, DECK, getResult, getTurn, HAND, topCard, type CardsState } from "../src/games/cards/engine";
 import { mixSeed } from "../src/platform/random";
-import { done, test } from "./harness";
+import { test } from "vitest";
 
 function ok(r: ReturnType<typeof applyAction>): CardsState {
   if (!r.ok) throw new Error(r.reason);
@@ -71,4 +71,3 @@ test("手札がなくなったら勝ち。CPU どうしで最後まで遊べる"
   }
 });
 
-done();

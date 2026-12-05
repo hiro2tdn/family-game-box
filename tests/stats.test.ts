@@ -3,7 +3,7 @@
  */
 import assert from "node:assert/strict";
 import { byPopularity, playId, validFinish, validPlay, type GameStats } from "../src/shared/stats";
-import { done, test } from "./harness";
+import { test } from "vitest";
 
 const g = (game: string, plays: number, finished: number): GameStats => ({ game, plays, finished });
 
@@ -25,4 +25,3 @@ test("人気の順：遊ばれた回数の多い順、同じなら最後まで�
   assert.deepEqual(order, ["b", "c", "a"]);
 });
 
-done();

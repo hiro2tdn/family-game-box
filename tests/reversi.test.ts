@@ -3,7 +3,7 @@ import { applyAction, countStones, createInitialState, flipsFor, legalMoves } fr
 import type { ReversiAction, ReversiState, Stone } from "../src/games/reversi/types";
 import { cpuAction, internals } from "../src/games/reversi/cpu";
 import { seededRandom } from "../src/platform/random";
-import { done, test } from "./harness";
+import { test } from "vitest";
 
 /** 盤面を文字列で指定してテスト用の状態を作る。x が席0（黒）、o が席1（白）、. が空き */
 function make(rows: string[], turn: 0 | 1 = 0): ReversiState {
@@ -236,4 +236,3 @@ test("CPU：終盤は最後まで読み切る（勝てる手順があれば勝�
   assert.equal(finalDiff(r.state, 0), best);
 });
 
-done();
