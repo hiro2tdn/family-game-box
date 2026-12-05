@@ -1,0 +1,8 @@
+/* ---- ふねさがし：青い海 ---- */
+.bs-sea { background: #1d4f8c; }
+.bs-sea .kit-cell { background: #8cc0ea; border-radius: 3px; color: #fff; }
+.bs-sea .kit-cell.can { background: #a8d2f2; box-shadow: none; }
+.bs-sea .bs-ship { background: #7a8698; }
+.bs-sea .bs-hit { background: #ec9a22; }
+.bs-sea .bs-sunk { background: #d4463c; }
+.bs-sea .bs-miss { background: #5d93c7; }

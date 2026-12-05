@@ -1,0 +1,5 @@
+/* ---- ぴょんぴょんおひっこし：行き先のすみは席の色がうすく ---- */
+.hm-board .hm-goal { background: color-mix(in srgb, var(--seat) 25%, #fff); }
+.hm-board .kit-cell.can { box-shadow: none; }
+.hm-board .hm-reach { background: #fff3a8; }
+.hm-sel { box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--ink); }

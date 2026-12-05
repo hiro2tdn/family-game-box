@@ -51,7 +51,7 @@
 - 共通の決まり（`src/platform/kit/party.ts`）：席の呼び名 `SEAT_NAMES`（オレンジ・あお・ピンク・みどり・むらさき・みずいろ。席の色の名前）、人数・CPU・呼び名の設定 `partyRules()`（部屋の1〜4人で遊べて、席は2〜4。足りない席やゲーム選択で選んだ分は CPU。入力した名前を呼び名に使う）、遊び方の最後の1行 `PARTY_HOWTO`、席の数と呼び名 `partyBase`、次の席 `nextSeat`
 - CPU の道具（`src/platform/kit/cpu.ts`）：ランダムに1つ `pick`、点のいちばん高い手（同じならランダム）`pickBest`、`randInt`
 - マス目の道具（`src/platform/kit/grid.ts`）とカードの道具（`src/platform/kit/cards.ts`。4つのマーク×数の山・配る・ならべる）。サイコロを何こかふる `diceRoll`（`random.ts`）
-- 画面の枠 `GameFrame`（`src/platform/ui/GameFrame.tsx`）：上にほかの人の札、まん中にゲームの中身、下に自分の欄（番の案内・点数・降参ボタン）。札と自分の欄には、席ごとの小さなメモ（`notes`。「手札 5まい」など）も出せる。中身でよく使う見た目（マス目の盤・ボタン・パネル・表・カード）は共通のクラス（`src/platform/ui/kit.css`）で作れる。カード1枚の絵は `PlayingCard`
+- マス目の盤 `GridBoard`（`src/platform/ui/GridBoard.tsx`）、画面の枠 `GameFrame`（`src/platform/ui/GameFrame.tsx`）：上にほかの人の札、まん中にゲームの中身、下に自分の欄（番の案内・点数・降参ボタン）。札と自分の欄には、席ごとの小さなメモ（`notes`。「手札 5まい」など）も出せる。中身でよく使う見た目（マス目の盤・ボタン・パネル・表・カード）は共通のクラス（`src/platform/ui/kit.css`）で作れる。カード1枚の絵は `PlayingCard`
 - 3つの遊び方の型。ゲームは型を1つえらび、ゲームの中身だけを書く：
   - 順番に操作する（ふつうのゲーム）：`getTurn` で番の席を返す
   - みんなで同時にえらぶ（`src/platform/kit/rounds.ts` の `roundsRules` と、画面 `src/platform/ui/RoundsBoard.tsx` の `roundsGame`）：ラウンドごとにみんなが1つえらび、みんながえらんだら点を決める。ほかの人のえらんだものは、みんながえらぶまで見えない（画面には「えらんだ」だけ出す）。ゲームは、えらべるもの（`choices`）・点の決め方（`resolve`）・CPU のえらび方（`cpuPick`）と、えらぶものの見せ方を書く
@@ -198,3 +198,13 @@
 | カードゴルフ | `cardgolf` | [games/cards-party.md#cardgolf](games/cards-party.md#cardgolf) |
 | たしざん取り | `sumcapture` | [games/cards-party.md#sumcapture](games/cards-party.md#sumcapture) |
 | うそっこ出し | `cheat` | [games/cards-party.md#cheat](games/cards-party.md#cheat) |
+| へびのじんち | `snake` | [games/board.md#snake](games/board.md#snake) |
+| かこみどり | `surround` | [games/board.md#surround](games/board.md#surround) |
+| じらいさがし | `mines` | [games/board.md#mines](games/board.md#mines) |
+| となりとり | `neighbors` | [games/board.md#neighbors](games/board.md#neighbors) |
+| ぴょんぴょんおひっこし | `halma` | [games/board.md#halma](games/board.md#halma) |
+| おしだしずもう | `pushout` | [games/board.md#pushout](games/board.md#pushout) |
+| かさねて陣取り | `stacks` | [games/board.md#stacks](games/board.md#stacks) |
+| ふねさがし | `battleship` | [games/board.md#battleship](games/board.md#battleship) |
+| かべおきレース | `walls` | [games/board.md#walls](games/board.md#walls) |
+| サイコロ合戦 | `dicewar` | [games/dice.md#dicewar](games/dice.md#dicewar) |

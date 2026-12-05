@@ -1,0 +1,6 @@
+/* ---- おしだしずもう：土の土俵 ---- */
+.po-ring { background: #b5833e; border-radius: 30px; padding: 14px; box-shadow: inset 0 0 0 5px #8a5a22; }
+.po-ring .kit-cell { background: #e8cf98; border-radius: 4px; }
+.po-ring .kit-cell.can { box-shadow: none; }
+.po-ring .po-arrow { background: #fff3a8; color: var(--alert); }
+.po-sel { box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--ink); }
