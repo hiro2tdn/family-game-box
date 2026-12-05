@@ -1,0 +1,23 @@
+/* ---- はこ取りの盤：白い紙に点と線。線とはこは引いた人の席の色 ---- */
+.boxes { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+.bx-board {
+  width: min(100cqw, 100cqh);
+  height: min(100cqw, 100cqh);
+  border-radius: 16px;
+  background: #fffdf6;
+  box-shadow: 0 4px 0 rgba(38, 50, 79, 0.25);
+  touch-action: manipulation;
+}
+.bx-dot { fill: var(--ink); }
+.bx-open { stroke: rgba(38, 50, 79, 0.18); stroke-width: 4; stroke-dasharray: 6 8; stroke-linecap: round; }
+.bx-open.is-picked { stroke: var(--seat); stroke-width: 12; stroke-dasharray: none; animation: bx-blink 0.8s ease-in-out infinite alternate; }
+.bx-hit { stroke: transparent; stroke-width: 44; cursor: pointer; }
+.bx-line { stroke: var(--seat); stroke-width: 12; stroke-linecap: round; }
+.bx-line.is-last { animation: bx-draw 0.4s ease-out; }
+.bx-box rect { fill: var(--seat); opacity: 0.35; }
+.bx-box text { fill: var(--ink); font-family: var(--display); font-size: 40px; }
+.bx-box.is-new rect { animation: bx-fill 0.5s ease-out; }
+
+@keyframes bx-blink { from { opacity: 0.45; } to { opacity: 1; } }
+@keyframes bx-draw { from { stroke-width: 22; } to { stroke-width: 12; } }
+@keyframes bx-fill { from { opacity: 0.9; } to { opacity: 0.35; } }

@@ -45,6 +45,12 @@ export interface OptionsEditorProps<O> {
   players: number;
 }
 
+/** 席の数を選べるゲームの、席の数の範囲 */
+export interface SeatRange {
+  min: number;
+  max: number;
+}
+
 /**
  * ゲームモジュールの規約（基盤はゲームの中身を知らない）。
  * 新しいゲームは、この型を満たすモジュールを作って registry.ts に1行足すだけで追加できる。
@@ -69,11 +75,14 @@ export interface GameModule<S = unknown, A = unknown, O = unknown> {
   minPlayers: number;
   maxPlayers: number;
   /**
-   * 席の数が決まっているゲームの席の数（任意。例：いぬねこ将棋は2）。
-   * 部屋にいる人がこれより少ないときは、空いた席を CPU が受け持つ（cpuAction が要る）。
+   * 席の数（任意）。
+   * - 数（例：いぬねこ将棋は2）：席の数が決まっているゲーム。部屋にいる人がこれより少ないときは、空いた席を CPU が受け持つ
+   * - { min, max }（例：はこ取りは 2〜4）：席の数を選べるゲーム。ゲーム選択に「CPU」の欄が出て、人＋CPU が席の数になる
+   *   （人だけで min に足りないときは、足りない分は必ず CPU）
+   * CPU が入るゲームは cpuAction が要る。
    * 省略したゲームは、部屋にいる人数がそのまま席の数になる（CPU を入れるならゲームの中で扱う）
    */
-  seats?: number;
+  seats?: number | SeatRange;
   /**
    * CPU の手（任意。seats と組で使う）。その席の番のときに基盤が呼び、返した手を履歴に足す。
    * 合法手を返すこと。揺らぎがほしいときは seed を使う（同じ状態・同じ seed なら同じ手）

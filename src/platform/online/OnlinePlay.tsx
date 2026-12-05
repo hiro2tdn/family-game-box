@@ -15,7 +15,7 @@ import type { MemberId } from "../../shared/room-protocol";
 import { loadName } from "../name";
 import { findGame, GAMES } from "../registry";
 import { mixSeed } from "../random";
-import { makeSession, replay, tryAppend, type LogEntry } from "../session";
+import { makeSession, playerCount, replay, tryAppend, type LogEntry } from "../session";
 import { sound } from "../sound";
 import type { AnyGameModule } from "../types";
 import { ChoiceGroup } from "../ui/ChoiceGroup";
@@ -25,6 +25,7 @@ import {
   classifyEntry,
   cleanName,
   displayName,
+  cpuChoices,
   cpuSeatsOf,
   fitsPlayers,
   normalizeMatch,
@@ -526,12 +527,14 @@ export function OnlinePlay(props: Props) {
     setMatch(null);
   };
 
-  /** 今部屋にいる人でゲームを始める（みんなの画面もゲームに切り替わる） */
-  const startMatch = (g: AnyGameModule, options: unknown) => {
+  /** 今部屋にいる人でゲームを始める（みんなの画面もゲームに切り替わる）。cpus は入れる CPU の数（席の数を選べるゲームだけ） */
+  const startMatch = (g: AnyGameModule, options: unknown, cpus?: number) => {
     if (!online || !fitsPlayers(g, roster.length)) return;
-    const seatCount = seatCountFor(g, roster.length);
+    const seatCount = seatCountFor(g, roster.length, cpus);
     const seed = Math.floor(Math.random() * 0x7fffffff);
-    const seats = assignSeats(roster, lobby.hostSeat, seed, seatCount);
+    // 自分の席を選べないとき（ゲーム選択に欄が出ないとき）は、前に選んだものを使わずランダムにする
+    const hostSeat = seatCount === 2 && roster.length <= 2 && !g.usesNames ? lobby.hostSeat : "random";
+    const seats = assignSeats(roster, hostSeat, seed, seatCount);
     const names = g.usesNames ? seatNames(seats, seats.map((_, m) => nameOfMember(m)), seatCount) : undefined;
     const m: Match = { session: makeSession(g.id, options, seed, seatCount, names), seats };
     share({ t: "start", match: m });
@@ -542,7 +545,8 @@ export function OnlinePlay(props: Props) {
   startAgainRef.current = () => {
     const m = matchRef.current;
     const g = m ? findGame(m.session.gameId) : undefined;
-    if (m && g && fitsPlayers(g, roster.length)) startMatch(g, m.session.options);
+    // CPU の数も前のゲームと同じにする（人が増えたら、席の数の範囲に収まるように減る）
+    if (m && g && fitsPlayers(g, roster.length)) startMatch(g, m.session.options, cpuSeatsOf(m).length);
   };
 
   /** ゲーム中から、ゲーム選択に戻る（みんなそろって戻る） */
@@ -594,7 +598,8 @@ export function OnlinePlay(props: Props) {
     const Editor = lobbyGame.OptionsEditor;
     const count = roster.length;
     const fits = fitsPlayers(lobbyGame, count);
-    const seatCount = seatCountFor(lobbyGame, count);
+    const cpuList = fits ? cpuChoices(lobbyGame, count) : [];
+    const seatCount = seatCountFor(lobbyGame, count, lobby.cpus);
     // 自分の席を選べるのは、2席のゲームを2人（または1人と CPU）で遊ぶとき
     // （名前を呼び名にするゲームは、席を選んでも呼び名が変わらないので選ばない）
     const canPickSeat = fits && seatCount === 2 && count <= 2 && !lobbyGame.usesNames;
@@ -611,7 +616,7 @@ export function OnlinePlay(props: Props) {
       g.minPlayers === g.maxPlayers ? `${g.minPlayers}人用` : `${g.minPlayers}〜${g.maxPlayers}人`;
 
     const start = () => {
-      if (fits) startMatch(lobbyGame, lobby.options);
+      if (fits) startMatch(lobbyGame, lobby.options, lobby.cpus);
     };
 
     return (
@@ -651,7 +656,7 @@ export function OnlinePlay(props: Props) {
               ),
             }))}
             value={lobby.gameId}
-            onChange={(id) => change({ ...lobby, gameId: id, options: findGame(id)!.defaultOptions })}
+            onChange={(id) => change({ gameId: id, options: findGame(id)!.defaultOptions, hostSeat: lobby.hostSeat })}
           />
 
           {canPickSeat && (
@@ -662,10 +667,18 @@ export function OnlinePlay(props: Props) {
               onChange={(s) => change({ ...lobby, hostSeat: pickMySeat(s) })}
             />
           )}
-          {fits && count < seatCount && (
+          {cpuList.length > 0 && (
+            <ChoiceGroup<number>
+              legend="CPU"
+              choices={cpuList.map((n) => ({ value: n, label: n === 0 ? "なし" : `${n}人` }))}
+              value={seatCount - count}
+              onChange={(n) => change({ ...lobby, cpus: n })}
+            />
+          )}
+          {fits && count < seatCount && cpuList.length === 0 && (
             <p className="online-text">空いている席には CPU が入ります</p>
           )}
-          {count > 2 && fits && (
+          {fits && seatCount > 2 && (
             <p className="online-text">{lobbyGame.seatLabel ?? "席"}は、始めるときにランダムで決まります</p>
           )}
 
@@ -774,6 +787,8 @@ export function OnlinePlay(props: Props) {
   const lastStamp = (m: MemberId) => [...stamps].reverse().find((x) => x.by === m);
 
   const won = result ? (result.winners ? result.winners.includes(seat) : result.winner === seat) : false;
+  /** 結果の見出しの色（2席のゲームだけ席の色。3席以上は席の色が2つにおさまらないので付けない） */
+  const resultColor = (s: number | null) => (s === null || playerCount(match.session) !== 2 ? "" : ` result-p${s}`);
 
   return (
     <section className="play">
@@ -796,9 +811,9 @@ export function OnlinePlay(props: Props) {
         {result && !ended && resultReady && resultOpen && (
           <div className="result" role="dialog" aria-label="結果">
             {result.winners ? (
-              <p className={"result-title" + (won ? ` result-p${seat % 2}` : "")}>{won ? "あなたの勝ち" : "あなたの負け"}</p>
+              <p className={"result-title" + (won ? resultColor(seat) : "")}>{won ? "あなたの勝ち" : "あなたの負け"}</p>
             ) : (
-              <p className={"result-title" + (result.winner === null ? "" : ` result-p${result.winner % 2}`)}>
+              <p className={"result-title" + resultColor(result.winner)}>
                 {result.winner === null ? "引き分け" : won ? "あなたの勝ち" : `${labels[result.winner]}の勝ち`}
               </p>
             )}

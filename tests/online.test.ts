@@ -5,6 +5,7 @@ import {
   classifyEntry,
   cleanName,
   cleanStamp,
+  cpuChoices,
   cpuSeatsOf,
   DEFAULT_NAMES,
   displayName,
@@ -13,6 +14,7 @@ import {
   normalizeMatch,
   playersOf,
   resolveHostSeat,
+  seatCountFor,
   seatLabels,
   seatNames,
   seatOfMember,
@@ -129,6 +131,44 @@ test("一人で2席のゲーム：自分の席は選んだ通り（ランダム�
   assert.deepEqual(cpuSeatsOf({ session, seats: [0] }), [1]);
   // 2人で遊ぶときは CPU なし
   assert.deepEqual(cpuSeatsOf({ session, seats: [1, 0] }), []);
+});
+
+test("席の数を選べるゲーム（2〜4席）：人＋CPU が席の数。足りない分は必ず CPU", () => {
+  const g = { seats: { min: 2, max: 4 } };
+  assert.equal(seatCountFor(g, 1), 2, "一人なら CPU 1人");
+  assert.equal(seatCountFor(g, 1, 3), 4);
+  assert.equal(seatCountFor(g, 2), 2);
+  assert.equal(seatCountFor(g, 2, 2), 4);
+  assert.equal(seatCountFor(g, 2, 5), 4, "多すぎる CPU は減らす");
+  assert.equal(seatCountFor(g, 3, -1), 3);
+  assert.equal(seatCountFor(g, 2, Number.NaN), 2);
+  assert.equal(seatCountFor(g, 4, 2), 4);
+  assert.deepEqual(cpuChoices(g, 1), [1, 2, 3]);
+  assert.deepEqual(cpuChoices(g, 2), [0, 1, 2]);
+  assert.deepEqual(cpuChoices(g, 3), [0, 1]);
+  assert.deepEqual(cpuChoices(g, 4), [], "選べるものが1つなら欄を出さない");
+  // 席の数が決まっているゲーム・決まっていないゲームは今までどおり
+  assert.equal(seatCountFor({ seats: 2 }, 1, 3), 2);
+  assert.equal(seatCountFor({}, 3, 2), 3);
+  assert.deepEqual(cpuChoices({ seats: 2 }, 1), []);
+  assert.deepEqual(cpuChoices({}, 1), []);
+});
+
+test("CPU を入れて3席以上：人はどの席にもなりうる。残りの席が CPU", () => {
+  const firsts = new Set<number>();
+  for (let seed = 0; seed < 40; seed++) {
+    const seats = assignSeats([0, 2], "random", seed, 4);
+    assert.equal(seats[1], -1);
+    assert.notEqual(seats[0], seats[2]);
+    firsts.add(seats[0]);
+    const session: Session = { gameId: "boxes", options: { size: 4 }, seed, players: 4, log: [] };
+    const cpus = cpuSeatsOf({ session, seats });
+    assert.equal(cpus.length, 2);
+    assert.ok(!cpus.includes(seats[0]) && !cpus.includes(seats[2]));
+  }
+  assert.equal(firsts.size, 4, "どの席にもなりうる");
+  const solo = new Set(Array.from({ length: 30 }, (_, seed) => assignSeats([0], 0, seed, 3)[0]));
+  assert.equal(solo.size, 3, "一人で3席でも、席の選び方は使わずランダム");
 });
 
 test("一人で、席の数が決まっていないゲーム（CPU はゲームの中）：席は0で CPU の席はなし", () => {
