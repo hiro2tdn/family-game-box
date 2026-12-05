@@ -32,6 +32,16 @@ import { hilo } from "../games/hilo";
 import { cardgolf } from "../games/cardgolf";
 import { sumcapture } from "../games/sumcapture";
 import { cheat } from "../games/cheat";
+import { snake } from "../games/snake";
+import { surround } from "../games/surround";
+import { mines } from "../games/mines";
+import { neighbors } from "../games/neighbors";
+import { halma } from "../games/halma";
+import { pushout } from "../games/pushout";
+import { stacks } from "../games/stacks";
+import { battleship } from "../games/battleship";
+import { walls } from "../games/walls";
+import { dicewar } from "../games/dicewar";
 import { CATEGORIES, type AnyGameModule, type GameCategory } from "./types";
 
 /** ゲーム一覧。新しいゲームはここに1行足すだけで追加できる。 */
@@ -39,6 +49,7 @@ export const GAMES: AnyGameModule[] = [inuneko, reversi, tilt, boxes, pairs, sug
   // 2〜4人で遊ぶゲーム（種類ごとに分けて出る）
   renda, stopwatch, mole, order, calc, stroop, simon, rps, average, unique, nim, pig, shutbox, mancala,
   oldmaid, gofish, tricks, sevens, climb, twentyone, hilo, cardgolf, sumcapture, cheat,
+  snake, surround, mines, neighbors, halma, pushout, stacks, battleship, walls, dicewar,
 ];
 
 export function findGame(id: string): AnyGameModule | undefined {

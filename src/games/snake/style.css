@@ -1,0 +1,8 @@
+/* ---- へびのじんち：通ったあとは席の色、頭は濃い色に矢印 ---- */
+.sn-board .kit-cell { border-radius: 3px; }
+.sn-board .sn-trail { background: color-mix(in srgb, var(--seat) 55%, #fff); }
+.sn-board .sn-head { background: var(--seat); color: #fff; }
+.sn-board .sn-out { background: #555; }
+.sn-face { font-size: 0.8em; }
+.sn-pad { display: grid; grid-template-columns: repeat(3, 56px); grid-template-areas: ". up ." "left down right"; gap: 4px; }
+.sn-pad .sn-up { grid-area: up; } .sn-pad .sn-left { grid-area: left; } .sn-pad .sn-down { grid-area: down; } .sn-pad .sn-right { grid-area: right; }

@@ -1,0 +1,5 @@
+/* ---- かこみどり：木の盤 ---- */
+.sr-board { background: #8b6a3e; }
+.sr-board .kit-cell { background: #e2c48c; border-radius: 4px; }
+.sr-board .kit-cell.can { background: #f0dba8; box-shadow: none; }
+.sr-board .kit-cell.sr-took { background: #f6b5ad; }

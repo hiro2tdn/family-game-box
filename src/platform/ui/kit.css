@@ -3,7 +3,7 @@
 /* 中身：残りの高さに収める。cq 単位（100cqw・100cqh）で中の大きさを決められる */
 .kit-body {
   flex: 1; min-height: 0; container-type: size; overflow-y: auto;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+  display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: 10px;
 }
 .kit-body > * { flex: none; max-width: 100%; }
 .kit-panel { width: 100%; padding: 14px; border-radius: 18px; background: rgba(255, 255, 255, 0.8); display: flex; flex-direction: column; gap: 10px; }
@@ -104,3 +104,7 @@ button.pcard.can { cursor: pointer; box-shadow: 0 0 0 3px #f1c40f; }
 .kit-played { display: flex; flex-direction: column; align-items: center; gap: 3px; max-width: 64px; }
 .kit-played > span { display: flex; align-items: center; gap: 3px; max-width: 64px; font-size: 0.65rem; font-weight: 700; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .kit-played .seat-dot { width: 8px; height: 8px; }
+/* マス目の盤のこま：席の色の四角（陣地）・小さな点 */
+.kit-cell.is-wall { background: #5b6787; }
+.kit-cell.is-hole { background: #26324f; }
+.kit-dot { width: 30%; height: 30%; border-radius: 50%; background: var(--seat, var(--ink)); }

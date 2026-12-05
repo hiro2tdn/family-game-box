@@ -1,0 +1,7 @@
+/* ---- かさねて陣取り：マスの中に、下からこまの色の帯 ---- */
+.st-board .kit-cell { background: #f3efe2; }
+.st-board .kit-cell[class*="seat-c"] { background: color-mix(in srgb, var(--seat) 22%, #fff); }
+.st-board .st-full { box-shadow: inset 0 0 0 3px var(--ink); }
+.st-tower { position: relative; width: 70%; height: 80%; display: flex; flex-direction: column-reverse; gap: 2px; }
+.st-tower i { flex: 0 0 28%; border-radius: 4px; background: var(--seat); box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.2); }
+.st-tower b { position: absolute; right: -6px; top: -6px; width: 1.4em; height: 1.4em; border-radius: 50%; background: #fff; border: 2px solid var(--ink); font-size: 0.5em; display: grid; place-items: center; }
