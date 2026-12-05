@@ -546,13 +546,13 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<TiltSt
         const near = roadNear(c, b);
         if (near.edge > 0) statRef.current.grassMs += dt * 1000;
 
-        // アイテムの箱（持っていないときだけもらえる。通った箱は少しのあいだ消える）
+        // アイテムの箱（持っていないときだけ取れる。持っているときは通りぬけ、箱はそのまま。取った箱は少しのあいだ消える）
         const gone = boxGoneRef.current;
         c.itemBoxes.forEach((box, i) => {
+          if (itemRef.current) return;
           if (now < (gone[i] ?? 0)) return;
           if (Math.hypot(b.x - box.x, b.y - box.y) > c.ballR + ITEM_R) return;
           gone[i] = now + ITEM_RESPAWN_MS;
-          if (itemRef.current) return;
           const k = rollItem(Math.random(), myRank(), s.names.length);
           setItem(k);
           sound.move();
