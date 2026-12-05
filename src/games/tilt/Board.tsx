@@ -35,8 +35,6 @@ const COUNTDOWN_MS = 3000;
 const SEND_MS = 350;
 /** 指で引っぱるとき、これだけ引くと「いっぱいに傾けた」 */
 const DRAG_FULL_PX = 70;
-/** 自分で落としたどろには、このあいだ当たらない */
-const OWN_MUD_SAFE_MS = 1500;
 /** 席ごとのボールの色 */
 const COLORS = ["#ec9a22", "#3f7fc8", "#d4463c", "#3f9a55", "#8a5ad0", "#d0609a"];
 
@@ -350,8 +348,6 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<TiltSt
   const boxGoneRef = useRef<number[]>([]);
   /** いつまでおそいか（どろ・かみなり） */
   const slowUntilRef = useRef(0);
-  /** 自分で落としたどろに当たらないあいだ */
-  const ownMudSafeRef = useRef(0);
   const hitSentRef = useRef(new Set<number>());
   const [toast, setToast] = useState<{ text: string; key: number } | null>(null);
   const toastTimer = useRef(0);
@@ -478,7 +474,6 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<TiltSt
         l = 1;
       }
       const back = c.ballR + MUD_R + 0.01;
-      ownMudSafeRef.current = performance.now() + OWN_MUD_SAFE_MS;
       onActionRef.current({ type: "mud", x: b.x - (dx / l) * back, y: b.y - (dy / l) * back });
     } else {
       onActionRef.current({ type: "thunder" });
@@ -564,10 +559,10 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<TiltSt
           showToast(`${ITEM_NAMES[k]}をゲット！`);
         });
 
-        // どろ（当たると少しのあいだおそくなる）
+        // どろ（当たると少しのあいだおそくなる。自分で落としたどろには当たらない）
         for (const m of s.muds) {
           if (hitSentRef.current.has(m.id)) continue;
-          if (m.by === me && now < ownMudSafeRef.current) continue;
+          if (m.by === me) continue;
           if (Math.hypot(b.x - m.x, b.y - m.y) > c.ballR + MUD_R) continue;
           hitSentRef.current.add(m.id);
           slowUntilRef.current = Math.max(slowUntilRef.current, now + MUD_SLOW_MS);
