@@ -5,7 +5,6 @@ import { useGameStats } from "./platform/stats";
 import { byPopularity } from "./shared/stats";
 import { OnlinePlay, validMatch, type OnlineSave } from "./platform/online/OnlinePlay";
 import type { AnyGameModule } from "./platform/types";
-import { GameGuide } from "./platform/ui/GameGuide";
 import { isRoomCode, MAX_MEMBERS, type RoomSummary } from "./shared/room-protocol";
 
 /**
@@ -226,9 +225,15 @@ function TopScreen({ onCreate, onJoin }: { onCreate: () => Promise<void>; onJoin
             <span className="games-count">{gamesOf(c.id).length}こ</span>
           </summary>
           <ul className="games">
-            {gamesOf(c.id).map((g) => (
-              <GameGuide key={g.id} game={g} as="li" plays={stats?.get(g.id)?.plays} />
-            ))}
+            {gamesOf(c.id).map((g) => {
+              const plays = stats?.get(g.id)?.plays;
+              return (
+                <li key={g.id} className="game-name-item">
+                  <span className="game-name">{g.name}</span>
+                  {!!plays && <span className="game-plays">{plays}回遊ばれた</span>}
+                </li>
+              );
+            })}
           </ul>
         </details>
       ))}

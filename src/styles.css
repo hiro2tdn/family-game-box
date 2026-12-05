@@ -130,7 +130,10 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 .games-category[open] > summary { margin-bottom: 10px; }
 .games-count { margin-left: auto; font-family: var(--body); font-size: 0.8rem; font-weight: 700; color: var(--ink-dim); }
 .games-heading { margin: 12px 0 10px; font-family: var(--display); font-weight: 400; font-size: 1.15rem; }
-.games { list-style: none; margin: 0 0 24px; padding: 0; display: grid; gap: 12px; }
+.games { list-style: none; margin: 0 0 24px; padding: 0; display: grid; gap: 8px; }
+.game-name-item { display: flex; align-items: baseline; gap: 8px; padding: 10px 16px; border-radius: 14px; background: rgba(255, 255, 255, 0.75); }
+.game-name { font-family: var(--display); font-size: 1.1rem; }
+.game-plays { margin-left: auto; font-size: 0.8rem; font-weight: 700; color: var(--ink-dim); white-space: nowrap; }
 .game-guide { padding: 14px 16px; border-radius: 18px; background: rgba(255, 255, 255, 0.75); }
 .game-guide-name { margin: 0; font-family: var(--display); font-size: 1.3rem; }
 .game-guide-desc { margin: 4px 0 0; color: var(--ink-dim); font-size: 0.95rem; }
@@ -437,7 +440,6 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 .popular-list li::before { content: counter(rank); font-family: var(--display); color: var(--p0-ink); min-width: 1em; }
 .popular-name { font-weight: 700; }
 .popular-count { margin-left: auto; font-size: 0.85rem; color: var(--ink-dim); white-space: nowrap; }
-.game-guide-plays { margin-left: 8px; font-family: var(--body); font-size: 0.8rem; font-weight: 700; color: var(--ink-dim); }
 /* 「もう一度」のボタン：押す前と後の文字を重ね、広い方の幅に固定する（押しても大きさが変わらない） */
 .again-label { display: inline-grid; white-space: nowrap; }
 .again-label > span { grid-area: 1 / 1; }
