@@ -11,7 +11,7 @@
  */
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { STAMP_ICONS } from "../ui/stamps";
-import { MAX_MEMBERS, type MemberId } from "../../shared/room-protocol";
+import type { MemberId } from "../../shared/room-protocol";
 import { loadColor, loadName, storeColor, storeName } from "../name";
 import { categoriesInUse, categoryOf, findGame, GAMES, gamesOf } from "../registry";
 import { mixSeed } from "../random";
@@ -717,7 +717,6 @@ export function OnlinePlay(props: Props) {
               <>
                 <p className="online-text">
                   部屋にいる人：<strong className="online-you">{count}人</strong>
-                  {count < MAX_MEMBERS && "（後から入ることもできます）"}
                 </p>
                 <ul className="member-list" aria-label="部屋にいる人">
                   {roster.map((m) => (
