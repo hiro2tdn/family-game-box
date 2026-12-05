@@ -71,6 +71,14 @@ import { anagram } from "../games/anagram";
 import { wordsearch } from "../games/wordsearch";
 import { hangman } from "../games/hangman";
 import { fukuwarai } from "../games/fukuwarai";
+import { tower } from "../games/tower";
+import { slide } from "../games/slide";
+import { ten } from "../games/ten";
+import { rhythm } from "../games/rhythm";
+import { kingyo } from "../games/kingyo";
+import { tone } from "../games/tone";
+import { pyramid } from "../games/pyramid";
+import { balance } from "../games/balance";
 import { CATEGORIES, type AnyGameModule, type GameCategory } from "./types";
 
 /** ゲーム一覧。新しいゲームはここに1行足すだけで追加できる。 */
@@ -82,6 +90,7 @@ export const GAMES: AnyGameModule[] = [inuneko, reversi, tilt, boxes, pairs, sug
   hayaoshi, darts, daruma, fruit, runner, breakout, karuta, odd, count, shell, spatial, maze, lights,
   quarto, ice, artillery, vector, domino,
   bidcards, horses, balloon, trust, together, bingo, code, anagram, wordsearch, hangman, fukuwarai,
+  tower, slide, ten, rhythm, kingyo, tone, pyramid, balance,
 ];
 
 export function findGame(id: string): AnyGameModule | undefined {
