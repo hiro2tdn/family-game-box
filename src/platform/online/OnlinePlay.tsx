@@ -767,137 +767,133 @@ export function OnlinePlay(props: Props) {
       ...categoriesInUse(),
     ];
 
-    // 上：部屋にいる人（自分の名前と色はここから変える。招待はゲームの一覧のときだけ出す）
+    // 上：部屋にいる人（自分の名前と色はここから変える。招待はゲームの一覧のときだけ出す）。
+    // 「名前と色」を押すと、この枠の中で自分の名前がそのまま入力欄になり、招待のボタンの段が色の段に替わる（ほかの枠は動かさない）
+    const colorChoices = (
+      <div className="color-choices" role="group" aria-label="あなたの色">
+        {COLOR_NAMES.map((name, c) => {
+          // 部屋のほかの人が使っている色（中継役が変わってつなぎ直している間も、選べないままにする）
+          const owner = memberColors.findIndex((x, m) => m !== me && x === c);
+          const by = owner >= 0 ? owner : undefined;
+          return (
+            <button
+              key={c}
+              type="button"
+              className={"color-choice" + (c === myColor ? " is-selected" : "")}
+              style={dotStyle(c)}
+              disabled={by !== undefined}
+              aria-pressed={c === myColor}
+              aria-label={by !== undefined ? `${name}（${nameOfMember(by)}）` : name}
+              onClick={() => updateMe(myName, c)}
+            >
+              {by !== undefined ? [...nameOfMember(by)][0] : ""}
+            </button>
+          );
+        })}
+      </div>
+    );
     const members = (withInvite: boolean) => (
-      <div className="lobby-members">
+      <div className={"lobby-members" + (profileOpen ? " is-editing" : "")}>
         {online ? (
           <ul className="member-list" aria-label="部屋にいる人">
-            {roster.map((m) => (
-              <li key={m} className="member-item">
-                <span className="member-dot" style={dotStyle(colorOfMember(m))} aria-hidden />
-                {nameOfMember(m)}
-                {m === me && <small>（あなた）</small>}
-              </li>
-            ))}
+            {roster.map((m) =>
+              m === me && profileOpen ? (
+                <li key={m} className="member-item">
+                  <span className="member-dot" style={dotStyle(colorOfMember(m))} aria-hidden />
+                  <input
+                    className="name-input"
+                    type="text"
+                    aria-label="あなたの名前"
+                    value={myName}
+                    maxLength={NAME_MAX * 2}
+                    placeholder={DEFAULT_NAMES[me % DEFAULT_NAMES.length]}
+                    onChange={(e) => updateMe(e.target.value, myColor)}
+                    onBlur={() => setMyName(cleanName(myName))}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") setProfileOpen(false);
+                    }}
+                    enterKeyHint="done"
+                    autoComplete="nickname"
+                    autoFocus
+                  />
+                </li>
+              ) : (
+                <li key={m} className="member-item">
+                  <span className="member-dot" style={dotStyle(colorOfMember(m))} aria-hidden />
+                  {nameOfMember(m)}
+                  {m === me && <small>（あなた）</small>}
+                </li>
+              ),
+            )}
           </ul>
         ) : (
           <p className="online-text">{everConnected && reconnecting ? reconnecting : "部屋の人とつないでいます…"}</p>
         )}
-        {/* 右上に部屋コードと「名前と色」 */}
+        {/* 右上に部屋コードと「名前と色」（開いている間は「OK」で閉じる） */}
         <div className="lobby-members-side">
           <span className="lobby-room">部屋 {props.code}</span>
           <button type="button" className="btn-text lobby-profile-toggle" aria-expanded={profileOpen} onClick={() => setProfileOpen((o) => !o)}>
-            {profileOpen ? "閉じる" : "名前と色"}
+            {profileOpen ? "OK" : "名前と色"}
           </button>
         </div>
-        {withInvite && (
-          <div className="lobby-invite">
-            <InviteButtons code={props.code} compact />
-          </div>
+        {profileOpen ? (
+          <div className="lobby-invite">{colorChoices}</div>
+        ) : (
+          withInvite && (
+            <div className="lobby-invite">
+              <InviteButtons code={props.code} compact />
+            </div>
+          )
         )}
       </div>
     );
 
-    const profile = (
-      <div className="profile">
-        <label className="name-field">
-          <span className="setup-heading">あなたの名前</span>
-          <input
-            className="name-input"
-            type="text"
-            value={myName}
-            maxLength={NAME_MAX * 2}
-            placeholder={DEFAULT_NAMES[me % DEFAULT_NAMES.length]}
-            onChange={(e) => updateMe(e.target.value, myColor)}
-            onBlur={() => setMyName(cleanName(myName))}
-            enterKeyHint="done"
-            autoComplete="nickname"
-          />
-          <span className="name-note">{NAME_MAX}文字まで。入れないときは「{DEFAULT_NAMES[me % DEFAULT_NAMES.length]}」になります</span>
-        </label>
-        <fieldset className="color-field">
-          <legend className="setup-heading">あなたの色</legend>
-          <div className="color-choices">
-            {COLOR_NAMES.map((name, c) => {
-              // 部屋のほかの人が使っている色（中継役が変わってつなぎ直している間も、選べないままにする）
-              const owner = memberColors.findIndex((x, m) => m !== me && x === c);
-              const by = owner >= 0 ? owner : undefined;
-              return (
-                <button
-                  key={c}
-                  type="button"
-                  className={"color-choice" + (c === myColor ? " is-selected" : "")}
-                  style={dotStyle(c)}
-                  disabled={by !== undefined}
-                  aria-pressed={c === myColor}
-                  aria-label={by !== undefined ? `${name}（${nameOfMember(by)}）` : name}
-                  onClick={() => updateMe(myName, c)}
-                >
-                  {by !== undefined ? [...nameOfMember(by)][0] : ""}
-                </button>
-              );
-            })}
-          </div>
-          <span className="name-note">ゲームの中で、あなたのコマや札がこの色になります</span>
-        </fieldset>
-        <button type="button" className="btn btn-primary btn-wide" onClick={() => setProfileOpen(false)}>
-          OK
-        </button>
-      </div>
-    );
-
     // ゲーム選択その1：ゲームの一覧（種類のタブで切りかえる。ゲームを押すとえらび、下に名前と説明。「次へ」でそのゲームの画面へ）
-    if (pickView === "list" || profileOpen) {
+    if (pickView === "list") {
       return (
         <section className="play lobby">
           {members(true)}
-          {profileOpen ? (
-            <div className="lobby-body">{profile}</div>
-          ) : (
-            <>
-              <div className="cat-tabs" role="group" aria-label="ゲームの種類">
-                {tabs.map((c) => (
-                  <button
-                    key={c.id}
-                    type="button"
-                    className={"cat-tab" + (category === c.id ? " is-selected" : "")}
-                    aria-pressed={category === c.id}
-                    ref={category === c.id ? scrollTabIntoView : undefined}
-                    onClick={() => setCategory(c.id)}
-                  >
-                    {c.name}
-                  </button>
-                ))}
-              </div>
-              <div className="lobby-body lobby-games" key={category}>
-                <div className="game-tiles" role="group" aria-label="ゲーム">
-                  {shownGames.map(({ g, note, rank }) => (
-                    <button
-                      key={g.id}
-                      type="button"
-                      className={"game-tile" + (g.id === lobby.gameId ? " is-selected" : "")}
-                      aria-pressed={g.id === lobby.gameId}
-                      onClick={() => pick(g)}
-                    >
-                      <span className="game-tile-name">
-                        {rank > 0 && <span className="choice-rank">{rank}</span>}
-                        {g.name}
-                      </span>
-                      <span className="game-tile-note">{note}</span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-              {/* 選んでいるゲーム：名前と人数を1行に、その下に説明 */}
-              <div className="lobby-dock">
-                <p className="lobby-dock-label">
-                  <strong>{lobbyGame.name}</strong>
-                  <small>{playersNote(lobbyGame)}</small>
-                </p>
-                <p className="lobby-dock-desc">{lobbyGame.description}</p>
-              </div>
-            </>
-          )}
+          <div className="cat-tabs" role="group" aria-label="ゲームの種類">
+            {tabs.map((c) => (
+              <button
+                key={c.id}
+                type="button"
+                className={"cat-tab" + (category === c.id ? " is-selected" : "")}
+                aria-pressed={category === c.id}
+                ref={category === c.id ? scrollTabIntoView : undefined}
+                onClick={() => setCategory(c.id)}
+              >
+                {c.name}
+              </button>
+            ))}
+          </div>
+          <div className="lobby-body lobby-games" key={category}>
+            <div className="game-tiles" role="group" aria-label="ゲーム">
+              {shownGames.map(({ g, note, rank }) => (
+                <button
+                  key={g.id}
+                  type="button"
+                  className={"game-tile" + (g.id === lobby.gameId ? " is-selected" : "")}
+                  aria-pressed={g.id === lobby.gameId}
+                  onClick={() => pick(g)}
+                >
+                  <span className="game-tile-name">
+                    {rank > 0 && <span className="choice-rank">{rank}</span>}
+                    {g.name}
+                  </span>
+                  <span className="game-tile-note">{note}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+          {/* 選んでいるゲーム：名前と人数を1行に、その下に説明 */}
+          <div className="lobby-dock">
+            <p className="lobby-dock-label">
+              <strong>{lobbyGame.name}</strong>
+              <small>{playersNote(lobbyGame)}</small>
+            </p>
+            <p className="lobby-dock-desc">{lobbyGame.description}</p>
+          </div>
           {/* 進むボタンは、ゲームの画面の「始める」と同じく、下のメニューの右 */}
           {menuBar(
             <button type="button" className="btn btn-primary menu-forward" onClick={() => setPickView("detail")}>
