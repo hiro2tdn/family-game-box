@@ -1,25 +1,19 @@
 import type { BoardProps } from "../../platform/types";
-import { GameFrame } from "../../platform/ui/GameFrame";
+import { GameFrame, turnFrame } from "../../platform/ui/GameFrame";
 import { GridBoard } from "../../platform/ui/GridBoard";
 import { isOver, MAX_H, pointsOf, SIZE, type StacksAction, type StacksState } from "./rules";
 import "./style.css";
 
 export function Board({ state, myPlayer, onAction, onResign, disabled, playerLabels }: BoardProps<StacksState, StacksAction>) {
-  const over = isOver(state);
-  const turn = over ? -1 : state.turn;
-  const myTurn = !disabled && myPlayer !== null && turn === myPlayer;
+  const { myTurn, frame } = turnFrame({ myPlayer, disabled, playerLabels, onResign }, isOver(state) ? -1 : state.turn);
   return (
     <GameFrame
       className="stacks"
-      labels={playerLabels}
-      myPlayer={myPlayer}
-      turn={turn}
+      {...frame}
       scores={pointsOf(state)}
       unit="点"
       notes={state.left.map((x) => `残り ${x}個`)}
       hint="コマを置くマスをタップ"
-      canResign={!disabled && !over}
-      onResign={() => myPlayer !== null && onResign(myPlayer)}
     >
       <p className="kit-sub">一番上の色が持ち主。数字は高さ（＝点）。{MAX_H}段でおしまい</p>
       <GridBoard

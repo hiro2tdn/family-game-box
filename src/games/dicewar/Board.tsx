@@ -2,15 +2,13 @@ import { useEffect, useState } from "react";
 import { neighborsOf } from "../../platform/kit/grid";
 import type { BoardProps } from "../../platform/types";
 import { Die } from "../../platform/ui/Die";
-import { GameFrame } from "../../platform/ui/GameFrame";
+import { GameFrame, turnFrame } from "../../platform/ui/GameFrame";
 import { GridBoard } from "../../platform/ui/GridBoard";
 import { canAttack, cellsOf, G, isOver, largest, type DiceWarAction, type DiceWarState } from "./rules";
 import "./style.css";
 
 export function Board({ state, myPlayer, onAction, onResign, disabled, playerLabels }: BoardProps<DiceWarState, DiceWarAction>) {
-  const over = isOver(state);
-  const turn = over ? -1 : state.turn;
-  const myTurn = !disabled && myPlayer !== null && turn === myPlayer;
+  const { myTurn, frame } = turnFrame({ myPlayer, disabled, playerLabels, onResign }, isOver(state) ? -1 : state.turn);
   const [sel, setSel] = useState<number | null>(null);
   useEffect(() => setSel(null), [state.rolls, state.turns]);
   const targets = new Set(sel !== null ? neighborsOf(G, sel).filter((to) => canAttack(state, myPlayer!, sel, to)) : []);
@@ -19,15 +17,11 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
   return (
     <GameFrame
       className="dicewar"
-      labels={playerLabels}
-      myPlayer={myPlayer}
-      turn={turn}
+      {...frame}
       scores={Array.from({ length: state.players }, (_, p) => cellsOf(state, p))}
       unit="マス"
       notes={Array.from({ length: state.players }, (_, p) => `つながり ${largest(state, p)}`)}
       hint={sel === null ? "せめるマス（2個以上）を選んでね" : "せめこむ先を選んでね"}
-      canResign={!disabled && !over}
-      onResign={() => myPlayer !== null && onResign(myPlayer)}
     >
       <div className="dw-log" aria-live="polite">
         {last && "atk" in last ? (

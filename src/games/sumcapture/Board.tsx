@@ -1,12 +1,11 @@
 import { useEffect, useState } from "react";
 import type { BoardProps } from "../../platform/types";
-import { GameFrame } from "../../platform/ui/GameFrame";
+import { GameFrame, turnFrame } from "../../platform/ui/GameFrame";
 import { CardRow } from "../../platform/ui/PlayingCard";
 import { card, pointsOf, rankOf, type SumAction, type SumState } from "./rules";
 
 export function Board({ state, myPlayer, onAction, onResign, disabled, playerLabels }: BoardProps<SumState, SumAction>) {
-  const turn = state.over ? -1 : state.turn;
-  const myTurn = !disabled && myPlayer !== null && turn === myPlayer;
+  const { myTurn, frame } = turnFrame({ myPlayer, disabled, playerLabels, onResign }, state.over ? -1 : state.turn);
   const [hand, setHand] = useState<number | null>(null);
   const [take, setTake] = useState<number[]>([]);
   useEffect(() => {
@@ -18,15 +17,11 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
   return (
     <GameFrame
       className="sumcapture"
-      labels={playerLabels}
-      myPlayer={myPlayer}
-      turn={turn}
+      {...frame}
       scores={pointsOf(state)}
       unit="点"
       notes={state.sweeps.map((x) => (x ? `そうじ ${x}回` : undefined))}
       hint={hand === null ? "出すカードを選んでね" : "取る場のカードを選んで「取る」"}
-      canResign={!disabled && !state.over}
-      onResign={() => myPlayer !== null && onResign(myPlayer)}
     >
       <p className="kit-msg" aria-live="polite">
         {last ? `${playerLabels[last.seat]}が ${rankOf(last.id)} を出して${last.took.length ? `${last.took.length + 1}枚取った${last.sweep ? "。そうじ！" : ""}` : "場に置いた"}` : `山 ${state.pile.length}枚`}

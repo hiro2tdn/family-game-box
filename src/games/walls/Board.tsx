@@ -1,29 +1,23 @@
 import { useState } from "react";
 import type { BoardProps } from "../../platform/types";
-import { GameFrame } from "../../platform/ui/GameFrame";
+import { GameFrame, turnFrame } from "../../platform/ui/GameFrame";
 import { GridBoard } from "../../platform/ui/GridBoard";
 import { atGoal, canWall, distOf, G, isOver, stepsOf, type WallsAction, type WallsState } from "./rules";
 import "./style.css";
 
 export function Board({ state, myPlayer, onAction, onResign, disabled, playerLabels }: BoardProps<WallsState, WallsAction>) {
-  const over = isOver(state);
-  const turn = over ? -1 : state.turn;
-  const myTurn = !disabled && myPlayer !== null && turn === myPlayer;
+  const { myTurn, frame } = turnFrame({ myPlayer, disabled, playerLabels, onResign }, isOver(state) ? -1 : state.turn);
   const [mode, setMode] = useState<"move" | "wall">("move");
   const steps = new Set(myTurn ? stepsOf(state, myPlayer!) : []);
   const last = state.last;
   return (
     <GameFrame
       className="walls"
-      labels={playerLabels}
-      myPlayer={myPlayer}
-      turn={turn}
+      {...frame}
       scores={state.pos.map((x, p) => distOf(state.walls, p, x))}
       unit="歩"
       notes={state.wallsLeft.map((w) => `壁 ${w}`)}
       hint={mode === "move" ? "進むマスをタップ" : "壁を置くマスをタップ"}
-      canResign={!disabled && !over}
-      onResign={() => myPlayer !== null && onResign(myPlayer)}
     >
       <p className="kit-sub">数字はゴールまでの歩数。うすい色の辺がゴール</p>
       <GridBoard

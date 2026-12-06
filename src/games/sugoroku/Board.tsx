@@ -1,14 +1,14 @@
 import type { BoardProps } from "../../platform/types";
 import { CHARACTER_ICONS } from "../../characters";
 import { Die } from "../../platform/ui/Die";
+import { turnFrame } from "../../platform/ui/GameFrame";
 import { MyBar, PlayerChips } from "../../platform/ui/PlayerPanel";
 import { cellAt, getTurn, specialText, type SugorokuAction, type SugorokuState } from "./engine";
 import "./style.css";
 
 export function Board({ state, myPlayer, onAction, onResign, disabled, playerLabels }: BoardProps<SugorokuState, SugorokuAction>) {
   const { cols, rows, length, specials, pos, last } = state;
-  const turn = getTurn(state);
-  const myTurn = !disabled && myPlayer !== null && turn === myPlayer;
+  const { myTurn, frame } = turnFrame({ myPlayer, disabled, playerLabels, onResign }, getTurn(state));
   const left = pos.map((p) => length - 1 - p);
   const lastText = last
     ? `${playerLabels[last.player]}：${last.die}が出て、` +
@@ -18,7 +18,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
 
   return (
     <div className="sugoroku">
-      <PlayerChips labels={playerLabels} myPlayer={myPlayer} turn={turn} scores={left} unit="マス" />
+      <PlayerChips {...frame} scores={left} unit="マス" />
       <div className="board-area">
         <div className="sg-board" style={{ width: `min(100cqw, 100cqh * ${cols / rows})`, aspectRatio: `${cols} / ${rows}` }}>
           {Array.from({ length }, (_, i) => {
@@ -67,14 +67,10 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
         </button>
       </div>
       <MyBar
-        labels={playerLabels}
-        myPlayer={myPlayer}
-        turn={turn}
+        {...frame}
         scores={left}
         unit="マス"
         hint="「振る」でサイコロをふろう"
-        canResign={!disabled && state.winner < 0}
-        onResign={() => myPlayer !== null && onResign(myPlayer)}
       />
     </div>
   );

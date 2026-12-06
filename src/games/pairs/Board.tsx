@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import type { BoardProps } from "../../platform/types";
+import { turnFrame } from "../../platform/ui/GameFrame";
 import { MyBar, PlayerChips } from "../../platform/ui/PlayerPanel";
 import { FACES } from "./art";
-import { canFlip, getTurn, isOver, scoresOf, type PairsAction, type PairsState } from "./engine";
+import { canFlip, getTurn, scoresOf, type PairsAction, type PairsState } from "./engine";
 import "./style.css";
 
 /** そろわなかった2枚を、次の人がめくったあとも見せておく時間（CPU がすぐめくっても見えるように） */
@@ -10,8 +11,7 @@ const LINGER_MS = 1400;
 
 export function Board({ state, myPlayer, onAction, onResign, disabled, playerLabels }: BoardProps<PairsState, PairsAction>) {
   const { cols, rows, cards, owner, open, last } = state;
-  const turn = getTurn(state);
-  const myTurn = !disabled && myPlayer !== null && turn === myPlayer;
+  const { myTurn, frame } = turnFrame({ myPlayer, disabled, playerLabels, onResign }, getTurn(state));
   const scores = scoresOf(state);
 
   // そろわなかった2枚は、しばらく表のまま見せる
@@ -26,7 +26,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
   const hint = open.length === 1 ? "もう1枚めくろう" : "カードを1枚めくろう";
   return (
     <div className="pairs">
-      <PlayerChips labels={playerLabels} myPlayer={myPlayer} turn={turn} scores={scores} unit="組" />
+      <PlayerChips {...frame} scores={scores} unit="組" />
       <div className="board-area">
         <div className="pr-grid" style={{ gridTemplateColumns: `repeat(${cols}, 1fr)`, width: `min(100cqw, 100cqh * ${(cols * 3) / (rows * 4)})` }}>
           {cards.map((face, i) => {
@@ -58,14 +58,10 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
         </div>
       </div>
       <MyBar
-        labels={playerLabels}
-        myPlayer={myPlayer}
-        turn={turn}
+        {...frame}
         scores={scores}
         unit="組"
         hint={hint}
-        canResign={!disabled && !isOver(state)}
-        onResign={() => myPlayer !== null && onResign(myPlayer)}
       />
     </div>
   );

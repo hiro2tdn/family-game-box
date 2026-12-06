@@ -1,14 +1,12 @@
 import { useEffect, useState } from "react";
 import type { BoardProps } from "../../platform/types";
 import { Die } from "../../platform/ui/Die";
-import { GameFrame } from "../../platform/ui/GameFrame";
+import { GameFrame, turnFrame } from "../../platform/ui/GameFrame";
 import { combos, isOver, ROUNDS, TILES, type ShutAction, type ShutState } from "./rules";
 import "./style.css";
 
 export function Board({ state, myPlayer, onAction, onResign, disabled, playerLabels }: BoardProps<ShutState, ShutAction>) {
-  const over = isOver(state);
-  const turn = over ? -1 : state.turn;
-  const myTurn = !disabled && myPlayer !== null && turn === myPlayer;
+  const { myTurn, frame } = turnFrame({ myPlayer, disabled, playerLabels, onResign }, isOver(state) ? -1 : state.turn);
   const [sel, setSel] = useState<number[]>([]);
   useEffect(() => setSel([]), [state.rolls]);
   const target = state.dice.reduce((a, b) => a + b, 0);
@@ -20,14 +18,10 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
   return (
     <GameFrame
       className="shutbox"
-      labels={playerLabels}
-      myPlayer={myPlayer}
-      turn={turn}
+      {...frame}
       scores={state.scores}
       unit="点"
       hint={state.phase === "roll" ? "サイコロを振ってね" : `合計 ${target} になるように、ふたを選んでね`}
-      canResign={!disabled && !over}
-      onResign={() => myPlayer !== null && onResign(myPlayer)}
     >
       <p className="kit-sub">
         {Math.min(ROUNDS, Math.floor(state.turns / state.players) + 1)} / {ROUNDS} 回め　点は少ないほどよい

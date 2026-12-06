@@ -1,6 +1,7 @@
 import type { BoardProps } from "../../platform/types";
+import { turnFrame } from "../../platform/ui/GameFrame";
 import { MyBar, PlayerChips } from "../../platform/ui/PlayerPanel";
-import { getTurn, isOver, lineAt, scoresOf } from "./engine";
+import { getTurn, lineAt, scoresOf } from "./engine";
 import type { BoxesAction, BoxesState } from "./types";
 import "./style.css";
 
@@ -11,8 +12,7 @@ const PAD = 24;
 
 export function Board({ state, myPlayer, onAction, onResign, disabled, playerLabels }: BoardProps<BoxesState, BoxesAction>) {
   const { cols, rows, lines, boxes, last } = state;
-  const turn = getTurn(state);
-  const myTurn = !disabled && myPlayer !== null && turn === myPlayer;
+  const { myTurn, frame } = turnFrame({ myPlayer, disabled, playerLabels, onResign }, getTurn(state));
 
   const scores = scoresOf(state);
   const width = cols * CELL + PAD * 2;
@@ -44,7 +44,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
 
   return (
     <div className="boxes">
-      <PlayerChips labels={playerLabels} myPlayer={myPlayer} turn={turn} scores={scores} unit="個" />
+      <PlayerChips {...frame} scores={scores} unit="個" />
       <div className="board-area">
         <svg
           className="bx-board"
@@ -93,14 +93,10 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
         </svg>
       </div>
       <MyBar
-        labels={playerLabels}
-        myPlayer={myPlayer}
-        turn={turn}
+        {...frame}
         scores={scores}
         unit="個"
         hint="引きたい線をタップ"
-        canResign={!disabled && !isOver(state)}
-        onResign={() => myPlayer !== null && onResign(myPlayer)}
       />
     </div>
   );

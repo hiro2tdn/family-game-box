@@ -1,23 +1,19 @@
 import type { BoardProps } from "../../platform/types";
-import { GameFrame } from "../../platform/ui/GameFrame";
+import { GameFrame, turnFrame } from "../../platform/ui/GameFrame";
 import { PITS, storeOf, storesOf, type MancalaAction, type MancalaState } from "./rules";
 import "./style.css";
 
 export function Board({ state, myPlayer, onAction, onResign, disabled, playerLabels }: BoardProps<MancalaState, MancalaAction>) {
   const turn = state.over ? -1 : state.turn;
-  const myTurn = !disabled && myPlayer !== null && turn === myPlayer;
+  const { myTurn, frame } = turnFrame({ myPlayer, disabled, playerLabels, onResign }, turn);
   const last = state.last;
   return (
     <GameFrame
       className="mancala"
-      labels={playerLabels}
-      myPlayer={myPlayer}
-      turn={turn}
+      {...frame}
       scores={storesOf(state)}
       unit="個"
       hint="たねをまく穴を選んでね"
-      canResign={!disabled && !state.over}
-      onResign={() => myPlayer !== null && onResign(myPlayer)}
     >
       <p className="kit-msg" aria-live="polite">
         {last ? `${playerLabels[last.seat]}がまきました${last.captured ? `。${last.captured}個取った！` : ""}${last.again ? "。倉に入ったのでもう1回！" : ""}` : "たねは 上の行 → 下の行 → また上 と進みます"}
