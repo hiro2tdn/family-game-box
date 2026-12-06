@@ -53,7 +53,7 @@ export function PlayerChips({ labels, myPlayer, turn, scores, unit, actors, note
   const tag = actors ? "考え中" : "今の番";
   const order = myPlayer === null ? othersInTurnOrder(labels.length, null) : [myPlayer, ...othersInTurnOrder(labels.length, myPlayer)];
   return (
-    <ul className="player-chips" aria-label="遊ぶ人">
+    <ul className={"player-chips" + (notes ? " has-notes" : "")} aria-label="遊ぶ人">
       {order.map((s) => (
         <li key={s} className={`player-chip seat-c${s}` + (active(s) ? " is-turn" : "") + (s === myPlayer ? " is-me" : "")}>
           <span className="seat-dot" aria-hidden />
@@ -112,14 +112,23 @@ export function MyBar({ labels, myPlayer, turn, actors, hint, status, canResign,
   );
 }
 
-/** 盤の下にまとめる、遊ぶ人の欄（みんなの札＋番の案内と降参）。ゲームが終わると、番の案内の欄が結果になる（札は最後の点数のまま残る） */
+/**
+ * 盤の下にまとめる、遊ぶ人の欄（みんなの札＋番の案内と降参）。
+ * 欄の高さはいつも同じ（盤の大きさを状況で変えない）。ゲームが終わると、結果が番の案内の欄の位置から上に重なって出る
+ */
 export function PlayerInfo(props: PlayerPanelProps) {
   const result = useResultSlot();
   return (
-    <div className={"player-info" + (result ? " has-result" : "")}>
+    <div className="player-info">
       {/* 終わったら（降参で終わったときも）、だれの番でもない */}
       <PlayerChips {...props} {...(result ? { turn: -1, actors: undefined } : {})} />
-      {result ?? <MyBar {...props} />}
+      <div className="player-info-bar">
+        {/* 結果が出ている間も、番の案内の欄は見えないまま場所を取って、高さを変えない */}
+        <div className={result ? "is-hidden" : undefined} aria-hidden={result ? true : undefined}>
+          <MyBar {...props} />
+        </div>
+        {result && <div className="result-dock">{result}</div>}
+      </div>
     </div>
   );
 }
