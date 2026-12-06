@@ -78,3 +78,8 @@ export const playId = (roomCode: string, seed: number) => `${roomCode}-${seed}`;
 export function byPopularity(games: GameStats[]): GameStats[] {
   return [...games].sort((a, b) => b.plays - a.plays || b.finished - a.finished || a.game.localeCompare(b.game));
 }
+
+/** ゲーム選択の種類の中の順（遊ばれた回数の多い順。同じなら名前の順） */
+export function byPlays<T extends { id: string; name: string }>(games: readonly T[], playsOf: (id: string) => number): T[] {
+  return [...games].sort((a, b) => playsOf(b.id) - playsOf(a.id) || a.name.localeCompare(b.name, "ja"));
+}

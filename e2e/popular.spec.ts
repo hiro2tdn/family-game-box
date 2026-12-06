@@ -1,13 +1,13 @@
 /**
- * ゲーム選択の「人気」：遊ばれた回数の多いゲームが並び、そこから選んで遊べる（docs/spec/screens.md の 2.7・2.8）
+ * ゲーム選択：種類の中は遊ばれた回数の多い順に並び、そこから選んで遊べる（docs/spec/screens.md の 2.7・2.8）
  */
 import { expect, test } from "@playwright/test";
 import { backToList, backToSelect, categoryTab, collectErrors, createRoom, gameTiles, openSelectedGame, startButton } from "./helpers";
 
-test("ゲーム選択の「人気」から、ゲームを選んで始められる", async ({ page, request }) => {
+test("種類の中は遊ばれた回数の多い順で、そこからゲームを選んで始められる", async ({ page, request }) => {
   const errors = collectErrors(page);
-  // リバーシを2人で遊んだことにして、人気に出す（一人で遊んだのは数えない）
-  for (let i = 0; i < 3; i++) {
+  // リバーシを2人で遊んだことにして、種類の中で一番前に出す（一人で遊んだのは数えない）
+  for (let i = 0; i < 5; i++) {
     const res = await request.post("/api/stats/play", {
       data: { id: `e2e-popular-${Date.now()}-${i}`, game: "reversi", humans: 2, cpus: 0 },
     });
@@ -15,7 +15,9 @@ test("ゲーム選択の「人気」から、ゲームを選んで始められ�
   }
 
   await createRoom(page);
-  await categoryTab(page, "人気").click();
+  await expect(categoryTab(page, "人気")).toHaveCount(0);
+  await categoryTab(page, "2人で対戦").click();
+  await expect(gameTiles(page).first()).toContainText("リバーシ");
   await gameTiles(page).filter({ hasText: "リバーシ" }).click();
   // 選んだら、一覧のまま下にゲームの名前と説明が出る
   await expect(page.locator(".lobby-dock-label")).toContainText("リバーシ");
@@ -29,9 +31,9 @@ test("ゲーム選択の「人気」から、ゲームを選んで始められ�
   await startButton(page).click();
   await expect(page.locator(".play-menu").getByRole("button", { name: "ゲーム選択に戻る" })).toBeVisible();
   await backToSelect(page);
-  // ゲームの一覧に戻っても「人気」のまま
+  // ゲームの一覧に戻ると、選んだゲームの種類のまま
   await backToList(page);
-  await expect(categoryTab(page, "人気")).toHaveAttribute("aria-pressed", "true");
+  await expect(categoryTab(page, "2人で対戦")).toHaveAttribute("aria-pressed", "true");
   await expect(gameTiles(page).filter({ hasText: "リバーシ" })).toHaveAttribute("aria-pressed", "true");
   expect(errors).toEqual([]);
 });

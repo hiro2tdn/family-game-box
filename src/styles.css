@@ -576,7 +576,6 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
   .app { padding-top: 24px; }
 }
 /* ゲーム選択の「人気」：順位の数字 */
-.choice-rank { margin-right: 6px; font-family: var(--display); color: var(--p0-ink); }
 /* 「もう一度」のボタン：押す前と後の文字を重ね、広い方の幅に固定する（押しても大きさが変わらない） */
 .again-label { display: inline-grid; white-space: nowrap; }
 .again-label > span { grid-area: 1 / 1; }
