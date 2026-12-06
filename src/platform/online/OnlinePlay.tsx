@@ -1008,8 +1008,8 @@ export function OnlinePlay(props: Props) {
   // CPU の席も「青」などの名前だけ（「（CPU）」は付けない。名前で分かる）
   const labels = matchLabels;
   const nameOf = nameOfMember;
-  // ゲームの画面でも、自分の席は自分の名前で呼ぶ
-  const boardLabels = labels;
+  // ゲームの画面では、自分の席は自分の名前で呼ぶ（「黒」「いぬ」など席の呼び名のゲームでも、自分だけは名前）
+  const boardLabels = labels.map((l, i) => (i === mySeat && !game.usesNames ? nameOfMember(me) : l));
 
   // ゲームの途中で入ってきた人：終わるまで待つ
   if (mySeat === null) {
@@ -1100,10 +1100,10 @@ export function OnlinePlay(props: Props) {
   /** 結果の見出し（「（自分の名前）の勝ち」など） */
   const resultTitle = result ? (
     result.winners ? (
-      <p className={"result-title" + (won ? resultColor(seat) : "")}>{`${labels[seat]}の${won ? "勝ち" : "負け"}`}</p>
+      <p className={"result-title" + (won ? resultColor(seat) : "")}>{`${boardLabels[seat]}の${won ? "勝ち" : "負け"}`}</p>
     ) : (
       <p className={"result-title" + resultColor(result.winner)}>
-        {result.winner === null ? "引き分け" : `${labels[result.winner]}の勝ち`}
+        {result.winner === null ? "引き分け" : `${boardLabels[result.winner]}の勝ち`}
       </p>
     )
   ) : null;
@@ -1181,7 +1181,7 @@ export function OnlinePlay(props: Props) {
   return (
     <section className="play">
       <div className="play-board" style={seatColorStyle(match.colors)}>
-        <SeatNamesContext.Provider value={labels}>
+        <SeatNamesContext.Provider value={boardLabels}>
         <ResultSlotContext.Provider value={{ node: resultPanel, register: registerResultSlot }}>
         <Board
           key={match.session.seed /* 新しいゲーム（「もう一度」も）では画面を作り直し、ゲームの画面が持つ途中の状態を残さない */}

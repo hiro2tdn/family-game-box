@@ -78,7 +78,7 @@ test("2人で遊んで降参すると、盤の下に結果が出て、そろっ�
     await expect(p.getByRole("button", { name: "画面を見る" })).toHaveCount(0);
     await expectFitsWidth(p, "結果");
   }
-  await expect(b.getByRole("region", { name: "結果" })).toContainText(/(いぬ|ねこ)の勝ち/);
+  await expect(b.getByRole("region", { name: "結果" })).toContainText("はなこの勝ち");
   expect(await boardBox(a)).toEqual(before);
 
   // 結果は閉じると1行になり、また開ける（盤の大きさはそのまま）
