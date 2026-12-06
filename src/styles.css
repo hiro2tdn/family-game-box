@@ -436,7 +436,10 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 .result-panel .result-details { margin: -4px 0 10px; }
 .result-panel .button-row { flex-wrap: nowrap; gap: 8px; }
 /* 開く・閉じる（右上の小さなボタン） */
-.result-toggle { position: absolute; top: 4px; right: 6px; width: 36px; height: 36px; border: 0; border-radius: 50%; background: rgba(38, 50, 79, 0.08); font-size: 1rem; font-weight: 800; color: var(--ink); }
+.result-toggle { position: absolute; top: 4px; right: 6px; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: rgba(38, 50, 79, 0.08); color: var(--ink); transition: background-color 0.15s; }
+.result-toggle:active { background: rgba(38, 50, 79, 0.16); }
+/* 閉じたときは上向き（開く）、開いているときは下向き（閉じる） */
+.result-toggle.is-up .result-toggle-icon { transform: rotate(180deg); }
 /* 閉じたとき：番の案内の欄と同じ高さの1行（見出しと「もう一度」）。盤が全部見える */
 .result-panel.is-closed { display: flex; align-items: center; gap: 8px; height: 60px; padding: 0 8px 0 12px; overflow: hidden; box-shadow: none; animation: none; }
 .result-panel.is-closed .result-title { flex: 1; min-width: 0; font-size: 1.1rem; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

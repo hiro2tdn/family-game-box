@@ -1122,7 +1122,9 @@ export function OnlinePlay(props: Props) {
       resultOpen ? (
         <div className="result-panel" role="region" aria-label="結果">
           <button type="button" className="result-toggle" onClick={() => setResultOpen(false)} aria-label="結果を閉じる" title="閉じる">
-            ﹀
+            <svg className="result-toggle-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden>
+              <path d="M6 9.5 L12 15.5 L18 9.5" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
           </button>
           {resultTitle}
           <p className="result-reason">{result.reason}</p>
@@ -1167,8 +1169,10 @@ export function OnlinePlay(props: Props) {
       ) : (
         <div className="result-panel is-closed" role="region" aria-label="結果">
           {resultTitle}
-          <button type="button" className="result-toggle" onClick={() => setResultOpen(true)} aria-label="結果を開く" title="開く">
-            ︿
+          <button type="button" className="result-toggle is-up" onClick={() => setResultOpen(true)} aria-label="結果を開く" title="開く">
+            <svg className="result-toggle-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden>
+              <path d="M6 9.5 L12 15.5 L18 9.5" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
           </button>
         </div>
       )
