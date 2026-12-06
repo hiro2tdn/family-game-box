@@ -1,7 +1,7 @@
 # Development rules
 
 - Specs: overall (rooms, connection, screen flow) in `docs/spec.md` (an index; the content is split by section into `docs/spec/` — read only the section files you need). Per game in `docs/games/<id>.md` (most 2–4 player games are grouped by category in `docs/games/<category>.md`; cards are `cards-party.md`). When a change affects the spec, update the matching spec file too
-- Docs are written in English. Quote on-screen text exactly as it appears, in Japanese (e.g. 「もう一度」)
+- Docs are written in English only, including on-screen text (write it in English, e.g. "Play again")
 - Make a branch and a PR for every change (never push directly to main)
 - When all PR checks pass, Claude may merge it right away (GitHub Actions `test`, `lint`, `e2e` and Cloudflare `Workers Builds: family-game-box` — all of them)
 - If even one check fails or is unfinished, do not merge. Same when the cause is not the code (settings etc.): tell the user and wait
@@ -9,15 +9,15 @@
 - For a PR that changes looks or behavior, open the preview URL in a browser before merging and check it (at phone width 375px)
 - Talk with the user in Japanese, in plain words from the user's point of view
 - On-screen text: don't write everything in hiragana; words normally written in kanji (選ぶ・残り・全部・一番・同じ・最後・隣・縦・横・枚・個 etc.) use kanji. Exceptions that stay hiragana: the hiragana words of the word games (`src/platform/kit/words.ts`), いぬ／ねこ, むぎお, and sound words like ころころ
-- On-screen text uses the same generic words in every game (board games like shogi or reversi, and races too): 「対局」→「ゲーム」, 「投了」→「降参」, 「盤面を見る」→「画面を見る」, 「指し手」→「操作」, 「局面」→「状態」・「並び」. Stamps, 「もう一度」, the result screen etc. are shared platform features (`src/platform/online/OnlinePlay.tsx`), never built per game
+- On-screen text uses the same generic words in every game (board games like shogi or reversi, and races too): 「対局」→「ゲーム」, 「投了」→「降参」, 「盤面を見る」→「画面を見る」, 「指し手」→「操作」, 「局面」→「状態」・「並び」. Stamps, "Play again", the result screen etc. are shared platform features (`src/platform/online/OnlinePlay.tsx`), never built per game
 
 # Project essentials
 
-- 「ファミリーゲームボックス」: a collection of online multiplayer mini-games played only within the family. Play is only online, each person on their own phone (no single-device mode)
+- "Family Game Box": a collection of online multiplayer mini-games played only within the family. Play is only online, each person on their own phone (no single-device mode)
 - Production: https://family-game-box.hiro2tdn.workers.dev/ (a push to main auto-deploys via Workers Builds)
 - PR preview: `https://<branch name with / replaced by ->-family-game-box.hiro2tdn.workers.dev/` (e.g. `feat/game-guide` → `feat-game-guide-family-game-box…`). Each preview has its own Durable Objects, separate from production (3 per preview; the free plan allows 100 per account. Closing a PR makes `.github/workflows/cleanup-preview.yml` delete that preview, using the secret `CLOUDFLARE_API_TOKEN`)
-- First game 「いぬねこ将棋」: rules in `docs/games/inuneko.md`
-- The dog team's king 「むぎお」 is the user's own dog (an apricot Maltipoo). Never change its name or look
+- First game Inuneko Shogi (`inuneko`): rules in `docs/games/inuneko.md`
+- The dog team's king "Mugio" is the user's own dog (an apricot Maltipoo). Never change its name or look
 
 # Code map
 
@@ -28,15 +28,15 @@
   - `ui/`: shared parts for game screens (resign button `ResignButton`, choice button row `ChoiceGroup`, die picture `Die`, stamp pictures `stamps/` (one picture per stamp), player area usable with 3+ players `PlayerPanel` (`PlayerChips`, `MyBar`)). Seat colors are `--seat0`–`--seat5` in `styles.css`. During a game the platform replaces them with the color each seat's person chose (`--color0`–`7`), so games just use the seat-number colors
   - `random.ts`: seeded random `seededRandom`, `mixSeed`, shuffle `shuffled`, die roll `dieRoll` (all deterministic)
   - `ranking.ts`: result and ranking for most (or fewest) points wins, `rankResult`
-  - `back.ts`: makes the phone/browser "back" act like the 「‹」 back button in the bottom menu (never leaves the site while in a room)
+  - `back.ts`: makes the phone/browser "back" act like the "‹" back button in the bottom menu (never leaves the site while in a room)
   - `session.ts`: a game = start options + seed + history. `replay` rebuilds the state from the history
-  - `online/OnlinePlay.tsx`: screens after entering a room (game select ⇄ in game). There are 3 screens 「トップ」「ゲーム選択」「ゲーム中」, moving only one step at a time; game select is split into 「ゲームの一覧」 and 「ゲームの画面」 (description, settings, start) — `docs/spec/screens.md` 2.7. The result screen, stamps and 「もう一度」 (starts when everyone presses it) also live here, shared by all games
+  - `online/OnlinePlay.tsx`: screens after entering a room (game select ⇄ in game). There are 3 screens "Top", "Game select", "In game", moving only one step at a time; game select is split into "Game list" and "Game page" (description, settings, start) — `docs/spec/screens.md` 2.7. The result screen, stamps and "Play again" (starts when everyone presses it) also live here, shared by all games
   - `online/link.ts`: WebSocket to the room and WebRTC (DataChannel). Star topology: everyone connects to the relay (hub; chosen by the room server and handed over when it leaves). Rooms hold up to 4. The hub is only a behind-the-scenes relay; everyone in the room sees and can do the same things
   - `online/sync.ts`: message types and sync rules (pure functions, tested)
 - `src/worker/`: Cloudflare Worker (`/api/rooms` (GET lists rooms; `room-index.ts`), `/api/rooms/:code/ws`, `/api/ice`, `/api/stats` (play counts)) and the room Durable Object (`room.ts`). The room server knows nothing about games
-- Play counts (`docs/spec/screens.md` 2.8): stored by Durable Object `src/worker/stats.ts`, types and rules in `src/shared/stats.ts`, reported from the browser by `src/platform/stats.ts`, the 「人気」 tab in game select is in `src/platform/online/OnlinePlay.tsx`
+- Play counts (`docs/spec/screens.md` 2.8): stored by Durable Object `src/worker/stats.ts`, types and rules in `src/shared/stats.ts`, reported from the browser by `src/platform/stats.ts`, the "Popular" tab in game select is in `src/platform/online/OnlinePlay.tsx`
 - `src/shared/room-protocol.ts`: types shared by Worker and browser
-- `src/characters/`: original pictures of the family characters (むぎお, 豆柴, マンチカン). Any game uses them via `CHARACTER_ICONS`
+- `src/characters/`: original pictures of the family characters (Mugio, Shiba, Munchkin). Any game uses them via `CHARACTER_ICONS`
 - All pictures are original SVG (no emoji). Pictures used by one game only go in `src/games/<id>/art/`, gathered in `src/games/<id>/art.ts`
 - `src/styles.css`: shared styles. Per-game styles in `src/games/<id>/style.css` (imported by `Board.tsx`)
 - `src/games/<id>/`: per-game code. The game list (name, id, spec) and per-category code conventions (seat counts, CPU, parts used) are in `docs/games/README.md`
@@ -61,7 +61,7 @@
 
 A new 2-player game uses the same form (`rules.ts` + `Board`) with `...duoRules()` instead of `...partyRules()` (CPU can be built with `searchBest`).
 
-いぬねこ将棋 and リバーシ implement `GameModule` directly: `Board` orients itself to `myPlayer` (own seat) and places the turn display and resign button (`ResignButton` with `onResign`; omit in games without resigning) on the player's own side. Start option choices can be built with `ChoiceGroup`.
+`inuneko` and `reversi` implement `GameModule` directly: `Board` orients itself to `myPlayer` (own seat) and places the turn display and resign button (`ResignButton` with `onResign`; omit in games without resigning) on the player's own side. Start option choices can be built with `ChoiceGroup`.
 
 Common rules: rules must be deterministic (randomness from the seed). Don't make similar games. The game count is kept at 100 (to add one, replace a similar or boring one). Screens fit a portrait phone (375px).
 
@@ -71,7 +71,7 @@ Common rules: rules must be deterministic (randomness from the seed). Don't make
 - Before making a PR run `npm test`, `npm run lint`, `npm run typecheck`, `npm run e2e` (e2e too when looks or behavior change). Package versions are pinned by `package-lock.json` (install with `npm ci`; use `npm install` only when adding/upgrading a package, and commit `package-lock.json` with it). This environment has Playwright's browser installed (don't run `npx playwright install`; upgrading `@playwright/test` breaks the match with the installed browser)
 - Screens can first be checked locally with `npm run e2e` (the room server runs too). Still check on the PR preview URL as before
 - Multiplayer can be tried in several tabs of one browser. Tabs share localStorage, so in each joining tab first open `/api/ice`, run `localStorage.removeItem('kazoku-game-box:play')`, then open the invite link (`/?room=1234`) (every time, per joining tab). Otherwise it re-enters as the creator or another participant
-- When a connection with the same role comes from another tab, the old one stops with 「別の画面で開かれています」 (as specified)
+- When a connection with the same role comes from another tab, the old one stops with "Opened on another screen" (as specified)
 - Right after a deploy, cached old HTML can make JS 404. If the room screen file is missing the page reloads once automatically; if that still fails, reopen with `?v=<commit>` on the URL
 - Workers Builds occasionally fails transiently (e.g. a package version just published to npm can't be downloaded yet). If it doesn't look like a code problem, retry with an empty commit. Don't retry repeatedly while the cause persists; retry after it's resolved (e.g. once npm serves it)
 

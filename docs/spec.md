@@ -1,11 +1,11 @@
-# ファミリーゲームボックス spec
+# Family Game Box spec
 
 ## 1. Overview
 
 - Build a **collection of online multiplayer mini-games (a platform)** played only within the family
 - Not one game: structured so games can be added later. Play is online only, each person on their own phone
 - Opponents are family only. No features for gathering strangers (matchmaking, rankings etc.)
-- The platform is named 「ファミリーゲームボックス」
+- The platform is named "Family Game Box"
 
 ## 2. Platform
 

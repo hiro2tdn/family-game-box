@@ -1,4 +1,4 @@
-# ファミリーゲームボックス spec: sync, tech stack, disconnection
+# Family Game Box spec: sync, tech stack, disconnection
 
 Spec index: [../spec.md](../spec.md). Section numbers match the index.
 
@@ -8,14 +8,14 @@ Spec index: [../spec.md](../spec.md). Section numbers match the index.
 - Everyone in the room sees the same screen and can do the same things. No distinction between the room creator and those who joined later
 - Room member numbers: 0–3. On entering, a member takes the smallest free number (the creator is 0)
 - Topology is a star with the relay (hub) at the center. The hub is purely a behind-the-scenes relay for communication: not shown on screen, and it grants no extra abilities. Others connect directly only to the hub, and the hub's copy is authoritative. Actions sent by others are validated by the hub and relayed to the rest (on mismatch the hub sends back the whole game). Game selection, game start and returning to game select are likewise synced to everyone through the hub
-- The room server chooses the hub. The first to enter becomes the hub; when that person leaves via 「部屋を出る」 or is disconnected for 15s without returning, it is handed to the connected member with the smallest number (the server tells everyone via `hub` and they reconnect). A former hub who comes back joins as an ordinary member
+- The room server chooses the hub. The first to enter becomes the hub; when that person leaves via "Leave room" or is disconnected for 15s without returning, it is handed to the connected member with the smallest number (the server tells everyone via `hub` and they reconnect). A former hub who comes back joins as an ordinary member
 - The hub tells the others the list of currently connected members (including the hub)
 - Only one history entry (action or resignation) is sent at a time; the full state is never sent
 - Every device rebuilds the same state from "initial state + action history" (game modules must be deterministic; games using randomness include the seed in the initial state)
 - Only on reconnection does the side still connected send the full current state to restore it. Concretely, right after the hub and another member connect they exchange "history length and seed"; if it's the same game the side with the longer history, and if it's a different game the hub, resends the whole session (start options + seed + history)
 - If a received action conflicts with the local history, request a full resend. Actions carry which game they belong to (seed); actions of a different game are not added (the hub sends back the current game; others request a resend)
-- Actions (including resignations) after the game is decided are not added to the history — e.g. other players' position updates arriving in ころころレース after someone finished. Adding them would only grow the history and re-show the result screen
-- In games where everyone moves at once (ころころレース), two actions sent almost simultaneously can land on the same history position. If the hub has a different action at the same position (`classifyEntry` conflict), it appends that action to the end of the history and sends it to everyone, and sends the whole game back to the sender to align order. Others request a full resend when an action from the hub differs from their local one at the same position. Neither action is lost
+- Actions (including resignations) after the game is decided are not added to the history — e.g. other players' position updates arriving in `tilt` after someone finished. Adding them would only grow the history and re-show the result screen
+- In games where everyone moves at once (`tilt`), two actions sent almost simultaneously can land on the same history position. If the hub has a different action at the same position (`classifyEntry` conflict), it appends that action to the end of the history and sends it to everyone, and sends the whole game back to the sender to align order. Others request a full resend when an action from the hub differs from their local one at the same position. Neither action is lost
 - Implementation: `src/platform/online/` (connection link.ts, sync rules sync.ts, screens OnlinePlay.tsx)
 
 ## 2.3 Tech stack
@@ -37,12 +37,12 @@ Spec index: [../spec.md](../spec.md). Section numbers match the index.
 
 ## 2.5 Disconnection and reconnection
 
-- If someone disconnects during a game, others' screens show 「〇〇の再接続を待っています」 (wait while even one participant is not connected)
+- If someone disconnects during a game, others' screens show "Waiting for X to reconnect" (wait while even one participant is not connected)
 - The disconnected side automatically tries to reconnect using room info kept in the browser (room code and a passphrase for re-entering with the same role). Reloading also returns to the same room and role
 - On reconnection, the side still connected resends the whole current state to restore it
-- If not restored within 60s the game ends (remaining seconds are shown). Even after the end is shown, if the person comes back before anyone presses 「ゲーム選択に戻る」, play continues from where it was
-- If everyone went back to game select while disconnected (「ゲーム選択に戻る」 doesn't reach disconnected members), the returning member also moves to game select. The old game is not resent to pull everyone back. The hub remembers seeds of games it left (returned to game select / started the next game) and sends 「ゲーム選択に戻る」 to anyone coming back with such a game (`hostHelloReply`). For a game unknown to the hub (e.g. right after a hub change), it has the game sent and continues as before
-- The disconnected person's own screen shows 「通信が途切れました。つなぎ直しています…」 (or 「部屋の人とつなぎ直しています…」 when connected to the room but not directly to the hub). The same text is shown in game select
+- If not restored within 60s the game ends (remaining seconds are shown). Even after the end is shown, if the person comes back before anyone presses "Back to game select", play continues from where it was
+- If everyone went back to game select while disconnected ("Back to game select" doesn't reach disconnected members), the returning member also moves to game select. The old game is not resent to pull everyone back. The hub remembers seeds of games it left (returned to game select / started the next game) and sends "Back to game select" to anyone coming back with such a game (`hostHelloReply`). For a game unknown to the hub (e.g. right after a hub change), it has the game sent and continues as before
+- The disconnected person's own screen shows "Connection lost. Reconnecting…" (or "Reconnecting to the room members…" when connected to the room but not directly to the hub). The same text is shown in game select
 - Phones can look "still connected" after the screen turns off or the app is switched, so liveness is checked (implemented in `src/platform/online/link.ts`)
   - Direct connection (DataChannel): checked every 4s; if nothing arrives for 15s it's considered dead. The hub re-offers; others ask the hub via the room to reconnect
   - Room WebSocket: checked every 20s; reconnect immediately if no reply within 5s (the room server replies automatically)
