@@ -48,6 +48,7 @@ To show popular games, count how many times games are played. Nothing identifyin
 
 - The id of one game is "roomcode-seed" (`playId`). The same id reported many times counts once
 - Plays: the browser of whoever started the game with "Start" or "Play again" (for "Play again", the hub) reports via `POST /api/stats/play` (game, number of people, number of CPU)
+- Games played alone (only 1 person, with or without CPUs) are not counted: they are not reported, and the totals leave out any such plays stored earlier
 - Finished plays: when the result appears, browsers in the room report via `POST /api/stats/finish`. The difference from plays is the number quit before a decision
 - Game select's "Popular" uses `GET /api/stats` (per game plays and finished plays, most played first), read every time you enter a room
 - Failing to report doesn't hinder play, so failures show nothing on screen
