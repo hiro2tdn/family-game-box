@@ -780,7 +780,7 @@ export function OnlinePlay(props: Props) {
       setLobby(l);
       share({ t: "lobby", lobby: l });
     };
-    // 「あなたが○○」を、部屋にいる人のうち番号の小さい人を基準にした席に直す（2人までのときだけ使う。assignSeats と同じ基準）
+    // 「自分が○○」を、部屋にいる人のうち番号の小さい人を基準にした席に直す（2人までのときだけ使う。assignSeats と同じ基準）
     const iAmFirst = roster.length === 0 || roster[0] === me;
     const pickMySeat = (mySeat: number | "random"): HostSeatChoice =>
       mySeat === "random" ? "random" : ((iAmFirst ? mySeat : 1 - mySeat) as 0 | 1);
@@ -805,7 +805,7 @@ export function OnlinePlay(props: Props) {
 
     // 自分の色を選ぶ段（押して開く必要はない。ほかの人が使っている色は、その人の名前の1文字目を出して選べなくする）
     const colorChoices = (
-      <div className="color-choices" role="group" aria-label="あなたの色">
+      <div className="color-choices" role="group" aria-label="自分の色">
         {COLOR_NAMES.map((name, c) => {
           // 部屋のほかの人が使っている色（中継役が変わってつなぎ直している間も、選べないままにする）
           const owner = memberColors.findIndex((x, m) => m !== me && x === c);
@@ -833,11 +833,11 @@ export function OnlinePlay(props: Props) {
         {online && (
           <div className="lobby-section lobby-me">
             <div className="lobby-me-row">
-              <span className="lobby-label">あなたの名前と色</span>
+              <span className="lobby-label">名前と色</span>
               <input
                 className="name-input"
                 type="text"
-                aria-label="あなたの名前"
+                aria-label="名前"
                 value={myName}
                 maxLength={NAME_MAX * 2}
                 placeholder={DEFAULT_NAMES[me % DEFAULT_NAMES.length]}
@@ -867,7 +867,7 @@ export function OnlinePlay(props: Props) {
                 <li key={m} className={"member-chip" + (m === me ? " is-me" : "")}>
                   <span className="member-dot" style={dotStyle(colorOfMember(m))} aria-hidden />
                   <span className="member-chip-name">{nameOfMember(m)}</span>
-                  {m === me && <small>あなた</small>}
+                  {m === me && <small>自分</small>}
                 </li>
               ))}
             </ul>
@@ -946,7 +946,7 @@ export function OnlinePlay(props: Props) {
               <h2 className="setup-heading">このゲームの設定</h2>
               {canPickSeat && (
                 <ChoiceGroup<number | "random">
-                  legend={lobbyGame.seatLabel ?? "あなたのチーム"}
+                  legend={`${nameOfMember(me)}の${lobbyGame.seatLabel ?? "チーム"}`}
                   choices={([0, 1, "random"] as const).map((s) => ({ value: s, label: s === "random" ? "ランダム" : labels[s] }))}
                   value={mySeatChoice}
                   onChange={(s) => change({ ...lobby, hostSeat: pickMySeat(s) })}
@@ -1008,8 +1008,8 @@ export function OnlinePlay(props: Props) {
   // CPU の席も「青」などの名前だけ（「（CPU）」は付けない。名前で分かる）
   const labels = matchLabels;
   const nameOf = nameOfMember;
-  // ゲームの画面では、自分の席の呼び名は「あなた」（自分の名前をわざわざ出さない）
-  const boardLabels = labels.map((l, i) => (i === mySeat ? "あなた" : l));
+  // ゲームの画面でも、自分の席は自分の名前で呼ぶ
+  const boardLabels = labels;
 
   // ゲームの途中で入ってきた人：終わるまで待つ
   if (mySeat === null) {
@@ -1097,13 +1097,13 @@ export function OnlinePlay(props: Props) {
   const resultColor = (s: number | null) => (s === null || playerCount(match.session) !== 2 ? "" : ` result-p${s}`);
 
   /** 結果（勝ち負け・もう一度したい人・スタンプ）。盤の下の遊ぶ人の欄と同じ枠に出す */
-  /** 結果の見出し（「あなたの勝ち」など） */
+  /** 結果の見出し（「（自分の名前）の勝ち」など） */
   const resultTitle = result ? (
     result.winners ? (
-      <p className={"result-title" + (won ? resultColor(seat) : "")}>{won ? "あなたの勝ち" : "あなたの負け"}</p>
+      <p className={"result-title" + (won ? resultColor(seat) : "")}>{`${labels[seat]}の${won ? "勝ち" : "負け"}`}</p>
     ) : (
       <p className={"result-title" + resultColor(result.winner)}>
-        {result.winner === null ? "引き分け" : won ? "あなたの勝ち" : `${labels[result.winner]}の勝ち`}
+        {result.winner === null ? "引き分け" : `${labels[result.winner]}の勝ち`}
       </p>
     )
   ) : null;
@@ -1143,7 +1143,7 @@ export function OnlinePlay(props: Props) {
                 return (
                   <li key={m} className={yes ? "is-yes" : ""}>
                     <span className="member-dot" style={dotStyle(colorOfMember(m))} aria-hidden />
-                    <span className="again-name">{m === me ? "あなた" : nameOf(m)}</span>
+                    <span className="again-name">{nameOf(m)}</span>
                     <span className="again-state">{yes ? "もう一度！" : "まだ"}</span>
                     {st && (
                       <span key={st.key} className="again-stamp" title={STAMPS[st.stamp].text}>

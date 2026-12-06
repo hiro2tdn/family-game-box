@@ -25,7 +25,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
       onResign={() => myPlayer !== null && onResign(myPlayer)}
     >
       <p className="kit-sub">
-        {state.step} / {MAX_STEPS} 歩{myPlayer !== null && state.outAt[myPlayer] >= 0 ? "　あなたはアウト。見ていてね" : ""}
+        {state.step} / {MAX_STEPS} 歩{myPlayer !== null && state.outAt[myPlayer] >= 0 ? `　${playerLabels[myPlayer]}はアウト。見ていてね` : ""}
       </p>
       <GridBoard
         cols={G.cols}

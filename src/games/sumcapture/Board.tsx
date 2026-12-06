@@ -40,7 +40,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
           </button>
         </div>
       )}
-      <p className="kit-sub">あなたの手札</p>
+      <p className="kit-sub">{myPlayer !== null ? playerLabels[myPlayer] : ""}の手札</p>
       <CardRow ids={myPlayer !== null ? state.hands[myPlayer] : []} cardOf={card} can={() => myTurn} picked={hand !== null ? [hand] : []} onPick={(id) => { setHand(id); setTake([]); }} />
     </GameFrame>
   );

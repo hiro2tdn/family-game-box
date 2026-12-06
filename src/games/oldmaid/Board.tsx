@@ -31,7 +31,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
           </div>
         </div>
       )}
-      <p className="kit-sub">あなたの手札</p>
+      <p className="kit-sub">{myPlayer !== null ? playerLabels[myPlayer] : ""}の手札</p>
       <CardRow ids={mine} cardOf={face} isJoker={(id) => id === JOKER} />
     </GameFrame>
   );

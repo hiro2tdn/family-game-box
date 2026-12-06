@@ -81,7 +81,7 @@ export function lineThrough(cells: number[][], r: number, c: number): [number, n
 
 export function applyAction(state: ConnectState, action: ConnectAction, player: number): ApplyResult<ConnectState> {
   if (state.end) return { ok: false, reason: "ゲームはもう終わっています" };
-  if (player !== state.turn) return { ok: false, reason: "まだあなたの番ではありません" };
+  if (player !== state.turn) return { ok: false, reason: "まだ番ではありません" };
   const col = action?.type === "drop" ? action.col : -1;
   if (!Number.isInteger(col) || col < 0 || col >= COLS) return { ok: false, reason: "そこには落とせません" };
   if (!firstOk(state, col)) return { ok: false, reason: "最初の1個は、真ん中の列には落とせません" };

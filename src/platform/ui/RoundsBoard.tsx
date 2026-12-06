@@ -9,7 +9,7 @@ export interface RoundsView<X> {
   /** ボタンを何列に並べるか（省略は3） */
   columns?: number;
   /** ゲームごとの状態の見せ方（場の数・手札など。任意） */
-  extra?(s: RoundsState<X>, myPlayer: number | null): ReactNode;
+  extra?(s: RoundsState<X>, myPlayer: number | null, labels: string[]): ReactNode;
   /** 自分の欄に出す案内（任意） */
   hint?(s: RoundsState<X>, myPlayer: number): string;
   /** 席ごとのメモ（任意） */
@@ -62,7 +62,7 @@ export function makeRoundsBoard<X>(spec: RoundsSpec<X>, view: RoundsView<X>) {
             <p className="kit-msg">{last.note}</p>
           </div>
         )}
-        {view.extra?.(state, myPlayer)}
+        {view.extra?.(state, myPlayer, playerLabels)}
         {!over && myPlayer !== null && (
           mine !== null ? (
             <p className="kit-lead">

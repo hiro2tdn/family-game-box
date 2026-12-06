@@ -149,7 +149,7 @@ function decided(s: PaintState, owner: number[]): boolean {
 
 export function applyAction(s: PaintState, action: PaintAction, player: number): ApplyResult<PaintState> {
   if (s.over) return { ok: false, reason: "ゲームはもう終わっています" };
-  if (player !== s.turn) return { ok: false, reason: "まだあなたの番ではありません" };
+  if (player !== s.turn) return { ok: false, reason: "まだ番ではありません" };
   const color = action?.type === "paint" ? action.color : -1;
   if (!choices(s, player).includes(color)) return { ok: false, reason: "その色は選べません" };
   const colors = s.colors.map((c, i) => (s.owner[i] === player ? color : c));

@@ -92,7 +92,7 @@ export const isOver = (s: CardsState) => s.winner >= 0 || s.stuck;
 
 export function applyAction(s: CardsState, action: CardsAction, player: number): ApplyResult<CardsState> {
   if (isOver(s)) return { ok: false, reason: "ゲームはもう終わっています" };
-  if (player !== s.turn) return { ok: false, reason: "まだあなたの番ではありません" };
+  if (player !== s.turn) return { ok: false, reason: "まだ番ではありません" };
   const next = (player + 1) % s.players;
   if (action?.type === "play") {
     const id = action.card;

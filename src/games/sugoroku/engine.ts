@@ -93,7 +93,7 @@ export function cellAt(s: { cols: number; rows: number }, i: number): { r: numbe
 
 export function applyAction(s: SugorokuState, action: SugorokuAction, player: number): ApplyResult<SugorokuState> {
   if (s.winner >= 0) return { ok: false, reason: "ゲームはもう終わっています" };
-  if (player !== s.turn) return { ok: false, reason: "まだあなたの番ではありません" };
+  if (player !== s.turn) return { ok: false, reason: "まだ番ではありません" };
   if (action?.type !== "roll") return { ok: false, reason: "その操作はできません" };
   const die = dieRoll(s.seed, s.rolls);
   const goal = s.length - 1;

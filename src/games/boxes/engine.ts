@@ -79,7 +79,7 @@ export function createInitialState(options: BoxesOptions, players: number, names
 
 export function applyAction(state: BoxesState, action: BoxesAction, player: number): ApplyResult<BoxesState> {
   if (isOver(state)) return { ok: false, reason: "ゲームはもう終わっています" };
-  if (player !== state.turn) return { ok: false, reason: "まだあなたの番ではありません" };
+  if (player !== state.turn) return { ok: false, reason: "まだ番ではありません" };
   const line = action?.type === "line" ? action.line : -1;
   if (!Number.isInteger(line) || line < 0 || line >= state.lines.length) return { ok: false, reason: "そこには引けません" };
   if (state.lines[line] >= 0) return { ok: false, reason: "その線はもう引いてあります" };

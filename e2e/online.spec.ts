@@ -18,8 +18,8 @@ test("2人で同じ部屋に入り、一緒に始めて、そろってゲーム�
   await expect(b.getByRole("button", { name: "次へ", exact: true })).toBeVisible({ timeout: 30_000 });
 
   // 名前を入れると、相手の画面にも出る
-  await b.getByLabel("あなたの名前").fill("はなこ");
-  await b.getByLabel("あなたの名前").press("Enter");
+  await b.getByLabel("名前", { exact: true }).fill("はなこ");
+  await b.getByLabel("名前", { exact: true }).press("Enter");
   await expect(a.getByText("はなこ")).toBeVisible({ timeout: 30_000 });
 
   // 1人が「始める」を押すと、2人ともゲームの画面になる（最初に選ばれているゲーム）
@@ -55,8 +55,8 @@ test("2人で遊んで降参すると、盤の下に結果が出て、そろっ�
   await b.goto("/");
   await b.getByRole("button", { name: new RegExp(`部屋 ${code}`) }).click();
   await expect(b.getByRole("button", { name: "次へ", exact: true })).toBeVisible({ timeout: 30_000 });
-  await b.getByLabel("あなたの名前").fill("はなこ");
-  await b.getByLabel("あなたの名前").press("Enter");
+  await b.getByLabel("名前", { exact: true }).fill("はなこ");
+  await b.getByLabel("名前", { exact: true }).press("Enter");
   await expect(a.getByText("はなこ")).toBeVisible({ timeout: 30_000 });
 
   await openSelectedGame(a);
@@ -78,7 +78,7 @@ test("2人で遊んで降参すると、盤の下に結果が出て、そろっ�
     await expect(p.getByRole("button", { name: "画面を見る" })).toHaveCount(0);
     await expectFitsWidth(p, "結果");
   }
-  await expect(b.getByRole("region", { name: "結果" })).toContainText("あなたの勝ち");
+  await expect(b.getByRole("region", { name: "結果" })).toContainText(/(いぬ|ねこ)の勝ち/);
   expect(await boardBox(a)).toEqual(before);
 
   // 結果は閉じると1行になり、また開ける（盤の大きさはそのまま）

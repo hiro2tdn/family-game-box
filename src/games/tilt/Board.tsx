@@ -786,7 +786,7 @@ export function Board({ state, myPlayer, onAction, disabled, playerLabels }: Boa
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         for (const t of tags) {
-          const text = t.mine ? "あなた" : s.names[t.seat];
+          const text = s.names[t.seat];
           const tw = ctx.measureText(text).width + 10;
           const x = Math.max(tw / 2 + 2, Math.min(w - tw / 2 - 2, t.x));
           const y = Math.max(10, t.y - 8);
@@ -827,7 +827,7 @@ export function Board({ state, myPlayer, onAction, disabled, playerLabels }: Boa
   };
 
   const readyCount = state.ready.filter((r) => r).length;
-  const name = (i: number) => (i === me ? "あなた" : state.names[i]);
+  const name = (i: number) => state.names[i];
   let status: string;
   if (!started) status = n > 1 ? `準備OK ${readyCount}/${n}` : "準備してね";
   else if (phase === "count") status = "よーい…";
