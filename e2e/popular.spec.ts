@@ -62,5 +62,10 @@ test("結果の画面の評価は、1回のゲームにつき1つ（後から来
   await categoryTab(page, "2人で対戦").click();
   await gameTiles(page).filter({ hasText: "リバーシ" }).click();
   await expect(page.locator(".lobby-dock-label .rating-count")).toBeVisible();
+  // ゲームの一覧のボタンと、ゲームの画面（説明）にも出る（表示だけ。押すボタンはない）
+  await expect(gameTiles(page).filter({ hasText: "リバーシ" }).locator(".rating-count")).toBeVisible();
+  await openSelectedGame(page);
+  await expect(page.locator(".game-guide-name .rating-count")).toBeVisible();
+  await expect(page.locator(".rating-btn")).toHaveCount(0);
   expect(errors).toEqual([]);
 });

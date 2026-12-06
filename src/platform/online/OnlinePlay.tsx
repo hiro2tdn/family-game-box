@@ -933,7 +933,10 @@ export function OnlinePlay(props: Props) {
                     {rank > 0 && <span className="choice-rank">{rank}</span>}
                     {g.name}
                   </span>
-                  <span className="game-tile-note">{note}</span>
+                  <span className="game-tile-note">
+                    {note}
+                    <RatingCount stats={stats?.get(g.id)} />
+                  </span>
                 </button>
               ))}
             </div>
@@ -963,7 +966,7 @@ export function OnlinePlay(props: Props) {
       <section className="play lobby">
         {members(false)}
         <div className="lobby-body">
-          <GameGuide key={lobbyGame.id} game={lobbyGame} note={playersNote(lobbyGame)} />
+          <GameGuide key={lobbyGame.id} game={lobbyGame} note={playersNote(lobbyGame)} extra={<RatingCount stats={stats?.get(lobbyGame.id)} />} />
           {hasSettings && (
             <div className="lobby-settings">
               <h2 className="setup-heading">このゲームの設定</h2>
