@@ -310,6 +310,9 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 .result-details li + li { margin-top: 4px; }
 /* 結果：もう一度したい人と、スタンプ */
 .result { max-height: calc(100% - 8px); overflow-y: auto; }
+/* ゲーム中の「遊び方」：結果より手前に、盤に重ねる */
+.result.guide-sheet { z-index: 12; padding: 6px 6px 14px; text-align: left; }
+.guide-sheet .button-row { position: sticky; bottom: -14px; justify-content: center; padding: 8px 0 14px; margin-bottom: -14px; background: var(--surface); }
 .again-list { display: flex; flex-direction: column; gap: 4px; margin: -6px 0 12px; padding: 0; list-style: none; font-size: 0.85rem; text-align: left; }
 .again-list li { display: flex; align-items: center; gap: 6px; min-height: 34px; padding: 4px 10px; border-radius: 10px; background: rgba(38, 50, 79, 0.06); }
 .again-list li.is-yes { background: #e3f4e1; }
@@ -376,6 +379,10 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 .play-menu .menu-back:disabled { opacity: 0.4; }
 /* 進むボタン（「次へ」「始める」）は右に大きく */
 .play-menu .menu-forward { flex: 0 1 180px; min-width: 0; min-height: 52px; font-size: 1.05rem; }
+/* ゲーム中の「遊び方」（戻るボタンの隣に小さく） */
+.play-menu .menu-guide { flex: none; width: 32px; height: 32px; padding: 0; display: grid; place-items: center; border-radius: 50%; border: 2px solid currentColor; font-weight: 700; font-size: 1rem; color: var(--p1-ink); text-decoration: none; }
+.play-menu:has(.menu-guide) { gap: 6px; }
+.play-menu:has(.menu-guide) .online-status { margin-left: auto; font-size: 0.78rem; }
 .play-menu:has(.menu-back) .online-status { justify-content: flex-end; text-align: right; }
 
 /* 指せない手などのお知らせ：上下両向きに出して、少しで消える */
