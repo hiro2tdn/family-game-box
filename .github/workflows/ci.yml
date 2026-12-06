@@ -14,7 +14,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version-file: .node-version
-      - run: npm install
+          cache: npm
+      # package-lock.json のとおりに入れる（いつ動かしても同じ版になる）
+      - run: npm ci
       - run: npm test
       - run: npm run build
 
@@ -26,7 +28,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version-file: .node-version
-      - run: npm install
+          cache: npm
+      # package-lock.json のとおりに入れる（いつ動かしても同じ版になる）
+      - run: npm ci
       - run: npm run lint
 
   # 画面の確認（Playwright）：部屋のサーバーを手元で動かし、スマホの幅で全部のゲームと2人の対戦を試す
@@ -37,7 +41,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version-file: .node-version
-      - run: npm install
+          cache: npm
+      # package-lock.json のとおりに入れる（いつ動かしても同じ版になる）
+      - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm run e2e
       # 失敗したときに、どの画面でどうなったかを見られるように残す

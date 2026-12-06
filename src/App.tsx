@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
+import { loadOrReload } from "./platform/lazy";
 import { createRoom } from "./platform/online/link";
-import { OnlinePlay, validMatch, type OnlineSave } from "./platform/online/OnlinePlay";
+import type { OnlineSave } from "./platform/online/OnlinePlay";
 import type { AnyGameModule } from "./platform/types";
 import { isRoomCode, MAX_MEMBERS, type RoomSummary } from "./shared/room-protocol";
 
@@ -13,7 +14,22 @@ import { isRoomCode, MAX_MEMBERS, type RoomSummary } from "./shared/room-protoco
 type Screen =
   | { name: "top" }
   /** token が null なら、部屋コード（一覧・招待リンク）で新しく参加する */
-  | ({ name: "room" } & OnlineSave);
+  | ({ name: "room" } & SavedRoom);
+
+/** 保存してある部屋。ゲーム（match）は確かめる前のまま（確かめるのは部屋の画面。ゲームの一覧を読んでから） */
+type SavedRoom = Omit<OnlineSave, "match"> & { match: unknown };
+
+/**
+ * 部屋に入ってからの画面（ゲームを全部含むので大きい）は、あとから読む。
+ * トップを出したあと、空いた時間に先に読んでおく（部屋に入るときに待たないように）
+ */
+const loadOnlinePlay = () => loadOrReload(() => import("./platform/online/OnlinePlay"));
+const OnlinePlay = lazy(() => loadOnlinePlay().then((m) => ({ default: m.OnlinePlay })));
+function preloadOnlinePlay() {
+  const run = () => void loadOnlinePlay().catch(() => {});
+  if ("requestIdleCallback" in window) window.requestIdleCallback(run, { timeout: 2000 });
+  else setTimeout(run, 500);
+}
 
 // 席ごとの表示名の既定値（ゲームが playerNames を持っていればそちらを使う）
 const DEFAULT_LABELS = ["先手", "後手"];
@@ -42,13 +58,13 @@ function roomScreen(code: string): Screen {
   return { name: "room", code, token: null, match: null };
 }
 
-function loadSaved(): OnlineSave | null {
+function loadSaved(): SavedRoom | null {
   try {
     const raw = localStorage.getItem(SAVE_KEY);
     if (!raw) return null;
     const saved = JSON.parse(raw) as { kind?: string } & Partial<OnlineSave>;
     if (saved.kind !== "online" || typeof saved.code !== "string" || !isRoomCode(saved.code)) return null;
-    return { code: saved.code, token: saved.token ?? null, match: validMatch(saved.match) };
+    return { code: saved.code, token: saved.token ?? null, match: saved.match ?? null };
   } catch {
     return null;
   }
@@ -72,6 +88,7 @@ export function App() {
   const [screen, setScreen] = useState<Screen>(loadInitialScreen);
   const roomCode = screen.name === "room" ? screen.code : null;
   useEffect(() => setUrl(roomCode), [roomCode]);
+  useEffect(preloadOnlinePlay, []);
   const goTop = () => {
     save(null);
     setScreen({ name: "top" });
@@ -89,15 +106,17 @@ export function App() {
           />
         )}
         {screen.name === "room" && (
-          <OnlinePlay
-            key={screen.code}
-            code={screen.code}
-            token={screen.token}
-            initialMatch={screen.match}
-            onSave={(s) => save(s)}
-            onExit={goTop}
-            labelsOf={labelsOf}
-          />
+          <Suspense fallback={<p className="setup-note">読み込んでいます…</p>}>
+            <OnlinePlay
+              key={screen.code}
+              code={screen.code}
+              token={screen.token}
+              initialMatch={screen.match}
+              onSave={(s) => save(s)}
+              onExit={goTop}
+              labelsOf={labelsOf}
+            />
+          </Suspense>
         )}
       </main>
     </div>

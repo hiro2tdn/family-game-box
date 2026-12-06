@@ -1,0 +1,5 @@
+# 静的ファイルのキャッシュ（Cloudflare Workers の静的ファイルの設定。vite build で dist にそのまま入る）
+# /assets/ のファイルは名前に中身のハッシュが入っていて、中身が変われば名前も変わる。
+# なので一度読んだものはブラウザにずっと残してよい（2回目からは読み込まずに使える）
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
