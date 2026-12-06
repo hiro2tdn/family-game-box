@@ -1116,7 +1116,8 @@ export function OnlinePlay(props: Props) {
                     <span className="again-state">{yes ? "もう一度！" : "まだ"}</span>
                     {st && (
                       <span key={st.key} className="again-stamp" title={STAMPS[st.stamp].text}>
-                        <img src={STAMP_ICONS[STAMPS[st.stamp].icon]} alt={STAMPS[st.stamp].text} />
+                        <img src={STAMP_ICONS[STAMPS[st.stamp].icon]} alt="" />
+                        {STAMPS[st.stamp].text}
                       </span>
                     )}
                   </li>
