@@ -25,7 +25,7 @@ import { ChoiceGroup } from "../ui/ChoiceGroup";
 import { GameGuide } from "../ui/GameGuide";
 import { OnlineLink, type LinkPhase } from "./link";
 import { reportFinish, reportPlay, useGameStats } from "../stats";
-import { byPopularity, playId } from "../../shared/stats";
+import { byPopularity, MIN_HUMANS, playId } from "../../shared/stats";
 import {
   assignSeats,
   classifyEntry,
@@ -673,8 +673,8 @@ export function OnlinePlay(props: Props) {
       : undefined;
     const m: Match = { session: makeSession(g.id, options, seed, seatCount, names), seats, colors };
     share(restartOf === undefined ? { t: "start", match: m } : { t: "start", match: m, restartOf });
-    // 遊ばれた回数を数える（始めた人だけが知らせる）
-    reportPlay({ id: playId(props.code, seed), game: g.id, humans: roster.length, cpus: cpuSeatsOf(m).length });
+    // 遊ばれた回数を数える（始めた人だけが知らせる。一人で遊ぶときは数えない）
+    if (roster.length >= MIN_HUMANS) reportPlay({ id: playId(props.code, seed), game: g.id, humans: roster.length, cpus: cpuSeatsOf(m).length });
     setConfirm(null);
     setMatch(m);
   };
@@ -1268,9 +1268,17 @@ function InviteButtons({ code }: { code: string }) {
     }
   }
 
+  // コピーできたら、ボタンの下に「コピーしました」を少しだけ出す（ボタンの大きさや並びは変えない）
+  const [copied, setCopied] = useState(false);
+  const copiedTimer = useRef(0);
+  useEffect(() => () => window.clearTimeout(copiedTimer.current), []);
+
   async function copy() {
     try {
       await navigator.clipboard.writeText(url);
+      setCopied(true);
+      window.clearTimeout(copiedTimer.current);
+      copiedTimer.current = window.setTimeout(() => setCopied(false), 1800);
     } catch {
       window.prompt("このリンクを送ってください", url);
     }
@@ -1286,6 +1294,11 @@ function InviteButtons({ code }: { code: string }) {
           コピー
         </button>
       </div>
+      {copied && (
+        <p className="copy-note" role="status">
+          コピーしました
+        </p>
+      )}
     </div>
   );
 }

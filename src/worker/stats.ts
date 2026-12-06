@@ -4,9 +4,9 @@
  *
  * - POST /play    ゲームを始めた（同じ id は1回だけ数える）
  * - POST /finish  最後まで遊んだ
- * - GET  /summary ゲームごとの数（トップの「人気のゲーム」）
+ * - GET  /summary ゲームごとの数（トップの「人気のゲーム」。一人で遊んだゲームは入れない）
  */
-import { byPopularity, validFinish, validPlay, type GameStats } from "../shared/stats";
+import { byPopularity, MIN_HUMANS, validFinish, validPlay, type GameStats } from "../shared/stats";
 
 export class Stats {
   private sql: SqlStorage;
@@ -47,7 +47,8 @@ export class Stats {
     if (request.method === "GET" && path === "/summary") {
       const games = this.sql
         .exec<{ game: string; plays: number; finished: number }>(
-          "SELECT game, COUNT(*) AS plays, SUM(finished) AS finished FROM plays GROUP BY game",
+          "SELECT game, COUNT(*) AS plays, SUM(finished) AS finished FROM plays WHERE humans >= ? GROUP BY game",
+          MIN_HUMANS,
         )
         .toArray()
         .map((r): GameStats => ({ game: r.game, plays: r.plays, finished: r.finished }));
