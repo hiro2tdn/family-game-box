@@ -400,16 +400,17 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 .seat-c4 { --seat: var(--seat4); }
 .seat-c5 { --seat: var(--seat5); }
 .seat-dot { flex: none; width: 14px; height: 14px; border-radius: 50%; background: var(--seat); }
+/* 盤の下にまとめる、遊ぶ人の欄（PlayerInfo）：みんなの札と、番の案内・降参 */
+.player-info { flex: none; display: flex; flex-direction: column; gap: 6px; }
 /* 上に少しすき間：番の人の札の「今の番」の札がはみ出す分 */
-.player-chips { flex: none; display: flex; gap: 6px; margin: 0; padding: 8px 0 0; list-style: none; }
-/* 札は2段：上に色と呼び名、下にはこの数など（4人でも呼び名が読めるように） */
+.player-chips { flex: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 6px; margin: 0; padding: 8px 0 0; list-style: none; }
+/* 札は2列に並べる（4人でも名前が読めるように）。1段めに色・名前・点数、2段めにメモ */
 .player-chip {
   position: relative;
-  flex: 1 1 0;
   min-width: 0;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: start;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
   column-gap: 5px;
   padding: 5px 8px;
   border-radius: 12px;
@@ -419,13 +420,17 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
   line-height: 1.25;
   transition: opacity 0.2s, background-color 0.2s, border-color 0.2s;
 }
-.player-chip .seat-dot { width: 12px; height: 12px; margin-top: 2px; }
+.player-chip .seat-dot { width: 12px; height: 12px; }
 /* 番の人の札：席の色でぬる。ほかの人の札は薄くする（自分の番のときは、どれも薄くしない） */
 .player-chip.is-turn { border-color: var(--seat); background: color-mix(in srgb, var(--seat) 22%, #fff); box-shadow: 0 3px 8px color-mix(in srgb, var(--seat) 35%, transparent); }
 .player-chips:has(.is-turn) .player-chip:not(.is-turn) { opacity: 0.55; }
-/* 呼び名は2行まで（「ピンク（CPU）」なども読めるように） */
-.player-chip-name { min-width: 0; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow-wrap: anywhere; }
-.player-chip-score { grid-column: 1 / -1; font-family: var(--display); font-size: 1.05rem; }
+/* 自分の札：名前を太く、ふちを濃く */
+.player-chip.is-me { border-color: color-mix(in srgb, var(--seat) 55%, transparent); }
+.player-chip.is-me .player-chip-name { font-weight: 800; }
+.player-chip.is-me.is-turn { border-color: var(--seat); }
+/* 名前は1行（長いときは…） */
+.player-chip-name { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 0.85rem; }
+.player-chip-score { font-family: var(--display); font-size: 1.05rem; white-space: nowrap; }
 .player-chip-score small, .my-bar-score small { font-family: var(--body); font-size: 0.7rem; margin-left: 1px; }
 .player-chip-turn {
   position: absolute;
@@ -446,13 +451,12 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
   display: flex;
   align-items: center;
   gap: 10px;
-  min-height: 64px;
+  min-height: 52px;
   padding: 6px 12px;
   border-radius: 16px;
   border: 3px solid transparent;
   background: rgba(255, 255, 255, 0.7);
 }
-.my-bar .seat-dot { width: 26px; height: 26px; }
 /* 自分の番：席の色でぬって、まわりをゆっくり光らせる。「あなたの番」はぽんと大きく出る */
 .my-bar.is-turn { border-color: var(--seat); background: color-mix(in srgb, var(--seat) 20%, #fff); animation: my-turn-glow 1.6s ease-in-out infinite; }
 .my-bar.is-turn .my-bar-label strong { font-size: 1.35rem; animation: my-turn-pop 0.5s ease-out; }

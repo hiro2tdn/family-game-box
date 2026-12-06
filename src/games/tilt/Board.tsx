@@ -838,26 +838,6 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<TiltSt
 
   return (
     <div className="tl" ref={wrapRef}>
-      <div className="tl-top">
-        <span className="tl-status">{status}</span>
-        <span className="tl-course">{courseSpec(state.courseId).label}</span>
-      </div>
-
-      {n > 1 && (
-        <ol className="tl-players">
-          {state.names.map((nm, i) => (
-            <li
-              key={i}
-              className={(i === me ? "is-me" : "") + (state.winner?.seat === i ? " is-win" : "")}
-              style={{ background: colorsRef.current[i % COLORS.length] }}
-            >
-              {i === me ? "あなた" : nm}
-              <small>{!started ? (state.ready[i] ? "OK" : "…") : state.winner?.seat === i ? "ゴール" : lapOf(i)}</small>
-            </li>
-          ))}
-        </ol>
-      )}
-
       <div className="tl-field" style={{ width: size.w, height: size.h }}>
         <canvas
           ref={canvasRef}
@@ -921,6 +901,26 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<TiltSt
           </div>
         )}
       </div>
+
+      <div className="tl-top">
+        <span className="tl-status">{status}</span>
+        <span className="tl-course">{courseSpec(state.courseId).label}</span>
+      </div>
+
+      {n > 1 && (
+        <ol className="tl-players">
+          {state.names.map((nm, i) => (
+            <li
+              key={i}
+              className={(i === me ? "is-me" : "") + (state.winner?.seat === i ? " is-win" : "")}
+              style={{ background: colorsRef.current[i % COLORS.length] }}
+            >
+              {nm}
+              <small>{!started ? (state.ready[i] ? "OK" : "…") : state.winner?.seat === i ? "ゴール" : lapOf(i)}</small>
+            </li>
+          ))}
+        </ol>
+      )}
 
       <div className="tl-foot">
         {started && !sensorWorks ? (

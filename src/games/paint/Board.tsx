@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import type { BoardProps } from "../../platform/types";
 import { turnFrame } from "../../platform/ui/GameFrame";
-import { MyBar, PlayerChips } from "../../platform/ui/PlayerPanel";
+import { PlayerInfo } from "../../platform/ui/PlayerPanel";
 import { choices, gainOf, getTurn, PAINTS, scoresOf, type PaintAction, type PaintState } from "./engine";
 import "./style.css";
 
@@ -28,7 +28,6 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
 
   return (
     <div className="paint">
-      <PlayerChips {...frame} scores={scores} unit="マス" />
       <div className="board-area">
         <div
           className="pt-board"
@@ -69,7 +68,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
           );
         })}
       </div>
-      <MyBar
+      <PlayerInfo
         {...frame}
         scores={scores}
         unit="マス"

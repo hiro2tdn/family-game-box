@@ -46,8 +46,13 @@ export function Board(props: BoardProps<KabuseState, KabuseAction>) {
     </div>
   );
   return (
-    <GameFrame className="kabuse" {...frame} hint={sel ? "置くマスをタップ" : "手持ちのこまか、動かすコマを選ぶ"}>
-      {hand(1 - me)}
+    <GameFrame
+      className="kabuse"
+      {...frame}
+      // 相手の手持ちは、盤の下の相手の札に書く（自分の手持ちは盤のすぐ下のボタン）
+      notes={[0, 1].map((seat) => (seat === me ? undefined : `手持ち ${SIZE_NAMES.map((n, size) => `${n}${s.hand[seat][size]}`).join("・")}`))}
+      hint={sel ? "置くマスをタップ" : "手持ちのこまか、動かすコマを選ぶ"}
+    >
       <div className="kb-board">
         {s.cells.map((stack, i) => {
           const t = stack[stack.length - 1];
