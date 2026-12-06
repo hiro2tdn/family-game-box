@@ -6,6 +6,8 @@ import { turnRules } from "../../platform/kit/turns";
 
 /** 振りつづけ：サイコロを振りつづけて点をためる。1が出たら、その番の点はなし。先に50点 */
 export const GOAL = 50;
+/** 後の番の人ほど、最初に持っている点（先に振れる人が有利にならないように。2番目の人は2点、3番目は4点…） */
+export const HEAD_START = 2;
 export interface PigState extends PartyBase {
   seed: number;
   totals: number[];
@@ -33,13 +35,14 @@ export const rules = defineRules<PigState, PigAction, Record<string, never>>({
     "1が出たら、この番にためた点はなくなり、次の人の番です。",
     "「やめる」を押すと、ためた点が自分の点になります。",
     `先に${GOAL}点になった人の勝ちです。`,
+    `先に振る人が有利にならないように、2番目の人は${HEAD_START}点、3番目の人は${HEAD_START * 2}点…と、後の番の人ほど点を持って始まります。`,
     PARTY_HOWTO,
   ],
   ...partyRules(),
   defaultOptions: {},
   createInitialState: (_o, seed, players, names) => {
     const base = partyBase(players, names);
-    return { ...base, seed, totals: Array(base.players).fill(0), pot: 0, turn: 0, rolls: 0, die: 0, last: null };
+    return { ...base, seed, totals: Array.from({ length: base.players }, (_, i) => i * HEAD_START), pot: 0, turn: 0, rolls: 0, die: 0, last: null };
   },
   ...turnRules((s) => winnerOf(s) >= 0, (s, a, player) => {
     if (a?.type === "roll") {

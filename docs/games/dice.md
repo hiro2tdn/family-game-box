@@ -11,6 +11,7 @@ Die values are decided by the seed and the roll index (the same on every screen)
 - On your turn press "Roll". The value adds to this turn's points. Rolling a 1 loses this turn's points and passes the turn
 - "Stop" banks the turn's points and passes (you must roll at least once)
 - Win immediately when your score plus this turn's points reach 50
+- To offset the first player's advantage, later players start with points: the second 2, the third 4, the fourth 6
 - CPU: stops at 15 (up to 22 when more than 20 behind the leader)
 
 <a id="shutbox"></a>
@@ -26,7 +27,7 @@ Die values are decided by the seed and the roll index (the same on every screen)
 <a id="dicewar"></a>
 ## Dice War (`dicewar`)
 
-- 5×6 board. Cells are dealt to players in turn, along with dice (1–4 per cell) (seeded)
+- 5×6 board. Cells are dealt to players in turn, along with dice (1–4 per cell) (seeded). To offset the first player's advantage of attacking first, later players get extra starting dice (2 players: +8 for the second; 3: +2, +5; 4: +2, +3, +4)
 - On your turn you may attack from your cell with 2+ dice into an adjacent (vertical/horizontal) opponent cell, any number of times. Both sides roll all their dice; if the attacker's total is higher, it wins: one die stays and the rest move in. If it loses, the attacking cell drops to 1 die
 - Ending your turn with "End" adds dice to your cells equal to the size of your largest connected territory (random placement; max 8 per cell)
 - Whoever takes all other cells wins. If not finished after 25 turns each, most cells wins

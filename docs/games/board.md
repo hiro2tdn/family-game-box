@@ -19,6 +19,7 @@ The screen is the shared `GameFrame` (others' chips above the board, your area a
 ## Seed Ring (`mancala`)
 
 - Each seat has "4 pits + a store" in sequence, forming a ring of everyone's (4 seeds per pit at the start)
+- Sown seeds flow to later seats' pits, so earlier seats start with seeds in their store (2 players: 2, 0; 3: 5, 3, 0; 4: 7, 7, 2, 0)
 - On your turn pick one of your pits, take all its seeds and sow one per pit from the next. Your own store gets seeds; others' stores are skipped
 - If the last seed lands in your store, go again
 - If the last seed makes another player's pit 2 or 3, capture it into your store. If the pit before it (also another player's) is 2 or 3, capture it too, and so on
@@ -59,8 +60,8 @@ Grid boards use the shared `GridBoard` (`src/platform/ui/GridBoard.tsx`; square 
 ## Neighbor Capture (`neighbors`)
 
 - 6×7 board. Cells hold numbers 1–9 (small numbers more common; seeded)
-- The current player takes an empty cell adjacent (orthogonally) to the cell the previous player took. If all neighbors are taken, anywhere. The first move is anywhere
-- Highest total of taken numbers wins
+- One seeded cell is the start (value 0, shown with the red frame). The current player takes an empty cell adjacent (orthogonally) to the cell the previous player took (the first player: adjacent to the start). If all neighbors are taken, anywhere. The start cell itself can be taken later (0 points)
+- Highest total of taken numbers wins. To offset the first player's advantage, later players start with points (2 players: 0, 3; 3: 0, 2, 3; 4: 0, 2, 4, 4)
 - CPU: the cell maximizing "taken number − 0.8 × the largest number the next player can take"
 
 <a id="halma"></a>
@@ -102,7 +103,7 @@ Grid boards use the shared `GridBoard` (`src/platform/ui/GridBoard.tsx`; square 
 ## Wall Race (`walls`)
 
 - 7×7 board. Everyone starts at the middle of an edge; the opposite edge is the goal
-- The current player moves one step (vertical/horizontal; may jump an adjacent piece) or places a wall on an empty cell (up to 4 each). Walls that cut off anyone's path to their goal aren't allowed. "Wait" only when you can neither move nor place a wall
+- The current player moves one step (vertical/horizontal; may jump an adjacent piece) or places a wall on an empty cell (up to 4 each; with 2 players 8 for the first player and 9 for the second, to offset moving first). Walls that cut off anyone's path to their goal aren't allowed. "Wait" only when you can neither move nor place a wall
 - First to reach their goal edge wins. If not over after 40 turns each, fewest steps left wins
 - CPU: advances if it's closest. If someone is closer (or within 2 steps), places the wall that forces that player the longest detour
 
@@ -136,8 +137,8 @@ Grid boards use the shared `GridBoard` (`src/platform/ui/GridBoard.tsx`; square 
 
 - A course on graph paper (portrait; start at the bottom, goal at the top; avoid islands). Cars try to move the same amount as the previous turn (momentum)
 - On your turn change momentum by up to 1 vertically and horizontally, choosing the destination among 9 points
-- If the path leaves the course or enters another car's position, you stop (stay put, momentum 0)
-- First to reach the goal row wins. If it ends after 30 rounds, closest to the goal wins
+- If the path leaves the course, you stop (stay put, momentum 0). Cars don't block each other (cars on the same point are drawn slightly apart). Whether a path leaves the course is checked the same way on the left and right (rounded from the course's center), so both sides are equally fast
+- Reaching the goal row wins. When someone reaches it, the round still continues to the last seat (so moving first is no advantage). If several reach it in that round, the faster one (momentum) wins; equal speed is a shared win. If it ends after 30 rounds, closest to the goal wins
 - CPU: looks 2 moves ahead for moves approaching the goal without crashing
 
 <a id="domino"></a>

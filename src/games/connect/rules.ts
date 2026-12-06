@@ -15,7 +15,7 @@ export const rules = defineRules<ConnectState, ConnectAction, ConnectOptions>({
   playerNames: SEAT_NAMES.slice(0, 4),
   usesNames: true,
   howToPlay: [
-    "順番に、列を選んでコマを1つ落とします。コマは下から積もります。",
+    "順番に、列を選んでコマを1つ落とします。コマは下から積もります。先の人が有利になりすぎないように、一番最初の1個だけは真ん中の列に落とせません。",
     `自分のコマを、縦・横・斜めのどれかに${LINE}つならべた人の勝ちです。`,
     "盤がいっぱいになっても、だれもならばなければ引き分けです。",
     "ほかの人が並べそうなところは、先にふさぎましょう。",

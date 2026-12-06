@@ -44,6 +44,10 @@ export function dropRow(cells: number[][], col: number): number {
   return -1;
 }
 
+/** 一番最初の1個は、真ん中の列に落とせない（真ん中から始められる先の人が有利になりすぎないように） */
+export const CENTER = (COLS - 1) / 2;
+export const firstOk = (s: { cells: number[][] }, col: number) => col !== CENTER || s.cells.some((row) => row.some((p) => p >= 0));
+
 export function openCols(cells: number[][]): number[] {
   return Array.from({ length: COLS }, (_, c) => c).filter((c) => cells[0][c] < 0);
 }
@@ -80,6 +84,7 @@ export function applyAction(state: ConnectState, action: ConnectAction, player: 
   if (player !== state.turn) return { ok: false, reason: "まだあなたの番ではありません" };
   const col = action?.type === "drop" ? action.col : -1;
   if (!Number.isInteger(col) || col < 0 || col >= COLS) return { ok: false, reason: "そこには落とせません" };
+  if (!firstOk(state, col)) return { ok: false, reason: "最初の1個は、真ん中の列には落とせません" };
   const r = dropRow(state.cells, col);
   if (r < 0) return { ok: false, reason: "その列はいっぱいです" };
   const cells = state.cells.map((row) => [...row]);

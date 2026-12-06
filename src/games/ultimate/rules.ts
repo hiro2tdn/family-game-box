@@ -35,9 +35,11 @@ const lineWinner = (v: number[]) => {
 };
 export const bigLine = (s: UltState) => LINES.find((l) => s.boards[l[0]] >= 0 && s.boards[l[0]] < 2 && l.every((i) => s.boards[i] === s.boards[l[0]])) ?? null;
 
+export const FIRST_BAN = 4;
 export function movesOf(s: UltState): UltAction[] {
   const list: UltAction[] = [];
-  const bs = s.next >= 0 ? [s.next] : s.boards.flatMap((b, i) => (b < 0 ? [i] : []));
+  // 一番最初の1手は、真ん中の小さな盤には打てない（先の人が有利になりすぎないように）
+  const bs = s.next >= 0 ? [s.next] : s.boards.flatMap((b, i) => (b < 0 && (s.moves > 0 || i !== FIRST_BAN) ? [i] : []));
   for (const board of bs) s.cells[board].forEach((p, cell) => p < 0 && list.push({ type: "put", board, cell }));
   return list;
 }
@@ -95,6 +97,7 @@ export const rules = defineRules<UltState, UltAction, Record<string, never>>({
     "小さなまるばつで3つ並べると、そのマスは自分のものになります。",
     "打ったマスが小さな盤のどこか（たとえば右上）だと、次の人は大きな盤の同じ場所（右上）の小さなまるばつに打ちます。そこがもう決まっていたら、どこに打ってもかまいません。",
     "大きな盤で3つ並べた人の勝ち。全部決まってもならばなければ、取ったマスの多い人の勝ちです。",
+    "先の人が有利になりすぎないように、一番最初の1手は、真ん中の小さなまるばつには打てません。",
     DUO_HOWTO,
   ],
   defaultOptions: {},

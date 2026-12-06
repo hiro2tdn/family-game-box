@@ -10,6 +10,7 @@ A race moving along squares by rolling a die (2–4 players). Shared spec: [../s
 - Course start option: short (24 squares, 4 wide × 6 high; default) or long (40 squares, 5 × 8). Start at the bottom left, zigzagging up row by row; the goal is on the top row (Mugio waits there)
 - On your turn press "Roll" and move by the number rolled. Rolls are determined by the game seed and the roll index (shared `dieRoll`)
 - Reaching the goal counts even without an exact roll. First to arrive wins
+- To offset the first roller's advantage, later seats start a little ahead (2 players: squares 0, 2; 3: 0, 1, 2; 4: 0, 1, 2, 3)
 - Special squares (only when you stop on them; specials at the square you are moved to are not applied)
   - "Forward 2", "Forward 3": move further
   - "Back 2", "Back 3": move back (never before the start)

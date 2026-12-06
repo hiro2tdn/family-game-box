@@ -1,5 +1,5 @@
 import { seededRandom } from "../../platform/random";
-import { COLS, dropRow, lineThrough, openCols, type ConnectAction, type ConnectState } from "./engine";
+import { COLS, dropRow, firstOk, lineThrough, openCols, type ConnectAction, type ConnectState } from "./engine";
 
 /** その席が col に落としたら勝つか */
 function winsAt(cells: number[][], col: number, p: number): boolean {
@@ -47,7 +47,7 @@ function shapeScore(cells: number[][], r: number, c: number, p: number): number 
 export function cpuAction(state: ConnectState, player: number, seed: number): ConnectAction {
   const rand = seededRandom(seed);
   const cells = state.cells.map((row) => [...row]);
-  const cols = openCols(cells);
+  const cols = openCols(cells).filter((c) => firstOk(state, c));
   const others = Array.from({ length: state.players - 1 }, (_, i) => (player + 1 + i) % state.players);
 
   const win = cols.find((c) => winsAt(cells, c, player));

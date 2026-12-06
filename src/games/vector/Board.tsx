@@ -40,12 +40,17 @@ export function Board(props: BoardProps<VectorState, VectorAction>) {
             aria-label={t.crash ? "ここは止まってしまう" : "ここへ行く"}
           />
         ))}
-        {s.cars.map((c, k) => (
-          <g key={k} className={`seat-c${k}`} transform={`translate(${c.x * S + S / 2} ${c.y * S + S / 2})`} style={{ pointerEvents: "none" }}>
-            <rect x="-3.5" y="-4.5" width="7" height="9" rx="2" fill="var(--seat)" stroke="#26324f" strokeWidth="0.8" />
-            {k === s.turn && !isOver(s) && <circle r="6" fill="none" stroke="#26324f" strokeWidth="0.6" strokeDasharray="1.5 1" />}
-          </g>
-        ))}
+        {s.cars.map((c, k) => {
+          // 同じ点にいる車は、少しずつ横にずらして全部見えるように
+          const same = s.cars.map((o, j) => (o.x === c.x && o.y === c.y ? j : -1)).filter((j) => j >= 0);
+          const dx = (same.indexOf(k) - (same.length - 1) / 2) * 3;
+          return (
+            <g key={k} className={`seat-c${k}`} transform={`translate(${c.x * S + S / 2 + dx} ${c.y * S + S / 2})`} style={{ pointerEvents: "none" }}>
+              <rect x="-3.5" y="-4.5" width="7" height="9" rx="2" fill="var(--seat)" stroke="#26324f" strokeWidth="0.8" />
+              {k === s.turn && !isOver(s) && <circle r="6" fill="none" stroke="#26324f" strokeWidth="0.6" strokeDasharray="1.5 1" />}
+            </g>
+          );
+        })}
       </svg>
     </GameFrame>
   );

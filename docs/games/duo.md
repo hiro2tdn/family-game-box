@@ -62,10 +62,10 @@ Spec for 2-player games (category "2-player"). Dog & Cat Shogi and Reversi are i
 ## Hex (`hex`)
 
 - Hex. Hexagonal cells in a 7×7 rhombus (displayed upright)
-- On your turn place one stone on an empty cell
+- On your turn place one stone on an empty cell. The very first stone of the game must go on an outer (rim) cell, to offset the first player's advantage (only those cells are tappable then)
 - Seat 0 owns the top-right and bottom-left edges, seat 1 the top-left and bottom-right (edge lines in seat colors). Connecting your two edges with adjacent stones wins. No draws. The connecting stones change color
 - Chips and your area show how many more stones are needed to connect (opponent stones count as impassable)
-- CPU: the center first. Then 2 plies, maximizing "opponent's stones needed − own stones needed"
+- CPU: 2 plies, maximizing "opponent's stones needed − own stones needed"
 
 <a id="chess"></a>
 ## Chess (`chess`)
@@ -92,6 +92,7 @@ Spec for 2-player games (category "2-player"). Dog & Cat Shogi and Reversi are i
 - A big 3×3 board with a small 3×3 tic-tac-toe in each cell. Seat 0 is ○, seat 1 is × (seat colors)
 - Three in a row in a small board takes that cell (a big ○ or × overlays it). A full small board without a line belongs to nobody
 - The position you play within a small board decides the small board the next player must play in (highlighted). If it's already decided, they may play anywhere undecided
+- The very first move of the game can't be in the center small board (to offset the first player's advantage)
 - Three in a row on the big board wins. If all are decided without a line, more cells wins (equal is a draw)
 - CPU: 2–3 plies. Looks at potential lines on big and small boards; avoids moves that let the opponent play anywhere
 

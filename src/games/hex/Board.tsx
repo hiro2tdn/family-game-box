@@ -1,6 +1,6 @@
 import type { BoardProps } from "../../platform/types";
 import { GameFrame, turnFrame } from "../../platform/ui/GameFrame";
-import { distance, N, type HexAction, type HexState } from "./rules";
+import { distance, firstOk, N, type HexAction, type HexState } from "./rules";
 import "./style.css";
 
 /** 六角形の中心（ひし形を、縦に長くなるように回してならべる） */
@@ -46,7 +46,7 @@ export function Board(props: BoardProps<HexState, HexAction>) {
         const d = distance(s.board, p);
         return d === Infinity ? "×" : `あと${d}`;
       })}
-      hint="空いているマスをタップ"
+      hint={s.moves === 0 ? "最初の石は外側のマスに置いてね" : "空いているマスをタップ"}
     >
       <p className="kit-sub">{me === 0 ? "右上と左下" : "左上と右下"}の、あなたの色の辺どうしをつなごう。「あと」の数は、つながるまでにいる石の数</p>
       <svg className="hx-board" viewBox={`${minX} ${minY} ${w} ${h}`} role="img" aria-label="盤">
@@ -56,7 +56,7 @@ export function Board(props: BoardProps<HexState, HexAction>) {
         {edge(col(N - 1), 1, 1, 1)}
         {s.board.map((p, i) => {
           const { x, y } = pts[i];
-          const can = myTurn && p < 0;
+          const can = myTurn && p < 0 && firstOk(s, i);
           return (
             <g key={i} transform={`translate(${x} ${y})`} onClick={() => can && props.onAction({ type: "put", at: i })} className={can ? "hx-can" : ""}>
               <polygon points={HEX} className={"hx-cell" + (s.last === i ? " is-last" : "") + (path.has(i) ? " is-path" : "")} />
