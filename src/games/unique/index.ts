@@ -1,4 +1,4 @@
 import { roundsGame } from "../../platform/ui/RoundsBoard";
 import { rules } from "./rules";
 
-export const unique = roundsGame(rules, { label: (p) => String(p), columns: 4, hint: () => "かぶらなそうな数をえらんでね" });
+export const unique = roundsGame(rules, { label: (p) => String(p), columns: 4, hint: () => "かぶらなそうな数を選んでね" });

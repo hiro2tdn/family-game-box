@@ -6,12 +6,12 @@ import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
 
 /**
- * にわづくり：まん中の4まいのタイル（花かいけ）から1まいとって、自分の 3×4 のにわにおく。
- * 同じ色の花がつながるほど点が高い。いけは、となりの花の色の数だけ点。にわがうまったらおわり
+ * 庭づくり：真ん中の4枚のタイル（花かいけ）から1枚とって、自分の 3×4 のにわに置く。
+ * 同じ色の花がつながるほど点が高い。いけは、隣の花の色の数だけ点。にわがうまったらおわり
  */
 export const G = { cols: 3, rows: 4 };
 export const FLOWERS = ["#d4463c", "#f2c230", "#3f7fc8", "#d0508e"];
-export const FLOWER_NAMES = ["あか", "きいろ", "あお", "ピンク"];
+export const FLOWER_NAMES = ["赤", "黄色", "青", "ピンク"];
 export const POND = 4;
 export const MARKET = 4;
 export interface GardenState extends PartyBase {
@@ -44,13 +44,13 @@ export const isOver = (s: GardenState) => s.gardens.every((g) => g.every((t) => 
 
 export const rules = defineRules<GardenState, GardenAction, Record<string, never>>({
   id: "garden",
-  name: "にわづくり",
+  name: "庭づくり",
   category: "board",
-  description: "まん中のタイルを1まいずつとって、自分のにわに花をうえる。同じ色の花をつなげるほど高い点",
+  description: "真ん中のタイルを1枚ずつ取って、自分のにわに花をうえる。同じ色の花をつなげるほど高い点",
   howToPlay: [
-    "自分の番に、まん中の4まいから1まいえらび、自分のにわ（3×4）のあいているところにおきます。とった分は袋から足されます。",
-    "同じ色の花がたて・よこにつながったまとまりは、2こで2点・3こで4点・4こで7点・5こで10点（そのあと1こごとに+3）。",
-    "いけは、となりにある花の色の数×2点。にわがぜんぶうまったらおわり。点の多い人の勝ち。",
+    "自分の番に、真ん中の4枚から1枚えらび、自分のにわ（3×4）の空いているところにおきます。取った分は袋から足されます。",
+    "同じ色の花が縦・横につながったまとまりは、2個で2点・3個で4点・4個で7点・5個で10点（そのあと1こごとに+3）。",
+    "いけは、隣にある花の色の数×2点。にわが全部うまったらおわり。点の多い人の勝ち。",
     PARTY_HOWTO,
   ],
   ...partyRules(),
@@ -63,7 +63,7 @@ export const rules = defineRules<GardenState, GardenAction, Record<string, never
   applyAction: (s, a, player) => {
     if (isOver(s)) return { ok: false, reason: "ゲームはもう終わっています" };
     if (player !== s.turn) return { ok: false, reason: "あなたの番ではありません" };
-    if (a?.type !== "place" || !Number.isInteger(a.tile) || a.tile < 0 || a.tile >= s.market.length || s.gardens[player][a.at] !== -1) return { ok: false, reason: "そこにはおけません" };
+    if (a?.type !== "place" || !Number.isInteger(a.tile) || a.tile < 0 || a.tile >= s.market.length || s.gardens[player][a.at] !== -1) return { ok: false, reason: "そこには置けません" };
     const t = s.market[a.tile];
     const market = s.market.filter((_x, k) => k !== a.tile);
     const bag = s.bag.slice();
@@ -72,14 +72,14 @@ export const rules = defineRules<GardenState, GardenAction, Record<string, never
   },
   getTurn: (s) => (isOver(s) ? -1 : s.turn),
   getResult: (s) => (isOver(s) ? rankResult(s.gardens.map(scoreOf), (i) => labelOf(s.names, i), "点", "にわの点") : null),
-  // CPU：点がいちばんふえるタイルとおき場所
+  // CPU：点が一番ふえるタイルとおき場所
   cpuAction: (s, p, seed) => {
     const opts: GardenAction[] = [];
     s.market.forEach((_t, tile) => s.gardens[p].forEach((x, at) => x === -1 && opts.push({ type: "place", tile, at })));
     const base = scoreOf(s.gardens[p]);
     return pickBest(opts, (o) => {
       const g = s.gardens[p].map((x, k) => (k === o.at ? s.market[o.tile] : x));
-      // まだつながりそうな同じ色のとなりも少し高く見る
+      // まだつながりそうな同じ色の隣も少し高く見る
       const near = neighborsOf(G, o.at).filter((j) => g[j] === s.market[o.tile]).length * 0.5;
       return scoreOf(g) - base + near;
     }, seededRandom(seed));

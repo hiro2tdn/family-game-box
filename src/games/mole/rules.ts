@@ -2,10 +2,10 @@ import { challengeRules } from "../../platform/kit/challenge";
 import { randInt } from "../../platform/kit/cpu";
 import { seededRandom } from "../../platform/random";
 
-/** もぐらたたき：20びょうのあいだ、出てきたもぐらをたたく。ねこはたたかない */
+/** もぐらたたき：20秒の間、出てきたもぐらをたたく。ねこはたたかない */
 export const TIME = 20;
 export const HOLES = 9;
-/** 何びょうごとに出てくるか・出ている時間 */
+/** 何秒ごとに出てくるか・出ている時間 */
 export const STEP = 0.62;
 export const SHOW = 1.05;
 
@@ -32,9 +32,9 @@ export function popsOf(seed: number): Pop[] {
 export const rules = challengeRules({
   id: "mole",
   name: "もぐらたたき",
-  description: "あなから出てくるもぐらを、20びょうのあいだにたくさんたたく。ねこをたたくとへるよ",
+  description: "あなから出てくるもぐらを、20秒の間にたくさんたたく。ねこをたたくとへるよ",
   category: "action",
-  howToPlay: ["あなから出てきたもぐらをタップしてたたくと1点。ねこをたたくと1点へります。", `時間は${TIME}びょう。出てくる場所と順番は、みんな同じです。`],
+  howToPlay: ["あなから出てきたもぐらをタップしてたたくと1点。ねこをたたくと1点へります。", `時間は${TIME}秒。出てくる場所と順番は、みんな同じです。`],
   rounds: 2,
   min: -50,
   max: 100,

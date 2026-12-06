@@ -11,7 +11,7 @@ function winsAt(cells: number[][], col: number, p: number): boolean {
   return ok;
 }
 
-/** (r, c) に p を置いたときの、まわりのならび具合の点（自分のこまが続くほど高い） */
+/** (r, c) に p を置いたときの、周りの並び具合の点（自分のコマが続くほど高い） */
 function shapeScore(cells: number[][], r: number, c: number, p: number): number {
   let score = 0;
   for (const [dr, dc] of [
@@ -42,7 +42,7 @@ function shapeScore(cells: number[][], r: number, c: number, p: number): number 
  * 1. 自分が勝てる列があれば落とす
  * 2. ほかの人が次に勝てる列があれば、ふさぐ（次の番の人を先に）
  * 3. 落とすと、その上にほかの人が置いて勝ててしまう列はさける
- * 4. あとは、まん中寄りで、自分のならびがのびる列（同じくらいならシードで選ぶ）
+ * 4. あとは、真ん中寄りで、自分の並びがのびる列（同じくらいならシードで選ぶ）
  */
 export function cpuAction(state: ConnectState, player: number, seed: number): ConnectAction {
   const rand = seededRandom(seed);

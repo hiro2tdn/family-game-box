@@ -48,7 +48,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
         labels={playerLabels}
         myPlayer={myPlayer}
         turn={turn}
-        hint={`落としたい列をタップ（${counts[myPlayer ?? 0]}こ置きました）`}
+        hint={`落としたい列をタップ（${counts[myPlayer ?? 0]}個置きました）`}
         canResign={!disabled && !state.end}
         onResign={() => myPlayer !== null && onResign(myPlayer)}
       />

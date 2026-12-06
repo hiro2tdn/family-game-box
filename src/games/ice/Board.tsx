@@ -21,8 +21,8 @@ export function Board(props: BoardProps<IceState, IceAction>) {
   const { myTurn, frame } = turnFrame(props, isOver(s) ? -1 : s.turn);
   const can = new Set(myTurn ? (s.phase === "move" ? movesOf(s, s.turn) : breakable(s)) : []);
   return (
-    <GameFrame className="ice" {...frame} hint={s.phase === "move" ? "うごくところをえらんでね" : "わるこおりをえらんでね"}>
-      <p className="kit-msg">{isOver(s) ? "" : s.phase === "move" ? "1歩うごく（ななめもOK）" : "こおりを1まいわる"}</p>
+    <GameFrame className="ice" {...frame} hint={s.phase === "move" ? "うごくところをえらんでね" : "わるこおりを選んでね"}>
+      <p className="kit-msg">{isOver(s) ? "" : s.phase === "move" ? "1歩うごく（斜めもOK）" : "氷を1枚わる"}</p>
       <GridBoard
         cols={G.cols}
         rows={G.rows}
@@ -35,7 +35,7 @@ export function Board(props: BoardProps<IceState, IceAction>) {
             can: can.has(i),
             className: s.ice[i] ? "is-ice" : "is-hole",
             content: who >= 0 ? <Penguin /> : null,
-            label: s.ice[i] ? "こおり" : "われたところ",
+            label: s.ice[i] ? "氷" : "われたところ",
           };
         }}
         onCell={(i) => props.onAction(s.phase === "move" ? { type: "move", to: i } : { type: "break", at: i })}

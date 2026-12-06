@@ -4,7 +4,7 @@ import { seededRandom } from "../../platform/random";
 import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
 
-/** おかしの山とり：山から1〜3こずつ取る。山の最後の1こを取った人が、その山の星をもらう */
+/** お菓子の山取り：山から1〜3個ずつ取る。山の最後の1個を取った人が、その山の星をもらう */
 export const MAX_TAKE = 3;
 export interface NimState extends PartyBase {
   piles: number[];
@@ -30,13 +30,13 @@ function take(s: NimState, a: NimAction, player: number) {
 
 export const rules = defineRules<NimState, NimAction, Record<string, never>>({
   id: "nim",
-  name: "おかしの山とり",
+  name: "お菓子の山取り",
   category: "board",
-  description: "おかしの山から順番に1〜3こずつ取る。山の最後の1こを取ると星がもらえる。星の多い人の勝ち",
+  description: "おかしの山から順番に1〜3個ずつ取る。山の最後の1個を取ると星がもらえる。星の多い人の勝ち",
   howToPlay: [
-    `自分の番に、どれか1つの山から1〜${MAX_TAKE}このおかしを取ります。取りたい数のところのおかしをタップしてね（上から数えて、そこまで取ります）。`,
-    "山の最後の1こを取った人は、その山の星をもらえます。",
-    "山がぜんぶなくなったら終わり。星の多い人の勝ちです。のこり4こにすると、次の人は最後を取れません。",
+    `自分の番に、どれか1つの山から1〜${MAX_TAKE}個のおかしを取ります。取りたい数のところのおかしをタップしてね（上から数えて、そこまで取ります）。`,
+    "山の最後の1個を取った人は、その山の星をもらえます。",
+    "山が全部なくなったら終わり。星の多い人の勝ちです。残り4個にすると、次の人は最後を取れません。",
     PARTY_HOWTO,
   ],
   ...partyRules(),
@@ -54,8 +54,8 @@ export const rules = defineRules<NimState, NimAction, Record<string, never>>({
     return { ok: true, state: take(s, a, player) };
   },
   getTurn: (s) => (isOver(s) ? -1 : s.turn),
-  getResult: (s) => (isOver(s) ? rankResult(s.stars, (i) => labelOf(s.names, i), "こ", "もらった星の数") : null),
-  // CPU：最後を取れるなら取る。次の人に最後を取らせる数（1〜3こ）はなるべくのこさない
+  getResult: (s) => (isOver(s) ? rankResult(s.stars, (i) => labelOf(s.names, i), "個", "もらった星の数") : null),
+  // CPU：最後を取れるなら取る。次の人に最後を取らせる数（1〜3個）はなるべくのこさない
   cpuAction: (s, _p, seed) => {
     const moves: NimAction[] = [];
     s.piles.forEach((n, pile) => {

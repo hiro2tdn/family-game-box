@@ -6,8 +6,8 @@ import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
 
 /**
- * かこみどり：順番に石を置き、ほかの人の石のまわりの空きをぜんぶふさぐと、その石を取れる。
- * おわりに、盤の自分の石＋取った石の多い人の勝ち
+ * 囲み取り：順番に石を置き、ほかの人の石の周りの空きを全部ふさぐと、その石を取れる。
+ * 終わりに、盤の自分の石＋取った石の多い人の勝ち
  */
 export const G = { cols: 7, rows: 7 };
 /** 1人この回数置いたらおわり */
@@ -57,13 +57,13 @@ export const pointsOf = (s: SurroundState) => Array.from({ length: s.players }, 
 
 export const rules = defineRules<SurroundState, SurroundAction, Record<string, never>>({
   id: "surround",
-  name: "かこみどり",
+  name: "囲み取り",
   category: "board",
-  description: "順番に石を置き、ほかの人の石のまわりをかこんで取る。盤の石と取った石の多い人の勝ち",
+  description: "順番に石を置き、ほかの人の石の周りをかこんで取る。盤の石と取った石の多い人の勝ち",
   howToPlay: [
     "自分の番に、空いているマスに石を1つ置きます（パスもできます）。",
-    "たて・よこにつながった石のまわり（たて・よこ）の空きが、ほかの人の石で全部ふさがったら、その石は取られます。",
-    "まわりの空きがなくなるところには、自分では置けません（ほかの人の石を取れるときはべつ）。",
+    "縦・横につながった石の周り（縦・横）の空きが、ほかの人の石で全部ふさがったら、その石は取られます。",
+    "周りの空きがなくなるところには、自分では置けません（ほかの人の石を取れるときはべつ）。",
     `1人${MOVES}回ずつ置くか、みんな続けてパスしたらおわり。盤にある自分の石＋取った石の多い人の勝ちです。`,
     PARTY_HOWTO,
   ],
@@ -86,8 +86,8 @@ export const rules = defineRules<SurroundState, SurroundAction, Record<string, n
     };
   },
   getTurn: (s) => (isOver(s) ? -1 : s.turn),
-  getResult: (s) => (isOver(s) ? rankResult(pointsOf(s), (i) => labelOf(s.names, i), "こ", "盤の石＋取った石") : null),
-  // CPU：取れる石が多い手。自分の石の息がふえる手。あぶない（息1）手はさける
+  getResult: (s) => (isOver(s) ? rankResult(pointsOf(s), (i) => labelOf(s.names, i), "個", "盤の石＋取った石") : null),
+  // CPU：取れる石が多い手。自分の石の息が増える手。あぶない（息1）手はさける
   cpuAction: (s, p, seed) => {
     const rand = seededRandom(seed);
     const opts = s.cells.map((c, i) => (c < 0 ? i : -1)).filter((i) => i >= 0 && placeAt(s.cells, i, p));

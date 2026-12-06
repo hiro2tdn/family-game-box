@@ -55,7 +55,7 @@ for (const id of ids) {
       for (const seed of [1, 42, 20261205]) {
         const a = play(g, n, seed);
         const b = play(g, n, seed);
-        if (JSON.stringify(a.result) !== JSON.stringify(b.result) || a.steps !== b.steps) throw new Error("同じシードで結果がちがう");
+        if (JSON.stringify(a.result) !== JSON.stringify(b.result) || a.steps !== b.steps) throw new Error("同じシードで結果が違う");
         const r = a.result;
         const winners = r.winners ?? (r.winner === null ? [] : [r.winner]);
         if (winners.some((w) => !(w >= 0 && w < n))) throw new Error(`勝った席がおかしい ${JSON.stringify(r)}`);

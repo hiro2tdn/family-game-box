@@ -5,9 +5,9 @@ import { applyAction, createInitialState, getResult, getTurn, SEAT_NAMES, type P
 /** pairs のルール（画面を除く。テストからも読む） */
 export const rules = defineRules<PairsState, PairsAction, PairsOptions>({
   id: "pairs",
-  name: "ペアさがし",
+  name: "ペア探し",
   category: "brain",
-  description: "伏せたカードを2枚ずつめくり、同じ絵がそろったら自分のもの。いちばん多くそろえた人の勝ち",
+  description: "伏せたカードを2枚ずつめくり、同じ絵がそろったら自分のもの。一番多くそろえた人の勝ち",
   minPlayers: 1,
   maxPlayers: 4,
   seats: { min: 2, max: 4 },
@@ -17,8 +17,8 @@ export const rules = defineRules<PairsState, PairsAction, PairsOptions>({
   howToPlay: [
     "順番に、伏せてあるカードを2枚めくります。",
     "2枚が同じ絵なら、その組は自分のもの。続けてもう一度めくれます。",
-    "ちがう絵なら、次の人の番。2枚は次の人がめくるまで表のままなので、よく見て覚えましょう。",
-    "全部のカードがそろったら終わり。いちばん多く組をそろえた人の勝ちです。",
+    "違う絵なら、次の人の番。2枚は次の人がめくるまで表のままなので、よく見て覚えましょう。",
+    "全部のカードがそろったら終わり。一番多く組をそろえた人の勝ちです。",
     "2〜4人で遊べます。人が足りないときや、もっと大ぜいで遊びたいときは CPU を入れられます。CPU もときどき忘れます。",
   ],
   defaultOptions: { size: "medium" },

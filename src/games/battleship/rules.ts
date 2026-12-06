@@ -6,15 +6,15 @@ import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
 
 /**
- * ふねさがし：みんなの海に、ふねがかくれている（場所はシードで決まる）。
- * ほかの人の海のマスをえらんでうつ。当たったらもう1回。ふねが全部しずんだ人はおしまい。最後までのこった人の勝ち
+ * 船探し：みんなの海に、船がかくれている（場所はシードで決まる）。
+ * ほかの人の海のマスを選んでうつ。当たったらもう1回。船が全部しずんだ人はおしまい。最後まで残った人の勝ち
  */
 export const G = { cols: 6, rows: 6 };
 export const SHIPS = [3, 2, 2];
 export const CELLS = SHIPS.reduce((a, b) => a + b, 0);
 
 export interface ShipsState extends PartyBase {
-  /** 席ごとの海：ふねの番号（なければ -1） */
+  /** 席ごとの海：船の番号（なければ -1） */
   seas: number[][];
   /** 席ごとの海：うった席（まだなら -1） */
   shots: number[][];
@@ -53,13 +53,13 @@ export const sunk = (s: ShipsState, p: number, ship: number) => s.seas[p].every(
 
 export const rules = defineRules<ShipsState, ShipsAction, Record<string, never>>({
   id: "battleship",
-  name: "ふねさがし",
+  name: "船探し",
   category: "board",
-  description: "ほかの人の海にかくれたふねを、マスをえらんでうって見つける。ふねが最後までのこった人の勝ち",
+  description: "ほかの人の海にかくれたふねを、マスを選んでうって見つける。船が最後まで残った人の勝ち",
   howToPlay: [
-    `みんなの海（${G.cols}×${G.rows}）に、ふねが3そう（3マス・2マス・2マス）かくれています。自分のふねの場所は、下の小さな海で見られます。`,
-    "自分の番に、うつ相手とマスをえらびます。当たったら、もう1回うてます。",
-    "ふねが全部しずんだ人はおしまい。ふねが最後までのこった人の勝ちです。",
+    `みんなの海（${G.cols}×${G.rows}）に、船が3そう（3マス・2マス・2マス）かくれています。自分の船の場所は、下の小さな海で見られます。`,
+    "自分の番に、うつ相手とマスを選びます。当たったら、もう1回うてます。",
+    "船が全部しずんだ人はおしまい。船が最後まで残った人の勝ちです。",
     PARTY_HOWTO,
   ],
   ...partyRules(),
@@ -90,12 +90,12 @@ export const rules = defineRules<ShipsState, ShipsAction, Record<string, never>>
           Array.from({ length: s.players }, (_, p) => leftOf(s, p) * 100 + s.hits[p]),
           (i) => labelOf(s.names, i),
           "",
-          `最後までのこったのは ${labelOf(s.names, alive(s)[0] ?? 0)}`,
+          `最後まで残ったのは ${labelOf(s.names, alive(s)[0] ?? 0)}`,
           false,
-          (v) => `のこり${Math.floor(v / 100)}マス・当てた${v % 100}`,
+          (v) => `残り${Math.floor(v / 100)}マス・当てた${v % 100}`,
         )
       : null,
-  // CPU：当たったのにまだしずんでいないふねのとなりをうつ。なければ、のこりの多い人の海の、市松もようのマス
+  // CPU：当たったのにまだしずんでいないふねの隣をうつ。なければ、残りの多い人の海の、市松もようのマス
   cpuAction: (s, p, seed) => {
     const rand = seededRandom(seed);
     const targets = alive(s).filter((q) => q !== p);

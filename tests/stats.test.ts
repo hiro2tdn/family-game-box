@@ -12,7 +12,7 @@ test("1回のゲームの id は部屋コードとシードから決まる", () 
   assert.ok(validFinish({ id: playId("1234", 2147483646) }));
 });
 
-test("知らせの中身をたしかめる", () => {
+test("知らせの中身を確かめる", () => {
   assert.deepEqual(validPlay({ id: "1234-5", game: "reversi", humans: 2, cpus: 0 }), { id: "1234-5", game: "reversi", humans: 2, cpus: 0 });
   assert.equal(validPlay({ id: "1234-5", game: "Reversi!", humans: 2, cpus: 0 }), null);
   assert.equal(validPlay({ id: "1234-5", game: "reversi", humans: -1, cpus: 0 }), null);

@@ -5,9 +5,9 @@ import { seededRandom } from "../../platform/random";
 import { defineRules, type GameResult } from "../../platform/types";
 
 /**
- * ジョーカーのこし：となりの人の手札から1枚ひき、同じ数の2枚がそろったらすてる。
+ * ジョーカー残し：隣の人の手札から1枚ひき、同じ数の2枚がそろったらすてる。
  * 手札がなくなったらあがり。最後にジョーカーを持っていた人の負け
- * カードは 1〜12 が2枚ずつ（あかい組とあおい組）とジョーカー1枚
+ * カードは 1〜12 が2枚ずつ（赤い組とあおい組）とジョーカー1枚
  */
 export const RANKS = 12;
 export const JOKER = RANKS * 2;
@@ -22,7 +22,7 @@ export interface OldMaidState extends PartyBase {
 }
 export type OldMaidAction = { type: "draw"; index: number };
 
-/** 同じ数の2枚をすてる */
+/** 同じ数の2枚を捨てる */
 function dropPairs(hand: number[]): number[] {
   const out: number[] = [];
   for (const c of hand) {
@@ -34,7 +34,7 @@ function dropPairs(hand: number[]): number[] {
 }
 const playing = (s: OldMaidState) => s.hands.map((h, i) => (h.length > 0 ? i : -1)).filter((i) => i >= 0);
 export const isOver = (s: OldMaidState) => playing(s).length <= 1;
-/** p の次の、まだ手札のある人（ひく相手） */
+/** p の次の、まだ手札のある人（引く相手） */
 export function targetOf(s: { hands: number[][]; players: number }, p: number): number {
   for (let k = 1; k < s.players; k++) {
     const q = (p + k) % s.players;
@@ -45,12 +45,12 @@ export function targetOf(s: { hands: number[][]; players: number }, p: number): 
 
 export const rules = defineRules<OldMaidState, OldMaidAction, Record<string, never>>({
   id: "oldmaid",
-  name: "ジョーカーのこし",
+  name: "ジョーカー残し",
   category: "cards",
-  description: "となりの人の手札から1枚ずつひき、同じ数がそろったらすてる。最後にジョーカーがのこった人の負け",
+  description: "隣の人の手札から1枚ずつひき、同じ数がそろったらすてる。最後にジョーカーが残った人の負け",
   howToPlay: [
-    `カードは 1〜${RANKS} が2枚ずつと、ジョーカーが1枚。はじめに全部配り、同じ数の2枚はすてます。`,
-    "自分の番に、次の人の手札（うら向き）から1枚えらんでひきます。同じ数がそろったら2枚ともすてます。",
+    `カードは 1〜${RANKS} が2枚ずつと、ジョーカーが1枚。最初に全部配り、同じ数の2枚は捨てます。`,
+    "自分の番に、次の人の手札（裏向き）から1枚えらんで引きます。同じ数がそろったら2枚とも捨てます。",
     "手札がなくなったらあがり。最後にジョーカーを持っていた人の負けで、ほかのみんなの勝ちです。",
     PARTY_HOWTO,
   ],
@@ -91,8 +91,8 @@ export const rules = defineRules<OldMaidState, OldMaidAction, Record<string, nev
     return {
       winner: null,
       winners,
-      reason: loser >= 0 ? `ジョーカーがのこったのは ${labelOf(s.names, loser)}` : "みんなあがり",
-      details: [...order.map((p, i) => `${i + 1}ばんにあがり　${labelOf(s.names, p)}`), ...(loser >= 0 ? [`ジョーカー　${labelOf(s.names, loser)}`] : [])],
+      reason: loser >= 0 ? `ジョーカーが残ったのは ${labelOf(s.names, loser)}` : "みんなあがり",
+      details: [...order.map((p, i) => `${i + 1}番にあがり　${labelOf(s.names, p)}`), ...(loser >= 0 ? [`ジョーカー　${labelOf(s.names, loser)}`] : [])],
     };
   },
   cpuAction: (s, p, seed) => ({ type: "draw", index: randInt(seededRandom(seed), 0, s.hands[targetOf(s, p)].length - 1) }),

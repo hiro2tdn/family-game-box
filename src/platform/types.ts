@@ -10,7 +10,7 @@ export interface GameResult {
   winners?: number[];
   /** 画面に表示する理由（例：「キャッチ」） */
   reason: string;
-  /** 理由の下に出す、くわしい記録（任意。1行ずつ） */
+  /** 理由の下に出す、詳しい記録（任意。1行ずつ） */
   details?: string[];
 }
 
@@ -79,7 +79,7 @@ export interface GameModule<S = unknown, A = unknown, O = unknown> {
   /**
    * 席の数（任意）。
    * - 数（例：いぬねこ将棋は2）：席の数が決まっているゲーム。部屋にいる人がこれより少ないときは、空いた席を CPU が受け持つ
-   * - { min, max }（例：はこ取りは 2〜4）：席の数を選べるゲーム。ゲーム選択に「CPU」の欄が出て、人＋CPU が席の数になる
+   * - { min, max }（例：箱取りは 2〜4）：席の数を選べるゲーム。ゲーム選択に「CPU」の欄が出て、人＋CPU が席の数になる
    *   （人だけで min に足りないときは、足りない分は必ず CPU）
    * CPU が入るゲームは cpuAction が要る。
    * 省略したゲームは、部屋にいる人数がそのまま席の数になる（CPU を入れるならゲームの中で扱う）
@@ -98,7 +98,7 @@ export interface GameModule<S = unknown, A = unknown, O = unknown> {
   /** 次に指す席番号（みんなが同時に動くゲームでは -1） */
   getTurn(state: S): number;
   /**
-   * 今操作できる席の一覧（任意。みんなが同時にえらぶゲームで使う）。
+   * 今操作できる席の一覧（任意。みんなが同時に選ぶゲームで使う）。
    * あれば、CPU の席がこの中にいるとき基盤が cpuAction を呼ぶ（getTurn より優先）。下のメニューの「あなたの番」もこれで決める
    */
   getActors?(state: S): number[];
@@ -115,16 +115,16 @@ export interface GameModule<S = unknown, A = unknown, O = unknown> {
   OptionsEditor?: ComponentType<OptionsEditorProps<O>>;
 }
 
-/** ゲームの種類（ゲーム選択の分け方）。ならびはこの順 */
+/** ゲームの種類（ゲーム選択の分け方）。並びはこの順 */
 export const CATEGORIES = [
   { id: "duo", name: "2人で対戦" },
   { id: "board", name: "盤・陣取り" },
   { id: "cards", name: "カード" },
   { id: "dice", name: "サイコロ・運" },
   { id: "mind", name: "かけひき" },
-  { id: "words", name: "ことば・お絵かき" },
-  { id: "action", name: "はやさ・アクション" },
-  { id: "brain", name: "あたま・記憶" },
+  { id: "words", name: "言葉・お絵かき" },
+  { id: "action", name: "速さ・アクション" },
+  { id: "brain", name: "頭・記憶" },
 ] as const;
 export type GameCategory = (typeof CATEGORIES)[number]["id"];
 

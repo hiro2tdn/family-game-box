@@ -3,8 +3,8 @@ import { TimeBar, useTimeLimit, type ChallengePlayProps } from "./ChallengeBoard
 
 /**
  * 「制限時間の中で、問題にどんどん答える」チャレンジの中身（Play）を作る。
- * 問題はシードで決まる（rules.ts の questionsOf。みんな同じ）。正解は＋1、まちがいは penalty 点へる。
- * 画面は view で決める：問題の見出し（prompt）と、えらぶもの（choices）。
+ * 問題はシードで決まる（rules.ts の questionsOf。みんな同じ）。正解は＋1、間違いは penalty 点へる。
+ * 画面は view で決める：問題の見出し（prompt）と、選ぶもの（choices）。
  */
 export interface QuizChoice {
   key: string | number;
@@ -15,7 +15,7 @@ export interface QuizChoice {
 export interface QuizView {
   prompt: ReactNode;
   choices: QuizChoice[];
-  /** えらぶものを並べる列の数（なしなら横にならべて折り返す） */
+  /** 選ぶものを並べる列の数（なしなら横に並べて折り返す） */
   columns?: number;
 }
 export function quizPlay<Q>(opts: { time: number; questionsOf: (seed: number) => Q[]; view: (q: Q, index: number) => QuizView; penalty?: number }) {

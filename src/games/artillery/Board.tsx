@@ -16,7 +16,7 @@ export function Board(props: BoardProps<ArtilleryState, ArtilleryAction>) {
   const path = s.last?.path.map(([x, y]) => `${x},${H - y}`).join(" ");
   const land = s.last?.path[s.last.path.length - 1];
   return (
-    <GameFrame className="artillery" {...frame} scores={s.hearts} unit="ハート" hint="向き・角度・強さをえらんで投げよう">
+    <GameFrame className="artillery" {...frame} scores={s.hearts} unit="ハート" hint="向き・角度・強さを選んで投げよう">
       <p className="kit-sub">風：{s.wind === 0 ? "なし" : `${s.wind > 0 ? "右へ" : "左へ"} ${Math.abs(s.wind)}`}　ハートは1人{HEARTS}つ</p>
       <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100cqw", maxHeight: "34cqh", background: "#dcedf8", borderRadius: 12 }}>
         <path d={ground} fill="#f3f6fa" stroke="#9fb3c8" strokeWidth="0.6" />
@@ -30,7 +30,7 @@ export function Board(props: BoardProps<ArtilleryState, ArtilleryAction>) {
               <circle cx="0" cy="-9" r="2.6" fill="#f6d7b8" stroke="#26324f" strokeWidth="0.5" />
               {s.last?.hit.includes(k) && (
                 <text y="-13" textAnchor="middle" fontSize="5" fill="#d4463c" fontWeight="700">
-                  あたり
+                  当たり
                 </text>
               )}
               {k === s.turn && !isOver(s) && <path d="M-2 -17 h4 l-2 3z" fill="#d4463c" />}
@@ -64,7 +64,7 @@ export function Board(props: BoardProps<ArtilleryState, ArtilleryAction>) {
           ))}
         </div>
         <button type="button" className="kit-btn is-primary" disabled={!myTurn} onClick={() => props.onAction({ type: "throw", dir, angle, power })}>
-          なげる
+          投げる
         </button>
       </div>
     </GameFrame>

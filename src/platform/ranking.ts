@@ -5,7 +5,7 @@ import type { GameResult } from "./types";
  * - 1位が1人なら、その人の勝ち（winner）
  * - 1位が何人かいるときは、その人たちみんなの勝ち（winners）
  * - 全員が同じ点なら引き分け
- * くわしい記録（details）に「1位　名前　5こ」のような順位を1人1行で出す。
+ * 詳しい記録（details）に「1位　名前　5個」のような順位を1人1行で出す。
  * lowerWins なら、点の少ない人が上（例：手札の残りが少ない人）。format で点の見せ方を変えられる（例：小数1けた）
  */
 export function rankResult(

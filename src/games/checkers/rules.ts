@@ -4,13 +4,13 @@ import { seededRandom } from "../../platform/random";
 import { defineRules } from "../../platform/types";
 
 /**
- * チェッカー：8×8の黒いマスだけを使う。こまはななめ前に1マス進む。相手のこまをとびこえて取る（取れるときは必ず取る）。
- * 続けてとびこえられるときは、同じこまで続ける。いちばん奥まで行ったこまは「キング」になり、うしろにも進める
+ * チェッカー：8×8の黒いマスだけを使う。コマは斜め前に1マス進む。相手のコマをとびこえて取る（取れるときは必ず取る）。
+ * 続けてとびこえられるときは、同じこまで続ける。一番奥まで行ったコマは「キング」になり、後ろにも進める
  */
 export const N = 8;
 export const MAX_MOVES = 160;
 
-/** こま：席と、キングか */
+/** コマ：席と、キングか */
 export type Piece = { seat: number; king: boolean } | null;
 export interface CheckersState extends DuoBase {
   board: Piece[];
@@ -98,7 +98,7 @@ function play(s: CheckersState, a: CheckersAction, seat: number): CheckersState 
   return { ...next, winner };
 }
 
-/** こまの点（キングは2点） */
+/** コマの点（キングは2点） */
 const score = (s: CheckersState, seat: number) => s.board.reduce((n, p) => n + (p?.seat === seat ? (p.king ? 2 : 1) : 0), 0);
 export const countOf = (s: CheckersState, seat: number) => s.board.filter((p) => p?.seat === seat).length;
 
@@ -121,13 +121,13 @@ export const rules = defineRules<CheckersState, CheckersAction, Record<string, n
   id: "checkers",
   name: "チェッカー",
   ...duoRules(),
-  description: "ななめに進んで、相手のこまをとびこえて取る。相手のこまをぜんぶ取るか、動けなくした人の勝ち",
+  description: "斜めに進んで、相手のコマをとびこえて取る。相手のコマを全部取るか、動けなくした人の勝ち",
   howToPlay: [
-    "こまは黒いマスだけを、ななめ前に1マスずつ進みます。",
-    "ななめのとなりに相手のこまがいて、そのむこうが空いていたら、とびこえて取れます。取れるときは、必ず取ります。",
+    "コマは黒いマスだけを、斜め前に1マスずつ進みます。",
+    "斜めの隣に相手のコマがいて、そのむこうが空いていたら、とびこえて取れます。取れるときは、必ず取ります。",
     "取ったあと、同じこまでまた取れるときは、続けてとびこえます。",
-    "いちばん奥の列まで行ったこまは「キング」（★）になり、うしろにも進めます。",
-    `相手のこまをぜんぶ取るか、動けなくした人の勝ち。${MAX_MOVES}手で決まらなければ、のこったこま（キングは2こ分）の多い人の勝ちです。`,
+    "一番奥の列まで行ったコマは「キング」（★）になり、後ろにも進めます。",
+    `相手のコマを全部取るか、動けなくした人の勝ち。${MAX_MOVES}手で決まらなければ、残ったこま（キングは2個分）の多い人の勝ちです。`,
     DUO_HOWTO,
   ],
   defaultOptions: {},
@@ -151,7 +151,7 @@ export const rules = defineRules<CheckersState, CheckersAction, Record<string, n
     const ms = movesOf(s, player);
     if (!ms.some((m) => m.from === a.from && m.to === a.to)) {
       const mustJump = ms.length > 0 && Math.abs(Math.floor(ms[0].to / N) - Math.floor(ms[0].from / N)) === 2;
-      return { ok: false, reason: s.chain >= 0 ? "同じこまで続けて取ります" : mustJump ? "取れるこまがあるときは、取ります" : "そこには動けません" };
+      return { ok: false, reason: s.chain >= 0 ? "同じこまで続けて取ります" : mustJump ? "取れるコマがあるときは、取ります" : "そこには動けません" };
     }
     return { ok: true, state: play(s, { type: "move", from: a.from, to: a.to }, player) };
   },
@@ -160,8 +160,8 @@ export const rules = defineRules<CheckersState, CheckersAction, Record<string, n
     s.winner === null
       ? null
       : s.winner === -1
-        ? { winner: null, reason: `${MAX_MOVES}手で、こまの数が同じ` }
-        : { winner: s.winner, reason: s.moves >= MAX_MOVES ? "のこったこまが多い" : countOf(s, other(s.winner)) === 0 ? `${labelOf(s.names, s.winner)}がこまをぜんぶ取った` : "相手が動けなくなった" },
+        ? { winner: null, reason: `${MAX_MOVES}手で、コマの数が同じ` }
+        : { winner: s.winner, reason: s.moves >= MAX_MOVES ? "残ったコマが多い" : countOf(s, other(s.winner)) === 0 ? `${labelOf(s.names, s.winner)}がコマを全部取った` : "相手が動けなくなった" },
   cpuAction: (s, p, seed) =>
     searchBest(s, p, {
       moves: (st) => movesOf(st, st.turn),

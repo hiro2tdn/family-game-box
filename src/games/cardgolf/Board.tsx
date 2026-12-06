@@ -46,7 +46,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
       scores={shown}
       unit="点"
       notes={state.closer >= 0 ? state.grids.map((_g, i) => (i === state.closer ? "全部表に！" : undefined)) : undefined}
-      hint={drawn ? "入れかえるカードをタップ" : "山かすて札からひいてね"}
+      hint={drawn ? "入れかえるカードをタップ" : "山かすて札から引いてね"}
       canResign={!disabled && !state.over}
       onResign={() => myPlayer !== null && onResign(myPlayer)}
     >
@@ -63,15 +63,15 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
       <div className="kit-table-area">
         <p className="kit-sub">{state.last ? `${playerLabels[state.last.seat]}：${state.last.text}` : "点は少ないほどよい・13は0点"}</p>
         <div className="kit-row">
-          <PlayingCard card={null} can={myTurn && !drawn} onClick={() => onAction({ type: "draw", from: "pile" })} label={`山からひく（のこり${state.pile.length}まい）`} />
+          <PlayingCard card={null} can={myTurn && !drawn} onClick={() => onAction({ type: "draw", from: "pile" })} label={`山から引く（残り${state.pile.length}枚）`} />
           {top !== undefined ? (
-            <PlayingCard card={card(top)} can={myTurn && !drawn} onClick={() => onAction({ type: "draw", from: "discard" })} label={`すて札の${card(top).rank}をひく`} />
+            <PlayingCard card={card(top)} can={myTurn && !drawn} onClick={() => onAction({ type: "draw", from: "discard" })} label={`捨て札の${card(top).rank}を引く`} />
           ) : (
             <span className="pcard" />
           )}
           {drawn && (
             <div className="gf-drawn">
-              <span className="kit-sub">ひいた</span>
+              <span className="kit-sub">引いた</span>
               <PlayingCard card={card(drawn.id)} picked />
             </div>
           )}
@@ -87,13 +87,13 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
             state.up[myPlayer].map((u, k) =>
               u ? null : (
                 <button key={k} type="button" className="kit-btn" onClick={() => onAction({ type: "toss", flip: k })}>
-                  すてて{k + 1}番を表に
+                  捨てて{k + 1}番を表に
                 </button>
               ),
             )
           ) : (
             <button type="button" className="kit-btn" onClick={() => onAction({ type: "toss", flip: -1 })}>
-              すてる
+              捨てる
             </button>
           )}
         </div>

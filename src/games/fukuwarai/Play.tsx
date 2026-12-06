@@ -42,14 +42,14 @@ export function Play({ seed, onDone }: ChallengePlayProps) {
   const showFace = phase !== "place";
   return (
     <>
-      <p className="kit-lead">{phase === "look" ? "顔をおぼえてね" : phase === "place" ? `「${PARTS[placed.length]}」をおこう` : `${score} 点！`}</p>
+      <p className="kit-lead">{phase === "look" ? "顔を覚えてね" : phase === "place" ? `「${PARTS[placed.length]}」をおこう` : `${score} 点！`}</p>
       <svg ref={svg} viewBox="0 0 100 120" style={{ height: "62cqh", maxWidth: "90cqw", touchAction: "none", background: "#fff8ec", borderRadius: 16, border: "2px dashed #d8d2bd" }} onPointerDown={tap}>
         {showFace && <ellipse cx="50" cy="66" rx="40" ry="48" fill="#f6d7b8" stroke={ink} strokeWidth="2" />}
         {phase === "look" && targets.map(([x, y], k) => <Part key={k} k={k} x={x} y={y} />)}
         {phase === "show" && targets.map(([x, y], k) => <circle key={`t${k}`} cx={x} cy={y} r="2" fill="#3a9a5c" opacity="0.8" />)}
         {placed.map(([x, y], k) => <Part key={k} k={k} x={x} y={y} />)}
       </svg>
-      <p className="kit-sub">{phase === "show" ? "みどりの点が正しい場所" : `${placed.length} / ${PARTS.length}`}</p>
+      <p className="kit-sub">{phase === "show" ? "緑の点が正しい場所" : `${placed.length} / ${PARTS.length}`}</p>
     </>
   );
 }

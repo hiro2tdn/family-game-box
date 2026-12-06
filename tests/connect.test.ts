@@ -10,7 +10,7 @@ function ok(r: ReturnType<typeof applyAction>): ConnectState {
 }
 const drop = (col: number) => ({ type: "drop" as const, col });
 
-test("こまは下から積もる。番は順にまわる", () => {
+test("コマは下から積もる。番は順にまわる", () => {
   let s = createInitialState(3, []);
   s = ok(applyAction(s, drop(2), 0));
   assert.equal(s.cells[ROWS - 1][2], 0);
@@ -23,13 +23,13 @@ test("こまは下から積もる。番は順にまわる", () => {
 
 test("いっぱいの列には落とせない", () => {
   let s = createInitialState(4, []);
-  // 4人が順に積むと、たてに4つはならばない
+  // 4人が順に積むと、縦に4つはならばない
   for (let i = 0; i < ROWS; i++) s = ok(applyAction(s, drop(0), s.turn));
   assert.equal(applyAction(s, drop(0), s.turn).ok, false);
 });
 
-test("よこ・たて・ななめに4つで勝ち", () => {
-  // よこ：席0が下の段に 0,1,2,3（席1はその上に）
+test("横・縦・斜めに4つで勝ち", () => {
+  // 横：席0が下の段に 0,1,2,3（席1はその上に）
   let s = createInitialState(2, []);
   for (const c of [0, 1, 2]) {
     s = ok(applyAction(s, drop(c), 0));
@@ -39,7 +39,7 @@ test("よこ・たて・ななめに4つで勝ち", () => {
   assert.equal(getResult(s)?.winner, 0);
   assert.equal(s.end?.line.length, 4);
   assert.equal(getTurn(s), -1);
-  // たて
+  // 縦
   let t = createInitialState(2, []);
   for (let i = 0; i < 3; i++) {
     t = ok(applyAction(t, drop(5), 0));
@@ -47,7 +47,7 @@ test("よこ・たて・ななめに4つで勝ち", () => {
   }
   t = ok(applyAction(t, drop(5), 0));
   assert.equal(getResult(t)?.winner, 0);
-  // ななめ（右上がり）
+  // 斜め（右上がり）
   const u = createInitialState(2, []);
   u.cells[ROWS - 1][1] = 1;
   u.cells[ROWS - 1][2] = 1;

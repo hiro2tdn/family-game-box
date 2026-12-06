@@ -13,7 +13,7 @@ export function Play({ seed, onDone }: ChallengePlayProps) {
     <>
       <TimeBar left={left} total={TIME} />
       <p className="kit-sub">
-        といた数 {k}　おした回数 {taps}
+        といた数 {k}　押した回数 {taps}
       </p>
       <GridBoard
         cols={G.cols}
@@ -37,7 +37,7 @@ export function Play({ seed, onDone }: ChallengePlayProps) {
         }}
       />
       <button type="button" className="kit-btn" onClick={() => { setLights(puzzles[k % puzzles.length]); setTaps(0); }}>
-        はじめからやりなおす
+        最初からやりなおす
       </button>
     </>
   );

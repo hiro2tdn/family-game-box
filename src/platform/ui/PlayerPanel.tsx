@@ -19,11 +19,11 @@ export interface PlayerPanelProps {
   /** 点数の単位（任意。例：「こ」） */
   unit?: string;
   /**
-   * 今操作できる席（任意。みんなが同時にえらぶゲーム用。turn より優先）。
+   * 今操作できる席（任意。みんなが同時に選ぶゲーム用。turn より優先）。
    * ほかの人の札は「考え中」、自分が入っていれば自分の欄は「あなたの番」になる
    */
   actors?: number[];
-  /** 席ごとの小さなメモ（任意。札の下の段と自分の欄に出す。例：「手札 5まい」「えらんだ」） */
+  /** 席ごとの小さなメモ（任意。札の下の段と自分の欄に出す。例：「手札 5枚」「選んだ」） */
   notes?: (string | undefined)[];
   /** 自分の欄に出す案内（任意。例：「線を1本引けます」） */
   hint?: ReactNode;
@@ -46,7 +46,7 @@ export function PlayerChips({ labels, myPlayer, turn, scores, unit, actors, note
       {othersInTurnOrder(labels.length, myPlayer).map((s) => (
         <li key={s} className={`player-chip seat-c${s}` + (active(s) ? " is-turn" : "")}>
           <span className="seat-dot" aria-hidden />
-          {/* 「の番」は呼び名のすぐ後ろ（点数の後ろだと「0この番」のように読めてしまうため） */}
+          {/* 「の番」は呼び名のすぐ後ろ（点数の後ろだと「0個の番」のように読めてしまうため） */}
           <span className="player-chip-name">
             {labels[s]}
             {active(s) && <span className="player-chip-turn">{tag}</span>}

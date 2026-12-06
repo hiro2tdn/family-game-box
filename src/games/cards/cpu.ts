@@ -3,8 +3,8 @@ import { canPlay, DECK, isWild, SUITS, type CardsAction, type CardsState } from 
 
 /**
  * CPU の手（決定的）。
- * - 出せるふつうのカードがあれば、手札に多い色のカードを出す（あとで出しやすいように）
- * - ふつうのカードがなく、どれでもカードがあれば出して、手札にいちばん多い色をえらぶ
+ * - 出せる普通のカードがあれば、手札に多い色のカードを出す（あとで出しやすいように）
+ * - 普通のカードがなく、どれでもカードがあれば出して、手札に一番多い色を選ぶ
  * - 出せなければ1枚引く
  */
 export function cpuAction(s: CardsState, player: number, seed: number): CardsAction {

@@ -11,7 +11,7 @@ export function OptionsEditor({ options, onChange }: OptionsEditorProps<BoxesOpt
       legend="盤の大きさ"
       choices={SIZES.map((size) => {
         const { cols, rows } = GRIDS[size];
-        return { value: size, label: `${SIZE_NAMES[size]}：よこ${cols}×たて${rows}（はこ${cols * rows}こ）` };
+        return { value: size, label: `${SIZE_NAMES[size]}：横${cols}×縦${rows}（箱${cols * rows}個）` };
       })}
       value={options.size}
       onChange={(size) => onChange({ ...options, size })}

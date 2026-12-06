@@ -5,15 +5,15 @@ import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
 
 /**
- * かさねて陣取り：マスにこまをかさねていく。いちばん上のこまの人が、そのマスの持ち主。
- * 3だんになったマスはもうかさねられない。おわりに、持っているマスの高さの合計が多い人の勝ち
+ * 重ねて陣取り：マスにコマを重ねていく。一番上のコマの人が、そのマスの持ち主。
+ * 3段になったマスはもうかさねられない。終わりに、持っているマスの高さの合計が多い人の勝ち
  */
 export const SIZE = 5;
 export const MAX_H = 3;
 export const piecesFor = (players: number) => [0, 0, 11, 9, 7][players];
 
 export interface StacksState extends PartyBase {
-  /** マスごとのこま（下から順に席） */
+  /** マスごとのコマ（下から順に席） */
   stacks: number[][];
   left: number[];
   turn: number;
@@ -30,14 +30,14 @@ export const isOver = (s: StacksState) => s.left.every((x) => x === 0) || s.stac
 
 export const rules = defineRules<StacksState, StacksAction, Record<string, never>>({
   id: "stacks",
-  name: "かさねて陣取り",
+  name: "重ねて陣取り",
   category: "board",
-  description: "マスにこまをかさねて、いちばん上をとった人がそのマスの持ち主。高いマスほど点が大きい",
+  description: "マスにコマを重ねて、一番上を取った人がそのマスの持ち主。高いマスほど点が大きい",
   howToPlay: [
-    "自分の番に、こまを1つマスに置きます。空いているマスにも、だれかのこまの上にもかさねられます。",
-    "いちばん上のこまの人が、そのマスの持ち主です。マスの点は高さ（1〜3）。",
-    `${MAX_H}だんになったマスは、もうかさねられません（持ち主が決まります）。`,
-    "こまを全部置いたらおわり。持っているマスの点の合計が多い人の勝ちです。",
+    "自分の番に、コマを1つマスに置きます。空いているマスにも、だれかのコマの上にも重ねられます。",
+    "一番上のコマの人が、そのマスの持ち主です。マスの点は高さ（1〜3）。",
+    `${MAX_H}段になったマスは、もうかさねられません（持ち主が決まります）。`,
+    "コマを全部置いたらおわり。持っているマスの点の合計が多い人の勝ちです。",
     PARTY_HOWTO,
   ],
   ...partyRules(),
@@ -58,7 +58,7 @@ export const rules = defineRules<StacksState, StacksAction, Record<string, never
   },
   getTurn: (s) => (isOver(s) ? -1 : s.turn),
   getResult: (s) => (isOver(s) ? rankResult(pointsOf(s), (i) => labelOf(s.names, i), "点", "持っているマスの高さの合計") : null),
-  // CPU：置いたあとの（自分の点 − いちばん多いほかの人の点）。2だんのマスに置かれると3だんでとられるので少しさける
+  // CPU：置いたあとの（自分の点 − 一番多いほかの人の点）。2段のマスに置かれると3段で取られるので少しさける
   cpuAction: (s, p, seed) => {
     const opts = s.stacks.map((st, i) => (st.length < MAX_H ? i : -1)).filter((i) => i >= 0);
     const at = pickBest(opts, (i) => {

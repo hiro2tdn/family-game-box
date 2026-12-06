@@ -73,7 +73,7 @@ test("再接続：みんながゲーム選択に戻ったあとで戻ってき�
 test("席：2人なら host の選んだ席と残りの席。ランダムはシードで決まる", () => {
   assert.deepEqual(assignSeats([0, 1], 0, 5), [0, 1]);
   assert.deepEqual(assignSeats([0, 1], 1, 5), [1, 0]);
-  // 部屋を出た人の番号があいていても、いる人だけに席を割り当てる
+  // 部屋を出た人の番号が空いていても、いる人だけに席を割り当てる
   assert.deepEqual(assignSeats([0, 3], 1, 5), [1, -1, -1, 0]);
   assert.equal(resolveHostSeat(1, 999), 1);
   assert.equal(resolveHostSeat("random", 42), resolveHostSeat("random", 42));

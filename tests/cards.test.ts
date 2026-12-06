@@ -19,7 +19,7 @@ test("配る：みんな同じ枚数。最初のカードはどれでもカー�
   }
 });
 
-test("色か数が同じなら出せる。どれでもカードは色をえらぶ", () => {
+test("色か数が同じなら出せる。どれでもカードは色を選ぶ", () => {
   const s = createInitialState(2, 2, []);
   const top = DECK[topCard(s)];
   const sameSuit = DECK.findIndex((c) => c.suit === top.suit && c.num !== top.num);
@@ -30,7 +30,7 @@ test("色か数が同じなら出せる。どれでもカードは色をえら�
   assert.ok(!canPlay(s, neither));
   s.hands[0] = [neither, wild];
   assert.equal(applyAction(s, { type: "play", card: neither }, 0).ok, false);
-  assert.equal(applyAction(s, { type: "play", card: wild }, 0).ok, false, "色をえらんでいない");
+  assert.equal(applyAction(s, { type: "play", card: wild }, 0).ok, false, "色を選んでいない");
   assert.equal(applyAction(s, { type: "play", card: sameSuit }, 0).ok, false, "持っていない");
   const t = ok(applyAction(s, { type: "play", card: wild, suit: 2 }, 0));
   assert.equal(t.suit, 2);

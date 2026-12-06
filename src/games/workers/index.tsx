@@ -14,5 +14,5 @@ export const workers = roundsGame(rules, {
     </span>
   ),
   columns: 2,
-  hint: () => "おしごとをえらんでね",
+  hint: () => "おしごとを選んでね",
 });

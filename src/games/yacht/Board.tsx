@@ -14,7 +14,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
   const myTurn = !disabled && myPlayer !== null && turn === myPlayer;
   const totals = sheet.map(totalOf);
   const rolled = left < ROLLS;
-  /** のこすサイコロ（自分の番のあいだだけ、この画面で持つ） */
+  /** 残すサイコロ（自分の番の間だけ、この画面で持つ） */
   const [hold, setHold] = useState<boolean[]>([]);
   /** 点をつけようとえらんだ役（もう一度タップでつける） */
   const [pick, setPick] = useState<number | null>(null);
@@ -32,7 +32,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
     else setPick(cat);
   };
   const rolledNow = last?.kind === "roll" ? last.rolled : [];
-  const hint = !rolled ? "「ふる」でサイコロをふろう" : pick !== null ? `もう一度タップで「${CATEGORIES[pick].name}」に${scoreFor(dice, pick)}点` : left > 0 ? "のこすサイコロをタップしてふりなおすか、役をえらぼう" : "点をつける役をえらぼう";
+  const hint = !rolled ? "「振る」でサイコロをふろう" : pick !== null ? `もう一度タップで「${CATEGORIES[pick].name}」に${scoreFor(dice, pick)}点` : left > 0 ? "残すサイコロをタップしてふりなおすか、役を選ぼう" : "点をつける役を選ぼう";
 
   return (
     <div className="yacht">
@@ -96,10 +96,10 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
               className="yc-die"
               disabled={!can}
               onClick={() => can && setHold((h) => dice.map((_, k) => (k === i ? !h[k] : !!h[k])))}
-              aria-label={d ? `サイコロ ${d}` + (held ? "（のこす）" : "") : "まだふっていないサイコロ"}
+              aria-label={d ? `サイコロ ${d}` + (held ? "（残す）" : "") : "まだふっていないサイコロ"}
             >
               <Die key={`${i}:${state.rolls}`} value={d} size={50} held={held} rolling={rolledNow.includes(i) && !!d} />
-              <small>{held ? "のこす" : ""}</small>
+              <small>{held ? "残す" : ""}</small>
             </button>
           );
         })}
@@ -108,7 +108,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
           disabled={!myTurn || left <= 0 || (rolled && dice.every((_, i) => hold[i]))}
           onClick={() => myTurn && onAction({ type: "roll", hold: dice.map((_, i) => !!hold[i]) })}
         >
-          ふる
+          振る
           <small>あと{left}回</small>
         </button>
       </div>

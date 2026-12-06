@@ -1,14 +1,14 @@
 import { challengeRules } from "../../platform/kit/challenge";
 import { randInt } from "../../platform/kit/cpu";
 
-/** れんだきょうそう：10びょうのあいだに、ボタンを何回おせるか */
+/** 連打競争：10秒の間に、ボタンを何回おせるか */
 export const TIME = 10;
 export const rules = challengeRules({
   id: "renda",
-  name: "れんだきょうそう",
-  description: "10びょうのあいだに、ボタンを何回おせるかをきそう",
+  name: "連打競争",
+  description: "10秒の間に、ボタンを何回おせるかをきそう",
   category: "action",
-  howToPlay: [`スタートしたら、${TIME}びょうのあいだ、まん中の大きなボタンをどんどんおしてね。`, "指を何本つかってもいいよ。"],
+  howToPlay: [`スタートしたら、${TIME}秒の間、真ん中の大きなボタンをどんどんおしてね。`, "指を何本つかってもいいよ。"],
   rounds: 2,
   min: 0,
   max: 300,

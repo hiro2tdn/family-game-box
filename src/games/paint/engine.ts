@@ -7,12 +7,12 @@ export { SEAT_NAMES };
 
 /** ぬれる色（6色）。席の色とは別 */
 export const PAINTS = [
-  { name: "あか", color: "#e8574a" },
-  { name: "きいろ", color: "#f2c230" },
+  { name: "赤", color: "#e8574a" },
+  { name: "黄色", color: "#f2c230" },
   { name: "きみどり", color: "#8cc63f" },
-  { name: "みずいろ", color: "#46b4d8" },
-  { name: "むらさき", color: "#9a6ad0" },
-  { name: "ちゃいろ", color: "#a7744a" },
+  { name: "水色", color: "#46b4d8" },
+  { name: "紫", color: "#9a6ad0" },
+  { name: "茶色", color: "#a7744a" },
 ];
 
 export type PaintSize = "small" | "medium" | "large";
@@ -27,7 +27,7 @@ export const GRIDS: Record<PaintSize, { cols: number; rows: number }> = {
 };
 export const SIZES = Object.keys(GRIDS) as PaintSize[];
 
-/** 自分の陣地を、えらんだ色にぬる */
+/** 自分の陣地を、選んだ色にぬる */
 export type PaintAction = { type: "paint"; color: number };
 
 export interface PaintState {
@@ -66,7 +66,7 @@ export function neighbors(s: { cols: number; rows: number }, i: number): number[
   return list;
 }
 
-/** 陣地に、となりあう同じ色（color）のだれのものでもないマスを広げる。広げたマスの数を返す（owner を書きかえる） */
+/** 陣地に、隣あう同じ色（color）のだれのものでもないマスを広げる。広げたマスの数を返す（owner を書きかえる） */
 function grow(s: { cols: number; rows: number }, colors: number[], owner: number[], player: number, color: number): number {
   const stack = owner.map((o, i) => (o === player ? i : -1)).filter((i) => i >= 0);
   let gained = 0;
@@ -113,7 +113,7 @@ export function createInitialState(options: PaintOptions, seed: number, players:
   };
 }
 
-/** その席がえらべる色（自分の今の色と、ほかの人の今の色はえらべない） */
+/** その席が選べる色（自分の今の色と、ほかの人の今の色は選べない） */
 export function choices(s: PaintState, _player: number): number[] {
   return PAINTS.map((_, c) => c).filter((c) => !s.cur.includes(c));
 }
@@ -130,7 +130,7 @@ export function scoresOf(s: PaintState): number[] {
   return n;
 }
 
-/** 勝ち負けが決まったか：1位の人に、ほかのだれも（のこりのマスを全部取っても）追いつけない */
+/** 勝ち負けが決まったか：1位の人に、ほかのだれも（残りのマスを全部取っても）追いつけない */
 function decided(s: PaintState, owner: number[]): boolean {
   const scores = Array(s.players).fill(0);
   let free = 0;
@@ -146,7 +146,7 @@ export function applyAction(s: PaintState, action: PaintAction, player: number):
   if (s.over) return { ok: false, reason: "ゲームはもう終わっています" };
   if (player !== s.turn) return { ok: false, reason: "まだあなたの番ではありません" };
   const color = action?.type === "paint" ? action.color : -1;
-  if (!choices(s, player).includes(color)) return { ok: false, reason: "その色はえらべません" };
+  if (!choices(s, player).includes(color)) return { ok: false, reason: "その色は選べません" };
   const colors = s.colors.map((c, i) => (s.owner[i] === player ? color : c));
   const owner = [...s.owner];
   const gained = grow(s, colors, owner, player, color);

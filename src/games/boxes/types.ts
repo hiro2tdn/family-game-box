@@ -5,7 +5,7 @@ export interface BoxesOptions {
   size: BoxesSize;
 }
 
-/** はこの並び：よこに cols 個、たてに rows 個 */
+/** 箱の並び：横に cols 個、縦に rows 個 */
 export interface Grid {
   cols: number;
   rows: number;
@@ -13,8 +13,8 @@ export interface Grid {
 
 /**
  * 線を1本引く。line は線の番号：
- * - 0 〜 (rows+1)*cols-1：よこ線。番号 = 行 * cols + 列（行は 0〜rows、列は 0〜cols-1）
- * - それ以降：たて線。番号 = (rows+1)*cols + 行 * (cols+1) + 列（行は 0〜rows-1、列は 0〜cols）
+ * - 0 〜 (rows+1)*cols-1：横線。番号 = 行 * cols + 列（行は 0〜rows、列は 0〜cols-1）
+ * - それ以降：縦線。番号 = (rows+1)*cols + 行 * (cols+1) + 列（行は 0〜rows-1、列は 0〜cols）
  */
 export type BoxesAction = { type: "line"; line: number };
 
@@ -25,7 +25,7 @@ export interface BoxesState extends Grid {
   names: string[];
   /** 線ごとに、引いた席（まだなら -1） */
   lines: number[];
-  /** はこごとに、取った席（まだなら -1）。番号 = 行 * cols + 列 */
+  /** 箱ごとに、取った席（まだなら -1）。番号 = 行 * cols + 列 */
   boxes: number[];
   /** 次に線を引く席 */
   turn: number;

@@ -1,6 +1,6 @@
 import type { AnyGameModule } from "../types";
 
-/** えらんでいるゲームの名前と説明、タップで開く遊び方（ゲーム選択で使う） */
+/** 選んでいるゲームの名前と説明、タップで開く遊び方（ゲーム選択で使う） */
 export function GameGuide({ game, note }: { game: AnyGameModule; note?: string }) {
   return (
     <div className="game-guide">

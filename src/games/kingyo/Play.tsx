@@ -7,7 +7,7 @@ export function Play({ seed, onDone }: ChallengePlayProps) {
   const [uses, setUses] = useState(0);
   const [score, setScore] = useState(0);
   const [splash, setSplash] = useState<{ x: number; y: number; ok: boolean } | null>(null);
-  /** すくった時間（そのきんぎょは2びょういない） */
+  /** すくった時間（そのきんぎょは2秒いない） */
   const gone = useRef(new Map<number, number>());
   const sent = useRef(false);
   const finish = (v: number) => {
@@ -38,7 +38,7 @@ export function Play({ seed, onDone }: ChallengePlayProps) {
     <>
       <TimeBar left={left} total={TIME} />
       <p className="kit-sub">
-        {score} 点　ポイ のこり {POI - uses}
+        {score} 点　ポイ 残り {POI - uses}
       </p>
       <svg ref={svg} viewBox="0 0 100 120" style={{ height: "62cqh", maxWidth: "92cqw", background: "#7cc0e8", borderRadius: "50%", border: "4px solid #3f7fc8", touchAction: "none" }} onPointerDown={scoop}>
         {fish.map((f, i) => {

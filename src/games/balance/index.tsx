@@ -37,9 +37,9 @@ const Play = quizPlay({
       </div>
     ),
     choices: [
-      { key: "left", ok: q.answer === "left", label: "左がおもい" },
+      { key: "left", ok: q.answer === "left", label: "左が重い" },
       { key: "same", ok: q.answer === "same", label: "つりあう" },
-      { key: "right", ok: q.answer === "right", label: "右がおもい" },
+      { key: "right", ok: q.answer === "right", label: "右が重い" },
     ],
   }),
 });

@@ -44,7 +44,7 @@ export function Board(props: BoardProps<AmidaState, AmidaAction>) {
           </g>
         ))}
         {slots.map(({ level, left }) => (
-          <rect key={`${level}-${left}`} x={X(left) + 2} y={Y(level) - 4} width={DX - 4} height="8" rx="2" fill="#f2c230" opacity="0.35" style={{ cursor: "pointer" }} onClick={() => props.onAction({ type: "rung", level, left })} role="button" aria-label={`${level + 1}だんめ ${left + 1}と${left + 2}のあいだ`} />
+          <rect key={`${level}-${left}`} x={X(left) + 2} y={Y(level) - 4} width={DX - 4} height="8" rx="2" fill="#f2c230" opacity="0.35" style={{ cursor: "pointer" }} onClick={() => props.onAction({ type: "rung", level, left })} role="button" aria-label={`${level + 1}だんめ ${left + 1}と${left + 2}の間`} />
         ))}
       </svg>
     </GameFrame>

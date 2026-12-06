@@ -6,8 +6,8 @@ import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
 
 /**
- * トリックとり：順番に1枚ずつ出し、いちばん強いカードを出した人がその回（トリック）を取る。
- * 最初に出たマークと同じマークがあれば、それを出す。「ほし」は切り札（どのマークより強い）
+ * トリック取り：順番に1枚ずつ出し、一番強いカードを出した人がその回（トリック）を取る。
+ * 最初に出たマークと同じマークがあれば、それを出す。「星」は切り札（どのマークより強い）
  * カードは 4マーク × 1〜10。1人 HAND 枚ずつ配り、HAND 回で取ったトリックの多い人の勝ち
  */
 export const RANKS = 10;
@@ -17,7 +17,7 @@ export const card = (id: number) => cardOf(id, RANKS);
 
 export interface TricksState extends PartyBase {
   hands: number[][];
-  /** 今の回に出たカード（出した順）。lead はこの回の最初の人 */
+  /** 今の回に出たカード（出した順）。lead 箱の回の最初の人 */
   table: { seat: number; id: number }[];
   lead: number;
   turn: number;
@@ -50,13 +50,13 @@ export function winnerOf(table: { seat: number; id: number }[]): number {
 
 export const rules = defineRules<TricksState, TricksAction, Record<string, never>>({
   id: "tricks",
-  name: "トリックとり",
+  name: "トリック取り",
   category: "cards",
-  description: "順番に1枚ずつ出して、いちばん強いカードを出した人がその回を取る。取った回の多い人の勝ち",
+  description: "順番に1枚ずつ出して、一番強いカードを出した人がその回を取る。取った回の多い人の勝ち",
   howToPlay: [
     `カードは4マーク × 1〜${RANKS}。1人${HAND}枚ずつ配ります。`,
     "1回ごとに、みんなが1枚ずつ出します。最初の人は何を出してもよく、あとの人は最初のカードと同じマークがあれば、それを出します（なければ何でも）。",
-    `最初のマークでいちばん大きい数を出した人がその回を取ります。ただし「${SUITS[TRUMP].name}」は切り札で、どのマークより強い（「${SUITS[TRUMP].name}」どうしなら大きい数）。`,
+    `最初のマークで一番大きい数を出した人がその回を取ります。ただし「${SUITS[TRUMP].name}」は切り札で、どのマークより強い（「${SUITS[TRUMP].name}」どうしなら大きい数）。`,
     `取った人が次の回の最初。${HAND}回やって、取った回の多い人の勝ちです。`,
     PARTY_HOWTO,
   ],
@@ -80,7 +80,7 @@ export const rules = defineRules<TricksState, TricksAction, Record<string, never
   },
   getTurn: (s) => (isOver(s) ? -1 : s.turn),
   getResult: (s) => (isOver(s) ? rankResult(s.won, (i) => labelOf(s.names, i), "回", "取った回の数") : null),
-  // CPU：勝てるなら勝てるいちばん弱いカード。勝てないなら、いちばん弱いカード
+  // CPU：勝てるなら勝てる一番弱いカード。勝てないなら、一番弱いカード
   cpuAction: (s, p, seed) => {
     const options = playable(s, p);
     const rand = seededRandom(seed);

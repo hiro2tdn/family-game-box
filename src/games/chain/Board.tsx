@@ -23,8 +23,8 @@ export function Board(props: BoardProps<ChainState, ChainAction>) {
   const s = props.state;
   const { myTurn, frame } = turnFrame(props, isOver(s) ? -1 : s.turn);
   return (
-    <GameFrame className="chain" {...frame} scores={Array.from({ length: s.players }, (_, p) => (s.out[p] ? "おしまい" : cellsOf(s, p)))} unit="マス" hint="たまをおくマスをえらんでね">
-      <p className="kit-msg">{s.blasts ? `ばくはつ ${s.blasts}回！` : "あいているマスか、自分の色のマスにおけます"}</p>
+    <GameFrame className="chain" {...frame} scores={Array.from({ length: s.players }, (_, p) => (s.out[p] ? "おしまい" : cellsOf(s, p)))} unit="マス" hint="たまを置くマスを選んでね">
+      <p className="kit-msg">{s.blasts ? `ばくはつ ${s.blasts}回！` : "空いているマスか、自分の色のマスに置けます"}</p>
       <GridBoard
         cols={G.cols}
         rows={G.rows}
@@ -34,7 +34,7 @@ export function Board(props: BoardProps<ChainState, ChainAction>) {
           can: myTurn && canPut(s, s.turn, i),
           className: (s.owner[i] >= 0 && s.count[i] === capOf(i) - 1 ? "is-dark" : "") + (s.last === i ? " is-last" : ""),
           content: s.count[i] > 0 ? <Orbs n={s.count[i]} cap={capOf(i)} /> : null,
-          label: `たま ${s.count[i]}こ`,
+          label: `たま ${s.count[i]}個`,
         })}
         onCell={(at) => props.onAction({ type: "put", at })}
       />

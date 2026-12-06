@@ -11,7 +11,7 @@ export const draft = roundsGame(rules, {
     </span>
   ),
   columns: 2,
-  hint: () => "とるカードをえらんでね",
+  hint: () => "取るカードを選んでね",
   extra: (s, me) => (
     <div className="kit-panel" style={{ display: "grid", gap: 4, width: "min(100cqw, 360px)" }}>
       {me !== null && s.round < s.rounds && (
@@ -26,7 +26,7 @@ export const draft = roundsGame(rules, {
           {[...t].sort().map((k, j) => <Pic key={j} k={k} size={20} />)}
         </div>
       ))}
-      <p className="kit-sub" style={{ fontSize: "0.68rem" }}>りんご2まい5点・ほし2点・ケーキ3まい10点・はないちばん6点</p>
+      <p className="kit-sub" style={{ fontSize: "0.68rem" }}>りんご2枚5点・星2点・ケーキ3枚10点・はな一番6点</p>
     </div>
   ),
 });

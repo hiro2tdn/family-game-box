@@ -30,7 +30,7 @@ export function Board(props: BoardProps<GardenState, GardenAction>) {
   const [tile, setTile] = useState<number | null>(null);
   const others = s.gardens.map((_g, i) => i).filter((i) => i !== me);
   return (
-    <GameFrame className="garden" {...frame} scores={s.gardens.map(scoreOf)} unit="点" hint={tile === null ? "まん中からタイルをえらんでね" : "にわのおくところをタッチ"}>
+    <GameFrame className="garden" {...frame} scores={s.gardens.map(scoreOf)} unit="点" hint={tile === null ? "真ん中からタイルを選んでね" : "にわの置くところをタッチ"}>
       <div className="kit-row" style={{ gap: 8 }}>
         {others.map((i) => (
           <div key={i} className={`seat-c${i}`} style={{ display: "grid", gridTemplateColumns: `repeat(${G.cols}, 16px)`, gap: 1, padding: 2, borderRadius: 4, background: "var(--seat)" }}>
@@ -48,7 +48,7 @@ export function Board(props: BoardProps<GardenState, GardenAction>) {
             <Tile t={t} size={40} />
           </button>
         ))}
-        <span className="kit-sub" style={{ color: "#e8f3ea" }}>のこり{s.bag.length}</span>
+        <span className="kit-sub" style={{ color: "#e8f3ea" }}>残り{s.bag.length}</span>
       </div>
       {me !== null && (
         <GridBoard

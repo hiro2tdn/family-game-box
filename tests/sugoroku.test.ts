@@ -20,13 +20,13 @@ test("サイコロの目は1〜6で、シードと回数で決まる", () => {
   assert.equal(seen.size, 6);
 });
 
-test("マスはじぐざぐにならび、スタートは左下・どのマスも別の場所", () => {
+test("マスはじぐざぐに並び、スタートは左下・どのマスも別の場所", () => {
   for (const g of Object.values(COURSES)) {
     assert.ok(g.rows > g.cols, "縦長");
     assert.deepEqual(cellAt(g, 0), { r: g.rows - 1, c: 0 });
     const keys = new Set(Array.from({ length: g.cols * g.rows }, (_, i) => JSON.stringify(cellAt(g, i))));
     assert.equal(keys.size, g.cols * g.rows);
-    // となりのマスは上下左右にとなりあう
+    // 隣のマスは上下左右に隣あう
     for (let i = 1; i < g.cols * g.rows; i++) {
       const a = cellAt(g, i - 1);
       const b = cellAt(g, i);
@@ -35,20 +35,20 @@ test("マスはじぐざぐにならび、スタートは左下・どのマス�
   }
 });
 
-test("しかけはスタート・ゴールのそばになく、となりあわない", () => {
+test("しかけはスタート・ゴールのそばになく、隣あわない", () => {
   for (let seed = 0; seed < 20; seed++) {
     const s = createInitialState({ course: "long" }, seed, 2, []);
     assert.equal(s.specials[0], null);
     assert.equal(s.specials[1], null);
     assert.equal(s.specials[s.length - 1], null);
     s.specials.forEach((sp, i) => {
-      if (sp) assert.ok(!s.specials[i + 1], "となりあわない");
+      if (sp) assert.ok(!s.specials[i + 1], "隣あわない");
     });
     assert.ok(s.specials.filter(Boolean).length >= 4);
   }
 });
 
-test("出た目だけ進む。しかけ：すすむ・もどる・1回休み・もう1回", () => {
+test("出た目だけ進む。しかけ：進む・戻る・1回休み・もう1回", () => {
   const base = createInitialState({ course: "long" }, 3, 3, []);
   base.specials = base.specials.map(() => null);
   const d = dieRoll(base.seed, 0);
@@ -66,7 +66,7 @@ test("出た目だけ進む。しかけ：すすむ・もどる・1回休み・�
   assert.equal(at({ kind: "again" }).turn, 0, "もう1回");
   const r = at({ kind: "rest" });
   assert.equal(r.rest[0], true);
-  // 席1・席2がふったあと、席0はとばされて席1へ
+  // 席1・席2が振ったあと、席0は飛ばされて席1へ
   let t = ok(applyAction(r, roll, 1));
   t = { ...t, specials: t.specials.map(() => null) };
   t = ok(applyAction(t, roll, 2));

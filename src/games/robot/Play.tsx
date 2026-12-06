@@ -3,7 +3,7 @@ import type { ChallengePlayProps } from "../../platform/ui/ChallengeBoard";
 import { GridBoard } from "../../platform/ui/GridBoard";
 import { G, MAX_CMDS, PUZZLES, puzzlesOf, run, starsGot, type Cmd } from "./rules";
 
-const NAMES: Record<Cmd, string> = { F: "まえ", L: "ひだり", R: "みぎ" };
+const NAMES: Record<Cmd, string> = { F: "前", L: "左", R: "右" };
 function Bot({ dir }: { dir: number }) {
   return (
     <svg viewBox="0 0 40 40" width="80%" height="80%" style={{ transform: `rotate(${dir * 90}deg)` }} aria-label="ロボット">
@@ -16,7 +16,7 @@ function Bot({ dir }: { dir: number }) {
 }
 function Star() {
   return (
-    <svg viewBox="0 0 100 100" width="60%" height="60%" aria-label="ほし">
+    <svg viewBox="0 0 100 100" width="60%" height="60%" aria-label="星">
       <path d="M50 10 L61 38 L91 40 L67 59 L75 88 L50 71 L25 88 L33 59 L9 40 L39 38z" fill="#f2c230" stroke="#26324f" strokeWidth="5" />
     </svg>
   );
@@ -53,7 +53,7 @@ export function Play({ seed, onDone }: ChallengePlayProps) {
   return (
     <>
       <p className="kit-sub">
-        {k + 1} / {PUZZLES} もん　ほし {total.current + (running && step === trace.length - 1 ? got.length : 0)}
+        {k + 1} / {PUZZLES} もん　星 {total.current + (running && step === trace.length - 1 ? got.length : 0)}
       </p>
       <GridBoard
         cols={G.cols}
@@ -65,7 +65,7 @@ export function Play({ seed, onDone }: ChallengePlayProps) {
         })}
       />
       <div className="kit-panel" style={{ display: "flex", flexWrap: "wrap", gap: 3, minHeight: 34, width: "min(100cqw, 340px)" }}>
-        {cmds.length === 0 && <span className="kit-sub">めいれいをならべてね</span>}
+        {cmds.length === 0 && <span className="kit-sub">めいれいを並べてね</span>}
         {cmds.map((c, i) => (
           <span key={i} className="kit-sub" style={{ padding: "2px 6px", borderRadius: 6, background: running && step !== null && i === step - 1 ? "#f2c230" : "#eee", fontWeight: 700 }}>
             {NAMES[c]}
@@ -79,7 +79,7 @@ export function Play({ seed, onDone }: ChallengePlayProps) {
           </button>
         ))}
         <button type="button" className="kit-btn" disabled={running || !cmds.length} onClick={() => setCmds(cmds.slice(0, -1))}>
-          けす
+          消す
         </button>
       </div>
       <button type="button" className="kit-btn is-primary" disabled={running || !cmds.length} onClick={() => setStep(0)}>

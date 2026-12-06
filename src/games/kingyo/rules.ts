@@ -2,7 +2,7 @@ import { challengeRules } from "../../platform/kit/challenge";
 import { randInt } from "../../platform/kit/cpu";
 import { seededRandom } from "../../platform/random";
 
-/** きんぎょすくい：およぐきんぎょを、タップしてすくう。ポイ（あみ）は12回でやぶれる。くろいきんぎょは3点 */
+/** 金魚すくい：およぐきんぎょを、タップしてすくう。ポイ（あみ）は12回でやぶれる。くろいきんぎょは3点 */
 export const TIME = 30;
 export const POI = 12;
 export const R = 9;
@@ -27,14 +27,14 @@ export function fishOf(seed: number): Fish[] {
     black: k < 2,
   }));
 }
-/** t びょうのときの位置 */
+/** t 秒のときの位置 */
 export const fishAt = (f: Fish, t: number) => ({ x: f.cx + Math.sin(f.w * t + f.p) * f.rx, y: f.cy + Math.sin(f.w * 0.8 * t + f.p * 1.3) * f.ry });
 export const rules = challengeRules({
   id: "kingyo",
-  name: "きんぎょすくい",
+  name: "金魚すくい",
   category: "action",
   description: "およぐきんぎょを、タップしてすくう。ポイは12回でやぶれる。たくさんすくった人の勝ち",
-  howToPlay: ["きんぎょのいるところをタップすると、すくえます（赤は1点、くろは3点）。すくったきんぎょは、少しするとまた出てきます。", `ポイ（あみ）は${POI}回つかうとやぶれます。からぶりでも1回。時間は${TIME}びょう。きんぎょの動きはみんな同じ。`],
+  howToPlay: ["きんぎょのいるところをタップすると、すくえます（赤は1点、黒は3点）。すくったきんぎょは、少しするとまた出てきます。", `ポイ（あみ）は${POI}回つかうとやぶれます。からぶりでも1回。時間は${TIME}秒。きんぎょの動きはみんな同じ。`],
   rounds: 2,
   min: 0,
   max: POI * 3,

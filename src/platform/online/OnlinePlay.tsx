@@ -96,7 +96,7 @@ export function validMatch(m: unknown): Match | null {
 /** CPU が手を指すまでの間（すぐ指すと、何が起きたか追いにくいため。考えている時間を含む） */
 const CPU_DELAY_MS = 700;
 
-/** えらばれている種類のタブが、横にスクロールしても見えるようにする */
+/** 選ばれている種類のタブが、横にスクロールしても見えるようにする */
 const scrollTabIntoView = (el: HTMLButtonElement | null) => el?.scrollIntoView({ block: "nearest", inline: "nearest" });
 
 const sameMembers = (a: MemberId[], b: MemberId[]) => a.length === b.length && a.every((x, i) => x === b[i]);
@@ -141,7 +141,7 @@ export function OnlinePlay(props: Props) {
     const g = findGame(lobby.gameId);
     if (g) setCategory((c) => (c === "popular" && popularRef.current.some((p) => p.game === g.id) ? c : categoryOf(g)));
   }, [lobby.gameId]);
-  /** ゲーム選択で見ている画面（自分の画面だけ）：ゲームの一覧／えらんだゲームの説明と設定 */
+  /** ゲーム選択で見ている画面（自分の画面だけ）：ゲームの一覧／選んだゲームの説明と設定 */
   const [pickView, setPickView] = useState<"list" | "detail">("list");
   /** ゲーム選択で、自分の名前と色を変える欄を開いているか */
   const [profileOpen, setProfileOpen] = useState(false);
@@ -153,7 +153,7 @@ export function OnlinePlay(props: Props) {
   const [everConnected, setEverConnected] = useState(false);
   /** 自分の名前（ゲーム選択で入れる。入力中のまま。送るときに整える） */
   const [myName, setMyName] = useState(loadName);
-  /** 自分のほしい色（ゲーム選択でえらぶ。ほかの人が使っていたら、中継役が空いている色にする） */
+  /** 自分のほしい色（ゲーム選択で選ぶ。ほかの人が使っていたら、中継役が空いている色にする） */
   const [myColorWant, setMyColorWant] = useState(loadColor);
   /** 部屋にいる人の名前（names[人の番号]）。中継役が集めて、みんなに知らせる */
   const [memberNames, setMemberNames] = useState<string[]>([]);
@@ -542,8 +542,8 @@ export function OnlinePlay(props: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isHub, match, result, votes, rosterKey]);
 
-  // ---- CPU の番：中継役の端末が CPU の手を考え、少し間をおいてから指す ----
-  // みんなが同時にえらぶゲーム（getActors のあるゲーム）は、まだえらんでいない CPU の席を1つずつ受け持つ
+  // ---- CPU の番：中継役の端末が CPU の手を考え、少し間を置いてから指す ----
+  // みんなが同時に選ぶゲーム（getActors のあるゲーム）は、まだえらんでいない CPU の席を1つずつ受け持つ
   useEffect(() => {
     if (!isHub || !match || !game?.cpuAction || !replayed || replayed.result) return;
     const cpus = cpuSeatsOf(match);
@@ -761,7 +761,7 @@ export function OnlinePlay(props: Props) {
           <p className="online-text">{everConnected && reconnecting ? reconnecting : "部屋の人とつないでいます…"}</p>
         )}
         <button type="button" className="btn-text lobby-profile-toggle" aria-expanded={profileOpen} onClick={() => setProfileOpen((o) => !o)}>
-          {profileOpen ? "とじる" : "名前と色"}
+          {profileOpen ? "閉じる" : "名前と色"}
         </button>
         {withInvite && online && count <= 1 && (
           <p className="online-text lobby-invite-note">
@@ -797,7 +797,7 @@ export function OnlinePlay(props: Props) {
           <legend className="setup-heading">あなたの色</legend>
           <div className="color-choices">
             {COLOR_NAMES.map((name, c) => {
-              // 部屋のほかの人が使っている色（中継役が変わってつなぎ直している間も、えらべないままにする）
+              // 部屋のほかの人が使っている色（中継役が変わってつなぎ直している間も、選べないままにする）
               const owner = memberColors.findIndex((x, m) => m !== me && x === c);
               const by = owner >= 0 ? owner : undefined;
               return (
@@ -816,7 +816,7 @@ export function OnlinePlay(props: Props) {
               );
             })}
           </div>
-          <span className="name-note">ゲームの中で、あなたのこまや札がこの色になります</span>
+          <span className="name-note">ゲームの中で、あなたのコマや札がこの色になります</span>
         </fieldset>
         <button type="button" className="btn btn-primary btn-wide" onClick={() => setProfileOpen(false)}>
           OK
@@ -824,7 +824,7 @@ export function OnlinePlay(props: Props) {
       </div>
     );
 
-    // ゲーム選択その1：ゲームの一覧（種類のタブで切りかえる。ゲームを押すとえらび、下に名前と説明。「つぎへ」でそのゲームの画面へ）
+    // ゲーム選択その1：ゲームの一覧（種類のタブで切りかえる。ゲームを押すとえらび、下に名前と説明。「次へ」でそのゲームの画面へ）
     if (pickView === "list" || profileOpen) {
       return (
         <section className="play lobby">
@@ -869,11 +869,11 @@ export function OnlinePlay(props: Props) {
               <div className="lobby-dock">
                 <div className="lobby-dock-row">
                   <p className="lobby-dock-label">
-                    <small>えらんでいるゲーム</small>
+                    <small>選んでいるゲーム</small>
                     <strong>{lobbyGame.name}</strong>
                   </p>
                   <button type="button" className="btn btn-primary" onClick={() => setPickView("detail")}>
-                    つぎへ
+                    次へ
                   </button>
                 </div>
                 <p className="lobby-dock-desc">
@@ -888,7 +888,7 @@ export function OnlinePlay(props: Props) {
       );
     }
 
-    // ゲーム選択その2：えらんだゲームの説明と設定。いちばん下に「始める」
+    // ゲーム選択その2：選んだゲームの説明と設定。一番下に「始める」
     const hasSettings = canPickSeat || cpuList.length > 0 || (!!Editor && fits);
     return (
       <section className="play lobby">
@@ -1007,7 +1007,7 @@ export function OnlinePlay(props: Props) {
   /** 「もう一度」を待つ人（参加していて、今部屋にいる人） */
   const againPlayers = players.filter((m) => roster.includes(m));
   const againCount = againPlayers.filter((m) => votes.seed === match.session.seed && votes.members.includes(m)).length;
-  /** 「もう一度」のボタンの文字。押す前と後の文字を重ねて置き、広い方の幅にそろえる（押してもボタンの大きさが変わらず、まわりがずれない） */
+  /** 「もう一度」のボタンの文字。押す前と後の文字を重ねて置き、広い方の幅にそろえる（押してもボタンの大きさが変わらず、周りがずれない） */
   const againLabel = (
     <span className="again-label">
       <span className={iWantAgain ? "is-off" : ""}>もう一度</span>
@@ -1166,10 +1166,10 @@ export function OnlinePlay(props: Props) {
   );
 }
 
-/** 色の丸（えらべる色 --color0〜7） */
+/** 色の丸（選べる色 --color0〜7） */
 const dotStyle = (c: number): CSSProperties => (isColor(c) ? { background: `var(--color${c})` } : {});
 
-/** ゲーム中の席の色：席 i の色（--seat{i}）を、その席の人がえらんだ色にする。ゲームは席の色を使うだけでよい */
+/** ゲーム中の席の色：席 i の色（--seat{i}）を、その席の人が選んだ色にする。ゲームは席の色を使うだけでよい */
 function seatColorStyle(colors: number[] | undefined): CSSProperties | undefined {
   if (!colors) return undefined;
   const style: Record<string, string> = {};
@@ -1179,7 +1179,7 @@ function seatColorStyle(colors: number[] | undefined): CSSProperties | undefined
   return style as CSSProperties;
 }
 
-/** 届いたスタンプを、盤の上に少しのあいだ出す（盤に入るだけ並べる） */
+/** 届いたスタンプを、盤の上に少しの間出す（盤に入るだけ並べる） */
 function StampBubbles({
   stamps,
   nameOf,

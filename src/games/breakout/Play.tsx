@@ -59,7 +59,7 @@ export function Play({ seed, onDone }: ChallengePlayProps) {
           s.bricks[r * COLS + c] = false;
           s.broken++;
           b.vy = -b.vy;
-          // ぜんぶこわしたら、のこり時間がボーナス
+          // 全部こわしたら、残り時間がボーナス
           if (s.bricks.every((x) => !x)) finishRef.current(Math.round(leftRef.current));
         }
         if (b.y > H + 4) s.wait = 2.5;

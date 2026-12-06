@@ -3,7 +3,7 @@ import { TimeBar, useTimeLimit, type ChallengePlayProps } from "../../platform/u
 import { DIRS4, idxOf, rcOf } from "../../platform/kit/grid";
 import { mazesOf, SIZES, TIME } from "./rules";
 
-/** やじるし（0 うえ・1 した・2 ひだり・3 みぎ） */
+/** やじるし（0 うえ・1 した・2 左・3 右） */
 function Arrow({ d }: { d: number }) {
   const rot = [0, 180, 270, 90][d];
   return (
@@ -79,13 +79,13 @@ export function Play({ seed, onDone }: ChallengePlayProps) {
       </svg>
       <div className="maze-pad" style={{ display: "grid", gridTemplateColumns: "repeat(3, 56px)", gap: 6 }}>
         <span />
-        <button type="button" className="kit-btn" onClick={() => go(0)} aria-label="うえ"><Arrow d={0} /></button>
+        <button type="button" className="kit-btn" onClick={() => go(0)} aria-label="上"><Arrow d={0} /></button>
         <span />
-        <button type="button" className="kit-btn" onClick={() => go(2)} aria-label="ひだり"><Arrow d={2} /></button>
+        <button type="button" className="kit-btn" onClick={() => go(2)} aria-label="左"><Arrow d={2} /></button>
         <span />
-        <button type="button" className="kit-btn" onClick={() => go(3)} aria-label="みぎ"><Arrow d={3} /></button>
+        <button type="button" className="kit-btn" onClick={() => go(3)} aria-label="右"><Arrow d={3} /></button>
         <span />
-        <button type="button" className="kit-btn" onClick={() => go(1)} aria-label="した"><Arrow d={1} /></button>
+        <button type="button" className="kit-btn" onClick={() => go(1)} aria-label="下"><Arrow d={1} /></button>
         <span />
       </div>
     </>

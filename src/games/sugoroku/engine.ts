@@ -16,7 +16,7 @@ export const COURSES: Record<SugorokuCourse, { cols: number; rows: number }> = {
 };
 export const COURSE_IDS = Object.keys(COURSES) as SugorokuCourse[];
 
-/** しかけのマス：go＝すすむ、back＝もどる、rest＝1回休み、again＝もう1回ふれる */
+/** しかけのマス：go＝進む、back＝戻る、rest＝1回休み、again＝もう1回ふれる */
 export type Special = { kind: "go"; n: number } | { kind: "back"; n: number } | { kind: "rest" } | { kind: "again" };
 
 export type SugorokuAction = { type: "roll" };
@@ -31,14 +31,14 @@ export interface SugorokuState {
   players: number;
   names: string[];
   seed: number;
-  /** これまでにふった回数（サイコロの目はシードとこの回数から決まる） */
+  /** これまでに振った回数（サイコロの目はシードとこの回数から決まる） */
   rolls: number;
   /** 席ごとのいるマス */
   pos: number[];
   /** 次の番を1回休む席 */
   rest: boolean[];
   turn: number;
-  /** 直前にふった結果 */
+  /** 直前に振った結果 */
   last: { player: number; die: number; from: number; to: number; special: Special | null; skipped: number[] } | null;
   /** ゴールした席（まだなら -1） */
   winner: number;
@@ -65,7 +65,7 @@ export function createInitialState(options: SugorokuOptions, seed: number, playe
   };
 }
 
-/** しかけのマスをシードから決める（スタート・ゴールの近くには置かない。となりどうしにも置かない） */
+/** しかけのマスをシードから決める（スタート・ゴールの近くには置かない。隣どうしにも置かない） */
 export function makeSpecials(length: number, seed: number): (Special | null)[] {
   const rand = seededRandom(seed ^ 0x5bd1e995);
   const list: (Special | null)[] = Array(length).fill(null);
@@ -81,7 +81,7 @@ export function makeSpecials(length: number, seed: number): (Special | null)[] {
   return list;
 }
 
-/** マスの場所（列・行。行0がいちばん上）。スタートは左下で、1段ごとに向きが変わる */
+/** マスの場所（列・行。行0が一番上）。スタートは左下で、1段ごとに向きが変わる */
 export function cellAt(s: { cols: number; rows: number }, i: number): { r: number; c: number } {
   const fromBottom = Math.floor(i / s.cols);
   const k = i % s.cols;
@@ -96,7 +96,7 @@ export function applyAction(s: SugorokuState, action: SugorokuAction, player: nu
   const goal = s.length - 1;
   const from = s.pos[player];
   let to = Math.min(goal, from + die);
-  // しかけは、止まったマスの1回だけ（すすんだ先・もどった先のしかけは使わない）
+  // しかけは、止まったマスの1回だけ（進んだ先・戻った先のしかけは使わない）
   const special = to < goal ? s.specials[to] : null;
   const rest = [...s.rest];
   let again = false;
@@ -107,7 +107,7 @@ export function applyAction(s: SugorokuState, action: SugorokuAction, player: nu
   const pos = [...s.pos];
   pos[player] = to;
   const winner = to >= goal ? player : -1;
-  // 次の番：休む人はとばす（とばしたら休みはおしまい）
+  // 次の番：休む人は飛ばす（飛ばしたら休みはおしまい）
   let turn = player;
   const skipped: number[] = [];
   if (winner < 0 && !again) {
@@ -125,19 +125,19 @@ export const getTurn = (s: SugorokuState) => (s.winner >= 0 ? -1 : s.turn);
 
 export function getResult(s: SugorokuState): GameResult | null {
   if (s.winner < 0) return null;
-  // ゴールした人の勝ち。くわしい記録は、ゴールまでのこりのマスの少ない順
+  // ゴールした人の勝ち。詳しい記録は、ゴールまで残りのマスの少ない順
   const left = s.pos.map((p) => s.length - 1 - p);
   const r = rankResult(left, (i) => s.names[i] || SEAT_NAMES[i], "マス", "ゴール！", true);
-  return { winner: s.winner, reason: "ゴール！", details: r.details?.map((d) => d.replace(/　0マス$/, "　ゴール").replace(/(\d+)マス$/, "のこり$1マス")) };
+  return { winner: s.winner, reason: "ゴール！", details: r.details?.map((d) => d.replace(/　0マス$/, "　ゴール").replace(/(\d+)マス$/, "残り$1マス")) };
 }
 
 /** しかけの短い名前（マスに書く） */
 export function specialText(sp: Special): string {
   switch (sp.kind) {
     case "go":
-      return `${sp.n}すすむ`;
+      return `${sp.n}進む`;
     case "back":
-      return `${sp.n}もどる`;
+      return `${sp.n}戻る`;
     case "rest":
       return "1回休み";
     case "again":

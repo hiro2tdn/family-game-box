@@ -10,8 +10,8 @@ export function Board(props: BoardProps<VectorState, VectorAction>) {
   const me = s.turn;
   const targets = myTurn ? ACCELS.map(([ax, ay]) => ({ ax, ay, ...tryMove(s, me, ax, ay) })) : [];
   return (
-    <GameFrame className="vector" {...frame} hint="光っている点から行き先をえらんでね">
-      <p className="kit-msg">{s.crashed >= 0 ? `${props.playerLabels[s.crashed] ?? ""}がとまった！` : "上のゴールをめざそう"}</p>
+    <GameFrame className="vector" {...frame} hint="光っている点から行き先を選んでね">
+      <p className="kit-msg">{s.crashed >= 0 ? `${props.playerLabels[s.crashed] ?? ""}が止まった！` : "上のゴールをめざそう"}</p>
       <svg viewBox={`0 0 ${COLS * S} ${ROWS * S}`} style={{ height: "80cqh", maxWidth: "100cqw" }}>
         {Array.from({ length: ROWS }, (_, y) =>
           Array.from({ length: COLS }, (_, x) => {
@@ -37,7 +37,7 @@ export function Board(props: BoardProps<VectorState, VectorAction>) {
             style={{ cursor: "pointer" }}
             onClick={() => props.onAction({ type: "move", ax: t.ax, ay: t.ay })}
             role="button"
-            aria-label={t.crash ? "ここはとまってしまう" : "ここへ行く"}
+            aria-label={t.crash ? "ここは止まってしまう" : "ここへ行く"}
           />
         ))}
         {s.cars.map((c, k) => (

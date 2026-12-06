@@ -6,8 +6,8 @@ import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
 
 /**
- * かどつなぎ：いろいろな形のブロックを、順番に盤におく。自分のブロックどうしは「かど」でだけつながってよい（へんがくっつくのはだめ）。
- * さいしょは自分のすみから。おけなくなった人はおやすみ。みんなおけなくなったら、おいたマスの多い人の勝ち
+ * 角つなぎ：いろいろな形のブロックを、順番に盤に置く。自分のブロックどうしは「かど」でだけつながってよい（へんがくっつくのはだめ）。
+ * 最初は自分のすみから。置けなくなった人はお休み。みんなおけなくなったら、置いたマスの多い人の勝ち
  */
 export const G = { cols: 8, rows: 8 };
 type Cells = [number, number][];
@@ -22,7 +22,7 @@ export const PIECES: Cells[] = [
   [[0, 0], [1, 0], [2, 0], [2, 1]],
   [[0, 0], [0, 1], [1, 1], [1, 2]],
 ];
-/** ブロックの向き（まわす・うらがえす。同じ形はまとめる） */
+/** ブロックの向き（回す・裏がえす。同じ形はまとめる） */
 export const ORIENTS: Cells[][] = PIECES.map((p) => {
   const seen = new Set<string>();
   const out: Cells[] = [];
@@ -90,14 +90,14 @@ export const placed = (s: CornersState, p: number) => s.board.filter((b) => b ==
 
 export const rules = defineRules<CornersState, CornersAction, Record<string, never>>({
   id: "corners",
-  name: "かどつなぎ",
+  name: "角つなぎ",
   category: "board",
   description: "いろいろな形のブロックを、自分のブロックとかどでつなげながらおいていく。たくさんおけた人の勝ち",
   howToPlay: [
-    "自分の番に、のこっているブロックを1つ盤におきます。さいしょのブロックは、自分の色のすみのマスにかかるようにおきます。",
-    "2つめからは、自分のブロックと「かど（ななめ）」でつながるようにおきます。自分のブロックと「へん」がくっつくのはだめ。ほかの人のブロックとはくっついてもかまいません。",
-    "おけなくなった人はおやすみ。みんなおけなくなったらおわりで、おいたマスの多い人の勝ちです。",
-    "画面では、ブロックをえらび、「まわす」で向きを変えて、マスを2回タッチしておきます（1回めはおく場所の見本）。",
+    "自分の番に、残っているブロックを1つ盤におきます。最初のブロックは、自分の色の隅のマスにかかるようにおきます。",
+    "2つめからは、自分のブロックと「かど（斜め）」でつながるようにおきます。自分のブロックと「へん」がくっつくのはだめ。ほかの人のブロックとはくっついてもかまいません。",
+    "置けなくなった人はお休み。みんなおけなくなったらおわりで、置いたマスの多い人の勝ちです。",
+    "画面では、ブロックを選び、「回す」で向きを変えて、マスを2回タッチしておきます（1回めは置く場所の見本）。",
     PARTY_HOWTO,
   ],
   ...partyRules(),
@@ -111,7 +111,7 @@ export const rules = defineRules<CornersState, CornersAction, Record<string, nev
     if (player !== s.turn) return { ok: false, reason: "あなたの番ではありません" };
     if (a?.type !== "place" || !s.left[player].includes(a.piece)) return { ok: false, reason: "そのブロックはありません" };
     const cells = cellsOf(a.piece, a.orient, a.at);
-    if (!legal(s, player, cells)) return { ok: false, reason: "そこにはおけません" };
+    if (!legal(s, player, cells)) return { ok: false, reason: "そこには置けません" };
     const next: CornersState = {
       ...s,
       board: s.board.map((b, i) => (cells!.includes(i) ? player : b)),
@@ -126,8 +126,8 @@ export const rules = defineRules<CornersState, CornersAction, Record<string, nev
     return { ok: true, state: { ...next, over: true } };
   },
   getTurn: (s) => (s.over ? -1 : s.turn),
-  getResult: (s) => (s.over ? rankResult(Array.from({ length: s.players }, (_x, p) => placed(s, p)), (i) => labelOf(s.names, i), "マス", "おいたマスの数") : null),
-  // CPU：大きいブロックから。盤のまん中に近く、次につなげやすいところ
+  getResult: (s) => (s.over ? rankResult(Array.from({ length: s.players }, (_x, p) => placed(s, p)), (i) => labelOf(s.names, i), "マス", "置いたマスの数") : null),
+  // CPU：大きいブロックから。盤の真ん中に近く、次につなげやすいところ
   cpuAction: (s, p, seed) => {
     const moves = movesOf(s, p);
     const size = (m: CornersAction) => PIECES[m.piece].length;

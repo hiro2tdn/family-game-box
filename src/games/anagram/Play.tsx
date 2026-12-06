@@ -46,7 +46,7 @@ export function Play({ seed, onDone }: ChallengePlayProps) {
           </button>
         ))}
       </div>
-      <p className="kit-sub">{miss ? "ちがうみたい。はじめからやりなおし" : " "}</p>
+      <p className="kit-sub">{miss ? "違うみたい。最初からやりなおし" : " "}</p>
     </>
   );
 }

@@ -1,6 +1,6 @@
 /**
  * いろいろなゲームで使う、小さな絵（オリジナルの SVG。絵文字は使わない）。
- * PICTURES[i].name は、ひらがなの名前（ことばのゲームでも使う）
+ * PICTURES[i].name は、ひらがなの名前（言葉のゲームでも使う）
  */
 import type { ReactNode } from "react";
 
@@ -37,7 +37,7 @@ export const PICTURES: Picture[] = [
     <path d="M76 50 L92 34 V66z" fill="#3f7fc8" stroke={ink} strokeWidth="4" strokeLinejoin="round" />
     <circle cx="32" cy="46" r="4.5" fill="#fff" stroke={ink} strokeWidth="2" />
   </>),
-  P("hoshi", "ほし", <path d="M50 10 L61 38 L91 40 L67 59 L75 88 L50 71 L25 88 L33 59 L9 40 L39 38z" fill="#f2c230" stroke={ink} strokeWidth="4" strokeLinejoin="round" />),
+  P("hoshi", "星", <path d="M50 10 L61 38 L91 40 L67 59 L75 88 L50 71 L25 88 L33 59 L9 40 L39 38z" fill="#f2c230" stroke={ink} strokeWidth="4" strokeLinejoin="round" />),
   P("ie", "いえ", <>
     <path d="M14 48 L50 16 L86 48" fill="#d4463c" stroke={ink} strokeWidth="4" strokeLinejoin="round" />
     <rect x="22" y="46" width="56" height="40" fill="#f6e3b8" stroke={ink} strokeWidth="4" />
@@ -76,7 +76,7 @@ export const PICTURES: Picture[] = [
     <circle cx="50" cy="38" r="8" fill="#d4463c" stroke={ink} strokeWidth="3" />
   </>),
   P("kutsu", "くつ", <path d="M16 30 H40 V54 L80 60 Q 92 64 90 78 H16z" fill="#2a9fa8" stroke={ink} strokeWidth="4" strokeLinejoin="round" />),
-  P("fune", "ふね", <>
+  P("fune", "船", <>
     <path d="M10 60 H90 L76 84 H24z" fill="#a0662e" stroke={ink} strokeWidth="4" strokeLinejoin="round" />
     <path d="M50 12 V60 M50 14 L80 52 H50z" fill="#fff" stroke={ink} strokeWidth="4" strokeLinejoin="round" />
   </>),

@@ -2,12 +2,12 @@ import { challengeRules } from "../../platform/kit/challenge";
 import { randInt } from "../../platform/kit/cpu";
 import { seededRandom, shuffled } from "../../platform/random";
 
-/** かぞえてみよう：ばらばらにちらばった絵の中から、言われた絵がいくつあるか数える */
+/** 数えてみよう：ばらばらにちらばった絵の中から、言われた絵がいくつあるか数える */
 export const TIME = 40;
 export const PICTURE_COUNT = 18;
 export interface CountQ {
   target: number;
-  /** ならぶ絵（x, y は 0〜1） */
+  /** 並ぶ絵（x, y は 0〜1） */
   items: { pic: number; x: number; y: number }[];
   answer: number;
   choices: number[];
@@ -29,10 +29,10 @@ export function questionsOf(seed: number, count = 40): CountQ[] {
 }
 export const rules = challengeRules({
   id: "count",
-  name: "かぞえてみよう",
+  name: "数えてみよう",
   description: "ちらばった絵の中から、言われた絵がいくつあるか数えて答える。正解の多い人の勝ち",
   category: "brain",
-  howToPlay: [`上に出た絵が、いくつあるかな？ 数をえらんでね。正解は1点、まちがいは1点へります。時間は${TIME}びょう。`, "問題はみんな同じ。"],
+  howToPlay: [`上に出た絵が、いくつあるかな？ 数を選んでね。正解は1点、間違いは1点へります。時間は${TIME}秒。`, "問題はみんな同じ。"],
   rounds: 2,
   min: -40,
   max: 40,

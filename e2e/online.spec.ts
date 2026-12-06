@@ -15,7 +15,7 @@ test("2人で同じ部屋に入り、一緒に始めて、そろってゲーム�
   // あとから入る人は、トップの「遊んでいる部屋」から選ぶ
   await b.goto("/");
   await b.getByRole("button", { name: new RegExp(`部屋 ${code}`) }).click();
-  await expect(b.getByRole("button", { name: "つぎへ", exact: true })).toBeVisible({ timeout: 30_000 });
+  await expect(b.getByRole("button", { name: "次へ", exact: true })).toBeVisible({ timeout: 30_000 });
 
   // 名前を入れると、相手の画面にも出る
   await b.getByRole("button", { name: "名前と色", exact: true }).click();
@@ -23,7 +23,7 @@ test("2人で同じ部屋に入り、一緒に始めて、そろってゲーム�
   await b.getByRole("button", { name: "OK", exact: true }).click();
   await expect(a.getByText("はなこ")).toBeVisible({ timeout: 30_000 });
 
-  // 1人が「始める」を押すと、2人ともゲームの画面になる（はじめにえらばれているゲーム）
+  // 1人が「始める」を押すと、2人ともゲームの画面になる（最初に選ばれているゲーム）
   await openSelectedGame(a);
   await startButton(a).click();
   for (const p of [a, b]) {
@@ -32,7 +32,7 @@ test("2人で同じ部屋に入り、一緒に始めて、そろってゲーム�
 
   // 「ゲーム選択に戻る」で、2人ともゲーム選択に戻る
   await backToSelect(a);
-  await expect(b.getByRole("button", { name: "つぎへ", exact: true })).toBeVisible({ timeout: 30_000 });
+  await expect(b.getByRole("button", { name: "次へ", exact: true })).toBeVisible({ timeout: 30_000 });
 
   expect([...errorsA, ...errorsB]).toEqual([]);
 });

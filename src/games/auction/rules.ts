@@ -2,9 +2,9 @@ import { roundsRules } from "../../platform/kit/rounds";
 import { shuffled } from "../../platform/random";
 
 /**
- * せりおとし：お宝が1つずつ出てくる。みんな同時に、手もちのコインから出す数（0〜）をえらぶ。
- * いちばん多く出した人がお宝をもらい、出したコインをはらう（同じ数なら、だれももらわず、はらわない）。
- * さいごに、お宝の点＋のこったコインの半分
+ * 競り落とし：お宝が1つずつ出てくる。みんな同時に、手持ちのコインから出す数（0〜）を選ぶ。
+ * 一番多く出した人がお宝をもらい、出したコインをはらう（同じ数なら、だれももらわず、はらわない）。
+ * 最後に、お宝の点＋残ったコインの半分
  */
 export const COINS = 15;
 export const ITEMS = [1, 2, 3, 4, 5, 6, 7, 9];
@@ -16,13 +16,13 @@ export interface AuctionExtra {
 export const rules = roundsRules<AuctionExtra>({
   id: "auction",
   minSeats: 3,
-  name: "せりおとし",
+  name: "競り落とし",
   category: "cards",
-  description: "出てきたお宝に、手もちのコインをいくつ出すか同時にえらぶ。いちばん多く出した人のもの。コインのつかいどころが大事",
+  description: "出てきたお宝に、手持ちのコインをいくつ出すか同時に選ぶ。一番多く出した人のもの。コインの使いどころが大事",
   howToPlay: [
-    `コインは1人${COINS}まい。お宝（1〜9点）が1つずつ出てくるので、出すコインの数（0〜${MAX_BID}）を同時にえらびます。`,
-    "いちばん多く出した人がお宝をもらい、そのコインをはらいます。いちばん多い人が2人以上なら、だれももらわず、だれもはらいません。",
-    `お宝${ITEMS.length}こがおわったら、のこったコイン2まいで1点になります。合計の多い人の勝ち。`,
+    `コインは1人${COINS}枚。お宝（1〜9点）が1つずつ出てくるので、出すコインの数（0〜${MAX_BID}）を同時に選びます。`,
+    "一番多く出した人がお宝をもらい、そのコインをはらいます。一番多い人が2人以上なら、だれももらわず、だれもはらいません。",
+    `お宝${ITEMS.length}個が終わったら、残ったコイン2枚で1点になります。合計の多い人の勝ち。`,
   ],
   rounds: ITEMS.length,
   unit: "点",
@@ -39,10 +39,10 @@ export const rules = roundsRules<AuctionExtra>({
     return {
       points: bids.map((_b, i) => (i === w ? item : 0) + (last ? Math.floor(coins[i] / 2) : 0)),
       extra: { ...s.extra, coins },
-      note: w < 0 ? `お宝${item}：ひきわけ（だれももらえない）` : `お宝${item}：${top}まいでおとした`,
+      note: w < 0 ? `お宝${item}：引き分け（だれももらえない）` : `お宝${item}：${top}枚で落とした`,
     };
   },
-  // CPU：お宝の点くらいのコイン（手もちが多いと少し多め）
+  // CPU：お宝の点くらいのコイン（手持ちが多いと少し多め）
   cpuPick: (s, seat, rand) => {
     const item = s.extra.items[s.round];
     const max = Math.min(MAX_BID, s.extra.coins[seat]);

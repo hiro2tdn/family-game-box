@@ -6,8 +6,8 @@ import { seededRandom } from "../../platform/random";
 import { defineRules } from "../../platform/types";
 
 /**
- * こおりわり：こおりの上のペンギン。自分の番には、まわり8マスのどこかへ1歩うごき、
- * そのあと好きなこおりを1まいわる（だれもいないところ）。うごけなくなった人から負けで、最後までのこった人の勝ち
+ * 氷割り：氷の上のペンギン。自分の番には、周り8マスのどこかへ1歩うごき、
+ * そのあと好きなこおりを1枚わる（だれもいないところ）。動けなくなった人から負けで、最後まで残った人の勝ち
  */
 export const G = { cols: 6, rows: 7 };
 
@@ -32,7 +32,7 @@ export function movesOf(s: IceState, seat: number): number[] {
 export const breakable = (s: IceState) => s.ice.map((_x, i) => i).filter((i) => s.ice[i] && !s.at.some((a, k) => a === i && s.alive[k]));
 export const isOver = (s: IceState) => s.alive.filter(Boolean).length <= 1;
 
-/** 番を次のうごける人へ。うごけない人はそこで負け（順番がきたときに決まる） */
+/** 番を次の動ける人へ。動けない人はそこで負け（順番がきたときに決まる） */
 function advance(s: IceState, from: number): IceState {
   let st = s;
   let seat = from;
@@ -48,13 +48,13 @@ function advance(s: IceState, from: number): IceState {
 
 export const rules = defineRules<IceState, IceAction, Record<string, never>>({
   id: "ice",
-  name: "こおりわり",
+  name: "氷割り",
   category: "board",
-  description: "1歩うごいて、こおりを1まいわる。まわりのこおりがなくなってうごけなくなったら負け。最後までのこった人の勝ち",
+  description: "1歩うごいて、氷を1枚わる。周りの氷がなくなってうごけなくなったら負け。最後まで残った人の勝ち",
   howToPlay: [
-    "自分の番には、ペンギンをまわり8マス（ななめも）のどこかのこおりへ1歩うごかします。",
-    "うごいたあと、だれもいないこおりを1まい好きにわります。われたところには、もう行けません。",
-    "自分の番に、うごけるこおりがなかったら負け。最後までのこった人の勝ちです。",
+    "自分の番には、ペンギンを周り8マス（斜めも）のどこかの氷へ1歩うごかします。",
+    "動いたあと、だれもいないこおりを1枚好きにわります。われたところには、もう行けません。",
+    "自分の番に、動けるこおりがなかったら負け。最後まで残った人の勝ちです。",
     PARTY_HOWTO,
   ],
   ...partyRules(),
@@ -64,7 +64,7 @@ export const rules = defineRules<IceState, IceAction, Record<string, never>>({
     const rand = seededRandom(seed);
     const ice = Array(G.cols * G.rows).fill(true) as boolean[];
     const at = Array.from({ length: base.players }, (_, k) => cornerOf(G, k));
-    // はじめから少しわれている（シードで決まる。ペンギンのいるところと、そのとなりはわらない）
+    // 最初から少しわれている（シードで決まる。ペンギンのいるところと、その隣はわらない）
     for (let k = 0; k < 4; k++) {
       const i = Math.floor(rand() * ice.length);
       if (!at.some((a) => Math.abs(rcOf(G, a).r - rcOf(G, i).r) <= 1 && Math.abs(rcOf(G, a).c - rcOf(G, i).c) <= 1)) ice[i] = false;
@@ -75,23 +75,23 @@ export const rules = defineRules<IceState, IceAction, Record<string, never>>({
     if (isOver(s)) return { ok: false, reason: "ゲームはもう終わっています" };
     if (player !== s.turn) return { ok: false, reason: "あなたの番ではありません" };
     if (a?.type === "move" && s.phase === "move") {
-      if (!movesOf(s, player).includes(a.to)) return { ok: false, reason: "そこへはうごけません" };
+      if (!movesOf(s, player).includes(a.to)) return { ok: false, reason: "そこへは動けません" };
       return { ok: true, state: { ...s, at: s.at.map((x, i) => (i === player ? a.to : x)), phase: "break" } };
     }
     if (a?.type === "break" && s.phase === "break") {
       if (!breakable(s).includes(a.at)) return { ok: false, reason: "そこはわれません" };
       return { ok: true, state: advance({ ...s, ice: s.ice.map((x, i) => (i === a.at ? false : x)) }, player) };
     }
-    return { ok: false, reason: "いまはできません" };
+    return { ok: false, reason: "今はできません" };
   },
   getTurn: (s) => (isOver(s) ? -1 : s.turn),
   getActors: (s) => (isOver(s) ? [] : [s.turn]),
   getResult: (s) => {
     if (!isOver(s)) return null;
     const w = s.alive.findIndex(Boolean);
-    return { winner: w, reason: `${labelOf(s.names, w)}が最後までのこった`, details: s.out.length ? [`負けた順：${s.out.map((k) => labelOf(s.names, k)).join("→")}`] : undefined };
+    return { winner: w, reason: `${labelOf(s.names, w)}が最後まで残った`, details: s.out.length ? [`負けた順：${s.out.map((k) => labelOf(s.names, k)).join("→")}`] : undefined };
   },
-  // CPU：うごいた先でうごける場所が多いところへ。わるのは、ほかの人のすぐそばで、その人のうごける数がいちばんへるところ
+  // CPU：動いた先で動ける場所が多いところへ。わるのは、ほかの人のすぐそばで、その人の動ける数が一番へるところ
   cpuAction: (s, p, seed) => {
     const rand = seededRandom(seed);
     if (s.phase === "move") {

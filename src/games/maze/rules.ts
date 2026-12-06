@@ -3,7 +3,7 @@ import { randInt } from "../../platform/kit/cpu";
 import { DIRS4, idxOf, inGrid, rcOf, type GridSize } from "../../platform/kit/grid";
 import { seededRandom, shuffled } from "../../platform/random";
 
-/** めいろきょうそう：左上から右下のゴールまで。時間内にいくつゴールできるか。めいろはみんな同じ */
+/** 迷路競争：左上から右下のゴールまで。時間内にいくつゴールできるか。めいろはみんな同じ */
 export const TIME = 60;
 export const SIZES: GridSize[] = [
   { cols: 5, rows: 6 },
@@ -45,14 +45,14 @@ export function mazesOf(seed: number): Maze[] {
 }
 export const rules = challengeRules({
   id: "maze",
-  name: "めいろきょうそう",
+  name: "迷路競争",
   description: "めいろを、左上からゴールまで進む。時間内にたくさんゴールした人の勝ち",
   category: "brain",
-  howToPlay: ["やじるしのボタンか、となりのマスをタッチして進みます。かべは通れません。", `右下のゴールに着いたら、次のめいろへ。${TIME}びょうでゴールした数が点（とちゅうまでの分も少しつきます）。めいろはみんな同じ。`],
+  howToPlay: ["やじるしのボタンか、隣のマスをタッチして進みます。壁は通れません。", `右下のゴールに着いたら、次のめいろへ。${TIME}秒でゴールした数が点（とちゅうまでの分も少しつきます）。めいろはみんな同じ。`],
   rounds: 2,
   min: 0,
   max: SIZES.length,
-  unit: "こ",
+  unit: "個",
   format: (v) => v.toFixed(1),
   cpuScore: (rand) => randInt(rand, 10, 35) / 10,
 });

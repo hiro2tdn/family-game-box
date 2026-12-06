@@ -5,7 +5,7 @@ import { rollOf, rules, SLOTS } from "./rules";
 export const rollwrite = roundsGame(rules, {
   label: (p) => `${Number(p) + 1}`,
   columns: SLOTS,
-  hint: () => "書くマスをえらんでね",
+  hint: () => "書くマスを選んでね",
   extra: (s, me) => {
     const roll = s.round < s.rounds ? rollOf(s.seed, s.round) : null;
     return (

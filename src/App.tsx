@@ -152,7 +152,7 @@ function TopScreen({ onCreate, onJoin }: { onCreate: () => Promise<void>; onJoin
       <div className="top-block">
         <h2 className="setup-heading">遊んでいる部屋</h2>
         {rooms === null ? (
-          <p className="setup-note">さがしています…</p>
+          <p className="setup-note">探しています…</p>
         ) : rooms.length === 0 ? (
           <p className="setup-note">今は誰も遊んでいません。下の「部屋を作る」で始めてください。</p>
         ) : (

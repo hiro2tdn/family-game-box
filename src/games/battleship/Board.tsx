@@ -42,7 +42,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
       turn={turn}
       scores={Array.from({ length: state.players }, (_, p) => leftOf(state, p))}
       unit="マス"
-      hint="うつ相手とマスをえらんでね"
+      hint="うつ相手とマスを選んでね"
       canResign={!disabled && !over}
       onResign={() => myPlayer !== null && onResign(myPlayer)}
     >
@@ -60,7 +60,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
       )}
       {target >= 0 && (
         <>
-          <p className="kit-sub">{playerLabels[target]}の海（のこり {leftOf(state, target)}マス）</p>
+          <p className="kit-sub">{playerLabels[target]}の海（残り {leftOf(state, target)}マス）</p>
           {sea(target, over, myTurn)}
         </>
       )}

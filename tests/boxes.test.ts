@@ -33,7 +33,7 @@ function small3(players: number, names: string[] = []): BoxesState {
   return { ...s, ...G3, lines: Array(lineCount(G3)).fill(-1), boxes: Array(9).fill(-1) };
 }
 
-test("初期状態：盤はどれも縦長。線の数・はこの数・席0から", () => {
+test("初期状態：盤はどれも縦長。線の数・箱の数・席0から", () => {
   for (const size of ["small", "medium", "large"] as BoxesSize[]) {
     const s = createInitialState({ size }, 2, []);
     assert.ok(s.rows > s.cols, "縦長");
@@ -51,7 +51,7 @@ test("初期状態：盤はどれも縦長。線の数・はこの数・席0か�
   assert.equal(getResult(s), null);
 });
 
-test("線の番号と形・はこの辺の対応", () => {
+test("線の番号と形・箱の辺の対応", () => {
   for (const g of [G3, ...Object.values(GRIDS)]) {
     const count = new Map<number, number>();
     for (let l = 0; l < lineCount(g); l++) {
@@ -63,7 +63,7 @@ test("線の番号と形・はこの辺の対応", () => {
         count.set(b, (count.get(b) ?? 0) + 1);
       }
     }
-    // どのはこも、ちょうど4本の線に接する
+    // どの箱も、ちょうど4本の線に接する
     assert.equal(count.size, g.cols * g.rows);
     for (const n of count.values()) assert.equal(n, 4);
     // ふちの線ははこ1つ、内側の線ははこ2つ
@@ -89,7 +89,7 @@ test("線を引くと次の人の番。番でない人・引いてある線・�
   assert.equal(s.turn, 0, "3人なら席2のあとは席0");
 });
 
-test("はこを閉じた人のもの。続けてもう一度同じ人の番", () => {
+test("箱を閉じた人のもの。続けてもう一度同じ人の番", () => {
   let s = small3(2);
   const [top, bottom, left, right] = sidesOf(G3, 0);
   s = ok(applyAction(s, line(top), 0));
@@ -102,7 +102,7 @@ test("はこを閉じた人のもの。続けてもう一度同じ人の番", ()
   assert.deepEqual(scoresOf(s), [0, 1]);
 });
 
-test("1本で2つのはこを同時に閉じられる", () => {
+test("1本で2つの箱を同時に閉じられる", () => {
   let s = small3(2);
   const shared = vLine(G3, 0, 1);
   const others = [...sidesOf(G3, 0), ...sidesOf(G3, 1)].filter((l) => l !== shared);
@@ -130,7 +130,7 @@ function playOut(size: BoxesSize, players: number, seed: number): BoxesState {
   return s;
 }
 
-test("最後まで遊ぶと全部の線が引かれ、はこの合計は盤のはこの数。結果は1位の人", () => {
+test("最後まで遊ぶと全部の線が引かれ、箱の合計は盤の箱の数。結果は1位の人", () => {
   for (const players of [2, 3, 4]) {
     for (let seed = 0; seed < 5; seed++) {
       const s = playOut(seed % 2 ? "small" : "medium", players, seed);
@@ -156,9 +156,9 @@ test("結果：同点で1位が2人なら2人とも勝ち。名前を使う", ()
   const r = getResult(s)!;
   assert.equal(r.winner, null);
   assert.deepEqual(r.winners, [0, 1]);
-  assert.equal(r.details?.[0], "1位　オレンジ　4こ");
-  assert.equal(r.details?.[1], "1位　はな　4こ");
-  assert.equal(r.details?.[2], "3位　ピンク　1こ");
+  assert.equal(r.details?.[0], "1位　オレンジ　4個");
+  assert.equal(r.details?.[1], "1位　はな　4個");
+  assert.equal(r.details?.[2], "3位　ピンク　1個");
 });
 
 test("CPU：閉じられるはこがあれば閉じる", () => {
@@ -190,7 +190,7 @@ test("CPU：同じ状態・同じ seed なら同じ線", () => {
   assert.deepEqual(cpuAction(s, 0, 42), cpuAction(s, 0, 42));
 });
 
-test("おかしな開始オプション（前の版の数の大きさなど）でも、中（よこ4×たて6）・2〜4席で始まる", () => {
+test("おかしな開始オプション（前の版の数の大きさなど）でも、中（横4×縦6）・2〜4席で始まる", () => {
   const s = createInitialState({ size: 4 } as never, 7, []);
   assert.deepEqual([s.cols, s.rows], [4, 6]);
   assert.equal(s.players, 4);

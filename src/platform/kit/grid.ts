@@ -15,7 +15,7 @@ export const DIRS4: [number, number][] = [
 ];
 export const DIRS8: [number, number][] = [...DIRS4, [-1, -1], [-1, 1], [1, -1], [1, 1]];
 
-/** となりのマス（4方向か8方向） */
+/** 隣のマス（4方向か8方向） */
 export function neighborsOf(g: GridSize, i: number, dirs = DIRS4): number[] {
   const { r, c } = rcOf(g, i);
   return dirs.filter(([dr, dc]) => inGrid(g, r + dr, c + dc)).map(([dr, dc]) => idxOf(g, r + dr, c + dc));

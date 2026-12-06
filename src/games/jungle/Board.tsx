@@ -17,7 +17,7 @@ export function Board(props: BoardProps<JungleState, JungleAction>) {
   const traps = new Set([...trapsOf(0), ...trapsOf(1)]);
   const last = s.last;
   return (
-    <GameFrame className="jungle" {...frame} hint={sel !== null ? "進むマスをタップ" : "動かすどうぶつをタップ"}>
+    <GameFrame className="jungle" {...frame} hint={sel !== null ? "進むマスをタップ" : "動かす動物をタップ"}>
       <p className="kit-msg">
         {last && last.took > 0 ? `${ANIMALS[last.took]}が取られた！` : "数字が強さ。ねずみ(1)はぞう(8)に勝てる"}
       </p>

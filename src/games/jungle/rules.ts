@@ -4,8 +4,8 @@ import { seededRandom } from "../../platform/random";
 import { defineRules } from "../../platform/types";
 
 /**
- * どうぶつ大将（闘獣棋）：7×9の盤。どうぶつには強さ（1〜8）があり、同じか弱い相手を取れる。
- * いちばん弱いねずみだけが、いちばん強いぞうを取れる。川に入れるのはねずみだけ。ライオンととらは川をとびこえる。
+ * 動物大将（闘獣棋）：7×9の盤。動物には強さ（1〜8）があり、同じか弱い相手を取れる。
+ * 一番弱いねずみだけが、一番強いぞうを取れる。川に入れるのはねずみだけ。ライオンととらは川をとびこえる。
  * 相手のすあなに入った人の勝ち
  */
 export const COLS = 7;
@@ -129,15 +129,15 @@ const START: [number, number, number][] = [
 
 export const rules = defineRules<JungleState, JungleAction, Record<string, never>>({
   id: "jungle",
-  name: "どうぶつ大将",
+  name: "動物大将",
   ...duoRules(),
-  description: "強さのちがう8ひきのどうぶつで、相手のすあなをめざす。ねずみはぞうに勝てる！ 川やわなもある",
+  description: "強さの違う8匹の動物で、相手のすあなをめざす。ねずみはぞうに勝てる！ 川やわなもある",
   howToPlay: [
-    "どうぶつは、たて・よこに1マスずつ進みます。数字が強さ（ねずみ1・ねこ2・いぬ3・おおかみ4・ひょう5・とら6・ライオン7・ぞう8）。",
-    "相手のどうぶつのマスに進むと取れます。取れるのは、自分と同じか弱い相手だけ。でも、ねずみはぞうを取れます（ぞうはねずみを取れません）。",
+    "動物は、縦・横に1マスずつ進みます。数字が強さ（ねずみ1・ねこ2・いぬ3・おおかみ4・ひょう5・とら6・ライオン7・ぞう8）。",
+    "相手の動物のマスに進むと取れます。取れるのは、自分と同じか弱い相手だけ。でも、ねずみはぞうを取れます（ぞうはねずみを取れません）。",
     "青い川に入れるのはねずみだけ。ライオンととらは、川をまっすぐとびこえられます（川の中にねずみがいるとき以外）。",
-    "相手のすあなのまわりの「わな」に入ったどうぶつは、どの強さの相手にも取られます。",
-    `相手のすあな（★）に入った人の勝ち。自分のすあなには入れません。${MAX_MOVES}手で決まらなければ、のこったどうぶつの強い人の勝ちです。`,
+    "相手のすあなの周りの「わな」に入った動物は、どの強さの相手にも取られます。",
+    `相手のすあな（★）に入った人の勝ち。自分のすあなには入れません。${MAX_MOVES}手で決まらなければ、残った動物の強い人の勝ちです。`,
     DUO_HOWTO,
   ],
   defaultOptions: {},
@@ -163,7 +163,7 @@ export const rules = defineRules<JungleState, JungleAction, Record<string, never
         ? { winner: null, reason: `${MAX_MOVES}手で決まらなかった` }
         : {
             winner: s.winner,
-            reason: s.last?.to === denOf(other(s.winner)) ? `${labelOf(s.names, s.winner)}が相手のすあなに入った` : s.moves >= MAX_MOVES ? "のこったどうぶつが強い" : "相手が動けなくなった",
+            reason: s.last?.to === denOf(other(s.winner)) ? `${labelOf(s.names, s.winner)}が相手のすあなに入った` : s.moves >= MAX_MOVES ? "残った動物が強い" : "相手が動けなくなった",
           },
   cpuAction: (s, p, seed) =>
     searchBest(s, p, {

@@ -35,7 +35,7 @@ export function Board(props: BoardProps<WolfState, WolfAction>) {
   const { myTurn, frame } = turnFrame(props, s.winner !== null ? -1 : s.turn);
   const me = props.myPlayer ?? 0;
   const [sel, setSel] = useState<number | null>(null);
-  // おおかみは1ぴきなので、えらばなくても進める
+  // おおかみは1匹なので、選ばなくても進める
   useEffect(() => setSel(me === WOLF ? s.wolf : null), [s.moves, me, s.wolf]);
   const steps = new Set(sel !== null ? stepsFrom(s, sel) : []);
   const mine = (i: number) => (me === WOLF ? i === s.wolf : s.sheep.includes(i));
@@ -43,7 +43,7 @@ export function Board(props: BoardProps<WolfState, WolfAction>) {
     <GameFrame
       className="wolf"
       {...frame}
-      hint={me === WOLF ? "進むマスをタップ。いちばん下まで行けば勝ち" : sel !== null ? "進むマスをタップ" : "動かすひつじをタップ。おおかみをかこもう"}
+      hint={me === WOLF ? "進むマスをタップ。一番下まで行けば勝ち" : sel !== null ? "進むマスをタップ" : "動かすひつじをタップ。おおかみをかこもう"}
     >
       <p className="kit-sub">あなたは{me === SHEEP ? "ひつじ" : "おおかみ"}</p>
       <GridBoard

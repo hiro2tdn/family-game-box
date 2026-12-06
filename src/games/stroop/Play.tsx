@@ -13,7 +13,7 @@ export function Play({ seed, onDone }: ChallengePlayProps) {
     <>
       <TimeBar left={left} total={TIME} />
       <p className="kit-sub">{score.current} 点{miss ? "（ざんねん）" : ""}</p>
-      <p className="kit-big" style={{ color: COLORS[c.ink].css, fontSize: "3.4rem" }} aria-label={`${COLORS[c.word].name}ということば`}>
+      <p className="kit-big" style={{ color: COLORS[c.ink].css, fontSize: "3.4rem" }} aria-label={`${COLORS[c.word].name}という言葉`}>
         {COLORS[c.word].name}
       </p>
       <p className="kit-sub">文字の色は？</p>

@@ -15,8 +15,8 @@ export function Board(props: BoardProps<BreakState, BreakAction>) {
   useEffect(() => setSel(null), [s.moves]);
   const steps = new Set(sel !== null ? stepsFrom(s, sel) : []);
   return (
-    <GameFrame className="breakthrough" {...frame} scores={[countOf(s, 0), countOf(s, 1)]} unit="こ" hint={sel !== null ? "進むマスをタップ" : "動かすこまをタップ"}>
-      <p className="kit-sub">いちばん奥（上）の列にたどり着いたら勝ち</p>
+    <GameFrame className="breakthrough" {...frame} scores={[countOf(s, 0), countOf(s, 1)]} unit="個" hint={sel !== null ? "進むマスをタップ" : "動かすコマをタップ"}>
+      <p className="kit-sub">一番奥（上）の列にたどり着いたら勝ち</p>
       <GridBoard
         cols={N}
         rows={N}

@@ -14,11 +14,11 @@ export const rules = challengeRules({
   name: "ジャンプでよけて",
   description: "走るいぬの前に出てくるじゃまものを、タップでジャンプしてよける。ながく走れた人の勝ち",
   category: "action",
-  howToPlay: ["画面をタップするとジャンプします。じゃまものにぶつかったらおしまい。", `走れた時間が点（いちばん長くて${TIME}びょう）。だんだん速くなります。`],
+  howToPlay: ["画面をタップするとジャンプします。じゃまものにぶつかったらおしまい。", `走れた時間が点（一番長くて${TIME}秒）。だんだん速くなります。`],
   rounds: 2,
   min: 0,
   max: TIME,
-  unit: "びょう",
+  unit: "秒",
   format: (v) => v.toFixed(1),
   cpuScore: (rand) => 6 + rand() * 22,
 });

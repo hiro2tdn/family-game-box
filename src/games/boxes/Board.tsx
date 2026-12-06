@@ -7,7 +7,7 @@ import "./style.css";
 
 /** 点と点の間（SVG の中の長さ） */
 const CELL = 100;
-/** 盤のまわりの余白 */
+/** 盤の周りの余白 */
 const PAD = 24;
 
 export function Board({ state, myPlayer, onAction, onResign, disabled, playerLabels }: BoardProps<BoxesState, BoxesAction>) {
@@ -41,18 +41,18 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
   };
   const lineName = (line: number) => {
     const { dir, r, c } = lineAt(state, line);
-    return dir === "h" ? `上から${r + 1}本目のよこ線の、左から${c + 1}つ目` : `左から${c + 1}本目のたて線の、上から${r + 1}つ目`;
+    return dir === "h" ? `上から${r + 1}本目の横線の、左から${c + 1}つ目` : `左から${c + 1}本目の縦線の、上から${r + 1}つ目`;
   };
 
   return (
     <div className="boxes">
-      <PlayerChips labels={playerLabels} myPlayer={myPlayer} turn={turn} scores={scores} unit="こ" />
+      <PlayerChips labels={playerLabels} myPlayer={myPlayer} turn={turn} scores={scores} unit="個" />
       <div className="board-area">
         <svg
           className="bx-board"
           viewBox={`0 0 ${width} ${height}`}
-          // 縦長の盤を、残りの幅と高さに収まるいちばん大きな大きさで出す
-          style={{ width: `min(100cqw, 100cqh * ${width / height})`, aspectRatio: `${width} / ${height}` }} role="group" aria-label="はこ取りの盤">
+          // 縦長の盤を、残りの幅と高さに収まる一番大きな大きさで出す
+          style={{ width: `min(100cqw, 100cqh * ${width / height})`, aspectRatio: `${width} / ${height}` }} role="group" aria-label="箱取りの盤">
           {/* 取ったはこ */}
           {boxes.map((owner, b) => {
             if (owner < 0) return null;
@@ -100,8 +100,8 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
         myPlayer={myPlayer}
         turn={turn}
         scores={scores}
-        unit="こ"
-        hint={picked === null ? "線をえらんでタップ" : "もう一度タップで線を引きます"}
+        unit="個"
+        hint={picked === null ? "線を選んでタップ" : "もう一度タップで線を引きます"}
         canResign={!disabled && !isOver(state)}
         onResign={() => myPlayer !== null && onResign(myPlayer)}
       />

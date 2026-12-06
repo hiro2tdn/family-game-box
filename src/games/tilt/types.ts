@@ -1,4 +1,4 @@
-/** コース（はらっぱ：ダッシュ板、こおりの湖：氷、くいの森：くい） */
+/** コース（はらっぱ：ダッシュ板、氷の湖：氷、くいの森：くい） */
 export type CourseId = "meadow" | "lake" | "forest";
 
 export interface TiltOptions {
@@ -20,10 +20,10 @@ export interface Boost extends Point {
 
 /**
  * コース（ひとまわりの道）。横の幅が 1、縦が HEIGHT（engine.ts）。y は下向き。
- * 道のまわりは草むら（ボールがおそくなる）、その外は森（入れない）
+ * 道の周りは草むら（ボールが遅くなる）、その外は森（入れない）
  */
 export interface Course {
-  /** 道のまん中の線。path[0] がスタート・ゴールの線で、ほぼ等間隔の点で一周する（最後の点は path[0] と同じ） */
+  /** 道の真ん中の線。path[0] がスタート・ゴールの線で、ほぼ等間隔の点で一周する（最後の点は path[0] と同じ） */
   path: Point[];
   /** 道幅 */
   width: number;
@@ -40,10 +40,10 @@ export interface Course {
   start: Point;
 }
 
-/** アイテム。dash：自分がビューンと速くなる、mud：うしろにうんちを落とす、thunder：前を走る人をおそくする */
+/** アイテム。dash：自分がビューンと速くなる、mud：後ろにうんちを落とす、thunder：前を走る人を遅くする */
 export type ItemKind = "dash" | "mud" | "thunder";
 
-/** 遊んだ記録（それぞれの端末ではかって、場所の知らせといっしょに送る） */
+/** 遊んだ記録（それぞれの端末ではかって、場所の知らせと一緒に送る） */
 export interface TiltStats {
   /** 草むらにいた時間（ミリ秒） */
   grass: number;
@@ -62,7 +62,7 @@ export interface TiltState {
   names: string[];
   courseId: CourseId;
   course: Course;
-  /** 席ごとに「じゅんびできた」を押したか。全員そろったらスタート */
+  /** 席ごとに「準備できた」を押したか。全員そろったらスタート */
   ready: boolean[];
   /** 席ごとの最後に知らされたボールの場所 */
   pos: Point[];
@@ -70,7 +70,7 @@ export interface TiltState {
   winner: { seat: number; ms: number } | null;
   /** 席ごとの最後に知らされた記録 */
   stats: (TiltStats | null)[];
-  /** コースに落ちているうんち（当たると少しのあいだおそくなり、うんちは消える） */
+  /** コースに落ちているうんち（当たると少しの間おそくなり、うんちは消える） */
   muds: { id: number; x: number; y: number; by: number }[];
   /** 次に落とすうんちの番号 */
   nextMud: number;
@@ -79,7 +79,7 @@ export interface TiltState {
 }
 
 export type TiltAction =
-  /** じゅんびできた（傾きセンサーをオンにした） */
+  /** 準備できた（傾きセンサーをオンにした） */
   | { type: "ready" }
   /** 自分のボールの場所を知らせる（ほかの人の画面に出す） */
   | { type: "pos"; x: number; y: number; st?: TiltStats }

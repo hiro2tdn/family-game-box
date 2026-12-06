@@ -13,7 +13,7 @@ export function Board(props: BoardProps<CheckersState, CheckersAction>) {
   const real = (v: number) => (flip ? N * N - 1 - v : v);
   const moves = myTurn ? movesOf(s, me) : [];
   const [sel, setSel] = useState<number | null>(null);
-  // 続けて取るときは、そのこまをえらんだままにする
+  // 続けて取るときは、そのコマを選んだままにする
   useEffect(() => setSel(s.chain >= 0 ? s.chain : null), [s.moves, s.chain]);
   const froms = new Set(moves.map((m) => m.from));
   const tos = new Set(moves.filter((m) => m.from === sel).map((m) => m.to));
@@ -23,8 +23,8 @@ export function Board(props: BoardProps<CheckersState, CheckersAction>) {
       className="checkers"
       {...frame}
       scores={[countOf(s, 0), countOf(s, 1)]}
-      unit="こ"
-      hint={s.chain >= 0 ? "続けてとびこえよう" : mustJump ? "取れるこまがあるよ。必ず取ります" : sel !== null ? "進むマスをタップ" : "動かすこまをタップ"}
+      unit="個"
+      hint={s.chain >= 0 ? "続けてとびこえよう" : mustJump ? "取れるコマがあるよ。必ず取ります" : sel !== null ? "進むマスをタップ" : "動かすコマをタップ"}
     >
       <GridBoard
         cols={N}

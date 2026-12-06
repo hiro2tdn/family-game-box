@@ -2,7 +2,7 @@ import { challengeRules } from "../../platform/kit/challenge";
 import { randInt } from "../../platform/kit/cpu";
 import { seededRandom } from "../../platform/random";
 
-/** なかまはずれ：同じ絵がならぶ中に、1つだけちがう絵がある。すばやく見つける。だんだんマスがふえる */
+/** 仲間はずれ：同じ絵が並ぶ中に、1つだけ違う絵がある。すばやく見つける。だんだんマスが増える */
 export const TIME = 30;
 export const PICTURE_COUNT = 18;
 export interface OddQ {
@@ -22,10 +22,10 @@ export function questionsOf(seed: number, count = 60): OddQ[] {
 }
 export const rules = challengeRules({
   id: "odd",
-  name: "なかまはずれ",
-  description: "同じ絵の中に1つだけまじった、ちがう絵を見つける。たくさん見つけた人の勝ち",
+  name: "仲間はずれ",
+  description: "同じ絵の中に1つだけまじった、違う絵を見つける。たくさん見つけた人の勝ち",
   category: "brain",
-  howToPlay: [`1つだけちがう絵をタッチしてね。正解は1点、まちがいは1点へります。時間は${TIME}びょう。`, "だんだん絵の数がふえます。問題はみんな同じ。"],
+  howToPlay: [`1つだけ違う絵をタッチしてね。正解は1点、間違いは1点へります。時間は${TIME}秒。`, "だんだん絵の数が増えます。問題はみんな同じ。"],
   rounds: 2,
   min: -60,
   max: 80,

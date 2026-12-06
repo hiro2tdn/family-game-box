@@ -4,9 +4,9 @@ import type { BoxesAction, BoxesState } from "./types";
 
 /**
  * CPU の線（決定的。同じ状態・同じ seed なら同じ線）。
- * 1. はこを閉じられる線があれば引く
- * 2. なければ、3辺目を作らない（相手にはこを渡さない）線から選ぶ
- * 3. それもなければ、相手に渡すはこがいちばん少ない線を選ぶ
+ * 1. 箱を閉じられる線があれば引く
+ * 2. なければ、3辺目を作らない（相手に箱を渡さない）線から選ぶ
+ * 3. それもなければ、相手に渡すはこが一番少ない線を選ぶ
  */
 export function cpuAction(state: BoxesState, _player: number, seed: number): BoxesAction {
   const rand = seededRandom(seed);

@@ -6,16 +6,16 @@ import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
 
 /**
- * へびのじんち：みんなのへびが同時に1マスずつ進む。通ったあとは壁になる。
- * かべ・だれかのあと・ほかのへびの頭にぶつかったらアウト。最後までのこった人の勝ち
+ * へびの陣地：みんなのへびが同時に1マスずつ進む。通ったあとは壁になる。
+ * 壁・だれかのあと・ほかのへびの頭にぶつかったらアウト。最後まで残った人の勝ち
  */
 export const G = { cols: 9, rows: 11 };
 export const MAX_STEPS = 99;
 export const DIRS = [
-  { id: "up", dr: -1, dc: 0, name: "うえ" },
-  { id: "right", dr: 0, dc: 1, name: "みぎ" },
-  { id: "down", dr: 1, dc: 0, name: "した" },
-  { id: "left", dr: 0, dc: -1, name: "ひだり" },
+  { id: "up", dr: -1, dc: 0, name: "上" },
+  { id: "right", dr: 0, dc: 1, name: "右" },
+  { id: "down", dr: 1, dc: 0, name: "下" },
+  { id: "left", dr: 0, dc: -1, name: "左" },
 ] as const;
 export type Dir = 0 | 1 | 2 | 3;
 
@@ -24,7 +24,7 @@ export interface SnakeState extends PartyBase {
   cells: number[];
   heads: number[];
   dirs: Dir[];
-  /** アウトになったステップ（のこっていれば -1） */
+  /** アウトになったステップ（残っていれば -1） */
   outAt: number[];
   picks: (Dir | null)[];
   step: number;
@@ -40,7 +40,7 @@ const START = [
 
 export const alive = (s: SnakeState) => s.outAt.map((o, i) => (o < 0 ? i : -1)).filter((i) => i >= 0);
 export const isOver = (s: SnakeState) => alive(s).length <= 1 || s.step >= MAX_STEPS;
-/** 向きをかえられる方向（うしろにはもどれない） */
+/** 向きをかえられる方向（後ろには戻れない） */
 export const turnsOf = (s: SnakeState, p: number): Dir[] => ([0, 1, 2, 3] as Dir[]).filter((d) => d !== (s.dirs[p] + 2) % 4);
 export const nextCell = (head: number, d: Dir): number => {
   const { r, c } = rcOf(G, head);
@@ -74,14 +74,14 @@ export function roomAfter(s: SnakeState, p: number, d: Dir): number {
 
 export const rules = defineRules<SnakeState, SnakeAction, Record<string, never>>({
   id: "snake",
-  name: "へびのじんち",
+  name: "へびの陣地",
   category: "board",
-  description: "みんなのへびが同時に進み、通ったあとは壁になる。ぶつからずに最後までのこった人の勝ち",
+  description: "みんなのへびが同時に進み、通ったあとは壁になる。ぶつからずに最後まで残った人の勝ち",
   howToPlay: [
-    "みんな同時に、へびの進む向き（うえ・みぎ・した・ひだり）をえらびます。うしろにはもどれません。",
-    "みんながえらんだら、そろって1マス進みます。通ったあとは、ずっと壁になります。",
-    "まわりの壁・だれかの通ったあと・ほかのへびの頭にぶつかったらアウト。",
-    `最後までのこった人の勝ち。${MAX_STEPS}歩でおわったら、のこっている人みんなの勝ちです。`,
+    "みんな同時に、へびの進む向き（うえ・右・した・左）を選びます。後ろには戻れません。",
+    "みんなが選んだら、そろって1マス進みます。通ったあとは、ずっと壁になります。",
+    "周りの壁・だれかの通ったあと・ほかのへびの頭にぶつかったらアウト。",
+    `最後まで残った人の勝ち。${MAX_STEPS}歩で終わったら、残っている人みんなの勝ちです。`,
     PARTY_HOWTO,
   ],
   ...partyRules(),
@@ -97,7 +97,7 @@ export const rules = defineRules<SnakeState, SnakeAction, Record<string, never>>
     if (isOver(s)) return { ok: false, reason: "ゲームはもう終わっています" };
     if (s.outAt[player] >= 0) return { ok: false, reason: "アウトになりました" };
     if (s.picks[player] !== null) return { ok: false, reason: "もうえらびました" };
-    if (a?.type !== "turn" || !turnsOf(s, player).includes(a.dir)) return { ok: false, reason: "その向きにはすすめません" };
+    if (a?.type !== "turn" || !turnsOf(s, player).includes(a.dir)) return { ok: false, reason: "その向きには進めません" };
     const picks = s.picks.map((x, i) => (i === player ? a.dir : x));
     const live = alive(s);
     if (live.some((p) => picks[p] === null)) return { ok: true, state: { ...s, picks } };
@@ -111,10 +111,10 @@ export const rules = defineRules<SnakeState, SnakeAction, Record<string, never>>
           s.outAt.map((o) => (o < 0 ? s.step : o)),
           (i) => labelOf(s.names, i),
           "歩",
-          alive(s).length === 1 ? `最後までのこったのは ${labelOf(s.names, alive(s)[0])}` : alive(s).length ? `${MAX_STEPS}歩たちました` : "みんないっしょにアウト",
+          alive(s).length === 1 ? `最後まで残ったのは ${labelOf(s.names, alive(s)[0])}` : alive(s).length ? `${MAX_STEPS}歩たちました` : "みんな一緒にアウト",
         )
       : null,
-  // CPU：進んだあとに動ける広さがいちばん大きい向き（ほかのへびの頭のとなりはさける）
+  // CPU：進んだあとに動ける広さが一番大きい向き（ほかのへびの頭の隣はさける）
   cpuAction: (s, p, seed) => {
     const rand = seededRandom(seed);
     const risky = new Set(alive(s).filter((q) => q !== p).flatMap((q) => ([0, 1, 2, 3] as Dir[]).map((d) => nextCell(s.heads[q], d))));

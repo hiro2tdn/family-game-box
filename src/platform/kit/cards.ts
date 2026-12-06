@@ -2,7 +2,7 @@
 
 /** マーク（4種類）。色は画面で使う */
 export const SUITS = [
-  { name: "ほし", mark: "★", color: "#d9822b" },
+  { name: "星", mark: "★", color: "#d9822b" },
   { name: "しずく", mark: "●", color: "#3f7fc8" },
   { name: "はな", mark: "✿", color: "#d0508e" },
   { name: "は", mark: "♣", color: "#3a9a5c" },
@@ -21,7 +21,7 @@ export function makeDeck(ranks = 13, suits = 4): PlayCard[] {
 /** 数の見せ方（1・11・12・13 も数のまま。読みやすさ優先） */
 export const rankText = (rank: number): string => String(rank);
 
-/** 手札をマーク・数の順にならべる */
+/** 手札をマーク・数の順に並べる */
 export function sortHand(hand: readonly number[], deck: readonly PlayCard[]): number[] {
   return [...hand].sort((a, b) => deck[a].suit - deck[b].suit || deck[a].rank - deck[b].rank);
 }
@@ -44,6 +44,6 @@ export function shuffledIds(n: number, rand: () => number): number[] {
   return ids;
 }
 
-/** 手札を数・マークの順にならべる（番号のまま） */
+/** 手札を数・マークの順に並べる（番号のまま） */
 export const sortByRank = (ids: readonly number[], ranks = 13): number[] =>
   [...ids].sort((a, b) => cardOf(a, ranks).rank - cardOf(b, ranks).rank || cardOf(a, ranks).suit - cardOf(b, ranks).suit);

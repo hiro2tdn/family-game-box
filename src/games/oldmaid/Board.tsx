@@ -19,20 +19,20 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
       labels={playerLabels}
       myPlayer={myPlayer}
       turn={turn}
-      notes={state.hands.map((h, i) => (h.length ? `手札 ${h.length}まい` : `${state.out.indexOf(i) + 1}ばんにあがり`))}
+      notes={state.hands.map((h, i) => (h.length ? `手札 ${h.length}枚` : `${state.out.indexOf(i) + 1}番にあがり`))}
       hint={`${from >= 0 ? playerLabels[from] : ""}の手札から1枚えらんでね`}
       canResign={!disabled && !over}
       onResign={() => myPlayer !== null && onResign(myPlayer)}
     >
       <p className="kit-msg" aria-live="polite">
-        {last ? `${playerLabels[last.seat]}が ${playerLabels[last.from]}からひきました${last.pair ? "。そろった！" : ""}` : "同じ数がそろったら、すてます"}
+        {last ? `${playerLabels[last.seat]}が ${playerLabels[last.from]}から引きました${last.pair ? "。そろった！" : ""}` : "同じ数がそろったら、捨てます"}
       </p>
       {from >= 0 && !over && (
         <div className="kit-table-area">
           <p className="kit-sub">{playerLabels[from]}の手札</p>
           <div className="pcard-hand is-tight">
             {state.hands[from].map((_c, i) => (
-              <PlayingCard key={i} card={null} can={myTurn} onClick={() => onAction({ type: "draw", index: i })} label={`${i + 1}枚目をひく`} />
+              <PlayingCard key={i} card={null} can={myTurn} onClick={() => onAction({ type: "draw", index: i })} label={`${i + 1}枚目を引く`} />
             ))}
           </div>
         </div>

@@ -10,7 +10,7 @@ const PIPS: Record<number, number[]> = {
 
 /**
  * サイコロの絵（どのゲームからも使う）。value が 0 ならまだふっていない（「？」）。
- * rolling で少しゆれる。held なら色を変える（とっておくサイコロ）
+ * rolling で少しゆれる。held なら色を変える（取っておくサイコロ）
  */
 export function Die({ value, size = 48, held, rolling, label }: { value: number; size?: number; held?: boolean; rolling?: boolean; label?: string }) {
   return (

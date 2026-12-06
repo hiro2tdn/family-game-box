@@ -21,7 +21,7 @@ export function Play({ seed, onDone }: ChallengePlayProps) {
   return (
     <>
       <TimeBar left={left} total={TIME} />
-      <p className="kit-sub">{done ? "できた！" : `うごかした回数 ${moves}`}</p>
+      <p className="kit-sub">{done ? "できた！" : `動かした回数 ${moves}`}</p>
       <GridBoard
         cols={G.cols}
         rows={G.rows}

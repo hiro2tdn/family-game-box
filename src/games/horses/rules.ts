@@ -2,10 +2,10 @@ import { roundsRules } from "../../platform/kit/rounds";
 import { dieRoll, mixSeed } from "../../platform/random";
 
 /**
- * おうまさんよそう：4頭のうまのレース。どのうまが勝つか、みんな同時によそうする。
- * レースはサイコロ（シードで決まる）で進む。1着を当てたら3点、2着なら1点。うまの強さはちがう（速いうまは点が少ない）
+ * お馬さん予想：4頭のうまのレース。どのうまが勝つか、みんな同時によそうする。
+ * レースはサイコロ（シードで決まる）で進む。1着を当てたら3点、2着なら1点。うまの強さは違う（速いうまは点が少ない）
  */
-export const HORSES = ["あか", "あお", "きいろ", "みどり"];
+export const HORSES = ["赤", "青", "黄色", "緑"];
 export const GOAL = 12;
 /** うまごとの、1回に進むサイコロの目（1〜6）に足す数。強いうまほど当てたときの点が少ない */
 export const BONUS = [1, 0, 0, -1];
@@ -14,7 +14,7 @@ export interface HorseExtra {
   /** レースのようす（前のレースの、うまの位置の流れ。画面で見せる） */
   lastRace: number[][] | null;
 }
-/** レース：みんなが同時に進み、さきに GOAL に着いたうまから順位がつく（同じときは前にいる方、それも同じなら番号の小さい方） */
+/** レース：みんなが同時に進み、先に GOAL に着いたうまから順位がつく（同じときは前にいる方、それも同じなら番号の小さい方） */
 export function race(seed: number): { order: number[]; frames: number[][] } {
   const pos = [0, 0, 0, 0];
   const frames = [pos.slice()];
@@ -29,12 +29,12 @@ export function race(seed: number): { order: number[]; frames: number[][] } {
 
 export const rules = roundsRules<HorseExtra>({
   id: "horses",
-  name: "おうまさんよそう",
+  name: "お馬さん予想",
   category: "dice",
   description: "4頭のうまのレース。どのうまが1着になるか、みんなでよそうする",
   howToPlay: [
     "どのうまが1着になるか、1頭えらびます。レースはサイコロで進みます。",
-    `1着を当てたら、そのうまの点（あか${WIN_POINTS[0]}・あお${WIN_POINTS[1]}・きいろ${WIN_POINTS[2]}・みどり${WIN_POINTS[3]}点）。2着なら1点。あかは強く、みどりは弱いうまです。`,
+    `1着を当てたら、そのうまの点（赤${WIN_POINTS[0]}・青${WIN_POINTS[1]}・黄色${WIN_POINTS[2]}・緑${WIN_POINTS[3]}点）。2着なら1点。赤は強く、緑は弱いうまです。`,
     "5レースで点の多い人の勝ち。",
   ],
   rounds: 5,

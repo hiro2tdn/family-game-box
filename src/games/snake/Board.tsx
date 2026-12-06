@@ -19,8 +19,8 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
       myPlayer={myPlayer}
       turn={-1}
       actors={actors}
-      notes={state.outAt.map((o, p) => (o >= 0 ? "アウト" : !over && state.picks[p] !== null ? "えらんだ" : undefined))}
-      hint="進む向きをえらんでね"
+      notes={state.outAt.map((o, p) => (o >= 0 ? "アウト" : !over && state.picks[p] !== null ? "選んだ" : undefined))}
+      hint="進む向きを選んでね"
       canResign={!disabled && !over && mine}
       onResign={() => myPlayer !== null && onResign(myPlayer)}
     >

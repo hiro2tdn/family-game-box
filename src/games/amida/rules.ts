@@ -5,8 +5,8 @@ import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
 
 /**
- * あみだづくり：たての線5本のあみだくじ。下のごほうびは見えている。
- * 順番に横の線を1本ずつ足していき（1人3本）、さいごにみんなのあみだをたどって、着いたところのごほうびをもらう
+ * あみだづくり：縦の線5本のあみだくじ。下のごほうびは見えている。
+ * 順番に横の線を1本ずつ足していき（1人3本）、最後にみんなのあみだをたどって、着いたところのごほうびをもらう
  */
 export const LINES = 5;
 export const LEVELS = 8;
@@ -26,7 +26,7 @@ export interface AmidaState extends PartyBase {
 export type AmidaAction = { type: "rung"; level: number; left: number };
 
 export const startOf = (s: PartyBase, seat: number) => STARTS[s.players][seat];
-/** たどった道（[線, 高さ] のならび）と着いた線 */
+/** たどった道（[線, 高さ] の並び）と着いた線 */
 export function trace(rungs: Rung[], start: number): { path: [number, number][]; end: number } {
   let x = start;
   const path: [number, number][] = [[x, -0.5]];
@@ -52,9 +52,9 @@ export const rules = defineRules<AmidaState, AmidaAction, Record<string, never>>
   category: "mind",
   description: "みんなで横の線を足して、あみだくじを作る。自分は大きいごほうびへ、ほかの人は小さいごほうびへ",
   howToPlay: [
-    "たての線5本のあみだくじ。上にみんなのスタート、下にごほうびの点が見えています。",
-    `自分の番に、横の線を1本足します（同じ高さのとなりあう線とはつなげられません）。1人${PER_PLAYER}本。`,
-    "ぜんぶ足したら、あみだをたどって、着いたところのごほうびがもらえます。点の多い人の勝ち。今の道は画面に出ています。",
+    "縦の線5本のあみだくじ。上にみんなのスタート、下にごほうびの点が見えています。",
+    `自分の番に、横の線を1本足します（同じ高さの隣あう線とはつなげられません）。1人${PER_PLAYER}本。`,
+    "全部足したら、あみだをたどって、着いたところのごほうびがもらえます。点の多い人の勝ち。今の道は画面に出ています。",
     PARTY_HOWTO,
   ],
   ...partyRules(3),
@@ -68,7 +68,7 @@ export const rules = defineRules<AmidaState, AmidaAction, Record<string, never>>
   },
   getTurn: (s) => (isOver(s) ? -1 : s.turn),
   getResult: (s) => (isOver(s) ? rankResult(Array.from({ length: s.players }, (_x, p) => prizeOf(s, p)), (i) => labelOf(s.names, i), "点", "着いたところのごほうび") : null),
-  // CPU：足したあとの「自分の点 − ほかの人の点の平均」がいちばん大きい線
+  // CPU：足したあとの「自分の点 − ほかの人の点の平均」が一番大きい線
   cpuAction: (s, p, seed) => {
     const opts: AmidaAction[] = [];
     for (let level = 0; level < LEVELS; level++) for (let left = 0; left < LINES - 1; left++) if (canAdd(s, level, left)) opts.push({ type: "rung", level, left });

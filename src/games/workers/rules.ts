@@ -2,8 +2,8 @@ import { roundsRules } from "../../platform/kit/rounds";
 import { mixSeed, seededRandom } from "../../platform/random";
 
 /**
- * おしごとえらび：4つのおしごとに、毎回ちがうごほうびがつく。みんな同時に1つえらぶ。
- * 同じおしごとをえらんだ人どうしは、ごほうびをわける。だれもえらばなかったおしごとは、次の回にごほうびがふえる
+ * お仕事選び：4つのおしごとに、毎回ちがうごほうびがつく。みんな同時に1つ選ぶ。
+ * 同じおしごとを選んだ人どうしは、ごほうびをわける。だれも選ばなかったおしごとは、次の回にごほうびが増える
  */
 export const JOBS = ["はたけ", "つり", "まきわり", "おみせ"];
 export const ROUNDS = 7;
@@ -14,12 +14,12 @@ const newReward = (seed: number, round: number) => JOBS.map((_j, k) => 2 + Math.
 export const rules = roundsRules<WorkExtra>({
   id: "workers",
   minSeats: 3,
-  name: "おしごとえらび",
+  name: "お仕事選び",
   category: "mind",
-  description: "ごほうびの多いおしごとをえらびたい。でも同じおしごとをえらんだ人とは、ごほうびをわけることに",
+  description: "ごほうびの多いおしごとを選びたい。でも同じおしごとを選んだ人とは、ごほうびをわけることに",
   howToPlay: [
-    "4つのおしごとに、ごほうびの点がついています。みんな同時に1つえらびます。",
-    "同じおしごとをえらんだ人どうしは、ごほうびをわけます（切りすて）。だれもえらばなかったおしごとは、次の回にそのごほうびがのこって、新しいごほうびが足されます。",
+    "4つのおしごとに、ごほうびの点がついています。みんな同時に1つ選びます。",
+    "同じおしごとを選んだ人どうしは、ごほうびをわけます（切りすて）。だれも選ばなかったおしごとは、次の回にそのごほうびが残って、新しいごほうびが足されます。",
     `${ROUNDS}回で点の多い人の勝ち。`,
   ],
   rounds: ROUNDS,
@@ -32,7 +32,7 @@ export const rules = roundsRules<WorkExtra>({
     const count = (k: number) => ks.filter((x) => x === k).length;
     return {
       points: ks.map((k) => Math.floor(now[k] / count(k))),
-      // えらばれなかったおしごとのごほうびは、次にのこる
+      // 選ばれなかったおしごとのごほうびは、次に残る
       extra: { reward: now.map((r, k) => (count(k) ? 0 : r)) },
       note: JOBS.map((j, k) => `${j}${now[k]}`).join("・"),
     };
@@ -43,5 +43,5 @@ export const rules = roundsRules<WorkExtra>({
     return [0, 1, 2, 3].reduce((b, k) => (now[k] + rand() * 4 > now[b] + rand() * 4 ? k : b), 0);
   },
 });
-/** 今の回のごほうび（のこっていた分＋新しい分） */
+/** 今の回のごほうび（残っていた分＋新しい分） */
 export const rewardNow = (seed: number, round: number, x: WorkExtra) => newReward(seed, round).map((r, k) => r + x.reward[k]);

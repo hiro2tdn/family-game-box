@@ -14,7 +14,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
     ? `${playerLabels[last.player]}：${last.die}が出て、` +
       (last.to >= length - 1 ? "ゴール！" : last.special ? `「${specialText(last.special)}」のマス` : `${last.to}マス目へ`) +
       (last.skipped.length ? `。${last.skipped.map((p) => playerLabels[p]).join("・")}は1回休み` : "")
-    : "サイコロをふって、ゴールをめざそう";
+    : "サイコロを振って、ゴールをめざそう";
 
   return (
     <div className="sugoroku">
@@ -63,7 +63,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
         <Die key={state.rolls} value={last?.die ?? 0} size={52} rolling={!!last} />
         <p className="sg-last" aria-live="polite">{lastText}</p>
         <button className="btn btn-primary" disabled={!myTurn} onClick={() => myTurn && onAction({ type: "roll" })}>
-          ふる
+          振る
         </button>
       </div>
       <MyBar
@@ -72,7 +72,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
         turn={turn}
         scores={left}
         unit="マス"
-        hint="「ふる」でサイコロをふろう"
+        hint="「振る」でサイコロをふろう"
         canResign={!disabled && state.winner < 0}
         onResign={() => myPlayer !== null && onResign(myPlayer)}
       />

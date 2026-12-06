@@ -25,7 +25,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
       scores={Array.from({ length: state.players }, (_, p) => cellsOf(state, p))}
       unit="マス"
       notes={Array.from({ length: state.players }, (_, p) => `つながり ${largest(state, p)}`)}
-      hint={sel === null ? "せめるマス（2こ以上）をえらんでね" : "せめこむ先をえらんでね"}
+      hint={sel === null ? "せめるマス（2個以上）を選んでね" : "せめこむ先を選んでね"}
       canResign={!disabled && !over}
       onResign={() => myPlayer !== null && onResign(myPlayer)}
     >
@@ -42,7 +42,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
             <strong>{last.win ? `${playerLabels[last.seat]}の勝ち！` : `${playerLabels[last.seat]}の負け…`}</strong>
           </>
         ) : last && "gain" in last ? (
-          <span>{playerLabels[last.seat]}のサイコロが {last.gain}こ ふえた</span>
+          <span>{playerLabels[last.seat]}のサイコロが {last.gain}個 増えた</span>
         ) : (
           <span>サイコロの数が多いほど強いよ</span>
         )}
@@ -69,7 +69,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
       />
       {myTurn && (
         <button type="button" className="kit-btn is-primary" onClick={() => onAction({ type: "end" })}>
-          おわる（サイコロ＋{largest(state, myPlayer!)}）
+          終わる（サイコロ＋{largest(state, myPlayer!)}）
         </button>
       )}
     </GameFrame>

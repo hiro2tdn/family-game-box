@@ -5,12 +5,12 @@ import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
 
 /**
- * たねまきリング：みんなの穴が輪になってならぶ。自分の穴のたねを全部とって、次の穴から1つずつまく。
- * 席ごとに 穴4つ＋自分の倉 が順にならび、輪になっている（ほかの人の倉はとばす）
+ * 種まきリング：みんなの穴が輪になってならぶ。自分の穴のたねを全部とって、次の穴から1つずつまく。
+ * 席ごとに 穴4つ＋自分の倉 が順に並び、輪になっている（ほかの人の倉は飛ばす）
  */
 export const PITS = 4;
 export const SEEDS = 4;
-/** 長くなりすぎないよう、この手数でおわり */
+/** 長くなりすぎないよう、この手数で終わり */
 export const MAX_MOVES = 160;
 const SPAN = PITS + 1;
 
@@ -54,7 +54,7 @@ function sow(s: MancalaState, seat: number, pit: number): MancalaState {
     cells[storeOf(seat)] += captured;
   }
   let next: MancalaState = { ...s, cells, moves: s.moves + 1, turn: again ? seat : nextSeat(s, seat), last: { seat, from, end: pos, captured, again } };
-  // 次の人の穴が空っぽか、手数の上限ならおわり。穴にのこったたねは、それぞれの倉へ
+  // 次の人の穴が空っぽか、手数の上限ならおわり。穴に残ったたねは、それぞれの倉へ
   if (pitsOf(next, next.turn).every((n) => n === 0) || next.moves >= MAX_MOVES) {
     const fin = [...cells];
     for (let p = 0; p < s.players; p++) {
@@ -72,15 +72,15 @@ export const storesOf = (s: MancalaState) => Array.from({ length: s.players }, (
 
 export const rules = defineRules<MancalaState, MancalaAction, Record<string, never>>({
   id: "mancala",
-  name: "たねまきリング",
+  name: "種まきリング",
   category: "board",
   description: "自分の穴のたねを1つずつまいていく、輪になったたねまき。倉にたくさんためた人の勝ち",
   howToPlay: [
-    `みんなの穴（1人${PITS}つ）と倉が、輪になってならんでいます。たねは上の行から下の行へ、いちばん下の次はいちばん上へと進みます。`,
-    "自分の番に、自分の穴を1つえらぶと、たねを全部とって、次の穴から1つずつまきます。自分の倉には入れますが、ほかの人の倉はとばします。",
+    `みんなの穴（1人${PITS}つ）と倉が、輪になってならんでいます。たねは上の行から下の行へ、一番下の次は一番上へと進みます。`,
+    "自分の番に、自分の穴を1つ選ぶと、たねを全部とって、次の穴から1つずつまきます。自分の倉には入れますが、ほかの人の倉は飛ばします。",
     "最後のたねが自分の倉に入ったら、もう1回できます。",
-    "最後のたねで、ほかの人の穴が 2つか3つ になったら、その穴のたねをもらえます（その前の穴も 2つか3つ なら、つづけてもらえます）。",
-    "番の人の穴がからっぽになったらおわり。穴にのこったたねは持ち主の倉へ。倉のたねがいちばん多い人の勝ちです。",
+    "最後のたねで、ほかの人の穴が 2つか3つ になったら、その穴のたねをもらえます（その前の穴も 2つか3つ なら、続けてもらえます）。",
+    "番の人の穴がからっぽになったらおわり。穴に残ったたねは持ち主の倉へ。倉のたねが一番多い人の勝ちです。",
     PARTY_HOWTO,
   ],
   ...partyRules(),
@@ -94,12 +94,12 @@ export const rules = defineRules<MancalaState, MancalaAction, Record<string, nev
     if (s.over) return { ok: false, reason: "ゲームはもう終わっています" };
     if (player !== s.turn) return { ok: false, reason: "あなたの番ではありません" };
     if (a?.type !== "sow" || !Number.isInteger(a.pit) || a.pit < 0 || a.pit >= PITS) return { ok: false, reason: "その操作はできません" };
-    if (s.cells[player * SPAN + a.pit] === 0) return { ok: false, reason: "からっぽの穴はえらべません" };
+    if (s.cells[player * SPAN + a.pit] === 0) return { ok: false, reason: "からっぽの穴は選べません" };
     return { ok: true, state: sow(s, player, a.pit) };
   },
   getTurn: (s) => (s.over ? -1 : s.turn),
-  getResult: (s) => (s.over ? rankResult(storesOf(s), (i) => labelOf(s.names, i), "こ", "倉のたねの数") : null),
-  // CPU：倉にふえる数＋もう1回を重く見る
+  getResult: (s) => (s.over ? rankResult(storesOf(s), (i) => labelOf(s.names, i), "個", "倉のたねの数") : null),
+  // CPU：倉に増える数＋もう1回を重く見る
   cpuAction: (s, p, seed) => {
     const moves = Array.from({ length: PITS }, (_, pit) => pit).filter((pit) => s.cells[p * SPAN + pit] > 0);
     const pit = pickBest(moves, (pit) => {

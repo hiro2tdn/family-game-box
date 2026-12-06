@@ -6,8 +6,8 @@ import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
 
 /**
- * となりとり：数字のマスを順番に1つずつ取る。取れるのは、前の人が取ったマスのとなり（たて・よこ）だけ。
- * となりがぜんぶ取られていたら、どこでも取れる。取った数字の合計が多い人の勝ち
+ * 隣取り：数字のマスを順番に1つずつ取る。取れるのは、前の人が取ったマスの隣（縦・横）だけ。
+ * 隣が全部取られていたら、どこでも取れる。取った数字の合計が多い人の勝ち
  */
 export const G = { cols: 6, rows: 7 };
 
@@ -29,12 +29,12 @@ export const isOver = (s: NeighborsState) => s.owner.every((o) => o >= 0);
 
 export const rules = defineRules<NeighborsState, NeighborsAction, Record<string, never>>({
   id: "neighbors",
-  name: "となりとり",
+  name: "隣取り",
   category: "board",
-  description: "数字のマスを順番に取る。取れるのは前の人が取ったマスのとなりだけ。大きい数を取りつつ、次の人にはあげない",
+  description: "数字のマスを順番に取る。取れるのは前の人が取ったマスの隣だけ。大きい数を取りつつ、次の人にはあげない",
   howToPlay: [
     "マスには 1〜9 の数字が書いてあります。自分の番にマスを1つ取り、その数字が自分の点になります。",
-    "取れるのは、前の人が取ったマスのとなり（たて・よこ）だけ。となりがぜんぶ取られていたら、どこでも取れます。",
+    "取れるのは、前の人が取ったマスの隣（縦・横）だけ。隣が全部取られていたら、どこでも取れます。",
     "次の人に大きい数を取らせないように取るのがコツ。全部取られたらおわりで、合計が多い人の勝ちです。",
     PARTY_HOWTO,
   ],
@@ -57,7 +57,7 @@ export const rules = defineRules<NeighborsState, NeighborsAction, Record<string,
   },
   getTurn: (s) => (isOver(s) ? -1 : s.turn),
   getResult: (s) => (isOver(s) ? rankResult(s.scores, (i) => labelOf(s.names, i), "点", "取った数字の合計") : null),
-  // CPU：取る数字 − 次の人が取れるいちばん大きい数字
+  // CPU：取る数字 − 次の人が取れる一番大きい数字
   cpuAction: (s, p, seed) => {
     const at = pickBest(choicesOf(s), (i) => {
       const next = { ...s, owner: s.owner.map((o, k) => (k === i ? p : o)), last: i };

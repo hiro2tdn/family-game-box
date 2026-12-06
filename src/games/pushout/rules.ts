@@ -6,8 +6,8 @@ import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
 
 /**
- * おしだしずもう：こまを1マス動かす。動く先にこまがあれば、ならんだこまをまとめておす。
- * 土俵の外におしだされたこまはおしまい。こまがのこっている最後の人の勝ち
+ * 押し出しずもう：コマを1マス動かす。動く先にコマがあれば、並んだこまをまとめておす。
+ * 土俵の外に押し出されたコマはおしまい。コマが残っている最後の人の勝ち
  */
 export const G = { cols: 6, rows: 6 };
 export const PIECES = 2;
@@ -17,7 +17,7 @@ export interface PushState extends PartyBase {
   cells: number[];
   turn: number;
   moves: number;
-  /** おしだした数 */
+  /** 押し出した数 */
   pushed: number[];
   last: { seat: number; from: number; dir: number; out: number[] } | null;
 }
@@ -34,7 +34,7 @@ export const piecesOf = (s: PushState, p: number) => s.cells.filter((c) => c ===
 const inPlay = (s: PushState) => Array.from({ length: s.players }, (_, p) => p).filter((p) => piecesOf(s, p) > 0);
 export const isOver = (s: PushState) => inPlay(s).length <= 1 || s.moves >= MAX_MOVES * s.players;
 
-/** from のこまを dir へ。おしたこまのならびをずらし、外に出たこまを返す */
+/** from のコマを dir へ。押したコマの並びをずらし、外に出たコマを返す */
 export function pushFrom(cells: number[], from: number, dir: number): { cells: number[]; out: number[] } | null {
   const [dr, dc] = DIRS4[dir];
   const chain: number[] = [];
@@ -60,14 +60,14 @@ export function pushFrom(cells: number[], from: number, dir: number): { cells: n
 
 export const rules = defineRules<PushState, PushAction, Record<string, never>>({
   id: "pushout",
-  name: "おしだしずもう",
+  name: "押し出しずもう",
   category: "board",
-  description: "こまを1マス動かし、ならんだこまをまとめておす。土俵の外におしだされたらおしまい。最後までのこった人の勝ち",
+  description: "コマを1マス動かし、並んだこまをまとめておす。土俵の外に押し出されたらおしまい。最後まで残った人の勝ち",
   howToPlay: [
-    `みんな土俵に${PIECES}このこまを持っています。自分の番に、自分のこまを1つえらび、たて・よこのどれかへ1マス動かします。`,
-    "動く先にこまがあれば、そのむこうにならんだこまも、まとめて1マスおします（自分のこまもおされます）。",
-    "土俵の外におしだされたこまはおしまい。自分のこまだけで外に出ることはできません。",
-    `こまがのこっている最後の1人の勝ち。1人${MAX_MOVES}回ずつ動かしてもおわらないときは、のこったこまの多い人の勝ちです。`,
+    `みんな土俵に${PIECES}個のコマを持っています。自分の番に、自分のコマを1つ選び、縦・横のどれかへ1マス動かします。`,
+    "動く先にコマがあれば、そのむこうに並んだこまも、まとめて1マスおします（自分のコマも押されます）。",
+    "土俵の外に押し出されたコマはおしまい。自分のこまだけで外に出ることはできません。",
+    `コマが残っている最後の1人の勝ち。1人${MAX_MOVES}回ずつ動かしても終わらないときは、残ったコマの多い人の勝ちです。`,
     PARTY_HOWTO,
   ],
   ...partyRules(),
@@ -87,7 +87,7 @@ export const rules = defineRules<PushState, PushAction, Record<string, never>>({
     if (!r) return { ok: false, reason: "そこへは動けません" };
     const others = r.out.filter((p) => p !== player).length;
     let next: PushState = { ...s, cells: r.cells, moves: s.moves + 1, pushed: s.pushed.map((x, i) => (i === player ? x + others : x)), last: { seat: player, from: a.from, dir: a.dir, out: r.out } };
-    // こまのない人はとばす
+    // コマのない人は飛ばす
     let turn = nextSeat(s, player);
     for (let k = 0; k < s.players && piecesOf(next, turn) === 0; k++) turn = nextSeat(s, turn);
     next = { ...next, turn };
@@ -100,10 +100,10 @@ export const rules = defineRules<PushState, PushAction, Record<string, never>>({
           Array.from({ length: s.players }, (_, p) => piecesOf(s, p) * 10 + s.pushed[p]),
           (i) => labelOf(s.names, i),
           "",
-          inPlay(s).length === 1 ? `のこったのは ${labelOf(s.names, inPlay(s)[0])}` : "のこったこま（×10）＋おしだした数",
+          inPlay(s).length === 1 ? `残ったのは ${labelOf(s.names, inPlay(s)[0])}` : "残ったこま（×10）＋押し出した数",
         )
       : null,
-  // CPU：ほかの人のこまをおしだせる手。自分のこまがはしにいない手
+  // CPU：ほかの人のコマを押し出せる手。自分のコマがはしにいない手
   cpuAction: (s, p, seed) => {
     const moves: PushAction[] = [];
     s.cells.forEach((c, from) => {

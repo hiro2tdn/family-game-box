@@ -6,8 +6,8 @@ import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
 
 /**
- * かべおきレース：自分のこまを、むかいの辺まで先に進めた人の勝ち。
- * 番ごとに「1マス進む」か「かべを1つ置く」。かべで、だれかのゴールへの道をぜんぶふさぐことはできない
+ * 壁置きレース：自分のコマを、むかいの辺まで先に進めた人の勝ち。
+ * 番ごとに「1マス進む」か「壁を1つ置く」。壁で、だれかのゴールへの道を全部ふさぐことはできない
  */
 export const G = { cols: 7, rows: 7 };
 export const WALLS = 4;
@@ -22,11 +22,11 @@ export interface WallsState extends PartyBase {
   winner: number;
   last: { seat: number; kind: "move" | "wall"; at: number } | null;
 }
-/** stay：進めるマスも置けるかべもないとき（ほかのこまにかこまれたとき）だけ */
+/** stay：進めるマスも置けるかべもないとき（ほかのコマにかこまれたとき）だけ */
 export type WallsAction = { type: "move"; to: number } | { type: "wall"; at: number } | { type: "stay" };
 
 const mid = Math.floor(G.cols / 2);
-/** 席のスタート：下・上・左・右の辺のまん中 */
+/** 席のスタート：下・上・左・右の辺の真ん中 */
 const START = [idxOf(G, G.rows - 1, mid), idxOf(G, 0, mid), idxOf(G, mid, 0), idxOf(G, mid, G.cols - 1)];
 /** 席のゴールの辺にあるか */
 export function atGoal(seat: number, i: number): boolean {
@@ -35,7 +35,7 @@ export function atGoal(seat: number, i: number): boolean {
 }
 export const goalCells = (seat: number) => Array.from({ length: G.cols * G.rows }, (_, i) => i).filter((i) => atGoal(seat, i));
 
-/** ゴールまでのいちばん短い歩数（行けなければ Infinity）。かべだけをさける */
+/** ゴールまでの一番短い歩数（行けなければ Infinity）。壁だけをさける */
 export function distOf(walls: boolean[], seat: number, from: number): number {
   const dist = new Map([[from, 0]]);
   const q = [from];
@@ -51,7 +51,7 @@ export function distOf(walls: boolean[], seat: number, from: number): number {
   return Infinity;
 }
 
-/** 動けるマス（となりの空きマス。となりにこまがいれば、そのむこうへとびこえ） */
+/** 動けるマス（隣の空きマス。隣にコマがいれば、そのむこうへとびこえ） */
 export function stepsOf(s: WallsState, p: number): number[] {
   const out: number[] = [];
   const { r, c } = rcOf(G, s.pos[p]);
@@ -69,7 +69,7 @@ export function stepsOf(s: WallsState, p: number): number[] {
   return out;
 }
 
-/** かべを置けるか（空きマスで、みんなのゴールへの道がのこる） */
+/** 壁を置けるか（空きマスで、みんなのゴールへの道が残る） */
 export function canWall(s: WallsState, p: number, at: number): boolean {
   if (s.wallsLeft[p] <= 0 || s.walls[at] || s.pos.includes(at)) return false;
   const walls = s.walls.map((w, i) => w || i === at);
@@ -80,14 +80,14 @@ export const isOver = (s: WallsState) => s.winner >= 0 || s.turns >= MAX_TURNS *
 
 export const rules = defineRules<WallsState, WallsAction, Record<string, never>>({
   id: "walls",
-  name: "かべおきレース",
+  name: "壁置きレース",
   category: "board",
-  description: "自分のこまを、むかいの辺まで先に進めた人の勝ち。かべを置いて、ほかの人の道を遠回りさせよう",
+  description: "自分のコマを、むかいの辺まで先に進めた人の勝ち。壁を置いて、ほかの人の道を遠回りさせよう",
   howToPlay: [
-    "みんな辺のまん中からスタートし、むかいの辺（うすく色がついたところ）をめざします。",
-    "自分の番に、こまを1マス（たて・よこ）進めるか、空いているマスにかべを1つ置きます。となりにこまがいたら、とびこえられます。",
-    `かべは1人${WALLS}こまで。だれかのゴールへの道をぜんぶふさぐ置き方はできません。`,
-    `先にむかいの辺に着いた人の勝ち。1人${MAX_TURNS}回ずつでおわらないときは、ゴールに近い人の勝ちです。`,
+    "みんな辺の真ん中からスタートし、むかいの辺（うすく色がついたところ）をめざします。",
+    "自分の番に、コマを1マス（縦・横）進めるか、空いているマスに壁を1つ置きます。隣にコマがいたら、とびこえられます。",
+    `壁は1人${WALLS}コマで。だれかのゴールへの道を全部ふさぐ置き方はできません。`,
+    `先にむかいの辺に着いた人の勝ち。1人${MAX_TURNS}回ずつで終わらないときは、ゴールに近い人の勝ちです。`,
     PARTY_HOWTO,
   ],
   ...partyRules(),
@@ -122,11 +122,11 @@ export const rules = defineRules<WallsState, WallsAction, Record<string, never>>
           s.pos.map((x, p) => distOf(s.walls, p, x)),
           (i) => labelOf(s.names, i),
           "マス",
-          s.winner >= 0 ? `${labelOf(s.names, s.winner)}がゴール！（のこりの歩数）` : "ゴールまでのこりの歩数",
+          s.winner >= 0 ? `${labelOf(s.names, s.winner)}がゴール！（残りの歩数）` : "ゴールまで残りの歩数",
           true,
         )
       : null,
-  // CPU：自分がいちばん近ければ進む。だれかが近いときは、その人をいちばん遠回りさせるかべ
+  // CPU：自分が一番近ければ進む。だれかが近いときは、その人を一番遠回りさせるかべ
   cpuAction: (s, p, seed) => {
     const rand = seededRandom(seed);
     const d = s.pos.map((x, q) => distOf(s.walls, q, x));

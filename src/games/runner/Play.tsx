@@ -13,7 +13,7 @@ export function Play({ seed, onDone }: ChallengePlayProps) {
   const t = useClock(over === null);
   const jumpAt = useRef(-10);
   const sent = useRef(false);
-  // じゃまものの位置：at びょうにいぬの場所に来る。速さはだんだん上がる
+  // じゃまものの位置：at 秒にいぬの場所に来る。速さはだんだん上がる
   const speed = 55 + t * 1.2;
   const jt = t - jumpAt.current;
   const dogY = jt >= 0 && jt < JUMP ? Math.sin((jt / JUMP) * Math.PI) * 28 : 0;
@@ -32,7 +32,7 @@ export function Play({ seed, onDone }: ChallengePlayProps) {
   };
   return (
     <>
-      <p className="kit-big">{(over ?? t).toFixed(1)}<small style={{ fontSize: "1rem" }}>びょう</small></p>
+      <p className="kit-big">{(over ?? t).toFixed(1)}<small style={{ fontSize: "1rem" }}>秒</small></p>
       <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "92cqw", touchAction: "manipulation", background: "#dcedf8", borderRadius: 12 }} onPointerDown={jump} role="button" aria-label="ジャンプ">
         <rect y={H - 8} width={W} height="8" fill="#8bc46a" />
         {obs.map((o, k) => {

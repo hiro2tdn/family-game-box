@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useClock, type ChallengePlayProps } from "../../platform/ui/ChallengeBoard";
 import { pointsAt, THROWS } from "./rules";
 
-/** 0→1→0 と動く位置（speed は1びょうに何往復か） */
+/** 0→1→0 と動く位置（speed は1秒に何往復か） */
 const swing = (t: number, speed: number) => {
   const x = (t * speed) % 2;
   return x < 1 ? x : 2 - x;
@@ -35,7 +35,7 @@ export function Play({ seed, onDone }: ChallengePlayProps) {
       <p className="kit-sub">
         {Math.min(hits.length + 1, THROWS)} / {THROWS} 投め　合計 {hits.reduce((a, h) => a + h.pts, 0)} 点
       </p>
-      <svg viewBox="0 0 100 100" style={{ width: "min(90cqw, 62cqh)", touchAction: "manipulation" }} onPointerDown={tap} role="button" aria-label="とめる">
+      <svg viewBox="0 0 100 100" style={{ width: "min(90cqw, 62cqh)", touchAction: "manipulation" }} onPointerDown={tap} role="button" aria-label="止める">
         <rect width="100" height="100" rx="8" fill="#e9f2d8" />
         {[48, 35, 22.5, 12.5, 5].map((r, k) => (
           <circle key={r} cx="50" cy="50" r={r} fill={["#fff", "#3f7fc8", "#fff", "#d4463c", "#f2c230"][k]} stroke="#26324f" strokeWidth="1" />
@@ -54,7 +54,7 @@ export function Play({ seed, onDone }: ChallengePlayProps) {
         )}
       </svg>
       <button type="button" className="kit-btn is-primary is-big" onPointerDown={tap} disabled={hits.length >= THROWS}>
-        {x === null ? "よこをとめる" : "たてをとめる"}
+        {x === null ? "横を止める" : "縦を止める"}
       </button>
     </>
   );

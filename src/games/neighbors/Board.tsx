@@ -20,7 +20,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
       canResign={!disabled && !over}
       onResign={() => myPlayer !== null && onResign(myPlayer)}
     >
-      <p className="kit-msg">{state.last >= 0 ? "前に取ったマス（赤い枠）のとなりから取れます" : "さいしょは、どこでも取れます"}</p>
+      <p className="kit-msg">{state.last >= 0 ? "前に取ったマス（赤い枠）の隣から取れます" : "最初は、どこでも取れます"}</p>
       <GridBoard
         cols={G.cols}
         rows={G.rows}

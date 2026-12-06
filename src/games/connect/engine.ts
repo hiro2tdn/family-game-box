@@ -1,6 +1,6 @@
 import type { ApplyResult, GameResult } from "../../platform/types";
 
-/** 盤：よこ7列×たて8段（縦長）。こまは下から積もる */
+/** 盤：横7列×縦8段（縦長）。コマは下から積もる */
 export const COLS = 7;
 export const ROWS = 8;
 /** 何個ならべたら勝ちか */
@@ -9,18 +9,18 @@ export const LINE = 4;
 import { SEAT_NAMES } from "../../platform/kit/party";
 export { SEAT_NAMES };
 
-/** 列を選んで、こまを落とす */
+/** 列を選んで、コマを落とす */
 export type ConnectAction = { type: "drop"; col: number };
 
 export interface ConnectState {
   players: number;
   names: string[];
-  /** cells[行][列]。行0がいちばん上。こまを置いた席（なければ -1） */
+  /** cells[行][列]。行0が一番上。コマを置いた席（なければ -1） */
   cells: number[][];
   turn: number;
   /** 直前に置いたマス */
   last: { r: number; c: number; player: number } | null;
-  /** 勝った席と、ならんだマス（引き分けなら winner -1） */
+  /** 勝った席と、並んだマス（引き分けなら winner -1） */
   end: { winner: number; line: [number, number][] } | null;
 }
 
@@ -38,7 +38,7 @@ export function createInitialState(players: number, names: string[]): ConnectSta
   };
 }
 
-/** その列に落としたとき、こまが止まる行（いっぱいなら -1） */
+/** その列に落としたとき、コマが止まる行（いっぱいなら -1） */
 export function dropRow(cells: number[][], col: number): number {
   for (let r = ROWS - 1; r >= 0; r--) if (cells[r][col] < 0) return r;
   return -1;
@@ -55,7 +55,7 @@ const DIRS: [number, number][] = [
   [1, -1],
 ];
 
-/** (r, c) を通って、同じ席のこまが LINE 個以上ならんでいれば、そのマス */
+/** (r, c) を通って、同じ席のコマが LINE 個以上ならんでいれば、そのマス */
 export function lineThrough(cells: number[][], r: number, c: number): [number, number][] | null {
   const p = cells[r][c];
   if (p < 0) return null;
@@ -95,7 +95,7 @@ export function applyAction(state: ConnectState, action: ConnectAction, player: 
 
 export const getTurn = (s: ConnectState) => (s.end ? -1 : s.turn);
 
-/** 席ごとの置いたこまの数 */
+/** 席ごとの置いたコマの数 */
 export function countsOf(s: ConnectState): number[] {
   const n = Array(s.players).fill(0);
   for (const row of s.cells) for (const p of row) if (p >= 0) n[p]++;

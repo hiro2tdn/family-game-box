@@ -9,7 +9,7 @@ function worth(dice: number[], cat: number): number {
   return p;
 }
 
-/** あいている役のうち、いちばんよい役 */
+/** 空いている役のうち、一番よい役 */
 function bestCat(s: YachtState, player: number): { cat: number; value: number } {
   let best = { cat: -1, value: -Infinity };
   CATEGORIES.forEach((_, cat) => {
@@ -20,7 +20,7 @@ function bestCat(s: YachtState, player: number): { cat: number; value: number } 
   return best;
 }
 
-/** のこすサイコロ：ならびがねらえるならならび、そうでなければいちばん多い目（同じなら大きい目） */
+/** 残すサイコロ：並びがねらえるならならび、そうでなければ一番多い目（同じなら大きい目） */
 function holdFor(s: YachtState, player: number): boolean[] {
   const d = s.dice;
   const open = (cat: number) => s.sheet[player][cat] === null;
@@ -48,9 +48,9 @@ function holdFor(s: YachtState, player: number): boolean[] {
 
 /**
  * CPU の手（決定的）。
- * - まだふっていなければ、ふる
- * - よい役ができていたら（またはもうふれなければ）、いちばんよい役に点をつける
- * - そうでなければ、そろいそうなサイコロをのこして、ふりなおす
+ * - まだふっていなければ、振る
+ * - よい役ができていたら（またはもうふれなければ）、一番よい役に点をつける
+ * - そうでなければ、そろいそうなサイコロを残して、ふりなおす
  */
 export function cpuAction(s: YachtState, player: number, seed: number): YachtAction {
   const rand = seededRandom(seed);

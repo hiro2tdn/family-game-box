@@ -24,17 +24,17 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
       turn={turn}
       scores={bookCount(state)}
       unit="組"
-      notes={state.hands.map((h) => `手札 ${h.length}まい`)}
+      notes={state.hands.map((h) => `手札 ${h.length}枚`)}
       hint={rank === null ? "聞きたい数のカードをタップ" : "だれに聞く？"}
       canResign={!disabled && !over}
       onResign={() => myPlayer !== null && onResign(myPlayer)}
     >
       <div className="kit-table-area">
-        <p className="kit-sub">山 {state.pile.length}まい</p>
+        <p className="kit-sub">山 {state.pile.length}枚</p>
         <p className="kit-lead" aria-live="polite">
           {last
-            ? `${playerLabels[last.seat]}「${playerLabels[last.target]}、${last.rank} ある？」→ ${last.got ? `${last.got}まい もらった！` : last.drew ? "ないよ。山からひいた" : "ないよ"}${last.again ? "（もう1回）" : ""}`
-            : "同じ数を4まいあつめよう"}
+            ? `${playerLabels[last.seat]}「${playerLabels[last.target]}、${last.rank} ある？」→ ${last.got ? `${last.got}枚 もらった！` : last.drew ? "ないよ。山から引いた" : "ないよ"}${last.again ? "（もう1回）" : ""}`
+            : "同じ数を4枚あつめよう"}
         </p>
       </div>
       {myTurn && rank !== null && (

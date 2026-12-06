@@ -10,15 +10,15 @@ export function Board(props: BoardProps<QuartoState, QuartoAction>) {
   const placing = myTurn && s.phase === "place";
   const giving = myTurn && s.phase === "give";
   return (
-    <GameFrame className="quarto" {...frame} hint={s.phase === "place" ? "こまを盤におこう" : "次の人にわたすこまをえらぼう"}>
+    <GameFrame className="quarto" {...frame} hint={s.phase === "place" ? "コマを盤におこう" : "次の人に渡すコマを選ぼう"}>
       <div className="kit-row" style={{ alignItems: "center", minHeight: 48 }}>
         {s.piece >= 0 ? (
           <>
-            <span className="kit-sub">おくこま</span>
+            <span className="kit-sub">置くコマ</span>
             <QuartoPiece id={s.piece} size={44} />
           </>
         ) : (
-          <span className="kit-sub">{isOver(s) ? "" : giving ? "次の人にわたすこまを、下からえらんでね" : "わたすこまをえらんでいます"}</span>
+          <span className="kit-sub">{isOver(s) ? "" : giving ? "次の人に渡すコマを、下から選んでね" : "わたすこまをえらんでいます"}</span>
         )}
       </div>
       <GridBoard

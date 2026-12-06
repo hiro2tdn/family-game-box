@@ -16,7 +16,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
       turn={turn}
       scores={state.totals}
       unit="点"
-      hint="ふる？ やめる？"
+      hint="振る？ やめる？"
       canResign={!disabled && !over}
       onResign={() => myPlayer !== null && onResign(myPlayer)}
     >
@@ -32,7 +32,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
           {myTurn && (
             <div className="kit-row">
               <button type="button" className="kit-btn is-primary is-big" onClick={() => onAction({ type: "roll" })}>
-                ふる
+                振る
               </button>
               <button type="button" className="kit-btn is-big" disabled={state.pot === 0} onClick={() => onAction({ type: "stop" })}>
                 やめる
