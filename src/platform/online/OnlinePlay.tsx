@@ -939,7 +939,6 @@ export function OnlinePlay(props: Props) {
             <p className="lobby-dock-label">
               <strong>{lobbyGame.name}</strong>
               <small>{playersNote(lobbyGame)}</small>
-              <RatingMark rating={ratingOf(lobbyGame.id)} />
             </p>
             <p className="lobby-dock-desc">{lobbyGame.description}</p>
           </div>
@@ -959,7 +958,7 @@ export function OnlinePlay(props: Props) {
       <section className="play lobby">
         {members(false)}
         <div className="lobby-body">
-          <GameGuide key={lobbyGame.id} game={lobbyGame} note={playersNote(lobbyGame)} extra={<RatingMark rating={ratingOf(lobbyGame.id)} />} />
+          <GameGuide key={lobbyGame.id} game={lobbyGame} note={playersNote(lobbyGame)} />
           {hasSettings && (
             <div className="lobby-settings">
               <h2 className="setup-heading">このゲームの設定</h2>

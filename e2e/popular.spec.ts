@@ -53,15 +53,15 @@ test("評価はゲームごとに1つ（数えずに置きかえ）で、ゲー�
   expect(await ratingOf("reversi")).toBe(0);
   expect((await rate("reversi", 1)).ok()).toBe(true);
 
-  // ゲームの一覧のボタン、下の欄、ゲームの画面（説明）に出る（表示だけ。押すボタンはない）
+  // ゲームの一覧のボタンに出る（表示だけ。押すボタンはない。説明のところには出さない）
   await createRoom(page);
   await categoryTab(page, "2人で対戦").click();
   const tile = gameTiles(page).filter({ hasText: "リバーシ" });
   await expect(tile.getByRole("img", { name: "高評価" })).toBeVisible();
   await tile.click();
-  await expect(page.locator(".lobby-dock-label").getByRole("img", { name: "高評価" })).toBeVisible();
+  await expect(page.locator(".lobby-dock").getByRole("img", { name: "高評価" })).toHaveCount(0);
   await openSelectedGame(page);
-  await expect(page.locator(".game-guide-name").getByRole("img", { name: "高評価" })).toBeVisible();
+  await expect(page.locator(".game-guide").getByRole("img", { name: "高評価" })).toHaveCount(0);
   await expect(page.locator(".rating-btn")).toHaveCount(0);
   expect(errors).toEqual([]);
 });
