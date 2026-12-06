@@ -67,8 +67,8 @@ export type PeerMessage =
   | { t: "stamp"; by: MemberId; stamp: number }
   /** 「もう一度」を押した（seed はどのゲームのあとか）。みんながそろったら中継役が始める */
   | { t: "again"; by: MemberId; seed: number }
-  /** 結果の画面の評価（部屋で1つ。rating は 1 高評価／-1 低評価／0 取り消し。seed はどのゲームのあとか） */
-  | { t: "rate"; by: MemberId; seed: number; rating: number };
+  /** 結果の画面の評価（ゲームごとに1つ。rating は 1 高評価／-1 低評価／0 取り消し） */
+  | { t: "rate"; by: MemberId; game: string; rating: number };
 
 export interface Progress {
   len: number;

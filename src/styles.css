@@ -596,10 +596,10 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 .rating-btn:active { transform: scale(0.95); }
 .rating-btn.is-good.is-on { background: #e3f4e1; border-color: #2f7a3b; color: #2f7a3b; }
 .rating-btn.is-bad.is-on { background: #fbe4e4; border-color: #b03a3a; color: #b03a3a; }
-/* ゲーム選択：評価の数 */
-.rating-count { display: inline-flex; gap: 8px; font-size: 0.75rem; font-weight: 700; }
-.game-tile-note .rating-count { margin-left: 6px; gap: 6px; font-size: inherit; vertical-align: middle; }
-.game-guide-name .rating-count { display: flex; margin-top: 2px; font-family: var(--body); font-size: 0.8rem; }
-.rating-count > span { display: inline-flex; align-items: center; gap: 2px; }
-.rating-count .is-good { color: #2f7a3b; }
-.rating-count .is-bad { color: #b03a3a; }
+/* ゲーム選択：評価（表示だけ） */
+.rating-mark { display: inline-flex; align-items: center; vertical-align: middle; }
+.rating-mark.is-good { color: #2f7a3b; }
+.rating-mark.is-bad { color: #b03a3a; }
+.game-tile-note .rating-mark { margin-left: 6px; }
+.lobby-dock-label .rating-mark { align-self: center; }
+.game-guide-name .rating-mark { margin-left: 8px; }

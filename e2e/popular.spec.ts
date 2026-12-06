@@ -36,36 +36,32 @@ test("ゲーム選択の「人気」から、ゲームを選んで始められ�
   expect(errors).toEqual([]);
 });
 
-test("結果の画面の評価は、1回のゲームにつき1つ（後から来たもので置きかえ）で、ゲーム選択に数が出る", async ({ page, request }) => {
+test("評価はゲームごとに1つ（数えずに置きかえ）で、ゲーム選択に出る（表示だけ）", async ({ page, request }) => {
   const errors = collectErrors(page);
-  const count = async () => {
+  const ratingOf = async (game: string) => {
     const res = await request.get("/api/stats");
-    const games = ((await res.json()) as { games: { game: string; good: number; bad: number }[] }).games;
-    return games.find((g) => g.game === "reversi") ?? { good: 0, bad: 0 };
+    const games = ((await res.json()) as { games: { game: string; rating: number }[] }).games;
+    return games.find((g) => g.game === game)?.rating ?? 0;
   };
-  const before = await count();
-  const id = `e2e-rate-${Date.now()}`;
-  for (const rating of [1, -1, 1]) {
-    expect((await request.post("/api/stats/rate", { data: { id, game: "reversi", rating } })).ok()).toBe(true);
-  }
-  expect((await request.post("/api/stats/rate", { data: { id: `${id}-2`, game: "reversi", rating: -1 } })).ok()).toBe(true);
-  expect((await request.post("/api/stats/rate", { data: { id, game: "reversi", rating: 2 } })).status()).toBe(400);
-  const after = await count();
-  expect(after.good - before.good).toBe(1);
-  expect(after.bad - before.bad).toBe(1);
-  // 取り消すと数から外れる
-  expect((await request.post("/api/stats/rate", { data: { id: `${id}-2`, game: "reversi", rating: 0 } })).ok()).toBe(true);
-  expect((await count()).bad).toBe(before.bad);
+  const rate = (game: string, rating: unknown) => request.post("/api/stats/rate", { data: { game, rating } });
+  expect((await rate("reversi", 1)).ok()).toBe(true);
+  expect((await rate("reversi", -1)).ok()).toBe(true);
+  expect(await ratingOf("reversi")).toBe(-1);
+  expect((await rate("reversi", 2)).status()).toBe(400);
+  // 取り消すと評価なし
+  expect((await rate("reversi", 0)).ok()).toBe(true);
+  expect(await ratingOf("reversi")).toBe(0);
+  expect((await rate("reversi", 1)).ok()).toBe(true);
 
-  // ゲーム選択で選ぶと、下の欄に評価の数が出る
+  // ゲームの一覧のボタン、下の欄、ゲームの画面（説明）に出る（表示だけ。押すボタンはない）
   await createRoom(page);
   await categoryTab(page, "2人で対戦").click();
-  await gameTiles(page).filter({ hasText: "リバーシ" }).click();
-  await expect(page.locator(".lobby-dock-label .rating-count")).toBeVisible();
-  // ゲームの一覧のボタンと、ゲームの画面（説明）にも出る（表示だけ。押すボタンはない）
-  await expect(gameTiles(page).filter({ hasText: "リバーシ" }).locator(".rating-count")).toBeVisible();
+  const tile = gameTiles(page).filter({ hasText: "リバーシ" });
+  await expect(tile.getByRole("img", { name: "高評価" })).toBeVisible();
+  await tile.click();
+  await expect(page.locator(".lobby-dock-label").getByRole("img", { name: "高評価" })).toBeVisible();
   await openSelectedGame(page);
-  await expect(page.locator(".game-guide-name .rating-count")).toBeVisible();
+  await expect(page.locator(".game-guide-name").getByRole("img", { name: "高評価" })).toBeVisible();
   await expect(page.locator(".rating-btn")).toHaveCount(0);
   expect(errors).toEqual([]);
 });

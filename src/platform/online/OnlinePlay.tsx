@@ -26,7 +26,7 @@ import { GameGuide } from "../ui/GameGuide";
 import { OnlineLink, type LinkPhase } from "./link";
 import { reportFinish, reportPlay, reportRate, useGameStats } from "../stats";
 import { byPopularity, isRating, MIN_HUMANS, playId, type Rating } from "../../shared/stats";
-import { RatingCount, ThumbIcon } from "../ui/Rating";
+import { RatingMark, ThumbIcon } from "../ui/Rating";
 import {
   assignSeats,
   classifyEntry,
@@ -134,6 +134,13 @@ export function OnlinePlay(props: Props) {
         : [],
     [stats],
   );
+  /** この部屋で変えた評価（ゲーム → 評価）。部屋に入ったときに読んだ評価より優先する */
+  const [ratingChanges, setRatingChanges] = useState<ReadonlyMap<string, Rating>>(new Map());
+  const setGameRating = useCallback((game: string, value: Rating) => {
+    setRatingChanges((m) => new Map(m).set(game, value));
+  }, []);
+  /** ゲームの評価（ゲームごとに1つ。0 はまだつけていない） */
+  const ratingOf = (game: string): Rating => ratingChanges.get(game) ?? stats?.get(game)?.rating ?? 0;
   const popularRef = useRef(popular);
   useEffect(() => {
     popularRef.current = popular;
@@ -176,8 +183,6 @@ export function OnlinePlay(props: Props) {
     setStamps((list) => [...list.slice(-11), { by, stamp, key: Date.now() + Math.random() }]);
     sound.move();
   }, []);
-  /** 結果の画面の評価（部屋で1つ。seed のゲームのあと。by は最後に押した人） */
-  const [rating, setRating] = useState<{ seed: number; value: Rating; by: MemberId }>({ seed: -1, value: 0, by: 0 });
   const addVote = useCallback((seed: number, by: MemberId) => {
     setVotes((v) => (v.seed !== seed ? { seed, members: [by] } : v.members.includes(by) ? v : { seed, members: [...v.members, by] }));
   }, []);
@@ -239,15 +244,6 @@ export function OnlinePlay(props: Props) {
       for (const m of link.links()) if (m !== except) link.send(msg, m);
     } else if (hubRef.current !== null) link.send(msg, hubRef.current);
   }, []);
-
-  /** 中継役：評価をサーバーに知らせる（部屋の評価は中継役が受け取った順に決まるので、中継役だけが知らせる） */
-  const reportRating = useCallback(
-    (seed: number, value: Rating) => {
-      const cur = matchRef.current;
-      if (cur && cur.session.seed === seed) reportRate({ id: playId(props.code, seed), game: cur.session.gameId, rating: value });
-    },
-    [props.code],
-  );
 
   /** 中継役：部屋にいる人の一覧と名前を、みんなに知らせる */
   const sendRoster = useCallback(() => {
@@ -396,12 +392,9 @@ export function OnlinePlay(props: Props) {
         }
         case "rate": {
           const by = host ? from : msg.by;
-          if (typeof msg.seed !== "number" || typeof by !== "number" || !isRating(msg.rating)) return;
-          setRating({ seed: msg.seed, value: msg.rating, by });
-          if (host) {
-            share({ t: "rate", by, seed: msg.seed, rating: msg.rating }, from);
-            reportRating(msg.seed, msg.rating);
-          }
+          if (typeof msg.game !== "string" || !findGame(msg.game) || typeof by !== "number" || !isRating(msg.rating)) return;
+          setGameRating(msg.game, msg.rating);
+          if (host) share({ t: "rate", by, game: msg.game, rating: msg.rating }, from);
           break;
         }
         case "again": {
@@ -935,7 +928,7 @@ export function OnlinePlay(props: Props) {
                   </span>
                   <span className="game-tile-note">
                     {note}
-                    <RatingCount stats={stats?.get(g.id)} />
+                    <RatingMark rating={ratingOf(g.id)} />
                   </span>
                 </button>
               ))}
@@ -946,7 +939,7 @@ export function OnlinePlay(props: Props) {
             <p className="lobby-dock-label">
               <strong>{lobbyGame.name}</strong>
               <small>{playersNote(lobbyGame)}</small>
-              <RatingCount stats={stats?.get(lobbyGame.id)} />
+              <RatingMark rating={ratingOf(lobbyGame.id)} />
             </p>
             <p className="lobby-dock-desc">{lobbyGame.description}</p>
           </div>
@@ -966,7 +959,7 @@ export function OnlinePlay(props: Props) {
       <section className="play lobby">
         {members(false)}
         <div className="lobby-body">
-          <GameGuide key={lobbyGame.id} game={lobbyGame} note={playersNote(lobbyGame)} extra={<RatingCount stats={stats?.get(lobbyGame.id)} />} />
+          <GameGuide key={lobbyGame.id} game={lobbyGame} note={playersNote(lobbyGame)} extra={<RatingMark rating={ratingOf(lobbyGame.id)} />} />
           {hasSettings && (
             <div className="lobby-settings">
               <h2 className="setup-heading">このゲームの設定</h2>
@@ -1115,14 +1108,14 @@ export function OnlinePlay(props: Props) {
       やり直す
     </button>
   );
-  /** 結果の画面の評価（部屋で1つ。同じボタンをもう一度押すと取り消し） */
-  const myRating: Rating = rating.seed === match.session.seed ? rating.value : 0;
+  /** 結果の画面の評価（ゲームごとに1つ。前につけた評価が出ている。同じボタンをもう一度押すと取り消し） */
+  const myRating = ratingOf(game.id);
   const rate = (v: 1 | -1) => {
     if (!online) return;
     const value: Rating = myRating === v ? 0 : v;
-    setRating({ seed: match.session.seed, value, by: me });
-    share({ t: "rate", by: me, seed: match.session.seed, rating: value });
-    if (isHub) reportRating(match.session.seed, value);
+    setGameRating(game.id, value);
+    share({ t: "rate", by: me, game: game.id, rating: value });
+    reportRate({ game: game.id, rating: value });
   };
   const ratingRow = (
     <div className="rating-row" role="group" aria-label="このゲームの評価">

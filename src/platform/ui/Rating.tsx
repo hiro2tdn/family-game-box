@@ -1,7 +1,7 @@
 /**
- * ゲームの評価（高評価／低評価）の絵と数。結果の画面のボタンと、ゲーム選択の数で使う
+ * ゲームの評価（高評価／低評価。ゲームごとに1つ）の絵。結果の画面のボタンと、ゲーム選択の表示で使う
  */
-import type { GameStats } from "../../shared/stats";
+import type { Rating } from "../../shared/stats";
 
 /** 親指の絵（down で下向き＝低評価） */
 export function ThumbIcon({ down = false, size = 18 }: { down?: boolean; size?: number }) {
@@ -15,19 +15,13 @@ export function ThumbIcon({ down = false, size = 18 }: { down?: boolean; size?: 
   );
 }
 
-/** ゲームの評価の数（ゲーム選択。まだ誰も評価していなければ出さない） */
-export function RatingCount({ stats }: { stats?: GameStats }) {
-  if (!stats || stats.good + stats.bad === 0) return null;
+/** ゲームの評価（ゲーム選択。表示だけ。まだ評価していなければ出さない） */
+export function RatingMark({ rating }: { rating: Rating }) {
+  if (rating === 0) return null;
+  const good = rating > 0;
   return (
-    <small className="rating-count" aria-label={`高評価 ${stats.good}、低評価 ${stats.bad}`}>
-      <span className="is-good">
-        <ThumbIcon size={13} />
-        {stats.good}
-      </span>
-      <span className="is-bad">
-        <ThumbIcon down size={13} />
-        {stats.bad}
-      </span>
-    </small>
+    <span className={"rating-mark" + (good ? " is-good" : " is-bad")} role="img" aria-label={good ? "高評価" : "低評価"} title={good ? "高評価" : "低評価"}>
+      <ThumbIcon down={!good} size={14} />
+    </span>
   );
 }
