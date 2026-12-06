@@ -717,7 +717,7 @@ export function OnlinePlay(props: Props) {
 
   /**
    * 下のメニュー。左に「‹」の戻るボタン、右に進むボタン（forward。ゲーム選択の「次へ」「始める」、ゲーム中の「やり直す」、
-   * ゲームのあとの「もう一度」）。ゲーム中は進むボタンのすぐ左に「？」（遊び方）
+   * ゲームのあとの「もう一度」）。ゲーム中は真ん中に「？」（遊び方。「やり直す」と押し間違えないよう離す）
    */
   const menuBar = (forward?: ReactNode) => (
     <div className="play-menu">
