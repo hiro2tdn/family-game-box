@@ -9,6 +9,7 @@ const Play = quizPlay({
   view: (q) => ({
     prompt: <>「{PICTURES[q.answer].name}」</>,
     columns: q.cards.length > 4 ? 3 : 2,
+    maxColumns: 3,
     choices: q.cards.map((c) => ({ key: c, ok: c === q.answer, label: <PictureArt pic={PICTURES[c]} /> })),
   }),
 });

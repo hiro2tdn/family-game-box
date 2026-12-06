@@ -23,16 +23,15 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
         <div className="kit-panel kit-center">
           <p className="kit-sub">{playerLabels[state.turn]}がためている点</p>
           <p className="kit-big">{state.pot}</p>
-          {myTurn && (
-            <div className="kit-row">
-              <button type="button" className="kit-btn is-primary is-big" onClick={() => onAction({ type: "roll" })}>
-                振る
-              </button>
-              <button type="button" className="kit-btn is-big" disabled={state.pot === 0} onClick={() => onAction({ type: "stop" })}>
-                やめる
-              </button>
-            </div>
-          )}
+          {/* ボタンの場所は、ほかの人の番でも取っておく（欄の大きさを変えない） */}
+          <div className="kit-row" style={myTurn ? undefined : { visibility: "hidden" }}>
+            <button type="button" className="kit-btn is-primary is-big" disabled={!myTurn} onClick={() => onAction({ type: "roll" })}>
+              振る
+            </button>
+            <button type="button" className="kit-btn is-big" disabled={!myTurn || state.pot === 0} onClick={() => onAction({ type: "stop" })}>
+              やめる
+            </button>
+          </div>
         </div>
       )}
     </GameFrame>

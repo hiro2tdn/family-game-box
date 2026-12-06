@@ -64,8 +64,9 @@ export function Play({ seed, onDone }: ChallengePlayProps) {
           content: i === now.at ? <Bot dir={now.dir} /> : p.stars.includes(i) && !got.includes(i) ? <Star /> : null,
         })}
       />
-      <div className="kit-panel" style={{ display: "flex", flexWrap: "wrap", gap: 3, minHeight: 34, width: "min(100cqw, 340px)" }}>
-        {cmds.length === 0 && <span className="kit-sub">めいれいを並べてね</span>}
+      {/* めいれいの欄：一番多い 12個（2段）が入る高さをいつも取る。並べても大きさは変わらない */}
+      <div className="kit-panel" style={{ display: "flex", flexDirection: "row", flexWrap: "wrap", alignContent: "flex-start", gap: 3, minHeight: 79, width: "min(100cqw, 340px)" }}>
+        {cmds.length === 0 && <span className="kit-sub" style={{ padding: "2px 0" }}>めいれいを並べてね</span>}
         {cmds.map((c, i) => (
           <span key={i} className="kit-sub" style={{ padding: "2px 6px", borderRadius: 6, background: running && step !== null && i === step - 1 ? "#f2c230" : "#eee", fontWeight: 700 }}>
             {NAMES[c]}

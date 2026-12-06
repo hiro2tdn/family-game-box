@@ -1,12 +1,14 @@
 /* かずあてバトル */
 .numbers .kit-body { justify-content: flex-start; }
-.nb-secret { padding: 6px 14px; border-radius: 12px; background: #fff; border: 2px dashed var(--ink-dim); font-size: 0.85rem; }
+/* 秘密の数が決まっても、欄の大きさは変わらない */
+.nb-secret { min-width: 240px; text-align: center; padding: 6px 14px; border-radius: 12px; background: #fff; border: 2px dashed var(--ink-dim); font-size: 0.85rem; }
 .nb-secret strong { font-family: var(--display); font-weight: 400; font-size: 1.2rem; letter-spacing: 0.1em; }
 .nb-logs { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .nb-history { padding: 6px 8px; border-radius: 12px; background: rgba(255, 255, 255, 0.8); border-top: 4px solid var(--seat); min-width: 0; }
 .nb-title { margin: 0 0 4px; font-size: 0.75rem; font-weight: 700; }
-.nb-history ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; }
-.nb-history li { display: flex; justify-content: space-between; gap: 4px; font-size: 0.75rem; }
+.nb-list { height: 88px; }
+.nb-history ol { height: 100%; margin: 0; padding: 0; list-style: none; overflow-y: auto; display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 2px; }
+.nb-history li { flex: none; display: flex; justify-content: space-between; gap: 4px; font-size: 0.75rem; }
 .nb-history li.is-hit { background: #ffe7a8; border-radius: 6px; }
 .nb-digits { font-family: var(--display); font-size: 0.95rem; letter-spacing: 0.06em; }
 .nb-res b { font-size: 0.95rem; }

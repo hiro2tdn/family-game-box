@@ -1,5 +1,6 @@
 /* ---- ゲームの画面で共通に使う見た目（GameFrame・PlayingCard・ChallengeBoard と、各ゲームの中身） ---- */
-.kit { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+/* 数字はどれも同じ幅（tabular-nums）：点や枚数が変わっても、ボタンや欄の大きさが変わりにくい */
+.kit { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; font-variant-numeric: tabular-nums; }
 /* 中身：残りの高さに収める。cq 単位（100cqw・100cqh）で中の大きさを決められる */
 .kit-body {
   flex: 1; min-height: 0; container-type: size; overflow-y: auto;
@@ -25,7 +26,8 @@
 .kit-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
 .kit-btn:disabled { opacity: 0.4; cursor: default; }
 .kit-btn.is-primary { background: var(--ink); color: #fff; }
-.kit-btn.is-selected { background: #fff3c4; border-width: 3px; }
+/* 選んだボタン：枠の太さで見せると大きさが変わるので、内側の影で太く見せる */
+.kit-btn.is-selected { background: #fff3c4; box-shadow: 0 3px 0 var(--ink), inset 0 0 0 1px var(--ink); }
 .kit-btn.is-big { min-height: 60px; padding: 10px 32px; font-family: var(--display); font-weight: 400; font-size: 1.3rem; }
 .kit-btn.seat-btn { background: var(--seat); color: #fff; }
 

@@ -22,17 +22,17 @@ export function Board(props: BoardProps<ColorsState, ColorsAction>) {
       <p className="kit-sub">山札 {s.deck.length}枚{s.log ? `　${s.log}` : ""}</p>
       <div className="kit-table-area" style={{ display: "grid", gap: 6, width: "min(100cqw, 340px)" }}>
         {s.rows.map((r, i) => (
-          <div key={i} style={{ display: "flex", alignItems: "center", gap: 6 }}>
+          <div key={i} style={{ display: "flex", alignItems: "center", gap: 6, minHeight: 48 }}>
             <div style={{ display: "flex", gap: 4, flex: 1, opacity: s.takenBy[i] >= 0 ? 0.35 : 1 }}>
               {Array.from({ length: ROW_MAX }, (_x, k) => <Card key={k} c={r[k] ?? null} />)}
             </div>
             {places.includes(i) && (
-              <button type="button" className="kit-btn is-primary" onClick={() => props.onAction({ type: "place", row: i })}>
+              <button type="button" className="kit-btn is-primary" style={{ minWidth: 80 }} onClick={() => props.onAction({ type: "place", row: i })}>
                 ここへ
               </button>
             )}
             {takes.includes(i) && (
-              <button type="button" className="kit-btn" onClick={() => props.onAction({ type: "take", row: i })}>
+              <button type="button" className="kit-btn" style={{ minWidth: 80 }} onClick={() => props.onAction({ type: "take", row: i })}>
                 取る
               </button>
             )}
@@ -52,10 +52,19 @@ export function Board(props: BoardProps<ColorsState, ColorsAction>) {
           </button>
         )}
       </div>
+      {/* 集めたカードは色ごとの枚数で出す（枚数が増えても、欄の大きさは変わらない） */}
       {me !== null && (
-        <div className="kit-panel" style={{ display: "flex", flexWrap: "wrap", gap: 2, maxWidth: 340 }}>
+        <div className="kit-panel" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 2, maxWidth: 340 }}>
           <span className="kit-sub" style={{ width: "100%" }}>あなたの集めたカード</span>
-          {[...s.collected[me]].sort().map((c, k) => <Card key={k} c={c} size={18} />)}
+          {[...COLORS.keys(), STAR].map((c) => {
+            const n = s.collected[me].filter((x) => x === c).length;
+            return (
+              <span key={c} style={{ display: "inline-flex", alignItems: "center", gap: 2, marginRight: 8, opacity: n ? 1 : 0.35 }}>
+                <Card c={c} size={18} />
+                <span className="kit-sub" style={{ minWidth: "1.6em" }}>×{n}</span>
+              </span>
+            );
+          })}
         </div>
       )}
     </GameFrame>

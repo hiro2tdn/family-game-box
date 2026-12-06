@@ -23,7 +23,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
       notes={state.hands.map((h) => `手札 ${h.length}枚`)}
       hint={rank === null ? "聞きたい数のカードをタップ" : "だれに聞く？"}
     >
-      <div className="kit-table-area">
+      <div className="kit-table-area" style={{ minHeight: 104 }}>
         <p className="kit-sub">山 {state.pile.length}枚</p>
         <p className="kit-lead" aria-live="polite">
           {last
@@ -35,7 +35,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
         <div className="kit-row">
           {targets.map((q) => (
             <button key={q} type="button" className={`kit-btn seat-btn seat-c${q}`} onClick={() => onAction({ type: "ask", target: q, rank })}>
-              {playerLabels[q]}に「{rank} ある？」
+              {playerLabels[q]}に「<span style={{ display: "inline-block", minWidth: "1.3em" }}>{rank}</span> ある？」
             </button>
           ))}
         </div>

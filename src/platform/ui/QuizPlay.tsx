@@ -17,6 +17,19 @@ export interface QuizView {
   choices: QuizChoice[];
   /** 選ぶものを並べる列の数（なしなら横に並べて折り返す） */
   columns?: number;
+  /**
+   * 問題によって列の数が変わるときの、一番多い列の数（任意）。
+   * あれば、ボタンの大きさをいつもこの列の数のときと同じにする（問題が進んでも、ボタンの大きさは変わらない）
+   */
+  maxColumns?: number;
+}
+
+/** 列の数ごとの並べ方。maxColumns があれば、1列の幅を一番多いときに合わせて決める */
+function gridStyle(v: QuizView): React.CSSProperties | undefined {
+  if (!v.columns) return undefined;
+  if (!v.maxColumns) return { gridTemplateColumns: `repeat(${v.columns}, 1fr)` };
+  const gaps = (v.maxColumns - 1) * 8; // .quiz-choices の gap
+  return { gridTemplateColumns: `repeat(${v.columns}, calc((min(92cqw, 60cqh) - ${gaps}px) / ${v.maxColumns}))`, justifyContent: "center" };
 }
 export function quizPlay<Q>(opts: { time: number; questionsOf: (seed: number) => Q[]; view: (q: Q, index: number) => QuizView; penalty?: number }) {
   const penalty = opts.penalty ?? 1;
@@ -32,7 +45,7 @@ export function quizPlay<Q>(opts: { time: number; questionsOf: (seed: number) =>
         <TimeBar left={left} total={opts.time} />
         <p className="kit-sub">{score.current} 点</p>
         <div className={"quiz-prompt" + (miss ? " is-miss" : "")}>{v.prompt}</div>
-        <div className={v.columns ? "quiz-choices is-grid" : "quiz-choices"} style={v.columns ? { gridTemplateColumns: `repeat(${v.columns}, 1fr)` } : undefined}>
+        <div className={v.columns ? "quiz-choices is-grid" : "quiz-choices"} style={gridStyle(v)}>
           {v.choices.map((c) => (
             <button
               key={c.key}

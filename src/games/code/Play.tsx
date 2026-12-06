@@ -29,7 +29,8 @@ export function Play({ seed, onDone }: ChallengePlayProps) {
       <p className="kit-sub">
         {rows.length} / {MAX_TRIES} 回
       </p>
-      <div className="kit-panel" style={{ display: "grid", gap: 3, maxHeight: "44cqh", overflowY: "auto", minWidth: 230 }}>
+      {/* 出した記録の欄は、はじめから同じ高さ（記録が増えても大きくならない。入りきらない分は中でスクロール） */}
+      <div className="kit-panel" style={{ display: "grid", alignContent: "start", gap: 3, height: "44cqh", overflowY: "auto", minWidth: 230 }}>
         {rows.length === 0 && <p className="kit-sub">まだ出していません</p>}
         {rows.map((r, k) => (
           <div key={k} style={{ display: "flex", alignItems: "center", gap: 4 }}>

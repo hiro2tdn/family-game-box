@@ -54,7 +54,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
         {state.dice.length === 0 && <Die value={0} size={64} />}
       </div>
       {myTurn && state.phase === "roll" && (
-        <button type="button" className="kit-btn is-primary is-big" onClick={() => onAction({ type: "roll" })}>
+        <button type="button" className="kit-btn is-primary is-big" style={{ minWidth: 280 }} onClick={() => onAction({ type: "roll" })}>
           振る
         </button>
       )}
@@ -62,6 +62,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
         <button
           type="button"
           className="kit-btn is-primary is-big"
+          style={{ minWidth: 280 }} // 「振る」と同じ幅。数が変わっても大きさは同じ
           disabled={total !== target}
           onClick={() => {
             onAction({ type: "shut", tiles: sel });

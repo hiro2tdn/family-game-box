@@ -26,9 +26,10 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
       <p className="kit-msg" aria-live="polite">
         {last ? `${playerLabels[last.seat]}が ${rankOf(last.id)} を出して${last.took.length ? `${last.took.length + 1}枚取った${last.sweep ? "。そうじ！" : ""}` : "場に置いた"}` : `山 ${state.pile.length}枚`}
       </p>
-      <div className="kit-table-area">
+      {/* 場：カードはいつも小さく、2段ぶんの高さを取っておく（カードが増えたり減ったりしても、場の大きさは変わらない） */}
+      <div className="kit-table-area" style={{ minHeight: 170, justifyContent: "flex-start" }}>
         <p className="kit-sub">場{hand !== null ? `（選んだ合計 ${total} / ${rankOf(hand)}）` : ""}</p>
-        <CardRow ids={state.table} cardOf={card} can={() => myTurn && hand !== null} picked={take} onPick={(id) => setTake(take.includes(id) ? take.filter((x) => x !== id) : [...take, id])} />
+        <CardRow small ids={state.table} cardOf={card} can={() => myTurn && hand !== null} picked={take} onPick={(id) => setTake(take.includes(id) ? take.filter((x) => x !== id) : [...take, id])} />
       </div>
       {myTurn && hand !== null && (
         <div className="kit-row">

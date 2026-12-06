@@ -24,7 +24,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
             : `${playerLabels[last.judge]}はしんじた`
           : "出す数は 1 から順番"}
       </p>
-      <div className="kit-table-area">
+      <div className="kit-table-area" style={{ minHeight: 150 }}>
         <p className="kit-sub">場 {state.pile.length}枚</p>
         {state.claim ? (
           <>

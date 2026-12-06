@@ -8,20 +8,26 @@ function History({ list, title, seat }: { list: Guess[]; title: string; seat: nu
   return (
     <div className={`nb-history seat-c${seat}`}>
       <p className="nb-title">{title}</p>
-      {list.length === 0 ? (
-        <p className="kit-sub">まだありません</p>
-      ) : (
-        <ol>
-          {list.map((g, k) => (
-            <li key={k} className={g.hit === LEN ? "is-hit" : ""}>
-              <span className="nb-digits">{g.digits.join(" ")}</span>
-              <span className="nb-res">
-                <b>{g.hit}</b>ヒット <b>{g.blow}</b>ブロー
-              </span>
-            </li>
-          ))}
-        </ol>
-      )}
+      {/* 高さはいつも同じ（よそうが増えても欄は大きくならない。入りきらない分は中でスクロールし、新しいよそうが見える） */}
+      <div className="nb-list">
+        {list.length === 0 ? (
+          <p className="kit-sub">まだありません</p>
+        ) : (
+          <ol>
+            {/* 下から積む並べ方（column-reverse）なので、新しい順に置くと上から古い順に見える */}
+            {list
+              .map((g, k) => (
+                <li key={k} className={g.hit === LEN ? "is-hit" : ""}>
+                  <span className="nb-digits">{g.digits.join(" ")}</span>
+                  <span className="nb-res">
+                    <b>{g.hit}</b>ヒット <b>{g.blow}</b>ブロー
+                  </span>
+                </li>
+              ))
+              .reverse()}
+          </ol>
+        )}
+      </div>
     </div>
   );
 }
@@ -81,6 +87,7 @@ export function Board({ state: s, myPlayer, onAction, disabled, playerLabels }: 
           <button
             type="button"
             className="kit-btn is-primary"
+            style={{ minWidth: 110 }}
             disabled={digits.length !== LEN}
             onClick={() => onAction({ type: setting ? "secret" : "guess", digits })}
           >
