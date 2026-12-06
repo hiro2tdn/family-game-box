@@ -127,11 +127,24 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
  * その1：ゲームの一覧（上に部屋の人、種類のタブ。スクロールするのはゲームの一覧だけ。下に「えらんでいるゲーム」と「つぎへ」）
  * その2：えらんだゲームの説明と設定（下に「始める」をいつも出す）
  */
-.lobby-members { flex: none; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 8px; padding: 8px 12px; border-radius: 16px; background: rgba(255, 255, 255, 0.7); }
-.lobby-members .member-list { margin: 0; }
-.lobby-invite { grid-column: 1 / -1; }
-.lobby-room { font-size: 0.85rem; font-weight: 700; color: var(--ink-dim); white-space: nowrap; }
-.lobby-invite .btn-small { min-height: 32px; }
+.lobby-members { flex: none; display: grid; gap: 6px; padding: 8px 10px 10px; border-radius: 16px; background: rgba(255, 255, 255, 0.7); }
+.lobby-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 8px; }
+.lobby-room { font-family: var(--display); font-size: 1rem; white-space: nowrap; }
+.lobby-head .invite { width: auto; }
+.lobby-head .button-row { gap: 6px; flex-wrap: nowrap; }
+.lobby-head .btn-small { min-height: 30px; padding: 0 9px; font-size: 0.78rem; white-space: nowrap; }
+.lobby-section { display: grid; gap: 3px; }
+.lobby-me { padding-top: 6px; border-top: 2px dashed rgba(38, 50, 79, 0.15); }
+.lobby-label { margin: 0; font-size: 0.78rem; font-weight: 700; color: var(--ink-dim); }
+.lobby-me-row { display: flex; align-items: center; gap: 8px; }
+.lobby-me-row .lobby-label { flex: none; width: 4.5em; line-height: 1.3; }
+/* 部屋にいる人：1人ずつ札にして並べる（自分の札は枠を太く） */
+.member-chips { margin: 0; gap: 5px; font-size: 0.95rem; }
+.member-chip { display: flex; align-items: center; gap: 5px; min-width: 0; max-width: 100%; padding: 2px 9px 2px 5px; border-radius: 999px; background: var(--surface); border: 2px solid rgba(38, 50, 79, 0.15); }
+.member-chip.is-me { border-color: var(--ink); }
+.member-chip-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.member-chip small { flex: none; font-size: 0.7rem; font-weight: 700; color: var(--ink-dim); }
+.member-chip .member-dot { flex: none; }
 .cat-tabs { flex: none; display: flex; gap: 6px; overflow-x: auto; padding: 2px 2px 6px; margin: 0 -2px; scrollbar-width: none; }
 .cat-tabs::-webkit-scrollbar { display: none; }
 .cat-tab {
@@ -203,12 +216,12 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 .member-item { display: flex; align-items: center; gap: 5px; }
 .member-item small { font-weight: 500; color: var(--ink-dim); }
 .member-dot { width: 14px; height: 14px; border-radius: 50%; background: #c9c2a9; border: 2px solid var(--ink); }
-/* ゲーム選択の名前と色：上の部屋の人の枠の中で、自分の名前はいつも入力欄、その下に色の段 */
-.lobby-members .name-input { width: 9em; min-height: 0; height: 38px; padding: 0 10px; border-radius: 12px; border-width: 2px; font-size: 1.1rem; }
-.color-choices { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; padding: 4px 0 2px; }
+/* ゲーム選択の名前と色：上の枠の一番下で、自分の名前はいつも入力欄、その下に色の段 */
+.lobby-members .name-input { flex: 1; min-width: 0; max-width: 14em; min-height: 0; height: 38px; padding: 0 10px; border-radius: 12px; border-width: 2px; font-size: 1.1rem; }
+.color-choices { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 5px; padding: 4px 3px 2px; }
 .color-choice {
-  width: 35px;
-  height: 35px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
   border: 3px solid #fff;
   box-shadow: 0 0 0 2px var(--ink);

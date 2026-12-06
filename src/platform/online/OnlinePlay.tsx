@@ -780,7 +780,7 @@ export function OnlinePlay(props: Props) {
       ...categoriesInUse(),
     ];
 
-    // 上：部屋にいる人。自分の名前はいつも入力欄で、その下の色の段で色を選べる（押して開く必要はない）。招待はゲームの一覧のときだけ出す
+    // 自分の色を選ぶ段（押して開く必要はない。ほかの人が使っている色は、その人の名前の1文字目を出して選べなくする）
     const colorChoices = (
       <div className="color-choices" role="group" aria-label="あなたの色">
         {COLOR_NAMES.map((name, c) => {
@@ -804,48 +804,50 @@ export function OnlinePlay(props: Props) {
         })}
       </div>
     );
+    // 上の枠：1段目に部屋コード（ゲームの一覧では招待のボタンも）、2段目に部屋にいる人（自分も含めてみんな）、3段目に自分の名前と色
     const members = (withInvite: boolean) => (
       <div className="lobby-members">
-        {online ? (
-          <ul className="member-list" aria-label="部屋にいる人">
-            {roster.map((m) =>
-              m === me ? (
-                <li key={m} className="member-item">
+        <div className="lobby-head">
+          <span className="lobby-room">部屋 {props.code}</span>
+          {withInvite && <InviteButtons code={props.code} compact />}
+        </div>
+        <div className="lobby-section">
+          <p className="lobby-label">部屋にいる人{online ? `（${roster.length}人）` : ""}</p>
+          {online ? (
+            <ul className="member-list member-chips" aria-label="部屋にいる人">
+              {roster.map((m) => (
+                <li key={m} className={"member-chip" + (m === me ? " is-me" : "")}>
                   <span className="member-dot" style={dotStyle(colorOfMember(m))} aria-hidden />
-                  <input
-                    className="name-input"
-                    type="text"
-                    aria-label="あなたの名前"
-                    value={myName}
-                    maxLength={NAME_MAX * 2}
-                    placeholder={DEFAULT_NAMES[me % DEFAULT_NAMES.length]}
-                    onChange={(e) => updateMe(e.target.value, myColor)}
-                    onBlur={() => setMyName(cleanName(myName))}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") e.currentTarget.blur();
-                    }}
-                    enterKeyHint="done"
-                    autoComplete="nickname"
-                  />
+                  <span className="member-chip-name">{nameOfMember(m)}</span>
+                  {m === me && <small>あなた</small>}
                 </li>
-              ) : (
-                <li key={m} className="member-item">
-                  <span className="member-dot" style={dotStyle(colorOfMember(m))} aria-hidden />
-                  {nameOfMember(m)}
-                  {m === me && <small>（あなた）</small>}
-                </li>
-              ),
-            )}
-          </ul>
-        ) : (
-          <p className="online-text">{everConnected && reconnecting ? reconnecting : "部屋の人とつないでいます…"}</p>
-        )}
-        {/* 右上に部屋コード */}
-        <span className="lobby-room">部屋 {props.code}</span>
-        {online && <div className="lobby-invite">{colorChoices}</div>}
-        {withInvite && (
-          <div className="lobby-invite">
-            <InviteButtons code={props.code} compact />
+              ))}
+            </ul>
+          ) : (
+            <p className="online-text">{everConnected && reconnecting ? reconnecting : "部屋の人とつないでいます…"}</p>
+          )}
+        </div>
+        {online && (
+          <div className="lobby-section lobby-me">
+            <div className="lobby-me-row">
+              <span className="lobby-label">あなたの名前と色</span>
+              <input
+                className="name-input"
+                type="text"
+                aria-label="あなたの名前"
+                value={myName}
+                maxLength={NAME_MAX * 2}
+                placeholder={DEFAULT_NAMES[me % DEFAULT_NAMES.length]}
+                onChange={(e) => updateMe(e.target.value, myColor)}
+                onBlur={() => setMyName(cleanName(myName))}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") e.currentTarget.blur();
+                }}
+                enterKeyHint="done"
+                autoComplete="nickname"
+              />
+            </div>
+            {colorChoices}
           </div>
         )}
       </div>
