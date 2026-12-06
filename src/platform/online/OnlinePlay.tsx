@@ -1032,12 +1032,16 @@ export function OnlinePlay(props: Props) {
   };
   /** 「もう一度」を待つ人（参加していて、今部屋にいる人） */
   const againPlayers = players.filter((m) => roster.includes(m));
-  const againCount = againPlayers.filter((m) => votes.seed === match.session.seed && votes.members.includes(m)).length;
+  /** CPU の席。結果の欄では、はじめから「もう一度！」の人として並べる（スタンプは押さない） */
+  const againCpus = cpuSeatsOf(match);
+  const againTotal = againPlayers.length + againCpus.length;
+  const againCount =
+    againPlayers.filter((m) => votes.seed === match.session.seed && votes.members.includes(m)).length + againCpus.length;
   /** 「もう一度」のボタンの文字。押す前と後の文字を重ねて置き、広い方の幅にそろえる（押してもボタンの大きさが変わらず、周りがずれない） */
   const againLabel = (
     <span className="again-label">
       <span className={iWantAgain ? "is-off" : ""}>もう一度</span>
-      <span className={iWantAgain ? "" : "is-off"}>{`待っています ${againCount}/${againPlayers.length}`}</span>
+      <span className={iWantAgain ? "" : "is-off"}>{`待っています ${againCount}/${againTotal}`}</span>
     </span>
   );
   const sendStamp = (stamp: number) => {
@@ -1100,7 +1104,7 @@ export function OnlinePlay(props: Props) {
               ))}
             </ul>
           )}
-          {againPlayers.length > 1 && (
+          {againTotal > 1 && (
             <ul className="again-list" aria-label="もう一度したい人">
               {againPlayers.map((m) => {
                 const yes = voted(m);
@@ -1119,10 +1123,17 @@ export function OnlinePlay(props: Props) {
                   </li>
                 );
               })}
+              {againCpus.map((seat) => (
+                <li key={`cpu${seat}`} className="is-yes">
+                  <span className="member-dot" style={{ background: `var(--seat${seat})` }} aria-hidden />
+                  <span className="again-name">{labels[seat]}</span>
+                  <span className="again-state">もう一度！</span>
+                </li>
+              ))}
             </ul>
           )}
-          {againPlayers.length > 1 && <p className="again-note">みんなが「もう一度」を押すと始まります</p>}
-          {againPlayers.length > 1 && stampPicker}
+          {againTotal > 1 && <p className="again-note">みんなが「もう一度」を押すと始まります</p>}
+          {againTotal > 1 && stampPicker}
           <div className="button-row">{againButton(false)}</div>
         </div>
       ) : (
