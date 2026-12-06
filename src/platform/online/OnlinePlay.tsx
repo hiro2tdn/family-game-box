@@ -1242,9 +1242,17 @@ function InviteButtons({ code }: { code: string }) {
     }
   }
 
+  // コピーできたら、ボタンの下に「コピーしました」を少しだけ出す（ボタンの大きさや並びは変えない）
+  const [copied, setCopied] = useState(false);
+  const copiedTimer = useRef(0);
+  useEffect(() => () => window.clearTimeout(copiedTimer.current), []);
+
   async function copy() {
     try {
       await navigator.clipboard.writeText(url);
+      setCopied(true);
+      window.clearTimeout(copiedTimer.current);
+      copiedTimer.current = window.setTimeout(() => setCopied(false), 1800);
     } catch {
       window.prompt("このリンクを送ってください", url);
     }
@@ -1260,6 +1268,11 @@ function InviteButtons({ code }: { code: string }) {
           コピー
         </button>
       </div>
+      {copied && (
+        <p className="copy-note" role="status">
+          コピーしました
+        </p>
+      )}
     </div>
   );
 }
