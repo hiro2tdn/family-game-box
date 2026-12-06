@@ -503,7 +503,7 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 .my-bar-label span { font-size: 0.75rem; }
 .my-bar-label strong { justify-self: start; transform-origin: left center; }
 /* 待っている間の「〇〇の番です」：その人の色の丸つきで、少し大きく */
-.my-bar-waiting { display: inline-flex; align-items: center; gap: 4px; font-size: 0.85rem; color: var(--ink); }
+.my-bar-waiting { display: inline-flex; align-items: center; gap: 4px; font-family: var(--body); font-size: 0.95rem; font-weight: 700; color: var(--ink); }
 .my-bar-waiting .seat-dot { width: 11px; height: 11px; }
 .player-chip-note { grid-column: 1 / -1; font-size: 0.7rem; color: var(--ink-dim); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .my-bar-note { display: block; font-style: normal; font-weight: 700; color: var(--ink); }
