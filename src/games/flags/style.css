@@ -12,4 +12,7 @@
 .fl-flag svg { width: 30px; height: 30px; display: block; }
 .fl-cloth { fill: #d8d2bd; }
 .fl-flag.is-taken .fl-cloth { fill: var(--seat); }
+.fl-flag { display: flex; flex-direction: column; align-items: center; }
+.fl-flag small { font-size: 0.58rem; line-height: 1.2; color: var(--ink-dim); }
+.fl-flag.is-drawn svg { opacity: 0.45; }
 .fl-hand { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }

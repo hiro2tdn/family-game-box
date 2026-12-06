@@ -3,7 +3,7 @@ import type { BoardProps } from "../../platform/types";
 import { GameFrame, turnFrame } from "../../platform/ui/GameFrame";
 import { SUITS } from "../../platform/kit/cards";
 import { PlayingCard } from "../../platform/ui/PlayingCard";
-import { card, FLAGS, flagsOf, formOf, FORMS, movesOf, NEED, type FlagsAction, type FlagsState } from "./rules";
+import { card, DRAWN, FLAGS, flagsOf, formOf, FORMS, movesOf, NEED, type FlagsAction, type FlagsState } from "./rules";
 import "./style.css";
 
 /** はたの横に並べる小さなカード（マークと数） */
@@ -49,11 +49,12 @@ export function Board(props: BoardProps<FlagsState, FlagsAction>) {
                 ))}
                 <small>{formText(s.lines[f][foe])}</small>
               </div>
-              <div className={"fl-flag" + (owner >= 0 ? ` seat-c${owner} is-taken` : "") + (owner === foe ? " is-far" : "")}>
+              <div className={"fl-flag" + (owner >= 0 ? ` seat-c${owner} is-taken` : owner === DRAWN ? " is-drawn" : "") + (owner === foe ? " is-far" : "")}>
                 <svg viewBox="0 0 20 20" aria-hidden>
                   <path d="M5 2 V19" stroke="#26324f" strokeWidth="1.6" />
                   <path d="M5.8 3 L17 6.5 L5.8 10z" className="fl-cloth" />
                 </svg>
+                {owner === DRAWN && <small>引き分け</small>}
               </div>
               <div className="fl-side is-me">
                 {s.lines[f][me].map((c) => (
