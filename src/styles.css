@@ -128,11 +128,11 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
  * その2：えらんだゲームの説明と設定（下に「始める」をいつも出す）
  */
 .lobby-members { flex: none; display: grid; gap: 6px; padding: 8px 10px 10px; border-radius: 16px; background: rgba(255, 255, 255, 0.7); }
-.lobby-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 8px; }
-.lobby-room { font-family: var(--display); font-size: 1rem; white-space: nowrap; }
-.lobby-head .invite { width: auto; }
-.lobby-head .button-row { gap: 6px; flex-wrap: nowrap; }
-.lobby-head .btn-small { min-height: 30px; padding: 0 9px; font-size: 0.78rem; white-space: nowrap; }
+.lobby-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 8px; }
+.lobby-room { margin-left: auto; padding-right: 2px; font-size: 0.72rem; font-weight: 700; color: var(--ink-dim); white-space: nowrap; }
+.lobby-foot .invite { width: auto; }
+.lobby-foot .button-row { gap: 6px; flex-wrap: nowrap; }
+.lobby-foot .btn-small { min-height: 30px; padding: 0 9px; font-size: 0.78rem; white-space: nowrap; }
 .lobby-section { display: grid; gap: 3px; }
 .lobby-me { padding-top: 6px; border-top: 2px dashed rgba(38, 50, 79, 0.15); }
 .lobby-label { margin: 0; font-size: 0.78rem; font-weight: 700; color: var(--ink-dim); }

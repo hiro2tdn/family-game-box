@@ -804,13 +804,9 @@ export function OnlinePlay(props: Props) {
         })}
       </div>
     );
-    // 上の枠：1段目に部屋コード（ゲームの一覧では招待のボタンも）、2段目に部屋にいる人（自分も含めてみんな）、3段目に自分の名前と色
+    // 上の枠：部屋にいる人（自分も含めてみんな）、自分の名前と色、一番下に招待のボタンと小さく部屋コード
     const members = (withInvite: boolean) => (
       <div className="lobby-members">
-        <div className="lobby-head">
-          <span className="lobby-room">部屋 {props.code}</span>
-          {withInvite && <InviteButtons code={props.code} compact />}
-        </div>
         <div className="lobby-section">
           <p className="lobby-label">部屋にいる人{online ? `（${roster.length}人）` : ""}</p>
           {online ? (
@@ -850,6 +846,11 @@ export function OnlinePlay(props: Props) {
             {colorChoices}
           </div>
         )}
+        {/* 一番下の段：招待のボタン（ゲームの一覧のときだけ）と、右に小さく部屋コード（大事ではないので） */}
+        <div className="lobby-foot">
+          {withInvite && <InviteButtons code={props.code} compact />}
+          <span className="lobby-room">部屋 {props.code}</span>
+        </div>
       </div>
     );
 
