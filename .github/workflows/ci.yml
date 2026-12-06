@@ -33,9 +33,15 @@ jobs:
       - run: npm ci
       - run: npm run lint
 
-  # 画面の確認（Playwright）：部屋のサーバーを手元で動かし、スマホの幅で全部のゲームと2人の対戦を試す
-  e2e:
+  # 画面の確認（Playwright）：部屋のサーバーを手元で動かし、スマホの幅で全部のゲームと2人の対戦を試す。
+  # 時間がかかるので4つのジョブに分けて同時に動かす（分け方は e2e/shard.ts）
+  e2e-shard:
+    name: e2e (${{ matrix.shard }}/4)
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -46,10 +52,20 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm run e2e
+        env:
+          E2E_SHARD: ${{ matrix.shard }}/4
       # 失敗したときに、どの画面でどうなったかを見られるように残す
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.shard }}
           path: playwright-report
           retention-days: 7
+
+  # 分けたジョブが全部通ったら通る（PR のチェックの名前は今までどおり「e2e」）
+  e2e:
+    needs: e2e-shard
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - run: test "${{ needs.e2e-shard.result }}" = success
