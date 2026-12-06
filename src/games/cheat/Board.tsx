@@ -61,7 +61,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
         </div>
       )}
       {myTurn && !state.claim && (
-        <button type="button" className="kit-btn is-primary" disabled={sel.length < 1 || sel.length > 4} onClick={() => onAction({ type: "play", ids: sel })}>
+        <button type="button" className="kit-btn is-primary" style={{ minWidth: 215 }} disabled={sel.length < 1 || sel.length > 4} onClick={() => onAction({ type: "play", ids: sel })}>
           「{state.want}」として {sel.length}枚出す
         </button>
       )}
