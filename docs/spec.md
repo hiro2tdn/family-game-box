@@ -52,7 +52,7 @@
 - 2人で対戦するゲーム（`src/platform/kit/duo.ts`）：人数・CPU・呼び名の設定 `duoRules()`（部屋の1〜2人で遊べて、席は2つ。種類は「2人で対戦」。名前を呼び名に使うので、どちらの席になるかはランダム）、遊び方の最後の1行 `DUO_HOWTO`、CPU の読み `searchBest`（ミニマックス。何手先まで読むかと、状態の点のつけ方を書くだけ）
 - CPU の道具（`src/platform/kit/cpu.ts`）：ランダムに1つ `pick`、点の一番高い手（同じならランダム）`pickBest`、`randInt`
 - マス目の道具（`src/platform/kit/grid.ts`）とカードの道具（`src/platform/kit/cards.ts`。4つのマーク×数の山・配る・並べる）。サイコロを何こかふる `diceRoll`（`random.ts`）
-- マス目の盤 `GridBoard`（`src/platform/ui/GridBoard.tsx`）、画面の枠 `GameFrame`（`src/platform/ui/GameFrame.tsx`）：上にほかの人の札、真ん中にゲームの中身、下に自分の欄（番の案内・点数・降参ボタン）。札と自分の欄には、席ごとの小さなメモ（`notes`。「手札 5枚」など）も出せる。中身でよく使う見た目（マス目の盤・ボタン・パネル・表・カード）は共通のクラス（`src/platform/ui/kit.css`）で作れる。カード1枚の絵は `PlayingCard`
+- マス目の盤 `GridBoard`（`src/platform/ui/GridBoard.tsx`）、画面の枠 `GameFrame`（`src/platform/ui/GameFrame.tsx`）：上にほかの人の札、真ん中にゲームの中身、下に自分の欄（番の案内・点数・降参ボタン）。だれの番かは一目で分かるようにする：番の人の札は席の色でぬって「今の番」（同時に選ぶゲームは「考え中」）の小さな札を付け、ほかの札は薄くする。自分の番のときは自分の欄を席の色でぬってまわりをゆっくり光らせ、「あなたの番」をぽんと大きく出す。ほかの人の番のときは、自分の欄に「〇〇の番です」をその人の色の丸つきで出す。札と自分の欄には、席ごとの小さなメモ（`notes`。「手札 5枚」など）も出せる。中身でよく使う見た目（マス目の盤・ボタン・パネル・表・カード）は共通のクラス（`src/platform/ui/kit.css`）で作れる。カード1枚の絵は `PlayingCard`
 - 3つの遊び方の型。ゲームは型を1つ選び、ゲームの中身だけを書く：
   - 順番に操作する（普通のゲーム）：`getTurn` で番の席を返す。盤は `GameFrame` で作り、`turnFrame(props, 今の番)` で「自分の番か」と枠に渡すもの（呼び名・降参など）がそろう
   - みんなで同時に選ぶ（`src/platform/kit/rounds.ts` の `roundsRules` と、画面 `src/platform/ui/RoundsBoard.tsx` の `roundsGame`）：ラウンドごとにみんなが1つ選び、みんなが選んだら点を決める。ほかの人の選んだものは、みんなが選ぶまで見えない（画面には「選んだ」だけ出す）。ゲームは、選べるもの（`choices`）・点の決め方（`resolve`）・CPU の選び方（`cpuPick`）と、選ぶものの見せ方を書く
