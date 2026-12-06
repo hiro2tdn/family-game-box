@@ -21,7 +21,7 @@ export async function openSelectedGame(page: Page) {
 
 /** ゲームの画面から、ゲームの一覧へ戻る */
 export async function backToList(page: Page) {
-  await page.getByRole("button", { name: "‹ ゲーム一覧", exact: true }).click();
+  await page.getByRole("button", { name: "ゲーム一覧に戻る", exact: true }).click();
   await expect(page.getByRole("group", { name: "ゲームの種類", exact: true })).toBeVisible();
 }
 

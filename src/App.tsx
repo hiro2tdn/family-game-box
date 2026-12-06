@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from "react";
+import { leaveBrowserBack } from "./platform/back";
 import { loadOrReload } from "./platform/lazy";
 import { createRoom } from "./platform/online/link";
 import type { OnlineSave } from "./platform/online/OnlinePlay";
@@ -23,7 +24,10 @@ type SavedRoom = Omit<OnlineSave, "match"> & { match: unknown };
  * 部屋に入ってからの画面（ゲームを全部含むので大きい）は、あとから読む。
  * トップを出したあと、空いた時間に先に読んでおく（部屋に入るときに待たないように）
  */
-const loadOnlinePlay = () => loadOrReload(() => import("./platform/online/OnlinePlay"));
+// 先読みと表示で同じ読み込みを使う（別々に読むと、1回目が見つからなかったときに2回目が読みに行ってしまう）
+let onlinePlayLoad: ReturnType<typeof loadOnlinePlayOnce> | null = null;
+const loadOnlinePlayOnce = () => loadOrReload(() => import("./platform/online/OnlinePlay"));
+const loadOnlinePlay = () => (onlinePlayLoad ??= loadOnlinePlayOnce());
 const OnlinePlay = lazy(() => loadOnlinePlay().then((m) => ({ default: m.OnlinePlay })));
 function preloadOnlinePlay() {
   const run = () => void loadOnlinePlay().catch(() => {});
@@ -91,6 +95,7 @@ export function App() {
   useEffect(preloadOnlinePlay, []);
   const goTop = () => {
     save(null);
+    leaveBrowserBack();
     setScreen({ name: "top" });
   };
   return (
