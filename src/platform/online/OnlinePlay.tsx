@@ -9,7 +9,7 @@
  * 部屋にいる人が席の数より少ないゲーム（一人で遊ぶときなど）は、空いた席を CPU が受け持つ。
  * CPU の手は中継役の端末が決めて、人の手と同じく履歴に足して送る。
  */
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { STAMP_ICONS } from "../ui/stamps";
 import type { MemberId } from "../../shared/room-protocol";
 import { useBrowserBack } from "../back";
@@ -690,7 +690,8 @@ export function OnlinePlay(props: Props) {
     else if (!back.disabled) back.run();
   };
 
-  const menu = (
+  /** 下のメニュー。左に「‹」の戻るボタン、右に進むボタン（forward。ゲーム選択の「次へ」「始める」）か、部屋コードと自分の席 */
+  const menuBar = (forward?: ReactNode) => (
     <div className="play-menu">
       {confirm === "exit" && !canQuit ? (
         <>
@@ -710,19 +711,22 @@ export function OnlinePlay(props: Props) {
             <span aria-hidden="true">‹ </span>
             {back.label}
           </button>
-          <span className="online-status">
-            <span>部屋 {props.code}</span>
-            {match && game && replayed && mySeat !== null && (
-              <span>
-                あなたは{matchLabels[mySeat]}
-                {(game.getActors ? game.getActors(replayed.state).includes(mySeat) : game.getTurn(replayed.state) === mySeat) && !result && online ? "（あなたの番）" : ""}
-              </span>
-            )}
-          </span>
+          {forward ?? (
+            <span className="online-status">
+              <span>部屋 {props.code}</span>
+              {match && game && replayed && mySeat !== null && (
+                <span>
+                  あなたは{matchLabels[mySeat]}
+                  {(game.getActors ? game.getActors(replayed.state).includes(mySeat) : game.getTurn(replayed.state) === mySeat) && !result && online ? "（あなたの番）" : ""}
+                </span>
+              )}
+            </span>
+          )}
         </>
       )}
     </div>
   );
+  const menu = menuBar();
 
   // ---- 画面：ゲーム選択（ゲーム・席・開始オプション） ----
   if (!match) {
@@ -779,9 +783,13 @@ export function OnlinePlay(props: Props) {
         ) : (
           <p className="online-text">{everConnected && reconnecting ? reconnecting : "部屋の人とつないでいます…"}</p>
         )}
-        <button type="button" className="btn-text lobby-profile-toggle" aria-expanded={profileOpen} onClick={() => setProfileOpen((o) => !o)}>
-          {profileOpen ? "閉じる" : "名前と色"}
-        </button>
+        {/* 右上に部屋コードと「名前と色」 */}
+        <div className="lobby-members-side">
+          <span className="lobby-room">部屋 {props.code}</span>
+          <button type="button" className="btn-text lobby-profile-toggle" aria-expanded={profileOpen} onClick={() => setProfileOpen((o) => !o)}>
+            {profileOpen ? "閉じる" : "名前と色"}
+          </button>
+        </div>
         {withInvite && (
           <div className="lobby-invite">
             <InviteButtons code={props.code} compact />
@@ -888,15 +896,14 @@ export function OnlinePlay(props: Props) {
                 </p>
                 <p className="lobby-dock-desc">{lobbyGame.description}</p>
               </div>
-              {/* 進むボタンは、ゲームの画面の「始める」と同じく、一番下の大きいボタン */}
-              <div className="lobby-start-bar">
-                <button type="button" className="btn btn-primary btn-wide" onClick={() => setPickView("detail")}>
-                  次へ
-                </button>
-              </div>
             </>
           )}
-          {menu}
+          {/* 進むボタンは、ゲームの画面の「始める」と同じく、下のメニューの右 */}
+          {menuBar(
+            <button type="button" className="btn btn-primary menu-forward" onClick={() => setPickView("detail")}>
+              次へ
+            </button>,
+          )}
         </section>
       );
     }
@@ -942,19 +949,22 @@ export function OnlinePlay(props: Props) {
             <p className="online-text">{lobbyGame.seatLabel ?? "席"}は、始めるときにランダムで決まります</p>
           )}
         </div>
-        <div className="lobby-start-bar">
-          {!fits && (
-            <p className="setup-error">
-              {lobbyGame.name}は{range(lobbyGame)}のゲームです（今は{count}人）
-            </p>
-          )}
-          {everConnected && online && reconnecting && <p className="online-text">{reconnecting}</p>}
-          {message && <p className="online-text">{message}</p>}
-          <button className="btn btn-primary btn-wide" onClick={start} disabled={!online || !fits || count < 1}>
+        {(!fits || (everConnected && online && reconnecting) || message) && (
+          <div className="lobby-start-bar">
+            {!fits && (
+              <p className="setup-error">
+                {lobbyGame.name}は{range(lobbyGame)}のゲームです（今は{count}人）
+              </p>
+            )}
+            {everConnected && online && reconnecting && <p className="online-text">{reconnecting}</p>}
+            {message && <p className="online-text">{message}</p>}
+          </div>
+        )}
+        {menuBar(
+          <button className="btn btn-primary menu-forward" onClick={start} disabled={!online || !fits || count < 1}>
             {!online || count < 1 ? "つないでいます…" : "始める"}
-          </button>
-        </div>
-        {menu}
+          </button>,
+        )}
       </section>
     );
   }
