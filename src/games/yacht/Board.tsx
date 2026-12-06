@@ -16,10 +16,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
   const rolled = left < ROLLS;
   /** 残すサイコロ（自分の番の間だけ、この画面で持つ） */
   const [hold, setHold] = useState<boolean[]>([]);
-  /** 点をつけようとえらんだ役（もう一度タップでつける） */
-  const [pick, setPick] = useState<number | null>(null);
   useEffect(() => {
-    setPick(null);
     if (left === ROLLS) setHold([]);
   }, [state.rolls, left, turn]);
 
@@ -28,11 +25,10 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
   const canPick = myTurn && rolled;
   const tapCat = (cat: number) => {
     if (!canPick || myPlayer === null || sheet[myPlayer][cat] !== null) return;
-    if (pick === cat) onAction({ type: "score", cat });
-    else setPick(cat);
+    onAction({ type: "score", cat });
   };
   const rolledNow = last?.kind === "roll" ? last.rolled : [];
-  const hint = !rolled ? "「振る」でサイコロをふろう" : pick !== null ? `もう一度タップで「${CATEGORIES[pick].name}」に${scoreFor(dice, pick)}点` : left > 0 ? "残すサイコロをタップしてふりなおすか、役を選ぼう" : "点をつける役を選ぼう";
+  const hint = !rolled ? "「振る」でサイコロをふろう" : left > 0 ? "残すサイコロをタップしてふりなおすか、役を選ぼう" : "点をつける役を選ぼう";
 
   return (
     <div className="yacht">
@@ -60,7 +56,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
                   return (
                     <td
                       key={p}
-                      className={(mine ? "can" : "") + (mine && pick === cat ? " is-pick" : "") + (last?.kind === "score" && last.player === p && last.cat === cat ? " is-new" : "")}
+                      className={(mine ? "can" : "") + (last?.kind === "score" && last.player === p && last.cat === cat ? " is-new" : "")}
                       onClick={() => mine && tapCat(cat)}
                       role={mine ? "button" : undefined}
                       aria-label={mine ? `${c.name}に${scoreFor(dice, cat)}点つける` : undefined}

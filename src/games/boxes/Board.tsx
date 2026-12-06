@@ -1,4 +1,3 @@
-import { useEffect, useState } from "react";
 import type { BoardProps } from "../../platform/types";
 import { MyBar, PlayerChips } from "../../platform/ui/PlayerPanel";
 import { getTurn, isOver, lineAt, scoresOf } from "./engine";
@@ -14,10 +13,6 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
   const { cols, rows, lines, boxes, last } = state;
   const turn = getTurn(state);
   const myTurn = !disabled && myPlayer !== null && turn === myPlayer;
-  /** 選んでいる線（もう一度タップすると引く） */
-  const [picked, setPicked] = useState<number | null>(null);
-  // 番が変わったり、ほかの人が線を引いたりしたら、選んでいた線は取り消す
-  useEffect(() => setPicked(null), [lines, myTurn]);
 
   const scores = scoresOf(state);
   const width = cols * CELL + PAD * 2;
@@ -27,10 +22,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
 
   const tap = (line: number) => {
     if (!myTurn || lines[line] >= 0) return;
-    if (picked === line) {
-      setPicked(null);
-      onAction({ type: "line", line });
-    } else setPicked(line);
+    onAction({ type: "line", line });
   };
 
   const lineEnds = (line: number) => {
@@ -38,6 +30,12 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
     return dir === "h"
       ? { x1: pos(c), y1: pos(r), x2: pos(c + 1), y2: pos(r) }
       : { x1: pos(c), y1: pos(r), x2: pos(c), y2: pos(r + 1) };
+  };
+  /** タップの範囲：点の近くは縦と横の線が重なるので、両はしを少し短くする */
+  const hitEnds = (line: number) => {
+    const e = lineEnds(line);
+    const gap = 22;
+    return e.y1 === e.y2 ? { ...e, x1: e.x1 + gap, x2: e.x2 - gap } : { ...e, y1: e.y1 + gap, y2: e.y2 - gap };
   };
   const lineName = (line: number) => {
     const { dir, r, c } = lineAt(state, line);
@@ -73,16 +71,15 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
             if (owner >= 0) {
               return <line key={l} {...e} className={`bx-line seat-c${owner}` + (last?.line === l ? " is-last" : "")} />;
             }
-            const sel = picked === l;
             return (
               <g key={l}>
-                <line {...e} className={"bx-open" + (sel ? ` is-picked seat-c${myPlayer ?? 0}` : "")} />
+                <line {...e} className="bx-open" />
                 {myTurn && (
                   <line
-                    {...e}
+                    {...hitEnds(l)}
                     className="bx-hit"
                     role="button"
-                    aria-label={lineName(l) + (sel ? "（もう一度タップで引く）" : "")}
+                    aria-label={lineName(l)}
                     onClick={() => tap(l)}
                   />
                 )}
@@ -101,7 +98,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
         turn={turn}
         scores={scores}
         unit="個"
-        hint={picked === null ? "線を選んでタップ" : "もう一度タップで線を引きます"}
+        hint="引きたい線をタップ"
         canResign={!disabled && !isOver(state)}
         onResign={() => myPlayer !== null && onResign(myPlayer)}
       />
