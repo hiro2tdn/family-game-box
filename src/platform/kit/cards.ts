@@ -18,9 +18,6 @@ export function makeDeck(ranks = 13, suits = 4): PlayCard[] {
   return Array.from({ length: suits * ranks }, (_, i) => ({ suit: Math.floor(i / ranks), rank: (i % ranks) + 1 }));
 }
 
-/** 数の見せ方（1・11・12・13 も数のまま。読みやすさ優先） */
-export const rankText = (rank: number): string => String(rank);
-
 /** 手札をマーク・数の順に並べる */
 export function sortHand(hand: readonly number[], deck: readonly PlayCard[]): number[] {
   return [...hand].sort((a, b) => deck[a].suit - deck[b].suit || deck[a].rank - deck[b].rank);
@@ -43,7 +40,3 @@ export function shuffledIds(n: number, rand: () => number): number[] {
   }
   return ids;
 }
-
-/** 手札を数・マークの順に並べる（番号のまま） */
-export const sortByRank = (ids: readonly number[], ranks = 13): number[] =>
-  [...ids].sort((a, b) => cardOf(a, ranks).rank - cardOf(b, ranks).rank || cardOf(a, ranks).suit - cardOf(b, ranks).suit);
