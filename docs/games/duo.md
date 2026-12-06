@@ -109,7 +109,7 @@ Spec for 2-player games (category "2-player"). Dog & Cat Shogi and Reversi are i
 
 - A Battle Line–style card game. 40 cards: 4 suits × 1–10 (deck shuffled by seed). Hands of 6. 5 flags in a row
 - On your turn play one card on your side (up to 3) of an untaken flag and draw one. Pass if you can't play
-- When both sides of a flag have 3 cards, the stronger formation takes it. Strongest first: "straight flush", "three of a kind", "flush", "straight", "high". Equal formations compare sums, then whoever completed 3 cards first
-- First to take 3 flags wins (if all 5 are decided, more flags; if neither can play, more flags, equal is a draw)
-- Screen: per flag, opponent's cards on top, the flag in the middle (taker's color), your cards below. Completing 3 cards shows the formation name. Your hand at the bottom. Select a card, then tap the flag
+- When both sides of a flag have 3 cards, the stronger formation takes it. Strongest first: "straight flush", "three of a kind", "flush", "straight", "high". Equal formations compare sums; if those are equal too, the flag is drawn and nobody takes it
+- First to take 3 flags wins (if all 5 are decided (taken or drawn) or neither can play, more flags wins, equal is a draw)
+- Screen: per flag, opponent's cards on top, the flag in the middle (taker's color; a drawn flag is faded with "引き分け"), your cards below. Completing 3 cards shows the formation name. Your hand at the bottom. Select a card, then tap the flag
 - CPU: looks one move ahead. Scores likely formations (same suit, close numbers, same number) and the comparison with the opponent
