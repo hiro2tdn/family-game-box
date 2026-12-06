@@ -926,10 +926,9 @@ export function OnlinePlay(props: Props) {
                     {rank > 0 && <span className="choice-rank">{rank}</span>}
                     {g.name}
                   </span>
-                  <span className="game-tile-note">
-                    {note}
-                    <RatingMark rating={ratingOf(g.id)} />
-                  </span>
+                  <span className="game-tile-note">{note}</span>
+                  {/* 評価はボタンの右下の決まった位置（人数などの文字の長さで動かない） */}
+                  <RatingMark rating={ratingOf(g.id)} />
                 </button>
               ))}
             </div>
