@@ -1,5 +1,5 @@
 /**
- * ゲーム選択の「人気」：遊ばれた回数の多いゲームが並び、そこから選んで遊べる（docs/spec.md の 2.7・2.8）
+ * ゲーム選択の「人気」：遊ばれた回数の多いゲームが並び、そこから選んで遊べる（docs/spec/screens.md の 2.7・2.8）
  */
 import { expect, test } from "@playwright/test";
 import { backToList, backToSelect, categoryTab, collectErrors, createRoom, gameTiles, openSelectedGame, startButton } from "./helpers";
