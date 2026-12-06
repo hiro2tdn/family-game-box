@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Marquee } from "./Marquee";
 import { ResignButton } from "./ResignButton";
 import { useHasResult, useResultSlot } from "./resultSlot";
 import { useSeatNames } from "./seatNames";
@@ -6,7 +7,7 @@ import { useSeatNames } from "./seatNames";
 /**
  * 3人以上でも使える「遊ぶ人の欄」：
  * - 盤の上（相手の側）：ほかの人の札（PlayerChips）を人数分、横1列に。名前・点数・メモ。番の人の札は席の色でぬる
- * - 盤の下（自分の側）：自分の欄（PlayerInfo / MyBar）。番の案内（自分の番は大きく「あなたの番」）・自分の点数・降参。
+ * - 盤の下（自分の側）：自分の欄（PlayerInfo / MyBar）。番の案内（自分の番は大きく「（自分の名前）の番」）・自分の点数・降参。
  *   ゲームが終わると、ここから結果が出る
  * 席の色は共通の seat-c0〜seat-c5（styles.css）。ゲームの絵でも同じ色を使うと、だれのものか分かりやすい
  */
@@ -23,7 +24,7 @@ export interface PlayerPanelProps {
   unit?: string;
   /**
    * 今操作できる席（任意。みんなが同時に選ぶゲーム用。turn より優先）。
-   * ほかの人の札は「考え中」、自分が入っていれば自分の欄は「あなたの番」になる
+   * ほかの人の札は「考え中」、自分が入っていれば自分の欄は「（自分の名前）の番」になる
    */
   actors?: number[];
   /** 席ごとの小さなメモ（任意。札の下の段と自分の欄に出す。例：「手札 5枚」「選んだ」） */
@@ -82,13 +83,13 @@ export function PlayerChips({ labels, myPlayer, turn, scores, unit, actors, note
   );
 }
 
-/** 自分の欄（盤の下）：番の案内（自分の番なら大きく「あなたの番」と操作の案内）・自分のメモ・自分の点数・降参 */
+/** 自分の欄（盤の下）：番の案内（自分の番なら大きく「（自分の名前）の番」と操作の案内）・自分のメモ・自分の点数・降参 */
 export function MyBar({ labels, myPlayer, turn, scores, unit, actors, notes, hint, status, canResign, onResign }: PlayerPanelProps) {
   const names = useSeatNames(labels);
   if (myPlayer === null) return null;
   const note = notes?.[myPlayer] && <em className="my-bar-note">{notes[myPlayer]}</em>;
   const score = scores && (
-    <span className="my-bar-score" aria-label={`あなたの点 ${scores[myPlayer]}`}>
+    <span className="my-bar-score" aria-label={`${names[myPlayer]}の点 ${scores[myPlayer]}`}>
       {scores[myPlayer]}
       {unit && <small>{unit}</small>}
     </span>
@@ -99,10 +100,10 @@ export function MyBar({ labels, myPlayer, turn, scores, unit, actors, notes, hin
         <span className="seat-dot" aria-hidden />
         <span className="my-bar-label" aria-live="polite">
           <strong>{status}</strong>
-          <span>
+          <Marquee className="my-bar-sub">
             {hint}
             {note}
-          </span>
+          </Marquee>
         </span>
         {score}
         {canResign && <ResignButton onResign={onResign} />}
@@ -125,12 +126,12 @@ export function MyBar({ labels, myPlayer, turn, scores, unit, actors, notes, hin
     <div className={`my-bar seat-c${myPlayer}` + (myTurn ? " is-turn" : "")}>
       <span className="seat-dot" aria-hidden />
       <span className="my-bar-label" aria-live="polite">
-        {/* key：自分の番になるたびに付け直して、「あなたの番」がぽんと出る動きをやり直す */}
-        <strong key={myTurn ? "turn" : "wait"}>{myTurn ? "あなたの番" : waiting}</strong>
-        <span>
+        {/* key：自分の番になるたびに付け直して、「（自分の名前）の番」がぽんと出る動きをやり直す */}
+        <strong key={myTurn ? "turn" : "wait"}>{myTurn ? `${names[myPlayer]}の番` : waiting}</strong>
+        <Marquee className="my-bar-sub">
           {myTurn && hint}
           {note}
-        </span>
+        </Marquee>
       </span>
       {score}
       {canResign && <ResignButton onResign={onResign} />}

@@ -63,7 +63,7 @@ A new 2-player game uses the same form (`rules.ts` + `Board`) with `...duoRules(
 
 `inuneko` and `reversi` implement `GameModule` directly: `Board` orients itself to `myPlayer` (own seat) and places the turn display and resign button (`ResignButton` with `onResign`; omit in games without resigning) on the player's own side. Start option choices can be built with `ChoiceGroup`.
 
-Common rules: rules must be deterministic (randomness from the seed). Don't make similar games. The game count is kept at 100 (to add one, replace a similar or boring one). Screens fit a portrait phone (375px). Parts never change size during play (placing a piece or a text/number change must not resize cells, cards, buttons or panels: reserve space, hide instead of remove, fixed widths)
+Common rules: rules must be deterministic (randomness from the seed). Don't make similar games. The game count is kept at 100 (to add one, replace a similar or boring one). A game whose turn-order balance can't be fixed is removed and replaced by a new game, keeping 100. Screens fit a portrait phone (375px). Parts never change size during play (placing a piece or a text/number change must not resize cells, cards, buttons or panels: reserve space, hide instead of remove, fixed widths)
 
 # Checking tips
 

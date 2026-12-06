@@ -44,6 +44,9 @@ export interface SugorokuState {
   winner: number;
 }
 
+/** 後の番の人ほど、スタートの少し先から始まる（人数ごと、番の順に。先に振る人が有利にならないように） */
+export const HEAD_START: Record<number, number[]> = { 2: [0, 2], 3: [0, 1, 2], 4: [0, 1, 2, 3] };
+
 export function createInitialState(options: SugorokuOptions, seed: number, players: number, names: string[]): SugorokuState {
   const { cols, rows } = COURSES[COURSE_IDS.includes(options?.course) ? options.course : "short"];
   const length = cols * rows;
@@ -57,7 +60,7 @@ export function createInitialState(options: SugorokuOptions, seed: number, playe
     names: Array.from({ length: n }, (_, i) => names[i] ?? ""),
     seed,
     rolls: 0,
-    pos: Array(n).fill(0),
+    pos: [...HEAD_START[n]],
     rest: Array(n).fill(false),
     turn: 0,
     last: null,
@@ -90,7 +93,7 @@ export function cellAt(s: { cols: number; rows: number }, i: number): { r: numbe
 
 export function applyAction(s: SugorokuState, action: SugorokuAction, player: number): ApplyResult<SugorokuState> {
   if (s.winner >= 0) return { ok: false, reason: "ゲームはもう終わっています" };
-  if (player !== s.turn) return { ok: false, reason: "まだあなたの番ではありません" };
+  if (player !== s.turn) return { ok: false, reason: "まだ番ではありません" };
   if (action?.type !== "roll") return { ok: false, reason: "その操作はできません" };
   const die = dieRoll(s.seed, s.rolls);
   const goal = s.length - 1;

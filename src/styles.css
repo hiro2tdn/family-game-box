@@ -436,7 +436,10 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 .result-panel .result-details { margin: -4px 0 10px; }
 .result-panel .button-row { flex-wrap: nowrap; gap: 8px; }
 /* 開く・閉じる（右上の小さなボタン） */
-.result-toggle { position: absolute; top: 4px; right: 6px; width: 36px; height: 36px; border: 0; border-radius: 50%; background: rgba(38, 50, 79, 0.08); font-size: 1rem; font-weight: 800; color: var(--ink); }
+.result-toggle { position: absolute; top: 4px; right: 6px; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: rgba(38, 50, 79, 0.08); color: var(--ink); transition: background-color 0.15s; }
+.result-toggle:active { background: rgba(38, 50, 79, 0.16); }
+/* 閉じたときは上向き（開く）、開いているときは下向き（閉じる） */
+.result-toggle.is-up .result-toggle-icon { transform: rotate(180deg); }
 /* 閉じたとき：番の案内の欄と同じ高さの1行（見出しと「もう一度」）。盤が全部見える */
 .result-panel.is-closed { display: flex; align-items: center; gap: 8px; height: 60px; padding: 0 8px 0 12px; overflow: hidden; box-shadow: none; animation: none; }
 .result-panel.is-closed .result-title { flex: 1; min-width: 0; font-size: 1.1rem; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -504,7 +507,7 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
   border: 3px solid transparent;
   background: rgba(255, 255, 255, 0.7);
 }
-/* 自分の番：席の色でぬって、まわりをゆっくり光らせる。「あなたの番」はぽんと大きく出る */
+/* 自分の番：席の色でぬって、まわりをゆっくり光らせる。「（自分の名前）の番」はぽんと大きく出る */
 .my-bar .seat-dot { width: 22px; height: 22px; }
 .my-bar.is-turn { border-color: var(--seat); background: color-mix(in srgb, var(--seat) 20%, #fff); animation: my-turn-glow 1.6s ease-in-out infinite; }
 .my-bar.is-turn .my-bar-label strong { font-size: 1.35rem; animation: my-turn-pop 0.5s ease-out; }
@@ -522,7 +525,20 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 }
 .my-bar-label { flex: 1; min-width: 0; display: grid; line-height: 1.25; color: var(--ink-dim); }
 .my-bar-label strong { font-family: var(--display); font-weight: 400; font-size: 1.1rem; color: var(--ink); }
-.my-bar-label span { font-size: 0.75rem; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.my-bar-sub { font-size: 0.75rem; }
+/* 1行の文字（src/platform/ui/Marquee.tsx）：入りきらないときだけ、ゆっくり横に流れて端まで読める */
+.marquee { display: block; min-width: 0; overflow: hidden; white-space: nowrap; }
+.marquee-inner { display: inline-block; }
+.marquee.is-moving .marquee-inner { animation: marquee-scroll var(--marquee-time) ease-in-out infinite alternate; }
+@keyframes marquee-scroll {
+  0%, 15% { transform: translateX(0); }
+  85%, 100% { transform: translateX(var(--marquee-shift)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* 動きを減らす設定では流さず、指で横にずらして読む */
+  .marquee.is-moving { overflow-x: auto; }
+  .marquee.is-moving .marquee-inner { animation: none; }
+}
 .my-bar-label strong { justify-self: start; transform-origin: left center; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 /* 待っている間の「〇〇の番です」：その人の色の丸つきで、少し大きく */
 .my-bar-waiting { display: inline-flex; align-items: center; gap: 4px; font-family: var(--body); font-size: 0.95rem; font-weight: 700; color: var(--ink); }

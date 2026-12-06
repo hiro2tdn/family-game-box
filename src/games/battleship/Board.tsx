@@ -60,7 +60,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
       )}
       {myPlayer !== null && (
         <>
-          <p className="kit-sub">あなたの海</p>
+          <p className="kit-sub">{myPlayer !== null ? playerLabels[myPlayer] : ""}の海</p>
           {sea(myPlayer, true, false, true)}
         </>
       )}

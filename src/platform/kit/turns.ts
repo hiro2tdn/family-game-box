@@ -8,7 +8,7 @@ export function turnRules<S extends { turn: number }, A>(isOver: (s: S) => boole
   return {
     applyAction: (s: S, a: A, player: number): ApplyResult<S> => {
       if (isOver(s)) return { ok: false, reason: "ゲームはもう終わっています" };
-      if (player !== s.turn) return { ok: false, reason: "あなたの番ではありません" };
+      if (player !== s.turn) return { ok: false, reason: "まだ番ではありません" };
       return play(s, a, player);
     },
     getTurn: (s: S): number => (isOver(s) ? -1 : s.turn),

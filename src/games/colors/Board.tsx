@@ -55,7 +55,7 @@ export function Board(props: BoardProps<ColorsState, ColorsAction>) {
       {/* 集めたカードは色ごとの枚数で出す（枚数が増えても、欄の大きさは変わらない） */}
       {me !== null && (
         <div className="kit-panel" style={{ display: "flex", flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 2, maxWidth: 340 }}>
-          <span className="kit-sub" style={{ width: "100%" }}>あなたの集めたカード</span>
+          <span className="kit-sub" style={{ width: "100%" }}>{props.playerLabels[me]}の集めたカード</span>
           {[...COLORS.keys(), STAR].map((c) => {
             const n = s.collected[me].filter((x) => x === c).length;
             return (

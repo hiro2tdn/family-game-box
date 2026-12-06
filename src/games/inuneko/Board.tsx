@@ -73,7 +73,7 @@ function Hand({
     // 番の側の持ち駒欄はチームの色で濃く、待っている側は薄く（ここでも誰の番か分かる）
     <div className={`hand hand-p${owner}` + (over ? "" : state.turn === owner ? " active" : " waiting")}>
       <span className="hand-label">持ち駒</span>
-      <div className="hand-pieces" aria-label={far ? "相手の持ち駒" : "あなたの持ち駒"}>
+      <div className="hand-pieces" aria-label={far ? "相手の持ち駒" : "自分の持ち駒"}>
         {counts.size === 0 && <span className="hand-empty">なし</span>}
         {[...counts].map(([piece, n]) => (
           <button

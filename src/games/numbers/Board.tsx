@@ -58,11 +58,11 @@ export function Board({ state: s, myPlayer, onAction, disabled, playerLabels }: 
       onResign={() => undefined}
     >
       <div className="nb-secret">
-        あなたの秘密の数：<strong>{s.secrets[me] ? s.secrets[me]!.join(" ") : "まだ"}</strong>
+        {playerLabels[me]}の秘密の数：<strong>{s.secrets[me] ? s.secrets[me]!.join(" ") : "まだ"}</strong>
       </div>
       {!setting && (
         <div className="nb-logs">
-          <History list={s.guesses[me]} title="あなたのよそう" seat={me} />
+          <History list={s.guesses[me]} title={`${playerLabels[me]}のよそう`} seat={me} />
           <History list={s.guesses[foe]} title={`${playerLabels[foe]}のよそう`} seat={foe} />
         </div>
       )}

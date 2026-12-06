@@ -40,7 +40,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
           ))}
         </div>
       )}
-      <p className="kit-sub">あなたの手札（そろえた組：{myPlayer !== null ? state.books[myPlayer].join("・") || "まだ" : ""}）</p>
+      <p className="kit-sub">{myPlayer !== null ? playerLabels[myPlayer] : ""}の手札（そろえた組：{myPlayer !== null ? state.books[myPlayer].join("・") || "まだ" : ""}）</p>
       <CardRow ids={mine} cardOf={face} can={() => myTurn} picked={mine.filter((c) => rankOf(c) === rank)} onPick={(c) => setRank(rankOf(c))} />
     </GameFrame>
   );

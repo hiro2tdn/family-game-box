@@ -45,7 +45,7 @@ export function Board(props: BoardProps<WolfState, WolfAction>) {
       {...frame}
       hint={me === WOLF ? "進むマスをタップ。一番下まで行けば勝ち" : sel !== null ? "進むマスをタップ" : "動かすひつじをタップ。おおかみをかこもう"}
     >
-      <p className="kit-sub">あなたは{me === SHEEP ? "ひつじ" : "おおかみ"}</p>
+      <p className="kit-sub">{props.playerLabels[me]}は{me === SHEEP ? "ひつじ" : "おおかみ"}</p>
       <GridBoard
         cols={N}
         rows={N}

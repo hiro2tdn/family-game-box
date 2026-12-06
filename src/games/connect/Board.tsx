@@ -1,7 +1,7 @@
 import type { BoardProps } from "../../platform/types";
 import { turnFrame } from "../../platform/ui/GameFrame";
 import { PlayerChips, PlayerInfo } from "../../platform/ui/PlayerPanel";
-import { COLS, countsOf, dropRow, getTurn, ROWS, type ConnectAction, type ConnectState } from "./engine";
+import { COLS, countsOf, dropRow, firstOk, getTurn, ROWS, type ConnectAction, type ConnectState } from "./engine";
 import "./style.css";
 
 export function Board({ state, myPlayer, onAction, onResign, disabled, playerLabels }: BoardProps<ConnectState, ConnectAction>) {
@@ -18,7 +18,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
       <div className="board-area">
         <div className="cn-board" style={{ gridTemplateColumns: `repeat(${COLS}, 1fr)` }}>
           {Array.from({ length: COLS }, (_, c) => {
-            const can = myTurn && dropRow(state.cells, c) >= 0;
+            const can = myTurn && dropRow(state.cells, c) >= 0 && firstOk(state, c);
             return (
               <button
                 key={c}
@@ -48,7 +48,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
       </div>
       <PlayerInfo
         {...frame}
-        hint={`落としたい列をタップ（${counts[myPlayer ?? 0]}個置きました）`}
+        hint={!firstOk(state, (COLS - 1) / 2) ? "最初の1個は、真ん中以外の列に落としてね" : `落としたい列をタップ（${counts[myPlayer ?? 0]}個置きました）`}
       />
     </div>
   );

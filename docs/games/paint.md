@@ -13,7 +13,7 @@ Pick colors to expand your territory (2–4 players). Shared spec: [../spec.md](
 - On your turn pick one of the 6 colors. Your territory becomes that color, and unowned cells of that color adjacent to it join (as far as they connect)
 - You can't pick your own current color or another player's current color. Others' territory can't be taken
 - End: when no unowned cells remain, when nobody can catch the leader (even taking all remaining cells), or when "players × 3" turns in a row expand nobody's territory
-- Most territory cells wins (shared `rankResult`)
+- Most territory cells wins (shared `rankResult`). With 2 players, the second player gets bonus cells (about 1/30 of the board: small 2, medium 4, large 6) added to their count (and to the "can anyone catch up" check), to offset the first player's advantage
 
 ## Players and CPU
 

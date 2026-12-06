@@ -73,7 +73,7 @@ export const isOver = (s: PairsState) => s.owner.every((o) => o >= 0);
 
 export function applyAction(s: PairsState, action: PairsAction, player: number): ApplyResult<PairsState> {
   if (isOver(s)) return { ok: false, reason: "ゲームはもう終わっています" };
-  if (player !== s.turn) return { ok: false, reason: "まだあなたの番ではありません" };
+  if (player !== s.turn) return { ok: false, reason: "まだ番ではありません" };
   const pos = action?.type === "flip" ? action.pos : -1;
   if (!canFlip(s, pos)) return { ok: false, reason: "そのカードはめくれません" };
   // 前の番のそろわなかった2枚は、ここで伏せる

@@ -124,15 +124,20 @@ export function gainOf(s: PaintState, player: number, color: number): number {
   return grow(s, s.colors, owner, player, color);
 }
 
+/** 2人のとき、後の人がもらうおまけのマス（盤の約30分の1。先にぬれる人が有利にならないように） */
+export const bonusOf = (s: { players: number; colors: number[] }): number[] =>
+  s.players === 2 ? [0, Math.round(s.colors.length / 30)] : Array(s.players).fill(0);
+
+/** 陣地のマスの数（2人のときは後の人のおまけを足す） */
 export function scoresOf(s: PaintState): number[] {
-  const n = Array(s.players).fill(0);
+  const n = bonusOf(s);
   for (const o of s.owner) if (o >= 0) n[o]++;
   return n;
 }
 
 /** 勝ち負けが決まったか：1位の人に、ほかのだれも（残りのマスを全部取っても）追いつけない */
 function decided(s: PaintState, owner: number[]): boolean {
-  const scores = Array(s.players).fill(0);
+  const scores = bonusOf(s);
   let free = 0;
   for (const o of owner) {
     if (o >= 0) scores[o]++;
@@ -144,7 +149,7 @@ function decided(s: PaintState, owner: number[]): boolean {
 
 export function applyAction(s: PaintState, action: PaintAction, player: number): ApplyResult<PaintState> {
   if (s.over) return { ok: false, reason: "ゲームはもう終わっています" };
-  if (player !== s.turn) return { ok: false, reason: "まだあなたの番ではありません" };
+  if (player !== s.turn) return { ok: false, reason: "まだ番ではありません" };
   const color = action?.type === "paint" ? action.color : -1;
   if (!choices(s, player).includes(color)) return { ok: false, reason: "その色は選べません" };
   const colors = s.colors.map((c, i) => (s.owner[i] === player ? color : c));
