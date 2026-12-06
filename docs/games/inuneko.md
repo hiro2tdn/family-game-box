@@ -69,4 +69,4 @@ Board and screen:
 
 ## Screen
 
-- Pieces in hand are shown on each player's own side: the opponent's above the board (pieces facing them), yours right below the board (tap to drop). Under that, the shared player info (`PlayerInfo`): both chips, the turn bar and resign. The result appears in the same frame
+- Pieces in hand are shown on each player's own side: the opponent's above the board (pieces facing them), yours right below the board (tap to drop). The side to move has its pieces-in-hand area filled with its team color; the waiting side is dimmed. Under that, the shared player info (`PlayerInfo`) without chips (`hideChips`; the turn is clear from the bar and the hand areas): the turn bar and resign. The result appears in the same frame

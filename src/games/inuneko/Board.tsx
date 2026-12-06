@@ -67,7 +67,8 @@ function Hand({
   const counts = new Map<string, number>();
   for (const p of state.hands[owner]) counts.set(p, (counts.get(p) ?? 0) + 1);
   return (
-    <div className={`hand hand-p${owner}` + (selectable ? " active" : "")}>
+    // 番の側の持ち駒欄はチームの色で濃く、待っている側は薄く（ここでも誰の番か分かる）
+    <div className={`hand hand-p${owner}` + (state.result ? "" : state.turn === owner ? " active" : " waiting")}>
       <span className="hand-label">持ち駒</span>
       <div className="hand-pieces" aria-label={far ? "相手の持ち駒" : "あなたの持ち駒"}>
         {counts.size === 0 && <span className="hand-empty">なし</span>}
@@ -180,8 +181,9 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
       </div>
       </div>
       <Hand state={state} owner={bottom} far={false} selection={selection} selectable={actor === bottom} onSelect={tapHand} />
-      {/* 遊ぶ人の欄（共通） */}
+      {/* 遊ぶ人の札は出さない（誰の番かは、番の案内の欄と持ち駒欄の色で分かる） */}
       <PlayerInfo
+        hideChips
         labels={playerLabels}
         myPlayer={myPlayer}
         turn={state.result ? -1 : state.turn}

@@ -10,7 +10,10 @@
 .kb-cell .kb-s0 { width: 34%; aspect-ratio: 1; }
 .kb-cell .kb-s1 { width: 58%; aspect-ratio: 1; }
 .kb-cell .kb-s2 { width: 84%; aspect-ratio: 1; }
-.kb-hand { display: flex; justify-content: center; gap: 10px; }
+.kb-hand { display: flex; justify-content: center; gap: 10px; padding: 5px 10px; border-radius: 16px; border: 3px solid transparent; transition: opacity 0.2s, background-color 0.2s; }
+/* 番の側：席の色でぬる。待っている側は薄く */
+.kb-hand.is-turn { border-color: var(--seat); background: color-mix(in srgb, var(--seat) 20%, #fff); }
+.kb-hand.is-wait { opacity: 0.55; }
 .kb-handbtn { display: flex; align-items: center; gap: 4px; min-height: 52px; padding: 4px 10px; border-radius: 14px; border: 2px solid var(--ink); background: #fff; }
 .kb-handbtn:disabled { opacity: 0.55; }
 .kb-handbtn.is-selected { background: #fff3c4; border-width: 4px; }
