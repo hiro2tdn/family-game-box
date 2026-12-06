@@ -14,5 +14,3 @@ export const CHARACTER_ICONS = {
   /** マンチカン */
   munchkin,
 } as const;
-
-export type CharacterId = keyof typeof CHARACTER_ICONS;
