@@ -525,7 +525,20 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 }
 .my-bar-label { flex: 1; min-width: 0; display: grid; line-height: 1.25; color: var(--ink-dim); }
 .my-bar-label strong { font-family: var(--display); font-weight: 400; font-size: 1.1rem; color: var(--ink); }
-.my-bar-label span { font-size: 0.75rem; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.my-bar-sub { font-size: 0.75rem; }
+/* 1行の文字（src/platform/ui/Marquee.tsx）：入りきらないときだけ、ゆっくり横に流れて端まで読める */
+.marquee { display: block; min-width: 0; overflow: hidden; white-space: nowrap; }
+.marquee-inner { display: inline-block; }
+.marquee.is-moving .marquee-inner { animation: marquee-scroll var(--marquee-time) ease-in-out infinite alternate; }
+@keyframes marquee-scroll {
+  0%, 15% { transform: translateX(0); }
+  85%, 100% { transform: translateX(var(--marquee-shift)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* 動きを減らす設定では流さず、指で横にずらして読む */
+  .marquee.is-moving { overflow-x: auto; }
+  .marquee.is-moving .marquee-inner { animation: none; }
+}
 .my-bar-label strong { justify-self: start; transform-origin: left center; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 /* 待っている間の「〇〇の番です」：その人の色の丸つきで、少し大きく */
 .my-bar-waiting { display: inline-flex; align-items: center; gap: 4px; font-family: var(--body); font-size: 0.95rem; font-weight: 700; color: var(--ink); }

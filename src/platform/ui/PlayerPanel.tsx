@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Marquee } from "./Marquee";
 import { ResignButton } from "./ResignButton";
 import { useHasResult, useResultSlot } from "./resultSlot";
 import { useSeatNames } from "./seatNames";
@@ -99,10 +100,10 @@ export function MyBar({ labels, myPlayer, turn, scores, unit, actors, notes, hin
         <span className="seat-dot" aria-hidden />
         <span className="my-bar-label" aria-live="polite">
           <strong>{status}</strong>
-          <span>
+          <Marquee className="my-bar-sub">
             {hint}
             {note}
-          </span>
+          </Marquee>
         </span>
         {score}
         {canResign && <ResignButton onResign={onResign} />}
@@ -127,10 +128,10 @@ export function MyBar({ labels, myPlayer, turn, scores, unit, actors, notes, hin
       <span className="my-bar-label" aria-live="polite">
         {/* key：自分の番になるたびに付け直して、「（自分の名前）の番」がぽんと出る動きをやり直す */}
         <strong key={myTurn ? "turn" : "wait"}>{myTurn ? `${names[myPlayer]}の番` : waiting}</strong>
-        <span>
+        <Marquee className="my-bar-sub">
           {myTurn && hint}
           {note}
-        </span>
+        </Marquee>
       </span>
       {score}
       {canResign && <ResignButton onResign={onResign} />}
