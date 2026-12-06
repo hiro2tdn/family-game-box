@@ -69,4 +69,4 @@ Board and screen:
 
 ## Screen
 
-- Board on top; your pieces in hand right below it (tap to drop); then the shared player info (`PlayerInfo`): both chips (the opponent's shows their pieces in hand as text), the turn bar and resign. The result appears in the same frame
+- Pieces in hand are shown on each player's own side: the opponent's above the board (pieces facing them), yours right below the board (tap to drop). Under that, the shared player info (`PlayerInfo`): both chips, the turn bar and resign. The result appears in the same frame

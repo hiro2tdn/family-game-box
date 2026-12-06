@@ -44,16 +44,22 @@ function PieceFace({ id, owner, upsideDown }: { id: string; owner: PlayerId; ups
   );
 }
 
-/** 自分の持ち駒（盤のすぐ下。選んで打つ）。相手の持ち駒は、遊ぶ人の欄の相手の札に書く */
+/**
+ * 持ち駒の欄。それぞれの側に出す（相手の持ち駒は盤の上で、駒は相手向き。自分の持ち駒は盤のすぐ下で、選んで打つ）。
+ * 遊ぶ人の欄（共通の PlayerInfo）とは別
+ */
 function Hand({
   state,
   owner,
+  far,
   selection,
   selectable,
   onSelect,
 }: {
   state: InunekoState;
   owner: PlayerId;
+  /** 相手の側（盤の上）か */
+  far: boolean;
   selection: Selection;
   selectable: boolean;
   onSelect: (piece: string) => void;
@@ -63,7 +69,7 @@ function Hand({
   return (
     <div className={`hand hand-p${owner}` + (selectable ? " active" : "")}>
       <span className="hand-label">持ち駒</span>
-      <div className="hand-pieces" aria-label="あなたの持ち駒">
+      <div className="hand-pieces" aria-label={far ? "相手の持ち駒" : "あなたの持ち駒"}>
         {counts.size === 0 && <span className="hand-empty">なし</span>}
         {[...counts].map(([piece, n]) => (
           <button
@@ -73,7 +79,7 @@ function Hand({
             onClick={() => onSelect(piece)}
             aria-pressed={selection?.kind === "hand" && selection.piece === piece}
           >
-            <PieceFace id={piece} owner={owner} upsideDown={false} />
+            <PieceFace id={piece} owner={owner} upsideDown={far} />
             {n > 1 && <span className="hand-count">×{n}</span>}
           </button>
         ))}
@@ -137,6 +143,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
   const last = state.lastMove;
   return (
     <div className="inuneko">
+      <Hand state={state} owner={top} far selection={selection} selectable={false} onSelect={tapHand} />
       {/* 盤は残りの高さと幅の両方に収まる大きさにする（スクロールさせない） */}
       <div className="board-area">
       <div className="grid" style={{ gridTemplateColumns: `repeat(${COLS}, minmax(0, 1fr))` }}>
@@ -172,17 +179,12 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
         )}
       </div>
       </div>
-      <Hand state={state} owner={bottom} selection={selection} selectable={actor === bottom} onSelect={tapHand} />
-      {/* 遊ぶ人の欄（共通）。相手の持ち駒は相手の札に書く */}
+      <Hand state={state} owner={bottom} far={false} selection={selection} selectable={actor === bottom} onSelect={tapHand} />
+      {/* 遊ぶ人の欄（共通） */}
       <PlayerInfo
         labels={playerLabels}
         myPlayer={myPlayer}
         turn={state.result ? -1 : state.turn}
-        notes={[0, 1].map((p) =>
-          p === bottom
-            ? undefined
-            : `持ち駒 ${state.hands[p].map((piece) => pieceDef(piece).looks[p].name).join("・") || "なし"}`,
-        )}
         hint="動かす駒か、持ち駒を選んでね"
         canResign={!disabled && myPlayer !== null && !state.result}
         onResign={() => myPlayer !== null && onResign(myPlayer)}
