@@ -1068,7 +1068,7 @@ export function OnlinePlay(props: Props) {
   /** 結果の見出しの色（2席のゲームだけ席の色。3席以上は席の色が2つにおさまらないので付けない） */
   const resultColor = (s: number | null) => (s === null || playerCount(match.session) !== 2 ? "" : ` result-p${s}`);
 
-  /** 結果（勝ち負け・もう一度したい人・スタンプ・「もう一度」）。盤の下の遊ぶ人の欄と同じ枠に出す */
+  /** 結果（勝ち負け・もう一度したい人・スタンプ）。盤の下の遊ぶ人の欄と同じ枠に出す */
   /** 結果の見出し（「あなたの勝ち」など） */
   const resultTitle = result ? (
     result.winners ? (
@@ -1079,14 +1079,15 @@ export function OnlinePlay(props: Props) {
       </p>
     )
   ) : null;
-  const againButton = (small: boolean) => (
-    <button className={"btn btn-primary" + (small ? " btn-small" : "")} onClick={rematch} disabled={!canRematch || iWantAgain}>
+  /** 「もう一度」は、ゲーム選択の「次へ」「始める」と同じく、下のメニューの右（左の「‹ ゲーム選択に戻る」と並べて、続けるかやめるかを選ぶ） */
+  const againButton = (
+    <button type="button" className="btn btn-primary menu-forward menu-again" onClick={rematch} disabled={!canRematch || iWantAgain}>
       {againLabel}
     </button>
   );
   /**
-   * 結果（勝ち負け・もう一度したい人・スタンプ・「もう一度」）。盤の下の遊ぶ人の欄の位置から上に重ねて出す。
-   * 閉じると欄と同じ高さの1行（見出しと「もう一度」）になって、盤が全部見える
+   * 結果（勝ち負け・もう一度したい人・スタンプ）。盤の下の遊ぶ人の欄の位置から上に重ねて出す。
+   * 閉じると欄と同じ高さの1行（見出しだけ）になって、盤が全部見える。「もう一度」は下のメニューの右
    */
   const resultPanel =
     result && !ended && resultReady ? (
@@ -1134,12 +1135,10 @@ export function OnlinePlay(props: Props) {
           )}
           {againTotal > 1 && <p className="again-note">みんなが「もう一度」を押すと始まります</p>}
           {againTotal > 1 && stampPicker}
-          <div className="button-row">{againButton(false)}</div>
         </div>
       ) : (
         <div className="result-panel is-closed" role="region" aria-label="結果">
           {resultTitle}
-          {againButton(true)}
           <button type="button" className="result-toggle" onClick={() => setResultOpen(true)} aria-label="結果を開く" title="開く">
             ︿
           </button>
@@ -1209,7 +1208,7 @@ export function OnlinePlay(props: Props) {
           </div>
         )}
       </div>
-      {menu}
+      {resultPanel ? menuBar(againButton) : menu}
     </section>
   );
 }

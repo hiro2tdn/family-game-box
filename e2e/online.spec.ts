@@ -75,12 +75,17 @@ test("2人で遊んで降参すると、盤の下に結果が出て、そろっ�
   // 結果は閉じると1行になり、また開ける（盤の大きさはそのまま）
   await a.getByRole("button", { name: "結果を閉じる" }).click();
   await expect(a.getByRole("button", { name: "結果を開く" })).toBeVisible();
-  await expect(a.getByRole("region", { name: "結果" }).getByRole("button", { name: /もう一度/ })).toBeVisible();
+  // 「もう一度」は結果の欄ではなく、下のメニューの右（左の「ゲーム選択に戻る」と並ぶ）
+  await expect(a.locator(".play-menu").getByRole("button", { name: /もう一度/ })).toBeVisible();
+  await expect(a.locator(".play-menu").getByText("ゲーム選択に戻る")).toBeVisible();
   expect(await boardBox(a)).toEqual(before);
   await a.getByRole("button", { name: "結果を開く" }).click();
   await expect(a.getByRole("button", { name: "結果を閉じる" })).toBeVisible();
 
-  for (const p of [a, b]) await p.getByRole("region", { name: "結果" }).getByRole("button", { name: /もう一度/ }).click();
+  await a.locator(".play-menu").getByRole("button", { name: /もう一度/ }).click();
+  await expect(a.locator(".play-menu").getByRole("button", { name: /待っています 1\/2/ })).toBeVisible();
+  await expectFitsWidth(a, "もう一度を押した後");
+  await b.locator(".play-menu").getByRole("button", { name: /もう一度/ }).click();
   for (const p of [a, b]) await expect(p.getByRole("region", { name: "結果" })).toHaveCount(0, { timeout: 30_000 });
 
   expect([...errorsA, ...errorsB]).toEqual([]);

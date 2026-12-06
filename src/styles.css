@@ -355,6 +355,8 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 .play-menu .menu-back:disabled { opacity: 0.4; }
 /* 進むボタン（「次へ」「始める」）は右に大きく */
 .play-menu .menu-forward { flex: 0 1 180px; min-width: 0; min-height: 52px; font-size: 1.05rem; }
+/* ゲームのあとの「もう一度」：下のメニューの高さのまま（出ても盤の大きさが変わらない） */
+.play-menu .menu-again { min-height: 40px; padding: 0 14px; font-size: 0.95rem; }
 /* ゲーム中の「遊び方」（戻るボタンの隣に小さく） */
 .play-menu .menu-guide { flex: none; width: 32px; height: 32px; padding: 0; display: grid; place-items: center; border-radius: 50%; border: 2px solid currentColor; font-weight: 700; font-size: 1rem; color: var(--p1-ink); text-decoration: none; }
 .play-menu:has(.menu-guide) { gap: 6px; }
