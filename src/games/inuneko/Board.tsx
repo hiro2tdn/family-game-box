@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import type { BoardProps } from "../../platform/types";
 import { ResignButton } from "../../platform/ui/ResignButton";
+import { useSeatNames } from "../../platform/ui/seatNames";
 import { PIECE_ART } from "./art";
 import { COLS, movesFrom, dropTargets, pieceDef, ROWS } from "./engine";
 import type { Dir, InunekoAction, InunekoState, PlayerId, Pos } from "./types";
@@ -79,7 +80,7 @@ function Hand({
       <span className="hand-label" aria-live={myTurn ? "polite" : undefined}>
         {myTurn ? (
           <>
-            <strong>{label}の番</strong>
+            <strong>{selectable ? "あなた" : label}の番</strong>
             <span>{selectable ? "駒を選んでね" : ""}</span>
           </>
         ) : (
@@ -108,6 +109,7 @@ function Hand({
 }
 
 export function Board({ state, myPlayer, onAction, onResign, disabled, playerLabels }: BoardProps<InunekoState, InunekoAction>) {
+  const names = useSeatNames(playerLabels);
   const [selection, setSelection] = useState<Selection>(null);
 
   // オンライン対戦で自分が席1（ねこ）のときは盤を 180° 回して、自分の駒が手前に見えるようにする
@@ -162,18 +164,6 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
   const last = state.lastMove;
   return (
     <div className="inuneko">
-      <Hand
-        state={state}
-        owner={top}
-        rotate={myPlayer === null}
-        piecesUpsideDown={myPlayer !== null}
-        canResign={!disabled && (myPlayer === null || myPlayer === top)}
-        label={playerLabels[top]}
-        selection={selection}
-        selectable={actor === top}
-        onSelect={tapHand}
-        onResign={() => onResign(top)}
-      />
       {/* 盤は残りの高さと幅の両方に収まる大きさにする（スクロールさせない） */}
       <div className="board-area">
       <div className="grid" style={{ gridTemplateColumns: `repeat(${COLS}, minmax(0, 1fr))` }}>
@@ -211,11 +201,23 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
       </div>
       <Hand
         state={state}
+        owner={top}
+        rotate={myPlayer === null}
+        piecesUpsideDown={myPlayer !== null}
+        canResign={!disabled && (myPlayer === null || myPlayer === top)}
+        label={names[top]}
+        selection={selection}
+        selectable={actor === top}
+        onSelect={tapHand}
+        onResign={() => onResign(top)}
+      />
+      <Hand
+        state={state}
         owner={bottom}
         rotate={false}
         piecesUpsideDown={false}
         canResign={!disabled && (myPlayer === null || myPlayer === bottom)}
-        label={playerLabels[bottom]}
+        label={names[bottom]}
         selection={selection}
         selectable={actor === bottom}
         onSelect={tapHand}

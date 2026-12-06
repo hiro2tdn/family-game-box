@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import type { BoardProps } from "../../platform/types";
 import { turnFrame } from "../../platform/ui/GameFrame";
-import { MyBar, PlayerChips } from "../../platform/ui/PlayerPanel";
+import { PlayerInfo } from "../../platform/ui/PlayerPanel";
 import { FACES } from "./art";
 import { canFlip, getTurn, scoresOf, type PairsAction, type PairsState } from "./engine";
 import "./style.css";
@@ -26,7 +26,6 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
   const hint = open.length === 1 ? "もう1枚めくろう" : "カードを1枚めくろう";
   return (
     <div className="pairs">
-      <PlayerChips {...frame} scores={scores} unit="組" />
       <div className="board-area">
         <div className="pr-grid" style={{ gridTemplateColumns: `repeat(${cols}, 1fr)`, width: `min(100cqw, 100cqh * ${(cols * 3) / (rows * 4)})` }}>
           {cards.map((face, i) => {
@@ -57,7 +56,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
           })}
         </div>
       </div>
-      <MyBar
+      <PlayerInfo
         {...frame}
         scores={scores}
         unit="組"

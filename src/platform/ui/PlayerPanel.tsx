@@ -1,11 +1,12 @@
 import type { ReactNode } from "react";
 import { ResignButton } from "./ResignButton";
+import { useSeatNames } from "./seatNames";
 
 /**
- * 3人以上でも使える「遊ぶ人の欄」（順番に操作するゲーム向け）。
- * - 上：ほかの人の小さな札（自分の次の人から番の順に並ぶ）。番の人の札は、席の色でぬって「今の番」の札を付け、
- *   ほかの札は薄くする（4人で呼び名が長くても、だれの番か一目で分かるように）
- * - 下（自分の側）：自分の欄。番の案内・点数・降参ボタン（自分の名前は出さない）
+ * 3人以上でも使える「遊ぶ人の欄」（PlayerInfo）。盤の下にまとめて出す：
+ * - 札の列：みんなの小さな札（自分が先頭、そのあと自分の次の人から番の順）。名前・点数・メモ。
+ *   番の人の札は、席の色でぬって「今の番」の札を付け、ほかの札は薄くする
+ * - その下：番の案内（「あなたの番」と操作の案内、または「〇〇の番です」）と降参ボタン
  * 席の色は共通の seat-c0〜seat-c5（styles.css）。ゲームの絵でも同じ色を使うと、だれのものか分かりやすい
  */
 export interface PlayerPanelProps {
@@ -39,15 +40,18 @@ export function othersInTurnOrder(count: number, me: number | null): number[] {
   return Array.from({ length: count }, (_, i) => (start + 1 + i + count) % count).filter((s) => s !== me);
 }
 
+/** みんなの札：自分が先頭、そのあと自分の次の席から番の順。名前で出す */
 export function PlayerChips({ labels, myPlayer, turn, scores, unit, actors, notes }: Omit<PlayerPanelProps, "hint" | "canResign" | "onResign">) {
+  const names = useSeatNames(labels);
   const active = (s: number) => (actors ? actors.includes(s) : turn === s);
   const tag = actors ? "考え中" : "今の番";
+  const order = myPlayer === null ? othersInTurnOrder(labels.length, null) : [myPlayer, ...othersInTurnOrder(labels.length, myPlayer)];
   return (
     <ul className="player-chips" aria-label="遊ぶ人">
-      {othersInTurnOrder(labels.length, myPlayer).map((s) => (
-        <li key={s} className={`player-chip seat-c${s}` + (active(s) ? " is-turn" : "")}>
+      {order.map((s) => (
+        <li key={s} className={`player-chip seat-c${s}` + (active(s) ? " is-turn" : "") + (s === myPlayer ? " is-me" : "")}>
           <span className="seat-dot" aria-hidden />
-          <span className="player-chip-name">{labels[s]}</span>
+          <span className="player-chip-name">{names[s]}</span>
           {/* 札の上に重ねる小さな札（呼び名が長くて切れても見えるように、呼び名とは別に置く） */}
           {active(s) && <span className="player-chip-turn">{tag}</span>}
           {scores && (
@@ -63,7 +67,9 @@ export function PlayerChips({ labels, myPlayer, turn, scores, unit, actors, note
   );
 }
 
-export function MyBar({ labels, myPlayer, turn, scores, unit, actors, notes, hint, canResign, onResign }: PlayerPanelProps) {
+/** 番の案内と降参ボタンの欄（点数やメモは PlayerChips の自分の札に出る） */
+export function MyBar({ labels, myPlayer, turn, actors, hint, canResign, onResign }: PlayerPanelProps) {
+  const names = useSeatNames(labels);
   if (myPlayer === null) return null;
   const myTurn = actors ? actors.includes(myPlayer) : turn === myPlayer;
   // 待っている間は、だれの番かをその人の色の丸つきで出す
@@ -72,30 +78,29 @@ export function MyBar({ labels, myPlayer, turn, scores, unit, actors, notes, hin
   ) : turn >= 0 ? (
     <b className={`my-bar-waiting seat-c${turn}`}>
       <span className="seat-dot" aria-hidden />
-      {labels[turn]}の番です
+      {names[turn]}の番です
     </b>
   ) : (
     ""
   );
   return (
     <div className={`my-bar seat-c${myPlayer}` + (myTurn ? " is-turn" : "")}>
-      <span className="seat-dot" aria-hidden />
       <span className="my-bar-label" aria-live="polite">
         {/* key：自分の番になるたびに付け直して、「あなたの番」がぽんと出る動きをやり直す */}
-        {/* 自分の名前は出さない（自分の欄なのは分かるので）。待っている間は、だれの番かを大きく出す */}
         <strong key={myTurn ? "turn" : "wait"}>{myTurn ? "あなたの番" : waiting}</strong>
-        <span>
-          {myTurn && hint}
-          {notes?.[myPlayer] && <em className="my-bar-note">{notes[myPlayer]}</em>}
-        </span>
+        {myTurn && hint && <span>{hint}</span>}
       </span>
-      {scores && (
-        <span className="my-bar-score" aria-label={`あなたの点 ${scores[myPlayer]}`}>
-          {scores[myPlayer]}
-          {unit && <small>{unit}</small>}
-        </span>
-      )}
       {canResign && <ResignButton onResign={onResign} />}
+    </div>
+  );
+}
+
+/** 盤の下にまとめる、遊ぶ人の欄（みんなの札＋番の案内と降参） */
+export function PlayerInfo(props: PlayerPanelProps) {
+  return (
+    <div className="player-info">
+      <PlayerChips {...props} />
+      <MyBar {...props} />
     </div>
   );
 }

@@ -1,6 +1,6 @@
 import type { BoardProps } from "../../platform/types";
 import { turnFrame } from "../../platform/ui/GameFrame";
-import { MyBar, PlayerChips } from "../../platform/ui/PlayerPanel";
+import { PlayerInfo } from "../../platform/ui/PlayerPanel";
 import { COLS, countsOf, dropRow, getTurn, ROWS, type ConnectAction, type ConnectState } from "./engine";
 import "./style.css";
 
@@ -12,7 +12,6 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
 
   return (
     <div className="connect">
-      <PlayerChips {...frame} />
       <div className="board-area">
         <div className="cn-board" style={{ gridTemplateColumns: `repeat(${COLS}, 1fr)` }}>
           {Array.from({ length: COLS }, (_, c) => {
@@ -44,7 +43,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
           })}
         </div>
       </div>
-      <MyBar
+      <PlayerInfo
         {...frame}
         hint={`落としたい列をタップ（${counts[myPlayer ?? 0]}個置きました）`}
       />

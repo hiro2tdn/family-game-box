@@ -10,6 +10,7 @@
  * CPU の手は中継役の端末が決めて、人の手と同じく履歴に足して送る。
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { SeatNamesContext } from "../ui/seatNames";
 import { STAMP_ICONS } from "../ui/stamps";
 import type { MemberId } from "../../shared/room-protocol";
 import { useBrowserBack } from "../back";
@@ -1064,6 +1065,7 @@ export function OnlinePlay(props: Props) {
   return (
     <section className="play">
       <div className="play-board" style={seatColorStyle(match.colors)}>
+        <SeatNamesContext.Provider value={labels}>
         <Board
           key={match.session.seed /* 新しいゲーム（「もう一度」も）では画面を作り直し、ゲームの画面が持つ途中の状態を残さない */}
           state={replayed.state}
@@ -1078,6 +1080,7 @@ export function OnlinePlay(props: Props) {
           playerLabels={boardLabels}
           onBusyChange={setBoardBusy}
         />
+        </SeatNamesContext.Provider>
 
         {result && !ended && resultReady && resultOpen && (
           <div className="result" role="dialog" aria-label="結果">

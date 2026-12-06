@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import type { BoardProps } from "../../platform/types";
 import { ResignButton } from "../../platform/ui/ResignButton";
+import { useSeatNames } from "../../platform/ui/seatNames";
 import { countStones, legalMoves, other, SIZE } from "./engine";
 import type { PlayerId, ReversiAction, ReversiState } from "./types";
 import "./style.css";
@@ -32,7 +33,7 @@ function Bar({
     <div className={`rv-bar rv-bar-p${owner}` + (myTurn ? " active" : state.result ? "" : " waiting")}>
       <Stone owner={owner} />
       <span className="rv-label" aria-live={myTurn ? "polite" : undefined}>
-        {myTurn ? <strong>{label}の番</strong> : <strong>{label}</strong>}
+        {myTurn ? <strong>{isMe ? "あなた" : label}の番</strong> : <strong>{label}</strong>}
         <span>
           {state.passed === owner
             ? "置けるところがないのでパス"
@@ -48,7 +49,8 @@ function Bar({
 }
 
 export function Board({ state, myPlayer, onAction, onResign, disabled, playerLabels }: BoardProps<ReversiState, ReversiAction>) {
-  // 自分の欄を手前（下）に。盤は向きを変えない（黒白どちらから見ても同じ形なので、場所の話がしやすい）
+  const names = useSeatNames(playerLabels);
+  // 盤の下に、相手の欄・自分の欄の順にまとめる。盤は向きを変えない（黒白どちらから見ても同じ形なので、場所の話がしやすい）
   const bottom: PlayerId = myPlayer === 1 ? 1 : 0;
   const top = other(bottom);
   const actor: PlayerId | null = disabled
@@ -73,15 +75,6 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
 
   return (
     <div className="reversi">
-      <Bar
-        state={state}
-        owner={top}
-        label={playerLabels[top]}
-        count={counts[top]}
-        isMe={myPlayer === null || myPlayer === top}
-        canResign={!disabled && (myPlayer === null || myPlayer === top)}
-        onResign={() => onResign(top)}
-      />
       <div className="board-area">
         <div className="rv-grid" style={{ gridTemplateColumns: `repeat(${SIZE}, minmax(0, 1fr))` }}>
           {idx.map((r) =>
@@ -115,8 +108,17 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
       </div>
       <Bar
         state={state}
+        owner={top}
+        label={names[top]}
+        count={counts[top]}
+        isMe={myPlayer === null || myPlayer === top}
+        canResign={!disabled && (myPlayer === null || myPlayer === top)}
+        onResign={() => onResign(top)}
+      />
+      <Bar
+        state={state}
         owner={bottom}
-        label={playerLabels[bottom]}
+        label={names[bottom]}
         count={counts[bottom]}
         isMe={myPlayer === null || myPlayer === bottom}
         canResign={!disabled && (myPlayer === null || myPlayer === bottom)}
