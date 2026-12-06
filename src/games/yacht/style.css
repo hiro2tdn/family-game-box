@@ -10,7 +10,6 @@
 .yc-sheet td { min-width: 44px; font-family: var(--display); font-size: 0.9rem; }
 .yc-sheet tr.yc-gap th, .yc-sheet tr.yc-gap td { border-top: 2px solid rgba(38, 50, 79, 0.35); }
 .yc-sheet td.can { background: #fff6d6; cursor: pointer; }
-.yc-sheet td.is-pick { background: #ffe08a; box-shadow: inset 0 0 0 3px var(--ink); }
 .yc-sheet td.is-new { background: #e6f4dd; }
 .yc-preview { color: #b0b6c6; }
 .yc-sheet td.can .yc-preview { color: var(--p0-ink); }
