@@ -1,39 +1,39 @@
-# 色ぬり陣地 仕様書
+# Paint Territory spec
 
-色を選んで陣地を広げる陣取り（2〜4人）。共通の仕様は [../spec.md](../spec.md) を参照。
+Pick colors to expand your territory (2–4 players). Shared spec: [../spec.md](../spec.md).
 
-- モジュール：`src/games/paint/`（id: `paint`）
-- テスト：`tests/paint.test.ts`
+- Module: `src/games/paint/` (id: `paint`)
+- Test: `tests/paint.test.ts`
 
-## 1. ルール
+## 1. Rules
 
-- 盤は色のマス目。大きさは開始オプションで 小（横7×縦9）・中（横9×縦12。既定）・大（横11×縦15）。どれも縦長
-- 色は6色（赤・黄色・きみどり・水色・紫・茶色）。マスの色はシードで決まる
-- みんな盤のすみからスタート（席0＝左下、席1＝右上、席2＝左上、席3＝右下）。スタートのマスの色はみんなちがう色にする。最初から、スタートとつながった同じ色のマスは陣地
-- 自分の番に6色から1色えらぶ。陣地がその色になり、陣地に隣あう同じ色のだれのものでもないマスが陣地にくわわる（つながっていれば、どこまでも）
-- 自分の今の色と、ほかの人の今の色は選べない。ほかの人の陣地は取れない
-- 終わり：だれのものでもないマスがなくなったとき、1位の人にだれも（残りを全部取っても）追いつけなくなったとき、またはだれも陣地を広げられない番が「人数×3」続いたとき
-- 陣地のマスが一番多い人の勝ち（共通の `rankResult`）
+- The board is a grid of colored cells. Size start option: small (7 × 9), medium (9 × 12; default), large (11 × 15), all portrait
+- 6 colors (red, yellow, yellow-green, light blue, purple, brown). Cell colors are decided by the seed
+- Everyone starts in a corner (seat 0 bottom left, 1 top right, 2 top left, 3 bottom right). Start cells all have different colors. From the beginning, same-colored cells connected to the start belong to that territory
+- On your turn pick one of the 6 colors. Your territory becomes that color, and unowned cells of that color adjacent to it join (as far as they connect)
+- You can't pick your own current color or another player's current color. Others' territory can't be taken
+- End: when no unowned cells remain, when nobody can catch the leader (even taking all remaining cells), or when "players × 3" turns in a row expand nobody's territory
+- Most territory cells wins (shared `rankResult`)
 
-## 人数と CPU
+## Players and CPU
 
-- 席の数は2〜4（モジュールの `seats: { min: 2, max: 4 }`）。部屋の人は1〜4人で遊べる。ゲーム選択の「CPU」で入れる CPU の数を選ぶ（基盤の共通の仕組み。[../spec/module.md](../spec/module.md) の 2.1・[../spec/flow.md](../spec/flow.md) の 2.4）
-- 順番（席）は、始めるときにランダムで決まる。席0から順に遊ぶ
-- 遊ぶ人の名前を席の呼び名に使う（`usesNames`）。名前のない席・CPU の席は席の色の名前：席0＝「オレンジ」、席1＝「青」、席2＝「ピンク」、席3＝「緑」
-- 画面の上にほかの人の札、下に自分の欄（番の案内・点数・降参ボタン）。基盤の共通部品 `PlayerPanel`
-- 降参は基盤の共通処理
+- 2–4 seats (`seats: { min: 2, max: 4 }`); 1–4 people in the room can play. The "CPU" field in game select sets how many CPU join (platform feature; [../spec/module.md](../spec/module.md) 2.1, [../spec/flow.md](../spec/flow.md) 2.4)
+- Turn order (seats) is randomized at start; play goes from seat 0
+- Player names are used as seat names (`usesNames`). Unnamed and CPU seats use the seat color name: seat 0 "Orange", 1 "Blue", 2 "Pink", 3 "Green"
+- Other players' chips on top, own area at the bottom (turn guide, score, resign button): shared `PlayerPanel`
+- Resigning is handled by the platform
 
-## 2. データ
+## 2. Data
 
-- 開始オプション：`{ size: "small" | "medium" | "large" }`
-- 状態：並び（cols・rows）、マスごとの色、マスごとの持ち主、席ごとの今の色、席ごとのスタートのマス、番、広げられなかった番の続いた数、直前の操作、終わったか
-- アクション：`{ type: "paint", color }` のみ
+- Start options: `{ size: "small" | "medium" | "large" }`
+- State: layout (cols, rows), color per cell, owner per cell, current color per seat, start cell per seat, turn, consecutive non-expanding turns, last action, ended
+- Action: `{ type: "paint", color }` only
 
-## 3. 画面
+## 3. Screen
 
-- 陣地のマスは白いしまもようを重ね、陣地のさかいめに紺の線。スタートのマスに席の色の丸と呼び名の1文字目
-- 盤の下に6色のボタン。選べる色には「その色で増えるマスの数」を出す。ほかの人の今の色のボタンには、その人の席の色の丸と1文字目を出してえらべなくする
+- Territory cells get a white stripe overlay, with navy lines at territory borders. Start cells show a seat-color circle with the first character of the seat name
+- 6 color buttons below the board. Choosable colors show how many cells that color would add. Buttons for other players' current colors show that player's seat-color circle and initial and are disabled
 
 ## 4. CPU
 
-- 一番多く広がる色。同じなら、陣地の隣に多い色。それも同じならシードで選ぶ
+- The color that expands the most. On ties, the color most common next to its territory; then by seed

@@ -1,47 +1,47 @@
-# サイコロ役作り 仕様書
+# Dice Combos spec
 
-5つのサイコロで役を作り、点を競うゲーム（2〜4人）。共通の仕様は [../spec.md](../spec.md) を参照。
+Make combinations with 5 dice and compete on points (2–4 players). Shared spec: [../spec.md](../spec.md).
 
-- モジュール：`src/games/yacht/`（id: `yacht`）
-- テスト：`tests/yacht.test.ts`
+- Module: `src/games/yacht/` (id: `yacht`)
+- Test: `tests/yacht.test.ts`
 
-## 1. ルール
+## 1. Rules
 
-- 自分の番に5つのサイコロを振る。1回の番に3回までふれる。1回目は全部、2回目からは残すサイコロを選んで、それ以外をふりなおす。目は共通の `dieRoll`（シードと、それまでに振ったサイコロの数で決まる）
-- 振ったら、まだ点をつけていない役を1つ選んで点をつける（役に合わなければ0点）。つけたら次の人
-- 役（12）：
-  - 1の目〜6の目：その目の合計
-  - チョイス：全部の目の合計
-  - 4つ同じ：4つ以上同じ目なら、全部の目の合計
-  - 3つと2つ：3つ同じ目と2つ同じ目（5つ同じもふくむ）なら、全部の目の合計
-  - 4つ並び：4つ続きの目があれば15点
-  - 5つ並び：5つ続きなら30点
-  - 5つ同じ：50点
-- 1〜6の目の合計が63点以上ならボーナス35点
-- みんなの表がうまったら終わり。合計点が一番高い人の勝ち（共通の `rankResult`）
-- 開始オプションはなし
+- On your turn roll 5 dice, up to 3 times per turn: first all, then choose dice to keep and reroll the rest. Values come from the shared `dieRoll` (seed and number of dice rolled so far)
+- After rolling, choose one unused category and score it (0 if it doesn't fit). Then the next player
+- Categories (12):
+  - Ones–Sixes: sum of that face
+  - Choice: sum of all dice
+  - Four of a kind: if 4+ are the same, sum of all dice
+  - Full house: three of one and two of another (five of a kind counts), sum of all dice
+  - Small straight: 4 in a row scores 15
+  - Large straight: 5 in a row scores 30
+  - Yacht (five of a kind): 50
+- Bonus 35 if Ones–Sixes total 63 or more
+- Ends when everyone's sheet is full. Highest total wins (shared `rankResult`)
+- No start options
 
-## 人数と CPU
+## Players and CPU
 
-- 席の数は2〜4（モジュールの `seats: { min: 2, max: 4 }`）。部屋の人は1〜4人で遊べる。ゲーム選択の「CPU」で入れる CPU の数を選ぶ（基盤の共通の仕組み。[../spec/module.md](../spec/module.md) の 2.1・[../spec/flow.md](../spec/flow.md) の 2.4）
-- 順番（席）は、始めるときにランダムで決まる。席0から順に遊ぶ
-- 遊ぶ人の名前を席の呼び名に使う（`usesNames`）。名前のない席・CPU の席は席の色の名前：席0＝「オレンジ」、席1＝「青」、席2＝「ピンク」、席3＝「緑」
-- 画面の上にほかの人の札、下に自分の欄（番の案内・点数・降参ボタン）。基盤の共通部品 `PlayerPanel`
-- 降参は基盤の共通処理（札と欄の数字は合計点）
+- 2–4 seats (`seats: { min: 2, max: 4 }`); 1–4 people in the room can play. The "CPU" field in game select sets how many CPU join (platform feature; [../spec/module.md](../spec/module.md) 2.1, [../spec/flow.md](../spec/flow.md) 2.4)
+- Turn order (seats) is randomized at start; play goes from seat 0
+- Player names are used as seat names (`usesNames`). Unnamed and CPU seats use the seat color name: seat 0 "Orange", 1 "Blue", 2 "Pink", 3 "Green"
+- Other players' chips on top, own area at the bottom (turn guide, score, resign button): shared `PlayerPanel`
+- Resigning is handled by the platform (the number on chips and your area is the total score)
 
-## 2. データ
+## 2. Data
 
-- 状態：シード、振ったサイコロの数、今のサイコロ、この番であと何回ふれるか、点数の表（席×役）、番、直前の操作
-- アクション：`{ type: "roll", hold? }`（hold[i] が true のサイコロは残す）と `{ type: "score", cat }`
+- State: seed, dice rolled so far, current dice, rolls left this turn, score sheet (seat × category), turn, last action
+- Actions: `{ type: "roll", hold? }` (dice with hold[i] true are kept) and `{ type: "score", cat }`
 
-## 3. 画面
+## 3. Screen
 
-- 真ん中に点数の表（役×遊ぶ人。自分の列が左）。番の人の列は見出しに線。ボーナスの欄は、とどくまで「今の合計/63」
-- 自分が振ったあとは、自分の列の空いている欄に、つけられる点をうすく出す。1回タップで、その役に点をつける。ほかの人の番では、その人のつけられる点をうすく出す
-- 下に5つのサイコロ（共通の `Die`）と「振る（あと何回）」。サイコロをタップで「残す」（黄色）
+- Score sheet in the middle (categories × players; your column on the left). The current player's column has a line under its header. The bonus row shows "current total/63" until reached
+- After you roll, empty cells in your column faintly show the score you'd get; one tap scores that category. On others' turns, their possible scores are shown faintly
+- 5 dice at the bottom (shared `Die`) and "Roll (N left)". Tap a die to "keep" it (yellow)
 
 ## 4. CPU
 
-- まだふっていなければふる
-- よい役ができていたら（もうふれなければ必ず）、一番よい役に点をつける。上の6つは「3つそろい」よりよいかで見る
-- そうでなければ、4つ並びがあればそれを、なければ一番多い目を残してふりなおす
+- Roll if it hasn't yet
+- If it has a good combination (always when no rolls are left), score the best category. The upper six are judged against "three of a kind"
+- Otherwise keep a 4-run if it has one, else the most common face, and reroll

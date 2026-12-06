@@ -1,116 +1,115 @@
-# 2人で対戦するゲーム 仕様書
+# 2-player games spec
 
-2人で対戦するゲーム（ゲームの種類「2人で対戦」）をまとめた仕様書。いぬねこ将棋・リバーシも同じ種類に入る（ルールはそれぞれ [inuneko.md](inuneko.md)・[reversi.md](reversi.md)）。部屋・接続・画面の流れは [../spec.md](../spec.md)、
-ゲームを作る共通の道具は [../spec/module.md](../spec/module.md) の 2.1.1 を参照。ルールはどれも `tests/games.test.ts` が自動で確かめる（2席の CPU どうしで最後まで遊ぶ）。
+Spec for 2-player games (category "2-player"). Dog & Cat Shogi and Reversi are in the same category (rules: [inuneko.md](inuneko.md), [reversi.md](reversi.md)). Rooms, connection and screen flow: [../spec.md](../spec.md); shared tools for building games: [../spec/module.md](../spec/module.md) 2.1.1. All rules are checked automatically by `tests/games.test.ts` (two CPUs play each to the end).
 
-- 共通の設定は `src/platform/kit/duo.ts` の `duoRules()`：部屋の1〜2人で遊べて、席は2つ（人が足りない分は CPU）。名前を呼び名に使い、どちらの席になるか（先に動くか）はゲームの最初にランダムで決まる
-- 席の色は、その席の人が選んだ色（[../spec/flow.md](../spec/flow.md) の 2.4）。コマや石は席の色で出す
-- 盤に向きがあるゲーム（はさみ将棋・チェッカー・動物大将・チェス）は、自分のコマが手前（下）に来るように、席1 の人には盤を180度回して見せる
-- 画面は共通の `GameFrame`（上に相手の札、下に自分の欄）。コマは「選んでから、行き先をタップ」。行ける場所には点を出す。最後に動いたところは赤いわく
-- CPU は `searchBest`（ミニマックス＋アルファベータ。何手か先まで読み、状態の点が一番高くなる手。同じ点ならシードで決める）。旗取りは1手だけ見てえらぶ。数当てバトルは、今までの答えに合う数から選ぶ
-- 決まらないまま長く続くゲームは、手数の上限で終わる（そのときの点で勝ち負け。同じなら引き分け）
+- Shared settings: `duoRules()` in `src/platform/kit/duo.ts`: 1–2 people in the room, 2 seats (CPU fills missing). Names are used as seat names; which seat you get (who moves first) is randomized at the start
+- Seat colors are the colors chosen by each seat's person ([../spec/flow.md](../spec/flow.md) 2.4). Pieces and stones use seat colors
+- Games whose board has an orientation (Hasami Shogi, Checkers, Jungle, Chess) rotate the board 180° for seat 1 so your own pieces are nearest (bottom)
+- The screen is the shared `GameFrame` (opponent's chip on top, your area at the bottom). Pieces are moved by "select, then tap the destination". Reachable cells show a dot; the last move has a red frame
+- CPU uses `searchBest` (minimax with alpha-beta; searches a few plies and picks the move with the highest state score, ties by seed). Capture the Flag looks only one move ahead. Number Guess Battle picks among numbers consistent with the answers so far
+- Games that can drag on without a result end at a move limit (decided by score at that point; equal is a draw)
 
 <a id="kabuse"></a>
-## かぶせて三目（`kabuse`）
+## Gobble Tic-Tac-Toe (`kabuse`)
 
-- 3×3 の盤。コマは大・中・小が2個ずつ（手持ち）
-- 自分の番に、手持ちのコマを盤に置くか、盤の上の自分のコマ（一番上のもの）を別のマスへ動かす。どのコマも、自分より小さいこま（どちらのものでも）の上にかぶせられる。同じ大きさや大きいコマの上には置けない
-- 一番上が自分のコマで、縦・横・斜めに3つ並んだら勝ち。コマを動かして下から相手の並びが出てきたら相手の勝ち（自分の並びも同時にできたら自分の勝ち）
-- 60手で決まらないか、相手が動けなければ引き分け
-- 画面：上に相手の手持ち、真ん中に盤、下に自分の手持ち（大きさごとに残りの数）。下になっているコマがあるマスは、重なっている数を小さく出す
-- CPU：3手先まで読む。並びそうな線と、大きいコマの手持ちを数える
+- 3×3 board. Each player has 2 each of large, medium and small pieces (in hand)
+- On your turn, place a piece from hand or move one of your topmost pieces on the board to another cell. Any piece can cover a smaller piece (either player's). It can't go on a same-size or larger piece
+- Three in a row (vertical, horizontal, diagonal) with your piece on top wins. If moving a piece reveals the opponent's line underneath, the opponent wins (if your own line forms at the same time, you win)
+- Draw if undecided after 60 moves or if the opponent can't move
+- Screen: opponent's pieces in hand on top, board in the middle, yours at the bottom (remaining count per size). Cells with covered pieces show the stack count small
+- CPU: 3 plies. Counts potential lines and large pieces in hand
 
 <a id="hasami"></a>
-## はさみ将棋（`hasami`）
+## Hasami Shogi (`hasami`)
 
-- 9×9 の盤。コマは手前の1列に9個ずつ
-- 自分の番に、コマを1つ、縦かよこにまっすぐ何マスでも動かす（ほかのコマはとびこえられない）
-- 動いたあと、相手のコマ（並んだ何こでも）を、縦かよこに自分のコマではさんだら取る。隅の相手のコマは、隣の2マスを自分のコマでふさいだら取る。自分から相手の間に入ったときは取られない
-- 先に相手のコマを5個取った人の勝ち。相手が動けなくなっても勝ち。200手で決まらなければ、取った数の多い人の勝ち（同じなら引き分け）
-- CPU：2手先まで読む。取った数の違いを見る
+- 9×9 board. 9 pieces each on the nearest row
+- On your turn move one piece any distance straight vertically or horizontally (no jumping over pieces)
+- After moving, opponent pieces (any number in a line) sandwiched vertically or horizontally between yours are captured. An opponent piece in a corner is captured by blocking its 2 neighbors. Moving into a gap between opponent pieces doesn't get you captured
+- First to capture 5 wins. Also win if the opponent can't move. Undecided after 200 moves: more captures wins (equal is a draw)
+- CPU: 2 plies. Looks at the capture difference
 
 <a id="checkers"></a>
-## チェッカー（`checkers`）
+## Checkers (`checkers`)
 
-- 8×8 の黒いマスだけを使う。コマは手前の3列に12個ずつ
-- コマは斜め前に1マス進む。斜めの隣の相手のコマをとびこえて、そのむこうの空きマスに行けば取れる。取れるときは必ず取る（取れるコマがあるのに進もうとしたら「取れるコマがあるときは、取ります」）
-- 取ったあと、同じこまでまた取れるときは続けて取る（番は変わらない。ほかのコマは動かせない）
-- 一番奥の列に着いたコマはキング（★）になり、後ろにも進める（キングになったところで、その番は終わり）
-- 相手のコマを全部取るか、動けなくした人の勝ち。160手で決まらなければ、コマの数（キングは2個分）の多い人の勝ち
-- CPU：4手先まで読む。コマの数と、前に進んだぐあいを見る
+- Only the dark squares of an 8×8 board. 12 pieces each on the nearest 3 rows
+- Pieces move one step diagonally forward. Jump over a diagonally adjacent opponent piece to the empty square beyond to capture. Capturing is mandatory (trying to move when a capture exists shows "You must capture when you can")
+- If the same piece can capture again, it continues (the turn doesn't pass; other pieces can't move)
+- A piece reaching the far row becomes a king (★) and can also move backward (becoming a king ends the turn)
+- Capture all opponent pieces or leave them unable to move to win. Undecided after 160 moves: more pieces (kings count 2) wins
+- CPU: 4 plies. Looks at piece count and advancement
 
 <a id="mill"></a>
-## 並べて取る（`mill`）
+## Mill (`mill`)
 
-- ナイン・メンズ・モリス。3重の四角を線でつないだ24の点。コマは9個ずつ（手持ち）
-- 手持ちがあるあいだは、空いている点に1個ずつ置く。手持ちがなくなったら、自分のコマを線でつながったとなりの空いた点へ動かす。自分のコマが3個になったら、どの空いた点へもとべる
-- 線の上（並びは16本）に自分のコマを3つ並べたら、続けて相手のコマを1つ取る（番はそのまま。3つ並んでいるコマは、ほかに取れるコマがないときだけ取れる）
-- 相手のコマ（手持ちを含む）を2個にするか、動けなくした人の勝ち。200手で決まらなければ、コマの多い人の勝ち
-- CPU：3手先まで読む。コマの数と、あと1つで並ぶ線を見る
+- Nine Men's Morris. 24 points on three nested squares joined by lines. 9 pieces each (in hand)
+- While you have pieces in hand, place one per turn on an empty point. Then move your piece along a line to an adjacent empty point. With only 3 pieces left you may fly to any empty point
+- Three of your pieces on a line (16 lines) lets you remove one opponent piece (same turn; pieces in a mill can be removed only if no others can)
+- Reduce the opponent (including pieces in hand) to 2 pieces or leave them unable to move to win. Undecided after 200 moves: more pieces wins
+- CPU: 3 plies. Looks at piece count and lines one piece from complete
 
 <a id="jungle"></a>
-## 動物大将（`jungle`）
+## Jungle (`jungle`)
 
-- 闘獣棋。7×9 の盤。8匹の動物（強さ：ねずみ1・ねこ2・いぬ3・おおかみ4・ひょう5・とら6・ライオン7・ぞう8）。コマには強さの数字と名前を出す
-- 真ん中に川が2つ（3×2マスずつ）。手前の辺の真ん中が自分のすあな（★）、その周りの3マスがわな
-- 動物は縦・横に1マス進む。相手のマスに進むと取れる。取れるのは自分と同じか弱い相手だけ。ねずみはぞうを取れる、ぞうはねずみを取れない
-- 川に入れるのはねずみだけ。川の中と外では取り合えない。ライオンととらは、川をまっすぐとびこえられる（とびこえる川の中にねずみがいたらとべない）
-- 自分のわなに入った相手は、どの強さでも取れる。自分のすあなには入れない
-- 相手のすあなに入ったら勝ち。相手が動けなくなっても勝ち。200手で決まらなければ、残った動物の強さの合計の大きい人の勝ち
-- CPU：3手先まで読む。残った動物と、相手のすあなへの近さを見る
+- Dou Shou Qi. 7×9 board. 8 animals (strength: rat 1, cat 2, dog 3, wolf 4, leopard 5, tiger 6, lion 7, elephant 8). Pieces show strength and name
+- Two rivers in the middle (3×2 cells each). The center of your near edge is your den (★); the 3 cells around it are traps
+- Animals move one cell vertically or horizontally. Moving onto an opponent captures it, only if equal or weaker. The rat can capture the elephant; the elephant can't capture the rat
+- Only the rat can enter rivers. No captures between in-river and out-of-river. Lion and tiger can jump straight across a river (not if a rat is in the river along the way)
+- An opponent in your trap can be captured by any strength. You can't enter your own den
+- Entering the opponent's den wins. Also win if the opponent can't move. Undecided after 200 moves: higher total strength of remaining animals wins
+- CPU: 3 plies. Looks at remaining animals and closeness to the opponent's den
 
 <a id="hex"></a>
-## つなぎ橋（`hex`）
+## Hex (`hex`)
 
-- ヘックス。7×7 のひし形に並んだ六角形のマス（画面ではひし形を縦に置く）
-- 自分の番に、空いているマスに石を1つ置く
-- 席0 は右上と左下の辺、席1 は左上と右下の辺の担当（辺の線を席の色で出す）。担当の辺どうしを、隣あう自分の石でつないだら勝ち。引き分けはない。つないだ石は色を変えて出す
-- 札と自分の欄には、つながるまでにあといくつ石がいるか（相手の石は通れないとして数える）を出す
-- CPU：最初は真ん中。そのあとは2手先まで読み、「相手があといくつ」−「自分があといくつ」が大きくなる手
+- Hex. Hexagonal cells in a 7×7 rhombus (displayed upright)
+- On your turn place one stone on an empty cell
+- Seat 0 owns the top-right and bottom-left edges, seat 1 the top-left and bottom-right (edge lines in seat colors). Connecting your two edges with adjacent stones wins. No draws. The connecting stones change color
+- Chips and your area show how many more stones are needed to connect (opponent stones count as impassable)
+- CPU: the center first. Then 2 plies, maximizing "opponent's stones needed − own stones needed"
 
 <a id="chess"></a>
-## チェス（`chess`）
+## Chess (`chess`)
 
-- 8×8 の盤。コマはキング・クイーン・ルーク・ビショップ・ナイト・ポーン（ふつうのチェスの並び）。コマの絵はオリジナル（席の色）。先に動くのは席0（盤の下側）
-- コマの動きはふつうのチェスと同じ。キャスリング（キングとルークが動いていない、間が空いている、キングがチェックされていなくて通るマスもねらわれていない）とアンパッサンもできる。一番奥に着いたポーンはクイーンになる（ほかのコマは選ばない）
-- 自分のキングがねらわれる手は指せない（指そうとしたら「キングがねらわれてしまうので、動けません」）。チェックのときは、キングのマスを赤くし「チェック！」と出す
-- チェックメイトで勝ち。ステイルメイト（チェックされていないのに動ける手がない）と、どちらも詰ませられない（キングだけ、またはキングとビショップかナイト1つだけ）は引き分け。300手（2人合わせて）で決まらなければ、残ったコマの点（クイーン9・ルーク5・ビショップとナイト3・ポーン1）の多い人の勝ち（同じなら引き分け）
-- 札と自分の欄には、残ったコマの点を出す。行けるマスには点、取れる相手のコマには丸いわくを出す
-- CPU：3手先まで読む。コマの点と、真ん中へのききぐあい・ポーンの進みぐあいを見る
+- 8×8 board. King, queen, rook, bishop, knight, pawn in the standard setup. Original piece pictures (seat colors). Seat 0 (board bottom) moves first
+- Standard moves, including castling (king and rook unmoved, squares between empty, king not in check and not passing through attacked squares) and en passant. A pawn reaching the far rank becomes a queen (no other choice)
+- Moves leaving your king attacked are illegal (trying shows "You can't move: your king would be attacked"). In check, the king's square turns red and "Check!" appears
+- Checkmate wins. Stalemate (no legal move while not in check) and insufficient material (king alone, or king with one bishop or knight) are draws. Undecided after 300 moves (both sides combined): higher remaining material (queen 9, rook 5, bishop/knight 3, pawn 1) wins (equal is a draw)
+- Chips and your area show remaining material. Reachable squares show a dot; capturable opponent pieces a round frame
+- CPU: 3 plies. Looks at material, center control and pawn advancement
 
 <a id="wolf"></a>
-## おおかみとひつじ（`wolf`）
+## Wolf and Sheep (`wolf`)
 
-- 8×8 の黒いマスだけを使う。席0 はひつじ（4匹。一番下の列）、席1 はおおかみ（1匹。一番上の列）。どちらになるかはランダム。先に動くのはおおかみ
-- ひつじは斜め前（上）にだけ、おおかみは斜めのどちらへも1マス進む。取ることも、とびこえることもない。ひつじとおおかみはオリジナルの絵（席の色の丸の上）
-- おおかみが一番下の列に着いたらおおかみの勝ち。おおかみが動けなくなったらひつじの勝ち。ひつじが動けなくなったらおおかみの勝ち
-- 盤は回さない（ひつじが下）。おおかみの人は、コマを選ばずに行き先をタップするだけ
-- CPU：ひつじは6手、おおかみは5手先まで読む。おおかみが下まで行く近さと、動けるマスの数を見る
+- Only the dark squares of an 8×8 board. Seat 0 is the sheep (4, bottom row), seat 1 the wolf (1, top row). Which you get is random. The wolf moves first
+- Sheep move one step diagonally forward (up) only; the wolf one step diagonally in any direction. No capturing or jumping. Sheep and wolf are original pictures (on seat-color circles)
+- The wolf wins by reaching the bottom row. The sheep win if the wolf can't move. The wolf wins if the sheep can't move
+- The board isn't rotated (sheep at the bottom). The wolf player just taps the destination without selecting
+- CPU: sheep 6 plies, wolf 5. Looks at how close the wolf is to the bottom and its number of moves
 
 <a id="ultimate"></a>
-## スーパーまるばつ（`ultimate`）
+## Ultimate Tic-Tac-Toe (`ultimate`)
 
-- 大きな 3×3 の盤の各マスに、小さな 3×3 のまるばつ。席0 は〇、席1 は×（席の色）
-- 小さなまるばつで3つ並べたら、そのマスを取る（大きく〇か×を重ねて出す）。うまったのにならばなければ、だれのものでもない
-- 打ったマスの小さな盤の中の場所が、次の人が打つ小さな盤になる（光って出す）。そこがもう決まっていたら、まだ決まっていないどこにでも打てる
-- 大きな盤で3つ並べたら勝ち。全部決まってもならばなければ、取ったマスの多い人の勝ち（同じなら引き分け）
-- CPU：2〜3手先まで読む。大きな盤と小さな盤の、並びそうな線を見る。相手をどこでも打てるようにする手はさける
+- A big 3×3 board with a small 3×3 tic-tac-toe in each cell. Seat 0 is ○, seat 1 is × (seat colors)
+- Three in a row in a small board takes that cell (a big ○ or × overlays it). A full small board without a line belongs to nobody
+- The position you play within a small board decides the small board the next player must play in (highlighted). If it's already decided, they may play anywhere undecided
+- Three in a row on the big board wins. If all are decided without a line, more cells wins (equal is a draw)
+- CPU: 2–3 plies. Looks at potential lines on big and small boards; avoids moves that let the opponent play anywhere
 
 <a id="numbers"></a>
-## 数当てバトル（`numbers`）
+## Number Guess Battle (`numbers`)
 
-- ヒット・アンド・ブロー。最初に2人とも同時に、1〜9の違う数字3つの秘密の数を決める（相手には見えない。相手の札には「決めた」「考え中」）
-- 2人とも決めたら、席0 から順番に、相手の秘密の数をよそうする。数字も場所も合っていれば「ヒット」、数字だけ合っていれば「ブロー」の数が出る。自分のよそうと相手のよそうを、左右に並べて出す
-- 3ヒットで当たり。2人のよそうの回数がそろったところで決める：片方だけ当てていればその人の勝ち、2人とも当てていれば引き分け（あとの人にも同じ回数のチャンスがある）。12回ずつで当たらなければ引き分け
-- 結果の詳しい記録に、2人の秘密の数を出す
-- CPU：秘密の数はランダム。よそうは、今までの答えに合う数からランダムに選ぶ
+- Hit and Blow. First both players simultaneously choose a secret number of 3 different digits 1–9 (hidden from the opponent; the opponent's chip shows "Decided" / "Thinking")
+- Once both have chosen, starting from seat 0 they take turns guessing the opponent's number. Correct digit and place counts as a "hit", correct digit only as a "blow". Your guesses and the opponent's are shown side by side
+- 3 hits is correct. Decided when both have guessed the same number of times: if only one is correct they win; if both are correct it's a draw (the second player gets the same number of chances). Neither correct after 12 each is a draw
+- Result details show both secret numbers
+- CPU: random secret number. Guesses randomly among numbers consistent with answers so far
 
 <a id="flags"></a>
-## 旗取り（`flags`）
+## Capture the Flag (`flags`)
 
-- バトルライン風のカードゲーム。カードは4つのマーク×1〜10 の40枚（山はシードでまぜる）。手札は6枚。5本のはたが並ぶ
-- 自分の番に、手札を1枚、まだ取られていないはたの自分の側（3枚まで）に出し、山から1枚ひく。出せるところがないときはパス
-- はたの両側に3枚ずつそろったら、役の強いほうがはたを取る。役は強い順に「マークのれんばん」「同じ数」「同じマーク」「れんばん」「ばらばら」。同じ役なら数の合計、それも同じなら先に3枚そろえたほう
-- 先に3本取った人の勝ち（5本全部決まったら多いほう。2人とも出せなくなったら多いほう、同じなら引き分け）
-- 画面：はたごとに、上に相手のカード、真ん中にはた（取った人の色）、下に自分のカード。3枚そろうと役の名前を出す。下に自分の手札。カードを選んでから、出すはたをタップ
-- CPU：1手だけ見る。そろいそうな役（同じマーク・近い数・同じ数）と、相手とのくらべで点をつける
+- A Battle Line–style card game. 40 cards: 4 suits × 1–10 (deck shuffled by seed). Hands of 6. 5 flags in a row
+- On your turn play one card on your side (up to 3) of an untaken flag and draw one. Pass if you can't play
+- When both sides of a flag have 3 cards, the stronger formation takes it. Strongest first: "straight flush", "three of a kind", "flush", "straight", "high". Equal formations compare sums, then whoever completed 3 cards first
+- First to take 3 flags wins (if all 5 are decided, more flags; if neither can play, more flags, equal is a draw)
+- Screen: per flag, opponent's cards on top, the flag in the middle (taker's color), your cards below. Completing 3 cards shows the formation name. Your hand at the bottom. Select a card, then tap the flag
+- CPU: looks one move ahead. Scores likely formations (same suit, close numbers, same number) and the comparison with the opponent

@@ -1,68 +1,68 @@
-# いぬねこ将棋 仕様書
+# Dog & Cat Shogi spec
 
-ファミリーゲームボックスの第1弾ゲーム。部屋・接続・画面の流れなど、ゲームに共通する仕様は [../spec.md](../spec.md) を参照。
+Family Game Box's first game. Shared spec (rooms, connection, screen flow): [../spec.md](../spec.md).
 
-- モジュール：`src/games/inuneko/`（id: `inuneko`）
-- テスト：`tests/inuneko.test.ts`
+- Module: `src/games/inuneko/` (id: `inuneko`)
+- Test: `tests/inuneko.test.ts`
 
-## 1. 基本ルール
+## 1. Basic rules
 
-- 盤面は 3×4 マス（横3列×縦4段）
-- 各プレイヤーは駒4枚で開始する。初期配置は、自陣1段目に左から斜め駒・王・縦横駒、王の前（2段目中央）に子駒（相手から見て同じ並び）
-- 手番に、自分の駒を1つ動かすか、持ち駒を空きマスに打つ
-- 相手の駒のあるマスへ動くと、その駒を取って自分の持ち駒になる
-- 取った駒を打つときは未成りの状態で打つ。相手陣1段目に打ってもよく、打った駒は成らない（動けない駒になってもよい）
-- 子駒は移動して相手陣1段目に入ると必ず成長駒に成長する（駒を取りながら入っても成長する）
-- 勝利条件は次の2つ
-  - 相手の王駒を取る（キャッチ）
-  - 自分の王駒を相手陣の1段目へ進め、次の相手の手番で取られなければ勝ち（トライ）
-- ゲームの前（ゲーム選択）でどちらが先に指すかを選ぶ：いぬが先手／ねこが先手／ランダム。既定はランダム
-- 同じ並び（駒の置き場所・持ち駒・番が全て同じ）が3回現れたら引き分け（画面では「同じ並びが3回現れました」）
-- 反則は設けない。同じ列に子駒を2枚置ける、王駒を取られる場所へ動かせる（取られたら負け）等
+- 3×4 board (3 columns × 4 rows)
+- Each player starts with 4 pieces. Setup: on your first row from the left, diagonal piece, king, straight piece; the pup in front of the king (center of row 2) (mirrored for the opponent)
+- On your turn, move one of your pieces or drop a piece in hand onto an empty cell
+- Moving onto an opponent's piece captures it into your hand
+- Captured pieces are dropped unpromoted. They may be dropped on the opponent's first row and don't promote (even if they can't move)
+- A pup moving into the opponent's first row always promotes to a grown piece (also when capturing)
+- Two ways to win
+  - Capture the opponent's king (catch)
+  - Move your king to the opponent's first row and not have it captured on the opponent's next turn (try)
+- Before the game (game select), choose who moves first: dog first / cat first / random. Default random
+- If the same position (piece placement, pieces in hand and turn all identical) occurs 3 times, it's a draw (screen: "The same position appeared 3 times")
+- No illegal-move rules: two pups in one column are allowed, the king may move into capture (and loses if captured), etc.
 
-## 2. 駒の定義（データ駆動）
+## 2. Piece definitions (data-driven)
 
-駒はコードに直書きせず、設定ファイル（JSON等）で定義し、エンジンは定義を読むだけにする。
-駒の追加・変更が設定ファイルの編集だけで完結する構造にすること。
+Pieces aren't hard-coded; they're defined in a config file (JSON) and the engine only reads the definitions.
+Adding or changing pieces must take only editing the config file.
 
-定義ファイルは `src/games/inuneko/pieces.json`。定義項目：
-- id（識別子。役割を表す：king / diagonal / straight / pup / grown）
-- looks（チームごとの見た目。[いぬ, ねこ] の順に name（表示名）と icon（駒の絵の名前。`src/games/inuneko/art.ts` の `PIECE_ART` のキー））
-- isKing（王駒かどうか。キャッチ・トライの対象になる）
-- moves（動ける方向の一覧。自分の向きを基準とした相対方向 N/NE/E/SE/S/SW/W/NW。N が前）
-- promotesTo（成り先の駒id。なければ null）
+Definition file: `src/games/inuneko/pieces.json`. Fields:
+- id (identifier, the role: king / diagonal / straight / pup / grown)
+- looks (per-team look, in [dog, cat] order: name (display name) and icon (picture name; a key of `PIECE_ART` in `src/games/inuneko/art.ts`))
+- isKing (whether it's the king; target of catch and try)
+- moves (list of movable directions relative to the piece's facing: N/NE/E/SE/S/SW/W/NW; N is forward)
+- promotesTo (id of the promoted piece, or null)
 
-チーム名も定義ファイルに持つ（teams）。テーマは「いぬ対ねこ」。席0がいぬチーム、席1がねこチームで、同じ役割の駒を犬種・猫種で描き分ける。どの人がどちらのチームになるか、どちらが先に指すかは、ゲーム選択で選ぶ。
-取った駒は、取った側のチームの見た目に変わって持ち駒になる（ルール上は役割が同じ駒のまま）。
+Team names are also in the file (teams). The theme is "dogs vs cats". Seat 0 is the dog team, seat 1 the cat team; pieces of the same role are drawn as different dog and cat breeds. Who is on which team and who moves first are chosen in game select.
+A captured piece changes to the capturing team's look when it goes into hand (its role is unchanged).
 
-| 役割（id） | 動き | いぬ | ねこ |
+| Role (id) | Moves | Dog | Cat |
 |---|---|---|---|
-| 王（king） | 全8方向に1マス | むぎお（アプリコットのマルプー。うちの犬） | メインクーン |
-| 斜め駒（diagonal） | 斜め4方向に1マス | プードル | シャム |
-| 縦横駒（straight） | 縦横4方向に1マス | ダックス | ボンベイ |
-| 子駒（pup） | 前に1マス。相手陣1段目で成長駒になる | 豆柴 | マンチカン |
-| 成長駒（grown） | 斜め後ろ以外の6方向に1マス | 柴犬 | ラグドール |
+| King (king) | 1 step in all 8 directions | Mugio (apricot Maltipoo; our dog) | Maine Coon |
+| Diagonal (diagonal) | 1 step in the 4 diagonals | Poodle | Siamese |
+| Straight (straight) | 1 step in the 4 orthogonals | Dachshund | Bombay |
+| Pup (pup) | 1 step forward; becomes grown on the opponent's first row | Shiba puppy | Munchkin |
+| Grown (grown) | 1 step in 6 directions (not diagonally back) | Shiba Inu | Ragdoll |
 
-駒の表示：
-- 角の丸い四角。相手の駒は上下逆さに表示する（文字の向きでどちらの駒か分かる）
-- 縁の色でチームを示す（いぬは琥珀、ねこは青）
-- 動ける方向を、駒の縁に外向きの三角で示す（`moves` から描く）
-- 犬種・猫種の絵と名前を表示する。絵はすべてオリジナル（むぎお・豆柴・マンチカンは家族のキャラクター `src/characters/`、ほかは `src/games/inuneko/art/`）。成長駒は名前を朱色にする
-- 画面上の呼び名は「先手・後手」ではなく「いぬ・ねこ」（モジュールの playerNames）
-- 動かせるマスには灰色の丸を出す（相手の駒があるマスも同じ丸）
-- 選んだ駒は、マスを黄色にし、駒に黄色の輪を付ける（駒の大きさは変えない）
+Piece display:
+- Rounded squares. Opponent pieces are shown upside down (the text direction shows whose piece it is)
+- Rim color shows the team (dog amber, cat blue)
+- Movable directions are shown as outward triangles on the rim (drawn from `moves`)
+- Shows the breed picture and name. All pictures are original (Mugio, Shiba puppy, Munchkin are the family characters in `src/characters/`; others in `src/games/inuneko/art/`). Grown pieces have their name in vermilion
+- On-screen side names are "Dog"/"Cat", not "first/second" (module playerNames)
+- Movable cells show a gray dot (also on cells with an opponent's piece)
+- The selected piece's cell turns yellow and the piece gets a yellow ring (piece size unchanged)
 
-盤と画面：
-- 盤は畳のマス（全マス同じ色）に紺の縁
-- 自分のチームが手前になる向きで表示する。相手の駒と持ち駒は上下逆さに描く。手番・降参はそれぞれの持ち駒欄に出す
+Board and screen:
+- Tatami cells (all the same color) with a navy rim
+- Shown with your own team nearest. Opponent pieces and pieces in hand are drawn upside down. Turn and resign appear in each side's hand area
 
-## 3. 一人で遊ぶ（CPU）
+## 3. Playing alone (CPU)
 
-- 部屋に1人のときは、もう一方のチームを CPU が受け持つ（モジュールの `seats: 2` と `cpuAction`。CPU は `src/games/inuneko/cpu.ts`）
-- 自分のチームと先手は、2人のときと同じくゲーム選択で選ぶ
-- CPU の強さ：簡単なゲームなりの一番強い CPU にする。ただし考えすぎないよう、1手で読む局面の数に上限（4万）を設ける（スマホでも1手あたり一瞬〜1秒弱）。上限は時間ではなく局面の数なので、同じ局面なら端末の速さによらず同じ手になる
-- CPU の考え方：共通の先読み（`src/platform/search.ts`。αβ法を1手ずつ深くしながら、上限まで読む）を使う。一度読んだ局面は覚えておいて読み直さず（置換表）、読みの終わりで駒の取り合いの途中なら、落ち着くまで読み足す（静止探索）。およそ6〜10手先まで読める
-- 勝ち・負けが読み切れたら、早く勝てる手（負けるなら、できるだけ長引く手）を選ぶ。同じ局面3回の引き分けも読みに入れる
-- 局面の点：盤の駒と持ち駒の価値、王の前進ぐあい、駒の動ける先の数。駒の価値は、縦横駒 50、斜め駒 30、成長駒 40、子駒 10（持ち駒はその8割）
-- 速く読むため、CPU の中では軽い盤（数の配列）に置き換えて読む。ルールはエンジンと同じであることをテストで確かめる
-- 同じくらいよい手が複数あるときは、シード（ゲームのシードと手数から作る）で選ぶ
+- With 1 person in the room, the CPU takes the other team (module `seats: 2` and `cpuAction`; CPU in `src/games/inuneko/cpu.ts`)
+- Your team and the first player are chosen in game select, as with 2 people
+- CPU strength: the strongest reasonable for a simple game, but capped at 40,000 positions searched per move (an instant to under 1s per move on a phone). The cap is a position count, not time, so the same position gives the same move regardless of device speed
+- CPU thinking: the shared search (`src/platform/search.ts`; iterative-deepening alpha-beta up to the cap). Positions already searched are remembered (transposition table), and if a capture exchange is in progress at the search horizon it keeps searching until quiet (quiescence search). Reaches about 6–10 plies
+- When a win or loss is proven, it picks the fastest win (or, if losing, the longest delay). Threefold-repetition draws are included in the search
+- Evaluation: value of pieces on board and in hand, king advancement, and number of reachable cells. Piece values: straight 50, diagonal 30, grown 40, pup 10 (pieces in hand 80% of that)
+- For speed, the CPU searches on a lightweight board (an array of numbers). Tests confirm its rules match the engine
+- Among equally good moves, it chooses by seed (made from the game seed and move count)

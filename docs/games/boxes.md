@@ -1,51 +1,50 @@
-# 箱取り 仕様書
+# Boxes spec
 
-ファミリーゲームボックスの第4弾ゲーム。2〜4人で順番に遊ぶ。部屋・接続・画面の流れなど、ゲームに共通する仕様は [../spec.md](../spec.md) を参照。
+Family Game Box's fourth game. 2–4 players take turns. Shared spec (rooms, connection, screen flow): [../spec.md](../spec.md).
 
-- モジュール：`src/games/boxes/`（id: `boxes`）
-- テスト：`tests/boxes.test.ts`
+- Module: `src/games/boxes/` (id: `boxes`)
+- Test: `tests/boxes.test.ts`
 
-## 1. 基本ルール
+## 1. Basic rules
 
-- 盤は点が格子に並んだもの。点と点の間（縦・横）に線を引ける。盤はスマホの縦長の画面に合わせて、どれも縦長。大きさは開始オプションで 小（横3×縦4、箱12個）・中（横4×縦6、箱24個）・大（横5×縦7、箱35個）（既定は中）
-- 順番に、まだ引いていない線を1本引く
-- 線を引いて、箱（1マス）の4辺がそろったら、その箱は引いた人のもの。1本で2つの箱がそろったら2つとも取る
-- 箱を1つでも取ったら、続けて同じ人がもう1本引く。取れなかったら次の人の番
-- 全部の箱が取られたら終わり。箱の数が一番多い人の勝ち
-  - 1位が1人なら、その人の勝ち
-  - 1位が何人かいるときは、その人たちみんなの勝ち（`winners`）
-  - 全員が同じ数なら引き分け
-- 終わりの理由は「箱の数（全部で24個）」。詳しい記録（`details`）に順位・呼び名・箱の数を1人1行で出す
-- 降参は基盤の共通処理（2人なら相手の勝ち、3人以上なら降参した人以外の全員の勝ち）
+- The board is a grid of dots; lines can be drawn between adjacent dots (vertical/horizontal). All boards are portrait to fit a phone. Size start option: small (3 × 4, 12 boxes), medium (4 × 6, 24 boxes), large (5 × 7, 35 boxes) (default medium)
+- Players take turns drawing one undrawn line
+- When a line completes all 4 sides of a box, the drawer takes it. Completing 2 boxes with one line takes both
+- Taking at least one box means the same player draws again; otherwise the turn passes
+- Ends when all boxes are taken. Most boxes wins
+  - A single leader wins
+  - Tied leaders all win (`winners`)
+  - All equal is a draw
+- The end reason is "box counts (24 in total)". Details (`details`) list rank, name and box count, one player per line
+- Resigning is handled by the platform (with 2 the opponent wins; with 3+ everyone but the resigner wins)
 
-## 2. 人数と CPU
+## 2. Players and CPU
 
-- 席の数は2〜4（モジュールの `seats: { min: 2, max: 4 }`）。部屋の人は1〜4人で遊べる
-- ゲーム選択の「CPU」で入れる CPU の数を選ぶ（基盤の共通の仕組み。[../spec/module.md](../spec/module.md) の 2.1・[../spec/flow.md](../spec/flow.md) の 2.4）。人＋CPU が席の数になる。一人のときは CPU が1人以上
-- 順番（席）は、始めるときにランダムで決まる（人も CPU も、どの席にもなりうる）。席0から順に線を引く
-- 遊ぶ人の名前を席の呼び名に使う（`usesNames`）。名前のない席・CPU の席は席の色の名前（`playerNames`）：席0＝「オレンジ」、席1＝「青」、席2＝「ピンク」、席3＝「緑」
+- 2–4 seats (`seats: { min: 2, max: 4 }`); 1–4 people in the room can play
+- The "CPU" field in game select sets how many CPU join (platform feature; [../spec/module.md](../spec/module.md) 2.1, [../spec/flow.md](../spec/flow.md) 2.4). People + CPU = seats. Alone, at least 1 CPU
+- Turn order (seats) is randomized at start (people and CPU may get any seat). Lines are drawn from seat 0 in order
+- Player names are used as seat names (`usesNames`). Unnamed and CPU seats use the seat color name (`playerNames`): seat 0 "Orange", 1 "Blue", 2 "Pink", 3 "Green"
 
-## 3. データ
+## 3. Data
 
-- 開始オプション：`{ size: "small" | "medium" | "large" }`（大きさごとの、横・縦の箱の数は `engine.ts` の `GRIDS`）。知らない値（前の版の数の大きさなど）は中にする
-- 状態は、横の箱の数（`cols`）とたての箱の数（`rows`）を持つ
-- 状態：盤の大きさ（cols・rows）、席の数、席ごとの呼び名、線ごとの引いた席（まだなら -1）、箱ごとの取った席（まだなら -1）、次の番の席、直前の操作（引いた線・引いた席・取ったはこ）
-- 線の番号：横線が先（行×cols＋列）、続いてたて線（横線の数＋行×(cols＋1)＋列）
-- アクション：`{ type: "line", line: 線の番号 }` のみ。番でない人・引いてある線・ない線はモジュールが弾く
-- 乱数は使わない（順番は基盤が席を決めるときにシードから決める）
+- Start options: `{ size: "small" | "medium" | "large" }` (boxes across/down per size: `GRIDS` in `engine.ts`). Unknown values (e.g. numeric sizes from an older version) become medium
+- State: board size (cols, rows), seat count, name per seat, drawer seat per line (-1 if undrawn), owner seat per box (-1 if untaken), next seat, last action (line drawn, drawer, boxes taken)
+- Line numbering: horizontal lines first (row × cols + col), then vertical lines (horizontal count + row × (cols + 1) + col)
+- Action: `{ type: "line", line }` only. The module rejects moves out of turn, already drawn lines and nonexistent lines
+- No randomness (turn order comes from the seed when the platform assigns seats)
 
-## 4. 画面
+## 4. Screen
 
-- 上にほかの人の小さな札（自分の次の人から順番に。呼び名・箱の数。番の人は枠で目立たせる）、真ん中に盤、下に自分の欄（「あなたの番」か「〇〇の番です」・箱の数・降参ボタン）。札と欄は基盤の共通部品（`src/platform/ui/PlayerPanel.tsx`）
-- 盤は白い紙に紺の点。盤の縦横の比のまま、残りの幅と高さに収まる一番大きな大きさで出す。まだ引いていない線は薄い点線、引いた線は引いた人の席の色（基盤の共通の席の色 `--seat0`〜`--seat3`）
-- 取ったはこは、取った人の席の色でぬり、呼び名の1文字目を出す（色だけでなく文字でも分かるように）
-- 自分の番では、線を1回タップするとすぐ引く（自分の欄に「引きたい線をタップ」）。点の近くは縦と横の線のタップの範囲が重ならないよう、範囲の両はしを少し短くしている
-- 直前に引いた線と、それで取ったはこには短い動きを付ける
+- Small chips of other players on top (in turn order starting after you; name and box count; the current player framed), the board in the middle, your area at the bottom ("Your turn" or "X's turn", box count, resign button). Chips and area are the shared `src/platform/ui/PlayerPanel.tsx`
+- Navy dots on white paper. The board keeps its aspect ratio at the largest size fitting the remaining width and height. Undrawn lines are faint dotted lines; drawn lines use the drawer's seat color (shared `--seat0`–`--seat3`)
+- Taken boxes are filled with the taker's seat color and show the first character of their name (recognizable by text, not just color)
+- On your turn, a single tap on a line draws it (your area says "Tap the line to draw"). Near dots, both ends of each tap area are shortened slightly so vertical and horizontal tap areas don't overlap
+- The last drawn line and boxes it took get a short animation
 
 ## 5. CPU
 
-- CPU は `src/games/boxes/cpu.ts`（モジュールの `cpuAction`）
-- 1. 箱を閉じられる線があれば引く
-- 2. なければ、3辺目を作らない（次の人に箱を渡さない）線から選ぶ
-- 3. それもなければ、次の人が続けて取れるはこが一番少なくなる線を選ぶ
-- 同じくらいよい線が複数あるときは、シード（ゲームのシードと手数から作る）で選ぶ
+- CPU in `src/games/boxes/cpu.ts` (module `cpuAction`)
+- 1. Draw a line that closes a box if any
+- 2. Otherwise choose among lines that don't make a third side (don't hand a box to the next player)
+- 3. Otherwise choose the line that lets the next player take the fewest boxes in a row
+- Among equally good lines, choose by seed (made from the game seed and move count)

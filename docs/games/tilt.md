@@ -1,119 +1,119 @@
-# ころころレース 仕様書
+# Rolling Race spec
 
-ファミリーゲームボックスのゲーム。部屋・接続・画面の流れなど、ゲームに共通する仕様は [../spec.md](../spec.md) を参照。
+A Family Game Box game. Shared spec (rooms, connection, screen flow): [../spec.md](../spec.md).
 
-- モジュール：`src/games/tilt/`（id: `tilt`）
-- テスト：`tests/tilt.test.ts`
+- Module: `src/games/tilt/` (id: `tilt`)
+- Test: `tests/tilt.test.ts`
 
-## 1. あらすじと勝ち負け
+## 1. Overview and winning
 
-スマホを地面と水平に持って傾け、ボールを転がすレース。森の中のひとまわりの道を走り、ダッシュ板・氷・くいなどのギミックや、「？」の箱でもらえるアイテム（ダッシュ・うんち・かみなり）を使って、**一番先に3周した人の勝ち**。
+A race where you hold the phone level with the ground and tilt it to roll a ball. Run a loop road through a forest, using gimmicks like dash pads, ice and posts, and items from "?" boxes (dash, poop, lightning). **First to complete 3 laps wins.**
 
-- 1〜4人。みんな同じコースで、同時によーいドン（番はない）
-- 1人ならタイムアタック（3周したら「3周 ○秒でゴール！」）
-- 降参はない。CPU もない
-- 遊ぶ人の名前を使う（`usesNames`）。名前がない人は部屋の既定の動物の名前
+- 1–4 players. Same course, everyone starts at once (no turns)
+- Alone it's a time attack (after 3 laps: "Finished 3 laps in N seconds!")
+- No resigning. No CPU
+- Uses player names (`usesNames`). People without a name use the room's default animal name
 
-## 2. コース（森の中のひとまわりの道とギミック）
+## 2. Courses (a loop road through a forest, with gimmicks)
 
-- 横の幅を 1、縦を 1.5 とした長方形の中を、ひとまわりする道（輪）。道の周りは草むらで、**ボールの中心が道からはみ出すと、とても遅くなる**（落ちたりやり直したりはしない）。草むらは道のふちから 0.045 の帯だけで、その外は森（入れない。はね返る）。森があるので、輪の内側を突っ切って近回りすることはできない
-- コースは決まった3つ（開始オプションで選ぶ。既定ははらっぱ）。コースごとに道の形・道幅・ギミックが違い、ギミックはコースに1種類だけ（`COURSES`）。いつ遊んでも、どの端末でも同じコースになる（シードは使わない）
+- A loop road inside a rectangle of width 1 and height 1.5. Grass surrounds the road; **when the ball's center leaves the road it becomes very slow** (no falling or restarting). The grass is only a 0.045 band from the road edge; beyond it is forest (impassable; the ball bounces). The forest prevents shortcuts across the inside of the loop
+- 3 fixed courses (chosen by start option; default Meadow). Each course has its own road shape, road width and gimmicks, with exactly one gimmick type per course (`COURSES`). The same course on every play and every device (no seed)
 
-| コース | ひとこと | 道幅 | ギミック | アイテムの箱 |
+| Course | Summary | Road width | Gimmick | Item boxes |
 |---|---|---|---|---|
-| はらっぱ（既定） | 広い道に、ダッシュ板がたくさん | 0.19 | ダッシュ板 6 | 2か所（4個） |
-| 氷の湖 | つるつるの氷で、曲がれずにすべる | 0.17 | 氷 4か所（カーブにかかる所） | 2か所（4個） |
-| くいの森 | せまい道に、じゃまなくいがいっぱい | 0.13 | くい 11 | 2か所（4個） |
+| Meadow (default) | Wide road with lots of dash pads | 0.19 | 6 dash pads | 2 spots (4 boxes) |
+| Ice Lake | Slippery ice: you slide without turning | 0.17 | 4 ice patches (on curves) | 2 spots (4 boxes) |
+| Post Forest | Narrow road full of posts in the way | 0.13 | 11 posts | 2 spots (4 boxes) |
 
-- 道の形：コースごとに決めた点をなめらかな曲線（Catmull-Rom）でつなぎ、左右・上下ともコースいっぱいに広げる（道と草むらがはみ出さないように余白を取る）。はらっぱは真ん中がくびれた輪、氷の湖は上がへこんだ長い輪（4すみがカーブ）、くいの森は左右から道が入りこむくねくねの輪
-- 道どうしは十分はなす（道の長さで道幅の3倍より遠い2点は、道幅＋草むらの帯2本分＋0.02 よりはなれていること。草むらの帯どうしがつながって突っ切れる所ができないように。`separated`。テストで確かめる）
-- 一番下の点がスタート・ゴールの線。そこから右へ進む向き（画面で見て左回り）に走る。スタートの場所は、線の 0.06 手前の道の真ん中
-- ギミックとアイテムの箱の場所は、コースごとに「スタート・ゴールの線から道の長さで何割の所か」で決めてある（線のそばには置かない）
-  - アイテムの箱：道幅いっぱいに2つ並べる（道の真ん中から道幅の0.22倍ずつ左右）
-  - ダッシュ板：乗ると、矢印（道の進む向き）の向きに毎秒1.5のいきおいがつく。そのあと少しずつ普通の速さに戻る
-  - 氷：道の一部。つるつるで、入ったときの向きのまますべっていく（ほとんど止まらず、曲がれない。カーブでは草むらへすべり出しやすい）
-  - くい：道の真ん中から少し横（道幅の0.25〜0.3倍。左右かわりばんこ）に立つ赤い丸。当たると強くはね返る
-- ボールの半径は 0.028、ダッシュ板の大きさ（半径）は 0.035、くいの半径は 0.022、アイテムの箱の大きさ（半径）は 0.03、うんちの半径は 0.035
-- 目安：道にそって走るロボットで、3周にはらっぱ約30秒、氷の湖約40秒、くいの森約50秒（人はもっとかかる）
+- Road shape: per-course points joined by a smooth curve (Catmull-Rom), stretched to fill the course left-right and top-bottom (with margins so road and grass stay inside). Meadow is a loop pinched in the middle, Ice Lake a long loop dented at the top (curves at the 4 corners), Post Forest a winding loop with the road pushing in from the left and right
+- Road sections are kept well apart (two points farther apart along the road than 3× the road width must be farther apart than road width + 2 grass bands + 0.02, so grass bands never join into a cut-through; `separated`; checked by tests)
+- The lowest point is the start/finish line. Racing goes rightward from there (counterclockwise on screen). The start position is the road center 0.06 before the line
+- Gimmick and item box positions are set per course as a fraction of road length from the start/finish line (none near the line)
+  - Item boxes: two side by side across the road (0.22 × road width left and right of the center)
+  - Dash pad: riding over it adds momentum of 1.5/s in the arrow's direction (along the road), then gradually returns to normal speed
+  - Ice: part of the road. Slippery: you keep sliding in the direction you entered (barely slowing, unable to turn; easy to slide onto grass on curves)
+  - Post: a red circle slightly off-center (0.25–0.3 × road width, alternating sides). Hitting it bounces you hard
+- Ball radius 0.028, dash pad size (radius) 0.035, post radius 0.022, item box size (radius) 0.03, poop radius 0.035
+- Rough guide: a robot following the road takes about 30s for 3 laps on Meadow, 40s on Ice Lake, 50s on Post Forest (people take longer)
 
-## 3. 周回
+## 3. Laps
 
-- 道の長さの 1/4・2/4・3/4 の所に見はり所（見えない）がある。この周の見はり所を順に通ってから、スタート・ゴールの線をこえると1周（`lapStep`）
-- 逆まわりや、線の前後を行ったり来たりしても周回にならない
-- 3周したらゴール。進んだ割合（0〜3。何周め＋見はり所の分＋次の見はり所までの分）で順位をくらべる
-- 周回はそれぞれの端末で数える（家族で遊ぶので、ズルの対策はしない）
+- Invisible checkpoints at 1/4, 2/4, 3/4 of the road length. Passing this lap's checkpoints in order and then crossing the start/finish line counts a lap (`lapStep`)
+- Going backward or back and forth across the line doesn't count
+- 3 laps finishes. Ranking compares progress (0–3: laps + checkpoints + fraction to the next checkpoint)
+- Laps are counted on each device (family play, so no anti-cheat)
 
-## 4. アイテム
+## 4. Items
 
-- 「？」の箱を通ると、アイテムが1つもらえる。持てるのは1つだけで、持っているあいだは箱を取れない（通りぬけて、箱はそのまま残る。並んだ2つの箱の両方に触れても、もらえるのは1つ）。取った箱は、その人の画面で3秒消える（ほかの人の画面では消えない）
-- 画面では「どろ」ではなく「うんち」と呼ぶ（アクションや状態の名前は `mud` のまま）
-- 何が出るかは順位で変わる（`rollItem`）：かみなり＝10%＋（後ろからの順位の割合）×40%。残りをダッシュ55%・うんち45%で分ける。1人のときはダッシュ60%・うんち40%（かみなりは出ない）
-- フィールドの右下のボタンで使う（パソコンではスペースキーでも）
-  - ダッシュ：今進んでいる向き（止まっていれば道の進む向き）に毎秒1.5のいきおい（`dash`）
-  - うんち：ボールのすぐ後ろ（今進んでいる向きの反対。止まっているときは道の進む向きの反対）に落とす。ボールの中心から「ボールの半径＋うんちの半径＋0.005」はなす。森の中（ボールが入れない所）になるときは草むらのふちまで戻す（`mudSpot`）。落とした人の色の輪の上に描く。ほかの人がふむと（ボールが当たると）、その人は1.5秒おそくなり（出せる速さが0.35倍。いきおいも3割に）、うんちは消える。落とした本人はふまない（通りぬける）。コースに残るうんちは8個まで（古いものから消える）
-  - かみなり：使った人より前を走っている人（進んだ割合が大きい人）みんなに落ちる。落ちた人は、その場で止まり（いきおいが0）、4秒おそくなり（出せる速さが0.35倍）、持っていたアイテムもなくなる。画面が光り、ボールにいなずまが落ちる。使った人より前かどうかは、それぞれの端末で、自分の進みと使った人の最後に知らされた進みをくらべる
-- 遅いあいだは、ボールの周りがちかちか光る
+- Passing a "?" box gives one item. You can hold only one; while holding, boxes can't be taken (you pass through and the box stays; touching both boxes of a pair still gives only one). A taken box disappears for 3 seconds on that player's screen (not on others')
+- On screen it's called "poop", not "mud" (action and state names stay `mud`)
+- What you get depends on rank (`rollItem`): lightning = 10% + (rank from the back as a fraction) × 40%. The rest splits dash 55% / poop 45%. Alone: dash 60% / poop 40% (no lightning)
+- Used with the button at the bottom right of the field (Space key on PC)
+  - Dash: momentum of 1.5/s in the current direction (or along the road if stopped) (`dash`)
+  - Poop: dropped right behind the ball (opposite the current direction; opposite the road direction if stopped), "ball radius + poop radius + 0.005" from the ball's center. If that's in the forest (where the ball can't go), it's pulled back to the grass edge (`mudSpot`). Drawn on a ring in the dropper's color. Another player stepping on it (ball touching it) is slowed for 1.5s (max speed × 0.35, momentum to 30%) and the poop disappears. The dropper doesn't step on it (passes through). Up to 8 poops stay on the course (oldest removed first)
+  - Lightning: strikes everyone ahead of the user (greater progress). Struck players stop on the spot (momentum 0), are slowed for 4s (max speed × 0.35), and lose their held item. The screen flashes and lightning hits the ball. Whether you're ahead is decided on each device by comparing your progress with the user's last reported progress
+- While slowed, the ball flickers
 
-## 5. ボールの動き
+## 5. Ball physics
 
-- 傾き：スマホの傾きセンサー（`deviceorientation` の beta・gamma）。25度でいっぱい。右を下げると右へ、手前を下げると手前（画面の下）へ転がる
-- スタートの瞬間の持ち方を「水平」とする。画面の下の「今を水平にする」でいつでも直せる
-- 地面ごとに動きが変わる（`SURFACES`）：
+- Tilt: the phone's tilt sensor (`deviceorientation` beta/gamma). Full at 25°. Lowering the right side rolls right; lowering the near side rolls toward you (screen bottom)
+- How you hold it at the start counts as "level". "Set level now" at the bottom fixes it any time
+- Movement depends on the surface (`SURFACES`):
 
-| 地面 | 加速（傾き×） | 転がる抵抗（1秒あたりの割合） | 傾けて出せる速さ |
+| Surface | Acceleration (× tilt) | Rolling resistance (fraction per second) | Max speed from tilt |
 |---|---|---|---|
-| 道 | 1.5 | 0.8 | 毎秒0.9 |
-| 草むら（道の外） | 1.2 | 5（すぐ止まる） | 毎秒0.12 |
-| 氷 | 0.15（ほとんど曲がれない） | 0（止まらない） | 毎秒1.4 |
+| Road | 1.5 | 0.8 | 0.9/s |
+| Grass (off road) | 1.2 | 5 (stops quickly) | 0.12/s |
+| Ice | 0.15 (barely turns) | 0 (doesn't stop) | 1.4/s |
 
-- 傾けて出せる速さより速いとき（ダッシュのあと、道から草むらに入ったときなど）は、少しずつその速さまで遅くなる（1秒あたり、道は1.5、草むらは8、氷は0.05の割合）
-- 森（草むらの帯の外）ではね返る（速さは4割に）
-- 1コマを細かく区切って動かす（速いときにくいを飛びこえないように）
-- 傾きセンサーが使えないとき（パソコンなど）：画面を指で引っぱった向きに傾けたことになる（70px でいっぱい）。矢印キーでも動かせる
-- iPhone では、センサーを使う前に許可が要る。「準備OK」を押したときに聞く。あとからでも「センサーをオン」で聞ける
-- 決めているのは `engine.ts` の `stepBall` と、その上の数
+- When faster than the tilt max speed (after a dash, entering grass from the road, etc.), it slows gradually to that speed (per second: road 1.5, grass 8, ice 0.05)
+- Bounces off the forest (beyond the grass band) at 40% speed
+- Each frame is split into small substeps (so a fast ball doesn't skip over posts)
+- Without a tilt sensor (PC etc.): dragging a finger on the screen tilts in that direction (full at 70px). Arrow keys also work
+- On iPhone the sensor needs permission, asked when pressing "Ready". Can also be requested later with "Turn sensor on"
+- Defined by `stepBall` in `engine.ts` and the numbers above it
 
-## 6. 流れ
+## 6. Flow
 
-1. 最初に全員が「準備OK」を押す（センサーの許可もこのとき）。ほかの人の状態（OK／…）が見える
-2. 全員そろったら、それぞれの画面で 3・2・1 のカウントダウン（「スマホを水平に持ってね」）。GO で転がせる。上に何周めとタイムが出る
-3. ボールの場所は約0.35秒ごとにみんなに知らせ、ほかの人のボールはなめらかに動かして見せる
-4. 3周したら「ゴール」を送る。最初に履歴に入ったゴールの人の勝ち（host に届いた順）。勝負がついたら、みんなのボールは止まる
-- 周回したとき・アイテムをもらったとき・うんちに当たったとき・かみなりを受けたときは、フィールドの上に短い知らせ（「2周め！」「最後の1周！」「ダッシュをゲット！」「○○のうんちをふんだ！」「○○のかみなり！」）を出す
-- ダッシュ板・ダッシュ・アイテムをもらったときは音を鳴らし、くいやうんちに当たったとき・かみなりを受けたとき・ゴールしたときはスマホを振動させる（使える端末だけ）
-- ほかの人のボールが大きく動いたときは、なめらかにせず、すぐにそこへ出す
+1. Everyone first presses "Ready" (sensor permission is asked then). Others' status (OK/…) is visible
+2. When all are ready, each screen counts down 3, 2, 1 ("Hold your phone level"). At GO you can roll. Lap and time are shown at the top
+3. Ball positions are sent to everyone about every 0.35s; others' balls are shown moving smoothly
+4. After 3 laps, "goal" is sent. The first goal entered in the history wins (order of arrival at the host). Once decided, all balls stop
+- Laps, getting an item, stepping on poop and being struck by lightning show a short notice above the field ("Lap 2!", "Final lap!", "Got a dash!", "Stepped on X's poop!", "X's lightning!")
+- Dash pads, dashes and getting items play a sound; hitting posts or poop, being struck by lightning and finishing vibrate the phone (on supported devices)
+- When another player's ball jumps far, it's shown there immediately instead of smoothly
 
-## 7. 記録（ゲームバランスを調べるため）
+## 7. Records (for tuning game balance)
 
-- それぞれの端末で、自分のボールについて次をはかる：草むらにいた時間、くいに当たった回数、ダッシュ板に乗った回数、アイテムを使った回数、どこまで進んだか（0〜1000。1000 で3周）
-- 記録は、場所の知らせ（`pos`）とゴール（`goal`）と一緒に送る（`st`）。おかしな値の記録は無視する（`cleanStats`）。進みは、ほかの人の画面の名前の札（何周めか）と、かみなりの効きめにも使う
-- 勝負がついたら、結果の画面に、みんなの記録を1人1行で出す（ゴールした人が先、あとは進んだ順）。例：「はなこ：45.0秒でゴール／草むら0.5秒／くい0回／ダッシュ板1回／アイテム2回」「たろう：2周め（レースの55%）／草むら2.3秒／…」
-- 遊んだあとに、この記録と「どこが難しかったか」をもとに、数（`engine.ts` の上のほう）を直す
+- Each device measures for its own ball: time on grass, post hits, dash pad rides, items used, progress (0–1000; 1000 = 3 laps)
+- Records are sent with position updates (`pos`) and goal (`goal`) as `st`. Invalid records are ignored (`cleanStats`). Progress is also used for others' name tags (lap) and for lightning
+- Once decided, the result screen shows everyone's records one per line (finishers first, then by progress). E.g. "Hanako: finished in 45.0s / grass 0.5s / posts 0 / dash pads 1 / items 2", "Taro: lap 2 (55% of race) / grass 2.3s / …"
+- After playing, the numbers (top of `engine.ts`) are adjusted based on these records and where it felt hard
 
-## 8. データ
+## 8. Data
 
-- 状態：席ごとの名前、コースの種類、コース（道の真ん中の線（ひとまわり）・道幅・ギミック（ダッシュ板・氷・くい）・アイテムの箱・ボールの大きさ・スタート）、席ごとの「準備OK」、席ごとの最後に知らされたボールの場所と記録、コースに落ちているうんち（番号・場所・落とした人）と次のうんちの番号、これまでに使われたかみなり（使った人の席の列）、勝った人とタイム
-- アクション：
-  - `{ type: "ready" }`：準備OK
-  - `{ type: "pos", x, y, st }`：ボールの場所（小数3けたに丸める。st は記録）
-  - `{ type: "goal", ms, st }`：3周した（タイムはミリ秒）
-  - `{ type: "mud", x, y }`：うんちを落とした（番号は状態の「次のうんちの番号」）
-  - `{ type: "hit", id }`：うんちに当たった（そのうんちは消える。もうないうんちには当たれない）
-  - `{ type: "thunder" }`：かみなりを使った（効きめは、それぞれの画面が新しく増えたかみなりを見て出す）
-- 準備OK はスタート前、ほかはスタート後だけ受け付ける。勝負がついたら何も受け付けない
-- どの席の手も、番に関係なく受け付ける（`getTurn` は -1）。場所の知らせは音を鳴らさない（`quietAction`）
-- 同時に送られた手の順番は基盤がそろえる（`docs/spec/online.md` の 2.2）
-- タイムは、それぞれの端末で GO からはかる。アイテムの箱の取り方やアイテムの中身もそれぞれの端末で決める。家族で遊ぶので、ズルの対策はしない
+- State: name per seat, course type, course (road centerline loop, road width, gimmicks (dash pads, ice, posts), item boxes, ball size, start), "Ready" per seat, last reported ball position and record per seat, poops on the course (id, position, dropper) and next poop id, lightning used so far (list of user seats), winner and time
+- Actions:
+  - `{ type: "ready" }`: ready
+  - `{ type: "pos", x, y, st }`: ball position (rounded to 3 decimals; st is the record)
+  - `{ type: "goal", ms, st }`: finished 3 laps (time in ms)
+  - `{ type: "mud", x, y }`: dropped poop (id is the state's next poop id)
+  - `{ type: "hit", id }`: stepped on poop (it disappears; poop that no longer exists can't be hit)
+  - `{ type: "thunder" }`: used lightning (each screen applies the effect when it sees a new lightning)
+- Ready is accepted only before the start, others only after. Nothing is accepted once decided
+- Actions from any seat are accepted regardless of turn (`getTurn` is -1). Position updates play no sound (`quietAction`)
+- The platform orders simultaneous actions (`docs/spec/online.md` 2.2)
+- Time is measured on each device from GO. Item box pickup and item contents are also decided on each device. Family play, so no anti-cheat
 
-## 9. 画面
+## 9. Screen
 
-- 上：今の様子（「準備OK 2/3」「よーい…」「2/3周 12.3秒」「ゴール！ 52.3秒」「○○がゴール」）とコースの名前。2人以上なら、みんなの名前の札（ボールと同じ色。自分の札は白いふち）と、準備の様子（スタート後は何周めか）
-- 中：コース（画面に収まる大きさ。横いっぱい、縦は画面の高さに合わせる）
-  - 一番外は森（こい緑に木の丸）。道の周りに草むらの帯（明るい緑に草の模様）。道は茶色のふちのある明るい色で、影を落とす。真ん中に点線
-  - スタート・ゴールの線は白黒のチェック。そばでむぎおが待つ（道の外の、周りが広い方。コースからはみ出さないように）
-  - 氷は水色の道、ダッシュ板は黄色の板に赤い矢印、くいは赤い丸に白い輪、アイテムの箱は虹色の四角に白い「?」（ゆらゆら動く）、うんちは茶色の3段のうずまき（下に落とした人の色の輪）
-  - ボールは席ごとの色（顔などの絵はつけない）。自分のボールは白いふち
-  - 2人以上なら、ボールの上にその人の色の名前の札（自分は「あなた」）を出す
-  - 右下（角は森なので道をかくさない）にアイテムのボタン。持っていないときはうすい「？」、持っているときは虹色でアイテムの絵（ダッシュ：二重の矢じるし、うんち：茶色の3段のうずまき、かみなり：黄色のいなずま）と名前
-- 下：センサーが動いていないときは指で引っぱれることを、動いているときは「今を水平にする」を出す
-- 画面のスクロールや拡大は、コースの上ではしない（指で引っぱる操作のため）
+- Top: current status ("Ready 2/3", "Get set…", "Lap 2/3 12.3s", "Goal! 52.3s", "X finished") and the course name. With 2+ players, everyone's name tag (ball color; yours with a white rim) and their ready status (lap after the start)
+- Middle: the course (fits the screen: full width, height matched to the screen)
+  - Outermost is forest (dark green with round trees). A grass band around the road (bright green with a grass pattern). The road is light with a brown edge and casts a shadow, with a dotted centerline
+  - The start/finish line is a black-and-white checker. Mugio waits beside it (off the road, on the roomier side, inside the course)
+  - Ice is light-blue road, dash pads yellow plates with red arrows, posts red circles with white rings, item boxes rainbow squares with a white "?" (wobbling), poop a brown 3-tier swirl (on a ring in the dropper's color)
+  - Balls are seat colors (no faces or pictures). Your ball has a white rim
+  - With 2+ players, a name tag in that player's color above each ball (yours says "You")
+  - The item button at the bottom right (the corner is forest, so it doesn't hide the road). Faint "?" when empty; when holding, rainbow with the item picture (dash: double arrow, poop: brown 3-tier swirl, lightning: yellow bolt) and name
+- Bottom: when the sensor isn't working, a note that you can drag with a finger; when it is, "Set level now"
+- No page scrolling or zooming over the course (for finger dragging)

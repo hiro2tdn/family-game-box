@@ -1,109 +1,108 @@
-# 速さ・アクションのゲーム 仕様書
+# Speed/action games spec
 
-2〜4人で遊ぶ「速さ・アクション」のゲームをまとめた仕様書。部屋・接続・画面の流れは [../spec.md](../spec.md)、
-ゲームを作る共通の道具（チャレンジ型など）は [../spec/module.md](../spec/module.md) の 2.1.1 を参照。ルールはどれも `tests/games.test.ts` が自動で確かめる。
+Spec for the 2–4 player "speed/action" category. Rooms, connection and screen flow: [../spec.md](../spec.md); shared tools for building games (challenge style etc.): [../spec/module.md](../spec/module.md) 2.1.1. All rules are checked automatically by `tests/games.test.ts`.
 
-ここのゲームはどれも「みんなで同時にチャレンジ」型（`challengeRules`）：みんな同じ課題（シードで決まる）にそれぞれの画面で挑み、
-決まった回数の合計で順位を決める。部屋の1〜4人で遊べて、席は2〜4（足りない席・ゲーム選択で選んだ分は CPU）。CPU の点はシードで決まる。
+All games here use the "everyone takes a challenge at once" style (`challengeRules`): everyone tackles the same task (seeded) on their own screen,
+ranked by the total over a fixed number of rounds. Playable by 1–4 people in the room with 2–4 seats (missing seats and those chosen in game select are CPU). CPU scores are seeded.
 
 <a id="renda"></a>
-## 連打競争（`renda`）
+## Tap Race (`renda`)
 
-- 10秒の間に、真ん中の大きなボタンを何回おせるか。2回の合計が多い人の勝ち
-- ボタンは指がふれた瞬間に数える（何本の指でもよい）
-- CPU：1回あたり 45〜80回
+- How many times can you press the big center button in 10 seconds? Highest total over 2 rounds wins
+- Counted the instant a finger touches (any number of fingers)
+- CPU: 45–80 per round
 
 <a id="stopwatch"></a>
-## ぴったり10秒（`stopwatch`）
+## Exactly 10 Seconds (`stopwatch`)
 
-- スタートすると時計が動き、3秒たつと数字が「？？.？？」になって見えなくなる。10秒ちょうどだと思ったら「止める」
-- 10秒とのずれ（秒。小数2けた）が点。3回の合計が少ない人の勝ち。20秒たってもおさないと、そこで止まる
-- CPU：ずれはだいたい 0〜0.7秒
+- After starting, the clock runs and after 3 seconds the digits become "??.??". Press "Stop" when you think exactly 10 seconds have passed
+- The difference from 10 seconds (2 decimals) is the score; lowest total over 3 rounds wins. Not pressing by 20 seconds stops there
+- CPU: off by about 0–0.7 seconds
 
 <a id="mole"></a>
-## もぐらたたき（`mole`）
+## Whack-a-Mole (`mole`)
 
-- 3×3 のあなから、もぐらとねこが出てくる。もぐらをたたくと1点、ねこをたたくと1点へる。時間は20秒。2回の合計が多い人の勝ち
-- 出てくる場所・順番・時間はシードで決まり、みんな同じ（0.4〜0.7秒ごとに1匹。出ている時間は約1秒。ねこは2割くらい）
-- 同じもぐらは1回しかたたけない
-- CPU：1回あたり 14〜24点
+- Moles and cats pop out of 3×3 holes. Whacking a mole +1, a cat −1. 20 seconds. Highest total over 2 rounds wins
+- Positions, order and timing are seeded, the same for everyone (one every 0.4–0.7s; visible about 1s; about 20% cats)
+- Each mole can be whacked only once
+- CPU: 14–24 points per round
 
 <a id="hayaoshi"></a>
-## 早押し（`hayaoshi`）
+## Quick Press (`hayaoshi`)
 
-- 赤い「待って…」が、しばらくすると緑の「いま！」に変わる。変わったらすぐにおす。3回の平均の時間（秒）が点で、2回の合計が少ない人の勝ち
-- 変わるまでの時間はシードで決まり、みんな同じ。「いま！」の前に押すと、その回は1秒
-- CPU：1回あたり 0.26〜0.46秒
+- A red "Wait…" turns into a green "Now!" after a while. Press as soon as it changes. The average time (seconds) over 3 tries is the score; lowest total over 2 rounds wins
+- The delay is seeded, the same for everyone. Pressing before "Now!" counts as 1 second for that try
+- CPU: 0.26–0.46 seconds per round
 
 <a id="darts"></a>
-## 的当て（`darts`）
+## Darts (`darts`)
 
-- 横に動く線をタップでとめ、次に縦に動く線を止めると、そこに当たる。真ん中から 10・7・5・3・1 点
-- 3回投げた合計が点。2回の合計が多い人の勝ち
-- CPU：1回あたり 10〜24点
+- Tap to stop a horizontally moving line, then a vertically moving line; the dart hits there. 10, 7, 5, 3, 1 points from the center out
+- The total of 3 throws is the score. Highest total over 2 rounds wins
+- CPU: 10–24 points per round
 
 <a id="daruma"></a>
-## だるまさんがころんだ（`daruma`）
+## Red Light, Green Light (`daruma`)
 
-- 「押して 進む」を押している間だけ前に進む（ゴールまで100）。おにがふりむいている間に動いていたら、スタートに戻る
-- おにがふりむく時間はシードで決まり、みんな同じ。ふりむく少し前に「…ころんだ！」が出る
-- 20秒で進んだところが点。ゴールしたら 100＋残り時間×5。2回の合計が多い人の勝ち
-- CPU：1回あたり 55〜125点
+- You move forward only while holding "Hold to move" (goal at 100). Moving while the "it" player is looking sends you back to the start
+- When "it" turns around is seeded, the same for everyone. "…fell down!" appears just before it turns
+- Distance after 20 seconds is the score. Reaching the goal scores 100 + time left × 5. Highest total over 2 rounds wins
+- CPU: 55–125 points per round
 
 <a id="fruit"></a>
-## フルーツキャッチ（`fruit`）
+## Fruit Catch (`fruit`)
 
-- 上から落ちてくるくだものを、下のかごでうける。かごは画面を指でなぞると左右に動く
-- くだものは1点、いがぐりは2点へる。時間は25秒。落ちてくる場所・順番はシードで決まり、みんな同じ（だんだん速くなる）
-- CPU：1回あたり 14〜28点
+- Catch falling fruit with the basket at the bottom. Slide a finger across the screen to move the basket left and right
+- Fruit +1, chestnut burr −2. 25 seconds. Positions and order are seeded, the same for everyone (gradually faster)
+- CPU: 14–28 points per round
 
 <a id="runner"></a>
-## ジャンプでよけて（`runner`）
+## Jump and Dodge (`runner`)
 
-- 走るいぬの前から、じゃまもの（低いのと高いの）が来る。画面か「ジャンプ」を押すとジャンプしてよける。ぶつかったらおしまい
-- 走れた時間（秒。一番長くて30）が点。じゃまものの来る時間はシードで決まり、みんな同じ。だんだん速くなる
-- CPU：1回あたり 6〜28秒
+- Obstacles (low and high) come at a running dog. Tap the screen or "Jump" to jump over them. Hitting one ends the run
+- Time survived (seconds, max 30) is the score. Obstacle timing is seeded, the same for everyone. Gradually faster
+- CPU: 6–28 seconds per round
 
 <a id="breakout"></a>
-## ブロック崩し（`breakout`）
+## Breakout (`breakout`)
 
-- 下の板を指でなぞって動かし、ボールをはねかえして 7×5 のブロックをこわす。板のはしで当てると、斜めに飛ぶ
-- ボールを落とすと、2.5秒まってから次のボールが出る。40秒でこわした数が点。全部こわしたら、残り時間（秒）がボーナスでつき、そこで終わる
-- CPU：1回あたり 9〜24個
+- Slide a finger to move the paddle and bounce the ball to break 7×5 blocks. Hitting with the paddle's edge sends the ball at an angle
+- Losing the ball brings a new one after 2.5 seconds. Blocks broken in 40 seconds are the score. Breaking all adds the remaining seconds as a bonus and ends the round
+- CPU: 9–24 per round
 
 <a id="karuta"></a>
-## 絵合わせかるた（`karuta`）
+## Picture Karuta (`karuta`)
 
-- 上に出た名前（「いぬ」など）の絵を、並んだ絵の中からタッチする。最初は4枚、とちゅうから6枚
-- 正解は1点、間違いは1点へる（どちらでも次の問題へ）。時間は30秒。問題はシードで決まり、みんな同じ
-- 絵は共通の小さな絵（`src/platform/ui/Pictures.tsx`）
-- CPU：1回あたり 10〜20枚
+- Tap the picture matching the name shown at the top ("dog" etc.) among the pictures. 4 at first, 6 later
+- Correct +1, wrong −1 (either way, next question). 30 seconds. Questions are seeded, the same for everyone
+- Pictures are the shared small pictures (`src/platform/ui/Pictures.tsx`)
+- CPU: 10–20 per round
 
 <a id="tower"></a>
-## 積み上げタワー（`tower`）
+## Stacking Tower (`tower`)
 
-- 左右に行ったり来たりするつみきを、タップ（または「落とす」）で落として、下のつみきの上に積む。はみ出た分はけずれて、つみきが小さくなる
-- のらなかったらおしまい。積めただんの数が点（一番多くて30）。だんごとに速くなる。2回の合計が多い人の勝ち
-- CPU：1回あたり 6〜16段
+- Tap (or "Drop") to drop a block swinging left and right onto the block below. The overhanging part is trimmed, so blocks get smaller
+- Missing ends the round. Levels stacked are the score (max 30). Faster with each level. Highest total over 2 rounds wins
+- CPU: 6–16 levels per round
 
 <a id="rhythm"></a>
-## リズムタップ（`rhythm`）
+## Rhythm Tap (`rhythm`)
 
-- 上から落ちてくる音ぷ（40個）が下の線に重なったときにタップ。ずれが0.09秒までなら2点、0.2秒までなら1点。通りすぎたら0点
-- 音ぷは拍（0.5秒）の上に出てくる。並びはシードで決まり、みんな同じ（後半は細かくなる）。2回の合計が多い人の勝ち
-- CPU：1回あたり 35〜70点
+- Tap when a falling note (40 total) reaches the line at the bottom. Within 0.09s: 2 points; within 0.2s: 1; missed: 0
+- Notes fall on beats (0.5s). The pattern is seeded, the same for everyone (denser in the second half). Highest total over 2 rounds wins
+- CPU: 35–70 points per round
 
 <a id="kingyo"></a>
-## 金魚すくい（`kingyo`）
+## Goldfish Scooping (`kingyo`)
 
-- まるいいけの中をきんぎょ（赤7匹・黒2匹）がおよぐ。動きはシードで決まり、みんな同じ。タップしたところの近くにきんぎょがいたらすくえる（赤1点・黒3点）
-- すくったきんぎょは2秒でまた出てくる。ポイ（あみ）は12回つかうとやぶれて、そこで終わり（からぶりも1回）。時間は30秒
-- CPU：1回あたり 6〜16点
+- Goldfish (7 red, 2 black) swim in a round pond; movement is seeded, the same for everyone. Tapping near a goldfish scoops it (red 1 point, black 3)
+- Scooped goldfish reappear after 2 seconds. The paper scoop tears after 12 uses (misses count too), ending the round. 30 seconds
+- CPU: 6–16 points per round
 
 <a id="bowling"></a>
-## ボウリング（`bowling`）
+## Bowling (`bowling`)
 
-- 左右に動くやじるしをタップしてとめて向きを、次に動くゲージを止めて強さを決めると、ボールを投げる
-- ボールの通り道にかかるピンがたおれ、たおれたピンはボールから見て外がわの斜め後ろのピンをたおす。れんさが1段進むごとに強さがもっといる（0.3・0.55・0.8）
-- 1回に2投。3回やって、たおしたピンの数が点。1投めで全部たおすと+5、2投めまでで全部なら+2。2回の合計が多い人の勝ち
-- CPU：1回あたり 14〜32本
+- Tap to stop a swinging arrow to set the direction, then stop a moving gauge to set the power, and the ball is thrown
+- Pins on the ball's path fall, and fallen pins knock over the pin diagonally behind on the outer side (from the ball's view). Each further step of the chain needs more power (0.3, 0.55, 0.8)
+- 2 throws per frame, 3 frames; pins knocked down are the score. All pins on the first throw +5, all within two throws +2. Highest total over 2 rounds wins
+- CPU: 14–32 pins per round

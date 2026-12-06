@@ -1,41 +1,41 @@
-# カード出し 仕様書
+# Card Shedding spec
 
-色か数が同じカードを出していき、手札を先になくすゲーム（2〜4人）。共通の仕様は [../spec.md](../spec.md) を参照。
+Play cards matching color or number and be first to empty your hand (2–4 players). Shared spec: [../spec.md](../spec.md).
 
-- モジュール：`src/games/cards/`（id: `cards`）
-- テスト：`tests/cards.test.ts`
+- Module: `src/games/cards/` (id: `cards`)
+- Test: `tests/cards.test.ts`
 
-## 1. ルール
+## 1. Rules
 
-- カード：4色（赤・青・黄色・緑）×1〜9が2枚ずつ（72枚）と、「どれでも」カード4枚。まぜ方はシードで決まる（共通の `shuffled`）
-- 最初に7枚ずつ配る。山札から1枚めくって場に出す（どれでもカードでないもの）
-- 自分の番に、場の一番上のカードと「今の色」か「数」が同じカードを1枚出す。どれでもカードはいつでも出せて、出した人が次の色を選ぶ
-- 出せないとき（出したくないときも）は、山札から1枚引いて次の人の番
-- 山札がなくなったら、場のカード（一番上は残す）をまぜて山札にする。それでも引けないときはパス。全員が続けてパスしたら終わり（手札の少ない順）
-- 手札を先に全部出した人の勝ち
-- 開始オプションはなし
-- 手札は自分の画面にだけ出す（ほかの人の手札は枚数だけ。家族で遊ぶので、通信の中身までは隠さない）
+- Cards: 4 colors (red, blue, yellow, green) × 1–9, two each (72), plus 4 "any" cards. Shuffled by the seed (shared `shuffled`)
+- Deal 7 each. Flip one card from the deck to the pile (not an "any" card)
+- On your turn, play one card matching the "current color" or the number of the top card. "Any" cards can always be played, and the player picks the next color
+- If you can't (or don't want to) play, draw one card from the deck and the turn passes
+- When the deck runs out, shuffle the pile (except the top card) into a new deck. If still nothing can be drawn, pass. If everyone passes in a row, the game ends (ranked by fewest cards)
+- First to play out their whole hand wins
+- No start options
+- Your hand is shown only on your own screen (others show only a card count; it's family play, so the network data itself isn't hidden)
 
-## 人数と CPU
+## Players and CPU
 
-- 席の数は2〜4（モジュールの `seats: { min: 2, max: 4 }`）。部屋の人は1〜4人で遊べる。ゲーム選択の「CPU」で入れる CPU の数を選ぶ（基盤の共通の仕組み。[../spec/module.md](../spec/module.md) の 2.1・[../spec/flow.md](../spec/flow.md) の 2.4）
-- 順番（席）は、始めるときにランダムで決まる。席0から順に遊ぶ
-- 遊ぶ人の名前を席の呼び名に使う（`usesNames`）。名前のない席・CPU の席は席の色の名前：席0＝「オレンジ」、席1＝「青」、席2＝「ピンク」、席3＝「緑」
-- 画面の上にほかの人の札、下に自分の欄（番の案内・点数・降参ボタン）。基盤の共通部品 `PlayerPanel`
-- 降参は基盤の共通処理（札と欄の数字は手札の枚数）
+- 2–4 seats (`seats: { min: 2, max: 4 }`); 1–4 people in the room can play. The "CPU" field in game select sets how many CPU join (platform feature; [../spec/module.md](../spec/module.md) 2.1, [../spec/flow.md](../spec/flow.md) 2.4)
+- Turn order (seats) is randomized at start; play goes from seat 0
+- Player names are used as seat names (`usesNames`). Unnamed and CPU seats use the seat color name: seat 0 "Orange", 1 "Blue", 2 "Pink", 3 "Green"
+- Other players' chips on top, own area at the bottom (turn guide, score, resign button): shared `PlayerPanel`
+- Resigning is handled by the platform (the number on chips and your area is the hand size)
 
-## 2. データ
+## 2. Data
 
-- 状態：シード、山札、席ごとの手札、場のカード、今の色、番、まぜなおした回数、続いたパスの数、直前の操作、勝った席、引けずに終わったか
-- アクション：`{ type: "play", card, suit? }`（どれでもカードは suit が要る）と `{ type: "draw" }`
+- State: seed, deck, hand per seat, pile, current color, turn, reshuffle count, consecutive passes, last action, winning seat, whether it ended because nothing could be drawn
+- Actions: `{ type: "play", card, suit? }` (an "any" card needs suit) and `{ type: "draw" }`
 
-## 3. 画面
+## 3. Screen
 
-- 緑のテーブルに、山札（自分の番なら「引く」）と場の一番上のカード、今の色、直前の操作の文
-- 下に自分の手札（色・数の順）。出せるカードは少し浮く。タップで出す。どれでもカードは、出す前に色を選ぶ（「やめる」で戻れる）
+- Green table with the deck ("Draw" on your turn), the top pile card, the current color, and a line about the last action
+- Your hand at the bottom (sorted by color and number). Playable cards rise slightly; tap to play. For an "any" card, choose a color first ("Cancel" goes back)
 
 ## 4. CPU
 
-- 出せる普通のカードがあれば、手札に多い色のカードを出す
-- なければ、どれでもカードを出して、手札に一番多い色を選ぶ
-- 出せなければ1枚引く
+- If it has a playable ordinary card, play one of the color it holds most
+- Otherwise play an "any" card and choose the color it holds most
+- If it can't play, draw one

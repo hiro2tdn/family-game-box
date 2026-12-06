@@ -1,51 +1,50 @@
-# 言葉・お絵かきのゲーム
+# Words/drawing games
 
-言葉のゲームは、共通の言葉の一覧（`src/platform/kit/words.ts` の `WORDS`。子どもにも分かるひらがなの言葉と、その仲間）を使う。
-部屋の1〜4人で遊べて、席は2〜4（足りない席・ゲーム選択で選んだ分は CPU）。にせものアーティストだけは人どうしで遊ぶ（3〜4人。CPU なし）。
+Word games use the shared word list (`WORDS` in `src/platform/kit/words.ts`: hiragana words children understand, with their categories).
+Playable by 1–4 people in the room with 2–4 seats (missing seats and those chosen in game select are CPU). Only Fake Artist is humans only (3–4 players, no CPU).
 
 <a id="anagram"></a>
-## 並べかえ言葉（`anagram`）
+## Anagram (`anagram`)
 
-- みんなで同時にチャレンジ。ばらばらになったひらがなを、言葉になるじゅんにタッチする。ヒントに仲間が出る
-- できたら1点で次の言葉へ。間違えたら、その言葉の最初からやりなおし。時間は45秒。2回の合計が多い人の勝ち
-- 始めの3つは3文字。そのあとは3文字と4〜5文字がかわりばんこ。問題はシードで決まり、みんな同じ
-- CPU：1回あたり 4〜10個
+- Everyone takes the challenge at once. Tap the scrambled hiragana in the order that makes a word. The category is shown as a hint
+- 1 point per word, then the next. A mistake restarts that word. 45 seconds. Highest total over 2 rounds wins
+- The first 3 words have 3 characters; then 3-character and 4–5-character words alternate. Questions are seeded, the same for everyone
+- CPU: 4–10 per round
 
 <a id="wordsearch"></a>
-## 言葉探し（`wordsearch`）
+## Word Search (`wordsearch`)
 
-- みんなで同時にチャレンジ。6×6 のひらがなのマスに、5つの言葉がかくれている（横は左から右、縦は上から下。重なってもよい）
-- 言葉の最初の文字と、最後の文字をタッチすると見つけたことになる。見つけた数が点
-- 60秒で全部見つけたら、残り時間（10秒で1点）がボーナスで、そこで終わる。マスはみんな同じ
-- CPU：1回あたり 2〜6点
+- Everyone takes the challenge at once. 5 words hide in a 6×6 grid of hiragana (horizontal left to right, vertical top to bottom; may overlap)
+- Tapping a word's first and last characters finds it. Words found = points
+- Finding all within 60 seconds ends the round with a bonus for time left (1 point per 10s). Same grid for everyone
+- CPU: 2–6 points per round
 
 <a id="hangman"></a>
-## 言葉当て（`hangman`）
+## Guess the Word (`hangman`)
 
-- 順番に操作する。かくれた言葉（4〜5文字。ヒントに仲間が出る）がある。自分の番に、下の12文字（言葉の文字＋まぜた文字）から1つ選ぶ
-- その文字が言葉に入っていたら、空いた数だけ点。入っていなかったら0点。どちらでも次の人へ
-- 言葉が全部あいたら、最後に開けた人に2点のボーナスで、次の言葉へ。3つの言葉で点の多い人の勝ち
-- CPU：半分くらいは、言葉に入っている文字を選ぶ
+- Turn-based. There's a hidden word (4–5 characters; category shown as a hint). On your turn pick one of 12 characters below (the word's characters plus decoys)
+- If it's in the word, score 1 per revealed spot; otherwise 0. Either way the turn passes
+- When the word is fully revealed, whoever opened the last spot gets a 2-point bonus, then the next word. 3 words; most points wins
+- CPU: picks a character in the word about half the time
 
 <a id="fukuwarai"></a>
-## 福笑い（`fukuwarai`）
+## Fukuwarai Face (`fukuwarai`)
 
-- みんなで同時にチャレンジ。顔が3秒見えるので覚える。顔がきえたら、上に出たパーツ（右のまゆ・左のまゆ・右の目・左の目・はな・くち）を、あったと思うところに順にタッチしておく
-- 全部おいたら答え合わせ（正しい場所を緑の点で出す）。ずれの平均（顔の高さを120としたとき）×3 を100から引いた点（0点まで）。2回の合計が多い人の勝ち
-- パーツの場所はシードで少しずつかわり、みんな同じ
-- CPU：1回あたり 45〜85点
+- Everyone takes the challenge at once. A face is shown for 3 seconds to memorize. When it disappears, tap where each part shown at the top (right eyebrow, left eyebrow, right eye, left eye, nose, mouth) was, in order
+- After placing all, answers are shown (correct positions as green dots). Score = 100 − 3 × average offset (face height = 120), minimum 0. Highest total over 2 rounds wins
+- Part positions vary slightly by seed, the same for everyone
+- CPU: 45–85 points per round
 
 <a id="fakeartist"></a>
-## にせものアーティスト（`fakeartist`）
+## Fake Artist (`fakeartist`)
 
-「エセ芸術家ニューヨークへ行く」のような、みんなで1枚の絵をかいて、お題を知らない「にせもの」を探すゲーム。
+A game like "A Fake Artist Goes to New York": everyone draws one picture together and looks for the "fake" who doesn't know the subject.
 
-- 人どうしで遊ぶ（部屋の3〜4人。席の数は人数と同じで、CPU は入れられない。`seats` なし・`minPlayers: 3`）。降参はない
-- 最初にシードでテーマとお題（`THEMES`。場所・お仕事・動き・行事・スポーツ・一日のこと・学校のこと・昔話・遊び・気持ち・音・ふしぎなもの。それぞれ12個。1つの絵にしにくいものにして、最初の人も何をかくかなやむくらいにしている。テーマごとの難しさはそろえる（てんきのように、簡単にかけるものは入れない）。形のはっきりしたものだと、一筆目でお題やテーマが分かってしまうため）と、にせもの（1人）が決まる。画面の上に、にせもの以外には「お題（テーマ）＋お題」、にせものには「あなたはにせもの！ テーマは〇〇」と出る（ほかの人のことは出さない）
-- かく順はシードで決まる（にせものは最初にしない）。順番に、みんなで同じ1枚の紙に線を1本ずつかく。指を置いてからはなすまでが1本。かいた線は点線で出て、「かきなおす」か「この線でOK」でみんなに送る（送るのは点の並び。0〜1000 の整数で、240点まで。多すぎたら間引く）。線は席の色。一番新しい線は少し太い
-- 2周（1人2本）かいたら、みんなで同時に「にせものはだれ？」を選ぶ（自分は選べない）。ほかの人の選んだ相手は、みんなが選ぶまで見えない（札には「選んだ」）
-- 一番多くえらばれた人が1人だけで、それがにせものなら、にせものはつかまる。同じ数で並んだら、つかまらない
-- つかまったにせものは、お題を当てられる：テーマの言葉から8つ（お題＋ほか7つ。並びはシード）が並び、1つ選ぶ。当てたらにせものの逆転勝ち
-- 勝ち：にせものがつかまらなかった・お題を当てたら、にせもの1人の勝ち。そうでなければ、にせもの以外のみんなの勝ち（`winners`）。結果の詳しい記録にお題と、だれがだれを選んだかを出す
-- テストのための CPU（`cpuAction`）：線はランダムな2点、選ぶ人・言葉はランダム（ゲームでは使わない）
-
+- Humans only (3–4 people in the room; seats equal head count, no CPU; no `seats`, `minPlayers: 3`). No resigning
+- At the start the seed decides the theme and subject (`THEMES`: places, jobs, actions, events, sports, daily life, school, folk tales, play, feelings, sounds, mysterious things; 12 each. Subjects are hard to capture in one picture, so even the first player has to think about what to draw. Difficulty is even across themes (nothing easy to draw like weather), since with clear-shaped subjects the first stroke would give away the subject or theme) and the fake (one person). At the top of the screen, non-fakes see "subject (theme) + subject" and the fake sees "You're the fake! The theme is X" (nothing about others)
+- Drawing order is seeded (the fake never goes first). In turn, everyone draws one line each on the same sheet. From finger down to finger up is one line. The drawn line appears dotted; "Redraw" or "This line is OK" sends it to everyone (as a list of points: integers 0–1000, up to 240 points, thinned if too many). Lines are in seat colors; the newest line is slightly thicker
+- After 2 rounds (2 lines each), everyone picks "Who's the fake?" at once (not yourself). Others' picks are hidden until all have picked (chips show "Picked")
+- If exactly one person gets the most votes and that's the fake, the fake is caught. A tie means not caught
+- A caught fake may guess the subject: 8 words from the theme (the subject + 7 others; order by seed) are shown and they pick one. Guessing right is a comeback win for the fake
+- Winning: if the fake isn't caught or guesses the subject, the fake alone wins. Otherwise everyone except the fake wins (`winners`). Result details show the subject and who voted for whom
+- CPU for tests (`cpuAction`): lines between 2 random points, random votes and words (not used in real games)

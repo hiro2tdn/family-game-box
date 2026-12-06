@@ -1,110 +1,109 @@
-# 頭・記憶のゲーム 仕様書
+# Brain/memory games spec
 
-2〜4人で遊ぶ「頭・記憶」のゲームをまとめた仕様書。部屋・接続・画面の流れは [../spec.md](../spec.md)、
-ゲームを作る共通の道具は [../spec/module.md](../spec/module.md) の 2.1.1 を参照。ルールはどれも `tests/games.test.ts` が自動で確かめる。
+Spec for the 2–4 player "brain/memory" category. Rooms, connection and screen flow: [../spec.md](../spec.md); shared tools for building games: [../spec/module.md](../spec/module.md) 2.1.1. All rules are checked automatically by `tests/games.test.ts`.
 
-ここのゲームはどれも「みんなで同時にチャレンジ」型（`challengeRules`）：みんな同じ課題（シードで決まる）にそれぞれの画面で挑み、
-決まった回数の合計で順位を決める。部屋の1〜4人で遊べて、席は2〜4（足りない席・ゲーム選択で選んだ分は CPU）。CPU の点はシードで決まる。
+All games here use the "everyone takes a challenge at once" style (`challengeRules`): everyone tackles the same task (seeded) on their own screen,
+ranked by the total over a fixed number of rounds. Playable by 1–4 people in the room with 2–4 seats (missing seats and those chosen in game select are CPU). CPU scores are seeded.
 
 <a id="order"></a>
-## 順番タッチ（`order`）
+## Tap in Order (`order`)
 
-- 4×4 にばらばらに並んだ 1〜16 を、1から順番にタッチする。かかった時間（秒）が点で、2回の合計が少ない人の勝ち
-- 違う数を押しても何もおきない（その数に赤い枠が出るだけ）。押した数は消える
-- CPU：10〜19秒
+- Tap 1–16, scattered on a 4×4 grid, in order from 1. Time taken (seconds) is the score; lowest total over 2 rounds wins
+- Tapping a wrong number does nothing (it just gets a red frame). Tapped numbers disappear
+- CPU: 10–19 seconds
 
 <a id="calc"></a>
-## 計算バトル（`calc`）
+## Math Battle (`calc`)
 
-- 30秒の間、計算（たし算・ひき算・かけ算。始めの8問はたし算かひき算）の答えを3つの中から選ぶ。正解は1点、間違いは1点へる。2回の合計が多い人の勝ち
-- 答えはどれも0以上。間違いの選択肢は、答えから少しずれた数
-- CPU：1回あたり 9〜17点
+- For 30 seconds, pick the answer to arithmetic (addition, subtraction, multiplication; the first 8 are addition or subtraction) from 3 choices. Correct +1, wrong −1. Highest total over 2 rounds wins
+- All answers are 0 or more. Wrong choices are slightly off from the answer
+- CPU: 9–17 points per round
 
 <a id="stroop"></a>
-## 色言葉（`stroop`）
+## Color Words (`stroop`)
 
-- 「赤」「青」「黄色」「緑」の言葉が、違う色の文字で出る（2割くらいは同じ色）。言葉ではなく、文字の色のボタンを押す
-- 30秒。正解は1点、間違いは1点へる。2回の合計が多い人の勝ち
-- CPU：1回あたり 11〜22点
+- The words "red", "blue", "yellow", "green" appear in a different text color (about 20% the same color). Press the button for the text color, not the word
+- 30 seconds. Correct +1, wrong −1. Highest total over 2 rounds wins
+- CPU: 11–22 points per round
 
 <a id="simon"></a>
-## 覚えて並べ（`simon`）
+## Remember the Order (`simon`)
 
-- 4色のボタンが順番に光る。光りおわったら、同じ順番でおす。できたら1つ長くなる（最初は1つ）
-- 間違えたら、そこまでにできた長さが点。2回の合計が多い人の勝ち（一番長くて30）
-- CPU：1回あたり 4〜9個
+- 4 colored buttons light up in sequence. Afterwards, press them in the same order. Success adds one more (starts at 1)
+- On a mistake, the length completed so far is the score. Highest total over 2 rounds wins (max 30)
+- CPU: 4–9 per round
 
 <a id="odd"></a>
-## 仲間はずれ（`odd`）
+## Odd One Out (`odd`)
 
-- 同じ絵が並ぶ中に、1つだけ違う絵がある。それをタッチする。3×3 から、4×4・5×5 とふえる
-- 正解は1点、間違いは1点へる。時間は30秒。問題はみんな同じ
-- CPU：1回あたり 9〜18点
+- Among identical pictures, exactly one differs. Tap it. Grids grow from 3×3 to 4×4 and 5×5
+- Correct +1, wrong −1. 30 seconds. Same questions for everyone
+- CPU: 9–18 points per round
 
 <a id="count"></a>
-## 数えてみよう（`count`）
+## Let's Count (`count`)
 
-- ちらばった絵の中に、上に出た絵がいくつあるか数えて、3つの数から選ぶ
-- 正解は1点、間違いは1点へる。時間は40秒。問題はみんな同じ
-- CPU：1回あたり 5〜11点
+- Count how many of the picture shown at the top are among the scattered pictures, and pick from 3 numbers
+- Correct +1, wrong −1. 40 seconds. Same questions for everyone
+- CPU: 5–11 points per round
 
 <a id="shell"></a>
-## どのカップ？（`shell`）
+## Which Cup? (`shell`)
 
-- 3つのカップのうち1つにボールが入っている。カップがまぜられたあと、ボールの入ったカップをタッチする
-- 5回やって、当たった数が点。まぜる回数（4・6・8…）と速さは回ごとに増える。まぜ方はシードで決まり、みんな同じ
-- CPU：1回あたり 2〜4回
+- A ball is under one of 3 cups. After the cups are shuffled, tap the cup with the ball
+- 5 tries; correct guesses are the score. Shuffle count (4, 6, 8…) and speed increase each try. Shuffles are seeded, the same for everyone
+- CPU: 2–4 per round
 
 <a id="maze"></a>
-## 迷路競争（`maze`）
+## Maze Race (`maze`)
 
-- 左上から右下のゴールまで、やじるしのボタンか、隣のマスのタッチで進む。壁は通れない
-- ゴールしたら次のめいろ（だんだん大きくなる。全部で6個）。60秒でゴールした数が点。とちゅうのめいろは、ゴールへの近さで 0〜0.9 点
-- めいろはシードで作り、みんな同じ（どのマスにも行ける、行き止まりのあるめいろ）
-- CPU：1回あたり 1.0〜3.5個
+- Move from the top left to the goal at the bottom right with arrow buttons or by tapping an adjacent cell. Walls block
+- Reaching the goal brings the next maze (gradually larger; 6 total). Mazes finished in 60 seconds are the score; an unfinished maze gives 0–0.9 by closeness to the goal
+- Mazes are generated from the seed, the same for everyone (every cell reachable, with dead ends)
+- CPU: 1.0–3.5 per round
 
 <a id="lights"></a>
-## ライト消し（`lights`）
+## Lights Out (`lights`)
 
-- 4×4 のライト。マスを押すと、そのマスと上下左右のライトが入れかわる。全部消せたら1点で、次の問題へ
-- 問題は、消えた状態からいくつかのマスを押して作るので、必ず消せる（だんだん難しくなる）。「最初からやりなおす」で問題の最初にもどせる
-- 60秒でといた数が点。問題はみんな同じ
-- CPU：1回あたり 2〜5もん
+- 4×4 lights. Pressing a cell toggles it and its orthogonal neighbors. Turning all off scores 1 and moves to the next puzzle
+- Puzzles are made by pressing cells from the all-off state, so they're always solvable (gradually harder). "Start over" resets the puzzle
+- Puzzles solved in 60 seconds are the score. Same puzzles for everyone
+- CPU: 2–5 per round
 
 <a id="code"></a>
-## 色当てコード（`code`）
+## Color Code (`code`)
 
-- 6色のうち4色が、決まったじゅんにかくれている（同じ色はない。シードで決まり、みんな同じ）
-- 色を4つ選んで「これ！」を押すと、●（色も場所も合っている数）と○（色だけ合っている数）が出る
-- 当てるまでの回数が点（少ないほどよい）。10回で当たらなければ12回。2回の合計が少ない人の勝ち
-- CPU：1回あたり 4〜8回
+- 4 of 6 colors are hidden in a fixed order (no repeats; seeded, the same for everyone)
+- Choose 4 colors and press "This!" to see ● (right color and place) and ○ (right color only) counts
+- Guesses until solved are the score (lower is better). Not solved in 10 counts as 12. Lowest total over 2 rounds wins
+- CPU: 4–8 per round
 
 <a id="slide"></a>
-## スライドパズル（`slide`）
+## Slide Puzzle (`slide`)
 
-- 3×3 に 1〜8 の札とあき1つ。あきの隣の札をタッチすると、すべって動く。1〜8 のじゅんにならべたらできあがり
-- 問題は、そろった形からあきを40回動かして作る（必ずとける。シードで決まり、みんな同じ）
-- かかった時間（秒）が点で、2回の合計が少ない人の勝ち。90秒でできなければ120秒
-- CPU：1回あたり 25〜80秒
+- 3×3 with tiles 1–8 and one gap. Tapping a tile next to the gap slides it. Done when ordered 1–8
+- Puzzles are made by moving the gap 40 times from the solved state (always solvable; seeded, the same for everyone)
+- Time taken (seconds) is the score; lowest total over 2 rounds wins. Not done in 90 seconds counts as 120
+- CPU: 25–80 seconds per round
 
 <a id="tone"></a>
-## 音当てクイズ（`tone`）
+## Tone Quiz (`tone`)
 
-- 2つの音（0.6秒おき）をきいて、高かった方（1つめ・2つめ）を選ぶ。「もう一回きく」でききなおせる（音は Web Audio で出す）
-- 音の差は、最初は7半音で、3問ごとに1半音ずつ近くなる（一番近くて1半音）。正解は1点、間違いは1点へる。時間は40秒。音はみんな同じ
-- CPU：1回あたり 5〜11点
+- Hear 2 tones (0.6s apart) and pick the higher one (1st or 2nd). "Listen again" replays (sound via Web Audio)
+- The gap starts at 7 semitones and narrows by 1 every 3 questions (minimum 1). Correct +1, wrong −1. 40 seconds. Same tones for everyone
+- CPU: 5–11 points per round
 
 <a id="balance"></a>
-## てんびんパズル（`balance`）
+## Balance Puzzle (`balance`)
 
-- まる・さんかく・しかくの重さは 1・2・3 のどれか（問題ごとにシードで決まる）。上に2つのつりあったてんびん（軽い2つ＝真ん中、軽い＋真ん中＝重い）がヒントで出る
-- 下のてんびん（左右に1〜3個ずつ）が「左が重い」「つりあう」「右が重い」のどれかを当てる。正解は1点、間違いは1点へる。時間は45秒
-- CPU：1回あたり 4〜10点
+- Circle, triangle and square each weigh 1, 2 or 3 (seeded per question). Two balanced scales at the top are hints (two light = middle, light + middle = heavy)
+- Guess whether the bottom scale (1–3 items per side) is "left heavier", "balanced" or "right heavier". Correct +1, wrong −1. 45 seconds
+- CPU: 4–10 points per round
 
 <a id="robot"></a>
-## プログラムロボ（`robot`）
+## Program the Robot (`robot`)
 
-- 5×5 のマスに、ロボット（下のだん・上向き）とほし3つとかべ。「前」「右」「左」のめいれいを12個まで並べて「じっこう」
-- ロボットはめいれいを1つずつ動かす。壁や外にぶつかったら、そこで止まる。通ったほしを集める。じっこうは1もん1回
-- 3もんやって、集めたほしの数が点。問題はシードで作り、みんな同じ（お手本の道の上に星を置くので、必ず全部取れる）
-- CPU：1回あたり 3〜8個
+- A 5×5 grid with a robot (bottom row, facing up), 3 stars and walls. Line up to 12 commands "forward", "right", "left" and press "Run"
+- The robot executes commands one at a time and stops if it hits a wall or the edge. It collects stars it passes. One run per puzzle
+- 3 puzzles; stars collected are the score. Puzzles are seeded, the same for everyone (stars are placed on a model path, so all can always be collected)
+- CPU: 3–8 per round
