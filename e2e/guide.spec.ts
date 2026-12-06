@@ -1,5 +1,5 @@
 /**
- * ゲーム中の「遊び方」（docs/spec.md の 2.7）：下のメニューのボタンで、ゲームの説明と遊び方を盤に重ねて見られる
+ * ゲーム中の「遊び方」（docs/spec/screens.md の 2.7）：下のメニューのボタンで、ゲームの説明と遊び方を盤に重ねて見られる
  */
 import { expect, test } from "@playwright/test";
 import { collectErrors, createRoom, expectFitsWidth, openSelectedGame, startButton } from "./helpers";

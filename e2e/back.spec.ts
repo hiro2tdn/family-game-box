@@ -1,5 +1,5 @@
 /**
- * 戻る操作（docs/spec.md の 2.7）：戻るボタンは下のメニューに1つだけで、1つ前の画面に戻る。
+ * 戻る操作（docs/spec/screens.md の 2.7）：戻るボタンは下のメニューに1つだけで、1つ前の画面に戻る。
  * スマホやブラウザの「戻る」も同じ動きで、部屋の画面からサイトの外へ出てしまわない
  */
 import { expect, test, type Page } from "@playwright/test";

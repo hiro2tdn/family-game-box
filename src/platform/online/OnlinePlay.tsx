@@ -122,7 +122,7 @@ export function OnlinePlay(props: Props) {
       ? { gameId: initialMatch.session.gameId, options: initialMatch.session.options, hostSeat: "random" }
       : defaultLobby(),
   );
-  /** 人気のゲーム（遊ばれた回数の多い順。今あるゲームだけ。docs/spec.md の 2.8） */
+  /** 人気のゲーム（遊ばれた回数の多い順。今あるゲームだけ。docs/spec/screens.md の 2.8） */
   const stats = useGameStats();
   const popular = useMemo(
     () =>
@@ -674,7 +674,7 @@ export function OnlinePlay(props: Props) {
   const backToSelect = () => backToSetup();
   const canGoBack = online;
 
-  /** 下のメニューの「‹」の戻るボタン。どの画面でも1つだけで、1つ前の画面に戻る（docs/spec.md の 2.7）。
+  /** 下のメニューの「‹」の戻るボタン。どの画面でも1つだけで、1つ前の画面に戻る（docs/spec/screens.md の 2.7）。
    *  ゲーム中は部屋を直接出られない。まずゲーム選択に戻る */
   const back: { label: string; run: () => void; disabled: boolean } = canQuit
     ? { label: "ゲーム選択に戻る", run: () => setConfirm("quit"), disabled: !online }
