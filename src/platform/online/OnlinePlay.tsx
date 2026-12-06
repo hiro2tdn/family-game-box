@@ -794,7 +794,8 @@ export function OnlinePlay(props: Props) {
       if (g.id !== lobby.gameId) change({ gameId: g.id, options: g.defaultOptions, hostSeat: lobby.hostSeat });
     };
     // 種類の中は、遊ばれた回数の多い順（同じなら名前の順）
-    const shownGames = byPlays(gamesOf(category), (id) => stats?.get(id)?.plays ?? 0);
+    const playsOf = (id: string) => stats?.get(id)?.plays ?? 0;
+    const shownGames = byPlays(gamesOf(category), playsOf);
     const tabs = categoriesInUse();
 
     // 自分の色を選ぶ段（押して開く必要はない。ほかの人が使っている色は、その人の名前の1文字目を出して選べなくする）
@@ -902,7 +903,9 @@ export function OnlinePlay(props: Props) {
                   onClick={() => pick(g)}
                 >
                   <span className="game-tile-name">{g.name}</span>
-                  <span className="game-tile-note">{range(g)}</span>
+                  <span className="game-tile-note">
+                    {playsOf(g.id) > 0 ? `${playsOf(g.id)}回・${range(g)}` : range(g)}
+                  </span>
                   {/* 評価はボタンの右下の決まった位置（人数などの文字の長さで動かない） */}
                   <RatingMark rating={ratingOf(g.id)} />
                 </button>

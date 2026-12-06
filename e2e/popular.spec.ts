@@ -18,6 +18,8 @@ test("種類の中は遊ばれた回数の多い順で、そこからゲーム�
   await expect(categoryTab(page, "人気")).toHaveCount(0);
   await categoryTab(page, "2人で対戦").click();
   await expect(gameTiles(page).first()).toContainText("リバーシ");
+  // 遊ばれた回数も、人数の前に出る
+  await expect(gameTiles(page).first().locator(".game-tile-note")).toHaveText(/^\d+回・2人用$/);
   await gameTiles(page).filter({ hasText: "リバーシ" }).click();
   // 選んだら、一覧のまま下にゲームの名前と説明が出る
   await expect(page.locator(".lobby-dock-label")).toContainText("リバーシ");
