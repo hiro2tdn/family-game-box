@@ -1,0 +1,17 @@
+/* チェス */
+.ch-board { gap: 0; padding: 4px; background: #6b4f32; }
+.ch-board .kit-cell { border-radius: 0; position: relative; }
+.ch-board .kit-cell.ch-light { background: #f0dfbd; }
+.ch-board .kit-cell.ch-dark { background: #b58a5c; }
+.ch-board .kit-cell.can { box-shadow: inset 0 0 0 3px #f1c40f; }
+.ch-board .kit-cell.is-selected { box-shadow: inset 0 0 0 3px #fff; }
+.ch-board .kit-cell.ch-checked { background: #e07a6a; }
+.ch-board .kit-dot { background: rgba(255, 255, 255, 0.9); }
+.ch-piece { width: 92%; height: 92%; display: grid; place-items: center; }
+.ch-piece svg { width: 100%; height: 100%; overflow: visible; }
+.ch-piece .ch-body { fill: var(--seat); stroke: #26324f; stroke-width: 1.6; stroke-linejoin: round; }
+.ch-piece .ch-eye { fill: #26324f; }
+.ch-piece .ch-line { stroke: #26324f; stroke-width: 1.6; stroke-linecap: round; fill: none; }
+/* 取れる相手のコマ：丸いわく */
+.ch-take { position: absolute; inset: 2px; border: 3px solid rgba(255, 255, 255, 0.9); border-radius: 50%; pointer-events: none; }
+.kit-msg.ch-check { color: #c0392b; font-weight: 700; }
