@@ -345,11 +345,6 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 .stamp-btn img { width: 30px; height: 30px; }
 .stamp-btn:active { transform: scale(0.95); }
 .again-note { margin: -6px 0 10px; font-size: 0.75rem; color: var(--ink-dim); }
-/* 「画面を見る」の間：下のメニューの右に「結果に戻る」と、届いたスタンプ（盤の大きさは変えない） */
-.menu-result { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; }
-.menu-result .btn { padding: 0 14px; white-space: nowrap; }
-.menu-stamp { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: #fff; border: 2.5px solid var(--ink); animation: stamp-pop 400ms ease-out; }
-.menu-stamp img { width: 26px; height: 26px; }
 
 /* 画面の下のメニュー（部屋を出る／ゲーム選択に戻る）。高さ固定で盤をずらさない */
 .play-menu { flex: none; min-height: 40px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 0.9rem; }
@@ -402,6 +397,31 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 .seat-dot { flex: none; width: 14px; height: 14px; border-radius: 50%; background: var(--seat); }
 /* 盤の下にまとめる、遊ぶ人の欄（PlayerInfo）：みんなの札と、番の案内・降参 */
 .player-info { flex: none; display: flex; flex-direction: column; gap: 6px; }
+/* 結果：遊ぶ人の欄と同じ枠に出す（盤は上に見えたまま）。長いときは枠の中でスクロール */
+.result-panel {
+  max-height: 50dvh;
+  overflow-y: auto;
+  padding: 10px 12px 12px;
+  text-align: center;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 3px solid var(--ink);
+  animation: appear 300ms ease-out;
+}
+.result-panel .result-title { font-size: 1.5rem; }
+.result-panel .result-reason { margin: 0 0 6px; font-size: 0.85rem; }
+.result-panel .result-details { margin: -4px 0 10px; }
+/* 盤が小さくなりすぎないよう、結果の欄は詰めて出す：もう一度したい人は2列、スタンプは絵だけの1列 */
+.result-panel .again-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0 0 6px; }
+.result-panel .again-list li { min-height: 30px; padding: 2px 8px; gap: 4px; }
+.result-panel .again-name { min-width: 0; }
+.result-panel .again-stamp { padding: 1px; }
+.result-panel .again-note { margin: 0 0 6px; font-size: 0.72rem; }
+.result-panel .stamp-picker { grid-template-columns: repeat(6, 1fr); gap: 4px; margin-bottom: 8px; }
+.result-panel .stamp-btn { min-height: 0; padding: 4px 0; }
+.result-panel .stamp-text { display: none; }
+.result-panel .button-row { flex-wrap: nowrap; gap: 8px; }
+.result-fallback { padding-top: 6px; }
 /* 上に少しすき間：番の人の札の「今の番」の札がはみ出す分 */
 .player-chips { flex: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 6px; margin: 0; padding: 8px 0 0; list-style: none; }
 /* 札は2列に並べる（4人でも名前が読めるように）。1段めに色・名前・点数、2段めにメモ */

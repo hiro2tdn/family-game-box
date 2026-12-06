@@ -3,7 +3,7 @@
  * ブラウザを分けるので、localStorage の入れかえはいらない
  */
 import { expect, test } from "@playwright/test";
-import { backToSelect, collectErrors, createRoom, openSelectedGame, startButton } from "./helpers";
+import { backToSelect, collectErrors, createRoom, expectFitsWidth, openSelectedGame, startButton } from "./helpers";
 
 test("2人で同じ部屋に入り、一緒に始めて、そろってゲーム選択に戻れる", async ({ browser }) => {
   const a = await (await browser.newContext()).newPage();
@@ -32,6 +32,44 @@ test("2人で同じ部屋に入り、一緒に始めて、そろってゲーム�
   // 「ゲーム選択に戻る」で、2人ともゲーム選択に戻る
   await backToSelect(a);
   await expect(b.getByRole("button", { name: "次へ", exact: true })).toBeVisible({ timeout: 30_000 });
+
+  expect([...errorsA, ...errorsB]).toEqual([]);
+});
+
+test("2人で遊んで降参すると、盤の下に結果が出て、そろって「もう一度」で次のゲームになる", async ({ browser }) => {
+  const a = await (await browser.newContext()).newPage();
+  const b = await (await browser.newContext()).newPage();
+  const errorsA = collectErrors(a);
+  const errorsB = collectErrors(b);
+
+  const code = await createRoom(a);
+  await b.goto("/");
+  await b.getByRole("button", { name: new RegExp(`部屋 ${code}`) }).click();
+  await expect(b.getByRole("button", { name: "次へ", exact: true })).toBeVisible({ timeout: 30_000 });
+  await b.getByLabel("あなたの名前").fill("はなこ");
+  await b.getByLabel("あなたの名前").press("Enter");
+  await expect(a.getByText("はなこ")).toBeVisible({ timeout: 30_000 });
+
+  await openSelectedGame(a);
+  await startButton(a).click();
+  for (const p of [a, b]) await expect(p.locator(".play-menu").getByText("ゲーム選択に戻る")).toBeVisible({ timeout: 30_000 });
+
+  await a.getByRole("button", { name: "降参", exact: true }).click();
+  await a.getByRole("button", { name: "はい", exact: true }).first().click();
+
+  // 結果は盤の下の欄に出る（盤は見えたまま。「画面を見る」の切り替えはない）
+  for (const p of [a, b]) {
+    const result = p.getByRole("region", { name: "結果" });
+    await expect(result).toBeVisible({ timeout: 30_000 });
+    await expect(p.locator(".player-info .result-panel")).toBeVisible();
+    await expect(p.locator(".board-area")).toBeVisible();
+    await expect(p.getByRole("button", { name: "画面を見る" })).toHaveCount(0);
+    await expectFitsWidth(p, "結果");
+  }
+  await expect(b.getByRole("region", { name: "結果" })).toContainText("あなたの勝ち");
+
+  for (const p of [a, b]) await p.getByRole("region", { name: "結果" }).getByRole("button", { name: /もう一度/ }).click();
+  for (const p of [a, b]) await expect(p.getByRole("region", { name: "結果" })).toHaveCount(0, { timeout: 30_000 });
 
   expect([...errorsA, ...errorsB]).toEqual([]);
 });

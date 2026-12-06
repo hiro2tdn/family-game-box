@@ -1,8 +1,7 @@
 import { useMemo } from "react";
 import type { BoardProps } from "../../platform/types";
-import { ResignButton } from "../../platform/ui/ResignButton";
-import { useSeatNames } from "../../platform/ui/seatNames";
-import { countStones, legalMoves, other, SIZE } from "./engine";
+import { PlayerInfo } from "../../platform/ui/PlayerPanel";
+import { countStones, legalMoves, SIZE } from "./engine";
 import type { PlayerId, ReversiAction, ReversiState } from "./types";
 import "./style.css";
 
@@ -10,49 +9,8 @@ function Stone({ owner, anim }: { owner: PlayerId; anim?: "place" | "flip" }) {
   return <span className={`rv-stone rv-stone-p${owner}` + (anim ? ` rv-${anim}` : "")} aria-hidden />;
 }
 
-function Bar({
-  state,
-  owner,
-  label,
-  count,
-  isMe,
-  canResign,
-  onResign,
-}: {
-  state: ReversiState;
-  owner: PlayerId;
-  label: string;
-  count: number;
-  /** 自分の欄か（操作の案内を出す） */
-  isMe: boolean;
-  canResign: boolean;
-  onResign: () => void;
-}) {
-  const myTurn = state.turn === owner && !state.result;
-  return (
-    <div className={`rv-bar rv-bar-p${owner}` + (myTurn ? " active" : state.result ? "" : " waiting")}>
-      <Stone owner={owner} />
-      <span className="rv-label" aria-live={myTurn ? "polite" : undefined}>
-        {myTurn ? <strong>{isMe ? "あなた" : label}の番</strong> : <strong>{label}</strong>}
-        <span>
-          {state.passed === owner
-            ? "置けるところがないのでパス"
-            : myTurn && isMe
-              ? "光っているマスに置けます"
-              : ""}
-        </span>
-      </span>
-      <span className="rv-count" aria-label={`${label}の石 ${count}個`}>{count}</span>
-      {!state.result && canResign && <ResignButton onResign={onResign} />}
-    </div>
-  );
-}
-
 export function Board({ state, myPlayer, onAction, onResign, disabled, playerLabels }: BoardProps<ReversiState, ReversiAction>) {
-  const names = useSeatNames(playerLabels);
-  // 盤の下に、相手の欄・自分の欄の順にまとめる。盤は向きを変えない（黒白どちらから見ても同じ形なので、場所の話がしやすい）
-  const bottom: PlayerId = myPlayer === 1 ? 1 : 0;
-  const top = other(bottom);
+  // 盤は向きを変えない（黒白どちらから見ても同じ形なので、場所の話がしやすい）。遊ぶ人の欄は盤の下（共通の PlayerInfo）
   const actor: PlayerId | null = disabled
     ? null
     : myPlayer === null
@@ -106,23 +64,16 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
           )}
         </div>
       </div>
-      <Bar
-        state={state}
-        owner={top}
-        label={names[top]}
-        count={counts[top]}
-        isMe={myPlayer === null || myPlayer === top}
-        canResign={!disabled && (myPlayer === null || myPlayer === top)}
-        onResign={() => onResign(top)}
-      />
-      <Bar
-        state={state}
-        owner={bottom}
-        label={names[bottom]}
-        count={counts[bottom]}
-        isMe={myPlayer === null || myPlayer === bottom}
-        canResign={!disabled && (myPlayer === null || myPlayer === bottom)}
-        onResign={() => onResign(bottom)}
+      <PlayerInfo
+        labels={playerLabels}
+        myPlayer={myPlayer}
+        turn={state.result ? -1 : state.turn}
+        scores={counts}
+        unit="個"
+        notes={[0, 1].map((p) => (state.passed === p ? "置けないのでパス" : undefined))}
+        hint="光っているマスに置けます"
+        canResign={!disabled && myPlayer !== null && !state.result}
+        onResign={() => myPlayer !== null && onResign(myPlayer)}
       />
     </div>
   );

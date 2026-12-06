@@ -107,7 +107,7 @@ A race where you hold the phone level with the ground and tilt it to roll a ball
 
 ## 9. Screen
 
-- Top: current status ("Ready 2/3", "Get set…", "Lap 2/3 12.3s", "Goal! 52.3s", "X finished") and the course name. With 2+ players, everyone's name tag (ball color; yours with a white rim) and their ready status (lap after the start)
+- Under the field: the shared player info (`PlayerInfo`): everyone's chip (ball color, name; "OK"/"準備中" before the start, then the lap or "ゴール"), and a bar with the current status ("Ready 2/3", "Get set…", "Lap 2/3 12.3s", "Goal! 52.3s", "X finished") and the course name. The result appears in the same frame
 - Middle: the course (fits the screen: full width, height matched to the screen)
   - Outermost is forest (dark green with round trees). A grass band around the road (bright green with a grass pattern). The road is light with a brown edge and casts a shadow, with a dotted centerline
   - The start/finish line is a black-and-white checker. Mugio waits beside it (off the road, on the roomier side, inside the course)
