@@ -6,16 +6,17 @@
  * - 見る部品：見える箱（ボタン・絵・色や枠のある部品）。文字だけの部品や見えない入れ物は見ない（中の見える部品で分かる）
  * - 見ない部品：style で大きさを決めている部品（時間の棒など、わざと変わる）、別の部品に変わったもの（小さいこまが大きいこまに など）
  * - 遊ぶ人の欄・結果・メニュー・降参は基盤の部品なので押さない
- * ゲームの種類ごとに、半分ずつのテストにして並べて動かす
+ * ゲームの種類ごとに、3つずつのテストにして並べて動かす（CI ではいくつかのジョブに配る：shard.ts）
  */
 import { expect, test, type Page } from "@playwright/test";
 import { CATEGORIES } from "../src/platform/types";
+import { runsSizesTest } from "./shard";
 import { backToList, backToSelect, categoryTab, collectErrors, createRoom, gameTiles, openSelectedGame, startButton } from "./helpers";
 
 /** 押す回数（ゲームごと） */
 const STEPS = Number(process.env.SIZES_STEPS ?? 16);
 /** ゲームの種類ごとに、いくつのテストに分けるか */
-const PARTS = 2;
+const PARTS = 3;
 
 /** 画面の部品の大きさを、場所（盤からの道筋）ごとに測る（ページの中で動く） */
 function measureAll(page: Page) {
@@ -91,8 +92,9 @@ function playButtons(page: Page) {
   });
 }
 
-for (const category of CATEGORIES) {
+CATEGORIES.forEach((category, c) => {
   for (let part = 0; part < PARTS; part++) {
+    if (!runsSizesTest(c * PARTS + part)) continue;
     test(`${category.name}のゲームで、操作しても部品の大きさが変わらない（${part + 1}/${PARTS}）`, async ({ page }) => {
       const errors = collectErrors(page);
       await createRoom(page);
@@ -136,4 +138,4 @@ for (const category of CATEGORIES) {
       expect(problems, "操作で大きさが変わった部品").toEqual([]);
     });
   }
-}
+});

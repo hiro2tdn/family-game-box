@@ -1,4 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
+import { shard } from "./e2e/shard";
 
 /**
  * 画面の確認（e2e/）。部屋のサーバーごと手元で動かす（wrangler dev。Durable Objects も手元で動く）。
@@ -8,6 +9,8 @@ const PORT = 8787;
 
 export default defineConfig({
   testDir: "e2e",
+  // CI でジョブを分けるとき（e2e/shard.ts）：最後のジョブは sizes.spec.ts 以外、ほかは sizes.spec.ts だけ
+  ...(shard && (shard.current === shard.total ? { testIgnore: "**/sizes.spec.ts" } : { testMatch: "**/sizes.spec.ts" })),
   timeout: 5 * 60_000,
   fullyParallel: true,
   workers: process.env.CI ? 4 : undefined,
