@@ -3,7 +3,7 @@
  * 知らせられなくても遊ぶのには困らないので、失敗は無視する。
  */
 import { useEffect, useState } from "react";
-import type { FinishReport, GameStats, PlayReport } from "../shared/stats";
+import type { FinishReport, GameStats, PlayReport, RateReport } from "../shared/stats";
 
 function post(path: string, body: unknown): Promise<boolean> {
   return fetch(`/api/stats/${path}`, {
@@ -18,6 +18,7 @@ function post(path: string, body: unknown): Promise<boolean> {
 
 export const reportPlay = (p: PlayReport) => void post("play", p);
 export const reportFinish = (f: FinishReport) => void post("finish", f);
+export const reportRate = (r: RateReport) => void post("rate", r);
 
 /** ゲームごとの数（id → 数）。読めなかったら空 */
 export function useGameStats(): Map<string, GameStats> | null {

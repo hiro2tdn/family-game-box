@@ -81,6 +81,16 @@ test("2人で遊んで降参すると、盤の下に結果が出て、そろっ�
   await expect(b.getByRole("region", { name: "結果" })).toContainText("はなこの勝ち");
   expect(await boardBox(a)).toEqual(before);
 
+  // ゲームの評価は部屋で1つ：b が「高評価」を押すと a にも押した状態で出る。a が「低評価」に変えると b もそうなる
+  const rateBtn = (p: typeof a, name: string) => p.getByRole("group", { name: "このゲームの評価" }).getByRole("button", { name });
+  await rateBtn(b, "高評価").click();
+  await expect(rateBtn(a, "高評価")).toHaveAttribute("aria-pressed", "true", { timeout: 30_000 });
+  await rateBtn(a, "低評価").click();
+  for (const p of [a, b]) {
+    await expect(rateBtn(p, "低評価")).toHaveAttribute("aria-pressed", "true", { timeout: 30_000 });
+    await expect(rateBtn(p, "高評価")).toHaveAttribute("aria-pressed", "false");
+  }
+
   // 結果は閉じると1行になり、また開ける（盤の大きさはそのまま）
   await a.getByRole("button", { name: "結果を閉じる" }).click();
   await expect(a.getByRole("button", { name: "結果を開く" })).toBeVisible();
