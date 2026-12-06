@@ -24,7 +24,7 @@
 - `src/App.tsx`: top screen (list of rooms being played (room code and head count) / create a room) and storage. The room screen `OnlinePlay` loads later (`src/platform/lazy.ts`). Name and color are not entered on the top screen but in game select after entering a room (`OnlinePlay.tsx`; stored by `src/platform/name.ts`). While in a room the address carries the room code (`/?room=1234`)
 - `src/platform/`: game-independent platform
   - `types.ts`: the game module contract `GameModule` (every new game satisfies it)
-  - `registry.ts`: game list `GAMES` (add one line per new game)
+  - `registry.ts`: game list `GAMES` (add one per new game); simple games are also combined with their screen here (no per-game `index.ts`)
   - `ui/`: shared parts for game screens (resign button `ResignButton`, choice button row `ChoiceGroup`, die picture `Die`, stamp pictures `stamps/` (one picture per stamp), player area usable with 3+ players `PlayerPanel` (`PlayerChips`, `MyBar`)). Seat colors are `--seat0`–`--seat5` in `styles.css`. During a game the platform replaces them with the color each seat's person chose (`--color0`–`7`), so games just use the seat-number colors
   - `random.ts`: seeded random `seededRandom`, `mixSeed`, shuffle `shuffled`, die roll `dieRoll` (all deterministic)
   - `ranking.ts`: result and ranking for most (or fewest) points wins, `rankResult`
@@ -54,8 +54,8 @@
 
 1. Pick one play style: take turns / everyone picks at once (`roundsRules`) / everyone takes a challenge at once (`challengeRules`)
 2. Write `export const rules = ...` in `src/games/<id>/rules.ts` (rules and CPU; `...partyRules()` sets players, CPU and seat names; also set `category`). No React or CSS imports
-3. Combine with the screen in `src/games/<id>/index.ts(x)`: turn-based `defineGame({ ...rules, Board })` (`Board` built with `GameFrame`), pick-at-once `roundsGame(rules, { label })`, challenge `challengeGame(rules, Play)`
-4. Add one line to `GAMES` in `src/platform/registry.ts`. It appears under its category in game select automatically
+3. Combine with the screen. Turn-based (`Board` built with `GameFrame`) and challenge games need no `index.ts`: in `src/platform/registry.ts` import `rules` and `Board`/`Play` and add `const <id> = defineGame({ ...<id>Rules, Board: <id>Board })` or `challengeGame(<id>Rules, <id>Play)`. Pick-at-once `roundsGame(rules, { label })` and games that need more go in `src/games/<id>/index.ts(x)`
+4. Add the game to `GAMES` in `src/platform/registry.ts`. It appears under its category in game select automatically
 5. `tests/games.test.ts` tests it automatically (add a dedicated test in `tests/` if the rules have subtle mechanics)
 6. Add a section to `docs/games/<category>.md` and add the game to the list in `docs/games/README.md` (the table and the id list per category)
 
