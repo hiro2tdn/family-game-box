@@ -1,7 +1,7 @@
 import type { AnyGameModule } from "../types";
 
-/** 選んでいるゲームの名前と説明、タップで開く遊び方（ゲーム選択で使う） */
-export function GameGuide({ game, note }: { game: AnyGameModule; note?: string }) {
+/** 選んでいるゲームの名前と説明、タップで開く遊び方（ゲーム選択と、ゲーム中の「遊び方」で使う）。open なら遊び方を開いておく */
+export function GameGuide({ game, note, open }: { game: AnyGameModule; note?: string; open?: boolean }) {
   return (
     <div className="game-guide">
       <p className="game-guide-name">
@@ -10,7 +10,7 @@ export function GameGuide({ game, note }: { game: AnyGameModule; note?: string }
       </p>
       <p className="game-guide-desc">{game.description}</p>
       {game.howToPlay && (
-        <details className="game-guide-rules">
+        <details className="game-guide-rules" open={open}>
           <summary>遊び方</summary>
           <ul>
             {game.howToPlay.map((line) => (

@@ -149,6 +149,8 @@ export function OnlinePlay(props: Props) {
   const [message, setMessage] = useState<string | null>(null);
   /** 下のメニューで確かめている操作（部屋を出る／ゲームの途中でゲーム選択に戻る） */
   const [confirm, setConfirm] = useState<"exit" | "quit" | null>(null);
+  /** ゲーム中に「遊び方」を開いているゲーム（シード）。別のゲームになったら閉じる */
+  const [guideSeed, setGuideSeed] = useState<number | null>(null);
   const [lostAt, setLostAt] = useState<number | null>(null);
   const [now, setNow] = useState(Date.now());
   const [everConnected, setEverConnected] = useState(false);
@@ -682,8 +684,10 @@ export function OnlinePlay(props: Props) {
         ? { label: "ゲーム一覧に戻る", run: () => setPickView("list"), disabled: false }
         : { label: "部屋を出る", run: () => setConfirm("exit"), disabled: false };
   // スマホの「戻る」：開いている確かめや欄があれば閉じる。なければ「‹」の戻るボタンと同じ
+  const guideOpen = match !== null && guideSeed === match.session.seed;
   backRef.current = () => {
     if (confirm) setConfirm(null);
+    else if (guideOpen) setGuideSeed(null);
     else if (!back.disabled) back.run();
   };
 
@@ -708,6 +712,18 @@ export function OnlinePlay(props: Props) {
             <span aria-hidden="true">‹ </span>
             {back.label}
           </button>
+          {match && game && mySeat !== null && !forward && (
+            <button
+              type="button"
+              className="btn-text menu-guide"
+              aria-label="遊び方"
+              title="遊び方"
+              aria-expanded={guideOpen}
+              onClick={() => setGuideSeed(guideOpen ? null : match.session.seed)}
+            >
+              ？
+            </button>
+          )}
           {forward ?? (
             <span className="online-status">
               <span>部屋 {props.code}</span>
@@ -1116,6 +1132,15 @@ export function OnlinePlay(props: Props) {
             </p>
             <div className="button-row">
               <button className="btn btn-primary" onClick={backToSelect} disabled={!canGoBack}>ゲーム選択に戻る</button>
+            </div>
+          </div>
+        )}
+
+        {guideOpen && (
+          <div className="result guide-sheet" role="dialog" aria-label="遊び方">
+            <GameGuide key={game.id} game={game} open />
+            <div className="button-row">
+              <button className="btn btn-primary" onClick={() => setGuideSeed(null)}>閉じる</button>
             </div>
           </div>
         )}
