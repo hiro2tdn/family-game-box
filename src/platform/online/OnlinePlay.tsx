@@ -782,11 +782,6 @@ export function OnlinePlay(props: Props) {
         <button type="button" className="btn-text lobby-profile-toggle" aria-expanded={profileOpen} onClick={() => setProfileOpen((o) => !o)}>
           {profileOpen ? "閉じる" : "名前と色"}
         </button>
-        {withInvite && online && count <= 1 && (
-          <p className="online-text lobby-invite-note">
-            ほかの人は、トップから部屋 <strong className="online-you">{props.code}</strong> を選んで入れます
-          </p>
-        )}
         {withInvite && (
           <div className="lobby-invite">
             <InviteButtons code={props.code} compact />
@@ -885,15 +880,13 @@ export function OnlinePlay(props: Props) {
                   ))}
                 </div>
               </div>
+              {/* 選んでいるゲーム：名前と人数を1行に、その下に説明 */}
               <div className="lobby-dock">
                 <p className="lobby-dock-label">
-                  <small>選んでいるゲーム</small>
                   <strong>{lobbyGame.name}</strong>
+                  <small>{playersNote(lobbyGame)}</small>
                 </p>
-                <p className="lobby-dock-desc">
-                  {lobbyGame.description}
-                  <span className="lobby-dock-note">{playersNote(lobbyGame)}</span>
-                </p>
+                <p className="lobby-dock-desc">{lobbyGame.description}</p>
               </div>
               {/* 進むボタンは、ゲームの画面の「始める」と同じく、一番下の大きいボタン */}
               <div className="lobby-start-bar">
