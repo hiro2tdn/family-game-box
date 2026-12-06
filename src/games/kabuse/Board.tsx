@@ -29,7 +29,8 @@ export function Board(props: BoardProps<KabuseState, KabuseAction>) {
     setSel(top(s, i)?.seat === me && moves.some((m) => m.type === "move" && m.from === i) ? { kind: "cell", at: i } : null);
   };
   const hand = (seat: number) => (
-    <div className="kb-hand">
+    // 番の側の手持ちの欄は席の色で濃く、待っている側は薄く（ここでも誰の番か分かる）
+    <div className={`kb-hand seat-c${seat}` + (frame.turn < 0 || props.disabled ? "" : frame.turn === seat ? " is-turn" : " is-wait")}>
       {Array.from({ length: SIZES }, (_, size) => (
         <button
           key={size}
@@ -49,6 +50,8 @@ export function Board(props: BoardProps<KabuseState, KabuseAction>) {
     <GameFrame
       className="kabuse"
       {...frame}
+      // 遊ぶ人の札は出さない（誰の番かは、番の案内の欄と手持ちの欄の色で分かる）
+      hideChips
       hint={sel ? "置くマスをタップ" : "手持ちのこまか、動かすコマを選ぶ"}
     >
       {/* 手持ちのコマはそれぞれの側に出す（相手のは盤の上、自分のは盤の下） */}

@@ -15,6 +15,8 @@ export function GameFrame({
   /** ゲームの名前のクラス（ゲームごとの style.css で使う） */
   className: string;
   children: ReactNode;
+  /** みんなの札を出さない（任意。持ち駒のように、それぞれの側の欄で誰の番か分かるゲーム用） */
+  hideChips?: boolean;
 }) {
   return (
     <div className={`kit ${className}`}>

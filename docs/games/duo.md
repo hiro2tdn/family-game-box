@@ -16,7 +16,7 @@ Spec for 2-player games (category "2-player"). Dog & Cat Shogi and Reversi are i
 - On your turn, place a piece from hand or move one of your topmost pieces on the board to another cell. Any piece can cover a smaller piece (either player's). It can't go on a same-size or larger piece
 - Three in a row (vertical, horizontal, diagonal) with your piece on top wins. If moving a piece reveals the opponent's line underneath, the opponent wins (if your own line forms at the same time, you win)
 - Draw if undecided after 60 moves or if the opponent can't move
-- Screen: pieces in hand on each player's own side (the opponent's above the board, yours below it; remaining count per size), then the shared player info. Cells with covered pieces show the stack count small
+- Screen: pieces in hand on each player's own side (the opponent's above the board, yours below it; remaining count per size). The side to move has its hand area filled with its seat color; the waiting side is dimmed. Then the shared player info without chips (`hideChips`): the turn bar and resign. Cells with covered pieces show the stack count small
 - CPU: 3 plies. Counts potential lines and large pieces in hand
 
 <a id="hasami"></a>

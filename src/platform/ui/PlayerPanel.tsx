@@ -116,12 +116,18 @@ export function MyBar({ labels, myPlayer, turn, actors, hint, status, canResign,
  * 盤の下にまとめる、遊ぶ人の欄（みんなの札＋番の案内と降参）。
  * 欄の高さはいつも同じ（盤の大きさを状況で変えない）。ゲームが終わると、結果が番の案内の欄の位置から上に重なって出る
  */
-export function PlayerInfo(props: PlayerPanelProps) {
+export function PlayerInfo({
+  hideChips,
+  ...props
+}: PlayerPanelProps & {
+  /** みんなの札を出さない（任意。札がなくても誰の番か分かり、点数もないゲーム用。例：いぬねこ将棋） */
+  hideChips?: boolean;
+}) {
   const result = useResultSlot();
   return (
     <div className="player-info">
       {/* 終わったら（降参で終わったときも）、だれの番でもない */}
-      <PlayerChips {...props} {...(result ? { turn: -1, actors: undefined } : {})} />
+      {!hideChips && <PlayerChips {...props} {...(result ? { turn: -1, actors: undefined } : {})} />}
       <div className="player-info-bar">
         {/* 結果が出ている間も、番の案内の欄は見えないまま場所を取って、高さを変えない */}
         <div className={result ? "is-hidden" : undefined} aria-hidden={result ? true : undefined}>
