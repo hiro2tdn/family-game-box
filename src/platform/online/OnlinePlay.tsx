@@ -903,10 +903,9 @@ export function OnlinePlay(props: Props) {
                   onClick={() => pick(g)}
                 >
                   <span className="game-tile-name">{g.name}</span>
-                  <span className="game-tile-note">
-                    {playsOf(g.id) > 0 ? `${playsOf(g.id)}回・${range(g)}` : range(g)}
-                  </span>
-                  {/* 評価はボタンの右下の決まった位置（人数などの文字の長さで動かない） */}
+                  <span className="game-tile-note">{range(g)}</span>
+                  {/* 遊ばれた回数は左下、評価は右下の決まった位置（出ても出なくても人数の文字は動かない） */}
+                  {playsOf(g.id) > 0 && <span className="game-tile-plays">{playsOf(g.id)}回</span>}
                   <RatingMark rating={ratingOf(g.id)} />
                 </button>
               ))}
