@@ -62,7 +62,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
         }}
       />
       {myTurn && (
-        <button type="button" className="kit-btn is-primary" onClick={() => onAction({ type: "end" })}>
+        <button type="button" className="kit-btn is-primary" style={{ minWidth: 220 }} onClick={() => onAction({ type: "end" })}>
           終わる（サイコロ＋{largest(state, myPlayer!)}）
         </button>
       )}
