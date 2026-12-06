@@ -6,10 +6,10 @@ import { backToList, backToSelect, categoryTab, collectErrors, createRoom, gameT
 
 test("ゲーム選択の「人気」から、ゲームを選んで始められる", async ({ page, request }) => {
   const errors = collectErrors(page);
-  // リバーシを遊んだことにして、人気に出す
+  // リバーシを2人で遊んだことにして、人気に出す（一人で遊んだのは数えない）
   for (let i = 0; i < 3; i++) {
     const res = await request.post("/api/stats/play", {
-      data: { id: `e2e-popular-${Date.now()}-${i}`, game: "reversi", humans: 1, cpus: 1 },
+      data: { id: `e2e-popular-${Date.now()}-${i}`, game: "reversi", humans: 2, cpus: 0 },
     });
     expect(res.ok()).toBe(true);
   }
