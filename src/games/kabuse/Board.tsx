@@ -30,7 +30,7 @@ export function Board(props: BoardProps<KabuseState, KabuseAction>) {
   };
   const hand = (seat: number) => (
     // 番の側の手持ちの欄は席の色で濃く、待っている側は薄く（ここでも誰の番か分かる）
-    <div className={`kb-hand seat-c${seat}` + (frame.turn < 0 ? "" : frame.turn === seat ? " is-turn" : " is-wait")}>
+    <div className={`kb-hand seat-c${seat}` + (frame.turn < 0 || props.disabled ? "" : frame.turn === seat ? " is-turn" : " is-wait")}>
       {Array.from({ length: SIZES }, (_, size) => (
         <button
           key={size}
