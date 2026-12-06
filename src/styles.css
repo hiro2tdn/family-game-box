@@ -326,7 +326,7 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 .again-list { display: flex; flex-direction: column; gap: 4px; margin: -6px 0 12px; padding: 0; list-style: none; font-size: 0.85rem; text-align: left; }
 .again-list li { display: flex; align-items: center; gap: 6px; min-height: 34px; padding: 4px 10px; border-radius: 10px; background: rgba(38, 50, 79, 0.06); }
 .again-list li.is-yes { background: #e3f4e1; }
-.again-list .member-dot, .again-chips .member-dot { flex: none; width: 12px; height: 12px; border-width: 1.5px; align-self: center; }
+.again-list .member-dot { flex: none; width: 12px; height: 12px; border-width: 1.5px; align-self: center; }
 .again-name { font-weight: 700; min-width: 3.5em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .again-state { flex: none; color: var(--ink-dim); font-weight: 700; }
 .again-list li.is-yes .again-state { color: #2f7a3b; }
@@ -344,41 +344,12 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 }
 .stamp-btn img { width: 30px; height: 30px; }
 .stamp-btn:active { transform: scale(0.95); }
-/* 届いたスタンプ：盤の上のほうに少しのあいだ出す。盤に入るだけ並べ、あふれたら古いもの（上）から切れる。結果の画面ではスタンプのボタンの上まで（max-height は画面で決める） */
-.stamp-bubbles {
-  position: absolute; z-index: 12; top: 8px; left: 0; right: 0; max-height: calc(100% - 16px);
-  display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 6px; overflow: hidden; pointer-events: none;
-}
-.stamp-bubble { flex: none; }
-.stamp-bubble {
-  display: flex; align-items: center; gap: 8px; padding: 6px 14px 6px 8px; border-radius: 999px; background: #fff; border: 3px solid var(--ink);
-  box-shadow: 0 4px 10px rgba(38, 50, 79, 0.2); font-weight: 700; animation: appear 250ms ease-out;
-}
-.stamp-bubble img { width: 34px; height: 34px; }
-.stamp-bubble > span { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.2; }
-.stamp-bubble-name { display: inline-flex; align-items: center; gap: 4px; font-size: 0.78rem; }
-.stamp-bubble-name .member-dot { width: 10px; height: 10px; border-width: 1.5px; }
-/* 結果を小さくしたとき：盤の下の帯（盤に重ねない） */
-.result-bar {
-  flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  padding: 6px 8px 6px 14px; border-radius: 16px; background: var(--surface); border: 2px solid var(--ink);
-  animation: appear 200ms ease-out;
-}
-.result-bar-title {
-  display: inline-flex; align-items: baseline; gap: 8px; padding: 4px 0; border: 0; background: none;
-  font-family: var(--display); font-size: 1.15rem; color: var(--ink);
-}
-.result-bar-more { font-family: var(--body); font-size: 0.78rem; font-weight: 700; color: var(--ink-dim); }
-/* 小さくした帯にも、もう一度したい人とスタンプを出す */
-.result-bar { flex-wrap: wrap; }
 .again-note { margin: -6px 0 10px; font-size: 0.75rem; color: var(--ink-dim); }
-.again-chips { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 0; list-style: none; font-size: 0.75rem; font-weight: 700; }
-.again-chips li { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; background: rgba(38, 50, 79, 0.08); }
-.again-chips li.is-yes { background: #e3f4e1; color: #2f7a3b; }
-.again-chips small { font-size: 0.7rem; }
-.stamp-picker-small { flex-basis: 100%; display: flex; gap: 4px; margin: 0; overflow-x: auto; }
-.stamp-picker-small .stamp-btn { flex: none; flex-direction: row; gap: 3px; padding: 3px 8px 3px 4px; font-size: 0.68rem; border-width: 1.5px; }
-.stamp-picker-small .stamp-btn img { width: 20px; height: 20px; }
+/* 「画面を見る」の間：下のメニューの右に「結果に戻る」と、届いたスタンプ（盤の大きさは変えない） */
+.menu-result { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; }
+.menu-result .btn { padding: 0 14px; white-space: nowrap; }
+.menu-stamp { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: #fff; border: 2.5px solid var(--ink); animation: stamp-pop 400ms ease-out; }
+.menu-stamp img { width: 26px; height: 26px; }
 
 /* 画面の下のメニュー（部屋を出る／ゲーム選択に戻る）。高さ固定で盤をずらさない */
 .play-menu { flex: none; min-height: 40px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 0.9rem; }
