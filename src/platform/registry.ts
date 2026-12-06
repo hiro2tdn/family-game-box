@@ -34,6 +34,7 @@ import { snake } from "../games/snake";
 import { surround } from "../games/surround";
 import { mines } from "../games/mines";
 import { neighbors } from "../games/neighbors";
+import { gems } from "../games/gems";
 import { halma } from "../games/halma";
 import { pushout } from "../games/pushout";
 import { battleship } from "../games/battleship";
@@ -106,7 +107,7 @@ export const GAMES: AnyGameModule[] = [inuneko, reversi, tilt, boxes, pairs, sug
   // 2〜4人で遊ぶゲーム（種類ごとに分けて出る）
   renda, stopwatch, mole, order, calc, stroop, simon, rps, average, unique, nim, pig, shutbox, mancala,
   oldmaid, gofish, tricks, sevens, climb, cardgolf, sumcapture, cheat,
-  snake, surround, mines, neighbors, halma, pushout, battleship, walls, dicewar,
+  snake, surround, mines, neighbors, halma, pushout, gems, battleship, walls, dicewar,
   hayaoshi, darts, daruma, fruit, runner, breakout, karuta, odd, count, shell, maze, lights,
   quarto, ice, artillery, vector, domino,
   horses, trust, bingo, code, anagram, wordsearch, hangman, fukuwarai,

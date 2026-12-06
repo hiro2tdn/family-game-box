@@ -1,0 +1,6 @@
+.gems .gm-board .kit-cell { position: relative; }
+.gems .gm-gem { width: 78%; height: 78%; }
+.gems .gm-pieces { position: absolute; inset: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2%; pointer-events: none; }
+.gems .gm-piece { width: 38%; height: 38%; border-radius: 50%; background: var(--seat); border: 2px solid #26324f; box-sizing: border-box; }
+.gems .gm-piece.is-me { box-shadow: 0 0 0 2px #fff; }
+.gems .kit-cell.gm-chosen { box-shadow: inset 0 0 0 3px var(--alert); }

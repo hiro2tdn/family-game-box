@@ -82,6 +82,17 @@ Grid boards use the shared `GridBoard` (`src/platform/ui/GridBoard.tsx`; square 
 - Screen: selecting a piece shows arrows next to it in movable directions
 - CPU: moves that push others out. Avoids moves that push its own out or stand at the edge
 
+<a id="gems"></a>
+## Gem Dash (`gems`)
+
+- Everyone picks at once (`roundsRules`). 7×7 board; everyone starts together on the center cell
+- 16 gems (1, 1, 2, 3 points, four of each): 4 are placed in the top-left 3×4 block (seeded, not next to the center) and copied by rotating 90° around the center, so every direction is the same. Moving at the same time from the same cell means turn order gives no advantage
+- Each round everyone picks one of up to 5 cells: stay, or one step vertically/horizontally (tap a highlighted cell; your pick is outlined in red until everyone has picked)
+- After moving, a gem cell with exactly one player on it is theirs (its points). If 2 or more are on the same gem cell, nobody gets it ("bumped") and the gem stays
+- Ends when no gems remain or after 16 rounds. Most points wins
+- Gems are original SVG (color by points); pieces are seat-color circles (several on one cell are shown side by side)
+- CPU: moves toward the gem with the best "points ÷ (distance + 1)". Partly avoids gem cells another player could also reach this round
+
 <a id="battleship"></a>
 ## Battleship (`battleship`)
 
