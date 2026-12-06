@@ -55,8 +55,27 @@ function setUrl(code: string | null) {
   if (location.pathname + location.search !== url) history.replaceState(null, "", url);
 }
 
-/** その部屋に入る（前にその部屋にいたなら、同じ人として戻る） */
+/**
+ * 前にいた部屋から抜ける（別の部屋を作る・別の部屋に入るとき）。
+ * 「部屋を出る」を押さずにアプリを閉じた人が、前の部屋に残ったままにならないように
+ */
+function leavePrevious(nextCode: string) {
+  const saved = loadSaved();
+  if (!saved || saved.code === nextCode) return;
+  save(null);
+  if (!saved.token) return;
+  void fetch(`/api/rooms/${saved.code}/leave`, {
+    method: "POST",
+    body: JSON.stringify({ token: saved.token }),
+    keepalive: true,
+  }).catch(() => {
+    /* 抜けられなくても、前の部屋はしばらくして片付く */
+  });
+}
+
+/** その部屋に入る（前にその部屋にいたなら、同じ人として戻る。別の部屋にいたなら、そこから抜ける） */
 function roomScreen(code: string): Screen {
+  leavePrevious(code);
   const saved = loadSaved();
   if (saved && saved.code === code) return { name: "room", ...saved };
   return { name: "room", code, token: null, match: null };
@@ -105,6 +124,7 @@ export function App() {
           <TopScreen
             onCreate={async () => {
               const room = await createRoom();
+              leavePrevious(room.code);
               setScreen({ name: "room", code: room.code, token: room.token, match: null });
             }}
             onJoin={(code) => setScreen(roomScreen(code))}

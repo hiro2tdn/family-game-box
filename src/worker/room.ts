@@ -95,6 +95,7 @@ export class Room {
     const url = new URL(request.url);
     if (url.pathname === "/create" && request.method === "POST") return this.create(request);
     if (url.pathname.endsWith("/ws")) return this.connect(request, url);
+    if (url.pathname.endsWith("/leave") && request.method === "POST") return this.leaveByToken(request);
     return new Response("Not found", { status: 404 });
   }
 
@@ -113,6 +114,19 @@ export class Room {
     await this.ctx.storage.deleteAll();
     await this.save(room);
     return Response.json({ code: room.code, token }, { status: 201 });
+  }
+
+  // ---- 合言葉で部屋を出る（別の部屋を作った・別の部屋に入ったときに、前の部屋から抜ける） ----
+  private async leaveByToken(request: Request): Promise<Response> {
+    const { token } = (await request.json().catch(() => ({}))) as { token?: unknown };
+    const room = await this.load();
+    const member = room && typeof token === "string" && token ? room.members.indexOf(token) : -1;
+    if (room && member >= 0) {
+      this.dropMember(room, member, Date.now());
+      await this.save(room);
+      await this.report(room);
+    }
+    return new Response(null, { status: 204 });
   }
 
   // ---- WebSocket で入室する ----
@@ -285,6 +299,11 @@ export class Room {
     const room = await this.load();
     if (!room) return;
     const now = Date.now();
+    // ping が届かなくなった接続（アプリを閉じた・裏に回したスマホなど）を閉じて、一覧から外す
+    if (this.closeStale(room, now)) {
+      if (!this.anyOnline()) room.lastActive = now;
+      await this.report(room);
+    }
     if (!this.anyOnline() && now - room.lastActive >= RELEASE_MS) {
       await this.ctx.storage.deleteAll();
       await this.report(emptyRoom(room.code));
@@ -350,15 +369,25 @@ export class Room {
     return best;
   }
 
-  /** ping がしばらく届いていない接続を閉じる。その人のほかの接続も生きていなければ、最後に届いた時刻から戻ってこないものとする */
-  private closeStale(room: StoredRoom, now: number) {
+  /** 接続から最後に便り（つないだ・ping）があった時刻 */
+  private lastSeen(ws: WebSocket): number {
+    const since = (ws.deserializeAttachment() as Attachment | null)?.since ?? 0;
+    return Math.max(since, this.ctx.getWebSocketAutoResponseTimestamp(ws)?.getTime() ?? 0);
+  }
+
+  /**
+   * ping がしばらく届いていない接続を閉じる。その人のほかの接続も生きていなければ、最後に届いた時刻から戻ってこないものとする。
+   * 閉じた接続があれば true
+   */
+  private closeStale(room: StoredRoom, now: number): boolean {
     const lost = new Map<MemberId, number>();
+    let closed = false;
     for (const ws of this.ctx.getWebSockets()) {
       const member = this.memberOf(ws);
       if (member === null || !this.open(ws)) continue;
-      const since = (ws.deserializeAttachment() as Attachment | null)?.since ?? 0;
-      const seen = Math.max(since, this.ctx.getWebSocketAutoResponseTimestamp(ws)?.getTime() ?? 0);
+      const seen = this.lastSeen(ws);
       if (now - seen < STALE_MS) continue;
+      closed = true;
       this.stale.add(ws);
       try {
         ws.close(1000, "stale");
@@ -373,6 +402,7 @@ export class Room {
       if (room.hub === member) room.hubLostAt = seen;
       for (const o of this.othersOf(member)) this.send(o.ws, { type: "peer-left", member, final: false });
     }
+    return closed;
   }
 
   /** 接続が開いているか（ping が届かなくなって閉じたものは除く） */
@@ -390,11 +420,17 @@ export class Room {
     return this.ctx.getWebSockets().some((s) => s !== except && this.open(s) && this.memberOf(s) !== null);
   }
 
-  /** 保存して、次に確かめる時刻（中継役の引き継ぎか、部屋の開放）を決める。except は閉じかけの接続 */
+  /**
+   * 保存して、次に確かめる時刻（中継役の引き継ぎ・部屋の開放・ping が届かなくなった接続の見切り）を決める。
+   * except は閉じかけの接続
+   */
   private async save(room: StoredRoom, except?: WebSocket) {
     await this.ctx.storage.put("room", room);
     let at = Infinity;
     if (!this.anyOnline(except)) at = room.lastActive + RELEASE_MS;
+    for (const ws of this.ctx.getWebSockets()) {
+      if (ws !== except && this.open(ws) && this.memberOf(ws) !== null) at = Math.min(at, this.lastSeen(ws) + STALE_MS);
+    }
     if (room.hubLostAt !== null) at = Math.min(at, room.hubLostAt + HANDOFF_MS);
     if (at === Infinity) await this.ctx.storage.deleteAlarm();
     else await this.ctx.storage.setAlarm(Math.max(at, Date.now() + 1000));
