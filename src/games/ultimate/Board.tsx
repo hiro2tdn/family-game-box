@@ -19,7 +19,7 @@ export function Board(props: BoardProps<UltState, UltAction>) {
   const s = props.state;
   const { myTurn, frame } = turnFrame(props, s.winner !== null ? -1 : s.turn);
   const can = new Set(myTurn ? movesOf(s).map((m) => m.board * 9 + m.cell) : []);
-  const active = new Set(s.winner !== null ? [] : s.next >= 0 ? [s.next] : s.boards.flatMap((b, i) => (b < 0 ? [i] : [])));
+  const active = new Set(s.winner !== null ? [] : movesOf(s).map((m) => m.board));
   const big = new Set(bigLine(s) ?? []);
   return (
     <GameFrame
@@ -27,7 +27,7 @@ export function Board(props: BoardProps<UltState, UltAction>) {
       {...frame}
       scores={[0, 1].map((p) => s.boards.filter((b) => b === p).length)}
       unit="マス"
-      hint={s.next >= 0 ? "光っている小さなまるばつに打とう" : "どこに打ってもいいよ"}
+      hint={s.next >= 0 ? "光っている小さなまるばつに打とう" : s.moves === 0 ? "最初は、真ん中の小さなまるばつ以外に打とう" : "どこに打ってもいいよ"}
     >
       <div className="ut-big">
         {s.cells.map((cells, b) => (

@@ -12,6 +12,9 @@ import { turnRules } from "../../platform/kit/turns";
  */
 export const G = { cols: 7, rows: 7 };
 export const WALLS = 4;
+/** 2人のときの壁の数（先の人、後の人）。相手が1人なので多めで、後の人は1コマ多い（先に動ける人が有利にならないように） */
+export const WALLS_DUO = [8, 9];
+export const wallsFor = (players: number) => (players === 2 ? [...WALLS_DUO] : Array(players).fill(WALLS));
 export const MAX_TURNS = 40;
 
 export interface WallsState extends PartyBase {
@@ -87,7 +90,7 @@ export const rules = defineRules<WallsState, WallsAction, Record<string, never>>
   howToPlay: [
     "みんな辺の真ん中からスタートし、むかいの辺（うすく色がついたところ）をめざします。",
     "自分の番に、コマを1マス（縦・横）進めるか、空いているマスに壁を1つ置きます。隣にコマがいたら、とびこえられます。",
-    `壁は1人${WALLS}コマで。だれかのゴールへの道を全部ふさぐ置き方はできません。`,
+    `壁は1人${WALLS}コマ（2人のときは先の人${WALLS_DUO[0]}コマ、後の人${WALLS_DUO[1]}コマ）。だれかのゴールへの道を全部ふさぐ置き方はできません。`,
     `先にむかいの辺に着いた人の勝ち。1人${MAX_TURNS}回ずつで終わらないときは、ゴールに近い人の勝ちです。`,
     PARTY_HOWTO,
   ],
@@ -95,7 +98,7 @@ export const rules = defineRules<WallsState, WallsAction, Record<string, never>>
   defaultOptions: {},
   createInitialState: (_o, _seed, players, names) => {
     const base = partyBase(players, names);
-    return { ...base, pos: START.slice(0, base.players), walls: Array(G.cols * G.rows).fill(false), wallsLeft: Array(base.players).fill(WALLS), turn: 0, turns: 0, winner: -1, last: null };
+    return { ...base, pos: START.slice(0, base.players), walls: Array(G.cols * G.rows).fill(false), wallsLeft: wallsFor(base.players), turn: 0, turns: 0, winner: -1, last: null };
   },
   ...turnRules(isOver, (s, a, player) => {
     const base = { turn: nextSeat(s, player), turns: s.turns + 1 };

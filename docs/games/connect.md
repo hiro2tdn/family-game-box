@@ -9,6 +9,7 @@ Drop pieces from the top and line up 4 (2–4 players). Shared spec: [../spec.md
 
 - Board: 7 columns × 8 rows (portrait). Pieces stack from the bottom
 - On your turn, choose a column and drop one piece. Full columns can't be chosen
+- The very first piece of the game can't go in the center column (opening in the center is the strongest first move, so this offsets the first player's advantage)
 - Whoever lines up 4 of their pieces vertically, horizontally or diagonally wins
 - If the board fills with no line, it's a draw
 - No start options

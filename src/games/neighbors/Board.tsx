@@ -14,7 +14,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
       unit="点"
       hint="光っているマスから1つ取ってね"
     >
-      <p className="kit-msg">{state.last >= 0 ? "前に取ったマス（赤い枠）の隣から取れます" : "最初は、どこでも取れます"}</p>
+      <p className="kit-msg">{state.owner.every((o) => o < 0) ? "スタート（赤い枠）の隣から取れます" : "前に取ったマス（赤い枠）の隣から取れます"}</p>
       <GridBoard
         cols={G.cols}
         rows={G.rows}

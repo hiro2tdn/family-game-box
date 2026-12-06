@@ -95,7 +95,13 @@ function play(s: HexState, a: HexAction, seat: number): HexState {
   return { ...s, board, turn: other(seat), moves: s.moves + 1, last: a.at, winner: path.length ? seat : null, path };
 }
 
-export const movesOf = (s: HexState): HexAction[] => s.board.flatMap((p, at) => (p < 0 ? [{ type: "put" as const, at }] : []));
+/** 一番最初の石は、外側のまわりの1列（辺のマス）にしか置けない（先の人が有利になりすぎないように） */
+export const firstOk = (s: HexState, at: number) => {
+  if (s.moves > 0) return true;
+  const [r, c] = rc(at);
+  return r === 0 || c === 0 || r === N - 1 || c === N - 1;
+};
+export const movesOf = (s: HexState): HexAction[] => s.board.flatMap((p, at) => (p < 0 && firstOk(s, at) ? [{ type: "put" as const, at }] : []));
 
 function evaluate(s: HexState, me: number): number {
   if (s.winner === me) return 10000 - s.moves;
@@ -109,7 +115,7 @@ export const rules = defineRules<HexState, HexAction, Record<string, never>>({
   ...duoRules(),
   description: "六角形のマスに石を置いて、自分の色の辺どうしをつなげる。相手の道をふさぎながら、先につないだ人の勝ち",
   howToPlay: [
-    "自分の番に、空いているマスに石を1つおきます。",
+    "自分の番に、空いているマスに石を1つおきます。先の人が有利になりすぎないように、一番最初の石だけは外側のマス（盤のふち）にしか置けません。",
     "1人は右上と左下の辺、もう1人は左上と右下の辺の担当です（辺の色が自分の色）。",
     "自分の石をつなげて、担当の2つの辺の間に橋をかけたら勝ち。必ずどちらかが勝ちます（引き分けはありません）。",
     "隣あう六角形どうしがつながっています。相手の道をふさぐのも大事です。",
@@ -119,13 +125,12 @@ export const rules = defineRules<HexState, HexAction, Record<string, never>>({
   createInitialState: (_o, _seed, _players, names) => ({ ...duoBase(names), board: Array(N * N).fill(-1), turn: 0, moves: 0, last: null, winner: null, path: [] }),
   ...turnRules((s) => s.winner !== null, (s, a, player) => {
     if (a?.type !== "put" || !Number.isInteger(a.at) || !(s.board[a.at] < 0)) return { ok: false, reason: "そこには置けません" };
+    if (!firstOk(s, a.at)) return { ok: false, reason: "最初の石は、外側のマスにしか置けません" };
     return { ok: true, state: play(s, { type: "put", at: a.at }, player) };
   }),
   getResult: (s) => (s.winner === null ? null : { winner: s.winner, reason: `${labelOf(s.names, s.winner)}が辺と辺をつないだ` }),
   cpuAction: (s, p, seed) => {
     const rand = seededRandom(seed);
-    // 最初の1手は真ん中あたり
-    if (s.moves === 0) return { type: "put", at: (N >> 1) * N + (N >> 1) };
     return searchBest(s, p, {
       moves: movesOf,
       play: (st, a) => play(st, a, st.turn),
