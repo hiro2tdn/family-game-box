@@ -727,12 +727,10 @@ export function OnlinePlay(props: Props) {
           {forward ?? (
             <span className="online-status">
               <span>部屋 {props.code}</span>
-              {match && game && replayed && mySeat !== null && (
-                <span>
-                  あなたは{matchLabels[mySeat]}
-                  {(game.getActors ? game.getActors(replayed.state).includes(mySeat) : game.getTurn(replayed.state) === mySeat) && !result && online ? "（あなたの番）" : ""}
-                </span>
-              )}
+              {match && game && replayed && mySeat !== null && !result && online &&
+                (game.getActors ? game.getActors(replayed.state).includes(mySeat) : game.getTurn(replayed.state) === mySeat) && (
+                  <span>あなたの番</span>
+                )}
             </span>
           )}
         </>
