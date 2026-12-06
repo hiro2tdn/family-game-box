@@ -12,6 +12,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { STAMP_ICONS } from "../ui/stamps";
 import type { MemberId } from "../../shared/room-protocol";
+import { useBrowserBack } from "../back";
 import { loadColor, loadName, storeColor, storeName } from "../name";
 import { categoriesInUse, categoryOf, findGame, GAMES, gamesOf } from "../registry";
 import { mixSeed } from "../random";
@@ -161,6 +162,9 @@ export function OnlinePlay(props: Props) {
   const [memberNames, setMemberNames] = useState<string[]>([]);
   /** 部屋にいる人の色（colors[人の番号]。決まっていない人は -1）。中継役が決めて、みんなに知らせる */
   const [memberColors, setMemberColors] = useState<number[]>([]);
+  /** スマホやブラウザの「戻る」で行うこと。下のメニューの「‹」の戻るボタンと同じ（画面ごとに下で決める） */
+  const backRef = useRef<() => void>(() => {});
+  useBrowserBack(`${location.pathname}?room=${props.code}`, () => backRef.current());
 
   /** ゲームのあとのスタンプ（新しいものが後ろ。ゲームが変わったら消す） */
   const [stamps, setStamps] = useState<{ by: MemberId; stamp: number; key: number }[]>([]);
@@ -603,12 +607,13 @@ export function OnlinePlay(props: Props) {
   };
 
   // ---- 画面：入れなかった・つないでいる ----
+  backRef.current = props.onExit;
   if (error) {
     return (
       <section className="online-center">
         <p className="online-title">部屋に入れませんでした</p>
         <p className="online-text">{error}</p>
-        <button className="btn btn-primary" onClick={props.onExit}>戻る</button>
+        <button className="btn btn-primary" onClick={props.onExit}>トップに戻る</button>
       </section>
     );
   }
@@ -616,7 +621,7 @@ export function OnlinePlay(props: Props) {
     return (
       <section className="online-center">
         <p className="online-text">部屋 {props.code} につないでいます…</p>
-        <button className="btn btn-quiet" onClick={props.onExit}>やめる</button>
+        <button className="btn btn-quiet" onClick={props.onExit}>トップに戻る</button>
       </section>
     );
   }
@@ -669,22 +674,42 @@ export function OnlinePlay(props: Props) {
   const backToSelect = () => backToSetup();
   const canGoBack = online;
 
+  /** 下のメニューの「‹」の戻るボタン。どの画面でも1つだけで、1つ前の画面に戻る（docs/spec.md の 2.7）。
+   *  ゲーム中は部屋を直接出られない。まずゲーム選択に戻る */
+  const back: { label: string; run: () => void; disabled: boolean } = canQuit
+    ? { label: "ゲーム選択に戻る", run: () => setConfirm("quit"), disabled: !online }
+    : canBack
+      ? { label: "ゲーム選択に戻る", run: backToSelect, disabled: !canGoBack }
+      : !match && pickView === "detail"
+        ? { label: "ゲーム一覧に戻る", run: () => setPickView("list"), disabled: false }
+        : { label: "部屋を出る", run: () => setConfirm("exit"), disabled: false };
+  // スマホの「戻る」：開いている確かめや欄があれば閉じる。なければ「‹」の戻るボタンと同じ
+  backRef.current = () => {
+    if (confirm) setConfirm(null);
+    else if (profileOpen) setProfileOpen(false);
+    else if (!back.disabled) back.run();
+  };
+
   const menu = (
     <div className="play-menu">
       {confirm === "exit" && !canQuit ? (
         <>
           <span>部屋を出る？</span>
           <button className="btn btn-danger btn-small" onClick={leave}>はい</button>
-          <button className="btn btn-quiet btn-small" onClick={() => setConfirm(null)}>やめる</button>
+          <button className="btn btn-quiet btn-small" onClick={() => setConfirm(null)}>いいえ</button>
         </>
       ) : confirm === "quit" && canQuit ? (
         <>
           <span>ゲームをやめる？</span>
           <button className="btn btn-danger btn-small" onClick={() => backToSetup(true)} disabled={!online}>はい</button>
-          <button className="btn btn-quiet btn-small" onClick={() => setConfirm(null)}>続ける</button>
+          <button className="btn btn-quiet btn-small" onClick={() => setConfirm(null)}>いいえ</button>
         </>
       ) : (
         <>
+          <button className="btn-text menu-back" onClick={back.run} disabled={back.disabled}>
+            <span aria-hidden="true">‹ </span>
+            {back.label}
+          </button>
           <span className="online-status">
             <span>部屋 {props.code}</span>
             {match && game && replayed && mySeat !== null && (
@@ -694,14 +719,6 @@ export function OnlinePlay(props: Props) {
               </span>
             )}
           </span>
-          {/* ゲーム中は部屋を直接出られない。まず「ゲーム選択に戻る」でゲーム選択に戻る */}
-          {canQuit ? (
-            <button className="btn-text" onClick={() => setConfirm("quit")} disabled={!online}>ゲーム選択に戻る</button>
-          ) : canBack ? (
-            <button className="btn-text" onClick={backToSelect} disabled={!canGoBack}>ゲーム選択に戻る</button>
-          ) : (
-            <button className="btn-text" onClick={() => setConfirm("exit")}>部屋を出る</button>
-          )}
         </>
       )}
     </div>
@@ -896,9 +913,6 @@ export function OnlinePlay(props: Props) {
       <section className="play lobby">
         {members(false)}
         <div className="lobby-body">
-          <button type="button" className="btn-text lobby-back" onClick={() => setPickView("list")}>
-            ‹ ゲーム一覧
-          </button>
           <GameGuide key={lobbyGame.id} game={lobbyGame} note={playersNote(lobbyGame)} />
           {hasSettings && (
             <div className="lobby-settings">
@@ -1102,7 +1116,6 @@ export function OnlinePlay(props: Props) {
               <button className="btn btn-quiet" onClick={() => setResultOpen(false)}>画面を見る</button>
               <button className="btn btn-primary" onClick={rematch} disabled={!canRematch || iWantAgain}>{againLabel}</button>
             </div>
-            <button className="btn-text result-back" onClick={backToSelect} disabled={!canGoBack}>ゲーム選択に戻る</button>
           </div>
         )}
 
