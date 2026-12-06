@@ -1,52 +1,52 @@
-# ファミリーゲームボックス 仕様書：同期・技術構成・切断
+# ファミリーゲームボックス spec: sync, tech stack, disconnection
 
-仕様書の目次は [../spec.md](../spec.md)。節の番号は目次と同じ。
+Spec index: [../spec.md](../spec.md). Section numbers match the index.
 
-## 2.2 対戦の同期方式
+## 2.2 Game synchronization
 
-- ゲームは「開始オプション＋シード＋遊ぶ人数＋履歴」で表す。履歴は操作（アクション）と降参の記録の並び。誰がどの席かは、部屋の中の人の番号ごとの席（`seats`）で持つ
-- 部屋の人はみんな同じ画面で、同じことができる。部屋を作った人と、あとから入った人の区別はしない
-- 部屋の中の人の番号：0〜3。部屋に入るときに、空いている番号のうち小さいものを使う（部屋を作った人は0）
-- つながり方は、中継役（hub）を真ん中にした星形。中継役は通信のためだけの裏方で、画面には出さず、できることも変わらない。ほかの人は中継役とだけ直接つながり、中継役の手元を正とする。ほかの人が送った操作は中継役が確かめてから、残りの人へ中継する（食い違っていたら中継役がゲーム全体を送り返す）。ゲーム選択・ゲーム開始・ゲーム選択に戻るのも同じく中継役を通して全員にそろえる
-- 中継役は部屋のサーバーが決める。最初に部屋に入った人がなり、その人が「部屋を出る」で出たときや、接続が切れて15秒戻らないときは、つながっている人のうち番号の小さい人に引き継ぐ（サーバーが `hub` でみんなに知らせ、つなぎ直す）。中継役が戻ってきたときは、普通の人として入る
-- 中継役は、今つながっている人の一覧（中継役を含む）を、ほかの人に知らせる
-- 通信で送るのは履歴に追加する1件（操作・降参）のみとし、全状態は送らない
-- 両端末とも「初期状態＋アクションの履歴」から同じ状態を再現する（ゲームモジュールは決定的に動作すること。乱数を使うゲームはシードを初期状態に含める）
-- 再接続時のみ、接続が残っている側が現在の全状態を送って復元する。具体的には、中継役とほかの人がつながった直後にお互い「履歴の長さとシード」を伝え合い、同じゲームなら履歴が長い側が、別のゲームになっていたら中継役が、セッション（開始オプション＋シード＋履歴）全体を送り直す
-- 受け取った操作が手元の履歴と食い違ったら、全体の送り直しを求める。操作にはどのゲームのものか（シード）を付け、別のゲームの操作は足さない（中継役は今のゲームを送り返し、ほかの人は送り直しを求める）
-- 勝負がついたあとの操作（降参も）は履歴に足さない。ころころレースで誰かがゴールしたあとに届いた、ほかの人の場所の知らせなど。足すと履歴だけが伸びて、結果の画面が出し直しになるため
-- みんなが同時に動くゲーム（ころころレース）では、2人がほぼ同時に送った操作が、履歴の同じ位置に来ることがある。中継役は、自分の履歴の同じ位置に別の操作があったら（`classifyEntry` の conflict）、その操作を履歴の後ろに足してみんなに送り、送ってきた人にはゲーム全体を送り返して順番をそろえる。ほかの人は、中継役から来た操作が手元の同じ位置のものと違ったら、全体の送り直しを求める。どちらの操作も消えない
-- 実装：`src/platform/online/`（接続は link.ts、同期の決まりは sync.ts、画面は OnlinePlay.tsx）
+- A game is represented as "start options + seed + number of players + history". The history is the sequence of actions and resignations. Who sits where is kept as seats per room member number (`seats`)
+- Everyone in the room sees the same screen and can do the same things. No distinction between the room creator and those who joined later
+- Room member numbers: 0–3. On entering, a member takes the smallest free number (the creator is 0)
+- Topology is a star with the relay (hub) at the center. The hub is purely a behind-the-scenes relay for communication: not shown on screen, and it grants no extra abilities. Others connect directly only to the hub, and the hub's copy is authoritative. Actions sent by others are validated by the hub and relayed to the rest (on mismatch the hub sends back the whole game). Game selection, game start and returning to game select are likewise synced to everyone through the hub
+- The room server chooses the hub. The first to enter becomes the hub; when that person leaves via 「部屋を出る」 or is disconnected for 15s without returning, it is handed to the connected member with the smallest number (the server tells everyone via `hub` and they reconnect). A former hub who comes back joins as an ordinary member
+- The hub tells the others the list of currently connected members (including the hub)
+- Only one history entry (action or resignation) is sent at a time; the full state is never sent
+- Every device rebuilds the same state from "initial state + action history" (game modules must be deterministic; games using randomness include the seed in the initial state)
+- Only on reconnection does the side still connected send the full current state to restore it. Concretely, right after the hub and another member connect they exchange "history length and seed"; if it's the same game the side with the longer history, and if it's a different game the hub, resends the whole session (start options + seed + history)
+- If a received action conflicts with the local history, request a full resend. Actions carry which game they belong to (seed); actions of a different game are not added (the hub sends back the current game; others request a resend)
+- Actions (including resignations) after the game is decided are not added to the history — e.g. other players' position updates arriving in ころころレース after someone finished. Adding them would only grow the history and re-show the result screen
+- In games where everyone moves at once (ころころレース), two actions sent almost simultaneously can land on the same history position. If the hub has a different action at the same position (`classifyEntry` conflict), it appends that action to the end of the history and sends it to everyone, and sends the whole game back to the sender to align order. Others request a full resend when an action from the hub differs from their local one at the same position. Neither action is lost
+- Implementation: `src/platform/online/` (connection link.ts, sync rules sync.ts, screens OnlinePlay.tsx)
 
-## 2.3 技術構成
+## 2.3 Tech stack
 
-- コード管理：GitHub
-- ホスティング：Cloudflare Workers の静的アセット配信（Workers Builds の GitHub 連携で、main への push 時に自動デプロイ）。Durable Objects と同じ Worker にまとめられるため Pages ではなくこちらを使う
-- 自動テスト：GitHub Actions で PR と main への push 時に、3つのチェックを実行する
-  - `test`：ルールと同期のテスト（Vitest。`tests/`）と、型チェック・本番ビルド（`npm run build`）
-  - `lint`：コードの書き方の確認（ESLint。React のフックの使い方など）
-  - `e2e`：画面のテスト（Playwright。`e2e/`）。部屋のサーバーを手元で動かし（`wrangler dev`）、スマホの幅（375px）で全部のゲームを始めて、はみ出し・エラーがないか確かめる。2人が別々のブラウザで同じ部屋に入って遊べるかも確かめる
-- 部屋管理とシグナリング：Cloudflare Workers ＋ Durable Objects（部屋コードごとに1つ。`src/worker/`）。部屋に入れるのは4人まで。部屋のサーバーは、接続情報を宛先の人にだけ中継し、中継役を決める。つながっている人は、部屋の一覧（Durable Object `RoomIndex`。全体で1つ）に知らせる。API は `GET /api/rooms`（今遊んでいる部屋の一覧）、`POST /api/rooms`（部屋を作る）、`GET /api/rooms/:code/ws`（WebSocket で入る）、`GET /api/ice`（STUN / TURN の情報）。遊ばれた回数は、Durable Object `Stats`（全体で1つ。SQLite）に保存する（2.8）
-- 対戦通信：WebRTC（DataChannel）による P2P 直結（中継役とほかの人それぞれの間。中継役でない人どうしは直接つながらない）
-- P2P が直結できない環境向けの保険：Cloudflare の TURN サーバー。Worker の秘密情報 `TURN_KEY_ID` と `TURN_KEY_API_TOKEN` を設定したときだけ使う（未設定なら STUN のみ）
-- 言語：TypeScript
-- フロントエンド：Vite ＋ React ＋ TypeScript。情報量が多く Claude Code の対応も厚いことを優先した
-- Workers ／ Durable Objects：TypeScript（wrangler で管理）
-- 対応端末：スマホ中心（縦画面・タップ操作前提）。PC でも遊べるレスポンシブとする
-- 効果音：Web Audio API で生成する簡易効果音のみ（音声ファイルは持たない）。BGM はなし
+- Source control: GitHub
+- Hosting: Cloudflare Workers static assets (auto-deployed on push to main via Workers Builds' GitHub integration). Used instead of Pages because it can live in the same Worker as the Durable Objects
+- Automated tests: GitHub Actions runs 3 checks on PRs and pushes to main
+  - `test`: rule and sync tests (Vitest, `tests/`), type check and production build (`npm run build`)
+  - `lint`: code style (ESLint; React hook usage etc.)
+  - `e2e`: screen tests (Playwright, `e2e/`). Runs the room server locally (`wrangler dev`), starts every game at phone width (375px) and checks for overflow and errors. Also checks two people in separate browsers can join the same room and play
+- Room management and signaling: Cloudflare Workers + Durable Objects (one per room code, `src/worker/`). Up to 4 people per room. The room server relays connection info only to the addressed member and chooses the hub. Connected members are reported to the room list (Durable Object `RoomIndex`, one global instance). APIs: `GET /api/rooms` (rooms being played now), `POST /api/rooms` (create a room), `GET /api/rooms/:code/ws` (join via WebSocket), `GET /api/ice` (STUN/TURN info). Play counts are stored in Durable Object `Stats` (one global instance, SQLite) (2.8)
+- Game communication: direct P2P via WebRTC (DataChannel) (between the hub and each other member; non-hub members don't connect to each other)
+- Fallback when P2P can't connect directly: Cloudflare's TURN server, used only when Worker secrets `TURN_KEY_ID` and `TURN_KEY_API_TOKEN` are set (otherwise STUN only)
+- Language: TypeScript
+- Frontend: Vite + React + TypeScript, chosen for abundant information and strong Claude Code support
+- Workers / Durable Objects: TypeScript (managed with wrangler)
+- Devices: phone first (portrait, tap input). Responsive so it's playable on PC too
+- Sound: only simple effects generated with the Web Audio API (no audio files). No BGM
 
-## 2.5 切断と再接続
+## 2.5 Disconnection and reconnection
 
-- 対戦中に接続が切れたら、他の人の画面に「〇〇の再接続を待っています」と表示する（ゲームに参加している誰か1人でもつながっていなければ待つ）
-- 切れた側はブラウザに保持した部屋情報（部屋コードと、同じ役割で入り直すための合言葉）を使って自動で再接続を試みる。リロードしても同じ部屋・同じ役割に戻る
-- 再接続時は、接続が残っている側が現在の状態全体を送り直して復元する
-- 60秒以内に復元できなければ対戦終了とする（残り秒数を表示する）。終了の表示が出たあとでも、誰かが「ゲーム選択に戻る」を押す前に戻ってきたら、そのまま続きから遊べる
-- 切れている間にみんながゲーム選択に戻っていたら（「ゲーム選択に戻る」は切れている人には届かない）、戻ってきた人もゲーム選択に移る。前のゲームを送り直して、みんなをそのゲームに引き戻すことはしない。中継役は、自分が抜けたゲーム（ゲーム選択に戻った・次のゲームを始めた）のシードを覚えておき、そのゲームを持って戻ってきた人には「ゲーム選択に戻る」を送る（`hostHelloReply`）。中継役が知らないゲーム（中継役が入れかわった直後など）なら、今までどおり送ってもらって続ける
-- 切れた本人の画面には「通信が途切れました。つなぎ直しています…」（部屋にはつながっているが、中継役と直接つながっていないときは「部屋の人とつなぎ直しています…」）と出す。ゲーム選択でも同じ文を出す
-- スマホは画面を消したりアプリを切り替えたりすると、通信が切れても「つながったまま」に見えることがあるので、生存確認をする（実装は `src/platform/online/link.ts`）
-  - 直接の接続（DataChannel）：4秒ごとに確かめ合い、15秒何も届かなければ切れたとみなす。中継役は申し込み直し、ほかの人は部屋経由で中継役に「つなぎ直して」と頼む
-  - 部屋の WebSocket：20秒ごとに確かめ、5秒以内に返事がなければすぐつなぎ直す（返事は部屋のサーバーが自動で返す）
-  - 画面に戻ってきたとき・ネットにつながったとき・スリープから戻ったときは、待たずにすぐ確かめる
-  - 部屋にいるのに直接つながらないまま15秒たった相手とは、もう一度つなぎ直す
-  - 接続情報には申し込みごとの番号を付け、古い申し込みの答えや候補は使わない
-- 部屋を出た人の番号は、後から入った人が使うことがある。その番号の人が部屋に戻ってきたら「部屋を出た人」としては扱わない
+- If someone disconnects during a game, others' screens show 「〇〇の再接続を待っています」 (wait while even one participant is not connected)
+- The disconnected side automatically tries to reconnect using room info kept in the browser (room code and a passphrase for re-entering with the same role). Reloading also returns to the same room and role
+- On reconnection, the side still connected resends the whole current state to restore it
+- If not restored within 60s the game ends (remaining seconds are shown). Even after the end is shown, if the person comes back before anyone presses 「ゲーム選択に戻る」, play continues from where it was
+- If everyone went back to game select while disconnected (「ゲーム選択に戻る」 doesn't reach disconnected members), the returning member also moves to game select. The old game is not resent to pull everyone back. The hub remembers seeds of games it left (returned to game select / started the next game) and sends 「ゲーム選択に戻る」 to anyone coming back with such a game (`hostHelloReply`). For a game unknown to the hub (e.g. right after a hub change), it has the game sent and continues as before
+- The disconnected person's own screen shows 「通信が途切れました。つなぎ直しています…」 (or 「部屋の人とつなぎ直しています…」 when connected to the room but not directly to the hub). The same text is shown in game select
+- Phones can look "still connected" after the screen turns off or the app is switched, so liveness is checked (implemented in `src/platform/online/link.ts`)
+  - Direct connection (DataChannel): checked every 4s; if nothing arrives for 15s it's considered dead. The hub re-offers; others ask the hub via the room to reconnect
+  - Room WebSocket: checked every 20s; reconnect immediately if no reply within 5s (the room server replies automatically)
+  - On returning to the screen, regaining network, or waking from sleep, check immediately without waiting
+  - Reconnect again with a member who is in the room but still not directly connected after 15s
+  - Connection info carries a per-offer number; answers and candidates for old offers are ignored
+- A departed member's number may be reused by someone who joins later. When a member with that number comes back to the room, they are not treated as "departed"

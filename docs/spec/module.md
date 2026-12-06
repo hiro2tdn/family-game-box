@@ -1,52 +1,52 @@
-# ファミリーゲームボックス 仕様書：ゲームモジュールの規約と共通の道具
+# ファミリーゲームボックス spec: game module contract and shared tools
 
-仕様書の目次は [../spec.md](../spec.md)。節の番号は目次と同じ。
+Spec index: [../spec.md](../spec.md). Section numbers match the index.
 
-## 2.1 ゲームモジュールの規約
+## 2.1 Game module contract
 
-各ゲームは独立したモジュールとして実装し、基盤はゲームの中身を知らない。
-新しいゲームの追加は「モジュールを1つ追加して一覧に登録する」だけで完結する構造にすること。
+Each game is an independent module; the platform knows nothing about a game's contents.
+Adding a new game must take nothing more than "add one module and register it in the list".
 
-モジュールが基盤に対して提供するもの（型は `src/platform/types.ts` の `GameModule`）：
-- ゲーム定義：id、名称、説明文（人数は書かない。ゲーム選択に出す人数は、席の数（CPU も含めた人数。席のないゲームは対応する人数）から基盤が作る（`playersRange`・`playersNote`。例：「2〜4人（人が足りない分は CPU）」「2人用（人が足りない分は CPU）」。席のないころころレースは「1〜4人」）ので、説明とずれない）、遊び方（任意。ゲーム選択に出す箇条書き）、対応する人数（最小・最大。部屋にいる人数がこの範囲のゲームだけ遊べる。部屋もゲームも4人まで。ほとんどのゲームは1人から遊べる：いぬねこ将棋・リバーシや「2人で対戦」のゲームは1〜2人、箱取りなどのパーティーゲームは1〜4人、ころころレースは1〜4人。人どうしでしか遊べないにせものアーティストは3〜4人）、席の数（任意。決まった数（いぬねこ将棋・リバーシ・「2人で対戦」のゲームは2）か、選べる範囲（箱取りなどのパーティーゲームは2〜4。2人だとつまらないゲームは3〜4））、CPU の手（任意。席の数と組で使う）、席ごとの呼び名（任意）、ゲーム選択で席を選ぶ欄の見出し（任意。既定は「あなたのチーム」。リバーシは「あなたの色」）
-- 開始オプションの既定値と、その選択画面（任意。ないゲームは選択画面を出さずにすぐゲームを始める）
-- 初期状態の生成：開始オプション・シード・遊ぶ人数を受け取る
-- 操作（アクション）の適用：現在の状態＋アクション＋指した席 → 新しい状態。合法手でないアクションはモジュール側が弾き、理由を返す
-- 手番の取得：次に指す席（みんなが同時に動くゲームでは -1。どの席からの操作も受け付けるかはモジュールが決める）
-- 鳴らさない手（任意）：何度も送る手（ころころレースのボールの場所の知らせなど）は、履歴に足しても音を鳴らさない（`quietAction`）
-- 盤の動き（任意）：ゲームの画面は、動きの途中かどうかを `onBusyChange` で基盤に伝えられる。基盤は動きが終わってから結果を出す
-- 終了判定：勝敗・引き分けと、その理由。3人以上のゲームや CPU も加わるゲームのように、勝つ人が1人に決まらないときは、勝った席の一覧（`winners`）も返す。あれば終了画面は「あなたの勝ち」か「あなたの負け」を出す。詳しい記録（`details`。1行ずつ。任意）も返せて、あれば終了画面の理由の下に小さく出す（ころころレースのみんなの記録など）
-- ゲーム中の React コンポーネント：状態を表示し、操作をアクションとして基盤へ渡す。手番の表示と降参ボタンもこの画面に置き、降参は基盤から渡される onResign で伝える
+What a module provides to the platform (type: `GameModule` in `src/platform/types.ts`):
+- Game definition: id, name, description (don't write the head count in it: the head count shown in game select is built by the platform from the seat count (people including CPU; for seatless games, the supported head count) via `playersRange`/`playersNote`, e.g. 「2〜4人（人が足りない分は CPU）」「2人用（人が足りない分は CPU）」, and 「1〜4人」 for the seatless ころころレース — so it never disagrees with the description), how to play (optional; bullet list shown in game select), supported head count (min/max; only games whose range includes the people in the room can be played. Rooms and games are up to 4. Most games can be played from 1 person: いぬねこ将棋, リバーシ and 「2人で対戦」 games are 1–2, party games like 箱取り 1–4, ころころレース 1–4. にせものアーティスト, humans only, is 3–4), seat count (optional; fixed (2 for いぬねこ将棋, リバーシ, 「2人で対戦」 games) or a range (2–4 for party games like 箱取り; 3–4 for games that are dull with 2)), CPU move (optional; used together with seats), per-seat names (optional), heading of the seat picker in game select (optional; default 「あなたのチーム」, リバーシ uses 「あなたの色」)
+- Default start options and their selection UI (optional; games without one start right away with no selection screen)
+- Initial state creation: receives start options, seed and number of players
+- Applying an action: current state + action + acting seat → new state. The module rejects illegal actions and returns the reason
+- Turn: the seat to move next (-1 in games where everyone moves at once; the module decides whether it accepts actions from any seat)
+- Quiet actions (optional): actions sent many times (like ball position updates in ころころレース) don't play a sound when added to the history (`quietAction`)
+- Board animation (optional): the game screen can tell the platform whether it is mid-animation via `onBusyChange`. The platform shows the result after the animation ends
+- End detection: win/lose/draw and the reason. When there isn't a single winner (3+ player games, games with CPU), also return the winning seats (`winners`); if present the end screen shows 「あなたの勝ち」 or 「あなたの負け」. Detailed records (`details`; one per line; optional) can be returned and are shown small under the reason (e.g. everyone's times in ころころレース)
+- In-game React component: displays the state and passes operations to the platform as actions. The turn display and resign button also go on this screen; resigning is reported via the `onResign` given by the platform
 
-人が足りないときの CPU は2通り：
-- 席の数が決まっているゲーム（いぬねこ将棋・リバーシ）は、部屋にいる人が席の数より少なければ、空いた席を基盤が CPU にする。席の数を選べるゲーム（箱取りなど2〜4人のゲーム）は、ゲーム選択の「CPU」（なし・1人・2人…）で入れる CPU の数を選び、人＋CPU を席の数にする（人だけで最小の席の数に足りないときは、足りない分は必ず CPU。選べるものが1つしかないときは欄を出さない）。どちらも、CPU の番になると、中継役（2.2）の端末がモジュールの「CPU の手」を呼び、返った手を人の手と同じく履歴に足して送る。指すのは CPU の番になってから0.7秒後（考えている時間を含む。考えるのに0.7秒より長くかかったら、考え終わったらすぐ）。CPU の手はシード（ゲームのシードと手数から作る）で決まる。画面では CPU の席の呼び名に「（CPU）」を付ける
-- 席の数が決まっていないゲーム（ころころレース）は、CPU を入れるならゲームの中で扱う（ころころレースは CPU なし。1人ならタイムアタック）
+Two ways CPU fills missing people:
+- Games with a fixed seat count (いぬねこ将棋, リバーシ): if fewer people are in the room than seats, the platform makes the empty seats CPU. Games with a selectable seat count (2–4 player games like 箱取り): the 「CPU」 field in game select (none, 1, 2…) picks how many CPU join, and people + CPU = seat count (if people alone are below the minimum seats, the shortfall is always CPU; the field is hidden when only one choice exists). In both cases, on a CPU's turn the hub's (2.2) device calls the module's CPU move and adds it to the history and sends it like a human move. The CPU moves 0.7s after its turn starts (including thinking time; if thinking takes longer than 0.7s, right after it finishes). CPU moves are determined by a seed (made from the game seed and move count). On screen, CPU seat names get 「（CPU）」
+- Games without a fixed seat count (ころころレース) handle CPU inside the game if at all (ころころレース has no CPU; alone it's a time attack)
 
-降参の記録（履歴への追加と勝敗の決定）はゲームに依らない共通の処理として基盤が扱う。2人なら相手の勝ち、3人以上なら降参した人以外の全員の勝ちとする。
+Recording a resignation (adding it to history and deciding the result) is handled by the platform, independent of the game. With 2 players the opponent wins; with 3+, everyone except the resigner wins.
 
-追加の手順：
-1. `src/games/<id>/` に `GameModule`（`src/platform/types.ts` で定義）を満たすモジュールを作る
-2. `src/platform/registry.ts` の `GAMES` に1行足す
-   - 画面で使える共通の部品：降参ボタン（`src/platform/ui/ResignButton.tsx`）、選ぶボタンの列（`src/platform/ui/ChoiceGroup.tsx`。開始オプションの選択に）、3人以上でも使える遊ぶ人の欄（`src/platform/ui/PlayerPanel.tsx`。上にほかの人の札、下に自分の欄（番の案内・点数・降参ボタン））、席の色（`styles.css` の `--seat0`〜`--seat5` と `seat-c0`〜`seat-c5`。ゲーム中は、基盤がその席の人の選んだ色に置きかえる（2.4）ので、ゲームは席の番号の色を使うだけでよい）、サイコロの絵（`src/platform/ui/Die.tsx`）、家族のキャラクターの絵（`src/characters/`）
-   - ゲームのルールで使える共通の処理：シードから決まる乱数（`src/platform/random.ts` の `seededRandom`・`mixSeed`）、並べかえ（`shuffled`。カードをまぜるなど）、サイコロの目（`dieRoll`。シードと「何回目に振ったか」で決まるので、どの端末でも同じ目）、点数の多い人（少ない人）の勝ちの結果と順位（`src/platform/ranking.ts` の `rankResult`）
-   - ゲームの見た目は `src/games/<id>/style.css` に書き、`Board.tsx` から読み込む（共通の見た目は `src/styles.css`）
-3. ゲームの仕様書を書き、第3章の一覧に足す（2〜4人のゲームは、種類ごとの仕様書 `docs/games/<種類>.md` に節を足す。それ以外は `docs/games/<id>.md`）
+Steps to add:
+1. Create a module in `src/games/<id>/` satisfying `GameModule` (defined in `src/platform/types.ts`)
+2. Add one line to `GAMES` in `src/platform/registry.ts`
+   - Shared screen parts: resign button (`src/platform/ui/ResignButton.tsx`), choice button row (`src/platform/ui/ChoiceGroup.tsx`; for start options), player area usable with 3+ players (`src/platform/ui/PlayerPanel.tsx`; other players' chips on top, own area at the bottom (turn guide, score, resign button)), seat colors (`--seat0`–`--seat5` and `seat-c0`–`seat-c5` in `styles.css`; during a game the platform replaces them with the color each seat's person chose (2.4), so games just use seat-number colors), die picture (`src/platform/ui/Die.tsx`), family character pictures (`src/characters/`)
+   - Shared logic for rules: seeded random (`seededRandom`, `mixSeed` in `src/platform/random.ts`), shuffle (`shuffled`, e.g. for cards), die roll (`dieRoll`; determined by the seed and roll index, so every device gets the same roll), result and ranking for most (or fewest) points wins (`rankResult` in `src/platform/ranking.ts`)
+   - Game styles go in `src/games/<id>/style.css`, imported from `Board.tsx` (shared styles in `src/styles.css`)
+3. Write the game's spec and add it to the game list (2–4 player games add a section to the category spec `docs/games/<category>.md`; others `docs/games/<id>.md`)
 
-## 2.1.1 ゲームを作りやすくする共通の道具
+## 2.1.1 Shared tools that make games easy to build
 
-ゲームの数が多いので、2〜4人で遊ぶゲーム（パーティーゲーム）は次の形と道具で作る。
+Since there are many games, 2–4 player games (party games) are built with the following form and tools.
 
-- ルールと画面を分ける：`src/games/<id>/rules.ts` にルール（`GameRules`。画面を除いたモジュール。React も CSS も使わない）を `rules` という名前で書き、`index.ts` で画面とあわせる（`defineGame({ ...rules, Board })`）
-- すべての `rules.ts` は、自動のテスト（`tests/games.test.ts`）が見つけて、2〜4人の CPU どうしで最後まで遊ぶ（いくつかのシードで）。CPU の手がいつもルールに合うこと・決まった手数で終わること・同じシードなら同じ結果になること・おかしな操作を弾くことを確かめる。新しいゲームは、ここに何も足さなくてもテストされる
-- ゲームの種類（`category`）：2人で対戦・盤・陣取り・カード・サイコロ・運・かけひき・言葉・お絵かき・速さ・アクション・頭・記憶（`src/platform/types.ts` の `CATEGORIES`）。ゲーム選択は種類ごとに分けて出す（2.7）
-- 共通の決まり（`src/platform/kit/party.ts`）：席の呼び名 `SEAT_NAMES`（オレンジ・青・ピンク・緑・紫・水色。席の色の名前）、人数・CPU・呼び名の設定 `partyRules()`（部屋の1〜4人で遊べて、席は2〜4。足りない席やゲーム選択で選んだ分は CPU。入力した名前を呼び名に使う）、遊び方の最後の1行 `PARTY_HOWTO`、席の数と呼び名 `partyBase`、次の席 `nextSeat`。2人だとつまらないゲーム（かけひきのゲームや、大ぜいで遊ぶカードなど）は `partyRules(3)`・`partyBase(…, 3)`（みんなで同時に選ぶゲームは `minSeats: 3`）で席を3〜4にする（2人なら CPU が1人入る）
-- 2人で対戦するゲーム（`src/platform/kit/duo.ts`）：人数・CPU・呼び名の設定 `duoRules()`（部屋の1〜2人で遊べて、席は2つ。種類は「2人で対戦」。名前を呼び名に使うので、どちらの席になるかはランダム）、遊び方の最後の1行 `DUO_HOWTO`、CPU の読み `searchBest`（ミニマックス。何手先まで読むかと、状態の点のつけ方を書くだけ）
-- CPU の道具（`src/platform/kit/cpu.ts`）：ランダムに1つ `pick`、点の一番高い手（同じならランダム）`pickBest`、`randInt`
-- マス目の道具（`src/platform/kit/grid.ts`）とカードの道具（`src/platform/kit/cards.ts`。4つのマーク×数の山・配る・並べる）。サイコロを何こかふる `diceRoll`（`random.ts`）
-- マス目の盤 `GridBoard`（`src/platform/ui/GridBoard.tsx`）、画面の枠 `GameFrame`（`src/platform/ui/GameFrame.tsx`）：上にほかの人の札、真ん中にゲームの中身、下に自分の欄（番の案内・点数・降参ボタン）。だれの番かは一目で分かるようにする：番の人の札は席の色でぬって「今の番」（同時に選ぶゲームは「考え中」）の小さな札を付け、ほかの札は薄くする。自分の番のときは自分の欄を席の色でぬってまわりをゆっくり光らせ、「あなたの番」をぽんと大きく出す。ほかの人の番のときは、自分の欄に「〇〇の番です」をその人の色の丸つきで出す。札と自分の欄には、席ごとの小さなメモ（`notes`。「手札 5枚」など）も出せる。中身でよく使う見た目（マス目の盤・ボタン・パネル・表・カード）は共通のクラス（`src/platform/ui/kit.css`）で作れる。カード1枚の絵は `PlayingCard`
-- 3つの遊び方の型。ゲームは型を1つ選び、ゲームの中身だけを書く：
-  - 順番に操作する（普通のゲーム）：`getTurn` で番の席を返す。盤は `GameFrame` で作り、`turnFrame(props, 今の番)` で「自分の番か」と枠に渡すもの（呼び名・降参など）がそろう
-  - みんなで同時に選ぶ（`src/platform/kit/rounds.ts` の `roundsRules` と、画面 `src/platform/ui/RoundsBoard.tsx` の `roundsGame`）：ラウンドごとにみんなが1つ選び、みんなが選んだら点を決める。ほかの人の選んだものは、みんなが選ぶまで見えない（画面には「選んだ」だけ出す）。ゲームは、選べるもの（`choices`）・点の決め方（`resolve`）・CPU の選び方（`cpuPick`）と、選ぶものの見せ方を書く
-  - みんなで同時にチャレンジ（`src/platform/kit/challenge.ts` の `challengeRules` と、画面 `src/platform/ui/ChallengeBoard.tsx` の `challengeGame`）：ラウンドごとに、みんなが同じ課題（シードで決まる）にそれぞれの画面で挑み、点（または時間）を送る。画面は「スタート」→ 3・2・1 → 課題 → みんなを待つ（それまでのラウンドの点の表）をくり返す。今のラウンドの点は、みんなが終わるまで見せない。ゲームは課題の画面（`Play`。終わったら点を1回だけ返す）と、CPU の点の決め方を書く。残り時間の棒 `TimeBar`・制限時間 `useTimeLimit`・経過時間 `useClock` も使える。「時間内に問題にどんどん答える」ゲームは `src/platform/ui/QuizPlay.tsx` の `quizPlay`（問題の作り方と見せ方だけ書く）で `Play` を作れる
-- 同時に操作するゲームは `getActors`（今操作できる席の一覧）を返す。基盤は、この中の CPU の席に CPU の手を打たせ、下のメニューの「あなたの番」もこれで決める
-- 小さな絵は、ゲームの画面の中に SVG で書いてよい（絵文字は使わない）。いろいろなゲームで使える共通の絵（いぬ・ねこ・りんごなど。ひらがなの名前つき）は `src/platform/ui/Pictures.tsx` の `PICTURES`・`PictureArt`。言葉のゲームで使うひらがなの言葉の一覧は `src/platform/kit/words.ts` の `WORDS`
+- Separate rules and screen: write the rules (`GameRules`: the module without the screen; no React or CSS) as `rules` in `src/games/<id>/rules.ts`, and combine with the screen in `index.ts` (`defineGame({ ...rules, Board })`)
+- Every `rules.ts` is found by the automated test (`tests/games.test.ts`) and played to the end by 2–4 CPUs (with several seeds). It checks CPU moves are always legal, games end within a bounded number of moves, the same seed gives the same result, and bad actions are rejected. New games are tested without adding anything there
+- Game category (`category`): 2人で対戦・盤・陣取り・カード・サイコロ・運・かけひき・言葉・お絵かき・速さ・アクション・頭・記憶 (`CATEGORIES` in `src/platform/types.ts`). Game select groups games by category (2.7)
+- Shared conventions (`src/platform/kit/party.ts`): seat names `SEAT_NAMES` (オレンジ・青・ピンク・緑・紫・水色 — the seat color names), players/CPU/naming settings `partyRules()` (playable by 1–4 people in the room, 2–4 seats; missing seats and those chosen in game select are CPU; entered names are used as seat names), last line of how-to-play `PARTY_HOWTO`, seat count and names `partyBase`, next seat `nextSeat`. Games dull with 2 (mind games, cards for many players etc.) use `partyRules(3)`/`partyBase(…, 3)` (pick-at-once games use `minSeats: 3`) for 3–4 seats (with 2 people, one CPU joins)
+- 2-player games (`src/platform/kit/duo.ts`): players/CPU/naming settings `duoRules()` (1–2 people in the room, 2 seats, category 「2人で対戦」; names are used as seat names so which seat you get is random), last line of how-to-play `DUO_HOWTO`, CPU search `searchBest` (minimax; just write the search depth and a state evaluation)
+- CPU tools (`src/platform/kit/cpu.ts`): pick one at random `pick`, highest-scoring move (random among ties) `pickBest`, `randInt`
+- Grid tools (`src/platform/kit/grid.ts`) and card tools (`src/platform/kit/cards.ts`; deck of 4 suits × numbers, deal, sort). Roll several dice `diceRoll` (`random.ts`)
+- Grid board `GridBoard` (`src/platform/ui/GridBoard.tsx`), screen frame `GameFrame` (`src/platform/ui/GameFrame.tsx`): other players' chips on top, game content in the middle, own area at the bottom (turn guide, score, resign button). Whose turn it is must be obvious at a glance: the current player's chip is filled with their seat color with a small 「今の番」 tag (「考え中」 in pick-at-once games) and other chips are dimmed. On your own turn your area is filled with your seat color with a slowly glowing border, and 「あなたの番」 pops up large. On someone else's turn your area shows 「〇〇の番です」 with a dot in their color. Chips and your area can also show small per-seat notes (`notes`, e.g. 「手札 5枚」). Common content looks (grid board, buttons, panels, tables, cards) can be built with shared classes (`src/platform/ui/kit.css`). A single card picture is `PlayingCard`
+- Three play styles. A game picks one and writes only its content:
+  - Take turns (ordinary games): `getTurn` returns the seat to move. Build the board with `GameFrame`; `turnFrame(props, currentTurn)` gives "is it my turn" and what the frame needs (names, resign etc.)
+  - Everyone picks at once (`roundsRules` in `src/platform/kit/rounds.ts` and screen `roundsGame` in `src/platform/ui/RoundsBoard.tsx`): each round everyone picks one, and once all have picked, points are decided. Others' picks are hidden until everyone has picked (the screen shows only 「選んだ」). The game writes the choices (`choices`), scoring (`resolve`), CPU picking (`cpuPick`) and how choices are shown
+  - Everyone takes a challenge at once (`challengeRules` in `src/platform/kit/challenge.ts` and screen `challengeGame` in `src/platform/ui/ChallengeBoard.tsx`): each round everyone tackles the same task (decided by the seed) on their own screen and sends a score (or time). The screen repeats 「スタート」 → 3・2・1 → task → waiting for everyone (with a table of past round scores). The current round's scores are hidden until everyone finishes. The game writes the task screen (`Play`; returns a score exactly once when done) and how the CPU's score is decided. Remaining-time bar `TimeBar`, time limit `useTimeLimit` and elapsed time `useClock` are available. "Answer as many questions as you can in time" games can build `Play` with `quizPlay` in `src/platform/ui/QuizPlay.tsx` (write only question generation and display)
+- Games where several act at once return `getActors` (seats that can act now). The platform has CPU seats among them move, and uses it for 「あなたの番」 in the bottom menu
+- Small pictures may be drawn as SVG inside the game screen (no emoji). Shared pictures usable by many games (いぬ, ねこ, りんご etc., with hiragana names) are `PICTURES`/`PictureArt` in `src/platform/ui/Pictures.tsx`. The hiragana word list for word games is `WORDS` in `src/platform/kit/words.ts`

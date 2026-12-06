@@ -1,8 +1,8 @@
-# ゲームの一覧
+# Game list
 
-ゲームごとのルール・駒・画面の仕様は、それぞれの仕様書に書く。2〜4人のゲームの多くは、種類ごとの仕様書にまとめている。
+Each game's rules, pieces and screen are specified in its own spec. Most 2–4 player games are grouped into one spec per category.
 
-| ゲーム | id | 仕様書 |
+| Game | id | Spec |
 |---|---|---|
 | いぬねこ将棋 | `inuneko` | [games/inuneko.md](inuneko.md) |
 | リバーシ | `reversi` | [games/reversi.md](reversi.md) |
@@ -105,27 +105,27 @@
 | 旗取り | `flags` | [games/duo.md#flags](duo.md#flags) |
 | にせものアーティスト | `fakeartist` | [games/words.md#fakeartist](words.md#fakeartist) |
 
-## 種類ごとのコードの決まり
+## Code conventions by category
 
-ゲームのコードは `src/games/<id>/`。2〜4人のゲームを作る共通の道具は [../spec/module.md](../spec/module.md) の 2.1.1。
+Game code lives in `src/games/<id>/`. Shared tools for 2–4 player games: [../spec/module.md](../spec/module.md) 2.1.1. Category names below are the on-screen labels.
 
-- `src/games/inuneko/`：いぬねこ将棋（ルールは `engine.ts`、駒は `pieces.json`、画面は `Board.tsx`）
-- `src/games/reversi/`：リバーシ（人が足りない分は CPU。CPU は `cpu.ts`。いぬねこ将棋も同じ）
-- `src/games/tilt/`：ころころレース（スマホの傾きセンサーでボールを転がし、森の中のひとまわりの道を3周するレース。ギミックと「？」の箱のアイテム（ダッシュ・うんち・かみなり）がある。道の周りは草むらで遅くなり、その外は森で入れない。1〜4人が同時に遊ぶ。周回は `lapStep`、ボールの動きは `engine.ts` の `stepBall`）
-- `src/games/boxes/`：箱取り（2〜4人で順番に線を引き、箱を取り合う。席の数を `seats: { min: 2, max: 4 }` で選べ、足りない分やゲーム選択の「CPU」で選んだ分は CPU（`cpu.ts`））
-- 2〜4人の順番のゲーム（どれも `seats: { min: 2, max: 4 }`・`usesNames`・`PlayerPanel`・CPU あり。盤は縦長）：
-  - `src/games/pairs/`：ペア探し（カードを2枚めくって同じ絵をそろえる。絵は `art/`）
-  - `src/games/sugoroku/`：わんにゃんすごろく（サイコロでマスを進むレース。しかけのマスはシードで決まる）
-  - `src/games/paint/`：色ぬり陣地（色を選んで陣地を広げる）
-  - `src/games/connect/`：つなげて4（コマを落として4つ並べる）
-  - `src/games/cards/`：カード出し（色か数が同じカードを出して手札をなくす）
-  - `src/games/yacht/`：サイコロ役作り（5つのサイコロで役を作って点を競う）
-- 2人で対戦するゲーム（[duo.md](duo.md)。種類は「2人で対戦」で、いぬねこ将棋・リバーシもここ。`seats: 2`・`usesNames`・CPU あり。共通の設定 `duoRules()` と CPU の読み `searchBest` は `src/platform/kit/duo.ts`。盤に向きがあれば、席1 には盤を180度回して見せる）：かぶせて三目 `kabuse`・はさみ将棋 `hasami`・チェッカー `checkers`・並べて取る `mill`・動物大将 `jungle`・つなぎ橋 `hex`・チェス `chess`・おおかみとひつじ `wolf`・スーパーまるばつ `ultimate`・数当てバトル `numbers`・旗取り `flags`
-- 2〜4人のゲーム（種類ごと。仕様は `docs/games/<種類>.md`。2人だとつまらないゲームは席を3〜4にする：`partyRules(3)`・`partyBase(…, 3)`、同時に選ぶゲームは `minSeats: 3`）：
-  - 速さ・アクション（[action.md](action.md)）：連打競争 `renda`・ぴったり10秒 `stopwatch`・もぐらたたき `mole`・早押し `hayaoshi`・的当て `darts`・だるまさんがころんだ `daruma`・フルーツキャッチ `fruit`・ジャンプでよけて `runner`・ブロック崩し `breakout`・絵合わせかるた `karuta`・積み上げタワー `tower`・リズムタップ `rhythm`・金魚すくい `kingyo`・ボウリング `bowling`
-  - 頭・記憶（[brain.md](brain.md)）：順番タッチ `order`・計算バトル `calc`・色言葉 `stroop`・覚えて並べ `simon`・仲間はずれ `odd`・数えてみよう `count`・どのカップ？ `shell`・迷路競争 `maze`・ライト消し `lights`・色当てコード `code`・スライドパズル `slide`・音当てクイズ `tone`・てんびんパズル `balance`・プログラムロボ `robot`
-  - かけひき（[mind.md](mind.md)）：じゃんけんバトル `rps`・真ん中当て `average`・一人だけの数 `unique`・なかよし？ひとりじめ？ `trust`・選んでビンゴ `bingo`・気球レース `balloonrace`・お仕事選び `workers`・あみだづくり `amida`
-  - 盤・陣取り（[board.md](board.md)）：お菓子の山取り `nim`・種まきリング `mancala`・へびの陣地 `snake`・囲み取り `surround`・地雷探し `mines`・隣取り `neighbors`・ぴょんぴょんお引っ越し `halma`・押し出しずもう `pushout`・重ねて陣取り `stacks`・船探し `battleship`・壁置きレース `walls`・特徴並べ `quarto`・氷割り `ice`・雪合戦 `artillery`・勢いレース `vector`・とおせんぼ `domino`・連鎖爆発 `chain`・角つなぎ `corners`・庭づくり `garden`
-  - サイコロ・運（[dice.md](dice.md)）：振りつづけ `pig`・ふたしめ `shutbox`・サイコロ合戦 `dicewar`・お馬さん予想 `horses`・かぶかぶマーケット `stock`・振って書く `rollwrite`
-  - 言葉・お絵かき（[words.md](words.md)。言葉は `src/platform/kit/words.ts`）：並べかえ言葉 `anagram`・言葉探し `wordsearch`・言葉当て `hangman`・福笑い `fukuwarai`・にせものアーティスト `fakeartist`（エセ芸術家風のお絵かき。人どうしの3〜4人で、CPU なし）
-  - カード（[cards-party.md](cards-party.md)）：ジョーカー残し `oldmaid`・集めてカード `gofish`・トリック取り `tricks`・並べてカード `sevens`・階段出し `climb`・カードゴルフ `cardgolf`・足し算取り `sumcapture`・うそっこ出し `cheat`・ピラミッド消し `pyramid`・回し取り `draft`・競り落とし `auction`・色集め `colors`・そろえて出し `rummy`
+- `src/games/inuneko/`: いぬねこ将棋 (rules `engine.ts`, pieces `pieces.json`, screen `Board.tsx`)
+- `src/games/reversi/`: リバーシ (missing people are CPU; CPU in `cpu.ts`, same for いぬねこ将棋)
+- `src/games/tilt/`: ころころレース (roll a ball with the phone's tilt sensor, 3 laps of a loop road in a forest. Has gimmicks and 「？」 box items (dash, poop, lightning). Grass beside the road slows you; the forest beyond is impassable. 1–4 play at once. Laps in `lapStep`, ball motion in `stepBall` of `engine.ts`)
+- `src/games/boxes/`: 箱取り (2–4 take turns drawing lines to claim boxes. Seat count selectable via `seats: { min: 2, max: 4 }`; missing seats and those chosen in 「CPU」 are CPU (`cpu.ts`))
+- 2–4 player turn-based games (all `seats: { min: 2, max: 4 }`, `usesNames`, `PlayerPanel`, CPU; portrait board):
+  - `pairs`: flip 2 cards to match pictures (pictures in `art/`)
+  - `sugoroku`: dice race on squares (special squares decided by the seed)
+  - `paint`: pick colors to expand territory
+  - `connect`: drop pieces to line up 4
+  - `cards`: play a card matching color or number to empty your hand
+  - `yacht`: make combinations with 5 dice for points
+- 2-player games ([duo.md](duo.md); category 「2人で対戦」, which also holds いぬねこ将棋 and リバーシ. `seats: 2`, `usesNames`, CPU. Shared settings `duoRules()` and CPU search `searchBest` in `src/platform/kit/duo.ts`. If the board has an orientation, seat 1 sees it rotated 180°): `kabuse`, `hasami`, `checkers`, `mill`, `jungle`, `hex`, `chess`, `wolf`, `ultimate`, `numbers`, `flags`
+- 2–4 player games by category (spec in `docs/games/<category>.md`. Games dull with 2 use 3–4 seats: `partyRules(3)`, `partyBase(…, 3)`; pick-at-once games `minSeats: 3`):
+  - 速さ・アクション ([action.md](action.md)): `renda`, `stopwatch`, `mole`, `hayaoshi`, `darts`, `daruma`, `fruit`, `runner`, `breakout`, `karuta`, `tower`, `rhythm`, `kingyo`, `bowling`
+  - 頭・記憶 ([brain.md](brain.md)): `order`, `calc`, `stroop`, `simon`, `odd`, `count`, `shell`, `maze`, `lights`, `code`, `slide`, `tone`, `balance`, `robot`
+  - かけひき ([mind.md](mind.md)): `rps`, `average`, `unique`, `trust`, `bingo`, `balloonrace`, `workers`, `amida`
+  - 盤・陣取り ([board.md](board.md)): `nim`, `mancala`, `snake`, `surround`, `mines`, `neighbors`, `halma`, `pushout`, `stacks`, `battleship`, `walls`, `quarto`, `ice`, `artillery`, `vector`, `domino`, `chain`, `corners`, `garden`
+  - サイコロ・運 ([dice.md](dice.md)): `pig`, `shutbox`, `dicewar`, `horses`, `stock`, `rollwrite`
+  - 言葉・お絵かき ([words.md](words.md); words in `src/platform/kit/words.ts`): `anagram`, `wordsearch`, `hangman`, `fukuwarai`, `fakeartist` (a fake-artist-style drawing game; humans only, 3–4, no CPU)
+  - カード ([cards-party.md](cards-party.md)): `oldmaid`, `gofish`, `tricks`, `sevens`, `climb`, `cardgolf`, `sumcapture`, `cheat`, `pyramid`, `draft`, `auction`, `colors`, `rummy`

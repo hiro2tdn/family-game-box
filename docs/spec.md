@@ -1,36 +1,36 @@
-# ファミリーゲームボックス 仕様書
+# ファミリーゲームボックス spec
 
-## 1. プロジェクト概要
+## 1. Overview
 
-- 家族だけで遊ぶ、オンライン対戦の**ミニゲーム集（プラットフォーム）**を作る
-- ゲームは1つではなく、後から追加できる構造にする。遊び方はそれぞれのスマホからのオンライン対戦のみ
-- 対戦相手は家族のみ。一般公開して人を集める機能（マッチング、ランキング等）は作らない
-- プラットフォームの名称は「ファミリーゲームボックス」とする
+- Build a **collection of online multiplayer mini-games (a platform)** played only within the family
+- Not one game: structured so games can be added later. Play is online only, each person on their own phone
+- Opponents are family only. No features for gathering strangers (matchmaking, rankings etc.)
+- The platform is named 「ファミリーゲームボックス」
 
-## 2. 共通基盤（プラットフォーム）
+## 2. Platform
 
-部屋・接続・通信は全ゲーム共通の基盤として作り、ゲーム側はルールと画面だけを持つ。
+Rooms, connection and communication are a platform shared by all games; a game only has its rules and screen.
 
-必要な節のファイルだけを読めばよいように、第2章は節ごとのファイルに分けている。節の番号はどこでも同じ。
+Chapter 2 is split into one file per section so only the needed one is read. Section numbers are the same everywhere.
 
-| 節 | 内容 | ファイル |
+| Section | Content | File |
 |---|---|---|
-| 2.1 | ゲームモジュールの規約（`GameModule`・席・CPU・開始オプション） | [spec/module.md](spec/module.md) |
-| 2.1.1 | ゲームを作りやすくする共通の道具（`kit/`・`GameFrame`・遊び方の型・種類） | [spec/module.md](spec/module.md) |
-| 2.2 | 対戦の同期方式 | [spec/online.md](spec/online.md) |
-| 2.3 | 技術構成 | [spec/online.md](spec/online.md) |
-| 2.4 | 対戦の流れ（部屋・席・色・始める・もう一度） | [spec/flow.md](spec/flow.md) |
-| 2.5 | 切断と再接続 | [spec/online.md](spec/online.md) |
-| 2.6 | 作らないもの | このファイル（下） |
-| 2.7 | 共通画面（トップ・ゲーム選択・ゲーム中・戻る・遊び方） | [spec/screens.md](spec/screens.md) |
-| 2.8 | 遊ばれた回数 | [spec/screens.md](spec/screens.md) |
+| 2.1 | Game module contract (`GameModule`, seats, CPU, start options) | [spec/module.md](spec/module.md) |
+| 2.1.1 | Shared tools for building games (`kit/`, `GameFrame`, play styles, categories) | [spec/module.md](spec/module.md) |
+| 2.2 | Game synchronization | [spec/online.md](spec/online.md) |
+| 2.3 | Tech stack | [spec/online.md](spec/online.md) |
+| 2.4 | Game flow (rooms, seats, colors, start, play again) | [spec/flow.md](spec/flow.md) |
+| 2.5 | Disconnection and reconnection | [spec/online.md](spec/online.md) |
+| 2.6 | Not built | this file (below) |
+| 2.7 | Shared screens (top, game select, in game, back, how to play) | [spec/screens.md](spec/screens.md) |
+| 2.8 | Play counts | [spec/screens.md](spec/screens.md) |
 
-### 2.6 作らないもの
+### 2.6 Not built
 
-- ユーザー登録・アカウント機能
-- マッチング、人の強さのランキング、観戦機能（ゲームの人気の順（2.8）は出す）
-- チート対策（家族対戦のため不要）
+- User registration / accounts
+- Matchmaking, skill rankings, spectating (game popularity order (2.8) is shown)
+- Cheat prevention (unneeded for family play)
 
-## 3. ゲーム
+## 3. Games
 
-ゲームの一覧（名前・id・仕様書）は [games/README.md](games/README.md)。
+The game list (name, id, spec) is in [games/README.md](games/README.md).
