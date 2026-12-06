@@ -2,6 +2,7 @@ import { DUO_HOWTO, duoBase, duoRules, other, searchBest, type DuoBase } from ".
 import { labelOf } from "../../platform/kit/party";
 import { seededRandom } from "../../platform/random";
 import { defineRules } from "../../platform/types";
+import { turnRules } from "../../platform/kit/turns";
 
 /**
  * チェッカー：8×8の黒いマスだけを使う。コマは斜め前に1マス進む。相手のコマをとびこえて取る（取れるときは必ず取る）。
@@ -144,9 +145,7 @@ export const rules = defineRules<CheckersState, CheckersAction, Record<string, n
     last: null,
     winner: null,
   }),
-  applyAction: (s, a, player) => {
-    if (s.winner !== null) return { ok: false, reason: "ゲームはもう終わっています" };
-    if (player !== s.turn) return { ok: false, reason: "あなたの番ではありません" };
+  ...turnRules((s) => s.winner !== null, (s, a, player) => {
     if (a?.type !== "move") return { ok: false, reason: "その操作はできません" };
     const ms = movesOf(s, player);
     if (!ms.some((m) => m.from === a.from && m.to === a.to)) {
@@ -154,8 +153,7 @@ export const rules = defineRules<CheckersState, CheckersAction, Record<string, n
       return { ok: false, reason: s.chain >= 0 ? "同じこまで続けて取ります" : mustJump ? "取れるコマがあるときは、取ります" : "そこには動けません" };
     }
     return { ok: true, state: play(s, { type: "move", from: a.from, to: a.to }, player) };
-  },
-  getTurn: (s) => (s.winner !== null ? -1 : s.turn),
+  }),
   getResult: (s) =>
     s.winner === null
       ? null

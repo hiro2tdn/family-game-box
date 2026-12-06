@@ -4,6 +4,7 @@ import { labelOf, nextSeat, partyBase, partyRules, PARTY_HOWTO, type PartyBase }
 import { seededRandom } from "../../platform/random";
 import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
+import { turnRules } from "../../platform/kit/turns";
 
 /**
  * 足し算取り：手札を1枚出し、場のカードの「同じ数」か「たして同じ数になる組」を取る。
@@ -66,9 +67,7 @@ export const rules = defineRules<SumState, SumAction, Record<string, never>>({
     const hands = Array.from({ length: base.players }, () => pile.splice(-HAND, HAND));
     return { ...base, pile, hands, table, taken: Array(base.players).fill(0), sweeps: Array(base.players).fill(0), turn: 0, lastTaker: -1, over: false, last: null };
   },
-  applyAction: (s, a, player) => {
-    if (s.over) return { ok: false, reason: "ゲームはもう終わっています" };
-    if (player !== s.turn) return { ok: false, reason: "あなたの番ではありません" };
+  ...turnRules((s) => s.over, (s, a, player) => {
     if (a?.type !== "play" || !s.hands[player].includes(a.id) || !Array.isArray(a.take)) return { ok: false, reason: "その操作はできません" };
     const take = a.take;
     if (new Set(take).size !== take.length || !take.every((id) => s.table.includes(id))) return { ok: false, reason: "場のカードを選んでね" };
@@ -93,8 +92,7 @@ export const rules = defineRules<SumState, SumAction, Record<string, never>>({
     let turn = nextSeat(s, player);
     for (let k = 0; k < s.players && !over && hands[turn].length === 0; k++) turn = nextSeat(s, turn);
     return { ok: true, state: { ...s, pile, hands, table, taken, sweeps, lastTaker, over, turn, last: { seat: player, id: a.id, took: take, sweep } } };
-  },
-  getTurn: (s) => (s.over ? -1 : s.turn),
+  }),
   getResult: (s) => (s.over ? rankResult(pointsOf(s), (i) => labelOf(s.names, i), "点", `取ったカード＋そうじ（${SWEEP}点）`) : null),
   // CPU：一番たくさん取れる手。取れなければ、一番小さいカードを置く
   cpuAction: (s, p, seed) => {

@@ -4,6 +4,7 @@ import { labelOf, nextSeat, partyBase, partyRules, PARTY_HOWTO, type PartyBase }
 import { mixSeed, seededRandom } from "../../platform/random";
 import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
+import { turnRules } from "../../platform/kit/turns";
 
 /**
  * 船探し：みんなの海に、船がかくれている（場所はシードで決まる）。
@@ -69,9 +70,7 @@ export const rules = defineRules<ShipsState, ShipsAction, Record<string, never>>
     const seas = Array.from({ length: base.players }, (_, p) => placeShips(seededRandom(mixSeed(seed, p))));
     return { ...base, seas, shots: seas.map((s) => s.map(() => -1)), turn: 0, hits: Array(base.players).fill(0), last: null };
   },
-  applyAction: (s, a, player) => {
-    if (isOver(s)) return { ok: false, reason: "ゲームはもう終わっています" };
-    if (player !== s.turn) return { ok: false, reason: "あなたの番ではありません" };
+  ...turnRules(isOver, (s, a, player) => {
     if (a?.type !== "shoot" || a.target === player || !alive(s).includes(a.target) || !(a.at >= 0 && a.at < G.cols * G.rows) || s.shots[a.target]?.[a.at] >= 0) {
       return { ok: false, reason: "そこはうてません" };
     }
@@ -82,8 +81,7 @@ export const rules = defineRules<ShipsState, ShipsAction, Record<string, never>>
     let turn = hit && !isOver(next) ? player : nextSeat(s, player);
     for (let k = 0; k < s.players && leftOf(next, turn) === 0; k++) turn = nextSeat(s, turn);
     return { ok: true, state: { ...next, turn, last: { seat: player, target: a.target, at: a.at, hit, sunk: isSunk } } };
-  },
-  getTurn: (s) => (isOver(s) ? -1 : s.turn),
+  }),
   getResult: (s) =>
     isOver(s)
       ? rankResult(

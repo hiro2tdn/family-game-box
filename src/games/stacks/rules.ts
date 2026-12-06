@@ -3,6 +3,7 @@ import { labelOf, nextSeat, partyBase, partyRules, PARTY_HOWTO, type PartyBase }
 import { seededRandom } from "../../platform/random";
 import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
+import { turnRules } from "../../platform/kit/turns";
 
 /**
  * 重ねて陣取り：マスにコマを重ねていく。一番上のコマの人が、そのマスの持ち主。
@@ -46,17 +47,14 @@ export const rules = defineRules<StacksState, StacksAction, Record<string, never
     const base = partyBase(players, names);
     return { ...base, stacks: Array.from({ length: SIZE * SIZE }, () => []), left: Array(base.players).fill(piecesFor(base.players)), turn: 0, last: -1 };
   },
-  applyAction: (s, a, player) => {
-    if (isOver(s)) return { ok: false, reason: "ゲームはもう終わっています" };
-    if (player !== s.turn) return { ok: false, reason: "あなたの番ではありません" };
+  ...turnRules(isOver, (s, a, player) => {
     if (a?.type !== "put" || !Number.isInteger(a.at) || !(a.at >= 0 && a.at < s.stacks.length) || s.stacks[a.at].length >= MAX_H) return { ok: false, reason: "そこには置けません" };
     const stacks = s.stacks.map((st, i) => (i === a.at ? [...st, player] : st));
     const left = s.left.map((x, i) => (i === player ? x - 1 : x));
     let turn = nextSeat(s, player);
     for (let k = 0; k < s.players && left[turn] === 0; k++) turn = nextSeat(s, turn);
     return { ok: true, state: { ...s, stacks, left, turn, last: a.at } };
-  },
-  getTurn: (s) => (isOver(s) ? -1 : s.turn),
+  }),
   getResult: (s) => (isOver(s) ? rankResult(pointsOf(s), (i) => labelOf(s.names, i), "点", "持っているマスの高さの合計") : null),
   // CPU：置いたあとの（自分の点 − 一番多いほかの人の点）。2段のマスに置かれると3段で取られるので少しさける
   cpuAction: (s, p, seed) => {

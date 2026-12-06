@@ -3,6 +3,7 @@ import { labelOf, nextSeat, partyBase, partyRules, PARTY_HOWTO, type PartyBase }
 import { seededRandom } from "../../platform/random";
 import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
+import { turnRules } from "../../platform/kit/turns";
 
 /** お菓子の山取り：山から1〜3個ずつ取る。山の最後の1個を取った人が、その山の星をもらう */
 export const MAX_TAKE = 3;
@@ -46,14 +47,11 @@ export const rules = defineRules<NimState, NimAction, Record<string, never>>({
     const rand = seededRandom(seed);
     return { ...base, piles: Array.from({ length: base.players + 2 }, () => randInt(rand, 4, 10)), stars: Array(base.players).fill(0), turn: 0, last: null };
   },
-  applyAction: (s, a, player) => {
-    if (isOver(s)) return { ok: false, reason: "ゲームはもう終わっています" };
-    if (player !== s.turn) return { ok: false, reason: "あなたの番ではありません" };
+  ...turnRules(isOver, (s, a, player) => {
     if (a?.type !== "take" || !Number.isInteger(a.pile) || !Number.isInteger(a.n)) return { ok: false, reason: "その操作はできません" };
     if (a.n < 1 || a.n > MAX_TAKE || !(s.piles[a.pile] >= a.n)) return { ok: false, reason: "その数は取れません" };
     return { ok: true, state: take(s, a, player) };
-  },
-  getTurn: (s) => (isOver(s) ? -1 : s.turn),
+  }),
   getResult: (s) => (isOver(s) ? rankResult(s.stars, (i) => labelOf(s.names, i), "個", "もらった星の数") : null),
   // CPU：最後を取れるなら取る。次の人に最後を取らせる数（1〜3個）はなるべくのこさない
   cpuAction: (s, _p, seed) => {

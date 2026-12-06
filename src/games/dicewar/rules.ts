@@ -4,6 +4,7 @@ import { labelOf, nextSeat, partyBase, partyRules, PARTY_HOWTO, type PartyBase }
 import { diceRoll, mixSeed, seededRandom, shuffled } from "../../platform/random";
 import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
+import { turnRules } from "../../platform/kit/turns";
 
 /**
  * サイコロ合戦：マスごとにサイコロがつまれた陣地を取りあう。隣のマスにせめこみ、サイコロの合計が大きければ勝ち。
@@ -75,9 +76,7 @@ export const rules = defineRules<DiceWarState, DiceWarAction, Record<string, nev
     }
     return { ...base, seed, owner, dice, turn: 0, turns: 0, rolls: 0, last: null };
   },
-  applyAction: (s, a, player) => {
-    if (isOver(s)) return { ok: false, reason: "ゲームはもう終わっています" };
-    if (player !== s.turn) return { ok: false, reason: "あなたの番ではありません" };
+  ...turnRules(isOver, (s, a, player) => {
     if (a?.type === "attack") {
       if (!canAttack(s, player, a.from, a.to)) return { ok: false, reason: "そこにはせめられません" };
       const atk = diceRoll(mixSeed(s.seed, s.rolls * 2), s.dice[a.from]);
@@ -102,8 +101,7 @@ export const rules = defineRules<DiceWarState, DiceWarAction, Record<string, nev
       return { ok: true, state: { ...s, dice, turn, turns: s.turns + 1, last: { seat: player, gain } } };
     }
     return { ok: false, reason: "その操作はできません" };
-  },
-  getTurn: (s) => (isOver(s) ? -1 : s.turn),
+  }),
   getResult: (s) => (isOver(s) ? rankResult(Array.from({ length: s.players }, (_, p) => cellsOf(s, p)), (i) => labelOf(s.names, i), "マス", "陣地のマスの数") : null),
   // CPU：自分のサイコロが相手より多いところだけせめる（一番差の大きいところ）。なければおわる
   cpuAction: (s, p, seed) => {

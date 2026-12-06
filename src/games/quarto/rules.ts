@@ -2,6 +2,7 @@ import { pick, pickBest } from "../../platform/kit/cpu";
 import { labelOf, nextSeat, partyBase, partyRules, PARTY_HOWTO, type PartyBase } from "../../platform/kit/party";
 import { seededRandom } from "../../platform/random";
 import { defineRules } from "../../platform/types";
+import { turnRules } from "../../platform/kit/turns";
 
 /**
  * 特徴並べ：16個のコマは「色・高さ・形・あな」の4つのとくちょうがそれぞれちがう。
@@ -55,9 +56,7 @@ export const rules = defineRules<QuartoState, QuartoAction, Record<string, never
   ...partyRules(),
   defaultOptions: {},
   createInitialState: (_o, _seed, players, names) => ({ ...partyBase(players, names), board: Array(16).fill(-1), piece: -1, phase: "give", turn: 0, winner: -1, line: null }),
-  applyAction: (s, a, player) => {
-    if (isOver(s)) return { ok: false, reason: "ゲームはもう終わっています" };
-    if (player !== s.turn) return { ok: false, reason: "あなたの番ではありません" };
+  ...turnRules(isOver, (s, a, player) => {
     if (a?.type === "place" && s.phase === "place") {
       if (!Number.isInteger(a.at) || a.at < 0 || a.at >= 16 || s.board[a.at] >= 0) return { ok: false, reason: "そこには置けません" };
       const board = s.board.map((b, i) => (i === a.at ? s.piece : b));
@@ -69,8 +68,7 @@ export const rules = defineRules<QuartoState, QuartoAction, Record<string, never
       return { ok: true, state: { ...s, piece: a.piece, phase: "place", turn: nextSeat(s, player) } };
     }
     return { ok: false, reason: "今はできません" };
-  },
-  getTurn: (s) => (isOver(s) ? -1 : s.turn),
+  }),
   getResult: (s) =>
     s.winner >= 0
       ? { winner: s.winner, reason: `${labelOf(s.names, s.winner)}が4つそろえた` }

@@ -4,6 +4,7 @@ import { pickBest } from "../../platform/kit/cpu";
 import { labelOf } from "../../platform/kit/party";
 import { seededRandom } from "../../platform/random";
 import { defineRules } from "../../platform/types";
+import { turnRules } from "../../platform/kit/turns";
 
 /**
  * 旗取り（バトルライン風）：5本のはたをはさんで、それぞれのはたの自分の側にカードを3枚ずつ出す。
@@ -143,9 +144,7 @@ export const rules = defineRules<FlagsState, FlagsAction, Record<string, never>>
       winner: null,
     };
   },
-  applyAction: (s, a, player) => {
-    if (s.winner !== null) return { ok: false, reason: "ゲームはもう終わっています" };
-    if (player !== s.turn) return { ok: false, reason: "あなたの番ではありません" };
+  ...turnRules((s) => s.winner !== null, (s, a, player) => {
     if (!a || (a.type !== "play" && a.type !== "pass")) return { ok: false, reason: "その操作はできません" };
     const ms = movesOf(s, player);
     if (a.type === "pass") {
@@ -154,8 +153,7 @@ export const rules = defineRules<FlagsState, FlagsAction, Record<string, never>>
     }
     if (!ms.some((m) => m.type === "play" && m.card === a.card && m.flag === a.flag)) return { ok: false, reason: "そこには出せません" };
     return { ok: true, state: play(s, { type: "play", card: a.card, flag: a.flag }, player) };
-  },
-  getTurn: (s) => (s.winner !== null ? -1 : s.turn),
+  }),
   getResult: (s) =>
     s.winner === null
       ? null

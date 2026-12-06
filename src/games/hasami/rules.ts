@@ -2,6 +2,7 @@ import { DUO_HOWTO, duoBase, duoRules, other, searchBest, type DuoBase } from ".
 import { labelOf } from "../../platform/kit/party";
 import { seededRandom } from "../../platform/random";
 import { defineRules } from "../../platform/types";
+import { turnRules } from "../../platform/kit/turns";
 
 /**
  * はさみ将棋：9×9の盤。コマは縦・横にいくつでも進める（とびこえはなし）。
@@ -132,13 +133,10 @@ export const rules = defineRules<HasamiState, HasamiAction, Record<string, never
     last: null,
     winner: null,
   }),
-  applyAction: (s, a, player) => {
-    if (s.winner !== null) return { ok: false, reason: "ゲームはもう終わっています" };
-    if (player !== s.turn) return { ok: false, reason: "あなたの番ではありません" };
+  ...turnRules((s) => s.winner !== null, (s, a, player) => {
     if (a?.type !== "move" || s.board[a.from] !== player || !stepsFrom(s, a.from).includes(a.to)) return { ok: false, reason: "そこには動けません" };
     return { ok: true, state: play(s, a, player) };
-  },
-  getTurn: (s) => (s.winner !== null ? -1 : s.turn),
+  }),
   getResult: (s) =>
     s.winner === null
       ? null

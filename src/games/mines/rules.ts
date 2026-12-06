@@ -4,6 +4,7 @@ import { labelOf, nextSeat, partyBase, partyRules, PARTY_HOWTO, type PartyBase }
 import { seededRandom, shuffled } from "../../platform/random";
 import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
+import { turnRules } from "../../platform/kit/turns";
 
 /**
  * 地雷探し：順番にマスを開けていく。開けたマスの数だけ点。じらいを開けたら5点へる。
@@ -45,9 +46,7 @@ export const rules = defineRules<MinesState, MinesAction, Record<string, never>>
     const at = new Set(shuffled(Array.from({ length: G.cols * G.rows }, (_, i) => i), seededRandom(seed)).slice(0, MINES));
     return { ...base, mines: Array.from({ length: G.cols * G.rows }, (_, i) => at.has(i)), open: Array(G.cols * G.rows).fill(-1), scores: Array(base.players).fill(0), turn: 0, last: null };
   },
-  applyAction: (s, a, player) => {
-    if (isOver(s)) return { ok: false, reason: "ゲームはもう終わっています" };
-    if (player !== s.turn) return { ok: false, reason: "あなたの番ではありません" };
+  ...turnRules(isOver, (s, a, player) => {
     if (a?.type !== "open" || !Number.isInteger(a.at) || a.at < 0 || a.at >= s.open.length || s.open[a.at] >= 0) return { ok: false, reason: "そこはあけられません" };
     const open = [...s.open];
     let gain: number;
@@ -64,8 +63,7 @@ export const rules = defineRules<MinesState, MinesAction, Record<string, never>>
       gain = area.size;
     }
     return { ok: true, state: { ...s, open, scores: s.scores.map((x, i) => (i === player ? x + gain : x)), turn: nextSeat(s, player), last: { seat: player, at: a.at, boom, count: gain } } };
-  },
-  getTurn: (s) => (isOver(s) ? -1 : s.turn),
+  }),
   getResult: (s) => (isOver(s) ? rankResult(s.scores, (i) => labelOf(s.names, i), "点", "開けたマスの点") : null),
   // CPU：数字から「ぜったい安全」なマスがあればあける。なければ、空いたマスから遠いマス
   cpuAction: (s, _p, seed) => {

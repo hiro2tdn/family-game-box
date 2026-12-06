@@ -3,6 +3,7 @@ import { neighborsOf, type GridSize } from "../../platform/kit/grid";
 import { labelOf, nextSeat, partyBase, partyRules, PARTY_HOWTO, type PartyBase } from "../../platform/kit/party";
 import { seededRandom } from "../../platform/random";
 import { defineRules } from "../../platform/types";
+import { turnRules } from "../../platform/kit/turns";
 
 /**
  * とおせんぼ：隣あう2マスをうめる板を、順番に置いていく。
@@ -52,16 +53,13 @@ export const rules = defineRules<DominoState, DominoAction, Record<string, never
     for (let k = 0; k < n; k++) cells[Math.floor(rand() * cells.length)] = -2;
     return { ...partyBase(players, names), cells, turn: 0, last: null, stuck: -1, lastBy: -1 };
   },
-  applyAction: (s, a, player) => {
-    if (isOver(s)) return { ok: false, reason: "ゲームはもう終わっています" };
-    if (player !== s.turn) return { ok: false, reason: "あなたの番ではありません" };
+  ...turnRules(isOver, (s, a, player) => {
     if (a?.type !== "place") return { ok: false, reason: "今はできません" };
     const [i, j] = a.a < a.b ? [a.a, a.b] : [a.b, a.a];
     if (!placesOf(s).some(([x, y]) => x === i && y === j)) return { ok: false, reason: "そこには置けません" };
     const next: DominoState = { ...s, cells: s.cells.map((c, k) => (k === i || k === j ? player : c)), last: [i, j], lastBy: player, turn: nextSeat(s, player) };
     return { ok: true, state: placesOf(next).length ? next : { ...next, stuck: next.turn } };
-  },
-  getTurn: (s) => (isOver(s) ? -1 : s.turn),
+  }),
   getResult: (s) => (isOver(s) ? { winner: s.lastBy, reason: `${labelOf(s.names, s.stuck)}が置けなくなった（最後に置いたのは${labelOf(s.names, s.lastBy)}）` } : null),
   // CPU：残りがすぐ0になるなら勝てる手。そうでなければ、置いたあとに置ける場所が「奇数」になるよう考えつつ、ばらばらに
   cpuAction: (s, _p, seed) => {

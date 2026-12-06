@@ -2,6 +2,7 @@ import { DUO_HOWTO, duoBase, duoRules, other, searchBest, type DuoBase } from ".
 import { labelOf } from "../../platform/kit/party";
 import { seededRandom } from "../../platform/random";
 import { defineRules } from "../../platform/types";
+import { turnRules } from "../../platform/kit/turns";
 
 /**
  * チェス：8×8 の盤。席0 が先（下から上へ）、席1 は上から下へ進む。
@@ -290,16 +291,13 @@ export const rules = defineRules<ChessState, ChessAction, Record<string, never>>
     winner: null,
     end: null,
   }),
-  applyAction: (s, a, player) => {
-    if (s.winner !== null) return { ok: false, reason: "ゲームはもう終わっています" };
-    if (player !== s.turn) return { ok: false, reason: "あなたの番ではありません" };
+  ...turnRules((s) => s.winner !== null, (s, a, player) => {
     if (a?.type !== "move" || !Number.isInteger(a.from) || !Number.isInteger(a.to)) return { ok: false, reason: "その操作はできません" };
     if (s.board[a.from]?.seat !== player) return { ok: false, reason: "自分のコマを動かします" };
     if (!stepsFrom(s, a.from).includes(a.to))
       return { ok: false, reason: pseudoFrom(s, a.from).includes(a.to) ? "キングがねらわれてしまうので、動けません" : "そこには動けません" };
     return { ok: true, state: play(s, { type: "move", from: a.from, to: a.to }, player) };
-  },
-  getTurn: (s) => (s.winner !== null ? -1 : s.turn),
+  }),
   getResult: (s) => {
     if (s.winner === null) return null;
     if (s.winner === -1)

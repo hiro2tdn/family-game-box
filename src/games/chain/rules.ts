@@ -4,6 +4,7 @@ import { labelOf, nextSeat, partyBase, partyRules, PARTY_HOWTO, type PartyBase }
 import { seededRandom } from "../../platform/random";
 import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
+import { turnRules } from "../../platform/kit/turns";
 
 /**
  * 連鎖爆発：空いているマスか自分のマスに、たまを1つ置く。たまが隣のマスの数と同じになると、ばくはつして
@@ -77,9 +78,7 @@ export const rules = defineRules<ChainState, ChainAction, Record<string, never>>
     const n = G.cols * G.rows;
     return { ...base, count: Array(n).fill(0), owner: Array(n).fill(-1), turn: 0, moves: 0, played: Array(base.players).fill(false), out: Array(base.players).fill(false), last: -1, blasts: 0 };
   },
-  applyAction: (s, a, player) => {
-    if (isOver(s)) return { ok: false, reason: "ゲームはもう終わっています" };
-    if (player !== s.turn) return { ok: false, reason: "あなたの番ではありません" };
+  ...turnRules(isOver, (s, a, player) => {
     if (a?.type !== "put" || !Number.isInteger(a.at) || a.at < 0 || a.at >= s.owner.length || !canPut(s, player, a.at)) return { ok: false, reason: "そこには置けません" };
     const r = put(s, player, a.at);
     const played = s.played.map((x, i) => x || i === player);
@@ -91,8 +90,7 @@ export const rules = defineRules<ChainState, ChainAction, Record<string, never>>
       if (!out[t]) break;
     }
     return { ok: true, state: { ...next, turn: t } };
-  },
-  getTurn: (s) => (isOver(s) ? -1 : s.turn),
+  }),
   getResult: (s) => (isOver(s) ? rankResult(Array.from({ length: s.players }, (_x, p) => cellsOf(s, p)), (i) => labelOf(s.names, i), "マス", alive(s).length <= 1 ? "最後まで残った" : "マスの数") : null),
   // CPU：置いたあとに自分のマスが一番多くなるところ。いっぱい手前のマスを大事に
   cpuAction: (s, p, seed) => {

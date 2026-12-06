@@ -4,6 +4,7 @@ import { labelOf, nextSeat, partyBase, partyRules, PARTY_HOWTO, type PartyBase }
 import { seededRandom } from "../../platform/random";
 import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
+import { turnRules } from "../../platform/kit/turns";
 
 /**
  * 階段出し：前の人より強い（数が大きい）カードを、同じ枚数で出していく。
@@ -65,9 +66,7 @@ export const rules = defineRules<ClimbState, ClimbAction, Record<string, never>>
     const hands = Array.from({ length: base.players }, (_, p) => deck.slice(p * HAND, (p + 1) * HAND));
     return { ...base, hands, top: null, passCount: 0, turn: 0, winner: -1, last: null };
   },
-  applyAction: (s, a, player) => {
-    if (s.winner >= 0) return { ok: false, reason: "ゲームはもう終わっています" };
-    if (player !== s.turn) return { ok: false, reason: "あなたの番ではありません" };
+  ...turnRules((s) => s.winner >= 0, (s, a, player) => {
     if (a?.type === "pass") {
       if (!s.top) return { ok: false, reason: "場にカードがないときは、何か出してね" };
       const passCount = s.passCount + 1;
@@ -83,8 +82,7 @@ export const rules = defineRules<ClimbState, ClimbAction, Record<string, never>>
       ok: true,
       state: { ...s, hands, top: { seat: player, ids: a.ids }, passCount: 0, turn: nextSeat(s, player), winner: hands[player].length ? -1 : player, last: { seat: player, ids: a.ids, cleared: false } },
     };
-  },
-  getTurn: (s) => (s.winner >= 0 ? -1 : s.turn),
+  }),
   getResult: (s) => (s.winner >= 0 ? rankResult(s.hands.map((h) => h.length), (i) => labelOf(s.names, i), "枚", "残った手札の数", true) : null),
   // CPU：場がなければ、一番小さい数をまとめて出す。場があれば、出せる一番小さい数（組をくずさない）
   cpuAction: (s, p, seed) => {

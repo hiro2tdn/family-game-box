@@ -4,6 +4,7 @@ import { labelOf, nextSeat, partyBase, partyRules, PARTY_HOWTO, type PartyBase }
 import { seededRandom } from "../../platform/random";
 import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
+import { turnRules } from "../../platform/kit/turns";
 
 /**
  * 角つなぎ：いろいろな形のブロックを、順番に盤に置く。自分のブロックどうしは「かど」でだけつながってよい（へんがくっつくのはだめ）。
@@ -106,9 +107,7 @@ export const rules = defineRules<CornersState, CornersAction, Record<string, nev
     const base = partyBase(players, names);
     return { ...base, board: Array(G.cols * G.rows).fill(-1), left: Array.from({ length: base.players }, () => PIECES.map((_p, k) => k)), turn: 0, over: false, last: [] };
   },
-  applyAction: (s, a, player) => {
-    if (s.over) return { ok: false, reason: "ゲームはもう終わっています" };
-    if (player !== s.turn) return { ok: false, reason: "あなたの番ではありません" };
+  ...turnRules((s) => s.over, (s, a, player) => {
     if (a?.type !== "place" || !s.left[player].includes(a.piece)) return { ok: false, reason: "そのブロックはありません" };
     const cells = cellsOf(a.piece, a.orient, a.at);
     if (!legal(s, player, cells)) return { ok: false, reason: "そこには置けません" };
@@ -124,8 +123,7 @@ export const rules = defineRules<CornersState, CornersAction, Record<string, nev
       if (hasMove(next, t)) return { ok: true, state: { ...next, turn: t } };
     }
     return { ok: true, state: { ...next, over: true } };
-  },
-  getTurn: (s) => (s.over ? -1 : s.turn),
+  }),
   getResult: (s) => (s.over ? rankResult(Array.from({ length: s.players }, (_x, p) => placed(s, p)), (i) => labelOf(s.names, i), "マス", "置いたマスの数") : null),
   // CPU：大きいブロックから。盤の真ん中に近く、次につなげやすいところ
   cpuAction: (s, p, seed) => {

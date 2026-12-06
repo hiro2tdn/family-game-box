@@ -4,6 +4,7 @@ import { labelOf, nextSeat, partyBase, partyRules, PARTY_HOWTO, type PartyBase }
 import { seededRandom } from "../../platform/random";
 import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
+import { turnRules } from "../../platform/kit/turns";
 
 /**
  * トリック取り：順番に1枚ずつ出し、一番強いカードを出した人がその回（トリック）を取る。
@@ -68,17 +69,14 @@ export const rules = defineRules<TricksState, TricksAction, Record<string, never
     const hands = Array.from({ length: base.players }, (_, p) => deck.slice(p * HAND, (p + 1) * HAND));
     return { ...base, hands, table: [], lead: 0, turn: 0, won: Array(base.players).fill(0), prev: null };
   },
-  applyAction: (s, a, player) => {
-    if (isOver(s)) return { ok: false, reason: "ゲームはもう終わっています" };
-    if (player !== s.turn) return { ok: false, reason: "あなたの番ではありません" };
+  ...turnRules(isOver, (s, a, player) => {
     if (a?.type !== "play" || !playable(s, player).includes(a.id)) return { ok: false, reason: "そのカードは出せません" };
     const hands = s.hands.map((h, i) => (i === player ? h.filter((x) => x !== a.id) : h));
     const table = [...s.table, { seat: player, id: a.id }];
     if (table.length < s.players) return { ok: true, state: { ...s, hands, table, turn: nextSeat(s, player) } };
     const w = winnerOf(table);
     return { ok: true, state: { ...s, hands, table: [], lead: w, turn: w, won: s.won.map((x, i) => (i === w ? x + 1 : x)), prev: { cards: table, winner: w } } };
-  },
-  getTurn: (s) => (isOver(s) ? -1 : s.turn),
+  }),
   getResult: (s) => (isOver(s) ? rankResult(s.won, (i) => labelOf(s.names, i), "回", "取った回の数") : null),
   // CPU：勝てるなら勝てる一番弱いカード。勝てないなら、一番弱いカード
   cpuAction: (s, p, seed) => {

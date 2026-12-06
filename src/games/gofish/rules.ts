@@ -4,6 +4,7 @@ import { labelOf, nextSeat, partyBase, partyRules, PARTY_HOWTO, type PartyBase }
 import { seededRandom } from "../../platform/random";
 import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
+import { turnRules } from "../../platform/kit/turns";
 
 /**
  * 集めてカード：ほかの人に「○の数ある？」と聞いて、同じ数を4枚あつめる。
@@ -75,9 +76,7 @@ export const rules = defineRules<GoFishState, GoFishAction, Record<string, never
     hands.forEach((h, p) => ([hands[p], books[p]] = collect(h, books[p])));
     return settle({ ...base, pile, hands, books, turn: 0, last: null, asks: [] });
   },
-  applyAction: (s, a, player) => {
-    if (isOver(s)) return { ok: false, reason: "ゲームはもう終わっています" };
-    if (player !== s.turn) return { ok: false, reason: "あなたの番ではありません" };
+  ...turnRules(isOver, (s, a, player) => {
     if (a?.type !== "ask" || !Number.isInteger(a.target) || !Number.isInteger(a.rank)) return { ok: false, reason: "その操作はできません" };
     if (a.target === player || !(a.target >= 0 && a.target < s.players) || s.hands[a.target].length === 0) return { ok: false, reason: "その人には聞けません" };
     if (!s.hands[player].some((c) => rankOf(c) === a.rank)) return { ok: false, reason: "自分の手札にある数を聞いてね" };
@@ -106,8 +105,7 @@ export const rules = defineRules<GoFishState, GoFishAction, Record<string, never
       asks: [...s.asks.slice(-12), { seat: player, rank: a.rank }],
     };
     return { ok: true, state: settle(next) };
-  },
-  getTurn: (s) => (isOver(s) ? -1 : s.turn),
+  }),
   getResult: (s) => (isOver(s) ? rankResult(bookCount(s), (i) => labelOf(s.names, i), "組", "そろえた組の数") : null),
   // CPU：ほかの人が前に聞いた数（その人が持っている）を聞く。なければ、自分が多く持っている数
   cpuAction: (s, p, seed) => {

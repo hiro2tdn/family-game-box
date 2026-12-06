@@ -4,6 +4,7 @@ import { labelOf, nextSeat, partyBase, partyRules, PARTY_HOWTO, type PartyBase }
 import { seededRandom } from "../../platform/random";
 import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
+import { turnRules } from "../../platform/kit/turns";
 
 /**
  * 押し出しずもう：コマを1マス動かす。動く先にコマがあれば、並んだこまをまとめておす。
@@ -79,9 +80,7 @@ export const rules = defineRules<PushState, PushAction, Record<string, never>>({
     const first = { ...base, cells, turn: 0, moves: 0, pushed: Array(base.players).fill(0), last: null };
     return first;
   },
-  applyAction: (s, a, player) => {
-    if (isOver(s)) return { ok: false, reason: "ゲームはもう終わっています" };
-    if (player !== s.turn) return { ok: false, reason: "あなたの番ではありません" };
+  ...turnRules(isOver, (s, a, player) => {
     if (a?.type !== "push" || s.cells[a.from] !== player || !(a.dir >= 0 && a.dir < 4)) return { ok: false, reason: "その操作はできません" };
     const r = pushFrom(s.cells, a.from, a.dir);
     if (!r) return { ok: false, reason: "そこへは動けません" };
@@ -92,8 +91,7 @@ export const rules = defineRules<PushState, PushAction, Record<string, never>>({
     for (let k = 0; k < s.players && piecesOf(next, turn) === 0; k++) turn = nextSeat(s, turn);
     next = { ...next, turn };
     return { ok: true, state: next };
-  },
-  getTurn: (s) => (isOver(s) ? -1 : s.turn),
+  }),
   getResult: (s) =>
     isOver(s)
       ? rankResult(

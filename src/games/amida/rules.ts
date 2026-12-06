@@ -3,6 +3,7 @@ import { labelOf, nextSeat, partyBase, partyRules, PARTY_HOWTO, type PartyBase }
 import { seededRandom, shuffled } from "../../platform/random";
 import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
+import { turnRules } from "../../platform/kit/turns";
 
 /**
  * あみだづくり：縦の線5本のあみだくじ。下のごほうびは見えている。
@@ -60,13 +61,10 @@ export const rules = defineRules<AmidaState, AmidaAction, Record<string, never>>
   ...partyRules(3),
   defaultOptions: {},
   createInitialState: (_o, seed, players, names) => ({ ...partyBase(players, names, 3), prizes: shuffled(PRIZES, seededRandom(seed)), rungs: [], turn: 0 }),
-  applyAction: (s, a, player) => {
-    if (isOver(s)) return { ok: false, reason: "ゲームはもう終わっています" };
-    if (player !== s.turn) return { ok: false, reason: "あなたの番ではありません" };
+  ...turnRules(isOver, (s, a, player) => {
     if (a?.type !== "rung" || !canAdd(s, a.level, a.left)) return { ok: false, reason: "そこには線を足せません" };
     return { ok: true, state: { ...s, rungs: [...s.rungs, { level: a.level, left: a.left, by: player }], turn: nextSeat(s, player) } };
-  },
-  getTurn: (s) => (isOver(s) ? -1 : s.turn),
+  }),
   getResult: (s) => (isOver(s) ? rankResult(Array.from({ length: s.players }, (_x, p) => prizeOf(s, p)), (i) => labelOf(s.names, i), "点", "着いたところのごほうび") : null),
   // CPU：足したあとの「自分の点 − ほかの人の点の平均」が一番大きい線
   cpuAction: (s, p, seed) => {

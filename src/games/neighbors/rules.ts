@@ -4,6 +4,7 @@ import { labelOf, nextSeat, partyBase, partyRules, PARTY_HOWTO, type PartyBase }
 import { seededRandom } from "../../platform/random";
 import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
+import { turnRules } from "../../platform/kit/turns";
 
 /**
  * 隣取り：数字のマスを順番に1つずつ取る。取れるのは、前の人が取ったマスの隣（縦・横）だけ。
@@ -46,16 +47,13 @@ export const rules = defineRules<NeighborsState, NeighborsAction, Record<string,
     const values = Array.from({ length: G.cols * G.rows }, () => 1 + Math.floor(rand() * rand() * 9));
     return { ...base, values, owner: Array(G.cols * G.rows).fill(-1), turn: 0, last: -1, scores: Array(base.players).fill(0) };
   },
-  applyAction: (s, a, player) => {
-    if (isOver(s)) return { ok: false, reason: "ゲームはもう終わっています" };
-    if (player !== s.turn) return { ok: false, reason: "あなたの番ではありません" };
+  ...turnRules(isOver, (s, a, player) => {
     if (a?.type !== "take" || !choicesOf(s).includes(a.at)) return { ok: false, reason: "そこは取れません" };
     return {
       ok: true,
       state: { ...s, owner: s.owner.map((o, i) => (i === a.at ? player : o)), last: a.at, turn: nextSeat(s, player), scores: s.scores.map((x, i) => (i === player ? x + s.values[a.at] : x)) },
     };
-  },
-  getTurn: (s) => (isOver(s) ? -1 : s.turn),
+  }),
   getResult: (s) => (isOver(s) ? rankResult(s.scores, (i) => labelOf(s.names, i), "点", "取った数字の合計") : null),
   // CPU：取る数字 − 次の人が取れる一番大きい数字
   cpuAction: (s, p, seed) => {

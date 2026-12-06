@@ -2,6 +2,7 @@ import { DUO_HOWTO, duoBase, duoRules, other, searchBest, type DuoBase } from ".
 import { labelOf } from "../../platform/kit/party";
 import { seededRandom } from "../../platform/random";
 import { defineRules } from "../../platform/types";
+import { turnRules } from "../../platform/kit/turns";
 
 /**
  * スーパーまるばつ：9つの小さなまるばつが、大きなまるばつに並んでいる。
@@ -107,14 +108,11 @@ export const rules = defineRules<UltState, UltAction, Record<string, never>>({
     last: null,
     winner: null,
   }),
-  applyAction: (s, a, player) => {
-    if (s.winner !== null) return { ok: false, reason: "ゲームはもう終わっています" };
-    if (player !== s.turn) return { ok: false, reason: "あなたの番ではありません" };
+  ...turnRules((s) => s.winner !== null, (s, a, player) => {
     if (a?.type !== "put" || !movesOf(s).some((m) => m.board === a.board && m.cell === a.cell))
       return { ok: false, reason: s.next >= 0 ? "光っている小さなまるばつに打ってね" : "そこには打てません" };
     return { ok: true, state: play(s, { type: "put", board: a.board, cell: a.cell }, player) };
-  },
-  getTurn: (s) => (s.winner !== null ? -1 : s.turn),
+  }),
   getResult: (s) =>
     s.winner === null
       ? null
