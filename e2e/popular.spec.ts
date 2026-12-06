@@ -63,6 +63,14 @@ test("評価はゲームごとに1つ（数えずに置きかえ）で、ゲー�
     ts.map((t) => (t.querySelector(".game-tile-note") as HTMLElement).getBoundingClientRect().height),
   );
   expect(new Set(noteHeights).size).toBe(1);
+  // 評価の絵は、人数などの文字の長さによらず、ボタンの右下の同じ位置
+  expect(
+    await tile.evaluate((t) => {
+      const b = t.getBoundingClientRect();
+      const m = t.querySelector(".rating-mark")!.getBoundingClientRect();
+      return [Math.round(b.right - m.right), Math.round(b.bottom - m.bottom)];
+    }),
+  ).toEqual([9 + 3, 7 + 3]);
   await tile.click();
   await expect(page.locator(".lobby-dock").getByRole("img", { name: "高評価" })).toHaveCount(0);
   await openSelectedGame(page);

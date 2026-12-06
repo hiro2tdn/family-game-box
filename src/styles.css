@@ -600,6 +600,6 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 .rating-mark { display: inline-flex; align-items: center; vertical-align: middle; }
 .rating-mark.is-good { color: #2f7a3b; }
 .rating-mark.is-bad { color: #b03a3a; }
-/* 評価があってもなくても行の高さを変えない（絵の高さを文字の高さ 1em におさめ、はみ出した分は上下に重ねる） */
-.game-tile-note .rating-mark { display: inline-block; height: 1em; margin-left: 6px; vertical-align: -0.12em; }
-.game-tile-note .rating-mark svg { display: block; margin-top: -0.1em; }
+/* 評価はボタンの右下の決まった位置に重ねる（文字の長さで動かず、ボタンや行の高さも変えない） */
+.game-tile { position: relative; }
+.game-tile > .rating-mark { position: absolute; right: 9px; bottom: 7px; }
