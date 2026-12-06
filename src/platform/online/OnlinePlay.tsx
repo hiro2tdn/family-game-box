@@ -886,19 +886,20 @@ export function OnlinePlay(props: Props) {
                 </div>
               </div>
               <div className="lobby-dock">
-                <div className="lobby-dock-row">
-                  <p className="lobby-dock-label">
-                    <small>選んでいるゲーム</small>
-                    <strong>{lobbyGame.name}</strong>
-                  </p>
-                  <button type="button" className="btn btn-primary" onClick={() => setPickView("detail")}>
-                    次へ
-                  </button>
-                </div>
+                <p className="lobby-dock-label">
+                  <small>選んでいるゲーム</small>
+                  <strong>{lobbyGame.name}</strong>
+                </p>
                 <p className="lobby-dock-desc">
                   {lobbyGame.description}
                   <span className="lobby-dock-note">{playersNote(lobbyGame)}</span>
                 </p>
+              </div>
+              {/* 進むボタンは、ゲームの画面の「始める」と同じく、一番下の大きいボタン */}
+              <div className="lobby-start-bar">
+                <button type="button" className="btn btn-primary btn-wide" onClick={() => setPickView("detail")}>
+                  次へ
+                </button>
               </div>
             </>
           )}
