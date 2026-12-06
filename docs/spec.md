@@ -291,7 +291,7 @@
 | 並べて取る | `mill` | [games/duo.md#mill](games/duo.md#mill) |
 | 動物大将 | `jungle` | [games/duo.md#jungle](games/duo.md#jungle) |
 | つなぎ橋 | `hex` | [games/duo.md#hex](games/duo.md#hex) |
-| 突破レース | `breakthrough` | [games/duo.md#breakthrough](games/duo.md#breakthrough) |
+| チェス | `chess` | [games/duo.md#chess](games/duo.md#chess) |
 | おおかみとひつじ | `wolf` | [games/duo.md#wolf](games/duo.md#wolf) |
 | スーパーまるばつ | `ultimate` | [games/duo.md#ultimate](games/duo.md#ultimate) |
 | 数当てバトル | `numbers` | [games/duo.md#numbers](games/duo.md#numbers) |

@@ -92,7 +92,7 @@ import { checkers } from "../games/checkers";
 import { mill } from "../games/mill";
 import { jungle } from "../games/jungle";
 import { hex } from "../games/hex";
-import { breakthrough } from "../games/breakthrough";
+import { chess } from "../games/chess";
 import { wolf } from "../games/wolf";
 import { ultimate } from "../games/ultimate";
 import { numbers } from "../games/numbers";
@@ -103,7 +103,7 @@ import { CATEGORIES, type AnyGameModule, type GameCategory } from "./types";
 /** ゲーム一覧。新しいゲームはここに1行足すだけで追加できる。 */
 export const GAMES: AnyGameModule[] = [inuneko, reversi, tilt, boxes, pairs, sugoroku, paint, connect, cards, yacht,
   // 2人で対戦するゲーム
-  kabuse, hasami, checkers, mill, jungle, hex, breakthrough, wolf, ultimate, numbers, flags,
+  kabuse, hasami, checkers, mill, jungle, hex, chess, wolf, ultimate, numbers, flags,
   // 2〜4人で遊ぶゲーム（種類ごとに分けて出る）
   renda, stopwatch, mole, order, calc, stroop, simon, rps, average, unique, nim, pig, shutbox, mancala,
   oldmaid, gofish, tricks, sevens, climb, cardgolf, sumcapture, cheat,
