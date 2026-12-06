@@ -2,6 +2,7 @@ import { pickBest } from "../../platform/kit/cpu";
 import { labelOf, nextSeat, partyBase, partyRules, PARTY_HOWTO, type PartyBase } from "../../platform/kit/party";
 import { seededRandom } from "../../platform/random";
 import { defineRules } from "../../platform/types";
+import { turnRules } from "../../platform/kit/turns";
 
 /**
  * 勢いレース：方眼のコースを、下のスタートから上のゴールへ。
@@ -115,9 +116,7 @@ export const rules = defineRules<VectorState, VectorAction, Record<string, never
     const cars = Array.from({ length: base.players }, (_, k) => ({ x: starts[k], y: ROWS - 1, vx: 0, vy: 0 }));
     return { ...base, cars, turn: 0, moves: 0, winner: -1, trails: cars.map((c) => [[c.x, c.y]]), crashed: -1 };
   },
-  applyAction: (s, a, player) => {
-    if (isOver(s)) return { ok: false, reason: "ゲームはもう終わっています" };
-    if (player !== s.turn) return { ok: false, reason: "あなたの番ではありません" };
+  ...turnRules(isOver, (s, a, player) => {
     if (a?.type !== "move" || ![-1, 0, 1].includes(a.ax) || ![-1, 0, 1].includes(a.ay)) return { ok: false, reason: "そこへは行けません" };
     const m = tryMove(s, player, a.ax, a.ay);
     const c = s.cars[player];
@@ -134,8 +133,7 @@ export const rules = defineRules<VectorState, VectorAction, Record<string, never
         crashed: m.crash ? player : -1,
       },
     };
-  },
-  getTurn: (s) => (isOver(s) ? -1 : s.turn),
+  }),
   getResult: (s) => {
     if (s.winner >= 0) return { winner: s.winner, reason: `${labelOf(s.names, s.winner)}がゴール` };
     if (!isOver(s)) return null;

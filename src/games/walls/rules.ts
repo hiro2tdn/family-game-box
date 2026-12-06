@@ -4,6 +4,7 @@ import { labelOf, nextSeat, partyBase, partyRules, PARTY_HOWTO, type PartyBase }
 import { seededRandom } from "../../platform/random";
 import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
+import { turnRules } from "../../platform/kit/turns";
 
 /**
  * 壁置きレース：自分のコマを、むかいの辺まで先に進めた人の勝ち。
@@ -96,9 +97,7 @@ export const rules = defineRules<WallsState, WallsAction, Record<string, never>>
     const base = partyBase(players, names);
     return { ...base, pos: START.slice(0, base.players), walls: Array(G.cols * G.rows).fill(false), wallsLeft: Array(base.players).fill(WALLS), turn: 0, turns: 0, winner: -1, last: null };
   },
-  applyAction: (s, a, player) => {
-    if (isOver(s)) return { ok: false, reason: "ゲームはもう終わっています" };
-    if (player !== s.turn) return { ok: false, reason: "あなたの番ではありません" };
+  ...turnRules(isOver, (s, a, player) => {
     const base = { turn: nextSeat(s, player), turns: s.turns + 1 };
     if (a?.type === "move" && stepsOf(s, player).includes(a.to)) {
       const pos = s.pos.map((x, i) => (i === player ? a.to : x));
@@ -114,8 +113,7 @@ export const rules = defineRules<WallsState, WallsAction, Record<string, never>>
       return { ok: true, state: { ...s, ...base, last: null } };
     }
     return { ok: false, reason: "その操作はできません" };
-  },
-  getTurn: (s) => (isOver(s) ? -1 : s.turn),
+  }),
   getResult: (s) =>
     isOver(s)
       ? rankResult(

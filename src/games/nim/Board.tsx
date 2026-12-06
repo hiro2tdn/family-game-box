@@ -1,26 +1,20 @@
 import type { BoardProps } from "../../platform/types";
-import { GameFrame } from "../../platform/ui/GameFrame";
+import { GameFrame, turnFrame } from "../../platform/ui/GameFrame";
 import { isOver, MAX_TAKE, type NimAction, type NimState } from "./rules";
 import "./style.css";
 
 const CANDY = ["#f28c8c", "#f5c04a", "#8cc8f2", "#a6dd8b", "#d7a6f2"];
 
 export function Board({ state, myPlayer, onAction, onResign, disabled, playerLabels }: BoardProps<NimState, NimAction>) {
-  const over = isOver(state);
-  const turn = over ? -1 : state.turn;
-  const myTurn = !disabled && myPlayer !== null && turn === myPlayer;
+  const { myTurn, frame } = turnFrame({ myPlayer, disabled, playerLabels, onResign }, isOver(state) ? -1 : state.turn);
   const last = state.last;
   return (
     <GameFrame
       className="nim"
-      labels={playerLabels}
-      myPlayer={myPlayer}
-      turn={turn}
+      {...frame}
       scores={state.stars}
       unit="★"
       hint={`取りたいところまでのおかしをタップ（1〜${MAX_TAKE}個）`}
-      canResign={!disabled && !over}
-      onResign={() => myPlayer !== null && onResign(myPlayer)}
     >
       <p className="kit-msg">
         {last ? `${playerLabels[last.seat]}が ${last.take}個取りました${last.star ? "。最後の1個で星ゲット！" : ""}` : "最後の1個を取ると星がもらえるよ"}

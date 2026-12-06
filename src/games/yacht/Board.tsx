@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import type { BoardProps } from "../../platform/types";
 import { Die } from "../../platform/ui/Die";
+import { turnFrame } from "../../platform/ui/GameFrame";
 import { MyBar, PlayerChips } from "../../platform/ui/PlayerPanel";
-import { BONUS, BONUS_AT, CATEGORIES, getTurn, isOver, ROLLS, scoreFor, totalOf, UPPER, upperSum, type YachtAction, type YachtState } from "./engine";
+import { BONUS, BONUS_AT, CATEGORIES, getTurn, ROLLS, scoreFor, totalOf, UPPER, upperSum, type YachtAction, type YachtState } from "./engine";
 import "./style.css";
 
 /** 表の見出しに出す短い呼び名（「（CPU）」は外して4文字まで。CPU かどうかは上の札で分かる） */
@@ -11,7 +12,7 @@ const shortName = (label: string) => [...label.replace(/（CPU）$/, "")].slice(
 export function Board({ state, myPlayer, onAction, onResign, disabled, playerLabels }: BoardProps<YachtState, YachtAction>) {
   const { sheet, dice, left, last, players } = state;
   const turn = getTurn(state);
-  const myTurn = !disabled && myPlayer !== null && turn === myPlayer;
+  const { myTurn, frame } = turnFrame({ myPlayer, disabled, playerLabels, onResign }, turn);
   const totals = sheet.map(totalOf);
   const rolled = left < ROLLS;
   /** 残すサイコロ（自分の番の間だけ、この画面で持つ） */
@@ -32,7 +33,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
 
   return (
     <div className="yacht">
-      <PlayerChips labels={playerLabels} myPlayer={myPlayer} turn={turn} scores={totals} unit="点" />
+      <PlayerChips {...frame} scores={totals} unit="点" />
       <div className="yc-sheet-wrap">
         <table className="yc-sheet">
           <thead>
@@ -109,14 +110,10 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
         </button>
       </div>
       <MyBar
-        labels={playerLabels}
-        myPlayer={myPlayer}
-        turn={turn}
+        {...frame}
         scores={totals}
         unit="点"
         hint={hint}
-        canResign={!disabled && !isOver(state)}
-        onResign={() => myPlayer !== null && onResign(myPlayer)}
       />
     </div>
   );

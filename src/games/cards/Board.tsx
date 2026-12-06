@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import type { BoardProps } from "../../platform/types";
+import { turnFrame } from "../../platform/ui/GameFrame";
 import { MyBar, PlayerChips } from "../../platform/ui/PlayerPanel";
-import { canPlay, DECK, getTurn, isOver, SUITS, topCard, type CardsAction, type CardsState } from "./engine";
+import { canPlay, DECK, getTurn, SUITS, topCard, type CardsAction, type CardsState } from "./engine";
 import "./style.css";
 
 function CardFace({ id, small }: { id: number; small?: boolean }) {
@@ -23,8 +24,7 @@ function CardFace({ id, small }: { id: number; small?: boolean }) {
 const cardName = (id: number) => (DECK[id].suit < 0 ? "どれでもカード" : `${SUITS[DECK[id].suit].name}の${DECK[id].num}`);
 
 export function Board({ state, myPlayer, onAction, onResign, disabled, playerLabels }: BoardProps<CardsState, CardsAction>) {
-  const turn = getTurn(state);
-  const myTurn = !disabled && myPlayer !== null && turn === myPlayer;
+  const { myTurn, frame } = turnFrame({ myPlayer, disabled, playerLabels, onResign }, getTurn(state));
   const counts = state.hands.map((h) => h.length);
   const hand = myPlayer !== null ? [...state.hands[myPlayer]].sort((a, b) => DECK[a].suit - DECK[b].suit || DECK[a].num - DECK[b].num) : [];
   /** どれでもカードを出すときに、色を選んでいるカード */
@@ -48,7 +48,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
 
   return (
     <div className="cards">
-      <PlayerChips labels={playerLabels} myPlayer={myPlayer} turn={turn} scores={counts} unit="枚" />
+      <PlayerChips {...frame} scores={counts} unit="枚" />
       <div className="cd-table">
         <div className="cd-center">
           <button className="cd-deck" disabled={!myTurn} onClick={() => myTurn && onAction({ type: "draw" })} aria-label={`山札から1枚引く（残り${state.deck.length}枚）`}>
@@ -91,14 +91,10 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
         </div>
       )}
       <MyBar
-        labels={playerLabels}
-        myPlayer={myPlayer}
-        turn={turn}
+        {...frame}
         scores={counts}
         unit="枚"
         hint="浮いているカードを出すか、山札から引こう"
-        canResign={!disabled && !isOver(state)}
-        onResign={() => myPlayer !== null && onResign(myPlayer)}
       />
     </div>
   );

@@ -1,16 +1,14 @@
 import { useEffect, useState } from "react";
 import { cardOf } from "../../platform/kit/cards";
 import type { BoardProps } from "../../platform/types";
-import { GameFrame } from "../../platform/ui/GameFrame";
+import { GameFrame, turnFrame } from "../../platform/ui/GameFrame";
 import { CardRow } from "../../platform/ui/PlayingCard";
 import { bookCount, isOver, RANKS, rankOf, type GoFishAction, type GoFishState } from "./rules";
 
 const face = (id: number) => cardOf(id, RANKS);
 
 export function Board({ state, myPlayer, onAction, onResign, disabled, playerLabels }: BoardProps<GoFishState, GoFishAction>) {
-  const over = isOver(state);
-  const turn = over ? -1 : state.turn;
-  const myTurn = !disabled && myPlayer !== null && turn === myPlayer;
+  const { myTurn, frame } = turnFrame({ myPlayer, disabled, playerLabels, onResign }, isOver(state) ? -1 : state.turn);
   const [rank, setRank] = useState<number | null>(null);
   useEffect(() => setRank(null), [state.last]);
   const mine = myPlayer !== null ? [...state.hands[myPlayer]].sort((a, b) => rankOf(a) - rankOf(b)) : [];
@@ -19,15 +17,11 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
   return (
     <GameFrame
       className="gofish"
-      labels={playerLabels}
-      myPlayer={myPlayer}
-      turn={turn}
+      {...frame}
       scores={bookCount(state)}
       unit="組"
       notes={state.hands.map((h) => `手札 ${h.length}枚`)}
       hint={rank === null ? "聞きたい数のカードをタップ" : "だれに聞く？"}
-      canResign={!disabled && !over}
-      onResign={() => myPlayer !== null && onResign(myPlayer)}
     >
       <div className="kit-table-area">
         <p className="kit-sub">山 {state.pile.length}枚</p>

@@ -2,6 +2,7 @@ import { DUO_HOWTO, duoBase, duoRules, other, searchBest, type DuoBase } from ".
 import { labelOf } from "../../platform/kit/party";
 import { seededRandom } from "../../platform/random";
 import { defineRules } from "../../platform/types";
+import { turnRules } from "../../platform/kit/turns";
 
 /**
  * 並べて取る（ナイン・メンズ・モリス）：線でつながった24の点に、コマを9個ずつ置いていく。
@@ -136,9 +137,7 @@ export const rules = defineRules<MillState, MillAction, Record<string, never>>({
     last: null,
     winner: null,
   }),
-  applyAction: (s, a, player) => {
-    if (s.winner !== null) return { ok: false, reason: "ゲームはもう終わっています" };
-    if (player !== s.turn) return { ok: false, reason: "あなたの番ではありません" };
+  ...turnRules((s) => s.winner !== null, (s, a, player) => {
     if (!a || !["place", "move", "remove"].includes(a.type)) return { ok: false, reason: "その操作はできません" };
     const ms = movesOf(s, player);
     const same = (m: MillAction) =>
@@ -146,8 +145,7 @@ export const rules = defineRules<MillState, MillAction, Record<string, never>>({
     const m = ms.find(same);
     if (!m) return { ok: false, reason: s.removing ? "取る相手のコマを選んでね" : "そこには置けません" };
     return { ok: true, state: play(s, m, player) };
-  },
-  getTurn: (s) => (s.winner !== null ? -1 : s.turn),
+  }),
   getResult: (s) =>
     s.winner === null
       ? null

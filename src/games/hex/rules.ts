@@ -2,6 +2,7 @@ import { DUO_HOWTO, duoBase, duoRules, other, searchBest, type DuoBase } from ".
 import { labelOf } from "../../platform/kit/party";
 import { seededRandom } from "../../platform/random";
 import { defineRules } from "../../platform/types";
+import { turnRules } from "../../platform/kit/turns";
 
 /**
  * つなぎ橋（ヘックス）：ひし形の六角形のマスに、順番に石を置く。
@@ -116,13 +117,10 @@ export const rules = defineRules<HexState, HexAction, Record<string, never>>({
   ],
   defaultOptions: {},
   createInitialState: (_o, _seed, _players, names) => ({ ...duoBase(names), board: Array(N * N).fill(-1), turn: 0, moves: 0, last: null, winner: null, path: [] }),
-  applyAction: (s, a, player) => {
-    if (s.winner !== null) return { ok: false, reason: "ゲームはもう終わっています" };
-    if (player !== s.turn) return { ok: false, reason: "あなたの番ではありません" };
+  ...turnRules((s) => s.winner !== null, (s, a, player) => {
     if (a?.type !== "put" || !Number.isInteger(a.at) || !(s.board[a.at] < 0)) return { ok: false, reason: "そこには置けません" };
     return { ok: true, state: play(s, { type: "put", at: a.at }, player) };
-  },
-  getTurn: (s) => (s.winner !== null ? -1 : s.turn),
+  }),
   getResult: (s) => (s.winner === null ? null : { winner: s.winner, reason: `${labelOf(s.names, s.winner)}が辺と辺をつないだ` }),
   cpuAction: (s, p, seed) => {
     const rand = seededRandom(seed);

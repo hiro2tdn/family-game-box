@@ -1,18 +1,18 @@
 import type { BoardProps } from "../../platform/types";
+import { turnFrame } from "../../platform/ui/GameFrame";
 import { MyBar, PlayerChips } from "../../platform/ui/PlayerPanel";
 import { COLS, countsOf, dropRow, getTurn, ROWS, type ConnectAction, type ConnectState } from "./engine";
 import "./style.css";
 
 export function Board({ state, myPlayer, onAction, onResign, disabled, playerLabels }: BoardProps<ConnectState, ConnectAction>) {
-  const turn = getTurn(state);
-  const myTurn = !disabled && myPlayer !== null && turn === myPlayer;
+  const { myTurn, frame } = turnFrame({ myPlayer, disabled, playerLabels, onResign }, getTurn(state));
   const counts = countsOf(state);
   const win = new Set((state.end?.line ?? []).map(([r, c]) => `${r},${c}`));
   const last = state.last;
 
   return (
     <div className="connect">
-      <PlayerChips labels={playerLabels} myPlayer={myPlayer} turn={turn} />
+      <PlayerChips {...frame} />
       <div className="board-area">
         <div className="cn-board" style={{ gridTemplateColumns: `repeat(${COLS}, 1fr)` }}>
           {Array.from({ length: COLS }, (_, c) => {
@@ -45,12 +45,8 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
         </div>
       </div>
       <MyBar
-        labels={playerLabels}
-        myPlayer={myPlayer}
-        turn={turn}
+        {...frame}
         hint={`落としたい列をタップ（${counts[myPlayer ?? 0]}個置きました）`}
-        canResign={!disabled && !state.end}
-        onResign={() => myPlayer !== null && onResign(myPlayer)}
       />
     </div>
   );

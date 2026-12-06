@@ -3,6 +3,7 @@ import { labelOf, nextSeat, partyBase, partyRules, PARTY_HOWTO, type PartyBase }
 import { seededRandom } from "../../platform/random";
 import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
+import { turnRules } from "../../platform/kit/turns";
 
 /**
  * 種まきリング：みんなの穴が輪になってならぶ。自分の穴のたねを全部とって、次の穴から1つずつまく。
@@ -90,14 +91,11 @@ export const rules = defineRules<MancalaState, MancalaAction, Record<string, nev
     const cells = Array.from({ length: base.players * SPAN }, (_, i) => (isStore(i) ? 0 : SEEDS));
     return { ...base, cells, turn: 0, moves: 0, last: null, over: false };
   },
-  applyAction: (s, a, player) => {
-    if (s.over) return { ok: false, reason: "ゲームはもう終わっています" };
-    if (player !== s.turn) return { ok: false, reason: "あなたの番ではありません" };
+  ...turnRules((s) => s.over, (s, a, player) => {
     if (a?.type !== "sow" || !Number.isInteger(a.pit) || a.pit < 0 || a.pit >= PITS) return { ok: false, reason: "その操作はできません" };
     if (s.cells[player * SPAN + a.pit] === 0) return { ok: false, reason: "からっぽの穴は選べません" };
     return { ok: true, state: sow(s, player, a.pit) };
-  },
-  getTurn: (s) => (s.over ? -1 : s.turn),
+  }),
   getResult: (s) => (s.over ? rankResult(storesOf(s), (i) => labelOf(s.names, i), "個", "倉のたねの数") : null),
   // CPU：倉に増える数＋もう1回を重く見る
   cpuAction: (s, p, seed) => {

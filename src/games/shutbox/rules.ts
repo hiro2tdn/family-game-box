@@ -3,6 +3,7 @@ import { labelOf, nextSeat, partyBase, partyRules, PARTY_HOWTO, type PartyBase }
 import { diceRoll, mixSeed, seededRandom } from "../../platform/random";
 import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
+import { turnRules } from "../../platform/kit/turns";
 
 /** ふたしめ：1〜9のふたを、サイコロの合計になるようにしめていく。残ったふたの数の合計が少ない人の勝ち */
 export const TILES = 9;
@@ -75,9 +76,7 @@ export const rules = defineRules<ShutState, ShutAction, Record<string, never>>({
     const base = partyBase(players, names);
     return { ...base, seed, open: Array.from({ length: TILES }, (_, i) => i + 1), dice: [], phase: "roll", turn: 0, turns: 0, rolls: 0, scores: Array(base.players).fill(0), last: null };
   },
-  applyAction: (s, a, player) => {
-    if (isOver(s)) return { ok: false, reason: "ゲームはもう終わっています" };
-    if (player !== s.turn) return { ok: false, reason: "あなたの番ではありません" };
+  ...turnRules(isOver, (s, a) => {
     if (a?.type === "roll") {
       if (s.phase !== "roll") return { ok: false, reason: "先にふたをしめてね" };
       const dice = diceRoll(mixSeed(s.seed, s.rolls), diceCount(s.open));
@@ -94,8 +93,7 @@ export const rules = defineRules<ShutState, ShutAction, Record<string, never>>({
       return { ok: true, state: { ...s, open, phase: "roll" } };
     }
     return { ok: false, reason: "その操作はできません" };
-  },
-  getTurn: (s) => (isOver(s) ? -1 : s.turn),
+  }),
   getResult: (s) => (isOver(s) ? rankResult(s.scores, (i) => labelOf(s.names, i), "点", "残ったふたの合計", true) : null),
   // CPU：大きい数のふたから、少ない枚数でしめる
   cpuAction: (s, _p, seed) => {

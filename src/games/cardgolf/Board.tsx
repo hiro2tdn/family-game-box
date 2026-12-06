@@ -1,12 +1,11 @@
 import type { BoardProps } from "../../platform/types";
-import { GameFrame } from "../../platform/ui/GameFrame";
+import { GameFrame, turnFrame } from "../../platform/ui/GameFrame";
 import { PlayingCard } from "../../platform/ui/PlayingCard";
 import { card, scoreOf, shownScore, SLOTS, type GolfAction, type GolfState } from "./rules";
 import "./style.css";
 
 export function Board({ state, myPlayer, onAction, onResign, disabled, playerLabels }: BoardProps<GolfState, GolfAction>) {
-  const turn = state.over ? -1 : state.turn;
-  const myTurn = !disabled && myPlayer !== null && turn === myPlayer;
+  const { myTurn, frame } = turnFrame({ myPlayer, disabled, playerLabels, onResign }, state.over ? -1 : state.turn);
   const drawn = state.drawn;
   const top = state.discard[state.discard.length - 1];
   const shown = state.grids.map((g, i) => (state.over ? scoreOf(g) : shownScore(g, state.up[i])));
@@ -40,15 +39,11 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
   return (
     <GameFrame
       className="cardgolf"
-      labels={playerLabels}
-      myPlayer={myPlayer}
-      turn={turn}
+      {...frame}
       scores={shown}
       unit="点"
       notes={state.closer >= 0 ? state.grids.map((_g, i) => (i === state.closer ? "全部表に！" : undefined)) : undefined}
       hint={drawn ? "入れかえるカードをタップ" : "山かすて札から引いてね"}
-      canResign={!disabled && !state.over}
-      onResign={() => myPlayer !== null && onResign(myPlayer)}
     >
       <div className="gf-others">
         {Array.from({ length: state.players }, (_, p) => p)

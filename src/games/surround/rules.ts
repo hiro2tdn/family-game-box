@@ -4,6 +4,7 @@ import { labelOf, nextSeat, partyBase, partyRules, PARTY_HOWTO, type PartyBase }
 import { seededRandom } from "../../platform/random";
 import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
+import { turnRules } from "../../platform/kit/turns";
 
 /**
  * 囲み取り：順番に石を置き、ほかの人の石の周りの空きを全部ふさぐと、その石を取れる。
@@ -73,9 +74,7 @@ export const rules = defineRules<SurroundState, SurroundAction, Record<string, n
     const base = partyBase(players, names);
     return { ...base, cells: Array(G.cols * G.rows).fill(-1), turn: 0, moves: 0, passes: 0, captured: Array(base.players).fill(0), last: null };
   },
-  applyAction: (s, a, player) => {
-    if (isOver(s)) return { ok: false, reason: "ゲームはもう終わっています" };
-    if (player !== s.turn) return { ok: false, reason: "あなたの番ではありません" };
+  ...turnRules(isOver, (s, a, player) => {
     if (a?.type === "pass") return { ok: true, state: { ...s, turn: nextSeat(s, player), moves: s.moves + 1, passes: s.passes + 1, last: null } };
     if (a?.type !== "place" || !Number.isInteger(a.at) || a.at < 0 || a.at >= s.cells.length) return { ok: false, reason: "その操作はできません" };
     const r = placeAt(s.cells, a.at, player);
@@ -84,8 +83,7 @@ export const rules = defineRules<SurroundState, SurroundAction, Record<string, n
       ok: true,
       state: { ...s, cells: r.cells, turn: nextSeat(s, player), moves: s.moves + 1, passes: 0, captured: s.captured.map((x, i) => (i === player ? x + r.took.length : x)), last: { seat: player, at: a.at, took: r.took } },
     };
-  },
-  getTurn: (s) => (isOver(s) ? -1 : s.turn),
+  }),
   getResult: (s) => (isOver(s) ? rankResult(pointsOf(s), (i) => labelOf(s.names, i), "個", "盤の石＋取った石") : null),
   // CPU：取れる石が多い手。自分の石の息が増える手。あぶない（息1）手はさける
   cpuAction: (s, p, seed) => {

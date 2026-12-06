@@ -4,6 +4,7 @@ import { labelOf, nextSeat, partyBase, partyRules, PARTY_HOWTO, type PartyBase }
 import { seededRandom, shuffled } from "../../platform/random";
 import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
+import { turnRules } from "../../platform/kit/turns";
 
 /**
  * 庭づくり：真ん中の4枚のタイル（花かいけ）から1枚とって、自分の 3×4 のにわに置く。
@@ -60,17 +61,14 @@ export const rules = defineRules<GardenState, GardenAction, Record<string, never
     const bag = shuffled([...FLOWERS.flatMap((_f, k) => Array(14).fill(k)), ...Array(8).fill(POND)], seededRandom(seed));
     return { ...base, bag: bag.slice(MARKET), market: bag.slice(0, MARKET), gardens: Array.from({ length: base.players }, () => Array(G.cols * G.rows).fill(-1)), turn: 0, last: null };
   },
-  applyAction: (s, a, player) => {
-    if (isOver(s)) return { ok: false, reason: "ゲームはもう終わっています" };
-    if (player !== s.turn) return { ok: false, reason: "あなたの番ではありません" };
+  ...turnRules(isOver, (s, a, player) => {
     if (a?.type !== "place" || !Number.isInteger(a.tile) || a.tile < 0 || a.tile >= s.market.length || s.gardens[player][a.at] !== -1) return { ok: false, reason: "そこには置けません" };
     const t = s.market[a.tile];
     const market = s.market.filter((_x, k) => k !== a.tile);
     const bag = s.bag.slice();
     if (bag.length) market.push(bag.shift()!);
     return { ok: true, state: { ...s, bag, market, gardens: s.gardens.map((g, i) => (i === player ? g.map((x, k) => (k === a.at ? t : x)) : g)), turn: nextSeat(s, player), last: { seat: player, at: a.at } } };
-  },
-  getTurn: (s) => (isOver(s) ? -1 : s.turn),
+  }),
   getResult: (s) => (isOver(s) ? rankResult(s.gardens.map(scoreOf), (i) => labelOf(s.names, i), "点", "にわの点") : null),
   // CPU：点が一番ふえるタイルとおき場所
   cpuAction: (s, p, seed) => {

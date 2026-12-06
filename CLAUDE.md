@@ -41,7 +41,7 @@
 - `src/styles.css`: shared styles. Per-game styles in `src/games/<id>/style.css` (imported by `Board.tsx`)
 - `src/games/<id>/`: per-game code. The game list (name, id, spec) and per-category code conventions (seat counts, CPU, parts used) are in `docs/games/README.md`
 - Shared tools for 2–4 player games (`docs/spec/module.md` 2.1.1):
-  - `src/platform/kit/`: `party.ts` (`SEAT_NAMES`, `partyRules()`, `partyBase`, `nextSeat`), `cpu.ts` (`pick`, `pickBest`), `grid.ts`, `cards.ts`, word list `words.ts`, play styles `rounds.ts` (everyone picks at once) and `challenge.ts` (everyone takes a challenge at once)
+  - `src/platform/kit/`: `party.ts` (`SEAT_NAMES`, `partyRules()`, `partyBase`, `nextSeat`), `turns.ts` (`turnRules`: turn check and `getTurn` for turn-based games), `cpu.ts` (`pick`, `pickBest`), `grid.ts`, `cards.ts`, word list `words.ts`, play styles `rounds.ts` (everyone picks at once) and `challenge.ts` (everyone takes a challenge at once)
   - `src/platform/ui/`: screen frame `GameFrame` (turn-based games use `turnFrame` to line up turn and resign), grid board `GridBoard`, shared styles `kit.css` (`.kit-grid`, `.kit-btn`, `.kit-panel` etc.), `PlayingCard`, `RoundsBoard` (`roundsGame`), `ChallengeBoard` (`challengeGame`, `TimeBar`, `useTimeLimit`), timed quiz challenge `QuizPlay` (`quizPlay`), shared small pictures `Pictures` (`PICTURES`, `PictureArt`)
   - Game select is split by game category (`category`)
 - `tests/`: rule and sync tests. Run with `npm test` (Vitest; write `import { test } from "vitest"`). `tests/games.test.ts` finds every `src/games/*/rules.ts` and plays it to the end CPU vs CPU

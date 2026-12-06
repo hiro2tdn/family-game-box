@@ -4,6 +4,7 @@ import { cornerOf } from "../../platform/kit/grid";
 import { labelOf, nextSeat, partyBase, partyRules, PARTY_HOWTO, type PartyBase } from "../../platform/kit/party";
 import { seededRandom } from "../../platform/random";
 import { defineRules } from "../../platform/types";
+import { turnRules } from "../../platform/kit/turns";
 
 /**
  * 氷割り：氷の上のペンギン。自分の番には、周り8マスのどこかへ1歩うごき、
@@ -71,9 +72,7 @@ export const rules = defineRules<IceState, IceAction, Record<string, never>>({
     }
     return { ...base, ice, at, alive: Array(base.players).fill(true), turn: 0, phase: "move", out: [] };
   },
-  applyAction: (s, a, player) => {
-    if (isOver(s)) return { ok: false, reason: "ゲームはもう終わっています" };
-    if (player !== s.turn) return { ok: false, reason: "あなたの番ではありません" };
+  ...turnRules(isOver, (s, a, player) => {
     if (a?.type === "move" && s.phase === "move") {
       if (!movesOf(s, player).includes(a.to)) return { ok: false, reason: "そこへは動けません" };
       return { ok: true, state: { ...s, at: s.at.map((x, i) => (i === player ? a.to : x)), phase: "break" } };
@@ -83,8 +82,7 @@ export const rules = defineRules<IceState, IceAction, Record<string, never>>({
       return { ok: true, state: advance({ ...s, ice: s.ice.map((x, i) => (i === a.at ? false : x)) }, player) };
     }
     return { ok: false, reason: "今はできません" };
-  },
-  getTurn: (s) => (isOver(s) ? -1 : s.turn),
+  }),
   getActors: (s) => (isOver(s) ? [] : [s.turn]),
   getResult: (s) => {
     if (!isOver(s)) return null;

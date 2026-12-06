@@ -1,15 +1,13 @@
 import { useEffect, useState } from "react";
 import type { BoardProps } from "../../platform/types";
-import { GameFrame } from "../../platform/ui/GameFrame";
+import { GameFrame, turnFrame } from "../../platform/ui/GameFrame";
 import { CardRow, PlayingCard } from "../../platform/ui/PlayingCard";
 import { canPlay, card, rankOf, type ClimbAction, type ClimbState } from "./rules";
 
 const sortHand = (ids: number[]) => [...ids].sort((a, b) => rankOf(a) - rankOf(b) || card(a).suit - card(b).suit);
 
 export function Board({ state, myPlayer, onAction, onResign, disabled, playerLabels }: BoardProps<ClimbState, ClimbAction>) {
-  const over = state.winner >= 0;
-  const turn = over ? -1 : state.turn;
-  const myTurn = !disabled && myPlayer !== null && turn === myPlayer;
+  const { myTurn, frame } = turnFrame({ myPlayer, disabled, playerLabels, onResign }, state.winner >= 0 ? -1 : state.turn);
   const [sel, setSel] = useState<number[]>([]);
   useEffect(() => setSel([]), [state.last]);
   const ok = myPlayer !== null && myTurn && canPlay(state, myPlayer, sel);
@@ -21,13 +19,9 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
   return (
     <GameFrame
       className="climb"
-      labels={playerLabels}
-      myPlayer={myPlayer}
-      turn={turn}
+      {...frame}
       notes={state.hands.map((h) => `手札 ${h.length}枚`)}
       hint={state.top ? `${state.top.ids.length}枚で、${rankOf(state.top.ids[0]) + 1}以上を出すかパス` : "同じ数のカードを好きなだけ出せます"}
-      canResign={!disabled && !over}
-      onResign={() => myPlayer !== null && onResign(myPlayer)}
     >
       <p className="kit-msg" aria-live="polite">
         {last ? (last.ids ? `${playerLabels[last.seat]}が出しました` : last.cleared ? `${playerLabels[last.seat]}はパス。場が流れました` : `${playerLabels[last.seat]}はパス`) : "数が大きいほど強いよ"}

@@ -3,6 +3,7 @@ import { labelOf, nextSeat, partyBase, partyRules, PARTY_HOWTO, type PartyBase }
 import { seededRandom } from "../../platform/random";
 import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
+import { turnRules } from "../../platform/kit/turns";
 
 /**
  * そろえて出し：手札7枚。自分の番には、山札かすて札から1枚ひき、そろった組（同じ数3枚以上、または同じマークで続いた数3枚以上）を出してよい。
@@ -82,9 +83,7 @@ export const rules = defineRules<RummyState, RummyAction, Record<string, never>>
     const rest = deck.slice(base.players * HAND);
     return { ...base, stock: rest.slice(1), discard: [rest[0]], hands, melds: Array.from({ length: base.players }, () => []), turn: 0, phase: "draw", winner: -1, over: false, tookDiscard: -1 };
   },
-  applyAction: (s, a, player) => {
-    if (s.over) return { ok: false, reason: "ゲームはもう終わっています" };
-    if (player !== s.turn) return { ok: false, reason: "あなたの番ではありません" };
+  ...turnRules((s) => s.over, (s, a, player) => {
     const hand = s.hands[player];
     if (a?.type === "draw" && s.phase === "draw") {
       if (a.from === "stock") {
@@ -112,8 +111,7 @@ export const rules = defineRules<RummyState, RummyAction, Record<string, never>>
       return { ok: true, state: next };
     }
     return { ok: false, reason: "今はできません" };
-  },
-  getTurn: (s) => (s.over ? -1 : s.turn),
+  }),
   getResult: (s) =>
     !s.over ? null : s.winner >= 0 ? { winner: s.winner, reason: `${labelOf(s.names, s.winner)}の手札がなくなった` } : rankResult(cardsLeft(s), (i) => labelOf(s.names, i), "枚", "山札がなくなった（手札の少ない人の勝ち）", true),
   // CPU：捨て札で組ができるならひく。組があれば出す。捨てるのは、ほかのカードとつながりの一番少ない（同じなら大きい）カード

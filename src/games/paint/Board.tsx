@@ -1,13 +1,13 @@
 import type { CSSProperties } from "react";
 import type { BoardProps } from "../../platform/types";
+import { turnFrame } from "../../platform/ui/GameFrame";
 import { MyBar, PlayerChips } from "../../platform/ui/PlayerPanel";
 import { choices, gainOf, getTurn, PAINTS, scoresOf, type PaintAction, type PaintState } from "./engine";
 import "./style.css";
 
 export function Board({ state, myPlayer, onAction, onResign, disabled, playerLabels }: BoardProps<PaintState, PaintAction>) {
   const { cols, rows, colors, owner, cur, home, last } = state;
-  const turn = getTurn(state);
-  const myTurn = !disabled && myPlayer !== null && turn === myPlayer;
+  const { myTurn, frame } = turnFrame({ myPlayer, disabled, playerLabels, onResign }, getTurn(state));
   const scores = scoresOf(state);
   const can = myPlayer !== null ? choices(state, myPlayer) : [];
 
@@ -28,7 +28,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
 
   return (
     <div className="paint">
-      <PlayerChips labels={playerLabels} myPlayer={myPlayer} turn={turn} scores={scores} unit="マス" />
+      <PlayerChips {...frame} scores={scores} unit="マス" />
       <div className="board-area">
         <div
           className="pt-board"
@@ -70,14 +70,10 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
         })}
       </div>
       <MyBar
-        labels={playerLabels}
-        myPlayer={myPlayer}
-        turn={turn}
+        {...frame}
         scores={scores}
         unit="マス"
         hint="色を選ぶと、陣地がその色になって広がるよ"
-        canResign={!disabled && !state.over}
-        onResign={() => myPlayer !== null && onResign(myPlayer)}
       />
     </div>
   );

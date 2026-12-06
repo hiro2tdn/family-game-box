@@ -4,6 +4,7 @@ import { labelOf, nextSeat, partyBase, partyRules, PARTY_HOWTO, type PartyBase }
 import { seededRandom } from "../../platform/random";
 import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
+import { turnRules } from "../../platform/kit/turns";
 
 /**
  * 並べてカード：7 から外へ、隣の数のカードを並べていく。手札を先になくした人の勝ち。
@@ -52,9 +53,7 @@ export const rules = defineRules<SevensState, SevensAction, Record<string, never
     const hands = Array.from({ length: base.players }, (_, p) => deck.filter((_c, i) => i % base.players === p));
     return { ...base, hands, rows: [0, 1, 2, 3].map(() => [7, 7] as [number, number]), passes: Array(base.players).fill(PASSES), turn: 0, winner: -1, last: null };
   },
-  applyAction: (s, a, player) => {
-    if (s.winner >= 0) return { ok: false, reason: "ゲームはもう終わっています" };
-    if (player !== s.turn) return { ok: false, reason: "あなたの番ではありません" };
+  ...turnRules((s) => s.winner >= 0, (s, a, player) => {
     const options = playableOf(s, player);
     if (a?.type === "pass") {
       if (options.length && s.passes[player] <= 0) return { ok: false, reason: "もうパスできません" };
@@ -68,8 +67,7 @@ export const rules = defineRules<SevensState, SevensAction, Record<string, never
     const rows = s.rows.map((r, i) => (i === c.suit ? ([Math.min(r[0], c.rank), Math.max(r[1], c.rank)] as [number, number]) : r));
     const hands = s.hands.map((h, i) => (i === player ? h.filter((x) => x !== a.id) : h));
     return { ok: true, state: { ...s, rows, hands, winner: hands[player].length === 0 ? player : -1, turn: nextSeat(s, player), last: { seat: player, id: a.id } } };
-  },
-  getTurn: (s) => (s.winner >= 0 ? -1 : s.turn),
+  }),
   getResult: (s) => (s.winner >= 0 ? rankResult(s.hands.map((h) => h.length), (i) => labelOf(s.names, i), "枚", "残った手札の数", true) : null),
   // CPU：次のカードを自分が持っている方向を先に出す（ほかの人に道を開けない）
   cpuAction: (s, p, seed) => {

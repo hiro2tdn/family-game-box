@@ -2,6 +2,7 @@ import { labelOf, nextSeat, partyBase, partyRules, PARTY_HOWTO, type PartyBase }
 import { dieRoll, mixSeed } from "../../platform/random";
 import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
+import { turnRules } from "../../platform/kit/turns";
 
 /** 振りつづけ：サイコロを振りつづけて点をためる。1が出たら、その番の点はなし。先に50点 */
 export const GOAL = 50;
@@ -40,9 +41,7 @@ export const rules = defineRules<PigState, PigAction, Record<string, never>>({
     const base = partyBase(players, names);
     return { ...base, seed, totals: Array(base.players).fill(0), pot: 0, turn: 0, rolls: 0, die: 0, last: null };
   },
-  applyAction: (s, a, player) => {
-    if (winnerOf(s) >= 0) return { ok: false, reason: "ゲームはもう終わっています" };
-    if (player !== s.turn) return { ok: false, reason: "あなたの番ではありません" };
+  ...turnRules((s) => winnerOf(s) >= 0, (s, a, player) => {
     if (a?.type === "roll") {
       const d = dieRoll(mixSeed(s.seed, s.rolls), 0);
       if (d === 1) return { ok: true, state: { ...s, die: d, rolls: s.rolls + 1, pot: 0, turn: nextSeat(s, s.turn), last: { seat: player, kind: "bust", points: s.pot } } };
@@ -58,8 +57,7 @@ export const rules = defineRules<PigState, PigAction, Record<string, never>>({
       return { ok: true, state: { ...s, totals: s.totals.map((t, i) => (i === player ? t + s.pot : t)), pot: 0, die: 0, turn: nextSeat(s, s.turn), last: { seat: player, kind: "bank", points: s.pot } } };
     }
     return { ok: false, reason: "その操作はできません" };
-  },
-  getTurn: (s) => (winnerOf(s) >= 0 ? -1 : s.turn),
+  }),
   getResult: (s) => (winnerOf(s) >= 0 ? rankResult(s.totals, (i) => labelOf(s.names, i), "点", `先に${GOAL}点`) : null),
   // CPU：15点ためたらやめる（負けそうなら、もう少しがんばる）
   cpuAction: (s, p) => {

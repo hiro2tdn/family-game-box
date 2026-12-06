@@ -4,6 +4,7 @@ import { labelOf, nextSeat, partyBase, partyRules, PARTY_HOWTO, type PartyBase }
 import { seededRandom } from "../../platform/random";
 import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
+import { turnRules } from "../../platform/kit/turns";
 
 /**
  * カードゴルフ：1人6枚（2段×3れつ）の裏向きのカードを、引いたカードと入れかえて点を小さくしていく。
@@ -88,9 +89,7 @@ export const rules = defineRules<GolfState, GolfAction, Record<string, never>>({
     const discard = [pile.pop()!];
     return { ...base, pile, discard, grids, up, turn: 0, drawn: null, closer: -1, turns: 0, over: false, last: null };
   },
-  applyAction: (s, a, player) => {
-    if (s.over) return { ok: false, reason: "ゲームはもう終わっています" };
-    if (player !== s.turn) return { ok: false, reason: "あなたの番ではありません" };
+  ...turnRules((s) => s.over, (s, a, player) => {
     if (a?.type === "draw") {
       if (s.drawn) return { ok: false, reason: "もうひきました" };
       if (a.from === "discard" && s.discard.length) {
@@ -125,8 +124,7 @@ export const rules = defineRules<GolfState, GolfAction, Record<string, never>>({
       return { ok: true, state: endTurn({ ...s, up, discard: [...s.discard, s.drawn.id] }, player, `${card(s.drawn.id).rank} を捨てた`) };
     }
     return { ok: false, reason: "その操作はできません" };
-  },
-  getTurn: (s) => (s.over ? -1 : s.turn),
+  }),
   getResult: (s) => (s.over ? rankResult(s.grids.map(scoreOf), (i) => labelOf(s.names, i), "点", "カードの点の合計", true) : null),
   // CPU：入れかえたあとの点（裏向きは 6 点とみる）が一番小さくなるところへ
   cpuAction: (s, p, seed) => {

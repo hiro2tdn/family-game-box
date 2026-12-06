@@ -1,5 +1,5 @@
 import type { BoardProps } from "../../platform/types";
-import { GameFrame } from "../../platform/ui/GameFrame";
+import { GameFrame, turnFrame } from "../../platform/ui/GameFrame";
 import { GridBoard } from "../../platform/ui/GridBoard";
 import { countAt, G, isOver, type MinesAction, type MinesState } from "./rules";
 import "./style.css";
@@ -7,21 +7,15 @@ import "./style.css";
 const NUM_COLORS = ["", "#3f7fc8", "#3a9a5c", "#d4463c", "#8a5cc8", "#9a5b00", "#2a9fa8", "#26324f", "#5b6787"];
 
 export function Board({ state, myPlayer, onAction, onResign, disabled, playerLabels }: BoardProps<MinesState, MinesAction>) {
-  const over = isOver(state);
-  const turn = over ? -1 : state.turn;
-  const myTurn = !disabled && myPlayer !== null && turn === myPlayer;
+  const { over, myTurn, frame } = turnFrame({ myPlayer, disabled, playerLabels, onResign }, isOver(state) ? -1 : state.turn);
   const last = state.last;
   return (
     <GameFrame
       className="mines"
-      labels={playerLabels}
-      myPlayer={myPlayer}
-      turn={turn}
+      {...frame}
       scores={state.scores}
       unit="点"
       hint="開けるマスをタップ"
-      canResign={!disabled && !over}
-      onResign={() => myPlayer !== null && onResign(myPlayer)}
     >
       <p className="kit-msg" aria-live="polite">
         {last ? (last.boom ? `${playerLabels[last.seat]}がじらいを開けた！ ${last.count}点` : `${playerLabels[last.seat]}が ${last.count}マス開けた`) : "数字は、周りのじらいの数"}

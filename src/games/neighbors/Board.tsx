@@ -1,24 +1,18 @@
 import type { BoardProps } from "../../platform/types";
-import { GameFrame } from "../../platform/ui/GameFrame";
+import { GameFrame, turnFrame } from "../../platform/ui/GameFrame";
 import { GridBoard } from "../../platform/ui/GridBoard";
 import { choicesOf, G, isOver, type NeighborsAction, type NeighborsState } from "./rules";
 
 export function Board({ state, myPlayer, onAction, onResign, disabled, playerLabels }: BoardProps<NeighborsState, NeighborsAction>) {
-  const over = isOver(state);
-  const turn = over ? -1 : state.turn;
-  const myTurn = !disabled && myPlayer !== null && turn === myPlayer;
+  const { over, myTurn, frame } = turnFrame({ myPlayer, disabled, playerLabels, onResign }, isOver(state) ? -1 : state.turn);
   const can = new Set(over ? [] : choicesOf(state));
   return (
     <GameFrame
       className="neighbors"
-      labels={playerLabels}
-      myPlayer={myPlayer}
-      turn={turn}
+      {...frame}
       scores={state.scores}
       unit="点"
       hint="光っているマスから1つ取ってね"
-      canResign={!disabled && !over}
-      onResign={() => myPlayer !== null && onResign(myPlayer)}
     >
       <p className="kit-msg">{state.last >= 0 ? "前に取ったマス（赤い枠）の隣から取れます" : "最初は、どこでも取れます"}</p>
       <GridBoard

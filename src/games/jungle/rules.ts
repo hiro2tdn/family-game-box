@@ -2,6 +2,7 @@ import { DUO_HOWTO, duoBase, duoRules, other, searchBest, type DuoBase } from ".
 import { labelOf } from "../../platform/kit/party";
 import { seededRandom } from "../../platform/random";
 import { defineRules } from "../../platform/types";
+import { turnRules } from "../../platform/kit/turns";
 
 /**
  * 動物大将（闘獣棋）：7×9の盤。動物には強さ（1〜8）があり、同じか弱い相手を取れる。
@@ -149,13 +150,10 @@ export const rules = defineRules<JungleState, JungleAction, Record<string, never
     }
     return { ...duoBase(names), board, turn: 0, moves: 0, last: null, winner: null };
   },
-  applyAction: (s, a, player) => {
-    if (s.winner !== null) return { ok: false, reason: "ゲームはもう終わっています" };
-    if (player !== s.turn) return { ok: false, reason: "あなたの番ではありません" };
+  ...turnRules((s) => s.winner !== null, (s, a, player) => {
     if (a?.type !== "move" || s.board[a.from]?.seat !== player || !stepsFrom(s, a.from).includes(a.to)) return { ok: false, reason: "そこには動けません" };
     return { ok: true, state: play(s, { type: "move", from: a.from, to: a.to }, player) };
-  },
-  getTurn: (s) => (s.winner !== null ? -1 : s.turn),
+  }),
   getResult: (s) =>
     s.winner === null
       ? null

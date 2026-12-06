@@ -1,14 +1,12 @@
 import { useEffect, useState } from "react";
 import type { BoardProps } from "../../platform/types";
-import { GameFrame } from "../../platform/ui/GameFrame";
+import { GameFrame, turnFrame } from "../../platform/ui/GameFrame";
 import { GridBoard } from "../../platform/ui/GridBoard";
 import { G, goalOf, homeCount, isOver, MAX_MOVES, reachOf, type HalmaAction, type HalmaState } from "./rules";
 import "./style.css";
 
 export function Board({ state, myPlayer, onAction, onResign, disabled, playerLabels }: BoardProps<HalmaState, HalmaAction>) {
-  const over = isOver(state);
-  const turn = over ? -1 : state.turn;
-  const myTurn = !disabled && myPlayer !== null && turn === myPlayer;
+  const { myTurn, frame } = turnFrame({ myPlayer, disabled, playerLabels, onResign }, isOver(state) ? -1 : state.turn);
   const [sel, setSel] = useState<number | null>(null);
   useEffect(() => setSel(null), [state.moves]);
   const reach = new Set(sel !== null ? reachOf(state.cells, sel) : []);
@@ -18,14 +16,10 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
   return (
     <GameFrame
       className="halma"
-      labels={playerLabels}
-      myPlayer={myPlayer}
-      turn={turn}
+      {...frame}
       scores={Array.from({ length: state.players }, (_, p) => homeCount(state, p))}
       unit="個"
       hint={sel === null ? "動かすコマを選んでね" : "行き先を選んでね"}
-      canResign={!disabled && !over}
-      onResign={() => myPlayer !== null && onResign(myPlayer)}
     >
       <p className="kit-sub">残り {Math.max(0, Math.ceil((MAX_MOVES * state.players - state.moves) / state.players))} 回ずつ　色のついたすみが行き先</p>
       <GridBoard

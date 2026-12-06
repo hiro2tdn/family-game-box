@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { DIRS4, idxOf, inGrid, rcOf } from "../../platform/kit/grid";
 import type { BoardProps } from "../../platform/types";
-import { GameFrame } from "../../platform/ui/GameFrame";
+import { GameFrame, turnFrame } from "../../platform/ui/GameFrame";
 import { GridBoard } from "../../platform/ui/GridBoard";
 import { G, isOver, piecesOf, pushFrom, type PushAction, type PushState } from "./rules";
 import "./style.css";
@@ -9,9 +9,7 @@ import "./style.css";
 const ARROW = ["▲", "▼", "◀", "▶"];
 
 export function Board({ state, myPlayer, onAction, onResign, disabled, playerLabels }: BoardProps<PushState, PushAction>) {
-  const over = isOver(state);
-  const turn = over ? -1 : state.turn;
-  const myTurn = !disabled && myPlayer !== null && turn === myPlayer;
+  const { myTurn, frame } = turnFrame({ myPlayer, disabled, playerLabels, onResign }, isOver(state) ? -1 : state.turn);
   const [sel, setSel] = useState<number | null>(null);
   useEffect(() => setSel(null), [state.moves]);
   // 選んだこまの隣：動ける向きの矢印
@@ -26,15 +24,11 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
   return (
     <GameFrame
       className="pushout"
-      labels={playerLabels}
-      myPlayer={myPlayer}
-      turn={turn}
+      {...frame}
       scores={Array.from({ length: state.players }, (_, p) => piecesOf(state, p))}
       unit="個"
       notes={state.pushed.map((x) => (x ? `押し出した ${x}` : undefined))}
       hint={sel === null ? "動かすコマを選んでね" : "矢印のマスへ動かすよ"}
-      canResign={!disabled && !over}
-      onResign={() => myPlayer !== null && onResign(myPlayer)}
     >
       <p className="kit-msg" aria-live="polite">
         {last?.out.length ? `${playerLabels[last.seat]}のおしで、${last.out.map((p) => playerLabels[p]).join("・")}のコマが外へ！` : "はしのこまはおしだされやすいよ"}

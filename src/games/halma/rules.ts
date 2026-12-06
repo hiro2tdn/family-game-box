@@ -4,6 +4,7 @@ import { labelOf, nextSeat, partyBase, partyRules, PARTY_HOWTO, type PartyBase }
 import { seededRandom } from "../../platform/random";
 import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
+import { turnRules } from "../../platform/kit/turns";
 
 /**
  * ぴょんぴょんお引っ越し：隅の6個のコマを、むかいの隅へ引っこしさせる。
@@ -92,17 +93,14 @@ export const rules = defineRules<HalmaState, HalmaAction, Record<string, never>>
     for (let p = 0; p < base.players; p++) for (const i of campOf(p)) cells[i] = p;
     return { ...base, cells, turn: 0, moves: 0, last: null, winner: -1 };
   },
-  applyAction: (s, a, player) => {
-    if (isOver(s)) return { ok: false, reason: "ゲームはもう終わっています" };
-    if (player !== s.turn) return { ok: false, reason: "あなたの番ではありません" };
+  ...turnRules(isOver, (s, a, player) => {
     if (a?.type !== "move" || s.cells[a.from] !== player || !reachOf(s.cells, a.from).includes(a.to)) return { ok: false, reason: "そこへは動けません" };
     const cells = [...s.cells];
     cells[a.to] = player;
     cells[a.from] = -1;
     const next = { ...s, cells, turn: nextSeat(s, player), moves: s.moves + 1, last: { seat: player, from: a.from, to: a.to } };
     return { ok: true, state: { ...next, winner: homeCount(next, player) === PIECES ? player : -1 } };
-  },
-  getTurn: (s) => (isOver(s) ? -1 : s.turn),
+  }),
   getResult: (s) =>
     isOver(s)
       ? rankResult(

@@ -3,6 +3,7 @@ import { labelOf, nextSeat, partyBase, partyRules, PARTY_HOWTO, type PartyBase }
 import { mixSeed, seededRandom } from "../../platform/random";
 import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
+import { turnRules } from "../../platform/kit/turns";
 
 /**
  * 雪合戦：丘の上から、雪玉を投げ合う。向き・角度・強さを選んで投げる。風もある。
@@ -89,9 +90,7 @@ export const rules = defineRules<ArtilleryState, ArtilleryAction, Record<string,
     const order = n === 4 ? [0, 2, 1, 3] : n === 3 ? [0, 2, 1] : [0, 1];
     return { ...base, seed, ground, x: order.map((o) => spots[o]), hearts: Array(n).fill(HEARTS), turn: 0, throws: 0, wind: windOf(seed, 0), last: null };
   },
-  applyAction: (s, a, player) => {
-    if (isOver(s)) return { ok: false, reason: "ゲームはもう終わっています" };
-    if (player !== s.turn) return { ok: false, reason: "あなたの番ではありません" };
+  ...turnRules(isOver, (s, a, player) => {
     if (a?.type !== "throw" || (a.dir !== 1 && a.dir !== -1) || !ANGLES.includes(a.angle) || !POWERS.includes(a.power)) return { ok: false, reason: "その投げ方はできません" };
     const path = flight(s, player, a);
     const [lx, ly] = path[path.length - 1];
@@ -106,8 +105,7 @@ export const rules = defineRules<ArtilleryState, ArtilleryAction, Record<string,
       if (hearts[t] > 0) break;
     }
     return { ok: true, state: { ...s, hearts, throws, turn: t, wind: windOf(s.seed, throws), last: { by: player, path, hit } } };
-  },
-  getTurn: (s) => (isOver(s) ? -1 : s.turn),
+  }),
   getResult: (s) => (isOver(s) ? rankResult(s.hearts, (i) => labelOf(s.names, i), "個", aliveSeats(s).length <= 1 ? "最後まで残った" : "ハートの残り") : null),
   // CPU：ためしに投げてみて、一番近くのほかの人のそばに落ちる投げ方。ときどき強さが1ずれる
   cpuAction: (s, p, seed) => {

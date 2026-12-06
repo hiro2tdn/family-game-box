@@ -1,13 +1,11 @@
 import { useEffect, useState } from "react";
 import type { BoardProps } from "../../platform/types";
-import { GameFrame } from "../../platform/ui/GameFrame";
+import { GameFrame, turnFrame } from "../../platform/ui/GameFrame";
 import { CardRow, PlayingCard } from "../../platform/ui/PlayingCard";
 import { card, judgeOf, rankOf, type CheatAction, type CheatState } from "./rules";
 
 export function Board({ state, myPlayer, onAction, onResign, disabled, playerLabels }: BoardProps<CheatState, CheatAction>) {
-  const over = state.winner >= 0;
-  const turn = over ? -1 : state.claim ? judgeOf(state) : state.turn;
-  const myTurn = !disabled && myPlayer !== null && turn === myPlayer;
+  const { myTurn, frame } = turnFrame({ myPlayer, disabled, playerLabels, onResign }, state.winner >= 0 ? -1 : state.claim ? judgeOf(state) : state.turn);
   const [sel, setSel] = useState<number[]>([]);
   useEffect(() => setSel([]), [state.claim, state.last]);
   const last = state.last;
@@ -15,13 +13,9 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
   return (
     <GameFrame
       className="cheat"
-      labels={playerLabels}
-      myPlayer={myPlayer}
-      turn={turn}
+      {...frame}
       notes={state.hands.map((h) => `手札 ${h.length}枚`)}
       hint={state.claim ? "うそ？ しんじる？" : `「${state.want}」を1〜4枚出してね（うそでも）`}
-      canResign={!disabled && !over}
-      onResign={() => myPlayer !== null && onResign(myPlayer)}
     >
       <p className="kit-msg" aria-live="polite">
         {last

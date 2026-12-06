@@ -1,29 +1,23 @@
 import { SUITS } from "../../platform/kit/cards";
 import type { BoardProps } from "../../platform/types";
-import { GameFrame } from "../../platform/ui/GameFrame";
+import { GameFrame, turnFrame } from "../../platform/ui/GameFrame";
 import { CardRow, PlayingCard } from "../../platform/ui/PlayingCard";
 import { card, HAND, isOver, playable, TRUMP, type TricksAction, type TricksState } from "./rules";
 
 const sortHand = (ids: number[]) => [...ids].sort((a, b) => card(a).suit - card(b).suit || card(a).rank - card(b).rank);
 
 export function Board({ state, myPlayer, onAction, onResign, disabled, playerLabels }: BoardProps<TricksState, TricksAction>) {
-  const over = isOver(state);
-  const turn = over ? -1 : state.turn;
-  const myTurn = !disabled && myPlayer !== null && turn === myPlayer;
+  const { myTurn, frame } = turnFrame({ myPlayer, disabled, playerLabels, onResign }, isOver(state) ? -1 : state.turn);
   const can = new Set(myTurn && myPlayer !== null ? playable(state, myPlayer) : []);
   const shown = state.table.length ? state.table : (state.prev?.cards ?? []);
   const played = state.won.reduce((a, b) => a + b, 0);
   return (
     <GameFrame
       className="tricks"
-      labels={playerLabels}
-      myPlayer={myPlayer}
-      turn={turn}
+      {...frame}
       scores={state.won}
       unit="回"
       hint={state.table.length ? "同じマークがあれば、それを出してね" : "好きなカードを出してね（最初）"}
-      canResign={!disabled && !over}
-      onResign={() => myPlayer !== null && onResign(myPlayer)}
     >
       <p className="kit-sub">
         {Math.min(played + 1, HAND)} / {HAND} 回め　切り札：<span style={{ color: SUITS[TRUMP].color }}>{SUITS[TRUMP].mark}{SUITS[TRUMP].name}</span>

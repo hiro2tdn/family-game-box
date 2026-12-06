@@ -3,6 +3,7 @@ import { labelOf, partyBase, partyRules, PARTY_HOWTO, type PartyBase } from "../
 import { seededRandom, shuffled } from "../../platform/random";
 import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
+import { turnRules } from "../../platform/kit/turns";
 
 /**
  * 色集め：山札をめくって、人数分の列のどれかに並べる。または、カードののった列をまるごと取る（取ったらその回はお休み）。
@@ -83,9 +84,7 @@ export const rules = defineRules<ColorsState, ColorsAction, Record<string, never
     const deck = shuffled([...Array.from({ length: 5 }, (_c, k) => Array(8).fill(k)).flat(), ...Array(5).fill(STAR)], seededRandom(seed));
     return { ...base, deck, rows: Array.from({ length: base.players }, () => []), takenBy: Array(base.players).fill(-1), done: Array(base.players).fill(false), collected: Array.from({ length: base.players }, () => []), turn: 0, drawn: -1, over: false, log: "" };
   },
-  applyAction: (s, a, player) => {
-    if (s.over) return { ok: false, reason: "ゲームはもう終わっています" };
-    if (player !== s.turn) return { ok: false, reason: "あなたの番ではありません" };
+  ...turnRules((s) => s.over, (s, a, player) => {
     if (a?.type === "flip") {
       if (!canFlip(s)) return { ok: false, reason: "今はめくれません" };
       return { ok: true, state: { ...s, drawn: s.deck[0], deck: s.deck.slice(1) } };
@@ -103,8 +102,7 @@ export const rules = defineRules<ColorsState, ColorsAction, Record<string, never
       return { ok: true, state: settle({ ...s, collected, takenBy, done, log: `${labelOf(s.names, player)}が列を取った`, turn: nextTurn({ ...s, done }, player) }, player) };
     }
     return { ok: false, reason: "その操作はできません" };
-  },
-  getTurn: (s) => (s.over ? -1 : s.turn),
+  }),
   getResult: (s) => (s.over ? rankResult(s.collected.map(scoreOf), (i) => labelOf(s.names, i), "点", "集めた色の点") : null),
   // CPU：取ったときに点が増える列があれば取る（2枚以上）。めくったら、一番点が上がる（下がらない）列へ
   cpuAction: (s, p, seed) => {

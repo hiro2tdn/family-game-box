@@ -1,24 +1,18 @@
 import type { BoardProps } from "../../platform/types";
 import { Die } from "../../platform/ui/Die";
-import { GameFrame } from "../../platform/ui/GameFrame";
+import { GameFrame, turnFrame } from "../../platform/ui/GameFrame";
 import { GOAL, winnerOf, type PigAction, type PigState } from "./rules";
 
 export function Board({ state, myPlayer, onAction, onResign, disabled, playerLabels }: BoardProps<PigState, PigAction>) {
-  const over = winnerOf(state) >= 0;
-  const turn = over ? -1 : state.turn;
-  const myTurn = !disabled && myPlayer !== null && turn === myPlayer;
+  const { over, myTurn, frame } = turnFrame({ myPlayer, disabled, playerLabels, onResign }, winnerOf(state) >= 0 ? -1 : state.turn);
   const last = state.last;
   return (
     <GameFrame
       className="pig"
-      labels={playerLabels}
-      myPlayer={myPlayer}
-      turn={turn}
+      {...frame}
       scores={state.totals}
       unit="点"
       hint="振る？ やめる？"
-      canResign={!disabled && !over}
-      onResign={() => myPlayer !== null && onResign(myPlayer)}
     >
       <p className="kit-sub">{GOAL}点で勝ち</p>
       <Die key={state.rolls} value={state.die} size={96} rolling={state.die > 0} />

@@ -3,6 +3,7 @@ import { shuffledIds } from "../../platform/kit/cards";
 import { labelOf, partyBase, partyRules, PARTY_HOWTO, type PartyBase } from "../../platform/kit/party";
 import { seededRandom } from "../../platform/random";
 import { defineRules, type GameResult } from "../../platform/types";
+import { turnRules } from "../../platform/kit/turns";
 
 /**
  * ジョーカー残し：隣の人の手札から1枚ひき、同じ数の2枚がそろったらすてる。
@@ -65,9 +66,7 @@ export const rules = defineRules<OldMaidState, OldMaidAction, Record<string, nev
     const turn = hands[0].length ? 0 : targetOf(s, 0);
     return { ...s, out, turn };
   },
-  applyAction: (s, a, player) => {
-    if (isOver(s)) return { ok: false, reason: "ゲームはもう終わっています" };
-    if (player !== s.turn) return { ok: false, reason: "あなたの番ではありません" };
+  ...turnRules(isOver, (s, a, player) => {
     const from = targetOf(s, player);
     if (a?.type !== "draw" || !Number.isInteger(a.index) || a.index < 0 || a.index >= s.hands[from].length) return { ok: false, reason: "その操作はできません" };
     const card = s.hands[from][a.index];
@@ -81,8 +80,7 @@ export const rules = defineRules<OldMaidState, OldMaidAction, Record<string, nev
     const next: OldMaidState = { ...s, hands, out, last: { seat: player, from, pair } };
     const turn = hands[player].length ? targetOf(next, player) : targetOf(next, player);
     return { ok: true, state: { ...next, turn } };
-  },
-  getTurn: (s) => (isOver(s) ? -1 : s.turn),
+  }),
   getResult: (s): GameResult | null => {
     if (!isOver(s)) return null;
     const loser = playing(s)[0] ?? -1;

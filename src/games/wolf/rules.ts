@@ -2,6 +2,7 @@ import { DUO_HOWTO, duoBase, duoRules, searchBest, type DuoBase } from "../../pl
 import { labelOf } from "../../platform/kit/party";
 import { seededRandom } from "../../platform/random";
 import { defineRules } from "../../platform/types";
+import { turnRules } from "../../platform/kit/turns";
 
 /**
  * おおかみとひつじ：8×8の黒いマスだけを使う。席0 はひつじ4匹、席1 はおおかみ1匹。
@@ -108,13 +109,10 @@ export const rules = defineRules<WolfState, WolfAction, Record<string, never>>({
     last: null,
     winner: null,
   }),
-  applyAction: (s, a, player) => {
-    if (s.winner !== null) return { ok: false, reason: "ゲームはもう終わっています" };
-    if (player !== s.turn) return { ok: false, reason: "あなたの番ではありません" };
+  ...turnRules((s) => s.winner !== null, (s, a, player) => {
     if (a?.type !== "move" || !movesOf(s, player).some((m) => m.from === a.from && m.to === a.to)) return { ok: false, reason: "そこには進めません" };
     return { ok: true, state: play(s, { type: "move", from: a.from, to: a.to }, player) };
-  },
-  getTurn: (s) => (s.winner !== null ? -1 : s.turn),
+  }),
   getResult: (s) =>
     s.winner === null
       ? null

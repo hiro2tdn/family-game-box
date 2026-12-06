@@ -2,6 +2,7 @@ import { DUO_HOWTO, duoBase, duoRules, other, searchBest, type DuoBase } from ".
 import { labelOf } from "../../platform/kit/party";
 import { seededRandom } from "../../platform/random";
 import { defineRules } from "../../platform/types";
+import { turnRules } from "../../platform/kit/turns";
 
 /**
  * かぶせて三目：大・中・小のコマで遊ぶ三目並べ。小さいコマには、大きいコマをかぶせられる。
@@ -105,15 +106,12 @@ export const rules = defineRules<KabuseState, KabuseAction, Record<string, never
     last: null,
     winner: null,
   }),
-  applyAction: (s, a, player) => {
-    if (s.winner !== null) return { ok: false, reason: "ゲームはもう終わっています" };
-    if (player !== s.turn) return { ok: false, reason: "あなたの番ではありません" };
+  ...turnRules((s) => s.winner !== null, (s, a, player) => {
     if (!a || (a.type !== "put" && a.type !== "move")) return { ok: false, reason: "その操作はできません" };
     const ok = movesOf(s, player).some((m) => JSON.stringify(m) === JSON.stringify(a.type === "put" ? { type: "put", size: a.size, to: a.to } : { type: "move", from: a.from, to: a.to }));
     if (!ok) return { ok: false, reason: "そこには置けません" };
     return { ok: true, state: play(s, a, player) };
-  },
-  getTurn: (s) => (s.winner !== null ? -1 : s.turn),
+  }),
   getResult: (s) =>
     s.winner === null
       ? null

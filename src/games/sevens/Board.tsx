@@ -1,6 +1,6 @@
 import { SUITS } from "../../platform/kit/cards";
 import type { BoardProps } from "../../platform/types";
-import { GameFrame } from "../../platform/ui/GameFrame";
+import { GameFrame, turnFrame } from "../../platform/ui/GameFrame";
 import { CardRow } from "../../platform/ui/PlayingCard";
 import { card, playableOf, RANKS, type SevensAction, type SevensState } from "./rules";
 import "./style.css";
@@ -8,21 +8,15 @@ import "./style.css";
 const sortHand = (ids: number[]) => [...ids].sort((a, b) => card(a).suit - card(b).suit || card(a).rank - card(b).rank);
 
 export function Board({ state, myPlayer, onAction, onResign, disabled, playerLabels }: BoardProps<SevensState, SevensAction>) {
-  const over = state.winner >= 0;
-  const turn = over ? -1 : state.turn;
-  const myTurn = !disabled && myPlayer !== null && turn === myPlayer;
+  const { myTurn, frame } = turnFrame({ myPlayer, disabled, playerLabels, onResign }, state.winner >= 0 ? -1 : state.turn);
   const options = myPlayer !== null ? playableOf(state, myPlayer) : [];
   const last = state.last;
   return (
     <GameFrame
       className="sevens"
-      labels={playerLabels}
-      myPlayer={myPlayer}
-      turn={turn}
+      {...frame}
       notes={state.hands.map((h, i) => `手札${h.length}・パス${state.passes[i]}`)}
       hint={options.length ? "光っているカードを出せます" : "出せるカードがないので、パス"}
-      canResign={!disabled && !over}
-      onResign={() => myPlayer !== null && onResign(myPlayer)}
     >
       <p className="kit-msg" aria-live="polite">
         {last ? (last.id === null ? `${playerLabels[last.seat]}はパス` : `${playerLabels[last.seat]}が ${SUITS[card(last.id).suit].name}の${card(last.id).rank} を出しました`) : "7の隣から、並べていこう"}
