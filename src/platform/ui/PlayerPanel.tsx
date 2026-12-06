@@ -3,7 +3,8 @@ import { ResignButton } from "./ResignButton";
 
 /**
  * 3人以上でも使える「遊ぶ人の欄」（順番に操作するゲーム向け）。
- * - 上：ほかの人の小さな札（自分の次の人から番の順に並ぶ）。番の人は目立たせる
+ * - 上：ほかの人の小さな札（自分の次の人から番の順に並ぶ）。番の人の札は、席の色でぬって「今の番」の札を付け、
+ *   ほかの札は薄くする（4人で呼び名が長くても、だれの番か一目で分かるように）
  * - 下（自分の側）：自分の欄。番の案内・点数・降参ボタン
  * 席の色は共通の seat-c0〜seat-c5（styles.css）。ゲームの絵でも同じ色を使うと、だれのものか分かりやすい
  */
@@ -40,17 +41,15 @@ export function othersInTurnOrder(count: number, me: number | null): number[] {
 
 export function PlayerChips({ labels, myPlayer, turn, scores, unit, actors, notes }: Omit<PlayerPanelProps, "hint" | "canResign" | "onResign">) {
   const active = (s: number) => (actors ? actors.includes(s) : turn === s);
-  const tag = actors ? " 考え中" : "の番";
+  const tag = actors ? "考え中" : "今の番";
   return (
     <ul className="player-chips" aria-label="遊ぶ人">
       {othersInTurnOrder(labels.length, myPlayer).map((s) => (
         <li key={s} className={`player-chip seat-c${s}` + (active(s) ? " is-turn" : "")}>
           <span className="seat-dot" aria-hidden />
-          {/* 「の番」は呼び名のすぐ後ろ（点数の後ろだと「0個の番」のように読めてしまうため） */}
-          <span className="player-chip-name">
-            {labels[s]}
-            {active(s) && <span className="player-chip-turn">{tag}</span>}
-          </span>
+          <span className="player-chip-name">{labels[s]}</span>
+          {/* 札の上に重ねる小さな札（呼び名が長くて切れても見えるように、呼び名とは別に置く） */}
+          {active(s) && <span className="player-chip-turn">{tag}</span>}
           {scores && (
             <span className="player-chip-score">
               {scores[s]}
@@ -67,12 +66,23 @@ export function PlayerChips({ labels, myPlayer, turn, scores, unit, actors, note
 export function MyBar({ labels, myPlayer, turn, scores, unit, actors, notes, hint, canResign, onResign }: PlayerPanelProps) {
   if (myPlayer === null) return null;
   const myTurn = actors ? actors.includes(myPlayer) : turn === myPlayer;
-  const waiting = actors ? (actors.length > 0 ? "ほかの人を待っています" : "") : turn >= 0 ? `${labels[turn]}の番です` : "";
+  // 待っている間は、だれの番かをその人の色の丸つきで出す
+  const waiting = actors ? (
+    actors.length > 0 ? "ほかの人を待っています" : ""
+  ) : turn >= 0 ? (
+    <b className={`my-bar-waiting seat-c${turn}`}>
+      <span className="seat-dot" aria-hidden />
+      {labels[turn]}の番です
+    </b>
+  ) : (
+    ""
+  );
   return (
     <div className={`my-bar seat-c${myPlayer}` + (myTurn ? " is-turn" : "")}>
       <span className="seat-dot" aria-hidden />
       <span className="my-bar-label" aria-live="polite">
-        <strong>{myTurn ? "あなたの番" : labels[myPlayer]}</strong>
+        {/* key：自分の番になるたびに付け直して、「あなたの番」がぽんと出る動きをやり直す */}
+        <strong key={myTurn ? "turn" : "wait"}>{myTurn ? "あなたの番" : labels[myPlayer]}</strong>
         <span>
           {myTurn ? hint : waiting}
           {notes?.[myPlayer] && <em className="my-bar-note">{notes[myPlayer]}</em>}
