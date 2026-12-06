@@ -24,8 +24,9 @@ import type { AnyGameModule, GameCategory } from "../types";
 import { ChoiceGroup } from "../ui/ChoiceGroup";
 import { GameGuide } from "../ui/GameGuide";
 import { OnlineLink, type LinkPhase } from "./link";
-import { reportFinish, reportPlay, useGameStats } from "../stats";
-import { byPopularity, MIN_HUMANS, playId } from "../../shared/stats";
+import { reportFinish, reportPlay, reportRate, useGameStats } from "../stats";
+import { byPopularity, isRating, MIN_HUMANS, playId, type Rating } from "../../shared/stats";
+import { RatingMark, ThumbIcon } from "../ui/Rating";
 import {
   assignSeats,
   classifyEntry,
@@ -133,6 +134,13 @@ export function OnlinePlay(props: Props) {
         : [],
     [stats],
   );
+  /** この部屋で変えた評価（ゲーム → 評価）。部屋に入ったときに読んだ評価より優先する */
+  const [ratingChanges, setRatingChanges] = useState<ReadonlyMap<string, Rating>>(new Map());
+  const setGameRating = useCallback((game: string, value: Rating) => {
+    setRatingChanges((m) => new Map(m).set(game, value));
+  }, []);
+  /** ゲームの評価（ゲームごとに1つ。0 はまだつけていない） */
+  const ratingOf = (game: string): Rating => ratingChanges.get(game) ?? stats?.get(game)?.rating ?? 0;
   const popularRef = useRef(popular);
   useEffect(() => {
     popularRef.current = popular;
@@ -380,6 +388,13 @@ export function OnlinePlay(props: Props) {
           if (st === null || typeof by !== "number") return;
           addStamp(by, st);
           if (host) share({ t: "stamp", by, stamp: st }, from);
+          break;
+        }
+        case "rate": {
+          const by = host ? from : msg.by;
+          if (typeof msg.game !== "string" || !findGame(msg.game) || typeof by !== "number" || !isRating(msg.rating)) return;
+          setGameRating(msg.game, msg.rating);
+          if (host) share({ t: "rate", by, game: msg.game, rating: msg.rating }, from);
           break;
         }
         case "again": {
@@ -911,7 +926,10 @@ export function OnlinePlay(props: Props) {
                     {rank > 0 && <span className="choice-rank">{rank}</span>}
                     {g.name}
                   </span>
-                  <span className="game-tile-note">{note}</span>
+                  <span className="game-tile-note">
+                    {note}
+                    <RatingMark rating={ratingOf(g.id)} />
+                  </span>
                 </button>
               ))}
             </div>
@@ -1089,6 +1107,33 @@ export function OnlinePlay(props: Props) {
       やり直す
     </button>
   );
+  /** 結果の画面の評価（ゲームごとに1つ。前につけた評価が出ている。同じボタンをもう一度押すと取り消し） */
+  const myRating = ratingOf(game.id);
+  const rate = (v: 1 | -1) => {
+    if (!online) return;
+    const value: Rating = myRating === v ? 0 : v;
+    setGameRating(game.id, value);
+    share({ t: "rate", by: me, game: game.id, rating: value });
+    reportRate({ game: game.id, rating: value });
+  };
+  const ratingRow = (
+    <div className="rating-row" role="group" aria-label="このゲームの評価">
+      <span className="rating-label">このゲームは？</span>
+      {([1, -1] as const).map((v) => (
+        <button
+          key={v}
+          type="button"
+          className={"rating-btn" + (v > 0 ? " is-good" : " is-bad") + (myRating === v ? " is-on" : "")}
+          aria-pressed={myRating === v}
+          onClick={() => rate(v)}
+          disabled={!online}
+        >
+          <ThumbIcon down={v < 0} />
+          {v > 0 ? "高評価" : "低評価"}
+        </button>
+      ))}
+    </div>
+  );
   /** その人の最後のスタンプ */
   const lastStamp = (m: MemberId) => [...stamps].reverse().find((x) => x.by === m);
 
@@ -1135,6 +1180,7 @@ export function OnlinePlay(props: Props) {
               ))}
             </ul>
           )}
+          {ratingRow}
           {againTotal > 1 && (
             <ul className="again-list" aria-label="もう一度したい人">
               {againPlayers.map((m) => {

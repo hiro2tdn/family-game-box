@@ -6,7 +6,7 @@
  * - GET  /api/rooms/:code/ws   部屋に WebSocket で入る（Durable Object へ転送）
  * - POST /api/rooms/:code/leave 合言葉の人を部屋から出す（別の部屋へ移るとき、前の部屋から抜ける）
  * - GET  /api/ice              WebRTC で使う STUN / TURN サーバーの情報
- * - POST /api/stats/play|finish  遊んだ回数・最後まで遊んだことを知らせる
+ * - POST /api/stats/play|finish|rate  遊んだ回数・最後まで遊んだこと・評価を知らせる
  * - GET  /api/stats            ゲームごとの遊ばれた回数（人気の順）
  */
 import { isRoomCode, randomRoomCode } from "../shared/room-protocol";
@@ -67,7 +67,7 @@ async function createRoom(_request: Request, env: Env): Promise<Response> {
 
 async function stats(request: Request, env: Env, path: string): Promise<Response> {
   const stub = statsStub(env.STATS);
-  const m = path.match(/^\/api\/stats\/(play|finish)$/);
+  const m = path.match(/^\/api\/stats\/(play|finish|rate)$/);
   if (m && request.method === "POST") {
     return stub.fetch(`https://stats/${m[1]}`, { method: "POST", body: await request.text() });
   }

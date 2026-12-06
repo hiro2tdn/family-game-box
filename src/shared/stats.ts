@@ -4,6 +4,7 @@
  * - 遊んだ回数：ゲームを始めた人のブラウザが、1回のゲームにつき1つの id（部屋コード-シード）で知らせる。同じ id は1回だけ数える
  * - 最後まで遊んだ回数：結果が出たら、部屋の人がそれぞれ知らせる（同じ id は1回だけ）
  * - 一人で遊んだゲーム（人が1人。CPU 相手も）は数えない
+ * - 評価：ゲームごとに1つ（高評価／低評価。数えない）。結果の画面で押した人のブラウザが知らせ、後から来たもので置きかえる
  */
 
 /** 数えるのに要る人の数（CPU をのぞく） */
@@ -24,6 +25,15 @@ export interface FinishReport {
   id: string;
 }
 
+/** 評価：1 は高評価、-1 は低評価、0 は取り消し */
+export type Rating = 1 | -1 | 0;
+
+/** 結果の画面でつけた評価の知らせ */
+export interface RateReport {
+  game: string;
+  rating: Rating;
+}
+
 /** ゲームごとの数 */
 export interface GameStats {
   game: string;
@@ -31,6 +41,8 @@ export interface GameStats {
   plays: number;
   /** 最後まで遊んだ回数 */
   finished: number;
+  /** 評価（ゲームごとに1つ。0 はまだつけていない） */
+  rating: Rating;
 }
 
 const isId = (v: unknown): v is string => typeof v === "string" && /^[0-9A-Za-z-]{1,40}$/.test(v);
@@ -48,6 +60,15 @@ export function validFinish(v: unknown): FinishReport | null {
   if (!v || typeof v !== "object") return null;
   const o = v as Record<string, unknown>;
   return isId(o.id) ? { id: o.id } : null;
+}
+
+export const isRating = (v: unknown): v is Rating => v === 1 || v === -1 || v === 0;
+
+export function validRate(v: unknown): RateReport | null {
+  if (!v || typeof v !== "object") return null;
+  const o = v as Record<string, unknown>;
+  if (!isGame(o.game) || !isRating(o.rating)) return null;
+  return { game: o.game, rating: o.rating };
 }
 
 /** 1回のゲームの id */

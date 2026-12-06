@@ -583,3 +583,21 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 .again-label > .is-off { visibility: hidden; }
 .result .button-row { flex-wrap: nowrap; gap: 8px; }
 .result .button-row .btn { padding: 0 14px; white-space: nowrap; }
+
+/* ゲームの評価（結果の画面。部屋で1つ）：高評価・低評価のボタンを1行に */
+.rating-row { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0 0 8px; }
+.rating-label { font-size: 0.78rem; font-weight: 700; color: var(--ink-dim); }
+.rating-btn {
+  display: inline-flex; align-items: center; gap: 4px; height: 32px; padding: 0 12px;
+  border: 1.5px solid rgba(38, 50, 79, 0.25); border-radius: 999px; background: var(--surface);
+  color: var(--ink-dim); font: inherit; font-size: 0.78rem; font-weight: 700;
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+}
+.rating-btn:active { transform: scale(0.95); }
+.rating-btn.is-good.is-on { background: #e3f4e1; border-color: #2f7a3b; color: #2f7a3b; }
+.rating-btn.is-bad.is-on { background: #fbe4e4; border-color: #b03a3a; color: #b03a3a; }
+/* ゲーム選択：評価（表示だけ） */
+.rating-mark { display: inline-flex; align-items: center; vertical-align: middle; }
+.rating-mark.is-good { color: #2f7a3b; }
+.rating-mark.is-bad { color: #b03a3a; }
+.game-tile-note .rating-mark { margin-left: 6px; }
