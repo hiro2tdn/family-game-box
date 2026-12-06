@@ -191,8 +191,6 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 
 /* ---- ゲーム選択 ---- */
 .lobby-body { flex: 1; min-height: 0; overflow-y: auto; display: grid; align-content: start; gap: 18px; padding: 8px 2px 16px; }
-/* あなたの名前（名前を使うゲームだけ） */
-.name-field { display: grid; gap: 10px; }
 .name-input {
   min-height: 56px;
   padding: 0 16px;
@@ -203,19 +201,16 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
   font-size: 1.1rem;
 }
 .name-input:focus { outline: none; border-color: var(--ink); }
-.name-note { font-size: 0.85rem; color: var(--ink-dim); }
 .member-list { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 14px; font-weight: 700; }
 .member-item { display: flex; align-items: center; gap: 5px; }
 .member-item small { font-weight: 500; color: var(--ink-dim); }
 .member-dot { width: 14px; height: 14px; border-radius: 50%; background: #c9c2a9; border: 2px solid var(--ink); }
-/* ゲーム選択の「あなたの名前」「あなたの色」 */
-.profile { display: grid; gap: 14px; padding: 14px; border-radius: 16px; background: rgba(255, 255, 255, 0.7); }
-.color-field { border: 0; margin: 0; padding: 0; display: grid; gap: 8px; }
-.color-field legend { padding: 0; margin-bottom: 8px; }
-.color-choices { display: grid; grid-template-columns: repeat(4, 42px); gap: 12px 14px; }
+/* ゲーム選択の「名前と色」：上の部屋の人の枠の中で、自分の名前が入力欄に、招待の段が色の段に替わる（枠の高さはほぼ変えない） */
+.lobby-members.is-editing .name-input { width: 8.5em; min-height: 0; height: 30px; padding: 0 8px; border-radius: 10px; border-width: 2px; font-size: 1rem; }
+.color-choices { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; padding: 2px 0; }
 .color-choice {
-  width: 42px;
-  height: 42px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
   border: 3px solid #fff;
   box-shadow: 0 0 0 2px var(--ink);
@@ -227,7 +222,7 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
   padding: 0;
 }
 .color-choice.is-selected { box-shadow: 0 0 0 4px var(--ink); }
-.color-choice.is-selected::after { content: "✓"; font-size: 1.2rem; }
+.color-choice.is-selected::after { content: "✓"; font-size: 1rem; }
 .color-choice:disabled { opacity: 0.35; cursor: default; }
 
 /* ---- 開始前の設定 ---- */
