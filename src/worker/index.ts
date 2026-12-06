@@ -4,6 +4,7 @@
  * - GET  /api/rooms            今遊んでいる部屋の一覧（トップに出す）
  * - POST /api/rooms            部屋を作る（4桁コードを発行。ゲームは部屋の中で決める）
  * - GET  /api/rooms/:code/ws   部屋に WebSocket で入る（Durable Object へ転送）
+ * - POST /api/rooms/:code/leave 合言葉の人を部屋から出す（別の部屋へ移るとき、前の部屋から抜ける）
  * - GET  /api/ice              WebRTC で使う STUN / TURN サーバーの情報
  * - POST /api/stats/play|finish  遊んだ回数・最後まで遊んだことを知らせる
  * - GET  /api/stats            ゲームごとの遊ばれた回数（人気の順）
@@ -39,6 +40,8 @@ export default {
 
     const ws = path.match(/^\/api\/rooms\/(\d{4})\/ws$/);
     if (ws && isRoomCode(ws[1])) return roomStub(env, ws[1]).fetch(request);
+    const leave = path.match(/^\/api\/rooms\/(\d{4})\/leave$/);
+    if (leave && isRoomCode(leave[1]) && request.method === "POST") return roomStub(env, leave[1]).fetch(request);
 
     if (path === "/api/ice") return iceServers(env);
 
