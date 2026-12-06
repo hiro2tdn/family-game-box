@@ -834,7 +834,7 @@ export function OnlinePlay(props: Props) {
             <p className="lobby-label">
               部屋 {props.code} にいる人{online ? `（${roster.length}人）` : ""}
             </p>
-            {withInvite && <InviteButtons code={props.code} compact />}
+            {withInvite && <InviteButtons code={props.code} />}
           </div>
           {online ? (
             <ul className="member-list member-chips" aria-label="部屋にいる人">
@@ -1274,8 +1274,7 @@ function StampBubbles({
 }
 
 /** 招待リンクを送る（共有メニュー／コピー） */
-function InviteButtons({ code, compact }: { code: string; compact?: boolean }) {
-  const [copied, setCopied] = useState(false);
+function InviteButtons({ code }: { code: string }) {
   const url = `${location.origin}/?room=${code}`;
   const text = `ファミリーゲームボックスで遊ぼう！部屋コード ${code}`;
   const canShare = typeof navigator.share === "function";
@@ -1292,22 +1291,19 @@ function InviteButtons({ code, compact }: { code: string; compact?: boolean }) {
   async function copy() {
     try {
       await navigator.clipboard.writeText(url);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2000);
     } catch {
       window.prompt("このリンクを送ってください", url);
     }
   }
 
   return (
-    <div className={"invite" + (compact ? " invite-compact" : "")}>
-      {!compact && <p className="invite-url">{url}</p>}
+    <div className="invite invite-compact">
       <div className="button-row">
-        <button className={"btn btn-primary" + (compact ? " btn-small" : "")} onClick={send}>
-          {compact ? "送る" : "LINE などで送る"}
+        <button className="btn btn-primary btn-small" onClick={send}>
+          送る
         </button>
-        <button className={"btn btn-quiet" + (compact ? " btn-small" : "")} onClick={copy}>
-          {compact ? "コピー" : copied ? "コピーしました" : "リンクをコピー"}
+        <button className="btn btn-quiet btn-small" onClick={copy}>
+          コピー
         </button>
       </div>
     </div>
