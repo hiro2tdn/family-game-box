@@ -42,7 +42,6 @@ Each game's rules, pieces and screen are specified in its own spec. Most 2–4 p
 | Neighbor Capture | `neighbors` | [games/board.md#neighbors](board.md#neighbors) |
 | Hop Moving | `halma` | [games/board.md#halma](board.md#halma) |
 | Push-out Sumo | `pushout` | [games/board.md#pushout](board.md#pushout) |
-| Stack Territory | `stacks` | [games/board.md#stacks](board.md#stacks) |
 | Battleship | `battleship` | [games/board.md#battleship](board.md#battleship) |
 | Wall Race | `walls` | [games/board.md#walls](board.md#walls) |
 | Dice War | `dicewar` | [games/dice.md#dicewar](dice.md#dicewar) |
@@ -125,7 +124,7 @@ Game code lives in `src/games/<id>/`. Shared tools for 2–4 player games: [../s
   - Speed/action ([action.md](action.md)): `renda`, `stopwatch`, `mole`, `hayaoshi`, `darts`, `daruma`, `fruit`, `runner`, `breakout`, `karuta`, `tower`, `rhythm`, `kingyo`, `bowling`
   - Brain/memory ([brain.md](brain.md)): `order`, `calc`, `stroop`, `simon`, `odd`, `count`, `shell`, `maze`, `lights`, `code`, `slide`, `tone`, `balance`, `robot`
   - Mind games ([mind.md](mind.md)): `rps`, `average`, `unique`, `trust`, `bingo`, `balloonrace`, `workers`, `amida`
-  - Board/territory ([board.md](board.md)): `nim`, `mancala`, `snake`, `surround`, `mines`, `neighbors`, `halma`, `pushout`, `stacks`, `battleship`, `walls`, `quarto`, `ice`, `artillery`, `vector`, `domino`, `chain`, `corners`, `garden`
+  - Board/territory ([board.md](board.md)): `nim`, `mancala`, `snake`, `surround`, `mines`, `neighbors`, `halma`, `pushout`, `battleship`, `walls`, `quarto`, `ice`, `artillery`, `vector`, `domino`, `chain`, `corners`, `garden`
   - Dice/luck ([dice.md](dice.md)): `pig`, `shutbox`, `dicewar`, `horses`, `stock`, `rollwrite`
   - Words/drawing ([words.md](words.md); words in `src/platform/kit/words.ts`): `anagram`, `wordsearch`, `hangman`, `fukuwarai`, `fakeartist` (a fake-artist-style drawing game; humans only, 3–4, no CPU)
   - Cards ([cards-party.md](cards-party.md)): `oldmaid`, `gofish`, `tricks`, `sevens`, `climb`, `cardgolf`, `sumcapture`, `cheat`, `pyramid`, `draft`, `auction`, `colors`, `rummy`

@@ -82,14 +82,6 @@ Grid boards use the shared `GridBoard` (`src/platform/ui/GridBoard.tsx`; square 
 - Screen: selecting a piece shows arrows next to it in movable directions
 - CPU: moves that push others out. Avoids moves that push its own out or stand at the edge
 
-<a id="stacks"></a>
-## Stack Territory (`stacks`)
-
-- 5×5 board. Pieces per player: 11 (2 players), 9 (3), 7 (4)
-- The current player stacks one piece on any cell (not on a 3-high cell)
-- The top piece's owner owns the cell, worth its height (1–3). Ends when all pieces are placed. Highest total wins
-- CPU: the move maximizing "own score − best other score". Slightly avoids placing on 2-high cells
-
 <a id="battleship"></a>
 ## Battleship (`battleship`)
 
