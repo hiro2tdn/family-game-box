@@ -131,6 +131,8 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 .lobby-members .member-list { margin: 0; }
 .lobby-profile-toggle { padding: 4px 0; font-size: 0.85rem; font-weight: 700; color: var(--p1-ink); white-space: nowrap; }
 .lobby-invite { grid-column: 1 / -1; }
+.lobby-members-side { display: flex; align-items: center; gap: 10px; }
+.lobby-room { font-size: 0.85rem; font-weight: 700; color: var(--ink-dim); white-space: nowrap; }
 .lobby-invite .btn-small { min-height: 32px; }
 .cat-tabs { flex: none; display: flex; gap: 6px; overflow-x: auto; padding: 2px 2px 6px; margin: 0 -2px; scrollbar-width: none; }
 .cat-tabs::-webkit-scrollbar { display: none; }
@@ -377,6 +379,8 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 .play-menu:has(.menu-back) { justify-content: space-between; }
 .play-menu .menu-back { padding: 6px 8px 6px 0; font-weight: 700; color: var(--p1-ink); text-decoration: none; }
 .play-menu .menu-back:disabled { opacity: 0.4; }
+/* 進むボタン（「次へ」「始める」）は右に大きく */
+.play-menu .menu-forward { flex: 0 1 180px; min-width: 0; min-height: 52px; font-size: 1.05rem; }
 .play-menu:has(.menu-back) .online-status { justify-content: flex-end; text-align: right; }
 
 /* 指せない手などのお知らせ：上下両向きに出して、少しで消える */
