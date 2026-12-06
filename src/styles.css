@@ -397,21 +397,36 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 .seat-dot { flex: none; width: 14px; height: 14px; border-radius: 50%; background: var(--seat); }
 /* 盤の下にまとめる、遊ぶ人の欄（PlayerInfo）：みんなの札と、番の案内・降参 */
 .player-info { flex: none; display: flex; flex-direction: column; gap: 6px; }
-/* 結果：遊ぶ人の欄と同じ枠に出す（盤は上に見えたまま）。長いときは枠の中でスクロール */
+/* 結果：番の案内の欄の位置から上に重ねて出す（欄も盤も大きさを変えない）。長いときは中でスクロール */
+.player-info-bar { position: relative; }
+.player-info-bar > .is-hidden { visibility: hidden; }
+.result-dock { position: absolute; z-index: 10; left: 0; right: 0; bottom: 0; }
+/* 遊ぶ人の欄がない画面：盤の下の端に重ねる */
+.result-dock.result-fallback { left: 0; right: 0; bottom: 0; }
 .result-panel {
-  max-height: 50dvh;
+  position: relative;
+  max-height: 70dvh;
   overflow-y: auto;
   padding: 10px 12px 12px;
   text-align: center;
   border-radius: 16px;
   background: var(--surface);
   border: 3px solid var(--ink);
+  box-shadow: 0 -8px 24px rgba(38, 50, 79, 0.25);
   animation: appear 300ms ease-out;
 }
 .result-panel .result-title { font-size: 1.5rem; }
 .result-panel .result-reason { margin: 0 0 6px; font-size: 0.85rem; }
 .result-panel .result-details { margin: -4px 0 10px; }
-/* 盤が小さくなりすぎないよう、結果の欄は詰めて出す：もう一度したい人は2列、スタンプは絵だけの1列 */
+.result-panel .button-row { flex-wrap: nowrap; gap: 8px; }
+/* 開く・閉じる（右上の小さなボタン） */
+.result-toggle { position: absolute; top: 4px; right: 6px; width: 36px; height: 36px; border: 0; border-radius: 50%; background: rgba(38, 50, 79, 0.08); font-size: 1rem; font-weight: 800; color: var(--ink); }
+/* 閉じたとき：番の案内の欄と同じ高さの1行（見出しと「もう一度」）。盤が全部見える */
+.result-panel.is-closed { display: flex; align-items: center; gap: 8px; height: 60px; padding: 0 8px 0 12px; overflow: hidden; box-shadow: none; animation: none; }
+.result-panel.is-closed .result-title { flex: 1; min-width: 0; font-size: 1.1rem; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.result-panel.is-closed .btn { flex: none; padding: 0 12px; }
+.result-panel.is-closed .result-toggle { position: static; flex: none; }
+/* 盤が小さくなりすぎないよう、結果は詰めて出す：もう一度したい人は2列、スタンプは絵だけの1列 */
 .result-panel .again-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0 0 6px; }
 .result-panel .again-list li { min-height: 30px; padding: 2px 8px; gap: 4px; }
 .result-panel .again-name { min-width: 0; }
@@ -420,8 +435,6 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 .result-panel .stamp-picker { grid-template-columns: repeat(6, 1fr); gap: 4px; margin-bottom: 8px; }
 .result-panel .stamp-btn { min-height: 0; padding: 4px 0; }
 .result-panel .stamp-text { display: none; }
-.result-panel .button-row { flex-wrap: nowrap; gap: 8px; }
-.result-fallback { padding-top: 6px; }
 /* 上に少しすき間：番の人の札の「今の番」の札がはみ出す分 */
 .player-chips { flex: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 6px; margin: 0; padding: 8px 0 0; list-style: none; }
 /* 札は2列に並べる（4人でも名前が読めるように）。1段めに色・名前・点数、2段めにメモ */
@@ -445,6 +458,8 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 .player-chip.is-turn { border-color: var(--seat); background: color-mix(in srgb, var(--seat) 22%, #fff); box-shadow: 0 3px 8px color-mix(in srgb, var(--seat) 35%, transparent); }
 .player-chips:has(.is-turn) .player-chip:not(.is-turn) { opacity: 0.55; }
 /* 自分の札：名前を太く、ふちを濃く */
+/* メモを使うゲームは、メモの行を最初から空けておく（メモが出ても札の高さが変わらない） */
+.player-chips.has-notes .player-chip { min-height: 52px; align-content: center; }
 .player-chip.is-me { border-color: color-mix(in srgb, var(--seat) 55%, transparent); }
 .player-chip.is-me .player-chip-name { font-weight: 800; }
 .player-chip.is-me.is-turn { border-color: var(--seat); }
@@ -471,7 +486,8 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
   display: flex;
   align-items: center;
   gap: 10px;
-  min-height: 52px;
+  /* 高さはいつも同じ（自分の番かどうか・案内の有無で盤の大きさが変わらないように） */
+  height: 60px;
   padding: 6px 12px;
   border-radius: 16px;
   border: 3px solid transparent;
@@ -494,8 +510,8 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 }
 .my-bar-label { flex: 1; min-width: 0; display: grid; line-height: 1.25; color: var(--ink-dim); }
 .my-bar-label strong { font-family: var(--display); font-weight: 400; font-size: 1.1rem; color: var(--ink); }
-.my-bar-label span { font-size: 0.75rem; }
-.my-bar-label strong { justify-self: start; transform-origin: left center; }
+.my-bar-label span { font-size: 0.75rem; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.my-bar-label strong { justify-self: start; transform-origin: left center; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 /* 待っている間の「〇〇の番です」：その人の色の丸つきで、少し大きく */
 .my-bar-waiting { display: inline-flex; align-items: center; gap: 4px; font-family: var(--body); font-size: 0.95rem; font-weight: 700; color: var(--ink); }
 .my-bar-waiting .seat-dot { width: 11px; height: 11px; }

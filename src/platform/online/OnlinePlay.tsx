@@ -471,9 +471,11 @@ export function OnlinePlay(props: Props) {
   const game = useMemo(() => (match ? findGame(match.session.gameId) : undefined), [match]);
   const replayed = useMemo(() => (game && match ? replay(game, match.session) : null), [game, match]);
   const result = replayed?.result ?? null;
-  // 結果は、盤の動きが終わって少ししてから、盤の下の遊ぶ人の欄と同じ枠に出す（盤は見えたまま）
+  // 結果は、盤の動きが終わって少ししてから、盤の下の遊ぶ人の欄の位置に重ねて出す（盤の大きさは変えない）
   const [boardBusy, setBoardBusy] = useState(false);
   const [resultReady, setResultReady] = useState(false);
+  // 結果の欄を開いているか（閉じると1行になって、盤が全部見える。盤の大きさは変えない）
+  const [resultOpen, setResultOpen] = useState(true);
   // 結果を出す枠（PlayerInfo）がゲームの画面にいくつあるか。ない画面では、盤の下に基盤が自分で出す
   const [resultSlots, setResultSlots] = useState(0);
   const registerResultSlot = useCallback(() => {
@@ -487,6 +489,7 @@ export function OnlinePlay(props: Props) {
     if (finishedSeed !== null) reportFinish({ id: playId(props.code, finishedSeed) });
   }, [finishedSeed, props.code]);
   useEffect(() => {
+    setResultOpen(true);
     if (!resultKey || boardBusy) {
       setResultReady(false);
       return;
@@ -1066,50 +1069,74 @@ export function OnlinePlay(props: Props) {
   const resultColor = (s: number | null) => (s === null || playerCount(match.session) !== 2 ? "" : ` result-p${s}`);
 
   /** 結果（勝ち負け・もう一度したい人・スタンプ・「もう一度」）。盤の下の遊ぶ人の欄と同じ枠に出す */
+  /** 結果の見出し（「あなたの勝ち」など） */
+  const resultTitle = result ? (
+    result.winners ? (
+      <p className={"result-title" + (won ? resultColor(seat) : "")}>{won ? "あなたの勝ち" : "あなたの負け"}</p>
+    ) : (
+      <p className={"result-title" + resultColor(result.winner)}>
+        {result.winner === null ? "引き分け" : won ? "あなたの勝ち" : `${labels[result.winner]}の勝ち`}
+      </p>
+    )
+  ) : null;
+  const againButton = (small: boolean) => (
+    <button className={"btn btn-primary" + (small ? " btn-small" : "")} onClick={rematch} disabled={!canRematch || iWantAgain}>
+      {againLabel}
+    </button>
+  );
+  /**
+   * 結果（勝ち負け・もう一度したい人・スタンプ・「もう一度」）。盤の下の遊ぶ人の欄の位置から上に重ねて出す。
+   * 閉じると欄と同じ高さの1行（見出しと「もう一度」）になって、盤が全部見える
+   */
   const resultPanel =
     result && !ended && resultReady ? (
-      <div className="result-panel" role="region" aria-label="結果">
-        {result.winners ? (
-          <p className={"result-title" + (won ? resultColor(seat) : "")}>{won ? "あなたの勝ち" : "あなたの負け"}</p>
-        ) : (
-          <p className={"result-title" + resultColor(result.winner)}>
-            {result.winner === null ? "引き分け" : won ? "あなたの勝ち" : `${labels[result.winner]}の勝ち`}
-          </p>
-        )}
-        <p className="result-reason">{result.reason}</p>
-        {result.details && result.details.length > 0 && (
-          <ul className="result-details">
-            {result.details.map((d, i) => (
-              <li key={i}>{d}</li>
-            ))}
-          </ul>
-        )}
-        {againPlayers.length > 1 && (
-          <ul className="again-list" aria-label="もう一度したい人">
-            {againPlayers.map((m) => {
-              const yes = voted(m);
-              const st = lastStamp(m);
-              return (
-                <li key={m} className={yes ? "is-yes" : ""}>
-                  <span className="member-dot" style={dotStyle(colorOfMember(m))} aria-hidden />
-                  <span className="again-name">{m === me ? "あなた" : nameOf(m)}</span>
-                  <span className="again-state">{yes ? "もう一度！" : "まだ"}</span>
-                  {st && (
-                    <span key={st.key} className="again-stamp" title={STAMPS[st.stamp].text}>
-                      <img src={STAMP_ICONS[STAMPS[st.stamp].icon]} alt={STAMPS[st.stamp].text} />
-                    </span>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        )}
-        {againPlayers.length > 1 && <p className="again-note">みんなが「もう一度」を押すと始まります</p>}
-        {againPlayers.length > 1 && stampPicker}
-        <div className="button-row">
-          <button className="btn btn-primary" onClick={rematch} disabled={!canRematch || iWantAgain}>{againLabel}</button>
+      resultOpen ? (
+        <div className="result-panel" role="region" aria-label="結果">
+          <button type="button" className="result-toggle" onClick={() => setResultOpen(false)} aria-label="結果を閉じる" title="閉じる">
+            ﹀
+          </button>
+          {resultTitle}
+          <p className="result-reason">{result.reason}</p>
+          {result.details && result.details.length > 0 && (
+            <ul className="result-details">
+              {result.details.map((d, i) => (
+                <li key={i}>{d}</li>
+              ))}
+            </ul>
+          )}
+          {againPlayers.length > 1 && (
+            <ul className="again-list" aria-label="もう一度したい人">
+              {againPlayers.map((m) => {
+                const yes = voted(m);
+                const st = lastStamp(m);
+                return (
+                  <li key={m} className={yes ? "is-yes" : ""}>
+                    <span className="member-dot" style={dotStyle(colorOfMember(m))} aria-hidden />
+                    <span className="again-name">{m === me ? "あなた" : nameOf(m)}</span>
+                    <span className="again-state">{yes ? "もう一度！" : "まだ"}</span>
+                    {st && (
+                      <span key={st.key} className="again-stamp" title={STAMPS[st.stamp].text}>
+                        <img src={STAMP_ICONS[STAMPS[st.stamp].icon]} alt={STAMPS[st.stamp].text} />
+                      </span>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+          {againPlayers.length > 1 && <p className="again-note">みんなが「もう一度」を押すと始まります</p>}
+          {againPlayers.length > 1 && stampPicker}
+          <div className="button-row">{againButton(false)}</div>
         </div>
-      </div>
+      ) : (
+        <div className="result-panel is-closed" role="region" aria-label="結果">
+          {resultTitle}
+          {againButton(true)}
+          <button type="button" className="result-toggle" onClick={() => setResultOpen(true)} aria-label="結果を開く" title="開く">
+            ︿
+          </button>
+        </div>
+      )
     ) : null;
 
   return (
@@ -1134,7 +1161,7 @@ export function OnlinePlay(props: Props) {
         </ResultSlotContext.Provider>
         </SeatNamesContext.Provider>
 
-        {resultPanel && resultSlots === 0 && <div className="player-info has-result result-fallback">{resultPanel}</div>}
+        {resultPanel && resultSlots === 0 && <div className="result-dock result-fallback">{resultPanel}</div>}
 
         {ended && (
           <div className="result" role="dialog" aria-label="ゲーム終了">
