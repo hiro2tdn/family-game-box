@@ -804,24 +804,31 @@ export function OnlinePlay(props: Props) {
         })}
       </div>
     );
-    // 上の枠：部屋にいる人（自分も含めてみんな）、自分の名前と色、一番下に招待のボタンと小さく部屋コード
+    // 上の枠：部屋にいる人（自分も含めてみんな。右に小さく部屋コードと招待のボタン）、自分の名前と色
     const members = (withInvite: boolean) => (
       <div className="lobby-members">
-        <div className="lobby-section">
-          <p className="lobby-label">部屋にいる人{online ? `（${roster.length}人）` : ""}</p>
-          {online ? (
-            <ul className="member-list member-chips" aria-label="部屋にいる人">
-              {roster.map((m) => (
-                <li key={m} className={"member-chip" + (m === me ? " is-me" : "")}>
-                  <span className="member-dot" style={dotStyle(colorOfMember(m))} aria-hidden />
-                  <span className="member-chip-name">{nameOfMember(m)}</span>
-                  {m === me && <small>あなた</small>}
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="online-text">{everConnected && reconnecting ? reconnecting : "部屋の人とつないでいます…"}</p>
-          )}
+        <div className="lobby-who">
+          <div className="lobby-section">
+            <p className="lobby-label">部屋にいる人{online ? `（${roster.length}人）` : ""}</p>
+            {online ? (
+              <ul className="member-list member-chips" aria-label="部屋にいる人">
+                {roster.map((m) => (
+                  <li key={m} className={"member-chip" + (m === me ? " is-me" : "")}>
+                    <span className="member-dot" style={dotStyle(colorOfMember(m))} aria-hidden />
+                    <span className="member-chip-name">{nameOfMember(m)}</span>
+                    {m === me && <small>あなた</small>}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="online-text">{everConnected && reconnecting ? reconnecting : "部屋の人とつないでいます…"}</p>
+            )}
+          </div>
+          {/* 右：小さく部屋コード（大事ではないので）と、その下に招待のボタン（ゲームの一覧のときだけ） */}
+          <div className="lobby-invite">
+            <span className="lobby-room">部屋 {props.code}</span>
+            {withInvite && <InviteButtons code={props.code} compact />}
+          </div>
         </div>
         {online && (
           <div className="lobby-section lobby-me">
@@ -846,11 +853,6 @@ export function OnlinePlay(props: Props) {
             {colorChoices}
           </div>
         )}
-        {/* 一番下の段：左に小さく部屋コード（大事ではないので）、その右に招待のボタン（ゲームの一覧のときだけ） */}
-        <div className="lobby-foot">
-          <span className="lobby-room">部屋 {props.code}</span>
-          {withInvite && <InviteButtons code={props.code} compact />}
-        </div>
       </div>
     );
 
@@ -1305,10 +1307,10 @@ function InviteButtons({ code, compact }: { code: string; compact?: boolean }) {
       {!compact && <p className="invite-url">{url}</p>}
       <div className="button-row">
         <button className={"btn btn-primary" + (compact ? " btn-small" : "")} onClick={send}>
-          LINE などで送る
+          {compact ? "送る" : "LINE などで送る"}
         </button>
         <button className={"btn btn-quiet" + (compact ? " btn-small" : "")} onClick={copy}>
-          {copied ? "コピーしました" : "リンクをコピー"}
+          {compact ? (copied ? "済み" : "コピー") : copied ? "コピーしました" : "リンクをコピー"}
         </button>
       </div>
     </div>
