@@ -846,10 +846,10 @@ export function OnlinePlay(props: Props) {
             {colorChoices}
           </div>
         )}
-        {/* 一番下の段：招待のボタン（ゲームの一覧のときだけ）と、右に小さく部屋コード（大事ではないので） */}
+        {/* 一番下の段：左に小さく部屋コード（大事ではないので）、その右に招待のボタン（ゲームの一覧のときだけ） */}
         <div className="lobby-foot">
-          {withInvite && <InviteButtons code={props.code} compact />}
           <span className="lobby-room">部屋 {props.code}</span>
+          {withInvite && <InviteButtons code={props.code} compact />}
         </div>
       </div>
     );
