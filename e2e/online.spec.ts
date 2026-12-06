@@ -18,9 +18,8 @@ test("2人で同じ部屋に入り、一緒に始めて、そろってゲーム�
   await expect(b.getByRole("button", { name: "次へ", exact: true })).toBeVisible({ timeout: 30_000 });
 
   // 名前を入れると、相手の画面にも出る
-  await b.getByRole("button", { name: "名前と色", exact: true }).click();
   await b.getByLabel("あなたの名前").fill("はなこ");
-  await b.getByRole("button", { name: "OK", exact: true }).click();
+  await b.getByLabel("あなたの名前").press("Enter");
   await expect(a.getByText("はなこ")).toBeVisible({ timeout: 30_000 });
 
   // 1人が「始める」を押すと、2人ともゲームの画面になる（最初に選ばれているゲーム）

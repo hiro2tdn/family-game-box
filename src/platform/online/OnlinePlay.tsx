@@ -146,8 +146,6 @@ export function OnlinePlay(props: Props) {
   }, [lobby.gameId]);
   /** ゲーム選択で見ている画面（自分の画面だけ）：ゲームの一覧／選んだゲームの説明と設定 */
   const [pickView, setPickView] = useState<"list" | "detail">("list");
-  /** ゲーム選択で、自分の名前と色を変える欄を開いているか */
-  const [profileOpen, setProfileOpen] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   /** 下のメニューで確かめている操作（部屋を出る／ゲームの途中でゲーム選択に戻る） */
   const [confirm, setConfirm] = useState<"exit" | "quit" | null>(null);
@@ -686,7 +684,6 @@ export function OnlinePlay(props: Props) {
   // スマホの「戻る」：開いている確かめや欄があれば閉じる。なければ「‹」の戻るボタンと同じ
   backRef.current = () => {
     if (confirm) setConfirm(null);
-    else if (profileOpen) setProfileOpen(false);
     else if (!back.disabled) back.run();
   };
 
@@ -767,8 +764,7 @@ export function OnlinePlay(props: Props) {
       ...categoriesInUse(),
     ];
 
-    // 上：部屋にいる人（自分の名前と色はここから変える。招待はゲームの一覧のときだけ出す）。
-    // 「名前と色」を押すと、この枠の中で自分の名前がそのまま入力欄になり、招待のボタンの段が色の段に替わる（ほかの枠は動かさない）
+    // 上：部屋にいる人。自分の名前はいつも入力欄で、その下の色の段で色を選べる（押して開く必要はない）。招待はゲームの一覧のときだけ出す
     const colorChoices = (
       <div className="color-choices" role="group" aria-label="あなたの色">
         {COLOR_NAMES.map((name, c) => {
@@ -793,11 +789,11 @@ export function OnlinePlay(props: Props) {
       </div>
     );
     const members = (withInvite: boolean) => (
-      <div className={"lobby-members" + (profileOpen ? " is-editing" : "")}>
+      <div className="lobby-members">
         {online ? (
           <ul className="member-list" aria-label="部屋にいる人">
             {roster.map((m) =>
-              m === me && profileOpen ? (
+              m === me ? (
                 <li key={m} className="member-item">
                   <span className="member-dot" style={dotStyle(colorOfMember(m))} aria-hidden />
                   <input
@@ -810,11 +806,10 @@ export function OnlinePlay(props: Props) {
                     onChange={(e) => updateMe(e.target.value, myColor)}
                     onBlur={() => setMyName(cleanName(myName))}
                     onKeyDown={(e) => {
-                      if (e.key === "Enter") setProfileOpen(false);
+                      if (e.key === "Enter") e.currentTarget.blur();
                     }}
                     enterKeyHint="done"
                     autoComplete="nickname"
-                    autoFocus
                   />
                 </li>
               ) : (
@@ -829,21 +824,13 @@ export function OnlinePlay(props: Props) {
         ) : (
           <p className="online-text">{everConnected && reconnecting ? reconnecting : "部屋の人とつないでいます…"}</p>
         )}
-        {/* 右上に部屋コードと「名前と色」（開いている間は「OK」で閉じる） */}
-        <div className="lobby-members-side">
-          <span className="lobby-room">部屋 {props.code}</span>
-          <button type="button" className="btn-text lobby-profile-toggle" aria-expanded={profileOpen} onClick={() => setProfileOpen((o) => !o)}>
-            {profileOpen ? "OK" : "名前と色"}
-          </button>
-        </div>
-        {profileOpen ? (
-          <div className="lobby-invite">{colorChoices}</div>
-        ) : (
-          withInvite && (
-            <div className="lobby-invite">
-              <InviteButtons code={props.code} compact />
-            </div>
-          )
+        {/* 右上に部屋コード */}
+        <span className="lobby-room">部屋 {props.code}</span>
+        {online && <div className="lobby-invite">{colorChoices}</div>}
+        {withInvite && (
+          <div className="lobby-invite">
+            <InviteButtons code={props.code} compact />
+          </div>
         )}
       </div>
     );

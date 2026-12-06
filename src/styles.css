@@ -129,9 +129,7 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
  */
 .lobby-members { flex: none; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 8px; padding: 8px 12px; border-radius: 16px; background: rgba(255, 255, 255, 0.7); }
 .lobby-members .member-list { margin: 0; }
-.lobby-profile-toggle { padding: 4px 0; font-size: 0.85rem; font-weight: 700; color: var(--p1-ink); white-space: nowrap; }
 .lobby-invite { grid-column: 1 / -1; }
-.lobby-members-side { display: flex; align-items: center; gap: 10px; }
 .lobby-room { font-size: 0.85rem; font-weight: 700; color: var(--ink-dim); white-space: nowrap; }
 .lobby-invite .btn-small { min-height: 32px; }
 .cat-tabs { flex: none; display: flex; gap: 6px; overflow-x: auto; padding: 2px 2px 6px; margin: 0 -2px; scrollbar-width: none; }
@@ -205,12 +203,12 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 .member-item { display: flex; align-items: center; gap: 5px; }
 .member-item small { font-weight: 500; color: var(--ink-dim); }
 .member-dot { width: 14px; height: 14px; border-radius: 50%; background: #c9c2a9; border: 2px solid var(--ink); }
-/* ゲーム選択の「名前と色」：上の部屋の人の枠の中で、自分の名前が入力欄に、招待の段が色の段に替わる（枠の高さはほぼ変えない） */
-.lobby-members.is-editing .name-input { width: 8.5em; min-height: 0; height: 30px; padding: 0 8px; border-radius: 10px; border-width: 2px; font-size: 1rem; }
-.color-choices { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; padding: 2px 0; }
+/* ゲーム選択の名前と色：上の部屋の人の枠の中で、自分の名前はいつも入力欄、その下に色の段 */
+.lobby-members .name-input { width: 9em; min-height: 0; height: 38px; padding: 0 10px; border-radius: 12px; border-width: 2px; font-size: 1.1rem; }
+.color-choices { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; padding: 4px 0 2px; }
 .color-choice {
-  width: 32px;
-  height: 32px;
+  width: 35px;
+  height: 35px;
   border-radius: 50%;
   border: 3px solid #fff;
   box-shadow: 0 0 0 2px var(--ink);
