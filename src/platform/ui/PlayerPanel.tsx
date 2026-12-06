@@ -5,7 +5,7 @@ import { ResignButton } from "./ResignButton";
  * 3人以上でも使える「遊ぶ人の欄」（順番に操作するゲーム向け）。
  * - 上：ほかの人の小さな札（自分の次の人から番の順に並ぶ）。番の人の札は、席の色でぬって「今の番」の札を付け、
  *   ほかの札は薄くする（4人で呼び名が長くても、だれの番か一目で分かるように）
- * - 下（自分の側）：自分の欄。番の案内・点数・降参ボタン
+ * - 下（自分の側）：自分の欄。番の案内・点数・降参ボタン（自分の名前は出さない）
  * 席の色は共通の seat-c0〜seat-c5（styles.css）。ゲームの絵でも同じ色を使うと、だれのものか分かりやすい
  */
 export interface PlayerPanelProps {
@@ -82,9 +82,10 @@ export function MyBar({ labels, myPlayer, turn, scores, unit, actors, notes, hin
       <span className="seat-dot" aria-hidden />
       <span className="my-bar-label" aria-live="polite">
         {/* key：自分の番になるたびに付け直して、「あなたの番」がぽんと出る動きをやり直す */}
-        <strong key={myTurn ? "turn" : "wait"}>{myTurn ? "あなたの番" : labels[myPlayer]}</strong>
+        {/* 自分の名前は出さない（自分の欄なのは分かるので）。待っている間は、だれの番かを大きく出す */}
+        <strong key={myTurn ? "turn" : "wait"}>{myTurn ? "あなたの番" : waiting}</strong>
         <span>
-          {myTurn ? hint : waiting}
+          {myTurn && hint}
           {notes?.[myPlayer] && <em className="my-bar-note">{notes[myPlayer]}</em>}
         </span>
       </span>

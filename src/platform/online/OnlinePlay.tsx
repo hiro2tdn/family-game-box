@@ -983,6 +983,8 @@ export function OnlinePlay(props: Props) {
   const cpuSeats = cpuSeatsOf(match);
   const labels = matchLabels.map((l, i) => (cpuSeats.includes(i) ? `${l}（CPU）` : l));
   const nameOf = nameOfMember;
+  // ゲームの画面では、自分の席の呼び名は「あなた」（自分の名前をわざわざ出さない）
+  const boardLabels = labels.map((l, i) => (i === mySeat ? "あなた" : l));
 
   // ゲームの途中で入ってきた人：終わるまで待つ
   if (mySeat === null) {
@@ -1073,7 +1075,7 @@ export function OnlinePlay(props: Props) {
             if (player === seat) append({ kind: "resign", player });
           }}
           disabled={!!result || !online || ended}
-          playerLabels={labels}
+          playerLabels={boardLabels}
           onBusyChange={setBoardBusy}
         />
 
