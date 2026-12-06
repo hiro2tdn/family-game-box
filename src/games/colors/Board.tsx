@@ -54,7 +54,7 @@ export function Board(props: BoardProps<ColorsState, ColorsAction>) {
       </div>
       {me !== null && (
         <div className="kit-panel" style={{ display: "flex", flexWrap: "wrap", gap: 2, maxWidth: 340 }}>
-          <span className="kit-sub" style={{ width: "100%" }}>あなたの集めたカード</span>
+          <span className="kit-sub" style={{ width: "100%" }}>{props.playerLabels[me]}の集めたカード</span>
           {[...s.collected[me]].sort().map((c, k) => <Card key={k} c={c} size={18} />)}
         </div>
       )}

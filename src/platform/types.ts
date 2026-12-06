@@ -5,7 +5,7 @@ export interface GameResult {
   winner: number | null;
   /**
    * 勝った席の一覧（任意）。CPU も加わるゲームのように「2人とも勝ち」「2人とも負け」がありうるときに使う。
-   * あれば winner より優先して、自分が入っていれば「あなたの勝ち」、いなければ「あなたの負け」と出す
+   * あれば winner より優先して、自分が入っていれば「（自分の名前）の勝ち」、いなければ「（自分の名前）の負け」と出す
    */
   winners?: number[];
   /** 画面に表示する理由（例：「キャッチ」） */
@@ -66,10 +66,10 @@ export interface GameModule<S = unknown, A = unknown, O = unknown> {
   howToPlay?: string[];
   /** 席ごとの呼び名（任意。省略時は「先手」「後手」。例：いぬねこ将棋は「いぬ」「ねこ」） */
   playerNames?: string[];
-  /** ゲーム選択で、自分の席を選ぶ欄の見出し（任意。省略時は「あなたのチーム」。例：リバーシは「あなたの色」） */
+  /** ゲーム選択で、自分の席を選ぶ欄の見出し（任意。「（自分の名前）の」に続けて出す。省略時は「チーム」。例：リバーシは「色」） */
   seatLabel?: string;
   /**
-   * 遊ぶ人が入力した名前を、席の呼び名に使うか（任意）。true ならゲーム選択に「あなたの名前」の欄が出て、
+   * 遊ぶ人が入力した名前を、席の呼び名に使うか（任意）。true ならゲーム選択に「名前」の欄が出て、
    * 入力した名前が createInitialState の names と、画面の playerLabels に入る（名前がなければ playerNames）
    */
   usesNames?: boolean;
@@ -99,7 +99,7 @@ export interface GameModule<S = unknown, A = unknown, O = unknown> {
   getTurn(state: S): number;
   /**
    * 今操作できる席の一覧（任意。みんなが同時に選ぶゲームで使う）。
-   * あれば、CPU の席がこの中にいるとき基盤が cpuAction を呼ぶ（getTurn より優先）。下のメニューの「あなたの番」もこれで決める
+   * あれば、CPU の席がこの中にいるとき基盤が cpuAction を呼ぶ（getTurn より優先）。下のメニューの「（自分の名前）の番」もこれで決める
    */
   getActors?(state: S): number[];
   /**

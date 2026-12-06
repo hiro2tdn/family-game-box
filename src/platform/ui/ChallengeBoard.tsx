@@ -80,7 +80,7 @@ export function makeChallengeBoard(spec: ChallengeSpec, Play: ComponentType<Chal
           <div className="kit-panel kit-center">
             {!over && mine !== null && (
               <p className="kit-lead">
-                あなたは <strong>{fmt(mine)}{spec.unit}</strong>。ほかの人が終わるのを待っています…
+                {playerLabels[myPlayer!]}は <strong>{fmt(mine)}{spec.unit}</strong>。ほかの人が終わるのを待っています…
               </p>
             )}
             <ScoreTable state={state} labels={playerLabels} fmt={fmt} unit={spec.unit} />

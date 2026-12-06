@@ -17,11 +17,11 @@ export const bingo = roundsGame(rules, {
   label: (p) => String(p),
   columns: 7,
   hint: () => "よぶ数を選んでね",
-  extra: (s, me) => (
+  extra: (s, me, labels) => (
     <div className="kit-row" style={{ alignItems: "flex-start", gap: 10 }}>
       {me !== null && (
         <div>
-          <p className="kit-sub">あなた</p>
+          <p className="kit-sub">{labels[me]}</p>
           <Card nums={s.extra.cards[me]} called={s.extra.called} size={28} />
         </div>
       )}

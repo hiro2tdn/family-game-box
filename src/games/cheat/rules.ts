@@ -56,7 +56,7 @@ export const rules = defineRules<CheatState, CheatAction, Record<string, never>>
   applyAction: (s, a, player) => {
     if (s.winner >= 0) return { ok: false, reason: "ゲームはもう終わっています" };
     if (!s.claim) {
-      if (player !== s.turn) return { ok: false, reason: "あなたの番ではありません" };
+      if (player !== s.turn) return { ok: false, reason: "まだ番ではありません" };
       if (a?.type !== "play" || !Array.isArray(a.ids) || a.ids.length < 1 || a.ids.length > 4 || new Set(a.ids).size !== a.ids.length || !a.ids.every((id) => s.hands[player].includes(id))) {
         return { ok: false, reason: "1〜4枚えらんでね" };
       }
@@ -64,7 +64,7 @@ export const rules = defineRules<CheatState, CheatAction, Record<string, never>>
       return { ok: true, state: { ...s, hands, pile: [...s.pile, ...a.ids], claim: { seat: player, ids: a.ids } } };
     }
     const judge = judgeOf(s);
-    if (player !== judge) return { ok: false, reason: "あなたの番ではありません" };
+    if (player !== judge) return { ok: false, reason: "まだ番ではありません" };
     if (a?.type !== "doubt" && a?.type !== "trust") return { ok: false, reason: "その操作はできません" };
     const c = s.claim;
     const lie = c.ids.some((id) => rankOf(id) !== s.want);

@@ -83,7 +83,7 @@ export const rules = defineRules<NumbersState, NumbersAction, Record<string, nev
       return { ok: true, state: { ...s, secrets: s.secrets.map((x, i) => (i === player ? [...a.digits] : x)) } };
     }
     if (!ready(s)) return { ok: false, reason: "みんなが秘密の数を決めるのを待ってね" };
-    if (player !== s.turn) return { ok: false, reason: "あなたの番ではありません" };
+    if (player !== s.turn) return { ok: false, reason: "まだ番ではありません" };
     const j = judge(s.secrets[other(player)]!, a.digits);
     const guesses = s.guesses.map((g, i) => (i === player ? [...g, { digits: [...a.digits], ...j }] : g));
     const next = { ...s, guesses, turn: other(player) };

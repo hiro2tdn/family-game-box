@@ -132,7 +132,7 @@ export const rules = defineRules<FakeState, FakeAction, Record<string, never>>({
     if (!a || typeof a !== "object") return { ok: false, reason: "その操作はできません" };
     if (a.type === "stroke") {
       if (phase !== "draw") return { ok: false, reason: "もう絵はかけません" };
-      if (player !== drawerOf(s)) return { ok: false, reason: "あなたの番ではありません" };
+      if (player !== drawerOf(s)) return { ok: false, reason: "まだ番ではありません" };
       const points = cleanPoints(a.points);
       if (!points) return { ok: false, reason: "その線はかけません" };
       return { ok: true, state: { ...s, strokes: [...s.strokes, { seat: player, points }] } };

@@ -84,7 +84,7 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
       <div className={"fa-role" + (iAmFake ? " is-fake" : "")}>
         {iAmFake ? (
           <>
-            <strong>あなたはにせもの！</strong>
+            <strong>{playerLabels[me]}はにせもの！</strong>
             <span>
               テーマは「{s.theme}」。お題は知らないけど、知っているふりをしてかこう
             </span>

@@ -507,7 +507,7 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
   border: 3px solid transparent;
   background: rgba(255, 255, 255, 0.7);
 }
-/* 自分の番：席の色でぬって、まわりをゆっくり光らせる。「あなたの番」はぽんと大きく出る */
+/* 自分の番：席の色でぬって、まわりをゆっくり光らせる。「（自分の名前）の番」はぽんと大きく出る */
 .my-bar .seat-dot { width: 22px; height: 22px; }
 .my-bar.is-turn { border-color: var(--seat); background: color-mix(in srgb, var(--seat) 20%, #fff); animation: my-turn-glow 1.6s ease-in-out infinite; }
 .my-bar.is-turn .my-bar-label strong { font-size: 1.35rem; animation: my-turn-pop 0.5s ease-out; }

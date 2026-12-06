@@ -46,7 +46,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
               {order.map((p) => (
                 <th key={p} className={`seat-c${p}` + (p === turn ? " is-turn" : "")}>
                   <span className="seat-dot" />
-                  {p === myPlayer ? "あなた" : shortName(playerLabels[p] ?? "")}
+                  {shortName(playerLabels[p] ?? "")}
                 </th>
               ))}
             </tr>

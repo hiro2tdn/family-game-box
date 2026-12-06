@@ -83,7 +83,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
           <button className="btn-text" onClick={() => setWildPick(null)}>やめる</button>
         </div>
       ) : (
-        <div className="cd-hand" role="group" aria-label="あなたの手札">
+        <div className="cd-hand" role="group" aria-label={`${myPlayer !== null ? playerLabels[myPlayer] : ""}の手札`}>
           {hand.map((id) => {
             const ok = myTurn && canPlay(state, id);
             return (

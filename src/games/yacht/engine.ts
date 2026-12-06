@@ -106,7 +106,7 @@ export const isOver = (s: YachtState) => s.sheet.every((row) => row.every((x) =>
 
 export function applyAction(s: YachtState, action: YachtAction, player: number): ApplyResult<YachtState> {
   if (isOver(s)) return { ok: false, reason: "ゲームはもう終わっています" };
-  if (player !== s.turn) return { ok: false, reason: "まだあなたの番ではありません" };
+  if (player !== s.turn) return { ok: false, reason: "まだ番ではありません" };
   if (action?.type === "roll") {
     if (s.left <= 0) return { ok: false, reason: "もうふれません。役を選んでください" };
     // 最初の1回は、全部ふる

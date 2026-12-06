@@ -14,7 +14,7 @@ export const reversi = defineGame<ReversiState, ReversiAction, ReversiOptions>({
   seats: 2,
   cpuAction: (s, player, seed) => cpuAction(s, player, seed),
   playerNames: COLOR_NAMES,
-  seatLabel: "あなたの色",
+  seatLabel: "色",
   howToPlay: [
     "黒と白が1つずつ交互に石を置きます。黒が先です。",
     "相手の石を、縦・横・斜めのどれかで自分の石で挟めるマスにだけ置けます。置けるマスは光って見えます。",
