@@ -66,3 +66,7 @@ Board and screen:
 - Evaluation: value of pieces on board and in hand, king advancement, and number of reachable cells. Piece values: straight 50, diagonal 30, grown 40, pup 10 (pieces in hand 80% of that)
 - For speed, the CPU searches on a lightweight board (an array of numbers). Tests confirm its rules match the engine
 - Among equally good moves, it chooses by seed (made from the game seed and move count)
+
+## Screen
+
+- Board on top; your pieces in hand right below it (tap to drop); then the shared player info (`PlayerInfo`): both chips (the opponent's shows their pieces in hand as text), the turn bar and resign. The result appears in the same frame

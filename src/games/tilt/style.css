@@ -1,15 +1,8 @@
 /* ころころレース */
+/* 遊ぶ人の欄（共通）は横いっぱい */
+.tl .player-info { align-self: stretch; }
 .tl { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; max-width: 460px; margin: 0 auto; }
-.tl-top { display: flex; align-items: baseline; justify-content: space-between; width: 100%; }
-.tl-status { font-family: var(--display); font-size: 1.3rem; }
-.tl-course { font-size: 0.8rem; color: var(--ink-dim); font-weight: 700; }
 
-.tl-players { display: flex; flex-wrap: wrap; gap: 4px 6px; width: 100%; margin: 0; padding: 0; list-style: none; font-size: 0.78rem; font-weight: 700; }
-/* ボールと同じ色の札（ボールの上の名前の札と同じ見た目） */
-.tl-players li { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 999px; color: #fff; }
-.tl-players li.is-me { box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px var(--ink); }
-.tl-players li.is-win { box-shadow: 0 0 0 3px #e0a72e; }
-.tl-players small { opacity: 0.85; margin-left: 2px; }
 
 .tl-field { position: relative; border-radius: 14px; overflow: hidden; border: 3px solid #6b4a28; box-shadow: 0 3px 0 #4a3a25; flex: none; }
 .tl-canvas { display: block; touch-action: none; user-select: none; -webkit-user-select: none; }

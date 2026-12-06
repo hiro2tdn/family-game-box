@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type PointerEvent as RPointerEvent } from "react";
 import type { BoardProps } from "../../platform/types";
+import { PlayerInfo } from "../../platform/ui/PlayerPanel";
 import { sound } from "../../platform/sound";
 import { MUGIO_ART } from "./art";
 import {
@@ -287,7 +288,7 @@ function loadImage(src: string, onLoad: () => void): HTMLImageElement {
   return img;
 }
 
-export function Board({ state, myPlayer, onAction, disabled }: BoardProps<TiltState, TiltAction>) {
+export function Board({ state, myPlayer, onAction, disabled, playerLabels }: BoardProps<TiltState, TiltAction>) {
   const me = myPlayer ?? 0;
   const n = state.names.length;
   const course = state.course;
@@ -309,7 +310,8 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<TiltSt
   useEffect(() => {
     const fit = () => {
       const avail = wrapRef.current?.clientWidth ?? 320;
-      const w = Math.floor(Math.min(avail, 460, (window.innerHeight - 190) / HEIGHT));
+      // 下の遊ぶ人の欄とメニューの分をあけて、縦も画面に収める
+      const w = Math.floor(Math.min(avail, 460, (window.innerHeight - 300) / HEIGHT));
       setSize({ w, h: Math.round(w * HEIGHT) });
     };
     fit();
@@ -902,26 +904,6 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<TiltSt
         )}
       </div>
 
-      <div className="tl-top">
-        <span className="tl-status">{status}</span>
-        <span className="tl-course">{courseSpec(state.courseId).label}</span>
-      </div>
-
-      {n > 1 && (
-        <ol className="tl-players">
-          {state.names.map((nm, i) => (
-            <li
-              key={i}
-              className={(i === me ? "is-me" : "") + (state.winner?.seat === i ? " is-win" : "")}
-              style={{ background: colorsRef.current[i % COLORS.length] }}
-            >
-              {nm}
-              <small>{!started ? (state.ready[i] ? "OK" : "…") : state.winner?.seat === i ? "ゴール" : lapOf(i)}</small>
-            </li>
-          ))}
-        </ol>
-      )}
-
       <div className="tl-foot">
         {started && !sensorWorks ? (
           <>
@@ -941,6 +923,18 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<TiltSt
           </>
         ) : null}
       </div>
+
+      {/* 盤の下の遊ぶ人の欄（共通）：みんなの準備・周回と、自分の状態。終わると同じ枠に結果が出る */}
+      <PlayerInfo
+        labels={playerLabels}
+        myPlayer={myPlayer}
+        turn={-1}
+        notes={state.names.map((_, i) => (!started ? (state.ready[i] ? "OK" : "準備中") : state.winner?.seat === i ? "ゴール" : lapOf(i)))}
+        status={status}
+        hint={courseSpec(state.courseId).label}
+        canResign={false}
+        onResign={() => undefined}
+      />
     </div>
   );
 }

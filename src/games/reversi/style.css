@@ -1,24 +1,8 @@
 /* ---- リバーシの盤：緑の盤に黒と白の石 ---- */
 .reversi { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
-.rv-bar {
-  flex: none;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  height: 64px;
-  padding: 6px 12px;
-  border-radius: 16px;
-  border: 3px solid transparent;
-  background: rgba(255, 255, 255, 0.7);
-}
-.rv-bar.active { border-color: var(--ink); background: #fff6d6; }
-.rv-bar.waiting { opacity: 0.6; }
-.rv-bar > .rv-stone { flex: none; width: 34px; height: 34px; }
-.rv-label { flex: 1; min-width: 0; display: grid; line-height: 1.25; color: var(--ink-dim); }
-.rv-label strong { font-family: var(--display); font-weight: 400; font-size: 1.05rem; color: var(--ink); }
-.rv-label span { font-size: 0.75rem; }
-.rv-bar.active .rv-label strong { font-size: 1.3rem; }
-.rv-count { flex: none; font-family: var(--display); font-size: 1.6rem; line-height: 1; min-width: 1.6em; text-align: right; }
+/* 遊ぶ人の欄（共通の PlayerInfo）の色の丸を、その席の石の色にする（黒＝席0、白＝席1） */
+.reversi .player-chip.seat-c0 .seat-dot, .reversi .my-bar-waiting.seat-c0 .seat-dot { background: radial-gradient(circle at 35% 30%, #5a5f6e, #15171c 70%); }
+.reversi .player-chip.seat-c1 .seat-dot, .reversi .my-bar-waiting.seat-c1 .seat-dot { background: radial-gradient(circle at 35% 30%, #ffffff, #e2e2dc 70%); box-shadow: inset 0 0 0 1px #b9b9b0; }
 
 .rv-grid {
   /* 8列×8段：残りの幅と高さの小さい方に合わせた正方形 */

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { ResignButton } from "./ResignButton";
+import { useResultSlot } from "./resultSlot";
 import { useSeatNames } from "./seatNames";
 
 /**
@@ -29,6 +30,11 @@ export interface PlayerPanelProps {
   notes?: (string | undefined)[];
   /** 自分の欄に出す案内（任意。例：「線を1本引けます」） */
   hint?: ReactNode;
+  /**
+   * 番の案内の代わりに出す文（任意。番のないゲーム用。例：ころころレースの「1/3周 12.3秒」）。
+   * あれば欄の大きな字はこれになり、hint はいつもその下に出る
+   */
+  status?: ReactNode;
   /** 降参ボタンを出すか（勝負がついたあと・操作できない間は false） */
   canResign: boolean;
   onResign: () => void;
@@ -41,7 +47,7 @@ export function othersInTurnOrder(count: number, me: number | null): number[] {
 }
 
 /** みんなの札：自分が先頭、そのあと自分の次の席から番の順。名前で出す */
-export function PlayerChips({ labels, myPlayer, turn, scores, unit, actors, notes }: Omit<PlayerPanelProps, "hint" | "canResign" | "onResign">) {
+export function PlayerChips({ labels, myPlayer, turn, scores, unit, actors, notes }: Omit<PlayerPanelProps, "hint" | "status" | "canResign" | "onResign">) {
   const names = useSeatNames(labels);
   const active = (s: number) => (actors ? actors.includes(s) : turn === s);
   const tag = actors ? "考え中" : "今の番";
@@ -68,9 +74,20 @@ export function PlayerChips({ labels, myPlayer, turn, scores, unit, actors, note
 }
 
 /** 番の案内と降参ボタンの欄（点数やメモは PlayerChips の自分の札に出る） */
-export function MyBar({ labels, myPlayer, turn, actors, hint, canResign, onResign }: PlayerPanelProps) {
+export function MyBar({ labels, myPlayer, turn, actors, hint, status, canResign, onResign }: PlayerPanelProps) {
   const names = useSeatNames(labels);
   if (myPlayer === null) return null;
+  if (status !== undefined) {
+    return (
+      <div className={`my-bar seat-c${myPlayer}`}>
+        <span className="my-bar-label" aria-live="polite">
+          <strong>{status}</strong>
+          {hint && <span>{hint}</span>}
+        </span>
+        {canResign && <ResignButton onResign={onResign} />}
+      </div>
+    );
+  }
   const myTurn = actors ? actors.includes(myPlayer) : turn === myPlayer;
   // 待っている間は、だれの番かをその人の色の丸つきで出す
   const waiting = actors ? (
@@ -95,12 +112,14 @@ export function MyBar({ labels, myPlayer, turn, actors, hint, canResign, onResig
   );
 }
 
-/** 盤の下にまとめる、遊ぶ人の欄（みんなの札＋番の案内と降参） */
+/** 盤の下にまとめる、遊ぶ人の欄（みんなの札＋番の案内と降参）。ゲームが終わると、番の案内の欄が結果になる（札は最後の点数のまま残る） */
 export function PlayerInfo(props: PlayerPanelProps) {
+  const result = useResultSlot();
   return (
-    <div className="player-info">
-      <PlayerChips {...props} />
-      <MyBar {...props} />
+    <div className={"player-info" + (result ? " has-result" : "")}>
+      {/* 終わったら（降参で終わったときも）、だれの番でもない */}
+      <PlayerChips {...props} {...(result ? { turn: -1, actors: undefined } : {})} />
+      {result ?? <MyBar {...props} />}
     </div>
   );
 }

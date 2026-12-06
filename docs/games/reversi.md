@@ -46,3 +46,7 @@ Family Game Box's second game. Shared spec (rooms, connection, screen flow): [..
 - Evaluation: per-cell values (corners high, cells next to corners low — no longer low once that corner is taken) and mobility
 - For speed, the CPU searches on a lightweight board (an array of 64 numbers). Tests confirm its rules match the engine
 - Among equally good moves, it chooses by seed (made from the game seed and move count)
+
+## Screen
+
+- Board on top (not rotated); under it the shared player info (`PlayerInfo`): both chips with stone counts (the dot is the stone color; "置けないのでパス" as a note when passing), the turn bar and resign. The result appears in the same frame
