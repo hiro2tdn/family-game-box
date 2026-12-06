@@ -26,7 +26,7 @@ test("2人で同じ部屋に入り、一緒に始めて、そろってゲーム�
   await openSelectedGame(a);
   await startButton(a).click();
   for (const p of [a, b]) {
-    await expect(p.locator(".play-menu").getByText(/あなたは/)).toBeVisible({ timeout: 30_000 });
+    await expect(p.locator(".play-menu").getByText("ゲーム選択に戻る")).toBeVisible({ timeout: 30_000 });
   }
 
   // 「ゲーム選択に戻る」で、2人ともゲーム選択に戻る
