@@ -1309,7 +1309,7 @@ function InviteButtons({ code, compact }: { code: string; compact?: boolean }) {
           {compact ? "送る" : "LINE などで送る"}
         </button>
         <button className={"btn btn-quiet" + (compact ? " btn-small" : "")} onClick={copy}>
-          {compact ? (copied ? "済み" : "コピー") : copied ? "コピーしました" : "リンクをコピー"}
+          {compact ? "コピー" : copied ? "コピーしました" : "リンクをコピー"}
         </button>
       </div>
     </div>
