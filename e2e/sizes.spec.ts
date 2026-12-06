@@ -130,6 +130,9 @@ CATEGORIES.forEach((category, c) => {
             for (const c of compare(before, await measureAll(page))) found.add(c);
           }
           for (const c of found) problems.push(`${name}：${c}`);
+          // 最後の操作でゲームが決まっていたら、結果が出るのを待つ（「やめる？」を確かめている間に結果に変わると、
+          // 下のメニューのボタンが入れかわって「はい」のつもりが別のボタンを押してしまう）
+          await page.waitForTimeout(1000);
           await backToSelect(page);
           await backToList(page);
         });

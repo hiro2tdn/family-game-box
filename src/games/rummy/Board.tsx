@@ -27,19 +27,18 @@ export function Board(props: BoardProps<RummyState, RummyAction>) {
             <PlayingCard card={null} small label="捨て札" />
           )}
         </div>
-        <div style={{ display: "grid", gap: 2, marginTop: 6 }}>
-          {s.melds.map((ms, i) =>
-            ms.length ? (
-              <div key={i} className={`seat-c${i}`} style={{ display: "flex", flexWrap: "wrap", gap: 4, alignItems: "center" }}>
-                <span className="seat-dot" style={{ display: "inline-block", width: 9, height: 9 }} />
-                {ms.map((m, k) => (
-                  <span key={k} style={{ background: "#fff", borderRadius: 4, padding: "0 4px", fontSize: "0.72rem", fontWeight: 700 }}>
-                    {m.map((id) => cardOf(id).rank).join("・")}
-                  </span>
-                ))}
-              </div>
-            ) : null,
-          )}
+        {/* 出した組：席ごとに1行（まだ出していない席の行も場所を取っておき、出しても台の大きさが変わらない。長くなったら横にスクロール） */}
+        <div style={{ display: "grid", gridTemplateRows: `repeat(${s.melds.length}, 18px)`, gap: 2, marginTop: 6, width: "100%" }}>
+          {s.melds.map((ms, i) => (
+            <div key={i} className={`seat-c${i}`} style={{ display: "flex", gap: 4, alignItems: "center", overflowX: "auto", whiteSpace: "nowrap", visibility: ms.length ? "visible" : "hidden" }}>
+              <span className="seat-dot" style={{ display: "inline-block", flex: "none", width: 9, height: 9 }} />
+              {ms.map((m, k) => (
+                <span key={k} style={{ flex: "none", background: "#fff", borderRadius: 4, padding: "0 4px", fontSize: "0.72rem", fontWeight: 700 }}>
+                  {m.map((id) => cardOf(id).rank).join("・")}
+                </span>
+              ))}
+            </div>
+          ))}
         </div>
       </div>
       {me !== null && (
