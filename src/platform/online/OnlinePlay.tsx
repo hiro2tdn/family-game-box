@@ -74,7 +74,8 @@ export interface OnlineSave {
 interface Props {
   code: string;
   token: string | null;
-  initialMatch: Match | null;
+  /** 保存してあったゲーム（確かめる前のまま。この端末で再現できるときだけ続きから遊ぶ） */
+  initialMatch: unknown;
   /** 保存（リロード後に再開するため） */
   onSave: (save: OnlineSave) => void;
   /** トップへ戻る */
@@ -113,10 +114,11 @@ export function OnlinePlay(props: Props) {
   const [hubRoster, setHubRoster] = useState<MemberId[]>([]);
   /** 「部屋を出る」で部屋を出た人 */
   const [gone, setGone] = useState<MemberId[]>([]);
-  const [match, setMatchState] = useState<Match | null>(props.initialMatch);
+  const [initialMatch] = useState(() => validMatch(props.initialMatch));
+  const [match, setMatchState] = useState<Match | null>(initialMatch);
   const [lobby, setLobbyState] = useState<Lobby>(() =>
-    props.initialMatch
-      ? { gameId: props.initialMatch.session.gameId, options: props.initialMatch.session.options, hostSeat: "random" }
+    initialMatch
+      ? { gameId: initialMatch.session.gameId, options: initialMatch.session.options, hostSeat: "random" }
       : defaultLobby(),
   );
   /** 人気のゲーム（遊ばれた回数の多い順。今あるゲームだけ。docs/spec.md の 2.8） */
@@ -173,7 +175,7 @@ export function OnlinePlay(props: Props) {
   }, []);
 
   const linkRef = useRef<OnlineLink | null>(null);
-  const matchRef = useRef<Match | null>(props.initialMatch);
+  const matchRef = useRef<Match | null>(initialMatch);
   const lobbyRef = useRef<Lobby>(lobby);
   const tokenRef = useRef<string | null>(props.token);
   const hubRef = useRef<MemberId | null>(null);

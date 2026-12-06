@@ -9,7 +9,7 @@
 ## 使い方
 
 ```bash
-npm install
+npm ci           # package-lock.json のとおりに部品を入れる
 npm run dev      # 画面だけの開発サーバー（/api は動かないので、オンライン対戦は PR のプレビューで確認）
 npm test         # ルールと同期のテスト（Vitest）
 npm run lint     # コードの書き方の確認（ESLint）
