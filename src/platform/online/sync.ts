@@ -50,8 +50,11 @@ export type PeerMessage =
   | { t: "name"; name: string; color?: number }
   /** ゲーム選択を変えた。みんなの画面にも反映する */
   | { t: "lobby"; lobby: Lobby }
-  /** この設定でゲームを始める */
-  | { t: "start"; match: Match }
+  /**
+   * この設定でゲームを始める。restartOf はゲームの途中で「やり直す」を押したときの、やり直す前のゲームの seed
+   * （中継役は、そのゲームの途中でも受け入れる）。by は押した人（中継役が中継するときにつける）
+   */
+  | { t: "start"; match: Match; restartOf?: number; by?: MemberId }
   /** 履歴の index 番目に entry を追加した。seed はどのゲームの履歴か（前の版は送らないので任意） */
   | { t: "entry"; index: number; entry: LogEntry; seed?: number }
   /** ゲーム全体を送り直す（再接続時・食い違い時） */

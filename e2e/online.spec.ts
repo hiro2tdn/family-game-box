@@ -29,6 +29,15 @@ test("2人で同じ部屋に入り、一緒に始めて、そろってゲーム�
     await expect(p.locator(".play-menu").getByText("ゲーム選択に戻る")).toBeVisible({ timeout: 30_000 });
   }
 
+  // ゲームの途中で「やり直す」→「はい」で、2人とも同じゲームを最初から。押していない人には、誰がやり直したかが出る
+  await expectFitsWidth(b, "ゲーム中の下のメニュー");
+  if (process.env.SHOT) await b.screenshot({ path: process.env.SHOT + "/playing.png" });
+  await b.locator(".play-menu").getByRole("button", { name: "やり直す" }).click();
+  await expect(b.locator(".play-menu")).toContainText("最初からやり直す？");
+  await b.locator(".play-menu").getByRole("button", { name: "はい", exact: true }).click();
+  await expect(a.getByRole("alert")).toContainText("はなこがゲームをやり直しました", { timeout: 30_000 });
+  for (const p of [a, b]) await expect(p.locator(".play-menu").getByRole("button", { name: "やり直す" })).toBeVisible();
+
   // 「ゲーム選択に戻る」で、2人ともゲーム選択に戻る
   await backToSelect(a);
   await expect(b.getByRole("button", { name: "次へ", exact: true })).toBeVisible({ timeout: 30_000 });
@@ -75,12 +84,17 @@ test("2人で遊んで降参すると、盤の下に結果が出て、そろっ�
   // 結果は閉じると1行になり、また開ける（盤の大きさはそのまま）
   await a.getByRole("button", { name: "結果を閉じる" }).click();
   await expect(a.getByRole("button", { name: "結果を開く" })).toBeVisible();
-  await expect(a.getByRole("region", { name: "結果" }).getByRole("button", { name: /もう一度/ })).toBeVisible();
+  // 「もう一度」は結果の欄ではなく、下のメニューの右（左の「ゲーム選択に戻る」と並ぶ）
+  await expect(a.locator(".play-menu").getByRole("button", { name: /もう一度/ })).toBeVisible();
+  await expect(a.locator(".play-menu").getByText("ゲーム選択に戻る")).toBeVisible();
   expect(await boardBox(a)).toEqual(before);
   await a.getByRole("button", { name: "結果を開く" }).click();
   await expect(a.getByRole("button", { name: "結果を閉じる" })).toBeVisible();
 
-  for (const p of [a, b]) await p.getByRole("region", { name: "結果" }).getByRole("button", { name: /もう一度/ }).click();
+  await a.locator(".play-menu").getByRole("button", { name: /もう一度/ }).click();
+  await expect(a.locator(".play-menu").getByRole("button", { name: /待っています 1\/2/ })).toBeVisible();
+  await expectFitsWidth(a, "もう一度を押した後");
+  await b.locator(".play-menu").getByRole("button", { name: /もう一度/ }).click();
   for (const p of [a, b]) await expect(p.getByRole("region", { name: "結果" })).toHaveCount(0, { timeout: 30_000 });
 
   expect([...errorsA, ...errorsB]).toEqual([]);

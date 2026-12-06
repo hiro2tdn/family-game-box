@@ -148,7 +148,7 @@ export function OnlinePlay(props: Props) {
   const [pickView, setPickView] = useState<"list" | "detail">("list");
   const [message, setMessage] = useState<string | null>(null);
   /** 下のメニューで確かめている操作（部屋を出る／ゲームの途中でゲーム選択に戻る） */
-  const [confirm, setConfirm] = useState<"exit" | "quit" | null>(null);
+  const [confirm, setConfirm] = useState<"exit" | "quit" | "restart" | null>(null);
   /** ゲーム中に「遊び方」を開いているゲーム（シード）。別のゲームになったら閉じる */
   const [guideSeed, setGuideSeed] = useState<number | null>(null);
   const [lostAt, setLostAt] = useState<number | null>(null);
@@ -332,14 +332,23 @@ export function OnlinePlay(props: Props) {
         case "start": {
           const m = validMatch(msg.match);
           if (!m) return;
-          if (host && cur && !replay(findGame(cur.session.gameId)!, cur.session).result && cur.session.seed !== m.session.seed) {
+          const restart = typeof msg.restartOf === "number" && msg.restartOf === cur?.session.seed;
+          if (
+            host &&
+            cur &&
+            !restart &&
+            !replay(findGame(cur.session.gameId)!, cur.session).result &&
+            cur.session.seed !== m.session.seed
+          ) {
             // 中継役がすでに別のゲームを始めていたら、中継役のゲームにそろえる
             link.send({ t: "sync", match: cur }, from);
             return;
           }
-          // 画面がゲーム中に切り替わるので、お知らせは出さない
+          // 画面がゲーム中に切り替わるので、お知らせは出さない。ゲームの途中のやり直しだけは、誰がやり直したかを伝える
+          const by = host ? from : msg.by;
+          if (restart && typeof by === "number") toast(`${displayName(namesRef.current, by)}がゲームをやり直しました`);
           setMatch(m);
-          if (host) share({ t: "start", match: m }, from);
+          if (host) share(restart ? { t: "start", match: m, restartOf: msg.restartOf, by } : { t: "start", match: m }, from);
           break;
         }
         case "setup": {
@@ -650,7 +659,7 @@ export function OnlinePlay(props: Props) {
   };
 
   /** 今部屋にいる人でゲームを始める（みんなの画面もゲームに切り替わる）。cpus は入れる CPU の数（席の数を選べるゲームだけ） */
-  const startMatch = (g: AnyGameModule, options: unknown, cpus?: number) => {
+  const startMatch = (g: AnyGameModule, options: unknown, cpus?: number, restartOf?: number) => {
     if (!online || !fitsPlayers(g, roster.length)) return;
     const seatCount = seatCountFor(g, roster.length, cpus);
     const seed = Math.floor(Math.random() * 0x7fffffff);
@@ -663,7 +672,7 @@ export function OnlinePlay(props: Props) {
       ? seatNames(seats, seats.map((_, m) => nameOfMember(m)), seatCount).map((n, s) => n || COLOR_NAMES[colors[s]])
       : undefined;
     const m: Match = { session: makeSession(g.id, options, seed, seatCount, names), seats, colors };
-    share({ t: "start", match: m });
+    share(restartOf === undefined ? { t: "start", match: m } : { t: "start", match: m, restartOf });
     // 遊ばれた回数を数える（始めた人だけが知らせる。一人で遊ぶときは数えない）
     if (roster.length >= MIN_HUMANS) reportPlay({ id: playId(props.code, seed), game: g.id, humans: roster.length, cpus: cpuSeatsOf(m).length });
     setConfirm(null);
@@ -698,7 +707,17 @@ export function OnlinePlay(props: Props) {
     else if (!back.disabled) back.run();
   };
 
-  /** 下のメニュー。左に「‹」の戻るボタン、右に進むボタン（forward。ゲーム選択の「次へ」「始める」）か、部屋コードと自分の席 */
+  /** ゲームの途中で、同じゲーム・同じ設定で最初からやり直す（確かめてから。みんなの画面もやり直しになる） */
+  const restartMatch = () => {
+    setConfirm(null);
+    const g = match ? findGame(match.session.gameId) : undefined;
+    if (match && g && canQuit) startMatch(g, match.session.options, cpuSeatsOf(match).length, match.session.seed);
+  };
+
+  /**
+   * 下のメニュー。左に「‹」の戻るボタン、右に進むボタン（forward。ゲーム選択の「次へ」「始める」、ゲーム中の「やり直す」、
+   * ゲームのあとの「もう一度」）。ゲーム中は進むボタンのすぐ左に「？」（遊び方）
+   */
   const menuBar = (forward?: ReactNode) => (
     <div className="play-menu">
       {confirm === "exit" && !canQuit ? (
@@ -713,13 +732,19 @@ export function OnlinePlay(props: Props) {
           <button className="btn btn-danger btn-small" onClick={() => backToSetup(true)} disabled={!online}>はい</button>
           <button className="btn btn-quiet btn-small" onClick={() => setConfirm(null)}>いいえ</button>
         </>
+      ) : confirm === "restart" && canQuit ? (
+        <>
+          <span>最初からやり直す？</span>
+          <button className="btn btn-danger btn-small" onClick={restartMatch} disabled={!online}>はい</button>
+          <button className="btn btn-quiet btn-small" onClick={() => setConfirm(null)}>いいえ</button>
+        </>
       ) : (
         <>
           <button className="btn-text menu-back" onClick={back.run} disabled={back.disabled}>
             <span aria-hidden="true">‹ </span>
             {back.label}
           </button>
-          {match && game && mySeat !== null && !forward && (
+          {match && game && mySeat !== null && (
             <button
               type="button"
               className="btn-text menu-guide"
@@ -731,11 +756,7 @@ export function OnlinePlay(props: Props) {
               ？
             </button>
           )}
-          {forward ?? (
-            <span className="online-status">
-              <span>部屋 {props.code}</span>
-            </span>
-          )}
+          {forward}
         </>
       )}
     </div>
@@ -1061,6 +1082,12 @@ export function OnlinePlay(props: Props) {
       ))}
     </div>
   );
+  /** ゲームの途中の「やり直す」（同じゲームを最初から。押すと確かめる） */
+  const restartButton = (
+    <button type="button" className="btn btn-quiet menu-forward menu-again" onClick={() => setConfirm("restart")} disabled={!canRematch}>
+      やり直す
+    </button>
+  );
   /** その人の最後のスタンプ */
   const lastStamp = (m: MemberId) => [...stamps].reverse().find((x) => x.by === m);
 
@@ -1068,7 +1095,7 @@ export function OnlinePlay(props: Props) {
   /** 結果の見出しの色（2席のゲームだけ席の色。3席以上は席の色が2つにおさまらないので付けない） */
   const resultColor = (s: number | null) => (s === null || playerCount(match.session) !== 2 ? "" : ` result-p${s}`);
 
-  /** 結果（勝ち負け・もう一度したい人・スタンプ・「もう一度」）。盤の下の遊ぶ人の欄と同じ枠に出す */
+  /** 結果（勝ち負け・もう一度したい人・スタンプ）。盤の下の遊ぶ人の欄と同じ枠に出す */
   /** 結果の見出し（「あなたの勝ち」など） */
   const resultTitle = result ? (
     result.winners ? (
@@ -1079,14 +1106,15 @@ export function OnlinePlay(props: Props) {
       </p>
     )
   ) : null;
-  const againButton = (small: boolean) => (
-    <button className={"btn btn-primary" + (small ? " btn-small" : "")} onClick={rematch} disabled={!canRematch || iWantAgain}>
+  /** 「もう一度」は、ゲーム選択の「次へ」「始める」と同じく、下のメニューの右（左の「‹ ゲーム選択に戻る」と並べて、続けるかやめるかを選ぶ） */
+  const againButton = (
+    <button type="button" className="btn btn-primary menu-forward menu-again" onClick={rematch} disabled={!canRematch || iWantAgain}>
       {againLabel}
     </button>
   );
   /**
-   * 結果（勝ち負け・もう一度したい人・スタンプ・「もう一度」）。盤の下の遊ぶ人の欄の位置から上に重ねて出す。
-   * 閉じると欄と同じ高さの1行（見出しと「もう一度」）になって、盤が全部見える
+   * 結果（勝ち負け・もう一度したい人・スタンプ）。盤の下の遊ぶ人の欄の位置から上に重ねて出す。
+   * 閉じると欄と同じ高さの1行（見出しだけ）になって、盤が全部見える。「もう一度」は下のメニューの右
    */
   const resultPanel =
     result && !ended && resultReady ? (
@@ -1134,12 +1162,10 @@ export function OnlinePlay(props: Props) {
           )}
           {againTotal > 1 && <p className="again-note">みんなが「もう一度」を押すと始まります</p>}
           {againTotal > 1 && stampPicker}
-          <div className="button-row">{againButton(false)}</div>
         </div>
       ) : (
         <div className="result-panel is-closed" role="region" aria-label="結果">
           {resultTitle}
-          {againButton(true)}
           <button type="button" className="result-toggle" onClick={() => setResultOpen(true)} aria-label="結果を開く" title="開く">
             ︿
           </button>
@@ -1209,7 +1235,7 @@ export function OnlinePlay(props: Props) {
           </div>
         )}
       </div>
-      {menu}
+      {menuBar(resultPanel ? againButton : canQuit ? restartButton : undefined)}
     </section>
   );
 }
