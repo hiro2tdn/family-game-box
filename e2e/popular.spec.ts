@@ -18,8 +18,25 @@ test("種類の中は遊ばれた回数の多い順で、そこからゲーム�
   await expect(categoryTab(page, "人気")).toHaveCount(0);
   await categoryTab(page, "2人で対戦").click();
   await expect(gameTiles(page).first()).toContainText("リバーシ");
-  // 遊ばれた回数も、人数の前に出る
-  await expect(gameTiles(page).first().locator(".game-tile-note")).toHaveText(/^\d+回・2人用$/);
+  // 遊ばれた回数はボタンの左下に出て、人数の文字は他のボタンと同じ位置のまま
+  const first = gameTiles(page).first();
+  await expect(first.locator(".game-tile-plays")).toHaveText(/^\d+回$/);
+  await expect(first.locator(".game-tile-note")).toHaveText("2人用");
+  expect(
+    await first.evaluate((t) => {
+      const b = t.getBoundingClientRect();
+      const m = t.querySelector(".game-tile-plays")!.getBoundingClientRect();
+      return [Math.round(m.left - b.left), Math.round(b.bottom - m.bottom)];
+    }),
+  ).toEqual([9 + 3, 7 + 3]);
+  const notePos = await gameTiles(page).evaluateAll((ts) =>
+    ts.map((t) => {
+      const b = t.getBoundingClientRect();
+      const n = t.querySelector(".game-tile-note")!.getBoundingClientRect();
+      return Math.round(n.top - b.top);
+    }),
+  );
+  expect(new Set(notePos).size).toBe(1);
   await gameTiles(page).filter({ hasText: "リバーシ" }).click();
   // 選んだら、一覧のまま下にゲームの名前と説明が出る
   await expect(page.locator(".lobby-dock-label")).toContainText("リバーシ");
