@@ -830,28 +830,28 @@ export function OnlinePlay(props: Props) {
             {colorChoices}
           </div>
         )}
-        <div className="lobby-who">
-          <div className="lobby-section">
+        <div className="lobby-section lobby-who">
+          {/* 見出しの行：左に「部屋にいる人」、右に小さく部屋コード（大事ではないので）と招待のボタン（ゲームの一覧のときだけ）。1行に並べる */}
+          <div className="lobby-who-head">
             <p className="lobby-label">部屋にいる人{online ? `（${roster.length}人）` : ""}</p>
-            {online ? (
-              <ul className="member-list member-chips" aria-label="部屋にいる人">
-                {roster.map((m) => (
-                  <li key={m} className={"member-chip" + (m === me ? " is-me" : "")}>
-                    <span className="member-dot" style={dotStyle(colorOfMember(m))} aria-hidden />
-                    <span className="member-chip-name">{nameOfMember(m)}</span>
-                    {m === me && <small>あなた</small>}
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="online-text">{everConnected && reconnecting ? reconnecting : "部屋の人とつないでいます…"}</p>
-            )}
+            <div className="lobby-invite">
+              <span className="lobby-room">部屋 {props.code}</span>
+              {withInvite && <InviteButtons code={props.code} compact />}
+            </div>
           </div>
-          {/* 右：小さく部屋コード（大事ではないので）と、その下に招待のボタン（ゲームの一覧のときだけ） */}
-          <div className="lobby-invite">
-            <span className="lobby-room">部屋 {props.code}</span>
-            {withInvite && <InviteButtons code={props.code} compact />}
-          </div>
+          {online ? (
+            <ul className="member-list member-chips" aria-label="部屋にいる人">
+              {roster.map((m) => (
+                <li key={m} className={"member-chip" + (m === me ? " is-me" : "")}>
+                  <span className="member-dot" style={dotStyle(colorOfMember(m))} aria-hidden />
+                  <span className="member-chip-name">{nameOfMember(m)}</span>
+                  {m === me && <small>あなた</small>}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="online-text">{everConnected && reconnecting ? reconnecting : "部屋の人とつないでいます…"}</p>
+          )}
         </div>
       </div>
     );
