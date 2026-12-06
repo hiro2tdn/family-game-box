@@ -327,7 +327,7 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 .again-list { display: flex; flex-direction: column; gap: 4px; margin: -6px 0 12px; padding: 0; list-style: none; font-size: 0.85rem; text-align: left; }
 .again-list li { display: flex; align-items: center; gap: 6px; min-height: 34px; padding: 4px 10px; border-radius: 10px; background: rgba(38, 50, 79, 0.06); }
 .again-list li.is-yes { background: #e3f4e1; }
-.again-list .member-dot, .again-chips .member-dot { flex: none; width: 12px; height: 12px; border-width: 1.5px; align-self: center; }
+.again-list .member-dot { flex: none; width: 12px; height: 12px; border-width: 1.5px; align-self: center; }
 .again-name { font-weight: 700; min-width: 3.5em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .again-state { flex: none; color: var(--ink-dim); font-weight: 700; }
 .again-list li.is-yes .again-state { color: #2f7a3b; }
@@ -362,21 +362,24 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 /* 結果を小さくしたとき：盤の下の帯（盤に重ねない） */
 .result-bar {
   flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  padding: 6px 8px 6px 14px; border-radius: 16px; background: var(--surface); border: 2px solid var(--ink);
+  padding: 6px 8px 8px; border-radius: 16px; background: var(--surface); border: 2px solid var(--ink);
   animation: appear 200ms ease-out;
 }
 .result-bar-title {
-  display: inline-flex; align-items: baseline; gap: 8px; padding: 4px 0; border: 0; background: none;
+  flex-basis: 100%; min-width: 0; margin: 0; padding: 2px 6px 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   font-family: var(--display); font-size: 1.15rem; color: var(--ink);
 }
-.result-bar-more { font-family: var(--body); font-size: 0.78rem; font-weight: 700; color: var(--ink-dim); }
+/* 結果の画面と同じく、下に「結果に戻る」と「もう一度」を並べる */
+.result-bar-buttons { flex-basis: 100%; display: flex; gap: 8px; }
+.result-bar-buttons .btn { flex: 1; padding: 0 12px; white-space: nowrap; }
+.result-bar-buttons .btn-primary { flex: 1.5; }
+.result-bar-buttons .btn-quiet { border-color: var(--ink); }
 /* 小さくした帯にも、もう一度したい人とスタンプを出す */
-.result-bar { flex-wrap: wrap; }
+.result-bar { flex-wrap: wrap; row-gap: 6px; }
 .again-note { margin: -6px 0 10px; font-size: 0.75rem; color: var(--ink-dim); }
-.again-chips { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 0; list-style: none; font-size: 0.75rem; font-weight: 700; }
-.again-chips li { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; background: rgba(38, 50, 79, 0.08); }
-.again-chips li.is-yes { background: #e3f4e1; color: #2f7a3b; }
-.again-chips small { font-size: 0.7rem; }
+/* 帯の中の「もう一度」の欄：結果の画面と同じ並び（スタンプもその人の行に出す）を、少し詰めて */
+.again-list-small { flex-basis: 100%; gap: 3px; margin: 0; font-size: 0.8rem; }
+.again-list-small li { min-height: 30px; padding: 2px 8px; }
 .stamp-picker-small { flex-basis: 100%; display: flex; gap: 4px; margin: 0; overflow-x: auto; }
 .stamp-picker-small .stamp-btn { flex: none; flex-direction: row; gap: 3px; padding: 3px 8px 3px 4px; font-size: 0.68rem; border-width: 1.5px; }
 .stamp-picker-small .stamp-btn img { width: 20px; height: 20px; }

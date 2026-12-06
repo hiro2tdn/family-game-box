@@ -1061,6 +1061,29 @@ export function OnlinePlay(props: Props) {
   /** 結果の見出しの色（2席のゲームだけ席の色。3席以上は席の色が2つにおさまらないので付けない） */
   const resultColor = (s: number | null) => (s === null || playerCount(match.session) !== 2 ? "" : ` result-p${s}`);
 
+  /** もう一度したい人の欄。その人の行に、最後に送ったスタンプを出す（結果の画面と、小さくした帯の両方で使う） */
+  const againList = (small: boolean) => (
+    <ul className={"again-list" + (small ? " again-list-small" : "")} aria-label="もう一度したい人">
+      {againPlayers.map((m) => {
+        const yes = voted(m);
+        const st = lastStamp(m);
+        return (
+          <li key={m} className={yes ? "is-yes" : ""}>
+            <span className="member-dot" style={dotStyle(colorOfMember(m))} aria-hidden />
+            <span className="again-name">{m === me ? "あなた" : nameOf(m)}</span>
+            <span className="again-state">{yes ? "もう一度！" : "まだ"}</span>
+            {st && (
+              <span key={st.key} className="again-stamp">
+                <img src={STAMP_ICONS[STAMPS[st.stamp].icon]} alt="" />
+                {STAMPS[st.stamp].text}
+              </span>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  );
+
   return (
     <section className="play">
       <div className="play-board" style={seatColorStyle(match.colors)}>
@@ -1096,27 +1119,7 @@ export function OnlinePlay(props: Props) {
                 ))}
               </ul>
             )}
-            {againPlayers.length > 1 && (
-              <ul className="again-list" aria-label="もう一度したい人">
-                {againPlayers.map((m) => {
-                  const yes = voted(m);
-                  const st = lastStamp(m);
-                  return (
-                    <li key={m} className={yes ? "is-yes" : ""}>
-                      <span className="member-dot" style={dotStyle(colorOfMember(m))} aria-hidden />
-                      <span className="again-name">{m === me ? "あなた" : nameOf(m)}</span>
-                      <span className="again-state">{yes ? "もう一度！" : "まだ"}</span>
-                      {st && (
-                        <span key={st.key} className="again-stamp">
-                          <img src={STAMP_ICONS[STAMPS[st.stamp].icon]} alt="" />
-                          {STAMPS[st.stamp].text}
-                        </span>
-                      )}
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
+            {againPlayers.length > 1 && againList(false)}
             {againPlayers.length > 1 && <p className="again-note">みんなが「もう一度」を押すと、次のゲームが始まります</p>}
             {againPlayers.length > 1 && stampPicker(false)}
             <div className="button-row">
@@ -1158,8 +1161,8 @@ export function OnlinePlay(props: Props) {
           </div>
         )}
 
-        {/* 結果の画面が開いているときは、スタンプは「もう一度」の欄のその人の行に出す（吹き出しで欄を隠さない） */}
-        {!(result && !ended && resultReady && resultOpen && againPlayers.length > 1) && (
+        {/* 結果が出ているとき（結果の画面も、小さくした帯も）は、スタンプは「もう一度」の欄のその人の行に出す（吹き出しで盤を隠さない） */}
+        {!(result && !ended && resultReady && againPlayers.length > 1) && (
           <StampBubbles stamps={stamps} nameOf={(m) => (m === me ? "あなた" : nameOf(m))} colorOf={colorOfMember} />
         )}
 
@@ -1171,25 +1174,19 @@ export function OnlinePlay(props: Props) {
       </div>
       {result && !ended && resultReady && !resultOpen && (
         <div className="result-bar" role="status">
-          <button type="button" className="result-bar-title" onClick={() => setResultOpen(true)}>
+          <p className="result-bar-title">
             {result.winners ? (won ? "あなたの勝ち" : "あなたの負け") : result.winner === null ? "引き分け" : won ? "あなたの勝ち" : `${labels[result.winner]}の勝ち`}
-            <span className="result-bar-more">結果 ›</span>
-          </button>
-          <button className="btn btn-primary btn-small" onClick={rematch} disabled={!canRematch || iWantAgain}>
-            {againLabel}
-          </button>
-          {againPlayers.length > 1 && (
-            <ul className="again-chips" aria-label="もう一度したい人">
-              {againPlayers.map((m) => (
-                <li key={m} className={voted(m) ? "is-yes" : ""}>
-                  <span className="member-dot" style={dotStyle(colorOfMember(m))} aria-hidden />
-                  {m === me ? "あなた" : nameOf(m)}
-                  <small>{voted(m) ? "もう一度！" : "まだ"}</small>
-                </li>
-              ))}
-            </ul>
-          )}
+          </p>
+          {againPlayers.length > 1 && againList(true)}
           {againPlayers.length > 1 && stampPicker(true)}
+          <div className="result-bar-buttons">
+            <button type="button" className="btn btn-quiet btn-small" onClick={() => setResultOpen(true)}>
+              結果に戻る
+            </button>
+            <button className="btn btn-primary btn-small" onClick={rematch} disabled={!canRematch || iWantAgain}>
+              {againLabel}
+            </button>
+          </div>
         </div>
       )}
       {menu}
