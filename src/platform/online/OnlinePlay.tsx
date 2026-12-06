@@ -146,7 +146,8 @@ export function OnlinePlay(props: Props) {
   }, [lobby.gameId]);
   /** ゲーム選択で見ている画面（自分の画面だけ）：ゲームの一覧／選んだゲームの説明と設定 */
   const [pickView, setPickView] = useState<"list" | "detail">("list");
-  const [message, setMessage] = useState<string | null>(null);
+  /** 短いお知らせ。info は普通のお知らせ（紺色）、そうでなければできない操作のエラー（赤） */
+  const [message, setMessage] = useState<{ text: string; info?: boolean } | null>(null);
   /** 下のメニューで確かめている操作（部屋を出る／ゲームの途中でゲーム選択に戻る） */
   const [confirm, setConfirm] = useState<"exit" | "quit" | "restart" | null>(null);
   /** ゲーム中に「遊び方」を開いているゲーム（シード）。別のゲームになったら閉じる */
@@ -220,8 +221,8 @@ export function OnlinePlay(props: Props) {
   }, []);
 
   const toastTimer = useRef(0);
-  const toast = useCallback((text: string) => {
-    setMessage(text);
+  const toast = useCallback((text: string, info?: boolean) => {
+    setMessage({ text, info });
     // 前のお知らせを消す時計は止める（あとから出したお知らせが、すぐ消えないように）
     window.clearTimeout(toastTimer.current);
     toastTimer.current = window.setTimeout(() => setMessage(null), 2200);
@@ -346,7 +347,7 @@ export function OnlinePlay(props: Props) {
           }
           // 画面がゲーム中に切り替わるので、お知らせは出さない。ゲームの途中のやり直しだけは、誰がやり直したかを伝える
           const by = host ? from : msg.by;
-          if (restart && typeof by === "number") toast(`${displayName(namesRef.current, by)}がゲームをやり直しました`);
+          if (restart && typeof by === "number") toast(`${displayName(namesRef.current, by)}がゲームをやり直しました`, true);
           setMatch(m);
           if (host) share(restart ? { t: "start", match: m, restartOf: msg.restartOf, by } : { t: "start", match: m }, from);
           break;
@@ -982,7 +983,7 @@ export function OnlinePlay(props: Props) {
               </p>
             )}
             {everConnected && online && reconnecting && <p className="online-text">{reconnecting}</p>}
-            {message && <p className="online-text">{message}</p>}
+            {message && <p className="online-text">{message.text}</p>}
           </div>
         )}
         {menuBar(
@@ -1230,8 +1231,8 @@ export function OnlinePlay(props: Props) {
         )}
 
         {message && (
-          <div className="toast" role="alert">
-            <p>{message}</p>
+          <div className={message.info ? "toast toast-info" : "toast"} role={message.info ? "status" : "alert"}>
+            <p>{message.text}</p>
           </div>
         )}
       </div>

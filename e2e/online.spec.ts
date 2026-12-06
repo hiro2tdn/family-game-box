@@ -35,7 +35,7 @@ test("2人で同じ部屋に入り、一緒に始めて、そろってゲーム�
   await b.locator(".play-menu").getByRole("button", { name: "やり直す" }).click();
   await expect(b.locator(".play-menu")).toContainText("最初からやり直す？");
   await b.locator(".play-menu").getByRole("button", { name: "はい", exact: true }).click();
-  await expect(a.getByRole("alert")).toContainText("はなこがゲームをやり直しました", { timeout: 30_000 });
+  await expect(a.locator(".toast-info")).toContainText("はなこがゲームをやり直しました", { timeout: 30_000 });
   for (const p of [a, b]) await expect(p.locator(".play-menu").getByRole("button", { name: "やり直す" })).toBeVisible();
 
   // 「ゲーム選択に戻る」で、2人ともゲーム選択に戻る
