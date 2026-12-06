@@ -128,8 +128,8 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
  * その2：えらんだゲームの説明と設定（下に「始める」をいつも出す）
  */
 .lobby-members { flex: none; display: grid; gap: 6px; padding: 8px 10px 10px; border-radius: 16px; background: rgba(255, 255, 255, 0.7); }
-.lobby-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 8px; }
-.lobby-room { margin-left: auto; padding-right: 2px; font-size: 0.72rem; font-weight: 700; color: var(--ink-dim); white-space: nowrap; }
+.lobby-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.lobby-room { padding-left: 2px; font-size: 0.72rem; font-weight: 700; color: var(--ink-dim); white-space: nowrap; }
 .lobby-foot .invite { width: auto; }
 .lobby-foot .button-row { gap: 6px; flex-wrap: nowrap; }
 .lobby-foot .btn-small { min-height: 30px; padding: 0 9px; font-size: 0.78rem; white-space: nowrap; }
