@@ -345,44 +345,12 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 }
 .stamp-btn img { width: 30px; height: 30px; }
 .stamp-btn:active { transform: scale(0.95); }
-/* 届いたスタンプ：盤の上のほうに少しのあいだ出す。盤に入るだけ並べ、あふれたら古いもの（上）から切れる。結果の画面ではスタンプのボタンの上まで（max-height は画面で決める） */
-.stamp-bubbles {
-  position: absolute; z-index: 12; top: 8px; left: 0; right: 0; max-height: calc(100% - 16px);
-  display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 6px; overflow: hidden; pointer-events: none;
-}
-.stamp-bubble { flex: none; }
-.stamp-bubble {
-  display: flex; align-items: center; gap: 8px; padding: 6px 14px 6px 8px; border-radius: 999px; background: #fff; border: 3px solid var(--ink);
-  box-shadow: 0 4px 10px rgba(38, 50, 79, 0.2); font-weight: 700; animation: appear 250ms ease-out;
-}
-.stamp-bubble img { width: 34px; height: 34px; }
-.stamp-bubble > span { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.2; }
-.stamp-bubble-name { display: inline-flex; align-items: center; gap: 4px; font-size: 0.78rem; }
-.stamp-bubble-name .member-dot { width: 10px; height: 10px; border-width: 1.5px; }
-/* 結果を小さくしたとき：盤の下の帯（盤に重ねない） */
-.result-bar {
-  flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  padding: 6px 8px 8px; border-radius: 16px; background: var(--surface); border: 2px solid var(--ink);
-  animation: appear 200ms ease-out;
-}
-.result-bar-title {
-  flex-basis: 100%; min-width: 0; margin: 0; padding: 2px 6px 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  font-family: var(--display); font-size: 1.15rem; color: var(--ink);
-}
-/* 結果の画面と同じく、下に「結果に戻る」と「もう一度」を並べる */
-.result-bar-buttons { flex-basis: 100%; display: flex; gap: 8px; }
-.result-bar-buttons .btn { flex: 1; padding: 0 12px; white-space: nowrap; }
-.result-bar-buttons .btn-primary { flex: 1.5; }
-.result-bar-buttons .btn-quiet { border-color: var(--ink); }
-/* 小さくした帯にも、もう一度したい人とスタンプを出す */
-.result-bar { flex-wrap: wrap; row-gap: 6px; }
 .again-note { margin: -6px 0 10px; font-size: 0.75rem; color: var(--ink-dim); }
-/* 帯の中の「もう一度」の欄：結果の画面と同じ並び（スタンプもその人の行に出す）を、少し詰めて */
-.again-list-small { flex-basis: 100%; gap: 3px; margin: 0; font-size: 0.8rem; }
-.again-list-small li { min-height: 30px; padding: 2px 8px; }
-.stamp-picker-small { flex-basis: 100%; display: flex; gap: 4px; margin: 0; overflow-x: auto; }
-.stamp-picker-small .stamp-btn { flex: none; flex-direction: row; gap: 3px; padding: 3px 8px 3px 4px; font-size: 0.68rem; border-width: 1.5px; }
-.stamp-picker-small .stamp-btn img { width: 20px; height: 20px; }
+/* 「画面を見る」の間：下のメニューの右に「結果に戻る」と、届いたスタンプ（盤の大きさは変えない） */
+.menu-result { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; }
+.menu-result .btn { padding: 0 14px; white-space: nowrap; }
+.menu-stamp { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: #fff; border: 2.5px solid var(--ink); animation: stamp-pop 400ms ease-out; }
+.menu-stamp img { width: 26px; height: 26px; }
 
 /* 画面の下のメニュー（部屋を出る／ゲーム選択に戻る）。高さ固定で盤をずらさない */
 .play-menu { flex: none; min-height: 40px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 0.9rem; }

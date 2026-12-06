@@ -9,7 +9,7 @@
  * 部屋にいる人が席の数より少ないゲーム（一人で遊ぶときなど）は、空いた席を CPU が受け持つ。
  * CPU の手は中継役の端末が決めて、人の手と同じく履歴に足して送る。
  */
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { STAMP_ICONS } from "../ui/stamps";
 import type { MemberId } from "../../shared/room-protocol";
 import { useBrowserBack } from "../back";
@@ -1041,9 +1041,9 @@ export function OnlinePlay(props: Props) {
     share({ t: "stamp", by: me, stamp });
   };
   const voted = (m: MemberId) => votes.seed === match.session.seed && votes.members.includes(m);
-  /** スタンプのボタン（結果の画面と、小さくした帯の両方で使う） */
-  const stampPicker = (small: boolean) => (
-    <div className={"stamp-picker" + (small ? " stamp-picker-small" : "")} aria-label="スタンプ">
+  /** スタンプのボタン（結果の画面） */
+  const stampPicker = (
+    <div className="stamp-picker" aria-label="スタンプ">
       {STAMPS.map((st, i) => (
         <button key={i} className="stamp-btn" onClick={() => sendStamp(i)} disabled={!online}>
           <img src={STAMP_ICONS[st.icon]} alt="" />
@@ -1058,29 +1058,6 @@ export function OnlinePlay(props: Props) {
   const won = result ? (result.winners ? result.winners.includes(seat) : result.winner === seat) : false;
   /** 結果の見出しの色（2席のゲームだけ席の色。3席以上は席の色が2つにおさまらないので付けない） */
   const resultColor = (s: number | null) => (s === null || playerCount(match.session) !== 2 ? "" : ` result-p${s}`);
-
-  /** もう一度したい人の欄。その人の行に、最後に送ったスタンプを出す（結果の画面と、小さくした帯の両方で使う） */
-  const againList = (small: boolean) => (
-    <ul className={"again-list" + (small ? " again-list-small" : "")} aria-label="もう一度したい人">
-      {againPlayers.map((m) => {
-        const yes = voted(m);
-        const st = lastStamp(m);
-        return (
-          <li key={m} className={yes ? "is-yes" : ""}>
-            <span className="member-dot" style={dotStyle(colorOfMember(m))} aria-hidden />
-            <span className="again-name">{m === me ? "あなた" : nameOf(m)}</span>
-            <span className="again-state">{yes ? "もう一度！" : "まだ"}</span>
-            {st && (
-              <span key={st.key} className="again-stamp">
-                <img src={STAMP_ICONS[STAMPS[st.stamp].icon]} alt="" />
-                {STAMPS[st.stamp].text}
-              </span>
-            )}
-          </li>
-        );
-      })}
-    </ul>
-  );
 
   return (
     <section className="play">
@@ -1117,9 +1094,29 @@ export function OnlinePlay(props: Props) {
                 ))}
               </ul>
             )}
-            {againPlayers.length > 1 && againList(false)}
+            {againPlayers.length > 1 && (
+              <ul className="again-list" aria-label="もう一度したい人">
+                {againPlayers.map((m) => {
+                  const yes = voted(m);
+                  const st = lastStamp(m);
+                  return (
+                    <li key={m} className={yes ? "is-yes" : ""}>
+                      <span className="member-dot" style={dotStyle(colorOfMember(m))} aria-hidden />
+                      <span className="again-name">{m === me ? "あなた" : nameOf(m)}</span>
+                      <span className="again-state">{yes ? "もう一度！" : "まだ"}</span>
+                      {st && (
+                        <span key={st.key} className="again-stamp">
+                          <img src={STAMP_ICONS[STAMPS[st.stamp].icon]} alt="" />
+                          {STAMPS[st.stamp].text}
+                        </span>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
             {againPlayers.length > 1 && <p className="again-note">みんなが「もう一度」を押すと、次のゲームが始まります</p>}
-            {againPlayers.length > 1 && stampPicker(false)}
+            {againPlayers.length > 1 && stampPicker}
             <div className="button-row">
               <button className="btn btn-quiet" onClick={() => setResultOpen(false)}>画面を見る</button>
               <button className="btn btn-primary" onClick={rematch} disabled={!canRematch || iWantAgain}>{againLabel}</button>
@@ -1159,35 +1156,21 @@ export function OnlinePlay(props: Props) {
           </div>
         )}
 
-        {/* 結果が出ているとき（結果の画面も、小さくした帯も）は、スタンプは「もう一度」の欄のその人の行に出す（吹き出しで盤を隠さない） */}
-        {!(result && !ended && resultReady && againPlayers.length > 1) && (
-          <StampBubbles stamps={stamps} nameOf={(m) => (m === me ? "あなた" : nameOf(m))} colorOf={colorOfMember} />
-        )}
-
         {message && (
           <div className="toast" role="alert">
             <p>{message}</p>
           </div>
         )}
       </div>
-      {result && !ended && resultReady && !resultOpen && (
-        <div className="result-bar" role="status">
-          <p className="result-bar-title">
-            {result.winners ? (won ? "あなたの勝ち" : "あなたの負け") : result.winner === null ? "引き分け" : won ? "あなたの勝ち" : `${labels[result.winner]}の勝ち`}
-          </p>
-          {againPlayers.length > 1 && againList(true)}
-          {againPlayers.length > 1 && stampPicker(true)}
-          <div className="result-bar-buttons">
-            <button type="button" className="btn btn-quiet btn-small" onClick={() => setResultOpen(true)}>
-              結果に戻る
-            </button>
-            <button className="btn btn-primary btn-small" onClick={rematch} disabled={!canRematch || iWantAgain}>
-              {againLabel}
-            </button>
-          </div>
-        </div>
-      )}
-      {menu}
+      {result && !ended && resultReady && !resultOpen
+        ? menuBar(
+            // 「画面を見る」の間：盤の大きさは変えず、下のメニューに「結果に戻る」を出す（届いたスタンプはその横に小さく出す）
+            <span className="menu-result">
+              <StampPop stamps={stamps} colorOf={colorOfMember} />
+              <button className="btn btn-primary btn-small" onClick={() => setResultOpen(true)}>結果に戻る</button>
+            </span>,
+          )
+        : menu}
     </section>
   );
 }
@@ -1205,68 +1188,23 @@ function seatColorStyle(colors: number[] | undefined): CSSProperties | undefined
   return style as CSSProperties;
 }
 
-/** 届いたスタンプを、盤の上に少しの間出す（盤に入るだけ並べる） */
-function StampBubbles({
-  stamps,
-  nameOf,
-  colorOf,
-}: {
-  stamps: { by: MemberId; stamp: number; key: number }[];
-  nameOf: (m: MemberId) => string;
-  colorOf: (m: MemberId) => number;
-}) {
+/** 「画面を見る」の間に届いたスタンプを、下のメニューに少しの間だけ小さく出す（最後の1つ。結果の画面の行と同じように、ポンと出す） */
+function StampPop({ stamps, colorOf }: { stamps: { by: MemberId; stamp: number; key: number }[]; colorOf: (m: MemberId) => number }) {
+  const last = stamps[stamps.length - 1];
   const [now, setNow] = useState(Date.now());
-  const last = stamps[stamps.length - 1]?.key ?? 0;
+  const key = last?.key ?? 0;
   useEffect(() => {
     setNow(Date.now());
-    if (!last) return;
+    if (!key) return;
     const id = window.setTimeout(() => setNow(Date.now()), STAMP_SHOW_MS + 50);
     return () => window.clearTimeout(id);
-  }, [last]);
-  const shown = stamps.filter((s) => now - s.key < STAMP_SHOW_MS); // 数では切らない（入りきらない古いものは上で切れる）
-  // 結果の画面が開いていたら、吹き出しはスタンプのボタンの上までにする（ボタンを隠さない）
-  const boxRef = useRef<HTMLDivElement>(null);
-  const [limit, setLimit] = useState<number | null>(null);
-  const showing = shown.length > 0;
-  useLayoutEffect(() => {
-    const box = boxRef.current;
-    const board = box?.parentElement;
-    if (!box || !board) return;
-    const measure = () => {
-      const picker = board.querySelector(".result .stamp-picker");
-      if (!picker) return setLimit(null);
-      const top = board.getBoundingClientRect().top;
-      const r = picker.getBoundingClientRect();
-      if (r.bottom <= top) return setLimit(null); // ボタンが上に隠れているときは気にしない
-      setLimit(Math.max(0, r.top - top - 8 - 6)); // 吹き出しの上の余白 8px、ボタンとのすき間 6px
-    };
-    measure();
-    window.addEventListener("resize", measure);
-    document.addEventListener("scroll", measure, true); // 結果の画面のスクロール
-    const watch = new MutationObserver(measure); // 結果の画面が開いた・閉じた
-    watch.observe(board, { childList: true });
-    return () => {
-      watch.disconnect();
-      window.removeEventListener("resize", measure);
-      document.removeEventListener("scroll", measure, true);
-    };
-  }, [showing, last]);
-  if (!showing) return null;
+  }, [key]);
+  if (!last || now - last.key >= STAMP_SHOW_MS) return null;
+  const c = colorOf(last.by);
   return (
-    <div ref={boxRef} className="stamp-bubbles" aria-live="polite" style={limit === null ? undefined : { maxHeight: limit }}>
-      {shown.map((s) => (
-        <div key={s.key} className="stamp-bubble" style={isColor(colorOf(s.by)) ? { borderColor: `var(--color${colorOf(s.by)})` } : undefined}>
-          <img src={STAMP_ICONS[STAMPS[s.stamp].icon]} alt="" />
-          <span>
-            <span className="stamp-bubble-name">
-              <span className="member-dot" style={dotStyle(colorOf(s.by))} aria-hidden />
-              {nameOf(s.by)}
-            </span>
-            {STAMPS[s.stamp].text}
-          </span>
-        </div>
-      ))}
-    </div>
+    <span key={last.key} className="menu-stamp" style={isColor(c) ? { borderColor: `var(--color${c})` } : undefined} aria-live="polite">
+      <img src={STAMP_ICONS[STAMPS[last.stamp].icon]} alt={STAMPS[last.stamp].text} />
+    </span>
   );
 }
 
