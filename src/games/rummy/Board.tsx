@@ -33,7 +33,7 @@ export function Board(props: BoardProps<RummyState, RummyAction>) {
             <div key={i} className={`seat-c${i}`} style={{ display: "flex", gap: 4, alignItems: "center", overflowX: "auto", whiteSpace: "nowrap", visibility: ms.length ? "visible" : "hidden" }}>
               <span className="seat-dot" style={{ display: "inline-block", flex: "none", width: 9, height: 9 }} />
               {ms.map((m, k) => (
-                <span key={k} style={{ flex: "none", background: "#fff", borderRadius: 4, padding: "0 4px", fontSize: "0.72rem", fontWeight: 700 }}>
+                <span key={k} style={{ flex: "none", background: "#fff", color: "var(--ink)", borderRadius: 4, padding: "0 4px", fontSize: "0.72rem", fontWeight: 700 }}>
                   {m.map((id) => cardOf(id).rank).join("・")}
                 </span>
               ))}
