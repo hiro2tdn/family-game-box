@@ -1,39 +1,39 @@
-# つなげて4 仕様書
+# Connect 4 spec
 
-上からコマを落として、4つ並べるゲーム（2〜4人）。共通の仕様は [../spec.md](../spec.md) を参照。
+Drop pieces from the top and line up 4 (2–4 players). Shared spec: [../spec.md](../spec.md).
 
-- モジュール：`src/games/connect/`（id: `connect`）
-- テスト：`tests/connect.test.ts`
+- Module: `src/games/connect/` (id: `connect`)
+- Test: `tests/connect.test.ts`
 
-## 1. ルール
+## 1. Rules
 
-- 盤は横7列×縦8段（縦長）。コマは下から積もる
-- 自分の番に、列を選んでコマを1つ落とす。いっぱいの列には落とせない
-- 自分のコマを、縦・横・斜めのどれかに4つ並べた人の勝ち
-- 盤がいっぱいになってもだれもならばなければ引き分け
-- 開始オプションはなし
+- Board: 7 columns × 8 rows (portrait). Pieces stack from the bottom
+- On your turn, choose a column and drop one piece. Full columns can't be chosen
+- Whoever lines up 4 of their pieces vertically, horizontally or diagonally wins
+- If the board fills with no line, it's a draw
+- No start options
 
-## 人数と CPU
+## Players and CPU
 
-- 席の数は2〜4（モジュールの `seats: { min: 2, max: 4 }`）。部屋の人は1〜4人で遊べる。ゲーム選択の「CPU」で入れる CPU の数を選ぶ（基盤の共通の仕組み。[../spec/module.md](../spec/module.md) の 2.1・[../spec/flow.md](../spec/flow.md) の 2.4）
-- 順番（席）は、始めるときにランダムで決まる。席0から順に遊ぶ
-- 遊ぶ人の名前を席の呼び名に使う（`usesNames`）。名前のない席・CPU の席は席の色の名前：席0＝「オレンジ」、席1＝「青」、席2＝「ピンク」、席3＝「緑」
-- 画面の上にほかの人の札、下に自分の欄（番の案内・点数・降参ボタン）。基盤の共通部品 `PlayerPanel`
-- 降参は基盤の共通処理
+- 2–4 seats (`seats: { min: 2, max: 4 }`); 1–4 people in the room can play. The "CPU" field in game select sets how many CPU join (platform feature; [../spec/module.md](../spec/module.md) 2.1, [../spec/flow.md](../spec/flow.md) 2.4)
+- Turn order (seats) is randomized at start; play goes from seat 0
+- Player names are used as seat names (`usesNames`). Unnamed and CPU seats use the seat color name: seat 0 "Orange", 1 "Blue", 2 "Pink", 3 "Green"
+- Other players' chips on top, own area at the bottom (turn guide, score, resign button): shared `PlayerPanel`
+- Resigning is handled by the platform
 
-## 2. データ
+## 2. Data
 
-- 状態：マスごとのコマの席、番、直前に置いたマス、終わり（勝った席とならんだマス。引き分けなら -1）
-- アクション：`{ type: "drop", col }` のみ
+- State: owner seat per cell, turn, last placed cell, end (winning seat and the lined-up cells; -1 for a draw)
+- Action: `{ type: "drop", col }` only
 
-## 3. 画面
+## 3. Screen
 
-- 紺の板に丸い穴。コマは席の色。置いたコマは上から落ちてくる動き。並んだ4つは白いふちで光る
-- 列のどこをタップしても、その列に落とす
+- Navy board with round holes. Pieces in seat colors; a placed piece falls from the top. The winning 4 glow with a white rim
+- Tapping anywhere in a column drops into that column
 
 ## 4. CPU
 
-1. 自分が勝てる列があれば落とす
-2. ほかの人が次に勝てる列があればふさぐ（次の番の人を先に）
-3. 落とすと、その上にほかの人が置いて勝ててしまう列はさける
-4. あとは、真ん中寄りで、自分（とほかの人）の並びがのびる列。少しシードでゆらぐ
+1. Drop where it can win
+2. Block a column where another player could win next (next player first)
+3. Avoid columns where dropping lets another player win on top of it
+4. Otherwise a column near the center that extends its own (and others') lines, with slight seeded variation

@@ -1,40 +1,40 @@
-# わんにゃんすごろく 仕様書
+# Dog & Cat Sugoroku spec
 
-サイコロを振ってマスを進むレース（2〜4人）。共通の仕様は [../spec.md](../spec.md) を参照。
+A race moving along squares by rolling a die (2–4 players). Shared spec: [../spec.md](../spec.md).
 
-- モジュール：`src/games/sugoroku/`（id: `sugoroku`）
-- テスト：`tests/sugoroku.test.ts`
+- Module: `src/games/sugoroku/` (id: `sugoroku`)
+- Test: `tests/sugoroku.test.ts`
 
-## 1. ルール
+## 1. Rules
 
-- コースは開始オプションで みじかい（24マス。横4×縦6。既定）・ながい（40マス。横5×縦8）。スタートは左下で、1段ごとに向きを変えながら上へ進み、一番上の段にゴール（むぎおが待つ）
-- 自分の番に「振る」でサイコロをふり、出た目の数だけ進む。サイコロの目はゲームのシードと「何回目に振ったか」で決まる（共通の `dieRoll`）
-- ゴールにぴったりでなくても、着いたらゴール。一番先に着いた人の勝ち
-- しかけのマス（止まったときだけ。進んだ先・戻った先のしかけは使わない）
-  - 「2進む」「3進む」：さらに進む
-  - 「2戻る」「3戻る」：戻る（スタートより前にはもどらない）
-  - 「1回休み」：次の自分の番が飛ばされる
-  - 「もう1回」：続けてもう一度ふれる
-- しかけの場所はシードで決まる（ゲームごとに変わる）。マスの数の 1/5 ほど。スタート・ゴールのそばには置かず、隣あわない
-- 結果の詳しい記録は、ゴールまでの残りのマスの少ない順
+- Course start option: short (24 squares, 4 wide × 6 high; default) or long (40 squares, 5 × 8). Start at the bottom left, zigzagging up row by row; the goal is on the top row (Mugio waits there)
+- On your turn press "Roll" and move by the number rolled. Rolls are determined by the game seed and the roll index (shared `dieRoll`)
+- Reaching the goal counts even without an exact roll. First to arrive wins
+- Special squares (only when you stop on them; specials at the square you are moved to are not applied)
+  - "Forward 2", "Forward 3": move further
+  - "Back 2", "Back 3": move back (never before the start)
+  - "Skip a turn": your next turn is skipped
+  - "Roll again": roll once more right away
+- Special square positions are decided by the seed (differ each game): about 1/5 of the squares, none near the start or goal, none adjacent to each other
+- The result details are ordered by fewest squares left to the goal
 
-## 人数と CPU
+## Players and CPU
 
-- 席の数は2〜4（モジュールの `seats: { min: 2, max: 4 }`）。部屋の人は1〜4人で遊べる。ゲーム選択の「CPU」で入れる CPU の数を選ぶ（基盤の共通の仕組み。[../spec/module.md](../spec/module.md) の 2.1・[../spec/flow.md](../spec/flow.md) の 2.4）
-- 順番（席）は、始めるときにランダムで決まる。席0から順に遊ぶ
-- 遊ぶ人の名前を席の呼び名に使う（`usesNames`）。名前のない席・CPU の席は席の色の名前：席0＝「オレンジ」、席1＝「青」、席2＝「ピンク」、席3＝「緑」
-- 画面の上にほかの人の札、下に自分の欄（番の案内・点数・降参ボタン）。基盤の共通部品 `PlayerPanel`
-- 降参は基盤の共通処理
-- CPU はサイコロを振るだけ
+- 2–4 seats (`seats: { min: 2, max: 4 }`); 1–4 people in the room can play. The "CPU" field in game select sets how many CPU join (platform feature; [../spec/module.md](../spec/module.md) 2.1, [../spec/flow.md](../spec/flow.md) 2.4)
+- Turn order (seats) is randomized at start; play goes from seat 0
+- Player names are used as seat names (`usesNames`). Unnamed and CPU seats use the seat color name: seat 0 "Orange", 1 "Blue", 2 "Pink", 3 "Green"
+- Other players' chips on top, own area at the bottom (turn guide, score, resign button): shared `PlayerPanel`
+- Resigning is handled by the platform
+- The CPU only rolls
 
-## 2. データ
+## 2. Data
 
-- 開始オプション：`{ course: "short" | "long" }`
-- 状態：並び（cols・rows）、マスの数、マスごとのしかけ、シード、振った回数、席ごとのマス、席ごとの休み、番、直前の結果（目・どこからどこへ・しかけ・飛ばされた人）、ゴールした席
-- アクション：`{ type: "roll" }` のみ
+- Start options: `{ course: "short" | "long" }`
+- State: layout (cols, rows), square count, special per square, seed, roll count, square per seat, skip per seat, turn, last result (roll, from/to, special, skipped player), finished seat
+- Action: `{ type: "roll" }` only
 
-## 3. 画面
+## 3. Screen
 
-- 芝生の上にマスがじぐざぐに並ぶ。しかけのマスは色と文字（「2進む」など）で分かる
-- コマは席の色の丸に呼び名の1文字目。同じマスにいるときは少しずらす。動くときはすべるように動く
-- 盤の下に、共通のサイコロの絵（`Die`）・直前の結果の文・「振る」ボタン
+- Squares zigzag across a lawn. Special squares are marked by color and text ("Forward 2" etc.)
+- Pieces are seat-color circles with the first character of the seat name, slightly offset when sharing a square, sliding when they move
+- Below the board: the shared die picture (`Die`), a line about the last result, and the "Roll" button

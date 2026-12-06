@@ -1,70 +1,69 @@
-# かけひきのゲーム 仕様書
+# Mind games spec
 
-2〜4人で遊ぶ「かけひき」のゲームをまとめた仕様書。部屋・接続・画面の流れは [../spec.md](../spec.md)、
-ゲームを作る共通の道具は [../spec/module.md](../spec/module.md) の 2.1.1 を参照。ルールはどれも `tests/games.test.ts` が自動で確かめる。
+Spec for the 2–4 player "mind games" category. Rooms, connection and screen flow: [../spec.md](../spec.md); shared tools for building games: [../spec/module.md](../spec/module.md) 2.1.1. All rules are checked automatically by `tests/games.test.ts`.
 
-ここのゲームはどれも「みんなで同時に選ぶ」型（`roundsRules`）：ラウンドごとにみんなが同時に1つ選び、みんなが選んだら点が決まる。
-ほかの人の選んだものは、みんなが選ぶまで見えない。画面の上には前のラウンドの結果（だれが何を選んで何点か）を出す。
-部屋の1〜4人で遊べて、席は2〜4（足りない席・ゲーム選択で選んだ分は CPU）。ただし、真ん中当て・一人だけの数・なかよし？ひとりじめ？・お仕事選び・気球レース・あみだづくりは、2人だと読みあいにならないので席は3〜4（`minSeats: 3`・`partyRules(3)`。2人なら CPU が1人入る）。
+All games here use the "everyone picks at once" style (`roundsRules`): each round everyone picks one thing simultaneously, and points are decided once all have picked.
+Others' picks are hidden until everyone has picked. The previous round's result (who picked what, how many points) is shown at the top.
+Playable by 1–4 people in the room with 2–4 seats (missing seats and those chosen in game select are CPU). However, Guess the Middle, Unique Number, Share or Steal?, Job Picking, Balloon Race and Ladder Lottery have 3–4 seats since with 2 there's no mind game (`minSeats: 3`, `partyRules(3)`; with 2 people one CPU joins).
 
 <a id="rps"></a>
-## じゃんけんバトル（`rps`）
+## Rock-Paper-Scissors Battle (`rps`)
 
-- グー・チョキ・パーから1つ。出た手が2種類なら、勝った手の人みんなに1点。3種類そろうか、みんな同じならあいこ
-- 7回で点の多い人の勝ち
-- 手の絵はオリジナルの SVG
-- CPU：ほぼランダム。前のラウンドで勝った手を3割くらい出す
+- Pick rock, scissors or paper. If exactly 2 kinds appear, everyone with the winning hand gets 1 point. All 3 kinds, or all the same, is a tie
+- 7 rounds; most points wins
+- Hand pictures are original SVG
+- CPU: mostly random; plays the previous round's winning hand about 30% of the time
 
 <a id="average"></a>
-## 真ん中当て（`average`）
+## Guess the Middle (`average`)
 
-- 0〜20の数を1つ。みんなの数の平均の半分が「当たりの数」。当たりの数に一番近い人に1点（同じくらい近い人みんなに）
-- 5回で点の多い人の勝ち
-- CPU：最初は3〜8。そのあとは、前の当たりの数の 0.6〜1.2倍くらい
+- Pick a number 0–20. Half of everyone's average is the "target". Closest to the target gets 1 point (all equally closest)
+- 5 rounds; most points wins
+- CPU: 3–8 at first, then about 0.6–1.2× the previous target
 
 <a id="unique"></a>
-## 一人だけの数（`unique`）
+## Unique Number (`unique`)
 
-- 1〜8の数を1つ。だれともかぶらなかった人は、その数が点。かぶった人は0点
-- 6回で点の多い人の勝ち
-- CPU：6割は4〜8、残りは1〜8から
+- Pick a number 1–8. If nobody else picked it, you score that number; duplicates score 0
+- 6 rounds; most points wins
+- CPU: 60% from 4–8, otherwise 1–8
 
 <a id="trust"></a>
-## なかよし？ひとりじめ？（`trust`）
+## Share or Steal? (`trust`)
 
-- みんなで同時に選ぶ。「わける」か「ひとりじめ」か
-- みんな「わける」なら全員3点。「ひとりじめ」が1人だけなら、その人が6点で、ほかは0点。2人以上なら、ひとりじめした人は −1点、わけた人は1点
-- 8回で点の多い人の勝ち
-- CPU：ふだんは「わける」。前の回にひとりじめした人がいると、ひとりじめしやすくなる
+- Everyone simultaneously picks "share" or "steal"
+- All share: everyone 3 points. Exactly one stealer: they get 6, others 0. Two or more stealers: stealers −1, sharers 1
+- 8 rounds; most points wins
+- CPU: usually shares; more likely to steal if someone stole last round
 
 <a id="bingo"></a>
-## 選んでビンゴ（`bingo`）
+## Pick Bingo (`bingo`)
 
-- みんなで同時に選ぶ。みんなちがうカード（4×4。1〜25 のうち16個。シードで決まる）を持つ。ほかの人のカードも小さく見える
-- 毎回、まだよばれていない数を1つ選ぶ。選ばれた数はみんなのカードであく
-- 縦・横・斜めが1列そろうたびに1点。6回で点の多い人の勝ち
-- CPU：自分のカードの、列がそろいそうな数。ほかの人のカードにある数は少しさける
+- Everyone picks at once. Each player has a different card (4×4; 16 of 1–25, by seed). Others' cards are shown small
+- Each round pick a number not yet called; it opens on everyone's cards
+- 1 point per completed line (vertical, horizontal, diagonal). 6 rounds; most points wins
+- CPU: numbers on its card that are close to completing a line; slightly avoids numbers on others' cards
 
 <a id="balloonrace"></a>
-## 気球レース（`balloonrace`）
+## Balloon Race (`balloonrace`)
 
-- みんなで同時に選ぶ。ききゅうの高さ（低い・真ん中・高い）を選ぶ。風の強さは、低い 2〜3・真ん中 1〜5・高い 0〜8 の中でシードで決まる
-- 同じ高さを選んだ人がいると、ほかに1人いるごとに1ずつ進みにくい（0より下にならない）
-- 進んだきょり（km）が点。7回で点の多い人の勝ち
-- CPU：真ん中を選びやすい
+- Everyone picks a balloon altitude at once (low, middle, high). Wind strength is decided by seed: low 2–3, middle 1–5, high 0–8
+- Each other player at the same altitude reduces your progress by 1 (not below 0)
+- Distance (km) is the score. 7 rounds; most points wins
+- CPU: tends to pick middle
 
 <a id="workers"></a>
-## お仕事選び（`workers`）
+## Job Picking (`workers`)
 
-- みんなで同時に選ぶ。4つのおしごと（はたけ・つり・まきわり・おみせ）に、毎回 2〜7点のごほうびが足される（シード）
-- 同じおしごとを選んだ人どうしは、ごほうびをわける（切りすて）。だれも選ばなかったおしごとのごほうびは、次の回に残る
-- 7回で点の多い人の勝ち
-- CPU：ごほうびが多いところを、少しばらしてえらぶ
+- Everyone picks at once among 4 jobs (field, fishing, wood chopping, shop). Each round a reward of 2–7 points is added to each (seeded)
+- Players picking the same job split its reward (rounded down). Rewards of jobs nobody picked carry over to the next round
+- 7 rounds; most points wins
+- CPU: picks high-reward jobs with some spread
 
 <a id="amida"></a>
-## あみだづくり（`amida`）
+## Ladder Lottery (`amida`)
 
-- 縦の線5本のあみだくじ（8段）。上にみんなのスタート（2人は2・4本め、3人は1・3・5本め、4人は1・2・4・5本め）、下にごほうび（10・6・3・1・−3。並びはシード）
-- 順番に横の線を1本ずつ足す（1人3本）。同じだんの隣あう線とはつなげない
-- 今の道は、いつも画面に出る。全部足したら、着いたところのごほうびが点。点の多い人の勝ち
-- CPU：足したあとの「自分の点 − ほかの人の点の平均」が一番大きい線
+- An amidakuji with 5 vertical lines (8 levels). Players' starts at the top (2 players: lines 2 and 4; 3: lines 1, 3, 5; 4: lines 1, 2, 4, 5), rewards at the bottom (10, 6, 3, 1, −3; order by seed)
+- Take turns adding one horizontal rung each (3 per player). A rung can't connect to an adjacent rung on the same level
+- Current paths are always shown. After all rungs are added, the reward you reach is your score. Most points wins
+- CPU: the rung maximizing "own score − average of others' scores" after adding it

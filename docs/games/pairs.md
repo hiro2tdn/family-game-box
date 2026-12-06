@@ -1,41 +1,41 @@
-# ペア探し 仕様書
+# Pair Hunt spec
 
-伏せたカードを2枚ずつめくって、同じ絵をそろえるゲーム（2〜4人）。共通の仕様は [../spec.md](../spec.md) を参照。
+Flip face-down cards two at a time to match pictures (2–4 players). Shared spec: [../spec.md](../spec.md).
 
-- モジュール：`src/games/pairs/`（id: `pairs`）
-- テスト：`tests/pairs.test.ts`
+- Module: `src/games/pairs/` (id: `pairs`)
+- Test: `tests/pairs.test.ts`
 
-## 1. ルール
+## 1. Rules
 
-- カードの数は開始オプションで 小（12枚＝6組。横3×縦4）・中（20枚＝10組。横4×縦5。既定）・大（24枚＝12組。横4×縦6）。どれも縦長
-- 絵は12種類（家族のキャラクター3つ＝むぎお・豆柴・マンチカンと、オリジナルの9つ＝ほね・さかな・星・ハート・おつきさま・おはな・きのこ・くも・りんご）。使う絵と並びはシードで決まる
-- 自分の番に、伏せてあるカードを2枚めくる
-  - 同じ絵なら、その組は自分のもの。続けてもう一度めくれる
-  - 違う絵なら、2枚は表のまま次の人の番。次の人が1枚目をめくるときに伏せる
-- 全部のカードが取られたら終わり。取った組の数が一番多い人の勝ち（同点の1位はみんな勝ち。全員同じなら引き分け。共通の `rankResult`）
+- Card count start option: small (12 cards = 6 pairs, 3 × 4), medium (20 = 10 pairs, 4 × 5; default), large (24 = 12 pairs, 4 × 6), all portrait
+- 12 pictures (3 family characters — Mugio, Shiba, Munchkin — and 9 originals: bone, fish, star, heart, moon, flower, mushroom, cloud, apple). Which pictures and their layout are decided by the seed
+- On your turn, flip two face-down cards
+  - Same picture: you take the pair and flip again
+  - Different: both stay face up and the turn passes; they're turned down when the next player flips their first card
+- Ends when all cards are taken. Most pairs wins (tied leaders all win; all equal is a draw; shared `rankResult`)
 
-## 人数と CPU
+## Players and CPU
 
-- 席の数は2〜4（モジュールの `seats: { min: 2, max: 4 }`）。部屋の人は1〜4人で遊べる。ゲーム選択の「CPU」で入れる CPU の数を選ぶ（基盤の共通の仕組み。[../spec/module.md](../spec/module.md) の 2.1・[../spec/flow.md](../spec/flow.md) の 2.4）
-- 順番（席）は、始めるときにランダムで決まる。席0から順に遊ぶ
-- 遊ぶ人の名前を席の呼び名に使う（`usesNames`）。名前のない席・CPU の席は席の色の名前：席0＝「オレンジ」、席1＝「青」、席2＝「ピンク」、席3＝「緑」
-- 画面の上にほかの人の札、下に自分の欄（番の案内・点数・降参ボタン）。基盤の共通部品 `PlayerPanel`
-- 降参は基盤の共通処理
+- 2–4 seats (`seats: { min: 2, max: 4 }`); 1–4 people in the room can play. The "CPU" field in game select sets how many CPU join (platform feature; [../spec/module.md](../spec/module.md) 2.1, [../spec/flow.md](../spec/flow.md) 2.4)
+- Turn order (seats) is randomized at start; play goes from seat 0
+- Player names are used as seat names (`usesNames`). Unnamed and CPU seats use the seat color name: seat 0 "Orange", 1 "Blue", 2 "Pink", 3 "Green"
+- Other players' chips on top, own area at the bottom (turn guide, score, resign button): shared `PlayerPanel`
+- Resigning is handled by the platform
 
-## 2. データ
+## 2. Data
 
-- 開始オプション：`{ size: "small" | "medium" | "large" }`
-- 状態：並び（cols・rows）、カードごとの絵、カードごとの取った席、めくれているカード（0〜2枚）、一度でもめくられたカード、番、直前の2枚（そろったか）
-- アクション：`{ type: "flip", pos }` のみ。取ったカード・めくれている1枚目は弾く
+- Start options: `{ size: "small" | "medium" | "large" }`
+- State: layout (cols, rows), picture per card, taker per card, flipped cards (0–2), cards ever flipped, turn, last two cards (matched or not)
+- Action: `{ type: "flip", pos }` only. Taken cards and the already flipped first card are rejected
 
-## 3. 画面
+## 3. Screen
 
-- カードは紺のしまもようの裏、白い表。めくるときに裏返る動き
-- 取ったカードは、取った人の席の色のふちで表のまま
-- そろわなかった2枚は、次の人がめくったあとも少し（約2秒）表のまま見せる（CPU がすぐめくっても見えるように）
+- Cards have a navy striped back and white face, with a flip animation
+- Taken cards stay face up with a border in the taker's seat color
+- An unmatched pair stays visible briefly (about 2s) even after the next player flips (so it's visible even when a CPU flips immediately)
 
 ## 4. CPU
 
-- 一度めくられたカードの絵だけを使う（伏せたままの絵は見ない）。見たカードを覚えている確率は 60%（ときどき忘れる。シードで決まる）
-- 1枚目：覚えているカードにそろう2枚があればその1枚、なければまだ誰もめくっていないカード
-- 2枚目：1枚目と同じ絵を覚えていればそれ、なければまだ誰もめくっていないカード
+- Uses only pictures of cards that have been flipped at least once (never peeks at face-down cards). Remembers each seen card with 60% probability (sometimes forgets; seeded)
+- First card: one of a remembered matching pair if any, otherwise an unflipped card
+- Second card: a remembered card matching the first if any, otherwise an unflipped card

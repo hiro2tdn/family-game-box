@@ -1,126 +1,125 @@
-# カードのゲーム 仕様書
+# Card games spec
 
-2〜4人で遊ぶ「カード」のゲームをまとめた仕様書（カード出しは [cards.md](cards.md)）。部屋・接続・画面の流れは [../spec.md](../spec.md)、
-ゲームを作る共通の道具は [../spec/module.md](../spec/module.md) の 2.1.1 を参照。ルールはどれも `tests/games.test.ts` が自動で確かめる。
+Spec for the 2–4 player "cards" category (Card Shedding: [cards.md](cards.md)). Rooms, connection and screen flow: [../spec.md](../spec.md); shared tools for building games: [../spec/module.md](../spec/module.md) 2.1.1. All rules are checked automatically by `tests/games.test.ts`.
 
-- 部屋の1〜4人で遊べて、席は2〜4（足りない席・ゲーム選択で選んだ分は CPU）。順番はゲームの最初にランダムで決まる
-- ジョーカー残し・うそっこ出し・階段出し・競り落とし・色集め・回し取りは、2人だとかけひきが生まれないので席は3〜4（2人なら CPU が1人入る）
-- カードは共通の道具（`src/platform/kit/cards.ts`）で、4つのマーク（星・しずく・はな・は。それぞれの色）× 数。山はシードでまぜる
-- カードの絵は共通の `PlayingCard`・`CardRow`（7枚以上は小さく、17枚以上は少し重ねてならべる）。手札は自分の分だけ表で見える
-- 画面は共通の `GameFrame`。ほかの人の札には手札の枚数などをメモで出す
+- Playable by 1–4 people in the room with 2–4 seats (missing seats and those chosen in game select are CPU). Turn order is randomized at the start
+- Old Maid, Cheat, Climbing, Auction, Color Collecting and Pass and Pick have 3–4 seats since with 2 there's no interplay (with 2 people one CPU joins)
+- Cards come from the shared tools (`src/platform/kit/cards.ts`): 4 suits (star, drop, flower, leaf, each with its color) × numbers. Decks are shuffled by seed
+- Card pictures are the shared `PlayingCard`/`CardRow` (7+ cards shown smaller, 17+ slightly overlapped). Only your own hand is shown face up
+- The screen uses the shared `GameFrame`. Other players' chips show notes like hand size
 
 <a id="oldmaid"></a>
-## ジョーカー残し（`oldmaid`）
+## Old Maid (`oldmaid`)
 
-- カードは 1〜12 が2枚ずつ（24枚）とジョーカー1枚。全部配り、同じ数の2枚は最初に捨てる
-- 番の人は、次の（手札が残っている）人の手札（裏向き。並びは配ったまま）から1枚えらんで引く。同じ数がそろったら2枚とも捨てる
-- 手札がなくなったらあがり。最後の1人（ジョーカーを持っている人）の負けで、ほかのみんなの勝ち。詳しい記録にあがった順を出す
-- CPU：引くカードはランダム
+- Cards: two each of 1–12 (24) plus one joker. Deal all; pairs are discarded at the start
+- The current player draws one card from the next player's (with cards left) face-down hand (in dealt order). A pair is discarded
+- Emptying your hand means you're out. The last one left (holding the joker) loses and everyone else wins. Details list the order players went out
+- CPU: draws at random
 
 <a id="gofish"></a>
-## 集めてカード（`gofish`）
+## Go Fish (`gofish`)
 
-- カードは4マーク × 1〜10。5枚ずつ（2人なら7枚）配る
-- 番の人は、聞く人と、自分の手札にある数を選んで聞く。持っていたら全部もらってもう1回。なければ山から1枚ひき、それが聞いた数ならもう1回
-- 同じ数が4枚そろったら1組（はずして、自分の組にする）。手札がなくなった人は山から1枚ひく（山がなければ番を飛ばす）
-- 10組そろったらおわり。組の多い人の勝ち
-- CPU：ほかの人が前に聞いた数（その人が持っている）を7割5分で聞く。それ以外は自分が多く持っている数を、ランダムな人に
+- Cards: 4 suits × 1–10. Deal 5 each (7 with 2 players)
+- The current player picks someone to ask and a number in their own hand. If that player has any, you get all of them and go again. If not, draw one from the deck; if it's the asked number, go again
+- 4 of a number make a set (removed into your sets). A player with an empty hand draws one (skips if the deck is empty)
+- Ends when all 10 sets are made. Most sets wins
+- CPU: 75% of the time asks for a number another player asked for earlier (they hold it). Otherwise a number it holds most of, to a random player
 
 <a id="tricks"></a>
-## トリック取り（`tricks`）
+## Trick Taking (`tricks`)
 
-- カードは4マーク × 1〜10。8枚ずつ配る
-- 1回ごとに番の順で1枚ずつ出す。最初の人は何でもよく、あとの人は最初のカードと同じマークがあれば出す
-- 最初のマークの一番大きい数が勝ち。ただし「星」は切り札でどのマークより強い。勝った人が次の回の最初
-- 8回で終わり。取った回の多い人の勝ち。画面には今の回に出たカード（なければ前の回と、取った人）を出す
-- CPU：最初なら、切り札でない大きいカード。あとなら、勝てる一番弱いカード。勝てなければ一番弱いカード
+- Cards: 4 suits × 1–10. Deal 8 each
+- Each trick, players play one card in turn order. The leader plays anything; others must follow the led suit if they can
+- Highest card of the led suit wins, but "star" is trump and beats every suit. The winner leads the next trick
+- 8 tricks. Most tricks wins. The screen shows cards in the current trick (or the previous trick and its winner)
+- CPU: when leading, a high non-trump card. Otherwise the weakest card that wins, or the weakest card if it can't win
 
 <a id="sevens"></a>
-## 並べてカード（`sevens`）
+## Sevens (`sevens`)
 
-- カードは4マーク × 1〜13。7は最初から場に並び、残りを全部配る
-- 番の人は、場の並びのはし（隣の数）になるカードを1枚出す。出せないときはパス。出せるのに出さないパスは1人3回まで
-- 手札を先になくした人の勝ち。ほかの人は残りの枚数で順位
-- 画面：マークごとに 1〜13 の行。出したカードには印
-- CPU：次のカードを自分が持っている方向を先に出す。出しても自分の得にならないときは3割でパス（残っていれば）
+- Cards: 4 suits × 1–13. The 7s start on the table; the rest are dealt
+- The current player plays one card extending a row on the table (the adjacent number). Pass if none. Passing while able to play is allowed up to 3 times per player
+- First to empty their hand wins; others ranked by cards left
+- Screen: a row of 1–13 per suit; played cards are marked
+- CPU: plays toward directions where it holds the next cards first. If playing doesn't help it, passes 30% of the time (if passes remain)
 
 <a id="climb"></a>
-## 階段出し（`climb`）
+## Climbing (`climb`)
 
-- カードは4マーク × 1〜13（大きいほど強い）。10枚ずつ配る
-- 場がからっぽなら、同じ数のカードを1〜4枚出せる。場にカードがあれば、同じ枚数で、もっと大きい数を出すかパス
-- 出した人以外のみんながパスしたら場が流れ、出した人が次を好きに出す
-- 手札を先になくした人の勝ち。ほかの人は残りの枚数で順位
-- 画面：手札をタップで選び（違う数を選ぶと、選び直し）、「出す」「パス」
-- CPU：場がなければ一番小さい数をまとめて出す。あれば、組をくずさずに出せる一番小さい数（11以上なら組をくずしてもよい）。なければパス
+- Cards: 4 suits × 1–13 (higher is stronger). Deal 10 each
+- On an empty table, play 1–4 cards of the same number. Otherwise play the same count of a higher number, or pass
+- When everyone but the last player passes, the table clears and that player leads freely
+- First to empty their hand wins; others ranked by cards left
+- Screen: tap cards to select (selecting a different number restarts the selection), "Play", "Pass"
+- CPU: on an empty table plays all of its lowest number. Otherwise the lowest number it can play without breaking a group (may break groups at 11+). Else pass
 
 <a id="cardgolf"></a>
-## カードゴルフ（`cardgolf`）
+## Card Golf (`cardgolf`)
 
-- カードは4マーク × 1〜13。1人6枚（2段×3れつ）を裏向きに並べ、2枚を表にしてはじめる。カードの数が点で、13は0点。同じれつの上下が同じ数なら、そのれつは0点
-- 番の人は山かすて札から1枚ひく。引いたカードを自分のカード1枚と入れかえる（入れかえたカードは表のまますて札へ）。山から引いたカードは、捨てて、裏向きのカードを1枚表にしてもよい
-- だれかの6枚が全部表になったら、ほかの人はあと1回ずつで終わり（1人12回の番でも終わり）。全部表にして、点の合計が少ない人の勝ち
-- 山がなくなったら、捨て札（一番上を残す）を山に戻す
-- 画面：上にほかの人の6枚（小さく）、真ん中に山・捨て札・引いたカード、下に自分の6枚
-- CPU：裏向きを6点とみて、入れかえたあとの点が一番小さくなるところへ。捨て札で3点以上よくなるならすて札から引く
+- Cards: 4 suits × 1–13. Each player lays 6 cards face down (2 rows × 3 columns) and starts with 2 face up. A card's number is its points, 13 is 0. A column whose top and bottom match scores 0
+- The current player draws from the deck or the discard pile, then swaps it with one of their cards (the swapped card goes face up to the discard pile). A card drawn from the deck may instead be discarded and one face-down card turned up
+- When someone's 6 cards are all face up, everyone else gets one more turn (also ends after 12 turns each). All cards are revealed; lowest total wins
+- When the deck runs out, the discard pile (except its top) becomes the deck
+- Screen: others' 6 cards small on top, deck / discard / drawn card in the middle, your 6 cards at the bottom
+- CPU: counts face-down cards as 6 and swaps where the resulting points are lowest. Draws from the discard pile if it improves by 3 or more
 
 <a id="sumcapture"></a>
-## 足し算取り（`sumcapture`）
+## Sum Capture (`sumcapture`)
 
-- カードは4マーク × 1〜10。場に4枚、手札は3枚ずつ
-- 番の人は手札を1枚出し、場の同じ数か、たして同じ数になる何枚かを取る（出したカードも自分のもの）。取らないときは場に置く
-- 取って場が空になったら「そうじ」で3点
-- みんなの手札がなくなったら3枚ずつ配る。山もなくなったらおわり。場に残ったカードは最後に取った人のもの
-- 点＝取ったカードの数＋そうじ×3。多い人の勝ち
-- CPU：一番たくさん取れる手（そうじは高く見る）。取れなければ一番小さいカードを置く
+- Cards: 4 suits × 1–10. 4 on the table, 3 in each hand
+- The current player plays a card and takes table cards with the same number, or several summing to it (the played card is also theirs). If nothing is taken, it stays on the table
+- Taking leaves the table empty: a "sweep" worth 3 points
+- When all hands are empty, deal 3 each. Ends when the deck is also empty. Cards left on the table go to the last player to take
+- Score = cards taken + sweeps × 3. Highest wins
+- CPU: the move taking the most cards (sweeps valued highly). Otherwise places its lowest card
 
 <a id="cheat"></a>
-## うそっこ出し（`cheat`）
+## Cheat (`cheat`)
 
-- カードは4マーク × 1〜10。全部配る。出す数は1から始まり、1回ごとに1つずつ増える（10の次は1）
-- 番の人は、その数として1〜4枚を裏向きで出す（違う数でもよい）。次の人が「うそ！」か「しんじる」
-- 「うそ！」なら表にして、1枚でもちがえば出した人、全部本当なら「うそ！」と言った人が場のカードを全部ひきとる。しんじたら場はそのまま
-- 決めた人が次に出す。手札を出しきって、うそとばれなかった人の勝ち。1人15回ずつ出しても終わらないときは、手札の少ない人の勝ち（順位は手札の数）
-- CPU：持っていれば本当のカードを全部出す。なければ次の数から遠いカードを1枚（うそ）。自分の分とあわせて5枚以上になるときや、最後のカード（8割）は「うそ！」。それ以外は枚数に応じて少し
+- Cards: 4 suits × 1–10. Deal all. The called number starts at 1 and rises by 1 each play (after 10 comes 1)
+- The current player plays 1–4 cards face down as that number (they may be other numbers). The next player says "Liar!" or "Believe"
+- On "Liar!" the cards are revealed: if even one differs, the player takes the whole pile; if all are true, the caller takes it. On "Believe" the pile stays
+- The decider plays next. Whoever plays out their hand without being caught wins. If not over after 15 plays each, fewest cards wins (ranked by hand size)
+- CPU: plays all true cards if it has them, otherwise one card far from the upcoming numbers (a lie). Calls "Liar!" when its own cards plus the claim make 5 or more, or on a last card (80%); otherwise sometimes depending on count
 
 <a id="pyramid"></a>
-## ピラミッド消し（`pyramid`）
+## Pyramid Clear (`pyramid`)
 
-- みんなで同時にチャレンジ。カード（シードでまぜた1組。みんな同じ）を7段・28枚のピラミッドに並べ、残り24枚は山札
-- 上にカードがのっていない（下のだんの2枚が消された）カードどうしで、たして13になる2枚を消す。K（13）は1枚で消せる
-- 山札をめくると、めくった札の一番上も組み合わせに使える。山札がなくなったら、めくった札を戻してめくりなおせる
-- 90秒で消したまい数が点。ピラミッドを全部けしたら、残り時間（5秒で1点）がボーナスで、そこで終わる。2回の合計が多い人の勝ち
-- CPU：1回あたり 6〜18枚
+- Everyone takes the challenge at once. A deck (shuffled by seed, the same for everyone) is laid out as a 7-row, 28-card pyramid; the other 24 are the stock
+- Remove two uncovered cards (both cards below removed) summing to 13. A K (13) is removed alone
+- Flipping the stock makes the top flipped card usable too. When the stock runs out, flipped cards can be turned back and flipped again
+- Cards removed in 90 seconds are the score. Clearing the pyramid adds a bonus for time left (1 point per 5s) and ends the round. Highest total over 2 rounds wins
+- CPU: 6–18 per round
 
 <a id="draft"></a>
-## 回し取り（`draft`）
+## Pass and Pick (`draft`)
 
-- みんなで同時に選ぶ。みんな6枚の手札（りんご・星・ケーキ・はなの絵。シードで決まる）を持つ。毎回1枚えらんで自分のものにし、残りの手札を隣（席の番号の次の人）に渡す
-- 点：りんご2枚で5点／星1枚で2点／ケーキ3枚で10点／はなは一番多く集めた人に6点（同じ数なら3点ずつ）。集めたらすぐ数える（増えた分がそのラウンドの点）
-- 6回で点の多い人の勝ち
-- CPU：取ったら点が一番ふえるカード。そろいかけの組を少し大事にする
+- Everyone picks at once. Each player holds 6 cards (apple, star, cake, flower pictures; seeded). Each round take one and pass the rest to the neighbor (next seat number)
+- Points: 2 apples 5 / 1 star 2 / 3 cakes 10 / flowers: 6 to whoever has the most (3 each on a tie). Counted as soon as collected (the increase is that round's points)
+- 6 rounds; most points wins
+- CPU: the card that raises its score most; slightly favors sets in progress
 
 <a id="auction"></a>
-## 競り落とし（`auction`）
+## Auction (`auction`)
 
-- みんなで同時に選ぶ。コインは1人15枚。お宝（1〜7・9点の8個。順番はシード）が1つずつ出てくるので、出すコインの数（0〜8。手持ちまで）を同時に選ぶ
-- 一番多く出した人がお宝をもらい、そのコインをはらう。一番多い人が2人以上（または0枚）なら、だれももらわず、はらわない
-- 終わったら、残ったコイン2枚で1点。合計の多い人の勝ち
-- CPU：お宝の点の8わりくらい（少しばらつく）
+- Everyone picks at once. Each player has 15 coins. Treasures (8 of them: 1–7 and 9 points; order by seed) appear one at a time, and everyone simultaneously picks how many coins to bid (0–8, up to what they have)
+- The highest bidder gets the treasure and pays. If two or more tie for highest (or all bid 0), nobody gets it or pays
+- At the end, every 2 remaining coins are worth 1 point. Highest total wins
+- CPU: about 80% of the treasure's value (with some spread)
 
 <a id="colors"></a>
-## 色集め（`colors`）
+## Color Collecting (`colors`)
 
-- 山札は5色のカード8枚ずつと★5枚（シードでまぜる）。場には人数分の列（1列3枚まで）
-- 自分の番には「めくる」か「列を取る」。めくったカードは、取られていない列のどれかに並べる。列を取ると、そのカードは自分のものになり、その回はお休み
-- みんなが列を取ったら次の回（列はからになり、最後に取った人から）。めくれず、取れる列もないときは、残った人は空の列を取る
-- 点：一番多い色2つは、まい数に合わせて 1・3・6・10・15・21点（6枚まで）。ほかの色は1枚1点へる。★は1枚2点。山札がなくなった回で終わり
-- CPU：取ったときに点がよくふえる列（2枚以上）は取る。めくったカードは、点が上がる列へ
+- The deck has 8 cards each of 5 colors plus 5 ★ (seeded shuffle). The table has one row per player (up to 3 cards per row)
+- On your turn "Flip" or "Take a row". A flipped card goes onto any untaken row. Taking a row gives you its cards and you sit out the rest of that round
+- When everyone has taken a row, the next round starts (rows empty; the last taker starts). If you can't flip and no row can be taken, remaining players take an empty row
+- Points: your 2 most collected colors score 1, 3, 6, 10, 15, 21 by count (up to 6 cards). Other colors −1 per card. ★ 2 each. Ends in the round the deck runs out
+- CPU: takes a row (2+ cards) that raises its score well. Places flipped cards on rows that raise its score
 
 <a id="rummy"></a>
-## そろえて出し（`rummy`）
+## Rummy (`rummy`)
 
-- 手札7枚。自分の番には、山札かすて札（一番上）から1枚ひく
-- そろった組（同じ数が3枚以上、または同じマークで続いた数が3枚以上）があれば、選んで場に出してよい（何組でも）
-- 最後に1枚すてて番が終わる（引いたすて札をそのまますてるのはだめ）。先に手札がなくなった人の勝ち。山札がなくなったら、手札の少ない人の勝ち
-- CPU：捨て札で組ができるならひく。組があれば出す。捨てるのは、ほかのカードとつながりの一番少ない（同じなら大きい）カード
+- 7-card hands. On your turn, draw one card from the deck or the discard pile (top)
+- If you have a meld (3+ of the same number, or 3+ consecutive numbers of the same suit), you may lay it down (any number of melds)
+- Discard one card to end the turn (you can't discard the card just drawn from the discard pile). First to empty their hand wins. If the deck runs out, fewest cards wins
+- CPU: draws from the discard pile if it completes a meld. Lays down melds it has. Discards the card least connected to others (higher on ties)

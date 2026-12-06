@@ -1,57 +1,56 @@
-# サイコロ・運のゲーム 仕様書
+# Dice/luck games spec
 
-2〜4人で遊ぶ「サイコロ・運」のゲームをまとめた仕様書（わんにゃんすごろく・サイコロ役作りは、それぞれの仕様書）。部屋・接続・画面の流れは [../spec.md](../spec.md)、
-ゲームを作る共通の道具は [../spec/module.md](../spec/module.md) の 2.1.1 を参照。ルールはどれも `tests/games.test.ts` が自動で確かめる。
+Spec for the 2–4 player "dice/luck" category (Dog & Cat Sugoroku and Dice Combos have their own specs). Rooms, connection and screen flow: [../spec.md](../spec.md); shared tools for building games: [../spec/module.md](../spec/module.md) 2.1.1. All rules are checked automatically by `tests/games.test.ts`.
 
-どれも順番に操作するゲーム。部屋の1〜4人で遊べて、席は2〜4（足りない席・ゲーム選択で選んだ分は CPU）。順番はゲームの最初にランダムで決まる。
-サイコロの目はシードと「何回目に振ったか」で決まる（どの画面でも同じ目）。
+All are turn-based. Playable by 1–4 people in the room with 2–4 seats (missing seats and those chosen in game select are CPU). Turn order is randomized at the start.
+Die values are decided by the seed and the roll index (the same on every screen).
 
 <a id="pig"></a>
-## 振りつづけ（`pig`）
+## Keep Rolling (`pig`)
 
-- 自分の番に「振る」。出た目がこの番の点にたまる。1が出たら、この番にためた点はなくなり次の人へ
-- 「やめる」で、ためた点を自分の点にして次の人へ（1回も振っていないとやめられない）
-- 自分の点とためた点の合計が50点になったら、その場で勝ち
-- CPU：15点ためたらやめる（1位と20点より多く差があるときは22点まで）
+- On your turn press "Roll". The value adds to this turn's points. Rolling a 1 loses this turn's points and passes the turn
+- "Stop" banks the turn's points and passes (you must roll at least once)
+- Win immediately when your score plus this turn's points reach 50
+- CPU: stops at 15 (up to 22 when more than 20 behind the leader)
 
 <a id="shutbox"></a>
-## ふたしめ（`shutbox`）
+## Shut the Box (`shutbox`)
 
-- 1〜9のふたが空いた箱で番を始める。サイコロを2つ振る（空いているふたの合計が6以下なら1つ）
-- 出た目の合計と同じになるように、空いているふたを1枚以上えらんでしめる。しめたら、またふる
-- しめられる組み合わせがなくなったら番は終わり。残ったふたの数の合計が点（全部しめたら0点）
-- みんな2回ずつ番をして、点の合計が少ない人の勝ち
-- 画面：ふたをタップで選び（合計に合う組み合わせに入るふただけ光る）、「しめる」で決める
-- CPU：大きい数のふたを、少ない枚数でしめる
+- Start your turn with lids 1–9 open. Roll 2 dice (1 die if the open lids total 6 or less)
+- Shut one or more open lids summing to the roll, then roll again
+- The turn ends when no combination can be shut. The sum of remaining lids is your score (0 if all shut)
+- Everyone takes 2 turns; lowest total wins
+- Screen: tap lids to select (only lids that belong to a valid combination light up), "Shut" to confirm
+- CPU: shuts high lids using as few as possible
 
 <a id="dicewar"></a>
-## サイコロ合戦（`dicewar`）
+## Dice War (`dicewar`)
 
-- 盤は 5×6。マスをみんなに順にくばり、サイコロ（1〜4個）もくばる（シードで決まる）
-- 番の人は、サイコロ2個以上の自分のマスから、隣（縦・横）のほかの人のマスにせめこめる（何回でも）。両方のサイコロを全部ふり、せめた方の合計が大きければ勝ち：1個を残して、残りがうつる。負けたら、せめたマスは1個になる
-- 「終わる」で番を終わると、つながった一番広い陣地のマスの数だけ、自分のマスにサイコロが増える（ランダム。1マス8個まで）
-- ほかの人のマスを全部取った人の勝ち。1人25回ずつで終わらないときは、マスの多い人の勝ち
-- CPU：自分のサイコロが相手より多いところだけ、差の大きいところからせめる。なければおわる
+- 5×6 board. Cells are dealt to players in turn, along with dice (1–4 per cell) (seeded)
+- On your turn you may attack from your cell with 2+ dice into an adjacent (vertical/horizontal) opponent cell, any number of times. Both sides roll all their dice; if the attacker's total is higher, it wins: one die stays and the rest move in. If it loses, the attacking cell drops to 1 die
+- Ending your turn with "End" adds dice to your cells equal to the size of your largest connected territory (random placement; max 8 per cell)
+- Whoever takes all other cells wins. If not finished after 25 turns each, most cells wins
+- CPU: attacks only where it has more dice than the defender, largest difference first; otherwise ends
 
 <a id="horses"></a>
-## お馬さん予想（`horses`）
+## Horse Race Bets (`horses`)
 
-- みんなで同時に選ぶ。4頭のうま（赤・青・黄色・緑）から、1着になると思ううまを1頭えらぶ
-- レースはサイコロ（シードで決まる）で進む。1回にサイコロの目の半分（切り上げ）進み、1回おきに 赤は+1、緑は−1。12に着いた順で順位（同じときは前にいる方、それも同じなら番号の小さい方）
-- 1着を当てたら、そのうまの点（赤2・青3・黄色3・緑5）。2着なら1点。5レースで点の多い人の勝ち
-- CPU：強いうまほどえらびやすい
+- Everyone picks at once: which of 4 horses (red, blue, yellow, green) will finish first
+- The race advances by dice (seeded). Each step a horse moves half the roll (rounded up); every other step red +1, green −1. Ranked by order reaching 12 (ties: the one further ahead, then the lower number)
+- Picking the winner scores that horse's points (red 2, blue 3, yellow 3, green 5); picking second scores 1. 5 races; most points wins
+- CPU: more likely to pick stronger horses
 
 <a id="stock"></a>
-## かぶかぶマーケット（`stock`）
+## Stock Market (`stock`)
 
-- みんなで同時に選ぶ。いぬ・ねこ・とりのお店のかぶ（最初はどれも5）。お金は1人20
-- 毎回「どれかを1かぶ買う」「かぶを全部売る」「なにもしない」から1つ（売り買いは今のねだん）。そのあと、ねだんがサイコロ（シード）で動く：いぬ −1〜+2、ねこ −2〜+2、とり −4〜+5。さらに、そのお店を買った人の数だけ上がる。1より下がらない
-- 点は「お金＋かぶのねうち」が増えた分。8回で点の多い人の勝ち
-- CPU：安いかぶを買い、9以上になったら（最後の回も）売る
+- Everyone picks at once. Stocks of the dog, cat and bird shops (all start at 5). Everyone has 20 money
+- Each round choose "buy one share of a stock", "sell all shares" or "do nothing" (at current prices). Then prices move by dice (seeded): dog −1 to +2, cat −2 to +2, bird −4 to +5, plus 1 for each player who bought that shop. Never below 1
+- Score is the increase in "money + share value". 8 rounds; most points wins
+- CPU: buys cheap shares, sells at 9 or more (and in the last round)
 
 <a id="rollwrite"></a>
-## 振って書く（`rollwrite`）
+## Roll and Write (`rollwrite`)
 
-- みんなで同時に選ぶ。毎回サイコロを2つふり（シード。みんな同じ目）、その合計を自分の8つのマスの空いているところに書く
-- 隣どうしで左より右が大きいところごとに2点。8マスが全部左から右へ大きくなっていたら +6点。点は増えた分をそのラウンドに数える。8回で点の多い人の勝ち
-- CPU：数の大きさに合ったあたり（2→左、12→右）に近い、空いたマス
+- Everyone picks at once. Each round 2 dice are rolled (seeded; same for everyone) and you write the sum in an empty one of your 8 boxes
+- 2 points for each adjacent pair where the right is larger than the left; +6 if all 8 increase left to right. Points gained are counted in that round. 8 rounds; most points wins
+- CPU: the empty box nearest the position matching the value's size (2 → left, 12 → right)

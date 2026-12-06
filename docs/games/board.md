@@ -1,175 +1,174 @@
-# 盤・陣取りのゲーム 仕様書
+# Board/territory games spec
 
-2〜4人で遊ぶ「盤・陣取り」のゲームをまとめた仕様書（箱取り・色ぬり陣地・つなげて4は、それぞれの仕様書）。部屋・接続・画面の流れは [../spec.md](../spec.md)、
-ゲームを作る共通の道具は [../spec/module.md](../spec/module.md) の 2.1.1 を参照。ルールはどれも `tests/games.test.ts` が自動で確かめる。
+Spec for the 2–4 player "board/territory" category (Boxes, Paint Territory and Connect 4 have their own specs). Rooms, connection and screen flow: [../spec.md](../spec.md); shared tools for building games: [../spec/module.md](../spec/module.md) 2.1.1. All rules are checked automatically by `tests/games.test.ts`.
 
-どれも順番に操作するゲーム。部屋の1〜4人で遊べて、席は2〜4（足りない席・ゲーム選択で選んだ分は CPU）。順番はゲームの最初にランダムで決まる。
-画面は共通の `GameFrame`（上にほかの人の札、下に自分の欄と降参ボタン）。
+All are turn-based. Playable by 1–4 people in the room with 2–4 seats (missing seats and those chosen in game select are CPU). Turn order is randomized at the start.
+The screen is the shared `GameFrame` (others' chips on top, your area and resign button at the bottom).
 
 <a id="nim"></a>
-## お菓子の山取り（`nim`）
+## Candy Piles (`nim`)
 
-- おかしの山が「人数＋2」こある（1つの山は4〜10個。シードで決まる）
-- 自分の番に、どれか1つの山から1〜3個取る。山の最後の1個を取った人は星を1つもらう
-- 山が全部なくなったら終わり。星の多い人の勝ち
-- 画面：山はおかしを縦につんだ絵。上から3個までが光り、タップしたところまで（上から数えて）取る
-- データ：状態は山ごとの数・星の数・番・直前の手。アクションは `{ type: "take", pile, n }`
-- CPU：最後を取れるなら取る。次の人に最後を取らせる数（1〜3個）はなるべくのこさない
+- There are "players + 2" candy piles (4–10 each; seeded)
+- On your turn take 1–3 from one pile. Taking a pile's last candy earns a star
+- Ends when all piles are gone. Most stars wins
+- Screen: piles are candy stacked vertically. Up to the top 3 light up; tapping takes down to that one (counting from the top)
+- Data: state is count per pile, stars, turn, last move. Action `{ type: "take", pile, n }`
+- CPU: takes the last one if it can. Avoids leaving 1–3 so the next player can take the last
 
 <a id="mancala"></a>
-## 種まきリング（`mancala`）
+## Seed Ring (`mancala`)
 
-- 席ごとに「穴4つ＋倉」が順に並び、みんなの分が輪になっている（最初は穴に4個ずつ）
-- 自分の番に自分の穴を1つ選び、たねを全部とって次の穴から1つずつまく。自分の倉には入れ、ほかの人の倉は飛ばす
-- 最後のたねが自分の倉に入ったら、もう1回
-- 最後のたねで、ほかの人の穴が2個か3個になったら取って自分の倉へ。その前の穴も（ほかの人の穴で）2個か3こなら、続けて取る
-- 番の人の穴が全部からっぽか、160手になったら終わり。穴に残ったたねは持ち主の倉へ。倉のたねが多い人の勝ち
-- 画面：席ごとに1行（名前・穴4つ・倉）。たねは上の行から下の行へ、一番下の次は一番上へ進む。直前にまいた穴とおわった穴に印
-- CPU：倉に増える数が多い手（もう1回になる手は少し高く見る）
+- Each seat has "4 pits + a store" in sequence, forming a ring of everyone's (4 seeds per pit at the start)
+- On your turn pick one of your pits, take all its seeds and sow one per pit from the next. Your own store gets seeds; others' stores are skipped
+- If the last seed lands in your store, go again
+- If the last seed makes another player's pit 2 or 3, capture it into your store. If the pit before it (also another player's) is 2 or 3, capture it too, and so on
+- Ends when the current player's pits are all empty, or after 160 moves. Seeds left in pits go to their owner's store. Most seeds in store wins
+- Screen: one row per seat (name, 4 pits, store). Seeds go from upper rows to lower, and from the bottom row back to the top. The last sown pit and the ending pit are marked
+- CPU: the move adding the most to its store (go-again moves rated slightly higher)
 
-マス目の盤は共通の `GridBoard`（`src/platform/ui/GridBoard.tsx`。残りの幅と高さに収まる正方形のマス）で作る。
+Grid boards use the shared `GridBoard` (`src/platform/ui/GridBoard.tsx`; square cells fitting the remaining width and height).
 
 <a id="snake"></a>
-## へびの陣地（`snake`）
+## Snake Territory (`snake`)
 
-- 盤は 9×11。みんなのへびが、隅の近くから内向きにスタート
-- みんな同時に、進む向き（うえ・右・した・左。後ろはだめ）を選ぶ（`getActors`。アウトの人は選ばない）。みんなが選んだら、そろって1マス進む。通ったマスはずっと壁
-- 盤の外・だれかの通ったあと・同じマスに入る・頭どうしの入れかわりはアウト
-- 残りが1人以下か、99歩で終わり。順位は、アウトにならずに進んだ歩数（最後まで残った人が一番上）
-- CPU：進んだあとに動ける広さが一番大きい向き。ほかのへびの頭の隣はさける
+- 9×11 board. Everyone's snake starts near a corner facing inward
+- Everyone simultaneously picks a direction (up, right, down, left; not backward) (`getActors`; players who are out don't pick). Once all have picked, all move one cell together. Cells passed become permanent walls
+- Leaving the board, entering anyone's trail, entering the same cell, or heads swapping is out
+- Ends when 1 or fewer remain, or after 99 steps. Ranked by steps moved without going out (the last survivor tops)
+- CPU: the direction leaving the most room to move. Avoids cells next to other snakes' heads
 
 <a id="surround"></a>
-## 囲み取り（`surround`）
+## Surround (`surround`)
 
-- 盤は 7×7。番の人は空きマスに石を1つ置くか、パス
-- 置いたあと、隣のほかの人の石のかたまり（縦・横につながった石）の周りの空きがなくなったら、その石を取る
-- 置いたあと自分のかたまりの周りに空きがない場所には置けない（ほかの人の石を取って空きができるときは置ける）
-- 1人14回ずつ（パスも1回）か、みんな続けてパスか、盤がうまったらおわり。盤の自分の石＋取った石の多い人の勝ち
-- CPU：取れる石が多い手・周りの空きが増える手・ほかの人のあぶないかたまりにせまる手。空きが1つになる手はさける
+- 7×7 board. The current player places a stone on an empty cell, or passes
+- After placing, an adjacent group of another player's stones (orthogonally connected) with no empty neighbors is captured
+- You can't place where your own group would have no empty neighbors (allowed if it captures and creates space)
+- Ends after 14 turns each (passes count), when everyone passes in a row, or when the board fills. Most stones on board + captured wins
+- CPU: moves that capture many stones, increase its liberties, or press others' endangered groups. Avoids moves leaving a single liberty
 
 <a id="mines"></a>
-## 地雷探し（`mines`）
+## Minesweeper (`mines`)
 
-- 盤は 8×10 で、じらいが13個（シードで決まる）
-- 番の人はマスを1つ開ける。数字は周り8マスのじらいの数。0なら、つながった0とその周りの数字まで自動でひらく
-- 空いたマスの数だけ点。じらいを開けたら5点へる（じらいは見えたまま）
-- じらいでないマスが全部あいたらおわり。点の多い人の勝ち。空いたマスには、開けた人の色が少しつく
-- CPU：数字から安全とわかるマスがあればあける。なければ、じらいとわかるマスをさけてランダム
+- 8×10 board with 13 mines (seeded)
+- The current player opens one cell. Numbers show mines among the 8 neighbors. 0 opens connected zeros and their bordering numbers automatically
+- Score 1 per opened cell. Opening a mine is −5 (the mine stays visible)
+- Ends when all non-mine cells are open. Most points wins. Opened cells are tinted with the opener's color
+- CPU: opens a cell proven safe by the numbers if any; otherwise random, avoiding proven mines
 
 <a id="neighbors"></a>
-## 隣取り（`neighbors`）
+## Neighbor Capture (`neighbors`)
 
-- 盤は 6×7。マスに 1〜9 の数字（小さい数が多い。シードで決まる）
-- 番の人は、前の人が取ったマスの隣（縦・横）の空きマスを1つ取る。隣が全部取られていたら、どこでも。最初はどこでも
-- 取った数字の合計が多い人の勝ち
-- CPU：取る数字 − 次の人が取れる一番大きい数字×0.8 が一番大きいマス
+- 6×7 board. Cells hold numbers 1–9 (small numbers more common; seeded)
+- The current player takes an empty cell adjacent (orthogonally) to the cell the previous player took. If all neighbors are taken, anywhere. The first move is anywhere
+- Highest total of taken numbers wins
+- CPU: the cell maximizing "taken number − 0.8 × the largest number the next player can take"
 
 <a id="halma"></a>
-## ぴょんぴょんお引っ越し（`halma`）
+## Hop Moving (`halma`)
 
-- 盤は 8×8。みんなすみの6マス（3・2・1 の三角）にコマを6個。行き先はむかいのすみ（席0⇔席1、席2⇔席3）
-- 番の人はコマを1つ、隣（斜めも）の空きへ1マス、または、隣のコマをとびこえた先の空きへ（とびこえは続けてよい）
-- 行き先に6個全部入れた人の勝ち。1人45回ずつで終わらないときは、行き先に入ったコマの数で順位
-- 画面：コマを選ぶと、行けるマスに点が出る
-- CPU：行き先の隅に近づく分が一番大きい手（行き先に入ったコマはなるべく動かさない）
+- 8×8 board. Everyone has 6 pieces in their corner's 6 cells (a 3-2-1 triangle). The destination is the opposite corner (seat 0 ⇔ 1, 2 ⇔ 3)
+- The current player moves one piece one step to an adjacent (incl. diagonal) empty cell, or jumps over an adjacent piece to the empty cell beyond (jumps may chain)
+- First to fill their destination with all 6 wins. If not over after 45 turns each, ranked by pieces in the destination
+- Screen: selecting a piece shows dots on reachable cells
+- CPU: the move advancing most toward the destination corner (avoids moving pieces already in it)
 
 <a id="pushout"></a>
-## 押し出しずもう（`pushout`）
+## Push-out Sumo (`pushout`)
 
-- 土俵は 6×6。みんなコマを2個
-- 番の人は、自分のコマを1つ、縦・よこへ1マス動かす。先にコマがあれば、並んだこまをまとめて1マスおす。外に出たコマはおしまい。自分のこまだけで外へは出られない
-- コマが残っているのが1人になったらおわり。1人30回ずつでも終わり。順位は 残ったコマ×10＋押し出した数
-- 画面：コマを選ぶと、動ける向きの隣に矢印
-- CPU：ほかの人のコマを押し出す手。自分のコマが出る手・はしにいる手はさける
+- 6×6 ring. Everyone has 2 pieces
+- The current player moves one of their pieces one step vertically or horizontally. If pieces are ahead, the whole line is pushed one step. Pushed-out pieces are gone. You can't move your own piece out alone
+- Ends when only one player has pieces left, or after 30 turns each. Ranked by remaining pieces × 10 + pieces pushed out
+- Screen: selecting a piece shows arrows next to it in movable directions
+- CPU: moves that push others out. Avoids moves that push its own out or stand at the edge
 
 <a id="stacks"></a>
-## 重ねて陣取り（`stacks`）
+## Stack Territory (`stacks`)
 
-- 盤は 5×5。コマは1人 11個（2人）・9個（3人）・7個（4人）
-- 番の人は、どこかのマスにコマを1つ重ねる（3段のマスには重ねられない）
-- 一番上のコマの人がマスの持ち主で、マスの点は高さ（1〜3）。コマを全部置いたらおわり。点の合計が多い人の勝ち
-- CPU：置いたあとの（自分の点 − 一番多いほかの人の点）が大きい手。2段のマスに置くのは少しさける
+- 5×5 board. Pieces per player: 11 (2 players), 9 (3), 7 (4)
+- The current player stacks one piece on any cell (not on a 3-high cell)
+- The top piece's owner owns the cell, worth its height (1–3). Ends when all pieces are placed. Highest total wins
+- CPU: the move maximizing "own score − best other score". Slightly avoids placing on 2-high cells
 
 <a id="battleship"></a>
-## 船探し（`battleship`）
+## Battleship (`battleship`)
 
-- みんなの海（6×6）に、船3そう（3・2・2マス）。場所はシードで決まる（船は重ならない）
-- 番の人は、うつ相手（船が残っている人）とマスを選ぶ。当たったらもう1回。船が全部しずんだ人はおしまい
-- 船が残った最後の1人の勝ち。順位は 残りのマス、同じなら当てた数
-- 画面：上に相手の海（相手を切りかえるボタン）、下に自分の海（小さく。自分の船と、うたれたところ）
-- CPU：当たったのにまだしずんでいないふねの隣をうつ。なければ、残りの多い人の海の市松もようのマス
+- Each player's sea (6×6) has 3 ships (3, 2, 2 cells). Positions are seeded (no overlap)
+- The current player picks a target (someone with ships left) and a cell. A hit goes again. A player whose ships all sink is out
+- Last player with ships wins. Ranked by remaining cells, then hits
+- Screen: the opponent's sea on top (buttons to switch target), your own sea small at the bottom (your ships and where you've been shot)
+- CPU: shoots next to a hit but unsunk ship. Otherwise checkerboard cells of the sea of the player with the most remaining
 
 <a id="walls"></a>
-## 壁置きレース（`walls`）
+## Wall Race (`walls`)
 
-- 盤は 7×7。みんな辺の真ん中からスタートし、むかいの辺がゴール
-- 番の人は、コマを1マス（縦・横。隣のコマはとびこえられる）進めるか、空きマスに壁を1つ置く（1人4個まで）。だれかのゴールへの道がなくなるかべは置けない。進めずかべも置けないときだけ「まつ」
-- 先にゴールの辺に着いた人の勝ち。1人40回ずつで終わらないときは、ゴールまでの残り歩数が少ない人の勝ち
-- CPU：自分が一番近ければ近づく。だれかが自分より近い（か2歩以内）ときは、その人を一番遠回りさせるかべ
+- 7×7 board. Everyone starts at the middle of an edge; the opposite edge is the goal
+- The current player moves one step (vertical/horizontal; may jump an adjacent piece) or places a wall on an empty cell (up to 4 each). Walls that cut off anyone's path to their goal aren't allowed. "Wait" only when you can neither move nor place a wall
+- First to reach their goal edge wins. If not over after 40 turns each, fewest steps left wins
+- CPU: advances if it's closest. If someone is closer (or within 2 steps), places the wall that forces that player the longest detour
 
 <a id="quarto"></a>
-## 特徴並べ（`quarto`）
+## Attribute Line-up (`quarto`)
 
-- コマは16個。「色（赤・青）」「高さ（高い・低い）」「形（まる・しかく）」「あな（あり・なし）」の組み合わせがみんなちがう。盤は 4×4
-- 自分の番には、前の人が選んだこまを盤の空いているところにおき、次の人が置くコマを残りから選んで渡す（最初の人は、渡すだけ）
-- 縦・横・斜めの4つが、どれか1つのとくちょうでそろったら、置いた人の勝ち（だれが置いたこまでもよい）。盤がうまったら引き分け
-- CPU：そろえられるならそろえる。渡すときは、次の人がそろえられないコマを選ぶ
+- 16 pieces, every combination of "color (red/blue)", "height (tall/short)", "shape (round/square)", "hole (yes/no)". 4×4 board
+- On your turn place the piece the previous player chose for you on an empty cell, then choose a piece from the rest for the next player (the first player only chooses)
+- A line of 4 (vertical, horizontal, diagonal) sharing any one attribute wins for whoever placed it (regardless of who placed the others). Full board is a draw
+- CPU: completes a line if it can. When choosing, gives a piece the next player can't complete with
 
 <a id="ice"></a>
-## 氷割り（`ice`）
+## Ice Breaking (`ice`)
 
-- 6×7 の氷の上に、ペンギンがすみから出る。最初から2〜4枚 われている（シードで決まる）
-- 自分の番には、周り8マス（斜めも）の氷へ1歩うごき、そのあと だれもいないこおりを1枚わる
-- 自分の番に動けるこおりがなかったら負け（その人はぬける）。最後まで残った人の勝ち
-- CPU：動いた先で動ける数が多いところへ。わるのは、ほかの人の動ける数が一番へるところ
+- Penguins start in corners of 6×7 ice. 2–4 tiles are broken from the start (seeded)
+- On your turn step to one of the 8 surrounding (incl. diagonal) ice tiles, then break one unoccupied tile
+- If you can't move on your turn, you lose (drop out). The last one remaining wins
+- CPU: moves where it has the most moves afterward. Breaks the tile that most reduces others' moves
 
 <a id="artillery"></a>
-## 雪合戦（`artillery`）
+## Snowball Fight (`artillery`)
 
-- 横長の丘（シードで決まる）に、みんなが並ぶ。自分の番には、向き（左・右）・角度（20・35・50・65°）・強さ（1〜6）を選んで雪玉を投げる
-- 風は番ごとにかわる（シードで決まる。左右に 0〜8）。雪玉の通り道は決まった計算で決まり、みんなの画面で同じ
-- だれかの近く（横・縦に5以内）に落ちると、その人のハートが1つ減る（自分でも）。ハートは3つ。0になったらおしまいで、その人の番は飛ばす
-- 最後まで残った人の勝ち。10周で終わったら、ハートの多い人の勝ち
-- CPU：ためしに投げてみて、一番近いほかの人のそばに落ちる投げ方。ときどき強さが1ずれる
+- Everyone stands on a wide hill (seeded). On your turn choose direction (left/right), angle (20, 35, 50, 65°) and power (1–6) and throw a snowball
+- Wind changes each turn (seeded; 0–8 left or right). The snowball's path is computed deterministically, the same on every screen
+- Landing near someone (within 5 horizontally and vertically) costs them one heart (yourself included). 3 hearts; at 0 you're out and your turns are skipped
+- The last one remaining wins. If it ends after 10 rounds, most hearts wins
+- CPU: simulates throws and picks one landing near the nearest other player; sometimes power is off by 1
 
 <a id="vector"></a>
-## 勢いレース（`vector`）
+## Momentum Race (`vector`)
 
-- 方眼のコース（縦長。下がスタート、上がゴール。島をよけて進む）。車は前の番と同じだけ進もうとする（いきおい）
-- 自分の番には、いきおいを 縦・横1マスずつまで変えて、9つの点から行き先を選ぶ
-- 行き先までにコースの外を通るとき、またはほかの車のいるところに入るときは、止まる（その場にとどまり、いきおいは0）
-- 先にゴールの列に着いた人の勝ち。30周で終わったら、ゴールに一番近い人の勝ち
-- CPU：2手先まで見て、ぶつからずにゴールへ近づく動き
+- A course on graph paper (portrait; start at the bottom, goal at the top; avoid islands). Cars try to move the same amount as the previous turn (momentum)
+- On your turn change momentum by up to 1 vertically and horizontally, choosing the destination among 9 points
+- If the path leaves the course or enters another car's position, you stop (stay put, momentum 0)
+- First to reach the goal row wins. If it ends after 30 rounds, closest to the goal wins
+- CPU: looks 2 moves ahead for moves approaching the goal without crashing
 
 <a id="domino"></a>
-## とおせんぼ（`domino`）
+## Blockade (`domino`)
 
-- 5×6 のマス（最初から2〜3マスふさがっている。シードで決まる）に、隣あう2マスをうめる板を順番に置く
-- 自分の番に、もう板を置けるところがなかったら負けで、最後に板を置いた人の勝ち
-- 画面では、1マスめ → 隣の2マスめの順に選ぶ
-- CPU：置いたら次の人が置けなくなる手があれば、それを選ぶ。残りが1〜2か所になる手はさける
+- On a 5×6 grid (2–3 cells blocked from the start; seeded), players take turns placing a tile covering 2 adjacent cells
+- If you can't place a tile on your turn, you lose; the last player to place wins
+- On screen, choose the first cell, then the adjacent second cell
+- CPU: picks a move leaving the next player no placement if any. Avoids moves leaving 1–2 spots
 
 <a id="chain"></a>
-## 連鎖爆発（`chain`）
+## Chain Reaction (`chain`)
 
-- 5×7 のマス。自分の番に、空いているマスか自分の色のマスに、たまを1つ置く
-- マスのたまが、そのマスの隣の数（すみ2・へり3・真ん中4）になると、ばくはつしてたまを隣に1つずつ飛ばし、飛んだ先のマスは自分の色になる。飛んだ先もいっぱいになれば、またばくはつ（れんさ）。みんな自分の色になったら、そこで止まる
-- 1回でも置いたあとで、自分の色のマスがなくなった人はおしまい（番は飛ばす）。最後まで残った人の勝ち。120手で終わったら、マスの多い人の勝ち
-- CPU：置いたあとに自分のマスが一番多くなるところ。あと1つでばくはつするほかの人のマスの隣はさける
+- 5×7 grid. On your turn place one orb on an empty cell or a cell of your color
+- When a cell's orbs reach its neighbor count (corner 2, edge 3, middle 4), it explodes, sending one orb to each neighbor and turning them your color. Full neighbors explode in turn (chain). Stops once every cell is your color
+- A player with no cells left after having placed at least once is out (turns skipped). The last one remaining wins. If it ends at 120 moves, most cells wins
+- CPU: the placement leaving it the most cells. Avoids cells next to another player's cell one orb from exploding
 
 <a id="corners"></a>
-## 角つなぎ（`corners`）
+## Corner Link (`corners`)
 
-- 8×8 の盤に、1人9個（1〜4マスの形）のブロックを順番に置く。回したり、裏がえしたりしてよい
-- 最初のブロックは自分のすみ（左下・右上・左上・右下）にかかるように。2つめからは、自分のブロックと「かど」でつながるように置く（自分のブロックと「へん」がくっつくのはだめ。ほかの人のとはよい）
-- 置けない人の番は飛ばす。みんなおけなくなったらおわりで、置いたマスの多い人の勝ち
-- 画面では、ブロックを選び「回す」で向きを変え、マスを2回タッチしておく（1回めは見本。置けないところは赤）
-- CPU：一番大きいブロックを、盤の真ん中に近いところへ
+- Players take turns placing 9 blocks each (shapes of 1–4 cells) on an 8×8 board. Blocks may be rotated and flipped
+- The first block must cover your corner (bottom left, top right, top left, bottom right). Later blocks must touch your own blocks at a corner (not along an edge with your own; touching others' is fine)
+- Players who can't place are skipped. Ends when nobody can place; most cells covered wins
+- On screen, choose a block, "Rotate" to change orientation, and tap a cell twice to place (the first tap previews; invalid spots are red)
+- CPU: its largest block, as close to the center as possible
 
 <a id="garden"></a>
-## 庭づくり（`garden`）
+## Garden Building (`garden`)
 
-- 袋のタイル（4色の花14枚ずつと、いけ8枚。シードでまぜる）から、真ん中に4枚ならぶ。自分の番に1枚とって、自分のにわ（3×4）の空いているところに置く。取った分は袋から足す
-- 同じ色の花が縦・横につながったまとまりは、2個で2点・3個で4点・4個で7点・5個で10点（そのあと1こごとに+3）。いけは、隣にある花の色の数×2点
-- にわが全部うまったらおわり。点の多い人の勝ち。ほかの人のにわも小さく見える
-- CPU：点が一番ふえるタイルとおき場所
+- From a bag of tiles (14 each of 4 flower colors and 8 ponds; seeded shuffle), 4 are laid out in the middle. On your turn take one and place it on an empty cell of your garden (3×4). The bag refills the taken one
+- Orthogonally connected groups of same-colored flowers score 2 for 2, 4 for 3, 7 for 4, 10 for 5 (+3 per additional). A pond scores 2 per adjacent flower color
+- Ends when gardens are full. Most points wins. Others' gardens are shown small
+- CPU: the tile and spot that raise its score most
