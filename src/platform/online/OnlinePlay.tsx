@@ -25,7 +25,7 @@ import { ChoiceGroup } from "../ui/ChoiceGroup";
 import { GameGuide } from "../ui/GameGuide";
 import { OnlineLink, type LinkPhase } from "./link";
 import { reportFinish, reportPlay, reportRate, useGameStats } from "../stats";
-import { byPopularity, isRating, MIN_HUMANS, playId, type Rating } from "../../shared/stats";
+import { byPlays, isRating, MIN_HUMANS, playId, type Rating } from "../../shared/stats";
 import { RatingMark, ThumbIcon } from "../ui/Rating";
 import {
   assignSeats,
@@ -63,8 +63,6 @@ import {
 
 /** 盤の動きが終わってから結果を出すまでの間（ミリ秒） */
 const RESULT_DELAY_MS = 700;
-/** ゲーム選択の「人気」に出すゲームの数 */
-const POPULAR_COUNT = 10;
 
 export interface OnlineSave {
   code: string;
@@ -123,17 +121,8 @@ export function OnlinePlay(props: Props) {
       ? { gameId: initialMatch.session.gameId, options: initialMatch.session.options, hostSeat: "random" }
       : defaultLobby(),
   );
-  /** 人気のゲーム（遊ばれた回数の多い順。今あるゲームだけ。docs/spec/screens.md の 2.8） */
+  /** 遊ばれた回数（ゲーム選択で、種類の中を人気の順に並べる。docs/spec/screens.md の 2.7・2.8） */
   const stats = useGameStats();
-  const popular = useMemo(
-    () =>
-      stats
-        ? byPopularity([...stats.values()])
-            .filter((g) => g.plays > 0 && findGame(g.game))
-            .slice(0, POPULAR_COUNT)
-        : [],
-    [stats],
-  );
   /** この部屋で変えた評価（ゲーム → 評価）。部屋に入ったときに読んだ評価より優先する */
   const [ratingChanges, setRatingChanges] = useState<ReadonlyMap<string, Rating>>(new Map());
   const setGameRating = useCallback((game: string, value: Rating) => {
@@ -141,16 +130,11 @@ export function OnlinePlay(props: Props) {
   }, []);
   /** ゲームの評価（ゲームごとに1つ。0 はまだつけていない） */
   const ratingOf = (game: string): Rating => ratingChanges.get(game) ?? stats?.get(game)?.rating ?? 0;
-  const popularRef = useRef(popular);
-  useEffect(() => {
-    popularRef.current = popular;
-  }, [popular]);
   // ゲーム選択で見ている種類（自分の画面だけ）。だれかが別の種類のゲームを選んだら、その種類に合わせる
-  // （「人気」を見ているときは、選ばれたゲームが人気の中にあればそのまま）
-  const [category, setCategory] = useState<GameCategory | "popular">(() => categoryOf(findGame(lobby.gameId) ?? GAMES[0]));
+  const [category, setCategory] = useState<GameCategory>(() => categoryOf(findGame(lobby.gameId) ?? GAMES[0]));
   useEffect(() => {
     const g = findGame(lobby.gameId);
-    if (g) setCategory((c) => (c === "popular" && popularRef.current.some((p) => p.game === g.id) ? c : categoryOf(g)));
+    if (g) setCategory(categoryOf(g));
   }, [lobby.gameId]);
   /** ゲーム選択で見ている画面（自分の画面だけ）：ゲームの一覧／選んだゲームの説明と設定 */
   const [pickView, setPickView] = useState<"list" | "detail">("list");
@@ -809,14 +793,9 @@ export function OnlinePlay(props: Props) {
     const pick = (g: AnyGameModule) => {
       if (g.id !== lobby.gameId) change({ gameId: g.id, options: g.defaultOptions, hostSeat: lobby.hostSeat });
     };
-    const shownGames =
-      category === "popular"
-        ? popular.map((p, i) => ({ g: findGame(p.game)!, note: `${p.plays}回・${range(findGame(p.game)!)}`, rank: i + 1 }))
-        : gamesOf(category).map((g) => ({ g, note: range(g), rank: 0 }));
-    const tabs = [
-      ...(popular.length > 0 ? [{ id: "popular" as const, name: "人気" }] : []),
-      ...categoriesInUse(),
-    ];
+    // 種類の中は、遊ばれた回数の多い順（同じなら名前の順）
+    const shownGames = byPlays(gamesOf(category), (id) => stats?.get(id)?.plays ?? 0);
+    const tabs = categoriesInUse();
 
     // 自分の色を選ぶ段（押して開く必要はない。ほかの人が使っている色は、その人の名前の1文字目を出して選べなくする）
     const colorChoices = (
@@ -914,7 +893,7 @@ export function OnlinePlay(props: Props) {
           </div>
           <div className="lobby-body lobby-games" key={category}>
             <div className="game-tiles" role="group" aria-label="ゲーム">
-              {shownGames.map(({ g, note, rank }) => (
+              {shownGames.map((g) => (
                 <button
                   key={g.id}
                   type="button"
@@ -922,11 +901,8 @@ export function OnlinePlay(props: Props) {
                   aria-pressed={g.id === lobby.gameId}
                   onClick={() => pick(g)}
                 >
-                  <span className="game-tile-name">
-                    {rank > 0 && <span className="choice-rank">{rank}</span>}
-                    {g.name}
-                  </span>
-                  <span className="game-tile-note">{note}</span>
+                  <span className="game-tile-name">{g.name}</span>
+                  <span className="game-tile-note">{range(g)}</span>
                   {/* 評価はボタンの右下の決まった位置（人数などの文字の長さで動かない） */}
                   <RatingMark rating={ratingOf(g.id)} />
                 </button>

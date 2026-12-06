@@ -21,12 +21,12 @@ Back/forward controls have the same form on every screen:
 
 "Room" means the people gathered by a 4-digit room code (not used as a screen name). The only on-screen texts using "room" are create room, enter room, leave room (and room code). You are still in the room during a game
 
-- Top: "Rooms in play" (list of rooms being played now, by room code and head count; choose one to enter) / "Create room" (also when playing alone). The game list and popular games are not on the top; they're in game select
+- Top: "Rooms in play" (list of rooms being played now, by room code and head count; choose one to enter) / "Create room" (also when playing alone). The game list is not on the top; they're in game select
 - Game select: the first screen after entering. Same for the creator and later joiners. Bottom menu has "‹ Leave room" (confirms with "Leave room? Yes / No", then goes to the top)
   - Game select is split into "Game list" and "Game page" (per person; on entering, the game list first). Both show a top panel: first "Name and color" with your name input and a color row below it (no button needed to open it; colors used by others can't be chosen). Below that "In room 1234 (N)" (the room code is in the heading, not prominent) with everyone's name (including yourself) as chips with color marks (your own chip has a thicker border and "Me" (自分)). Invite buttons to the right of that heading (only on the game list)
   - Game list: invite buttons ("Send" (share menu, or LINE's send screen when none) and "Copy" (copies the invite link and briefly shows "Copied" in a small bubble under the button, without changing the button size or layout), small to the right of the "In room 1234" heading in the top panel), category tabs (in a row, scrolling sideways when many), and that category's game buttons (2 columns, with head count including CPU). Only the game buttons area scrolls. As games increase, you find them by switching category tabs
-    - The first tab is "Popular", listing the 10 most-played games with rank and count (hidden if nobody has played yet; 2.8)
-    - When someone selects a game of another category, switch to that category's tab (while viewing "Popular", stay on it if that game is in it)
+    - Within each category, games are listed most-played first (2.8); games with the same count are in name order. There is no separate "Popular" tab
+    - When someone selects a game of another category, switch to that category's tab
     - Pressing a game button selects it (shared with everyone in the room; stays on the list). The bottom area shows the selected game's (including one chosen by someone else) name, head count (one line) and description. The bottom menu's right has "Next" (to that game's screen; the same big button as "Start")
   - Game screen: game name, head count (including CPU, with "CPU fills missing"), description, tap-to-open how-to-play, and below "Settings for this game" (own seat (with 2 people or alone in a 2-seat game; "<your name>'s team", "<your name>'s color" etc.), CPU (games with selectable seat count), start options; hidden in games with none). "Start" is always at the right of the bottom menu; reasons it can't start (head count mismatch etc.) are shown above it. The back button is "‹ Back to game list" (to the game list; no "Leave room" on this screen)
   - Someone who joined mid-game: shows "Game in progress" and waits until it ends (not part of the game)
@@ -45,13 +45,13 @@ Back/forward controls have the same form on every screen:
 
 ## 2.8 Play counts
 
-To show popular games, count how many times games are played. Nothing identifying who played (like names) is sent.
+To list each category's games most-played first, count how many times games are played. Nothing identifying who played (like names) is sent.
 
 - The id of one game is "roomcode-seed" (`playId`). The same id reported many times counts once
 - Plays: the browser of whoever started the game with "Start" or "Play again" (for "Play again", the hub) reports via `POST /api/stats/play` (game, number of people, number of CPU)
 - Games played alone (only 1 person, with or without CPUs) are not counted: they are not reported, and the totals leave out any such plays stored earlier
 - Finished plays: when the result appears, browsers in the room report via `POST /api/stats/finish`. The difference from plays is the number quit before a decision
-- Game select's "Popular" uses `GET /api/stats` (per game plays and finished plays, most played first), read every time you enter a room
+- Game select's order within a category uses `GET /api/stats` (per game plays and finished plays), read every time you enter a room
 - Failing to report doesn't hinder play, so failures show nothing on screen
 - Preview (per PR) counts are separate from production
 - Ratings: on the result (under the outcome), "このゲームは？" with "高評価" (thumbs up) and "低評価" (thumbs down) buttons, like a video site. Not counted: each game has just one rating for everyone (not per person, not per play), and the last press wins. The result shows the game's current rating (set earlier, it carries over to later plays), and pressing the chosen button again clears it. Anyone in the room can press; everyone in the room sees the change at once (relayed by the hub as a `rate` message with the game id). Also shown in games played alone. It is a guide for which games to replace
