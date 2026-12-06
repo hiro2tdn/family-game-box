@@ -1,6 +1,6 @@
 import type { BoardProps } from "../../platform/types";
 import { turnFrame } from "../../platform/ui/GameFrame";
-import { PlayerInfo } from "../../platform/ui/PlayerPanel";
+import { PlayerChips, PlayerInfo } from "../../platform/ui/PlayerPanel";
 import { getTurn, lineAt, scoresOf } from "./engine";
 import type { BoxesAction, BoxesState } from "./types";
 import "./style.css";
@@ -44,6 +44,11 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
 
   return (
     <div className="boxes">
+      <PlayerChips
+        {...frame}
+        scores={scores}
+        unit="個"
+      />
       <div className="board-area">
         <svg
           className="bx-board"

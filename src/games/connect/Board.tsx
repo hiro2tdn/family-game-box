@@ -1,6 +1,6 @@
 import type { BoardProps } from "../../platform/types";
 import { turnFrame } from "../../platform/ui/GameFrame";
-import { PlayerInfo } from "../../platform/ui/PlayerPanel";
+import { PlayerChips, PlayerInfo } from "../../platform/ui/PlayerPanel";
 import { COLS, countsOf, dropRow, getTurn, ROWS, type ConnectAction, type ConnectState } from "./engine";
 import "./style.css";
 
@@ -12,6 +12,9 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
 
   return (
     <div className="connect">
+      <PlayerChips
+        {...frame}
+      />
       <div className="board-area">
         <div className="cn-board" style={{ gridTemplateColumns: `repeat(${COLS}, 1fr)` }}>
           {Array.from({ length: COLS }, (_, c) => {

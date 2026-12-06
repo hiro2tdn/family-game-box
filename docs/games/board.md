@@ -3,7 +3,7 @@
 Spec for the 2–4 player "board/territory" category (Boxes, Paint Territory and Connect 4 have their own specs). Rooms, connection and screen flow: [../spec.md](../spec.md); shared tools for building games: [../spec/module.md](../spec/module.md) 2.1.1. All rules are checked automatically by `tests/games.test.ts`.
 
 All are turn-based. Playable by 1–4 people in the room with 2–4 seats (missing seats and those chosen in game select are CPU). Turn order is randomized at the start.
-The screen is the shared `GameFrame` (the board on top, everyone's chips, turn guide and resign button below it).
+The screen is the shared `GameFrame` (others' chips above the board, your area and resign button below it).
 
 <a id="nim"></a>
 ## Candy Piles (`nim`)

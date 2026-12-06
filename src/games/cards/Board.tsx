@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import type { BoardProps } from "../../platform/types";
 import { turnFrame } from "../../platform/ui/GameFrame";
-import { PlayerInfo } from "../../platform/ui/PlayerPanel";
+import { PlayerChips, PlayerInfo } from "../../platform/ui/PlayerPanel";
 import { canPlay, DECK, getTurn, SUITS, topCard, type CardsAction, type CardsState } from "./engine";
 import "./style.css";
 
@@ -48,6 +48,11 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
 
   return (
     <div className="cards">
+      <PlayerChips
+        {...frame}
+        scores={counts}
+        unit="枚"
+      />
       <div className="cd-table">
         <div className="cd-center">
           <button className="cd-deck" disabled={!myTurn} onClick={() => myTurn && onAction({ type: "draw" })} aria-label={`山札から1枚引く（残り${state.deck.length}枚）`}>

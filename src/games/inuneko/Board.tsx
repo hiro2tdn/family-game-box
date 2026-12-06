@@ -184,9 +184,8 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
       </div>
       </div>
       <Hand state={state} owner={bottom} far={false} over={disabled || !!state.result} selection={selection} selectable={actor === bottom} onSelect={tapHand} />
-      {/* 遊ぶ人の札は出さない（誰の番かは、番の案内の欄と持ち駒欄の色で分かる） */}
+      {/* ほかの人の札は出さない（相手の情報は盤の上の持ち駒欄。誰の番かは、自分の欄と持ち駒欄の色で分かる） */}
       <PlayerInfo
-        hideChips
         labels={playerLabels}
         myPlayer={myPlayer}
         turn={state.result ? -1 : state.turn}

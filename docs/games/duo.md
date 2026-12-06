@@ -5,7 +5,7 @@ Spec for 2-player games (category "2-player"). Dog & Cat Shogi and Reversi are i
 - Shared settings: `duoRules()` in `src/platform/kit/duo.ts`: 1–2 people in the room, 2 seats (CPU fills missing). Names are used as seat names; which seat you get (who moves first) is randomized at the start
 - Seat colors are the colors chosen by each seat's person ([../spec/flow.md](../spec/flow.md) 2.4). Pieces and stones use seat colors
 - Games whose board has an orientation (Hasami Shogi, Checkers, Jungle, Chess) rotate the board 180° for seat 1 so your own pieces are nearest (bottom)
-- The screen is the shared `GameFrame` (the board on top, both players' chips, turn guide and resign button below it). Pieces are moved by "select, then tap the destination". Reachable cells show a dot; the last move has a red frame
+- The screen is the shared `GameFrame` (opponent's chip above the board, your area below it). Pieces are moved by "select, then tap the destination". Reachable cells show a dot; the last move has a red frame
 - CPU uses `searchBest` (minimax with alpha-beta; searches a few plies and picks the move with the highest state score, ties by seed). Capture the Flag looks only one move ahead. Number Guess Battle picks among numbers consistent with the answers so far
 - Games that can drag on without a result end at a move limit (decided by score at that point; equal is a draw)
 
@@ -16,7 +16,7 @@ Spec for 2-player games (category "2-player"). Dog & Cat Shogi and Reversi are i
 - On your turn, place a piece from hand or move one of your topmost pieces on the board to another cell. Any piece can cover a smaller piece (either player's). It can't go on a same-size or larger piece
 - Three in a row (vertical, horizontal, diagonal) with your piece on top wins. If moving a piece reveals the opponent's line underneath, the opponent wins (if your own line forms at the same time, you win)
 - Draw if undecided after 60 moves or if the opponent can't move
-- Screen: pieces in hand on each player's own side (the opponent's above the board, yours below it; remaining count per size). The side to move has its hand area filled with its seat color; the waiting side is dimmed. Then the shared player info without chips (`hideChips`): the turn bar and resign. Cells with covered pieces show the stack count small
+- Screen: pieces in hand on each player's own side (the opponent's above the board, yours below it; remaining count per size). The side to move has its hand area filled with its seat color; the waiting side is dimmed. Then your area (turn guide and resign); no chips on top (`hideChips`). Cells with covered pieces show the stack count small
 - CPU: 3 plies. Counts potential lines and large pieces in hand
 
 <a id="hasami"></a>

@@ -35,7 +35,7 @@ Family Game Box's fourth game. 2–4 players take turns. Shared spec (rooms, con
 
 ## 4. Screen
 
-- The board on top, and below it everyone's chips (you first, then in turn order; name and box count; the current player framed) and a bar ("Your turn" or "X's turn", resign button). Chips and area are the shared `src/platform/ui/PlayerPanel.tsx`
+- Other players' chips in one row above the board (in turn order after you; name and box count; the current player framed), your area below it ("Your turn" or "X's turn", your box count, resign button). Chips and area are the shared `src/platform/ui/PlayerPanel.tsx`
 - Navy dots on white paper. The board keeps its aspect ratio at the largest size fitting the remaining width and height. Undrawn lines are faint dotted lines; drawn lines use the drawer's seat color (shared `--seat0`–`--seat3`)
 - Taken boxes are filled with the taker's seat color and show the first character of their name (recognizable by text, not just color)
 - On your turn, a single tap on a line draws it (your area says "Tap the line to draw"). Near dots, both ends of each tap area are shortened slightly so vertical and horizontal tap areas don't overlap

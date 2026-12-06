@@ -734,10 +734,6 @@ export function OnlinePlay(props: Props) {
           {forward ?? (
             <span className="online-status">
               <span>部屋 {props.code}</span>
-              {match && game && replayed && mySeat !== null && !result && online &&
-                (game.getActors ? game.getActors(replayed.state).includes(mySeat) : game.getTurn(replayed.state) === mySeat) && (
-                  <span>あなたの番</span>
-                )}
             </span>
           )}
         </>
@@ -987,8 +983,8 @@ export function OnlinePlay(props: Props) {
     );
   }
 
-  const cpuSeats = cpuSeatsOf(match);
-  const labels = matchLabels.map((l, i) => (cpuSeats.includes(i) ? `${l}（CPU）` : l));
+  // CPU の席も「青」などの名前だけ（「（CPU）」は付けない。名前で分かる）
+  const labels = matchLabels;
   const nameOf = nameOfMember;
   // ゲームの画面では、自分の席の呼び名は「あなた」（自分の名前をわざわざ出さない）
   const boardLabels = labels.map((l, i) => (i === mySeat ? "あなた" : l));

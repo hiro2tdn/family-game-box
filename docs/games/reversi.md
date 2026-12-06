@@ -49,4 +49,4 @@ Family Game Box's second game. Shared spec (rooms, connection, screen flow): [..
 
 ## Screen
 
-- Board on top (not rotated); under it the shared player info (`PlayerInfo`): both chips with stone counts (the dot is the stone color; "置けないのでパス" as a note when passing), the turn bar and resign. The result appears in the same frame
+- Opponent's chip above the board, your area below it (stone counts; the dots are the stone colors; "置けないのでパス" as a note when passing). The board isn't rotated. The result appears from your area

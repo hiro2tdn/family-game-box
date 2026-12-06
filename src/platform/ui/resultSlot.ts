@@ -20,3 +20,8 @@ export function useResultSlot(): ReactNode | null {
   useEffect(() => register?.(), [register]);
   return slot?.node ?? null;
 }
+
+/** 結果が出ているか（結果を出す枠にはならない。終わったら「今の番」を消すときなどに使う） */
+export function useHasResult(): boolean {
+  return useContext(ResultSlotContext)?.node != null;
+}

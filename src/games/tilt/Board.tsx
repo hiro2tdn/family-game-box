@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type PointerEvent as RPointerEvent } from "react";
 import type { BoardProps } from "../../platform/types";
-import { PlayerInfo } from "../../platform/ui/PlayerPanel";
+import { PlayerChips, PlayerInfo } from "../../platform/ui/PlayerPanel";
 import { sound } from "../../platform/sound";
 import { MUGIO_ART } from "./art";
 import {
@@ -838,8 +838,12 @@ export function Board({ state, myPlayer, onAction, disabled, playerLabels }: Boa
   // 何周めか（自分は手元の数え方で、ほかの人は送られてきた記録で）
   const lapOf = (i: number) => (i === me ? `${Math.min(LAPS, lapShown + 1)}周め` : lapLabel(state.stats[i]?.progress ?? 0));
 
+  // みんなの準備（始まる前）・周回（始まったあと）
+  const tiltNotes = state.names.map((_, i) => (!started ? (state.ready[i] ? "OK" : "準備中") : state.winner?.seat === i ? "ゴール" : lapOf(i)));
+
   return (
     <div className="tl" ref={wrapRef}>
+      {n > 1 && <PlayerChips labels={playerLabels} myPlayer={myPlayer} turn={-1} notes={tiltNotes} />}
       <div className="tl-field" style={{ width: size.w, height: size.h }}>
         <canvas
           ref={canvasRef}
@@ -924,12 +928,12 @@ export function Board({ state, myPlayer, onAction, disabled, playerLabels }: Boa
         ) : null}
       </div>
 
-      {/* 盤の下の遊ぶ人の欄（共通）：みんなの準備・周回と、自分の状態。終わると同じ枠に結果が出る */}
+      {/* 自分の欄（共通）：自分の状態と準備・周回。終わるとここから結果が出る */}
       <PlayerInfo
         labels={playerLabels}
         myPlayer={myPlayer}
         turn={-1}
-        notes={state.names.map((_, i) => (!started ? (state.ready[i] ? "OK" : "準備中") : state.winner?.seat === i ? "ゴール" : lapOf(i)))}
+        notes={tiltNotes}
         status={status}
         hint={courseSpec(state.courseId).label}
         canResign={false}

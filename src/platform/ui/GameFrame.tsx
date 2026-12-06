@@ -1,25 +1,27 @@
 import type { ReactNode } from "react";
-import { PlayerInfo, type PlayerPanelProps } from "./PlayerPanel";
+import { PlayerChips, PlayerInfo, type PlayerPanelProps } from "./PlayerPanel";
 import "./kit.css";
 
 /**
- * 2〜4人のゲームの画面の枠：上にゲームの中身、その下に遊ぶ人の欄（みんなの札と番の案内・降参）をまとめる。
+ * 2〜4人のゲームの画面の枠：上（相手の側）にほかの人の札を横1列、真ん中にゲームの中身、下（自分の側）に自分の欄。
  * 中身は .kit-body（残りの高さに収まる。cq 単位で大きさを決められる）に入る。
  * 中身でよく使う見た目（マス目・ボタン・カード・パネル）は kit.css の共通のクラスで作れる
  */
 export function GameFrame({
   className,
   children,
+  hideChips,
   ...panel
 }: PlayerPanelProps & {
   /** ゲームの名前のクラス（ゲームごとの style.css で使う） */
   className: string;
   children: ReactNode;
-  /** みんなの札を出さない（任意。持ち駒のように、それぞれの側の欄で誰の番か分かるゲーム用） */
+  /** ほかの人の札を出さない（任意。持ち駒の欄のように、相手の側に相手の情報を出すゲーム用） */
   hideChips?: boolean;
 }) {
   return (
     <div className={`kit ${className}`}>
+      {!hideChips && <PlayerChips {...panel} />}
       <div className="kit-body">{children}</div>
       <PlayerInfo {...panel} />
     </div>
