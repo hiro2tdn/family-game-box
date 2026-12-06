@@ -2,7 +2,7 @@
  * 遊ばれた回数の決まりごと（src/shared/stats.ts）のテスト
  */
 import assert from "node:assert/strict";
-import { byPlays, byPopularity, playId, validFinish, validPlay, validRate, type GameStats } from "../src/shared/stats";
+import { byPlays, byPopularity, playId, validFinish, validPlay, validRate, type GameStats, type Rating } from "../src/shared/stats";
 import { test } from "vitest";
 
 const g = (game: string, plays: number, finished: number): GameStats => ({ game, plays, finished, rating: 0 });
@@ -45,4 +45,17 @@ test("ゲーム選択の種類の中の順：遊ばれた回数の多い順、�
   const plays: Record<string, number> = { c: 5, a: 2 };
   const order = byPlays(games, (id) => plays[id] ?? 0).map((x) => x.id);
   assert.deepEqual(order, ["c", "a", "b", "d"]);
+});
+
+test("ゲーム選択の種類の中の順：高評価が上、低評価が下（同じ評価の中は遊ばれた回数の順）", () => {
+  const games = [
+    { id: "a", name: "ことば" },
+    { id: "b", name: "あいうえお" },
+    { id: "c", name: "さかな" },
+    { id: "d", name: "かるた" },
+  ];
+  const plays: Record<string, number> = { c: 5, a: 2 };
+  const ratings: Record<string, Rating> = { c: -1, d: 1 };
+  const order = byPlays(games, (id) => plays[id] ?? 0, (id) => ratings[id] ?? 0).map((x) => x.id);
+  assert.deepEqual(order, ["d", "a", "b", "c"]);
 });

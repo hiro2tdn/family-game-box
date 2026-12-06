@@ -795,7 +795,7 @@ export function OnlinePlay(props: Props) {
     };
     // 種類の中は、遊ばれた回数の多い順（同じなら名前の順）
     const playsOf = (id: string) => stats?.get(id)?.plays ?? 0;
-    const shownGames = byPlays(gamesOf(category), playsOf);
+    const shownGames = byPlays(gamesOf(category), playsOf, ratingOf);
     const tabs = categoriesInUse();
 
     // 自分の色を選ぶ段（押して開く必要はない。ほかの人が使っている色は、その人の名前の1文字目を出して選べなくする）
