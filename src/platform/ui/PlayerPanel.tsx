@@ -1,13 +1,13 @@
 import type { ReactNode } from "react";
 import { ResignButton } from "./ResignButton";
-import { useResultSlot } from "./resultSlot";
+import { useHasResult, useResultSlot } from "./resultSlot";
 import { useSeatNames } from "./seatNames";
 
 /**
- * 3人以上でも使える「遊ぶ人の欄」（PlayerInfo）。盤の下にまとめて出す：
- * - 札の列：みんなの小さな札（自分が先頭、そのあと自分の次の人から番の順）。名前・点数・メモ。
- *   番の人の札は、席の色でぬって「今の番」の札を付け、ほかの札は薄くする
- * - その下：番の案内（「あなたの番」と操作の案内、または「〇〇の番です」）と降参ボタン
+ * 3人以上でも使える「遊ぶ人の欄」：
+ * - 盤の上（相手の側）：ほかの人の札（PlayerChips）を人数分、横1列に。名前・点数・メモ。番の人の札は席の色でぬる
+ * - 盤の下（自分の側）：自分の欄（PlayerInfo / MyBar）。番の案内（自分の番は大きく「あなたの番」）・自分の点数・降参。
+ *   ゲームが終わると、ここから結果が出る
  * 席の色は共通の seat-c0〜seat-c5（styles.css）。ゲームの絵でも同じ色を使うと、だれのものか分かりやすい
  */
 export interface PlayerPanelProps {
@@ -46,44 +46,65 @@ export function othersInTurnOrder(count: number, me: number | null): number[] {
   return Array.from({ length: count }, (_, i) => (start + 1 + i + count) % count).filter((s) => s !== me);
 }
 
-/** みんなの札：自分が先頭、そのあと自分の次の席から番の順。名前で出す */
+/**
+ * ほかの人の札（盤の上に、人数分を横1列に並べる。自分の次の人から番の順）。名前・点数・メモ。
+ * 番の人の札は席の色でぬって「今の番」の札を付け、ほかの札は薄くする。ゲームが終わったら、だれの番でもない
+ */
 export function PlayerChips({ labels, myPlayer, turn, scores, unit, actors, notes }: Omit<PlayerPanelProps, "hint" | "status" | "canResign" | "onResign">) {
   const names = useSeatNames(labels);
-  const active = (s: number) => (actors ? actors.includes(s) : turn === s);
+  const over = useHasResult();
+  const active = (s: number) => !over && (actors ? actors.includes(s) : turn === s);
   const tag = actors ? "考え中" : "今の番";
-  const order = myPlayer === null ? othersInTurnOrder(labels.length, null) : [myPlayer, ...othersInTurnOrder(labels.length, myPlayer)];
   return (
-    <ul className={"player-chips" + (notes ? " has-notes" : "")} aria-label="遊ぶ人">
-      {order.map((s) => (
-        <li key={s} className={`player-chip seat-c${s}` + (active(s) ? " is-turn" : "") + (s === myPlayer ? " is-me" : "")}>
-          <span className="seat-dot" aria-hidden />
-          <span className="player-chip-name">{names[s]}</span>
-          {/* 札の上に重ねる小さな札（呼び名が長くて切れても見えるように、呼び名とは別に置く） */}
+    <ul className="player-chips" aria-label="ほかの人">
+      {othersInTurnOrder(labels.length, myPlayer).map((s) => (
+        <li key={s} className={`player-chip seat-c${s}` + (active(s) ? " is-turn" : "")}>
+          <span className="player-chip-head">
+            <span className="seat-dot" aria-hidden />
+            <span className="player-chip-name">{names[s]}</span>
+          </span>
+          {/* 札の上に重ねる小さな札（名前が長くて切れても見えるように、名前とは別に置く） */}
           {active(s) && <span className="player-chip-turn">{tag}</span>}
-          {scores && (
-            <span className="player-chip-score">
-              {scores[s]}
-              {unit && <small>{unit}</small>}
+          {(scores || notes) && (
+            <span className="player-chip-body">
+              {scores && (
+                <span className="player-chip-score">
+                  {scores[s]}
+                  {unit && <small>{unit}</small>}
+                </span>
+              )}
+              {notes?.[s] && <span className="player-chip-note">{notes[s]}</span>}
             </span>
           )}
-          {notes?.[s] && <span className="player-chip-note">{notes[s]}</span>}
         </li>
       ))}
     </ul>
   );
 }
 
-/** 番の案内と降参ボタンの欄（点数やメモは PlayerChips の自分の札に出る） */
-export function MyBar({ labels, myPlayer, turn, actors, hint, status, canResign, onResign }: PlayerPanelProps) {
+/** 自分の欄（盤の下）：番の案内（自分の番なら大きく「あなたの番」と操作の案内）・自分のメモ・自分の点数・降参 */
+export function MyBar({ labels, myPlayer, turn, scores, unit, actors, notes, hint, status, canResign, onResign }: PlayerPanelProps) {
   const names = useSeatNames(labels);
   if (myPlayer === null) return null;
+  const note = notes?.[myPlayer] && <em className="my-bar-note">{notes[myPlayer]}</em>;
+  const score = scores && (
+    <span className="my-bar-score" aria-label={`あなたの点 ${scores[myPlayer]}`}>
+      {scores[myPlayer]}
+      {unit && <small>{unit}</small>}
+    </span>
+  );
   if (status !== undefined) {
     return (
       <div className={`my-bar seat-c${myPlayer}`}>
+        <span className="seat-dot" aria-hidden />
         <span className="my-bar-label" aria-live="polite">
           <strong>{status}</strong>
-          {hint && <span>{hint}</span>}
+          <span>
+            {hint}
+            {note}
+          </span>
         </span>
+        {score}
         {canResign && <ResignButton onResign={onResign} />}
       </div>
     );
@@ -102,34 +123,31 @@ export function MyBar({ labels, myPlayer, turn, actors, hint, status, canResign,
   );
   return (
     <div className={`my-bar seat-c${myPlayer}` + (myTurn ? " is-turn" : "")}>
+      <span className="seat-dot" aria-hidden />
       <span className="my-bar-label" aria-live="polite">
         {/* key：自分の番になるたびに付け直して、「あなたの番」がぽんと出る動きをやり直す */}
         <strong key={myTurn ? "turn" : "wait"}>{myTurn ? "あなたの番" : waiting}</strong>
-        {myTurn && hint && <span>{hint}</span>}
+        <span>
+          {myTurn && hint}
+          {note}
+        </span>
       </span>
+      {score}
       {canResign && <ResignButton onResign={onResign} />}
     </div>
   );
 }
 
 /**
- * 盤の下にまとめる、遊ぶ人の欄（みんなの札＋番の案内と降参）。
- * 欄の高さはいつも同じ（盤の大きさを状況で変えない）。ゲームが終わると、結果が番の案内の欄の位置から上に重なって出る
+ * 盤の下の自分の欄（MyBar）。高さはいつも同じ（盤の大きさを状況で変えない）。
+ * ゲームが終わると、結果がこの欄の位置から上に重なって出る。ほかの人の札（PlayerChips）は盤の上に別に置く
  */
-export function PlayerInfo({
-  hideChips,
-  ...props
-}: PlayerPanelProps & {
-  /** みんなの札を出さない（任意。札がなくても誰の番か分かり、点数もないゲーム用。例：いぬねこ将棋） */
-  hideChips?: boolean;
-}) {
+export function PlayerInfo(props: PlayerPanelProps) {
   const result = useResultSlot();
   return (
     <div className="player-info">
-      {/* 終わったら（降参で終わったときも）、だれの番でもない */}
-      {!hideChips && <PlayerChips {...props} {...(result ? { turn: -1, actors: undefined } : {})} />}
       <div className="player-info-bar">
-        {/* 結果が出ている間も、番の案内の欄は見えないまま場所を取って、高さを変えない */}
+        {/* 結果が出ている間も、自分の欄は見えないまま場所を取って、高さを変えない */}
         <div className={result ? "is-hidden" : undefined} aria-hidden={result ? true : undefined}>
           <MyBar {...props} />
         </div>

@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import type { BoardProps } from "../../platform/types";
-import { PlayerInfo } from "../../platform/ui/PlayerPanel";
+import { PlayerChips, PlayerInfo } from "../../platform/ui/PlayerPanel";
 import { countStones, legalMoves, SIZE } from "./engine";
 import type { PlayerId, ReversiAction, ReversiState } from "./types";
 import "./style.css";
@@ -33,6 +33,14 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
 
   return (
     <div className="reversi">
+      <PlayerChips
+        labels={playerLabels}
+        myPlayer={myPlayer}
+        turn={state.result ? -1 : state.turn}
+        scores={counts}
+        unit="個"
+        notes={[0, 1].map((p) => (state.passed === p ? "置けないのでパス" : undefined))}
+      />
       <div className="board-area">
         <div className="rv-grid" style={{ gridTemplateColumns: `repeat(${SIZE}, minmax(0, 1fr))` }}>
           {idx.map((r) =>

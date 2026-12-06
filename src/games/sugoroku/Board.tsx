@@ -2,7 +2,7 @@ import type { BoardProps } from "../../platform/types";
 import { CHARACTER_ICONS } from "../../characters";
 import { Die } from "../../platform/ui/Die";
 import { turnFrame } from "../../platform/ui/GameFrame";
-import { PlayerInfo } from "../../platform/ui/PlayerPanel";
+import { PlayerChips, PlayerInfo } from "../../platform/ui/PlayerPanel";
 import { cellAt, getTurn, specialText, type SugorokuAction, type SugorokuState } from "./engine";
 import "./style.css";
 
@@ -18,6 +18,11 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
 
   return (
     <div className="sugoroku">
+      <PlayerChips
+        {...frame}
+        scores={left}
+        unit="マス"
+      />
       <div className="board-area">
         <div className="sg-board" style={{ width: `min(100cqw, 100cqh * ${cols / rows})`, aspectRatio: `${cols} / ${rows}` }}>
           {Array.from({ length }, (_, i) => {

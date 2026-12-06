@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import type { BoardProps } from "../../platform/types";
 import { Die } from "../../platform/ui/Die";
 import { turnFrame } from "../../platform/ui/GameFrame";
-import { PlayerInfo } from "../../platform/ui/PlayerPanel";
+import { PlayerChips, PlayerInfo } from "../../platform/ui/PlayerPanel";
 import { BONUS, BONUS_AT, CATEGORIES, getTurn, ROLLS, scoreFor, totalOf, UPPER, upperSum, type YachtAction, type YachtState } from "./engine";
 import "./style.css";
 
@@ -33,6 +33,11 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
 
   return (
     <div className="yacht">
+      <PlayerChips
+        {...frame}
+        scores={totals}
+        unit="点"
+      />
       <div className="yc-sheet-wrap">
         <table className="yc-sheet">
           <thead>

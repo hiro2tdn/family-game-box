@@ -1,8 +1,8 @@
 /* ---- リバーシの盤：緑の盤に黒と白の石 ---- */
 .reversi { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
 /* 遊ぶ人の欄（共通の PlayerInfo）の色の丸を、その席の石の色にする（黒＝席0、白＝席1） */
-.reversi .player-chip.seat-c0 .seat-dot, .reversi .my-bar-waiting.seat-c0 .seat-dot { background: radial-gradient(circle at 35% 30%, #5a5f6e, #15171c 70%); }
-.reversi .player-chip.seat-c1 .seat-dot, .reversi .my-bar-waiting.seat-c1 .seat-dot { background: radial-gradient(circle at 35% 30%, #ffffff, #e2e2dc 70%); box-shadow: inset 0 0 0 1px #b9b9b0; }
+.reversi .player-chip.seat-c0 .seat-dot, .reversi .my-bar-waiting.seat-c0 .seat-dot, .reversi .my-bar.seat-c0 > .seat-dot { background: radial-gradient(circle at 35% 30%, #5a5f6e, #15171c 70%); }
+.reversi .player-chip.seat-c1 .seat-dot, .reversi .my-bar-waiting.seat-c1 .seat-dot, .reversi .my-bar.seat-c1 > .seat-dot { background: radial-gradient(circle at 35% 30%, #ffffff, #e2e2dc 70%); box-shadow: inset 0 0 0 1px #b9b9b0; }
 
 .rv-grid {
   /* 8列×8段：残りの幅と高さの小さい方に合わせた正方形 */

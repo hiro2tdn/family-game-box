@@ -20,7 +20,7 @@ Pick colors to expand your territory (2–4 players). Shared spec: [../spec.md](
 - 2–4 seats (`seats: { min: 2, max: 4 }`); 1–4 people in the room can play. The "CPU" field in game select sets how many CPU join (platform feature; [../spec/module.md](../spec/module.md) 2.1, [../spec/flow.md](../spec/flow.md) 2.4)
 - Turn order (seats) is randomized at start; play goes from seat 0
 - Player names are used as seat names (`usesNames`). Unnamed and CPU seats use the seat color name: seat 0 "Orange", 1 "Blue", 2 "Pink", 3 "Green"
-- Everyone's chips and the turn guide / resign button under the board: shared `PlayerPanel` (`PlayerInfo`)
+- Other players' chips in one row above the board, your area (turn guide, score, resign) below it: shared `PlayerPanel`
 - Resigning is handled by the platform
 
 ## 2. Data

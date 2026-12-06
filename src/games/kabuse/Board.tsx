@@ -50,7 +50,7 @@ export function Board(props: BoardProps<KabuseState, KabuseAction>) {
     <GameFrame
       className="kabuse"
       {...frame}
-      // 遊ぶ人の札は出さない（誰の番かは、番の案内の欄と手持ちの欄の色で分かる）
+      // ほかの人の札は出さない（相手の情報は盤の上の手持ちの欄。誰の番かは、自分の欄と手持ちの欄の色で分かる）
       hideChips
       hint={sel ? "置くマスをタップ" : "手持ちのこまか、動かすコマを選ぶ"}
     >

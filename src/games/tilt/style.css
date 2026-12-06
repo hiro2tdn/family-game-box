@@ -1,6 +1,6 @@
 /* ころころレース */
 /* 遊ぶ人の欄（共通）は横いっぱい */
-.tl .player-info { align-self: stretch; }
+.tl .player-info, .tl .player-chips { align-self: stretch; }
 .tl { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; max-width: 460px; margin: 0 auto; }
 
 
