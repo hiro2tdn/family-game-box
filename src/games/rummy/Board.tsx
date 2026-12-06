@@ -18,7 +18,7 @@ export function Board(props: BoardProps<RummyState, RummyAction>) {
     <GameFrame className="rummy" {...frame} scores={s.hands.map((h) => h.length)} unit="枚" hint={s.phase === "draw" ? "山札かすて札から引いてね" : "組を出すか、1枚すてる"}>
       <div className="kit-table-area" style={{ width: "min(100cqw, 340px)" }}>
         <div className="kit-row" style={{ gap: 12, alignItems: "center" }}>
-          <button type="button" className="kit-btn" disabled={!myTurn || s.phase !== "draw"} onClick={() => props.onAction({ type: "draw", from: "stock" })}>
+          <button type="button" className="kit-btn" style={{ minWidth: 120 }} disabled={!myTurn || s.phase !== "draw"} onClick={() => props.onAction({ type: "draw", from: "stock" })}>
             山札（{s.stock.length}）
           </button>
           {top !== undefined ? (

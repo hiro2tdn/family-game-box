@@ -22,7 +22,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
       <p className="kit-sub">
         {Math.min(played + 1, HAND)} / {HAND} 回め　切り札：<span style={{ color: SUITS[TRUMP].color }}>{SUITS[TRUMP].mark}{SUITS[TRUMP].name}</span>
       </p>
-      <div className="kit-table-area">
+      <div className="kit-table-area" style={{ minHeight: 146 }}>
         <p className="kit-sub">{state.table.length ? "この回に出たカード" : state.prev ? `前の回は ${playerLabels[state.prev.winner]} が取りました` : "最初の人がカードを出します"}</p>
         <div className="kit-row">
           {shown.map((x) => (

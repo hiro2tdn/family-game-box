@@ -26,7 +26,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
       <p className="kit-msg" aria-live="polite">
         {last ? (last.ids ? `${playerLabels[last.seat]}が出しました` : last.cleared ? `${playerLabels[last.seat]}はパス。場が流れました` : `${playerLabels[last.seat]}はパス`) : "数が大きいほど強いよ"}
       </p>
-      <div className="kit-table-area">
+      <div className="kit-table-area" style={{ minHeight: 124 }}>
         {state.top ? (
           <>
             <p className="kit-sub">{playerLabels[state.top.seat]}が出したカード</p>
@@ -42,7 +42,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
       </div>
       {myTurn && (
         <div className="kit-row">
-          <button type="button" className="kit-btn is-primary" disabled={!ok} onClick={() => onAction({ type: "play", ids: sel })}>
+          <button type="button" className="kit-btn is-primary" style={{ minWidth: 124 }} disabled={!ok} onClick={() => onAction({ type: "play", ids: sel })}>
             出す{sel.length ? `（${sel.length}枚）` : ""}
           </button>
           <button type="button" className="kit-btn" disabled={!state.top} onClick={() => onAction({ type: "pass" })}>

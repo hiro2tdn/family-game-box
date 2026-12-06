@@ -9,6 +9,7 @@ const Play = quizPlay({
   view: (q, i) => ({
     prompt: "違う絵は どれ？",
     columns: q.size,
+    maxColumns: 5,
     choices: Array.from({ length: q.size * q.size }, (_, k) => ({
       key: `${i}-${k}`,
       ok: k === q.at,

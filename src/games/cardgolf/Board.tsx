@@ -64,12 +64,11 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
           ) : (
             <span className="pcard" />
           )}
-          {drawn && (
-            <div className="gf-drawn">
-              <span className="kit-sub">引いた</span>
-              <PlayingCard card={card(drawn.id)} picked />
-            </div>
-          )}
+          {/* 引いたカードの場所は、引く前から取っておく（場の大きさを変えない） */}
+          <div className="gf-drawn" style={drawn ? undefined : { visibility: "hidden" }} aria-hidden={!drawn}>
+            <span className="kit-sub">引いた</span>
+            <PlayingCard card={drawn ? card(drawn.id) : null} picked />
+          </div>
         </div>
       </div>
       {myTurn && drawn?.from === "pile" && (

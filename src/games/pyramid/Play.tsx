@@ -80,7 +80,7 @@ export function Play({ seed, onDone }: ChallengePlayProps) {
         ))}
       </div>
       <div className="kit-row" style={{ gap: 10 }}>
-        <button type="button" className="kit-btn" onClick={flip}>
+        <button type="button" className="kit-btn" style={{ minWidth: 200 }} onClick={flip}>
           {stockPos >= deal.stock.length ? "山札を戻す" : `山札をめくる（${deal.stock.length - stockPos}）`}
         </button>
         {wasteTop !== undefined ? <PlayingCard card={cardOf(wasteTop)} small can picked={sel?.from === "w"} onClick={() => choose({ from: "w" })} /> : <PlayingCard card={null} small label="めくった札" />}

@@ -24,7 +24,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
             : `${playerLabels[last.judge]}はしんじた`
           : "出す数は 1 から順番"}
       </p>
-      <div className="kit-table-area">
+      <div className="kit-table-area" style={{ minHeight: 150 }}>
         <p className="kit-sub">場 {state.pile.length}枚</p>
         {state.claim ? (
           <>
@@ -61,7 +61,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
         </div>
       )}
       {myTurn && !state.claim && (
-        <button type="button" className="kit-btn is-primary" disabled={sel.length < 1 || sel.length > 4} onClick={() => onAction({ type: "play", ids: sel })}>
+        <button type="button" className="kit-btn is-primary" style={{ minWidth: 215 }} disabled={sel.length < 1 || sel.length > 4} onClick={() => onAction({ type: "play", ids: sel })}>
           「{state.want}」として {sel.length}枚出す
         </button>
       )}

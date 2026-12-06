@@ -114,6 +114,7 @@ Spec for the 2–4 player "cards" category (Card Shedding: [cards.md](cards.md))
 - On your turn "Flip" or "Take a row". A flipped card goes onto any untaken row. Taking a row gives you its cards and you sit out the rest of that round
 - When everyone has taken a row, the next round starts (rows empty; the last taker starts). If you can't flip and no row can be taken, remaining players take an empty row
 - Points: your 2 most collected colors score 1, 3, 6, 10, 15, 21 by count (up to 6 cards). Other colors −1 per card. ★ 2 each. Ends in the round the deck runs out
+- Screen: your collected cards are shown as a count per color (one small card and "×n" for each of the 5 colors and ★), so the panel never grows
 - CPU: takes a row (2+ cards) that raises its score well. Places flipped cards on rows that raise its score
 
 <a id="rummy"></a>

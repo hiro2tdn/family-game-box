@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { SUITS, type PlayCard } from "../kit/cards";
 import "./kit.css";
 
@@ -56,7 +57,9 @@ export function PlayingCard({
 
 /**
  * カードの列（手札・場）。ids はカードの番号、cardOf で絵にする。
- * can(id) が true のカードは押せる（onPick）。picked は選んでいるカード
+ * can(id) が true のカードは押せる（onPick）。picked は選んでいるカード。
+ * カードの大きさ（small を渡さないとき）と重なり方は、これまでで一番多かった枚数で決める：
+ * 出したり引いたりして枚数が変わっても、カードの大きさは変わらない
  */
 export function CardRow({
   ids,
@@ -78,15 +81,18 @@ export function CardRow({
   hidden?: boolean;
   isJoker?: (id: number) => boolean;
 }) {
+  const [most, setMost] = useState(ids.length);
+  if (ids.length > most) setMost(ids.length);
+  const many = Math.max(most, ids.length);
   return (
     // 枚数が多いときは小さく、もっと多いときは少し重ねる（375px の幅に2〜3段で収まるように）
-    <div className={"pcard-hand" + (ids.length > 16 ? " is-tight" : "")}>
+    <div className={"pcard-hand" + (many > 16 ? " is-tight" : "")}>
       {ids.map((id, i) => (
         <PlayingCard
           key={`${id}-${i}`}
           card={hidden || isJoker?.(id) ? null : cardOf(id)}
           joker={!hidden && isJoker?.(id)}
-          small={small ?? ids.length > 6}
+          small={small ?? many > 6}
           can={can?.(id)}
           picked={picked?.includes(id)}
           onClick={onPick ? () => onPick(id) : undefined}

@@ -100,7 +100,7 @@ Spec for 2-player games (category "2-player"). Dog & Cat Shogi and Reversi are i
 ## Number Guess Battle (`numbers`)
 
 - Hit and Blow. First both players simultaneously choose a secret number of 3 different digits 1–9 (hidden from the opponent; the opponent's chip shows "Decided" / "Thinking")
-- Once both have chosen, starting from seat 0 they take turns guessing the opponent's number. Correct digit and place counts as a "hit", correct digit only as a "blow". Your guesses and the opponent's are shown side by side
+- Once both have chosen, starting from seat 0 they take turns guessing the opponent's number. Correct digit and place counts as a "hit", correct digit only as a "blow". Your guesses and the opponent's are shown side by side (each list keeps a fixed height and scrolls inside, staying at the newest guess)
 - 3 hits is correct. Decided when both have guessed the same number of times: if only one is correct they win; if both are correct it's a draw (the second player gets the same number of chances). Neither correct after 12 each is a draw
 - Result details show both secret numbers
 - CPU: random secret number. Guesses randomly among numbers consistent with answers so far

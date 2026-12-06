@@ -114,7 +114,7 @@ Grid boards use the shared `GridBoard` (`src/platform/ui/GridBoard.tsx`; square 
 ## Attribute Line-up (`quarto`)
 
 - 16 pieces, every combination of "color (red/blue)", "height (tall/short)", "shape (round/square)", "hole (yes/no)". 4×4 board
-- On your turn place the piece the previous player chose for you on an empty cell, then choose a piece from the rest for the next player (the first player only chooses)
+- On your turn place the piece the previous player chose for you on an empty cell, then choose a piece from the rest for the next player (the first player only chooses). The 16 pieces to choose from stay in fixed places (used pieces leave an empty space)
 - A line of 4 (vertical, horizontal, diagonal) sharing any one attribute wins for whoever placed it (regardless of who placed the others). Full board is a draw
 - CPU: completes a line if it can. When choosing, gives a piece the next player can't complete with
 

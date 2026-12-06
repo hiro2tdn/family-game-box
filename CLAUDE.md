@@ -45,7 +45,7 @@
   - `src/platform/ui/`: screen frame `GameFrame` (turn-based games use `turnFrame` to line up turn and resign), grid board `GridBoard`, shared styles `kit.css` (`.kit-grid`, `.kit-btn`, `.kit-panel` etc.), `PlayingCard`, `RoundsBoard` (`roundsGame`), `ChallengeBoard` (`challengeGame`, `TimeBar`, `useTimeLimit`), timed quiz challenge `QuizPlay` (`quizPlay`), shared small pictures `Pictures` (`PICTURES`, `PictureArt`)
   - Game select is split by game category (`category`)
 - `tests/`: rule and sync tests. Run with `npm test` (Vitest; write `import { test } from "vitest"`). `tests/games.test.ts` finds every `src/games/*/rules.ts` and plays it to the end CPU vs CPU
-- `e2e/`: screen tests. `npm run e2e` (Playwright; after `vite build`, runs the room server locally with `wrangler dev`). `e2e/games.spec.ts` finds every game from the game select buttons, starts each at phone width (375px) and checks for overflow and errors (new games are included automatically). `e2e/online.spec.ts` checks two people in separate browsers can join the same room and play
+- `e2e/`: screen tests. `npm run e2e` (Playwright; after `vite build`, runs the room server locally with `wrangler dev`). `e2e/games.spec.ts` finds every game from the game select buttons, starts each at phone width (375px) and checks for overflow and errors (new games are included automatically). `e2e/sizes.spec.ts` plays every game against CPUs by pressing its buttons and checks that no part (cells, cards, buttons, panels) changes size when pieces are placed or text changes (new games included automatically). `e2e/online.spec.ts` checks two people in separate browsers can join the same room and play
 - Code style check: `npm run lint` (ESLint; config `eslint.config.js`; also checks React hook dependencies)
 
 # Adding a game
@@ -63,7 +63,7 @@ A new 2-player game uses the same form (`rules.ts` + `Board`) with `...duoRules(
 
 `inuneko` and `reversi` implement `GameModule` directly: `Board` orients itself to `myPlayer` (own seat) and places the turn display and resign button (`ResignButton` with `onResign`; omit in games without resigning) on the player's own side. Start option choices can be built with `ChoiceGroup`.
 
-Common rules: rules must be deterministic (randomness from the seed). Don't make similar games. The game count is kept at 100 (to add one, replace a similar or boring one). A game whose turn-order balance can't be fixed is removed and replaced by a new game, keeping 100. Screens fit a portrait phone (375px).
+Common rules: rules must be deterministic (randomness from the seed). Don't make similar games. The game count is kept at 100 (to add one, replace a similar or boring one). A game whose turn-order balance can't be fixed is removed and replaced by a new game, keeping 100. Screens fit a portrait phone (375px). Parts never change size during play (placing a piece or a text/number change must not resize cells, cards, buttons or panels: reserve space, hide instead of remove, fixed widths)
 
 # Checking tips
 

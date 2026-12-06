@@ -22,6 +22,7 @@ export function Play({ seed, onDone }: ChallengePlayProps) {
             key={c}
             type="button"
             className="kit-btn is-big"
+            style={{ width: "min(100px, 30cqw)", paddingInline: 0 }} // 答えの桁が変わっても、ボタンの大きさは同じ
             disabled={left <= 0}
             onClick={() => {
               const ok = c === q.answer;

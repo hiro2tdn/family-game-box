@@ -47,6 +47,8 @@ export async function expectFitsWidth(page: Page, what: string) {
 export async function backToSelect(page: Page) {
   await page.locator(".play-menu").getByRole("button", { name: "ゲーム選択に戻る" }).click();
   const yes = page.locator(".play-menu").getByRole("button", { name: "はい" });
+  // ゲームの途中なら「はい」が出る（出るまで少しかかることがあるので、どちらかが出るまで待つ）
+  await expect(startButton(page).or(yes)).toBeVisible();
   if (await yes.isVisible()) await yes.click();
   await expect(startButton(page)).toBeVisible();
 }

@@ -93,7 +93,7 @@ export function Play({ onDone }: ChallengePlayProps) {
           </text>
         )}
       </svg>
-      <button type="button" className="kit-btn is-primary is-big" onPointerDown={tap} disabled={phase !== "aim" && phase !== "power"}>
+      <button type="button" className="kit-btn is-primary is-big" style={{ minWidth: 200 }} onPointerDown={tap} disabled={phase !== "aim" && phase !== "power"}>
         {phase === "aim" ? "向きを決める" : phase === "power" ? "強さを決める" : "…"}
       </button>
     </>

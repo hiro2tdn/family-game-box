@@ -8,6 +8,8 @@
 .yc-sheet thead th.is-turn { box-shadow: inset 0 -3px 0 var(--seat); }
 .yc-sheet tbody th { text-align: left; font-weight: 700; white-space: nowrap; }
 .yc-sheet td { min-width: 44px; font-family: var(--display); font-size: 0.9rem; }
+/* 行の高さは、点が入っても空いていても同じ */
+.yc-sheet tbody tr, .yc-sheet tfoot tr { height: 26px; }
 .yc-sheet tr.yc-gap th, .yc-sheet tr.yc-gap td { border-top: 2px solid rgba(38, 50, 79, 0.35); }
 .yc-sheet td.can { background: #fff6d6; cursor: pointer; }
 .yc-sheet td.is-new { background: #e6f4dd; }

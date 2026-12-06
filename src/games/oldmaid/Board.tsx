@@ -24,7 +24,8 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
       {from >= 0 && !over && (
         <div className="kit-table-area">
           <p className="kit-sub">{playerLabels[from]}の手札</p>
-          <div className="pcard-hand is-tight">
+          {/* 1段に重ねて並べる：枚数が減っても、場の高さもカードの大きさも変わらない */}
+          <div className="pcard-hand" style={{ display: "grid", gap: 0, gridTemplateColumns: state.hands[from].length > 1 ? `repeat(${state.hands[from].length - 1}, minmax(0, 58px)) 54px` : "54px", justifyContent: "center" }}>
             {state.hands[from].map((_c, i) => (
               <PlayingCard key={i} card={null} can={myTurn} onClick={() => onAction({ type: "draw", index: i })} label={`${i + 1}枚目を引く`} />
             ))}
