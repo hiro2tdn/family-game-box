@@ -24,8 +24,8 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
       labels={playerLabels}
       myPlayer={myPlayer}
       turn={turn}
-      notes={state.hands.map((h) => `手札 ${h.length}まい`)}
-      hint={state.top ? `${state.top.ids.length}まいで、${rankOf(state.top.ids[0]) + 1}以上を出すかパス` : "同じ数のカードを好きなだけ出せます"}
+      notes={state.hands.map((h) => `手札 ${h.length}枚`)}
+      hint={state.top ? `${state.top.ids.length}枚で、${rankOf(state.top.ids[0]) + 1}以上を出すかパス` : "同じ数のカードを好きなだけ出せます"}
       canResign={!disabled && !over}
       onResign={() => myPlayer !== null && onResign(myPlayer)}
     >
@@ -49,7 +49,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
       {myTurn && (
         <div className="kit-row">
           <button type="button" className="kit-btn is-primary" disabled={!ok} onClick={() => onAction({ type: "play", ids: sel })}>
-            出す{sel.length ? `（${sel.length}まい）` : ""}
+            出す{sel.length ? `（${sel.length}枚）` : ""}
           </button>
           <button type="button" className="kit-btn" disabled={!state.top} onClick={() => onAction({ type: "pass" })}>
             パス

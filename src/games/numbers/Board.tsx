@@ -38,7 +38,7 @@ export function Board({ state: s, myPlayer, onAction, disabled, playerLabels }: 
   useEffect(() => setDigits([]), [guessCount, setting]);
   const tap = (d: number) => setDigits((x) => (x.includes(d) ? x.filter((y) => y !== d) : x.length < LEN ? [...x, d] : x));
   const actors = over ? [] : both ? [s.turn] : s.secrets.flatMap((x, i) => (x ? [] : [i]));
-  const hint = setting ? "ひみつの数をえらんで「決める」" : both ? `相手の数をよそうして「これだ！」（${s.guesses[me].length + 1}/${MAX_GUESSES}回め）` : "";
+  const hint = setting ? "秘密の数を選んで「決める」" : both ? `相手の数をよそうして「これだ！」（${s.guesses[me].length + 1}/${MAX_GUESSES}回め）` : "";
   return (
     <GameFrame
       className="numbers"
@@ -52,7 +52,7 @@ export function Board({ state: s, myPlayer, onAction, disabled, playerLabels }: 
       onResign={() => undefined}
     >
       <div className="nb-secret">
-        あなたのひみつの数：<strong>{s.secrets[me] ? s.secrets[me]!.join(" ") : "まだ"}</strong>
+        あなたの秘密の数：<strong>{s.secrets[me] ? s.secrets[me]!.join(" ") : "まだ"}</strong>
       </div>
       {!setting && (
         <div className="nb-logs">
@@ -60,8 +60,8 @@ export function Board({ state: s, myPlayer, onAction, disabled, playerLabels }: 
           <History list={s.guesses[foe]} title={`${playerLabels[foe]}のよそう`} seat={foe} />
         </div>
       )}
-      {setting && <p className="kit-lead">1〜9からちがう数字を3つえらんで、ひみつの数を決めよう</p>}
-      {!setting && !both && <p className="kit-lead">{playerLabels[foe]}がひみつの数を決めるのを待っています</p>}
+      {setting && <p className="kit-lead">1〜9から違う数字を3つ選んで、秘密の数を決めよう</p>}
+      {!setting && !both && <p className="kit-lead">{playerLabels[foe]}が秘密の数を決めるのを待っています</p>}
       {myTurn && (
         <div className="kit-panel kit-center">
           <div className="nb-slots">

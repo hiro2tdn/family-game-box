@@ -29,8 +29,8 @@ export function Board(props: BoardProps<CornersState, CornersAction>) {
   const ok = has && myTurn && legal(s, me, preview);
   const startCorner = s.board.includes(me) ? -1 : cornerOf(G, me);
   return (
-    <GameFrame className={`corners seat-c${me}`} {...frame} scores={Array.from({ length: s.players }, (_x, p) => placed(s, p))} unit="マス" hint="ブロックをえらんで、マスを2回タッチ">
-      <p className="kit-msg">{has ? (at === null ? "おきたいところをタッチ" : ok ? "もう一度タッチでおく" : "そこにはおけない（かどでつなげよう）") : "下からブロックをえらんでね"}</p>
+    <GameFrame className={`corners seat-c${me}`} {...frame} scores={Array.from({ length: s.players }, (_x, p) => placed(s, p))} unit="マス" hint="ブロックを選んで、マスを2回タッチ">
+      <p className="kit-msg">{has ? (at === null ? "おきたいところをタッチ" : ok ? "もう一度タッチで置く" : "そこには置けない（かどでつなげよう）") : "下からブロックを選んでね"}</p>
       <GridBoard
         cols={G.cols}
         rows={G.rows}
@@ -59,7 +59,7 @@ export function Board(props: BoardProps<CornersState, CornersAction>) {
           </button>
         ))}
         <button type="button" className="kit-btn" disabled={!has} onClick={() => setOrient((orient + 1) % ORIENTS[piece!].length)}>
-          まわす
+          回す
         </button>
       </div>
     </GameFrame>

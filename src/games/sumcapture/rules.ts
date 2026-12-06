@@ -6,7 +6,7 @@ import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
 
 /**
- * たしざん取り：手札を1枚出し、場のカードの「同じ数」か「たして同じ数になる組」を取る。
+ * 足し算取り：手札を1枚出し、場のカードの「同じ数」か「たして同じ数になる組」を取る。
  * 場を空にしたら「そうじ」でボーナス。取ったカードの数（＋ボーナス）が多い人の勝ち
  */
 export const RANKS = 10;
@@ -22,14 +22,14 @@ export interface SumState extends PartyBase {
   taken: number[];
   sweeps: number[];
   turn: number;
-  /** 最後に取った人（おわりに場にのこったカードをもらう） */
+  /** 最後に取った人（終わりに場に残ったカードをもらう） */
   lastTaker: number;
   over: boolean;
   last: { seat: number; id: number; took: number[]; sweep: boolean } | null;
 }
 export type SumAction = { type: "play"; id: number; take: number[] };
 
-/** 場から、合計が n になる組（ぜんぶ） */
+/** 場から、合計が n になる組（全部） */
 export function captures(table: number[], n: number): number[][] {
   const out: number[][] = [];
   const walk = (i: number, left: number, cur: number[]) => {
@@ -46,7 +46,7 @@ export const pointsOf = (s: SumState) => s.taken.map((t, i) => t + s.sweeps[i] *
 
 export const rules = defineRules<SumState, SumAction, Record<string, never>>({
   id: "sumcapture",
-  name: "たしざん取り",
+  name: "足し算取り",
   category: "cards",
   description: "手札を1枚出して、場の同じ数か、たして同じ数になるカードをまとめて取る。たくさん取った人の勝ち",
   howToPlay: [
@@ -54,7 +54,7 @@ export const rules = defineRules<SumState, SumAction, Record<string, never>>({
     "自分の番に手札を1枚出します。場に同じ数があれば取れます。場のカードを何枚かたして同じ数になるときも、まとめて取れます（例：7 で 3 と 4）。",
     "取れないとき（取らないとき）は、出したカードを場に置きます。",
     `取って場が空になったら「そうじ」で、ボーナス${SWEEP}点。`,
-    "手札がなくなったら、また配ります。山もなくなったらおわり（場にのこったカードは最後に取った人のもの）。取ったカードの数＋ボーナスが多い人の勝ちです。",
+    "手札がなくなったら、また配ります。山もなくなったらおわり（場に残ったカードは最後に取った人のもの）。取ったカードの数＋ボーナスが多い人の勝ちです。",
     PARTY_HOWTO,
   ],
   ...partyRules(),
@@ -71,8 +71,8 @@ export const rules = defineRules<SumState, SumAction, Record<string, never>>({
     if (player !== s.turn) return { ok: false, reason: "あなたの番ではありません" };
     if (a?.type !== "play" || !s.hands[player].includes(a.id) || !Array.isArray(a.take)) return { ok: false, reason: "その操作はできません" };
     const take = a.take;
-    if (new Set(take).size !== take.length || !take.every((id) => s.table.includes(id))) return { ok: false, reason: "場のカードをえらんでね" };
-    if (take.length && sum(take) !== rankOf(a.id)) return { ok: false, reason: "たして同じ数になるようにえらんでね" };
+    if (new Set(take).size !== take.length || !take.every((id) => s.table.includes(id))) return { ok: false, reason: "場のカードを選んでね" };
+    if (take.length && sum(take) !== rankOf(a.id)) return { ok: false, reason: "たして同じ数になるように選んでね" };
     const hands = s.hands.map((h, i) => (i === player ? h.filter((x) => x !== a.id) : [...h]));
     let table = take.length ? s.table.filter((x) => !take.includes(x)) : [...s.table, a.id];
     const sweep = take.length > 0 && table.length === 0;
@@ -96,7 +96,7 @@ export const rules = defineRules<SumState, SumAction, Record<string, never>>({
   },
   getTurn: (s) => (s.over ? -1 : s.turn),
   getResult: (s) => (s.over ? rankResult(pointsOf(s), (i) => labelOf(s.names, i), "点", `取ったカード＋そうじ（${SWEEP}点）`) : null),
-  // CPU：いちばんたくさん取れる手。取れなければ、いちばん小さいカードを置く
+  // CPU：一番たくさん取れる手。取れなければ、一番小さいカードを置く
   cpuAction: (s, p, seed) => {
     const rand = seededRandom(seed);
     const moves: SumAction[] = [];

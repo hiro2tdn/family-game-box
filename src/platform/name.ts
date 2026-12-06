@@ -1,5 +1,5 @@
 /**
- * 自分の名前と色（部屋に入ってから、ゲーム選択で入れる・えらぶ）。ブラウザに保存し、次に部屋に入ったときも使う（部屋を出ても残す）。
+ * 自分の名前と色（部屋に入ってから、ゲーム選択で入れる・選ぶ）。ブラウザに保存し、次に部屋に入ったときも使う（部屋を出ても残す）。
  * ゲーム選択の間は変えられる。ゲーム中は変えない（始めたときの名前と色をゲームに記録する）。
  */
 import { cleanName } from "../shared/room-protocol";
@@ -25,7 +25,7 @@ export function storeName(name: string) {
   }
 }
 
-/** 前にえらんだ色の番号（なければ -1） */
+/** 前に選んだ色の番号（なければ -1） */
 export function loadColor(): number {
   try {
     const n = Number(localStorage.getItem(COLOR_KEY) ?? "-1");

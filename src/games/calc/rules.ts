@@ -2,7 +2,7 @@ import { challengeRules } from "../../platform/kit/challenge";
 import { randInt } from "../../platform/kit/cpu";
 import { seededRandom, shuffled } from "../../platform/random";
 
-/** けいさんバトル：30びょうのあいだに、たし算・ひき算・かけ算の答えをえらぶ */
+/** 計算バトル：30秒の間に、たし算・ひき算・かけ算の答えを選ぶ */
 export const TIME = 30;
 export interface Quiz {
   text: string;
@@ -10,7 +10,7 @@ export interface Quiz {
   choices: number[];
 }
 
-/** 問題（シードで決まる。みんな同じ）。正解したら次、まちがえても次 */
+/** 問題（シードで決まる。みんな同じ）。正解したら次、間違えても次 */
 export function quizzesOf(seed: number, count = 60): Quiz[] {
   const rand = seededRandom(seed);
   return Array.from({ length: count }, (_, i) => {
@@ -43,10 +43,10 @@ export function quizzesOf(seed: number, count = 60): Quiz[] {
 
 export const rules = challengeRules({
   id: "calc",
-  name: "けいさんバトル",
-  description: "30びょうのあいだに、計算の答えをどんどんえらぶ。正解の多い人の勝ち",
+  name: "計算バトル",
+  description: "30秒の間に、計算の答えをどんどんえらぶ。正解の多い人の勝ち",
   category: "brain",
-  howToPlay: [`出てきた計算の答えを、3つの中からえらんでね。正解は1点、まちがいは1点へります。時間は${TIME}びょう。`, "問題はみんな同じです。"],
+  howToPlay: [`出てきた計算の答えを、3つの中から選んでね。正解は1点、間違いは1点へります。時間は${TIME}秒。`, "問題はみんな同じです。"],
   rounds: 2,
   min: -60,
   max: 60,

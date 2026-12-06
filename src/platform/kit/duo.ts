@@ -1,7 +1,7 @@
 /**
  * 2人で対戦するゲーム（席は2つ）の共通の決まり。rules.ts で `...duoRules()` を書くと、人数・CPU・呼び名の設定がそろう。
- * 人が足りない分は CPU が入る。どちらの席になるか（先にうごくか）は、ゲームのはじめにランダムで決まる。
- * 入力した名前を呼び名に、その人がえらんだ色を席の色（--seat0・--seat1）に使う
+ * 人が足りない分は CPU が入る。どちらの席になるか（先に動くか）は、ゲームの最初にランダムで決まる。
+ * 入力した名前を呼び名に、その人が選んだ色を席の色（--seat0・--seat1）に使う
  */
 import { shuffled } from "../random";
 import { SEAT_NAMES } from "./party";
@@ -25,13 +25,13 @@ export function duoRules() {
 }
 
 /** 共通の遊び方の最後の1行 */
-export const DUO_HOWTO = "人が足りない分は CPU が入ります。どちらが先かは、ゲームのはじめにランダムで決まります。";
+export const DUO_HOWTO = "人が足りない分は CPU が入ります。どちらが先かは、ゲームの最初にランダムで決まります。";
 
 /** 相手の席 */
 export const other = (seat: number) => 1 - seat;
 
 /**
- * CPU の読み（ミニマックス＋アルファベータ）。depth 手先まで読み、evaluate（me から見た点。大きいほど me に有利）がいちばん高くなる手をえらぶ。
+ * CPU の読み（ミニマックス＋アルファベータ）。depth 手先まで読み、evaluate（me から見た点。大きいほど me に有利）が一番高くなる手を選ぶ。
  * 手番が続くゲーム（チェッカーの連続とびなど）でも、turn で番を見るので使える。同じ点の手は rand で決める（決定的）
  */
 export function searchBest<S, A>(

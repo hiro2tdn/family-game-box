@@ -15,7 +15,7 @@ export function Board(props: BoardProps<RummyState, RummyAction>) {
   const play = myTurn && s.phase === "play";
   const top = s.discard[s.discard.length - 1];
   return (
-    <GameFrame className="rummy" {...frame} scores={s.hands.map((h) => h.length)} unit="まい" hint={s.phase === "draw" ? "山札かすて札からひいてね" : "組を出すか、1まいすてる"}>
+    <GameFrame className="rummy" {...frame} scores={s.hands.map((h) => h.length)} unit="枚" hint={s.phase === "draw" ? "山札かすて札から引いてね" : "組を出すか、1枚すてる"}>
       <div className="kit-table-area" style={{ width: "min(100cqw, 340px)" }}>
         <div className="kit-row" style={{ gap: 12, alignItems: "center" }}>
           <button type="button" className="kit-btn" disabled={!myTurn || s.phase !== "draw"} onClick={() => props.onAction({ type: "draw", from: "stock" })}>
@@ -24,7 +24,7 @@ export function Board(props: BoardProps<RummyState, RummyAction>) {
           {top !== undefined ? (
             <PlayingCard card={cardOf(top)} small can={myTurn && s.phase === "draw"} onClick={myTurn && s.phase === "draw" ? () => props.onAction({ type: "draw", from: "discard" }) : undefined} />
           ) : (
-            <PlayingCard card={null} small label="すて札" />
+            <PlayingCard card={null} small label="捨て札" />
           )}
         </div>
         <div style={{ display: "grid", gap: 2, marginTop: 6 }}>
@@ -51,7 +51,7 @@ export function Board(props: BoardProps<RummyState, RummyAction>) {
             出す
           </button>
           <button type="button" className="kit-btn" disabled={picked.length !== 1 || (picked[0] === s.tookDiscard && hand.length > 1)} onClick={() => { props.onAction({ type: "discard", id: picked[0] }); setSel([]); }}>
-            すてる
+            捨てる
           </button>
         </div>
       )}

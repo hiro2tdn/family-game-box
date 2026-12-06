@@ -6,8 +6,8 @@ import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
 
 /**
- * サイコロ合戦：マスごとにサイコロがつまれた陣地を取りあう。となりのマスにせめこみ、サイコロの合計が大きければ勝ち。
- * 番のおわりに、つながった陣地の広さだけサイコロがふえる
+ * サイコロ合戦：マスごとにサイコロがつまれた陣地を取りあう。隣のマスにせめこみ、サイコロの合計が大きければ勝ち。
+ * 番の終わりに、つながった陣地の広さだけサイコロが増える
  */
 export const G = { cols: 5, rows: 6 };
 export const MAX_DICE = 8;
@@ -27,7 +27,7 @@ export type DiceWarAction = { type: "attack"; from: number; to: number } | { typ
 export const cellsOf = (s: DiceWarState, p: number) => s.owner.filter((o) => o === p).length;
 const inPlay = (s: DiceWarState) => Array.from({ length: s.players }, (_, p) => p).filter((p) => cellsOf(s, p) > 0);
 export const isOver = (s: DiceWarState) => inPlay(s).length <= 1 || s.turns >= MAX_TURNS * s.players;
-/** いちばん大きい、つながった陣地の広さ */
+/** 一番大きい、つながった陣地の広さ */
 export function largest(s: DiceWarState, p: number): number {
   let best = 0;
   const seen = new Set<number>();
@@ -49,10 +49,10 @@ export const rules = defineRules<DiceWarState, DiceWarAction, Record<string, nev
   description: "サイコロがつまれた陣地を取りあう。せめこんでサイコロの合計が大きければ勝ち。陣地を広げた人の勝ち",
   howToPlay: [
     "盤のマスは、みんなの陣地に分かれていて、それぞれサイコロがつまれています（数字がサイコロの数）。",
-    "自分の番に、サイコロが2こ以上ある自分のマスから、となり（たて・よこ）のほかの人のマスにせめこめます。何回でもせめられます。",
-    "両方のマスのサイコロを全部ふって、せめた方の合計が大きければ勝ち。サイコロを1こだけのこして、のこりがうつります。同じか小さければ負けで、せめたマスはサイコロ1こになります。",
-    `「おわる」で番をおわると、つながったいちばん広い陣地のマスの数だけ、自分のマスにサイコロがふえます（1マス${MAX_DICE}こまで）。`,
-    `ほかの人の陣地を全部取った人の勝ち。1人${MAX_TURNS}回ずつでおわらないときは、マスの多い人の勝ちです。`,
+    "自分の番に、サイコロが2個以上ある自分のマスから、隣（縦・横）のほかの人のマスにせめこめます。何回でもせめられます。",
+    "両方のマスのサイコロを全部ふって、せめた方の合計が大きければ勝ち。サイコロを1こだけ残して、残りがうつります。同じか小さければ負けで、せめたマスはサイコロ1個になります。",
+    `「終わる」で番を終わると、つながった一番広い陣地のマスの数だけ、自分のマスにサイコロが増えます（1マス${MAX_DICE}コマで）。`,
+    `ほかの人の陣地を全部取った人の勝ち。1人${MAX_TURNS}回ずつで終わらないときは、マスの多い人の勝ちです。`,
     PARTY_HOWTO,
   ],
   ...partyRules(),
@@ -105,7 +105,7 @@ export const rules = defineRules<DiceWarState, DiceWarAction, Record<string, nev
   },
   getTurn: (s) => (isOver(s) ? -1 : s.turn),
   getResult: (s) => (isOver(s) ? rankResult(Array.from({ length: s.players }, (_, p) => cellsOf(s, p)), (i) => labelOf(s.names, i), "マス", "陣地のマスの数") : null),
-  // CPU：自分のサイコロが相手より多いところだけせめる（いちばん差の大きいところ）。なければおわる
+  // CPU：自分のサイコロが相手より多いところだけせめる（一番差の大きいところ）。なければおわる
   cpuAction: (s, p, seed) => {
     const moves: { from: number; to: number }[] = [];
     s.owner.forEach((o, from) => {

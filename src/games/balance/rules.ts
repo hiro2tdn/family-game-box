@@ -21,7 +21,7 @@ const sum = (q: { weight: number[] }, xs: number[]) => xs.reduce((a, x) => a + q
 export function questionsOf(seed: number, count = 40): BalanceQ[] {
   const rand = seededRandom(seed);
   return Array.from({ length: count }, () => {
-    // 形 → 重さ（1・2・3 のならびをまぜる）
+    // 形 → 重さ（1・2・3 の並びをまぜる）
     const order = shuffled([0, 1, 2], rand);
     const weight = [0, 0, 0];
     order.forEach((shape, k) => (weight[shape] = k + 1));
@@ -50,7 +50,7 @@ export const rules = challengeRules({
   name: "てんびんパズル",
   category: "brain",
   description: "つりあったてんびんのヒントから、形の重さを考えて、新しいてんびんのかたむきを当てる",
-  howToPlay: ["上の2つのてんびんは、つりあっています。それをヒントに、まる・さんかく・しかくの重さを考えてね。", `下のてんびんが「左がおもい」「つりあう」「右がおもい」のどれかをえらびます。正解は1点、まちがいは1点へります。時間は${TIME}びょう。問題はみんな同じ。`],
+  howToPlay: ["上の2つのてんびんは、つりあっています。それをヒントに、まる・さんかく・しかくの重さを考えてね。", `下のてんびんが「左が重い」「つりあう」「右が重い」のどれかを選びます。正解は1点、間違いは1点へります。時間は${TIME}秒。問題はみんな同じ。`],
   rounds: 2,
   min: -40,
   max: 40,

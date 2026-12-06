@@ -21,7 +21,7 @@ test("みんなすみからスタート。スタートの色はみんなちが�
   }
 });
 
-test("自分とほかの人の今の色はえらべない。ぬると、となりの同じ色が陣地になる", () => {
+test("自分とほかの人の今の色は選べない。ぬると、隣の同じ色が陣地になる", () => {
   const s = createInitialState({ size: "small" }, 11, 2, []);
   const c = choices(s, 0);
   assert.equal(c.length, 4);
@@ -37,7 +37,7 @@ test("自分とほかの人の今の色はえらべない。ぬると、とな�
   assert.equal(scoresOf(t)[1], scoresOf(s)[1], "ほかの人の陣地はそのまま");
 });
 
-test("CPU は広がる色をえらぶ。CPU どうしで最後まで遊べる", () => {
+test("CPU は広がる色を選ぶ。CPU どうしで最後まで遊べる", () => {
   for (const n of [2, 3, 4]) {
     for (let seed = 0; seed < 5; seed++) {
       let s = createInitialState({ size: "medium" }, seed, n, []);

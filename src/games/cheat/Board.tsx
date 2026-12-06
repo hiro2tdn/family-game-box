@@ -18,8 +18,8 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
       labels={playerLabels}
       myPlayer={myPlayer}
       turn={turn}
-      notes={state.hands.map((h) => `手札 ${h.length}まい`)}
-      hint={state.claim ? "うそ？ しんじる？" : `「${state.want}」を1〜4まい出してね（うそでも）`}
+      notes={state.hands.map((h) => `手札 ${h.length}枚`)}
+      hint={state.claim ? "うそ？ しんじる？" : `「${state.want}」を1〜4枚出してね（うそでも）`}
       canResign={!disabled && !over}
       onResign={() => myPlayer !== null && onResign(myPlayer)}
     >
@@ -31,11 +31,11 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
           : "出す数は 1 から順番"}
       </p>
       <div className="kit-table-area">
-        <p className="kit-sub">場 {state.pile.length}まい</p>
+        <p className="kit-sub">場 {state.pile.length}枚</p>
         {state.claim ? (
           <>
             <p className="kit-lead">
-              {playerLabels[state.claim.seat]}「{state.want} を {state.claim.ids.length}まい」
+              {playerLabels[state.claim.seat]}「{state.want} を {state.claim.ids.length}枚」
             </p>
             <div className="kit-row">
               {state.claim.ids.map((id) => (
@@ -68,7 +68,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
       )}
       {myTurn && !state.claim && (
         <button type="button" className="kit-btn is-primary" disabled={sel.length < 1 || sel.length > 4} onClick={() => onAction({ type: "play", ids: sel })}>
-          「{state.want}」として {sel.length}まい出す
+          「{state.want}」として {sel.length}枚出す
         </button>
       )}
       <CardRow

@@ -1,6 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 
-/** 見出し（legend）がちょうど name の、えらぶボタンの列 */
+/** 見出し（legend）がちょうど name の、選ぶボタンの列 */
 export const choiceGroup = (page: Page, name: string) =>
   page.locator("fieldset", { has: page.locator("legend", { hasText: new RegExp(`^${name}$`) }) });
 
@@ -13,9 +13,9 @@ export const categoryTab = (page: Page, name: string) =>
 /** ゲーム選択の、ゲームの一覧のボタン */
 export const gameTiles = (page: Page) => page.getByRole("group", { name: "ゲーム", exact: true }).getByRole("button");
 
-/** ゲーム選択で、えらんでいるゲームの画面（説明と設定と「始める」）へ進む */
+/** ゲーム選択で、選んでいるゲームの画面（説明と設定と「始める」）へ進む */
 export async function openSelectedGame(page: Page) {
-  await page.getByRole("button", { name: "つぎへ", exact: true }).click();
+  await page.getByRole("button", { name: "次へ", exact: true }).click();
   await expect(startButton(page)).toBeVisible();
 }
 
@@ -29,7 +29,7 @@ export async function backToList(page: Page) {
 export async function createRoom(page: Page): Promise<string> {
   await page.goto("/");
   await page.getByRole("button", { name: "部屋を作る", exact: true }).click();
-  await expect(page.getByRole("button", { name: "つぎへ", exact: true })).toBeEnabled({ timeout: 30_000 });
+  await expect(page.getByRole("button", { name: "次へ", exact: true })).toBeEnabled({ timeout: 30_000 });
   await expect(page).toHaveURL(/\?room=\d{4}/);
   return new URL(page.url()).searchParams.get("room")!;
 }

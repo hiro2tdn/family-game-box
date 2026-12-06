@@ -4,8 +4,8 @@ import { seededRandom } from "../../platform/random";
 import { defineRules } from "../../platform/types";
 
 /**
- * スーパーまるばつ：9つの小さなまるばつが、大きなまるばつにならんでいる。
- * 小さなまるばつで3つならべるとその場所を取れる。大きなまるばつで3つならべた人の勝ち。
+ * スーパーまるばつ：9つの小さなまるばつが、大きなまるばつに並んでいる。
+ * 小さなまるばつで3つ並べるとその場所を取れる。大きなまるばつで3つ並べた人の勝ち。
  * 打ったマスの場所が、次の人が打つ小さなまるばつになる
  */
 export const LINES = [
@@ -88,12 +88,12 @@ export const rules = defineRules<UltState, UltAction, Record<string, never>>({
   id: "ultimate",
   name: "スーパーまるばつ",
   ...duoRules(),
-  description: "まるばつの中にまるばつ！ 打った場所で、相手が次に打つところが決まる。大きなまるばつで3つならべた人の勝ち",
+  description: "まるばつの中にまるばつ！ 打った場所で、相手が次に打つところが決まる。大きなまるばつで3つ並べた人の勝ち",
   howToPlay: [
     "大きな盤の9マスそれぞれに、小さなまるばつがあります。",
-    "小さなまるばつで3つならべると、そのマスは自分のものになります。",
+    "小さなまるばつで3つ並べると、そのマスは自分のものになります。",
     "打ったマスが小さな盤のどこか（たとえば右上）だと、次の人は大きな盤の同じ場所（右上）の小さなまるばつに打ちます。そこがもう決まっていたら、どこに打ってもかまいません。",
-    "大きな盤で3つならべた人の勝ち。ぜんぶ決まってもならばなければ、取ったマスの多い人の勝ちです。",
+    "大きな盤で3つ並べた人の勝ち。全部決まってもならばなければ、取ったマスの多い人の勝ちです。",
     DUO_HOWTO,
   ],
   defaultOptions: {},
@@ -120,7 +120,7 @@ export const rules = defineRules<UltState, UltAction, Record<string, never>>({
       ? null
       : s.winner === -1
         ? { winner: null, reason: "取ったマスの数が同じ" }
-        : { winner: s.winner, reason: bigLine(s) ? `${labelOf(s.names, s.winner)}が大きな盤で3つならべた` : "取ったマスが多い" },
+        : { winner: s.winner, reason: bigLine(s) ? `${labelOf(s.names, s.winner)}が大きな盤で3つ並べた` : "取ったマスが多い" },
   cpuAction: (s, p, seed) =>
     searchBest(s, p, {
       moves: movesOf,

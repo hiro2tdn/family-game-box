@@ -17,18 +17,18 @@
 新しいゲームの追加は「モジュールを1つ追加して一覧に登録する」だけで完結する構造にすること。
 
 モジュールが基盤に対して提供するもの（型は `src/platform/types.ts` の `GameModule`）：
-- ゲーム定義：id、名称、説明文（人数は書かない。ゲーム選択に出す人数は、席の数（CPU も含めた人数。席のないゲームは対応する人数）から基盤が作る（`playersRange`・`playersNote`。例：「2〜4人（人が足りない分は CPU）」「2人用（人が足りない分は CPU）」。席のないころころレースは「1〜4人」）ので、説明とずれない）、遊び方（任意。ゲーム選択に出す箇条書き）、対応する人数（最小・最大。部屋にいる人数がこの範囲のゲームだけ遊べる。部屋もゲームも4人まで。ほとんどのゲームは1人から遊べる：いぬねこ将棋・リバーシや「2人で対戦」のゲームは1〜2人、はこ取りなどのパーティーゲームは1〜4人、ころころレースは1〜4人。人どうしでしか遊べないにせものアーティストは3〜4人）、席の数（任意。決まった数（いぬねこ将棋・リバーシ・「2人で対戦」のゲームは2）か、選べる範囲（はこ取りなどのパーティーゲームは2〜4。2人だとつまらないゲームは3〜4））、CPU の手（任意。席の数と組で使う）、席ごとの呼び名（任意）、ゲーム選択で席を選ぶ欄の見出し（任意。既定は「あなたのチーム」。リバーシは「あなたの色」）
+- ゲーム定義：id、名称、説明文（人数は書かない。ゲーム選択に出す人数は、席の数（CPU も含めた人数。席のないゲームは対応する人数）から基盤が作る（`playersRange`・`playersNote`。例：「2〜4人（人が足りない分は CPU）」「2人用（人が足りない分は CPU）」。席のないころころレースは「1〜4人」）ので、説明とずれない）、遊び方（任意。ゲーム選択に出す箇条書き）、対応する人数（最小・最大。部屋にいる人数がこの範囲のゲームだけ遊べる。部屋もゲームも4人まで。ほとんどのゲームは1人から遊べる：いぬねこ将棋・リバーシや「2人で対戦」のゲームは1〜2人、箱取りなどのパーティーゲームは1〜4人、ころころレースは1〜4人。人どうしでしか遊べないにせものアーティストは3〜4人）、席の数（任意。決まった数（いぬねこ将棋・リバーシ・「2人で対戦」のゲームは2）か、選べる範囲（箱取りなどのパーティーゲームは2〜4。2人だとつまらないゲームは3〜4））、CPU の手（任意。席の数と組で使う）、席ごとの呼び名（任意）、ゲーム選択で席を選ぶ欄の見出し（任意。既定は「あなたのチーム」。リバーシは「あなたの色」）
 - 開始オプションの既定値と、その選択画面（任意。ないゲームは選択画面を出さずにすぐゲームを始める）
 - 初期状態の生成：開始オプション・シード・遊ぶ人数を受け取る
 - 操作（アクション）の適用：現在の状態＋アクション＋指した席 → 新しい状態。合法手でないアクションはモジュール側が弾き、理由を返す
 - 手番の取得：次に指す席（みんなが同時に動くゲームでは -1。どの席からの操作も受け付けるかはモジュールが決める）
 - 鳴らさない手（任意）：何度も送る手（ころころレースのボールの場所の知らせなど）は、履歴に足しても音を鳴らさない（`quietAction`）
 - 盤の動き（任意）：ゲームの画面は、動きの途中かどうかを `onBusyChange` で基盤に伝えられる。基盤は動きが終わってから結果を出す
-- 終了判定：勝敗・引き分けと、その理由。3人以上のゲームや CPU も加わるゲームのように、勝つ人が1人に決まらないときは、勝った席の一覧（`winners`）も返す。あれば終了画面は「あなたの勝ち」か「あなたの負け」を出す。くわしい記録（`details`。1行ずつ。任意）も返せて、あれば終了画面の理由の下に小さく出す（ころころレースのみんなの記録など）
+- 終了判定：勝敗・引き分けと、その理由。3人以上のゲームや CPU も加わるゲームのように、勝つ人が1人に決まらないときは、勝った席の一覧（`winners`）も返す。あれば終了画面は「あなたの勝ち」か「あなたの負け」を出す。詳しい記録（`details`。1行ずつ。任意）も返せて、あれば終了画面の理由の下に小さく出す（ころころレースのみんなの記録など）
 - ゲーム中の React コンポーネント：状態を表示し、操作をアクションとして基盤へ渡す。手番の表示と降参ボタンもこの画面に置き、降参は基盤から渡される onResign で伝える
 
 人が足りないときの CPU は2通り：
-- 席の数が決まっているゲーム（いぬねこ将棋・リバーシ）は、部屋にいる人が席の数より少なければ、空いた席を基盤が CPU にする。席の数を選べるゲーム（はこ取りなど2〜4人のゲーム）は、ゲーム選択の「CPU」（なし・1人・2人…）で入れる CPU の数を選び、人＋CPU を席の数にする（人だけで最小の席の数に足りないときは、足りない分は必ず CPU。選べるものが1つしかないときは欄を出さない）。どちらも、CPU の番になると、中継役（2.2）の端末がモジュールの「CPU の手」を呼び、返った手を人の手と同じく履歴に足して送る。指すのは CPU の番になってから0.7秒後（考えている時間を含む。考えるのに0.7秒より長くかかったら、考え終わったらすぐ）。CPU の手はシード（ゲームのシードと手数から作る）で決まる。画面では CPU の席の呼び名に「（CPU）」を付ける
+- 席の数が決まっているゲーム（いぬねこ将棋・リバーシ）は、部屋にいる人が席の数より少なければ、空いた席を基盤が CPU にする。席の数を選べるゲーム（箱取りなど2〜4人のゲーム）は、ゲーム選択の「CPU」（なし・1人・2人…）で入れる CPU の数を選び、人＋CPU を席の数にする（人だけで最小の席の数に足りないときは、足りない分は必ず CPU。選べるものが1つしかないときは欄を出さない）。どちらも、CPU の番になると、中継役（2.2）の端末がモジュールの「CPU の手」を呼び、返った手を人の手と同じく履歴に足して送る。指すのは CPU の番になってから0.7秒後（考えている時間を含む。考えるのに0.7秒より長くかかったら、考え終わったらすぐ）。CPU の手はシード（ゲームのシードと手数から作る）で決まる。画面では CPU の席の呼び名に「（CPU）」を付ける
 - 席の数が決まっていないゲーム（ころころレース）は、CPU を入れるならゲームの中で扱う（ころころレースは CPU なし。1人ならタイムアタック）
 
 降参の記録（履歴への追加と勝敗の決定）はゲームに依らない共通の処理として基盤が扱う。2人なら相手の勝ち、3人以上なら降参した人以外の全員の勝ちとする。
@@ -36,8 +36,8 @@
 追加の手順：
 1. `src/games/<id>/` に `GameModule`（`src/platform/types.ts` で定義）を満たすモジュールを作る
 2. `src/platform/registry.ts` の `GAMES` に1行足す
-   - 画面で使える共通の部品：降参ボタン（`src/platform/ui/ResignButton.tsx`）、選ぶボタンの列（`src/platform/ui/ChoiceGroup.tsx`。開始オプションの選択に）、3人以上でも使える遊ぶ人の欄（`src/platform/ui/PlayerPanel.tsx`。上にほかの人の札、下に自分の欄（番の案内・点数・降参ボタン））、席の色（`styles.css` の `--seat0`〜`--seat5` と `seat-c0`〜`seat-c5`。ゲーム中は、基盤がその席の人のえらんだ色に置きかえる（2.4）ので、ゲームは席の番号の色を使うだけでよい）、サイコロの絵（`src/platform/ui/Die.tsx`）、家族のキャラクターの絵（`src/characters/`）
-   - ゲームのルールで使える共通の処理：シードから決まる乱数（`src/platform/random.ts` の `seededRandom`・`mixSeed`）、並べかえ（`shuffled`。カードをまぜるなど）、サイコロの目（`dieRoll`。シードと「何回目にふったか」で決まるので、どの端末でも同じ目）、点数の多い人（少ない人）の勝ちの結果と順位（`src/platform/ranking.ts` の `rankResult`）
+   - 画面で使える共通の部品：降参ボタン（`src/platform/ui/ResignButton.tsx`）、選ぶボタンの列（`src/platform/ui/ChoiceGroup.tsx`。開始オプションの選択に）、3人以上でも使える遊ぶ人の欄（`src/platform/ui/PlayerPanel.tsx`。上にほかの人の札、下に自分の欄（番の案内・点数・降参ボタン））、席の色（`styles.css` の `--seat0`〜`--seat5` と `seat-c0`〜`seat-c5`。ゲーム中は、基盤がその席の人の選んだ色に置きかえる（2.4）ので、ゲームは席の番号の色を使うだけでよい）、サイコロの絵（`src/platform/ui/Die.tsx`）、家族のキャラクターの絵（`src/characters/`）
+   - ゲームのルールで使える共通の処理：シードから決まる乱数（`src/platform/random.ts` の `seededRandom`・`mixSeed`）、並べかえ（`shuffled`。カードをまぜるなど）、サイコロの目（`dieRoll`。シードと「何回目に振ったか」で決まるので、どの端末でも同じ目）、点数の多い人（少ない人）の勝ちの結果と順位（`src/platform/ranking.ts` の `rankResult`）
    - ゲームの見た目は `src/games/<id>/style.css` に書き、`Board.tsx` から読み込む（共通の見た目は `src/styles.css`）
 3. ゲームの仕様書を書き、第3章の一覧に足す（2〜4人のゲームは、種類ごとの仕様書 `docs/games/<種類>.md` に節を足す。それ以外は `docs/games/<id>.md`）
 
@@ -47,18 +47,18 @@
 
 - ルールと画面を分ける：`src/games/<id>/rules.ts` にルール（`GameRules`。画面を除いたモジュール。React も CSS も使わない）を `rules` という名前で書き、`index.ts` で画面とあわせる（`defineGame({ ...rules, Board })`）
 - すべての `rules.ts` は、自動のテスト（`tests/games.test.ts`）が見つけて、2〜4人の CPU どうしで最後まで遊ぶ（いくつかのシードで）。CPU の手がいつもルールに合うこと・決まった手数で終わること・同じシードなら同じ結果になること・おかしな操作を弾くことを確かめる。新しいゲームは、ここに何も足さなくてもテストされる
-- ゲームの種類（`category`）：2人で対戦・盤・陣取り・カード・サイコロ・運・かけひき・ことば・お絵かき・はやさ・アクション・あたま・記憶（`src/platform/types.ts` の `CATEGORIES`）。ゲーム選択は種類ごとに分けて出す（2.7）
-- 共通の決まり（`src/platform/kit/party.ts`）：席の呼び名 `SEAT_NAMES`（オレンジ・あお・ピンク・みどり・むらさき・みずいろ。席の色の名前）、人数・CPU・呼び名の設定 `partyRules()`（部屋の1〜4人で遊べて、席は2〜4。足りない席やゲーム選択で選んだ分は CPU。入力した名前を呼び名に使う）、遊び方の最後の1行 `PARTY_HOWTO`、席の数と呼び名 `partyBase`、次の席 `nextSeat`。2人だとつまらないゲーム（かけひきのゲームや、大ぜいで遊ぶカードなど）は `partyRules(3)`・`partyBase(…, 3)`（みんなで同時にえらぶゲームは `minSeats: 3`）で席を3〜4にする（2人なら CPU が1人入る）
+- ゲームの種類（`category`）：2人で対戦・盤・陣取り・カード・サイコロ・運・かけひき・言葉・お絵かき・速さ・アクション・頭・記憶（`src/platform/types.ts` の `CATEGORIES`）。ゲーム選択は種類ごとに分けて出す（2.7）
+- 共通の決まり（`src/platform/kit/party.ts`）：席の呼び名 `SEAT_NAMES`（オレンジ・青・ピンク・緑・紫・水色。席の色の名前）、人数・CPU・呼び名の設定 `partyRules()`（部屋の1〜4人で遊べて、席は2〜4。足りない席やゲーム選択で選んだ分は CPU。入力した名前を呼び名に使う）、遊び方の最後の1行 `PARTY_HOWTO`、席の数と呼び名 `partyBase`、次の席 `nextSeat`。2人だとつまらないゲーム（かけひきのゲームや、大ぜいで遊ぶカードなど）は `partyRules(3)`・`partyBase(…, 3)`（みんなで同時に選ぶゲームは `minSeats: 3`）で席を3〜4にする（2人なら CPU が1人入る）
 - 2人で対戦するゲーム（`src/platform/kit/duo.ts`）：人数・CPU・呼び名の設定 `duoRules()`（部屋の1〜2人で遊べて、席は2つ。種類は「2人で対戦」。名前を呼び名に使うので、どちらの席になるかはランダム）、遊び方の最後の1行 `DUO_HOWTO`、CPU の読み `searchBest`（ミニマックス。何手先まで読むかと、状態の点のつけ方を書くだけ）
-- CPU の道具（`src/platform/kit/cpu.ts`）：ランダムに1つ `pick`、点のいちばん高い手（同じならランダム）`pickBest`、`randInt`
-- マス目の道具（`src/platform/kit/grid.ts`）とカードの道具（`src/platform/kit/cards.ts`。4つのマーク×数の山・配る・ならべる）。サイコロを何こかふる `diceRoll`（`random.ts`）
-- マス目の盤 `GridBoard`（`src/platform/ui/GridBoard.tsx`）、画面の枠 `GameFrame`（`src/platform/ui/GameFrame.tsx`）：上にほかの人の札、まん中にゲームの中身、下に自分の欄（番の案内・点数・降参ボタン）。札と自分の欄には、席ごとの小さなメモ（`notes`。「手札 5まい」など）も出せる。中身でよく使う見た目（マス目の盤・ボタン・パネル・表・カード）は共通のクラス（`src/platform/ui/kit.css`）で作れる。カード1枚の絵は `PlayingCard`
-- 3つの遊び方の型。ゲームは型を1つえらび、ゲームの中身だけを書く：
-  - 順番に操作する（ふつうのゲーム）：`getTurn` で番の席を返す。盤は `GameFrame` で作り、`turnFrame(props, 今の番)` で「自分の番か」と枠に渡すもの（呼び名・降参など）がそろう
-  - みんなで同時にえらぶ（`src/platform/kit/rounds.ts` の `roundsRules` と、画面 `src/platform/ui/RoundsBoard.tsx` の `roundsGame`）：ラウンドごとにみんなが1つえらび、みんながえらんだら点を決める。ほかの人のえらんだものは、みんながえらぶまで見えない（画面には「えらんだ」だけ出す）。ゲームは、えらべるもの（`choices`）・点の決め方（`resolve`）・CPU のえらび方（`cpuPick`）と、えらぶものの見せ方を書く
-  - みんなで同時にチャレンジ（`src/platform/kit/challenge.ts` の `challengeRules` と、画面 `src/platform/ui/ChallengeBoard.tsx` の `challengeGame`）：ラウンドごとに、みんなが同じ課題（シードで決まる）にそれぞれの画面で挑み、点（または時間）を送る。画面は「スタート」→ 3・2・1 → 課題 → みんなを待つ（それまでのラウンドの点の表）をくり返す。今のラウンドの点は、みんなが終わるまで見せない。ゲームは課題の画面（`Play`。終わったら点を1回だけ返す）と、CPU の点の決め方を書く。のこり時間の棒 `TimeBar`・制限時間 `useTimeLimit`・経過時間 `useClock` も使える。「時間内に問題にどんどん答える」ゲームは `src/platform/ui/QuizPlay.tsx` の `quizPlay`（問題の作り方と見せ方だけ書く）で `Play` を作れる
+- CPU の道具（`src/platform/kit/cpu.ts`）：ランダムに1つ `pick`、点の一番高い手（同じならランダム）`pickBest`、`randInt`
+- マス目の道具（`src/platform/kit/grid.ts`）とカードの道具（`src/platform/kit/cards.ts`。4つのマーク×数の山・配る・並べる）。サイコロを何こかふる `diceRoll`（`random.ts`）
+- マス目の盤 `GridBoard`（`src/platform/ui/GridBoard.tsx`）、画面の枠 `GameFrame`（`src/platform/ui/GameFrame.tsx`）：上にほかの人の札、真ん中にゲームの中身、下に自分の欄（番の案内・点数・降参ボタン）。札と自分の欄には、席ごとの小さなメモ（`notes`。「手札 5枚」など）も出せる。中身でよく使う見た目（マス目の盤・ボタン・パネル・表・カード）は共通のクラス（`src/platform/ui/kit.css`）で作れる。カード1枚の絵は `PlayingCard`
+- 3つの遊び方の型。ゲームは型を1つ選び、ゲームの中身だけを書く：
+  - 順番に操作する（普通のゲーム）：`getTurn` で番の席を返す。盤は `GameFrame` で作り、`turnFrame(props, 今の番)` で「自分の番か」と枠に渡すもの（呼び名・降参など）がそろう
+  - みんなで同時に選ぶ（`src/platform/kit/rounds.ts` の `roundsRules` と、画面 `src/platform/ui/RoundsBoard.tsx` の `roundsGame`）：ラウンドごとにみんなが1つ選び、みんなが選んだら点を決める。ほかの人の選んだものは、みんなが選ぶまで見えない（画面には「選んだ」だけ出す）。ゲームは、選べるもの（`choices`）・点の決め方（`resolve`）・CPU の選び方（`cpuPick`）と、選ぶものの見せ方を書く
+  - みんなで同時にチャレンジ（`src/platform/kit/challenge.ts` の `challengeRules` と、画面 `src/platform/ui/ChallengeBoard.tsx` の `challengeGame`）：ラウンドごとに、みんなが同じ課題（シードで決まる）にそれぞれの画面で挑み、点（または時間）を送る。画面は「スタート」→ 3・2・1 → 課題 → みんなを待つ（それまでのラウンドの点の表）をくり返す。今のラウンドの点は、みんなが終わるまで見せない。ゲームは課題の画面（`Play`。終わったら点を1回だけ返す）と、CPU の点の決め方を書く。残り時間の棒 `TimeBar`・制限時間 `useTimeLimit`・経過時間 `useClock` も使える。「時間内に問題にどんどん答える」ゲームは `src/platform/ui/QuizPlay.tsx` の `quizPlay`（問題の作り方と見せ方だけ書く）で `Play` を作れる
 - 同時に操作するゲームは `getActors`（今操作できる席の一覧）を返す。基盤は、この中の CPU の席に CPU の手を打たせ、下のメニューの「あなたの番」もこれで決める
-- 小さな絵は、ゲームの画面の中に SVG で書いてよい（絵文字は使わない）。いろいろなゲームで使える共通の絵（いぬ・ねこ・りんごなど。ひらがなの名前つき）は `src/platform/ui/Pictures.tsx` の `PICTURES`・`PictureArt`。ことばのゲームで使うひらがなのことばの一覧は `src/platform/kit/words.ts` の `WORDS`
+- 小さな絵は、ゲームの画面の中に SVG で書いてよい（絵文字は使わない）。いろいろなゲームで使える共通の絵（いぬ・ねこ・りんごなど。ひらがなの名前つき）は `src/platform/ui/Pictures.tsx` の `PICTURES`・`PictureArt`。言葉のゲームで使うひらがなの言葉の一覧は `src/platform/kit/words.ts` の `WORDS`
 
 ### 2.2 対戦の同期方式
 
@@ -66,7 +66,7 @@
 - 部屋の人はみんな同じ画面で、同じことができる。部屋を作った人と、あとから入った人の区別はしない
 - 部屋の中の人の番号：0〜3。部屋に入るときに、空いている番号のうち小さいものを使う（部屋を作った人は0）
 - つながり方は、中継役（hub）を真ん中にした星形。中継役は通信のためだけの裏方で、画面には出さず、できることも変わらない。ほかの人は中継役とだけ直接つながり、中継役の手元を正とする。ほかの人が送った操作は中継役が確かめてから、残りの人へ中継する（食い違っていたら中継役がゲーム全体を送り返す）。ゲーム選択・ゲーム開始・ゲーム選択に戻るのも同じく中継役を通して全員にそろえる
-- 中継役は部屋のサーバーが決める。最初に部屋に入った人がなり、その人が「部屋を出る」で出たときや、接続が切れて15秒戻らないときは、つながっている人のうち番号の小さい人に引き継ぐ（サーバーが `hub` でみんなに知らせ、つなぎ直す）。中継役が戻ってきたときは、ふつうの人として入る
+- 中継役は部屋のサーバーが決める。最初に部屋に入った人がなり、その人が「部屋を出る」で出たときや、接続が切れて15秒戻らないときは、つながっている人のうち番号の小さい人に引き継ぐ（サーバーが `hub` でみんなに知らせ、つなぎ直す）。中継役が戻ってきたときは、普通の人として入る
 - 中継役は、今つながっている人の一覧（中継役を含む）を、ほかの人に知らせる
 - 通信で送るのは履歴に追加する1件（操作・降参）のみとし、全状態は送らない
 - 両端末とも「初期状態＋アクションの履歴」から同じ状態を再現する（ゲームモジュールは決定的に動作すること。乱数を使うゲームはシードを初期状態に含める）
@@ -102,21 +102,21 @@
    - 一覧には、誰かがつながっている部屋だけを、部屋コードと人数で出す（名前は出さない。名前は部屋に入ってから入れるため）（トップを見ている間だけ10秒ごとに読み直す。アプリを切り替えるなどで画面が見えていない間は読み直さず、戻ってきたらすぐ読み直す）
    - 部屋にいる間は、アドレスに部屋コードを付けておく（`/?room=1234`）。読み込み直しても同じ部屋に同じ人として戻る。部屋コードのないアドレス（トップのリンク）で開いたときは、前の部屋には入らずにトップを出す。トップから前にいた部屋を選ぶと、同じ人として戻る
    - 開放したあとの部屋や、まだない部屋の部屋コードで入っても「部屋がない」とはならず、新しい部屋として使う（入った人が最初の1人になる）
-3. 部屋に入ったら、誰かが来るのを待たずにすぐゲーム選択になる（1人なら、そのまま一人で遊べる。誰かが入ってきたら、同じ画面のまま一緒に遊べる）。ゲーム選択で部屋にいる人数、遊ぶゲーム（2列にならべ、遊ぶ人数（CPU も含めた人数）も出す。部屋にいる人数で遊べないゲームは「始める」を押せない）・自分の席・ゲームの開始オプション（いぬねこ将棋では先手、ころころレースではコース）を決める。自分の席は2人のとき（一人で2席のゲームを遊ぶときも）だけ選べる（見出しはゲームごと。いぬねこ将棋は「あなたのチーム」、リバーシは「あなたの色」。ランダムも可）。席が3つ以上のとき（3人以上や、CPU を入れて3席以上）は、始めるときにランダムで決まる（人も CPU も、どの席にもなりうる）。自分の席を選べないときは、前に選んだ席は使わない。一人で2席のゲームを遊ぶときは「空いている席には CPU が入ります」と出る。席の数を選べるゲーム（はこ取り）では、「CPU」の欄で入れる CPU の数を選ぶ。どの端末から選んでもみんなの画面に反映され、誰かが「始める」を押すと、そのとき部屋にいる全員でゲームが始まる（1人でも始められる）。ランダムはシードから決めるので全端末で同じ結果になる
-   - 名前と色は、部屋に入ってから、ゲーム選択の「あなたの名前」「あなたの色」で入れる・えらぶ（トップでは入れない。招待リンクから入った人も同じ画面で入れられる）。ゲーム選択の間は何度でも変えられ、ゲーム中は変えない。入れた名前とえらんだ色はブラウザに残し、次に部屋に入ったときも使う
+3. 部屋に入ったら、誰かが来るのを待たずにすぐゲーム選択になる（1人なら、そのまま一人で遊べる。誰かが入ってきたら、同じ画面のまま一緒に遊べる）。ゲーム選択で部屋にいる人数、遊ぶゲーム（2列に並べ、遊ぶ人数（CPU も含めた人数）も出す。部屋にいる人数で遊べないゲームは「始める」を押せない）・自分の席・ゲームの開始オプション（いぬねこ将棋では先手、ころころレースではコース）を決める。自分の席は2人のとき（一人で2席のゲームを遊ぶときも）だけ選べる（見出しはゲームごと。いぬねこ将棋は「あなたのチーム」、リバーシは「あなたの色」。ランダムも可）。席が3つ以上のとき（3人以上や、CPU を入れて3席以上）は、始めるときにランダムで決まる（人も CPU も、どの席にもなりうる）。自分の席を選べないときは、前に選んだ席は使わない。一人で2席のゲームを遊ぶときは「空いている席には CPU が入ります」と出る。席の数を選べるゲーム（箱取り）では、「CPU」の欄で入れる CPU の数を選ぶ。どの端末から選んでもみんなの画面に反映され、誰かが「始める」を押すと、そのとき部屋にいる全員でゲームが始まる（1人でも始められる）。ランダムはシードから決めるので全端末で同じ結果になる
+   - 名前と色は、部屋に入ってから、ゲーム選択の「あなたの名前」「あなたの色」で入れる・選ぶ（トップでは入れない。招待リンクから入った人も同じ画面で入れられる）。ゲーム選択の間は何度でも変えられ、ゲーム中は変えない。入れた名前とえらんだ色はブラウザに残し、次に部屋に入ったときも使う
    - 名前：入れなくてよい。6文字まで。入れていない人は、部屋の中の番号の順に「豆柴」「こねこ」「パンダ」「きつね」と呼ぶ。中継役が集めてみんなに知らせ、ゲーム選択に部屋にいる人の名前（と色の丸）を並べる。「〇〇が部屋を出ました」「〇〇の再接続を待っています」の〇〇もこの名前
-   - 色：オレンジ・あお・ピンク・みどり・むらさき・みずいろ・あか・ちゃいろの8色から1つ。同じ部屋で同じ色は使えない（ほかの人が使っている色はえらべず、その人の名前の1文字めが出る）。はじめは前にえらんだ色、なければ・使われていれば、空いている色のうち最初のもの。色は中継役が決めてみんなに知らせる（名前と同じ `name`・`roster` メッセージ。2人がほぼ同時に同じ色をえらんだら、あとから届いた人は空いている色になる。中継役が変わってつなぎ直している間も、部屋にいる人の色はほかの人がえらべず、部屋を出た人の色はすぐ空く。中継役が決めた色を自分のほしい色にするので、つなぎ直しで人の色が入れかわることはない）
+   - 色：オレンジ・青・ピンク・緑・紫・水色・赤・茶色の8色から1つ。同じ部屋で同じ色は使えない（ほかの人が使っている色は選べず、その人の名前の1文字めが出る）。最初は前に選んだ色、なければ・使われていれば、空いている色のうち最初のもの。色は中継役が決めてみんなに知らせる（名前と同じ `name`・`roster` メッセージ。2人がほぼ同時に同じ色を選んだら、あとから届いた人は空いている色になる。中継役が変わってつなぎ直している間も、部屋にいる人の色はほかの人が選べず、部屋を出た人の色はすぐ空く。中継役が決めた色を自分のほしい色にするので、つなぎ直しで人の色が入れかわることはない）
    - ゲームを始めるときに、席ごとの色をゲームに記録する（`Match.colors`）。人の席はその人の色、CPU の席はだれも使っていない色。ゲームの画面では、席の色（`--seat0`〜）をこの色に置きかえるので、どのゲームでも、同じ人はいつも同じ色になる（席がランダムに決まっても色は変わらない）
-   - 名前を席の呼び名に使うゲーム（`usesNames`。ころころレース・パーティーゲーム・「2人で対戦」のゲームなど）では、始めるときの名前をゲームに記録し、ゲームの中の呼び名にする。CPU の席の呼び名は、その席の色の名前（「みどり（CPU）」）。このゲームでは自分の席は選ばない
+   - 名前を席の呼び名に使うゲーム（`usesNames`。ころころレース・パーティーゲーム・「2人で対戦」のゲームなど）では、始めるときの名前をゲームに記録し、ゲームの中の呼び名にする。CPU の席の呼び名は、その席の色の名前（「緑（CPU）」）。このゲームでは自分の席は選ばない
    - ゲームの途中で入ってきた人は「ゲーム中です」と出て、終わってゲーム選択に戻るまで待つ
-4. ゲームが終わったら、結果の「もう一度」で同じゲーム・同じ設定のまま、みんなそろって次のゲームを始められる。「もう一度」は、そのゲームに参加した人のうち今部屋にいる人がみんな押したら始まる（押した人のボタンは「待っています 2/3」になり（ボタンの大きさは押す前と同じで、まわりはずれない）、結果に「だれが『もう一度！』を押したか」が出る。途中で入ってきた人や部屋を出た人は待たない。そろったら中継役が始める。1人なら押してすぐ始まる）。次のゲームは、ゲームの画面を作り直して最初の状態から始まる（前のゲームの途中の状態は残らない）。始めるときは、そのとき部屋にいる人で始める（ゲームの途中で入ってきた人も加わり、空いた席は CPU。席の数を選べるゲームでは CPU の数は前のゲームと同じで、人が増えて席が足りないときは CPU を減らす。人数がそのゲームに合わないときは押せない。席の決め方は「始める」と同じ）。「ゲーム選択に戻る」（結果の下か、下のメニュー）ならゲーム選択に戻るので、同じ部屋のままゲーム・自分の席・先手を選び直せる（このとき入ってきた人も加わる）
+4. ゲームが終わったら、結果の「もう一度」で同じゲーム・同じ設定のまま、みんなそろって次のゲームを始められる。「もう一度」は、そのゲームに参加した人のうち今部屋にいる人がみんな押したら始まる（押した人のボタンは「待っています 2/3」になり（ボタンの大きさは押す前と同じで、周りはずれない）、結果に「だれが『もう一度！』を押したか」が出る。途中で入ってきた人や部屋を出た人は待たない。そろったら中継役が始める。1人なら押してすぐ始まる）。次のゲームは、ゲームの画面を作り直して最初の状態から始まる（前のゲームの途中の状態は残らない）。始めるときは、そのとき部屋にいる人で始める（ゲームの途中で入ってきた人も加わり、空いた席は CPU。席の数を選べるゲームでは CPU の数は前のゲームと同じで、人が増えて席が足りないときは CPU を減らす。人数がそのゲームに合わないときは押せない。席の決め方は「始める」と同じ）。「ゲーム選択に戻る」（結果の下か、下のメニュー）ならゲーム選択に戻るので、同じ部屋のままゲーム・自分の席・先手を選び直せる（このとき入ってきた人も加わる）
    - ゲームの途中でも、遊んでいる人なら下のメニューの「ゲーム選択に戻る」（ゲームの途中なら「ゲームをやめる？ はい／続ける」で確かめる）で、勝負をつけずにみんなそろってゲーム選択に戻れる。部屋を作り直さずに別のゲームを選べる。みんなの画面がゲーム選択に切り替わるだけで、「ゲームをやめました」のようなお知らせは出さない
 5. 接続情報の交換（シグナリング）のみ Durable Objects 経由で行う。部屋のサーバーは、遊ぶゲームや誰がどの席かを知らない
 6. 接続確立後はブラウザ同士が直接通信し、対戦データはサーバーを通らない
 7. 誰が「部屋を出る」で部屋を出ても部屋は残り、その人の枠が空く（部屋を作った人が出ても同じ。部屋は閉じない）。ゲーム中なら「〇〇が部屋を出ました」でゲームは終わり、「ゲーム選択に戻る」でゲーム選択に戻る。接続が戻らずゲームが終わったときも同じ。誰もつながっていない状態が60秒続いた部屋は開放する（一覧から消え、部屋コードが空く。読み込み直しや一時的な切断では開放されない）
    - 部屋が4人そろっているときに新しい人が来たら、接続が切れてから60秒以上戻ってこない人の枠を、その人に譲る
    - 開いたままの接続でも、70秒以上 ping（ブラウザが20秒ごとに送る生存確認）が届いていなければ、誰かが部屋に入ってきたときに閉じ、最後に届いた時刻から戻ってこないものとして数える（アプリを裏に回して止まったスマホなど）
-   - サーバーの更新などで接続が消え、切れた時刻がわからない人は、次に誰かが部屋に入ってきた時から数える（その枠がいつまでも譲られないままにならないように）
+   - サーバーの更新などで接続が消え、切れた時刻が分からない人は、次に誰かが部屋に入ってきた時から数える（その枠がいつまでも譲られないままにならないように）
 
 ### 2.5 切断と再接続
 
@@ -155,16 +155,16 @@
 - トップ：「遊んでいる部屋」（今遊んでいる部屋の一覧。部屋コードと人数。選ぶとその部屋に入る）／「部屋を作る」（一人で遊ぶときも部屋を作る）。ゲームの一覧と人気のゲームはトップには出さず、ゲーム選択で出す
 - ゲーム選択：部屋に入ったら、まずこの画面。部屋を作った人も、あとから入った人も同じ画面。下のメニューに部屋コードと「部屋を出る」（「部屋を出る？ はい／やめる」で確かめてからトップに戻る）
   - ゲーム選択は「ゲームの一覧」と「ゲームの画面」の2つに分かれる（自分の画面だけ。部屋に入ったら、まずゲームの一覧）。どちらも、上に部屋にいる人の名前と色と「名前と色」（押すと「あなたの名前」「あなたの色」を変える欄を開く。「OK」で閉じる）
-  - ゲームの一覧：招待（1人のときは「ほかの人は、トップの『遊んでいる部屋』から選んで入れます」も）と招待リンク、ゲームの種類のタブ（横にならべ、多いときは横にスクロール）、その種類のゲームのボタン（2列。CPU も含めた遊ぶ人数）。スクロールするのはゲームのボタンのところだけ。ゲームの数が増えても、タブで種類を切りかえて探す
-    - タブのいちばん前に「人気」があり、えらぶと遊ばれた回数の多いゲーム10個が順位と回数つきでならぶ（まだだれも遊んでいなければ「人気」は出さない。2.8）
-    - だれかが別の種類のゲームをえらんだら、その種類のタブに合わせる（「人気」を見ているときは、そのゲームが人気の中にあれば「人気」のまま）
-    - ゲームのボタンを押すと、そのゲームをえらぶ（部屋のみんなに伝わる。一覧のまま）。下の欄に「えらんでいるゲーム」（だれかがえらんだゲームも）の名前と説明、「つぎへ」（そのゲームの画面へ進む）
-  - ゲームの画面：「‹ ゲーム一覧」（ゲームの一覧へ戻る）、ゲームの名前・遊ぶ人数（CPU も含めた人数と「人が足りない分は CPU」）・説明・タップで開く遊び方、その下に「このゲームの設定」（自分の席（2人か、一人で2席のゲームのとき。「あなたのチーム」「あなたの色」など）、CPU（席の数を選べるゲームのとき）、ゲームの開始オプション。どれもないゲームでは出さない）。画面のいちばん下に「始める」をいつも出す。人数が合わないなど始められないわけは「始める」の上に出す
+  - ゲームの一覧：招待（1人のときは「ほかの人は、トップの『遊んでいる部屋』から選んで入れます」も）と招待リンク、ゲームの種類のタブ（横に並べ、多いときは横にスクロール）、その種類のゲームのボタン（2列。CPU も含めた遊ぶ人数）。スクロールするのはゲームのボタンのところだけ。ゲームの数が増えても、タブで種類を切りかえて探す
+    - タブの一番前に「人気」があり、選ぶと遊ばれた回数の多いゲーム10個が順位と回数つきで並ぶ（まだだれも遊んでいなければ「人気」は出さない。2.8）
+    - だれかが別の種類のゲームを選んだら、その種類のタブに合わせる（「人気」を見ているときは、そのゲームが人気の中にあれば「人気」のまま）
+    - ゲームのボタンを押すと、そのゲームを選ぶ（部屋のみんなに伝わる。一覧のまま）。下の欄に「選んでいるゲーム」（だれかが選んだゲームも）の名前と説明、「次へ」（そのゲームの画面へ進む）
+  - ゲームの画面：「‹ ゲーム一覧」（ゲームの一覧へ戻る）、ゲームの名前・遊ぶ人数（CPU も含めた人数と「人が足りない分は CPU」）・説明・タップで開く遊び方、その下に「このゲームの設定」（自分の席（2人か、一人で2席のゲームのとき。「あなたのチーム」「あなたの色」など）、CPU（席の数を選べるゲームのとき）、ゲームの開始オプション。どれもないゲームでは出さない）。画面の一番下に「始める」をいつも出す。人数が合わないなど始められないわけは「始める」の上に出す
   - ゲームの途中で入ってきた人：「ゲーム中です」と出して、終わるまで待つ（この人はゲーム中には入っていない）
 - ゲーム中：ゲームモジュールの画面（自分の側が手前になる向き）と、下のメニューに部屋コード・自分の席（「あなたは黒」など）・手番・「ゲーム選択に戻る」。この画面には「部屋を出る」は置かない
   - 「ゲーム選択に戻る」はみんなそろってゲーム選択に戻る。勝負がつく前は「ゲームをやめる？ はい／続ける」で確かめる
   - 手番の表示と降参ボタンはゲーム画面側に置く（基盤は降参を受け取る onResign を渡す）。降参ボタンは自分の欄だけ。勝負がついたあと（相手が降参したときも）や、つながっていなくて操作できない間は出さない。降参のないゲームでは置かない（ころころレース）
-  - 結果：勝敗表示（「あなたの勝ち」など）と、その理由・くわしい記録（あれば）、「画面を見る」「もう一度」（同じゲーム・同じ設定で、みんなそろって次のゲームを始める。みんなが押すまで待つ）、その下に小さく「ゲーム選択に戻る」
+  - 結果：勝敗表示（「あなたの勝ち」など）と、その理由・詳しい記録（あれば）、「画面を見る」「もう一度」（同じゲーム・同じ設定で、みんなそろって次のゲームを始める。みんなが押すまで待つ）、その下に小さく「ゲーム選択に戻る」
     - スタンプと「もう一度」は中継役が中継する（`stamp`・`again` メッセージ。送った人は中継役がつなぎ先から決める）。スタンプは決まった番号だけ受け付ける（`cleanStamp`）。「もう一度」はどのゲームのあとか（シード）をつけて送る（`againReady`）
     - 最後の一手が見えるように、勝負がついてから約0.7秒あけて出す。ゲームの画面が動きの途中（`onBusyChange` で伝える。他の人や CPU の動きを順に見せている間など）なら、終わるのを待ってから出す
     - 「画面を見る」で、盤に重ねずに盤の下の細い帯（勝敗・「結果 ›」・「もう一度」。2人以上なら、その下に参加した人ごとの色の丸と名前、「もう一度！」か「まだ」と、小さなスタンプのボタンの列）にする。「もう一度」を押してほかの人を待っているあいだも、スタンプは送れる。ゲーム選択に戻るのは下のメニューから。帯の勝敗をタップすると元に戻る
@@ -173,7 +173,7 @@
 
 ### 2.8 遊ばれた回数
 
-人気のゲームがわかるように、ゲームが遊ばれた回数を数える。名前など、だれが遊んだかわかるものは送らない。
+人気のゲームが分かるように、ゲームが遊ばれた回数を数える。名前など、だれが遊んだかわかるものは送らない。
 
 - 1回のゲームの id は「部屋コード-シード」（`playId`）。同じ id は何度知らせても1回として数える
 - 遊んだ回数：「始める」か「もう一度」でゲームを始めた人（「もう一度」は中継役）のブラウザが `POST /api/stats/play`（ゲーム・人の数・CPU の数）で知らせる
@@ -192,100 +192,100 @@
 | いぬねこ将棋 | `inuneko` | [games/inuneko.md](games/inuneko.md) |
 | リバーシ | `reversi` | [games/reversi.md](games/reversi.md) |
 | ころころレース | `tilt` | [games/tilt.md](games/tilt.md) |
-| はこ取り | `boxes` | [games/boxes.md](games/boxes.md) |
-| ペアさがし | `pairs` | [games/pairs.md](games/pairs.md) |
+| 箱取り | `boxes` | [games/boxes.md](games/boxes.md) |
+| ペア探し | `pairs` | [games/pairs.md](games/pairs.md) |
 | わんにゃんすごろく | `sugoroku` | [games/sugoroku.md](games/sugoroku.md) |
-| いろぬり陣地 | `paint` | [games/paint.md](games/paint.md) |
+| 色ぬり陣地 | `paint` | [games/paint.md](games/paint.md) |
 | つなげて4 | `connect` | [games/connect.md](games/connect.md) |
-| カードだし | `cards` | [games/cards.md](games/cards.md) |
-| サイコロ役づくり | `yacht` | [games/yacht.md](games/yacht.md) |
-| れんだきょうそう | `renda` | [games/action.md#renda](games/action.md#renda) |
-| ぴったり10びょう | `stopwatch` | [games/action.md#stopwatch](games/action.md#stopwatch) |
+| カード出し | `cards` | [games/cards.md](games/cards.md) |
+| サイコロ役作り | `yacht` | [games/yacht.md](games/yacht.md) |
+| 連打競争 | `renda` | [games/action.md#renda](games/action.md#renda) |
+| ぴったり10秒 | `stopwatch` | [games/action.md#stopwatch](games/action.md#stopwatch) |
 | もぐらたたき | `mole` | [games/action.md#mole](games/action.md#mole) |
-| じゅんばんタッチ | `order` | [games/brain.md#order](games/brain.md#order) |
-| けいさんバトル | `calc` | [games/brain.md#calc](games/brain.md#calc) |
-| いろことば | `stroop` | [games/brain.md#stroop](games/brain.md#stroop) |
-| おぼえてならべ | `simon` | [games/brain.md#simon](games/brain.md#simon) |
+| 順番タッチ | `order` | [games/brain.md#order](games/brain.md#order) |
+| 計算バトル | `calc` | [games/brain.md#calc](games/brain.md#calc) |
+| 色言葉 | `stroop` | [games/brain.md#stroop](games/brain.md#stroop) |
+| 覚えて並べ | `simon` | [games/brain.md#simon](games/brain.md#simon) |
 | じゃんけんバトル | `rps` | [games/mind.md#rps](games/mind.md#rps) |
-| まんなか当て | `average` | [games/mind.md#average](games/mind.md#average) |
-| ひとりだけの数 | `unique` | [games/mind.md#unique](games/mind.md#unique) |
-| おかしの山とり | `nim` | [games/board.md#nim](games/board.md#nim) |
-| たねまきリング | `mancala` | [games/board.md#mancala](games/board.md#mancala) |
-| ふりつづけ | `pig` | [games/dice.md#pig](games/dice.md#pig) |
+| 真ん中当て | `average` | [games/mind.md#average](games/mind.md#average) |
+| 一人だけの数 | `unique` | [games/mind.md#unique](games/mind.md#unique) |
+| お菓子の山取り | `nim` | [games/board.md#nim](games/board.md#nim) |
+| 種まきリング | `mancala` | [games/board.md#mancala](games/board.md#mancala) |
+| 振りつづけ | `pig` | [games/dice.md#pig](games/dice.md#pig) |
 | ふたしめ | `shutbox` | [games/dice.md#shutbox](games/dice.md#shutbox) |
-| ジョーカーのこし | `oldmaid` | [games/cards-party.md#oldmaid](games/cards-party.md#oldmaid) |
-| あつめてカード | `gofish` | [games/cards-party.md#gofish](games/cards-party.md#gofish) |
-| トリックとり | `tricks` | [games/cards-party.md#tricks](games/cards-party.md#tricks) |
-| ならべてカード | `sevens` | [games/cards-party.md#sevens](games/cards-party.md#sevens) |
-| かいだん出し | `climb` | [games/cards-party.md#climb](games/cards-party.md#climb) |
+| ジョーカー残し | `oldmaid` | [games/cards-party.md#oldmaid](games/cards-party.md#oldmaid) |
+| 集めてカード | `gofish` | [games/cards-party.md#gofish](games/cards-party.md#gofish) |
+| トリック取り | `tricks` | [games/cards-party.md#tricks](games/cards-party.md#tricks) |
+| 並べてカード | `sevens` | [games/cards-party.md#sevens](games/cards-party.md#sevens) |
+| 階段出し | `climb` | [games/cards-party.md#climb](games/cards-party.md#climb) |
 | カードゴルフ | `cardgolf` | [games/cards-party.md#cardgolf](games/cards-party.md#cardgolf) |
-| たしざん取り | `sumcapture` | [games/cards-party.md#sumcapture](games/cards-party.md#sumcapture) |
+| 足し算取り | `sumcapture` | [games/cards-party.md#sumcapture](games/cards-party.md#sumcapture) |
 | うそっこ出し | `cheat` | [games/cards-party.md#cheat](games/cards-party.md#cheat) |
-| へびのじんち | `snake` | [games/board.md#snake](games/board.md#snake) |
-| かこみどり | `surround` | [games/board.md#surround](games/board.md#surround) |
-| じらいさがし | `mines` | [games/board.md#mines](games/board.md#mines) |
-| となりとり | `neighbors` | [games/board.md#neighbors](games/board.md#neighbors) |
-| ぴょんぴょんおひっこし | `halma` | [games/board.md#halma](games/board.md#halma) |
-| おしだしずもう | `pushout` | [games/board.md#pushout](games/board.md#pushout) |
-| かさねて陣取り | `stacks` | [games/board.md#stacks](games/board.md#stacks) |
-| ふねさがし | `battleship` | [games/board.md#battleship](games/board.md#battleship) |
-| かべおきレース | `walls` | [games/board.md#walls](games/board.md#walls) |
+| へびの陣地 | `snake` | [games/board.md#snake](games/board.md#snake) |
+| 囲み取り | `surround` | [games/board.md#surround](games/board.md#surround) |
+| 地雷探し | `mines` | [games/board.md#mines](games/board.md#mines) |
+| 隣取り | `neighbors` | [games/board.md#neighbors](games/board.md#neighbors) |
+| ぴょんぴょんお引っ越し | `halma` | [games/board.md#halma](games/board.md#halma) |
+| 押し出しずもう | `pushout` | [games/board.md#pushout](games/board.md#pushout) |
+| 重ねて陣取り | `stacks` | [games/board.md#stacks](games/board.md#stacks) |
+| 船探し | `battleship` | [games/board.md#battleship](games/board.md#battleship) |
+| 壁置きレース | `walls` | [games/board.md#walls](games/board.md#walls) |
 | サイコロ合戦 | `dicewar` | [games/dice.md#dicewar](games/dice.md#dicewar) |
-| はやおし | `hayaoshi` | [games/action.md#hayaoshi](games/action.md#hayaoshi) |
-| まとあて | `darts` | [games/action.md#darts](games/action.md#darts) |
+| 早押し | `hayaoshi` | [games/action.md#hayaoshi](games/action.md#hayaoshi) |
+| 的当て | `darts` | [games/action.md#darts](games/action.md#darts) |
 | だるまさんがころんだ | `daruma` | [games/action.md#daruma](games/action.md#daruma) |
 | フルーツキャッチ | `fruit` | [games/action.md#fruit](games/action.md#fruit) |
 | ジャンプでよけて | `runner` | [games/action.md#runner](games/action.md#runner) |
-| ブロックくずし | `breakout` | [games/action.md#breakout](games/action.md#breakout) |
-| えあわせかるた | `karuta` | [games/action.md#karuta](games/action.md#karuta) |
-| なかまはずれ | `odd` | [games/brain.md#odd](games/brain.md#odd) |
-| かぞえてみよう | `count` | [games/brain.md#count](games/brain.md#count) |
+| ブロック崩し | `breakout` | [games/action.md#breakout](games/action.md#breakout) |
+| 絵合わせかるた | `karuta` | [games/action.md#karuta](games/action.md#karuta) |
+| 仲間はずれ | `odd` | [games/brain.md#odd](games/brain.md#odd) |
+| 数えてみよう | `count` | [games/brain.md#count](games/brain.md#count) |
 | どのカップ？ | `shell` | [games/brain.md#shell](games/brain.md#shell) |
-| めいろきょうそう | `maze` | [games/brain.md#maze](games/brain.md#maze) |
-| ライトけし | `lights` | [games/brain.md#lights](games/brain.md#lights) |
-| とくちょうならべ | `quarto` | [games/board.md#quarto](games/board.md#quarto) |
-| こおりわり | `ice` | [games/board.md#ice](games/board.md#ice) |
-| ゆきがっせん | `artillery` | [games/board.md#artillery](games/board.md#artillery) |
-| いきおいレース | `vector` | [games/board.md#vector](games/board.md#vector) |
+| 迷路競争 | `maze` | [games/brain.md#maze](games/brain.md#maze) |
+| ライト消し | `lights` | [games/brain.md#lights](games/brain.md#lights) |
+| 特徴並べ | `quarto` | [games/board.md#quarto](games/board.md#quarto) |
+| 氷割り | `ice` | [games/board.md#ice](games/board.md#ice) |
+| 雪合戦 | `artillery` | [games/board.md#artillery](games/board.md#artillery) |
+| 勢いレース | `vector` | [games/board.md#vector](games/board.md#vector) |
 | とおせんぼ | `domino` | [games/board.md#domino](games/board.md#domino) |
-| おうまさんよそう | `horses` | [games/dice.md#horses](games/dice.md#horses) |
+| お馬さん予想 | `horses` | [games/dice.md#horses](games/dice.md#horses) |
 | なかよし？ひとりじめ？ | `trust` | [games/mind.md#trust](games/mind.md#trust) |
-| えらんでビンゴ | `bingo` | [games/mind.md#bingo](games/mind.md#bingo) |
-| いろあてコード | `code` | [games/brain.md#code](games/brain.md#code) |
-| ならべかえことば | `anagram` | [games/words.md#anagram](games/words.md#anagram) |
-| ことばさがし | `wordsearch` | [games/words.md#wordsearch](games/words.md#wordsearch) |
-| ことばあて | `hangman` | [games/words.md#hangman](games/words.md#hangman) |
-| ふくわらい | `fukuwarai` | [games/words.md#fukuwarai](games/words.md#fukuwarai) |
-| つみあげタワー | `tower` | [games/action.md#tower](games/action.md#tower) |
+| 選んでビンゴ | `bingo` | [games/mind.md#bingo](games/mind.md#bingo) |
+| 色当てコード | `code` | [games/brain.md#code](games/brain.md#code) |
+| 並べかえ言葉 | `anagram` | [games/words.md#anagram](games/words.md#anagram) |
+| 言葉探し | `wordsearch` | [games/words.md#wordsearch](games/words.md#wordsearch) |
+| 言葉当て | `hangman` | [games/words.md#hangman](games/words.md#hangman) |
+| 福笑い | `fukuwarai` | [games/words.md#fukuwarai](games/words.md#fukuwarai) |
+| 積み上げタワー | `tower` | [games/action.md#tower](games/action.md#tower) |
 | リズムタップ | `rhythm` | [games/action.md#rhythm](games/action.md#rhythm) |
-| きんぎょすくい | `kingyo` | [games/action.md#kingyo](games/action.md#kingyo) |
+| 金魚すくい | `kingyo` | [games/action.md#kingyo](games/action.md#kingyo) |
 | スライドパズル | `slide` | [games/brain.md#slide](games/brain.md#slide) |
-| おとあてクイズ | `tone` | [games/brain.md#tone](games/brain.md#tone) |
+| 音当てクイズ | `tone` | [games/brain.md#tone](games/brain.md#tone) |
 | てんびんパズル | `balance` | [games/brain.md#balance](games/brain.md#balance) |
-| ピラミッドけし | `pyramid` | [games/cards-party.md#pyramid](games/cards-party.md#pyramid) |
-| まわしどり | `draft` | [games/cards-party.md#draft](games/cards-party.md#draft) |
-| せりおとし | `auction` | [games/cards-party.md#auction](games/cards-party.md#auction) |
+| ピラミッド消し | `pyramid` | [games/cards-party.md#pyramid](games/cards-party.md#pyramid) |
+| 回し取り | `draft` | [games/cards-party.md#draft](games/cards-party.md#draft) |
+| 競り落とし | `auction` | [games/cards-party.md#auction](games/cards-party.md#auction) |
 | かぶかぶマーケット | `stock` | [games/dice.md#stock](games/dice.md#stock) |
-| ふってかく | `rollwrite` | [games/dice.md#rollwrite](games/dice.md#rollwrite) |
-| ききゅうレース | `balloonrace` | [games/mind.md#balloonrace](games/mind.md#balloonrace) |
-| おしごとえらび | `workers` | [games/mind.md#workers](games/mind.md#workers) |
-| れんさばくはつ | `chain` | [games/board.md#chain](games/board.md#chain) |
-| かどつなぎ | `corners` | [games/board.md#corners](games/board.md#corners) |
-| にわづくり | `garden` | [games/board.md#garden](games/board.md#garden) |
-| いろあつめ | `colors` | [games/cards-party.md#colors](games/cards-party.md#colors) |
+| 振って書く | `rollwrite` | [games/dice.md#rollwrite](games/dice.md#rollwrite) |
+| 気球レース | `balloonrace` | [games/mind.md#balloonrace](games/mind.md#balloonrace) |
+| お仕事選び | `workers` | [games/mind.md#workers](games/mind.md#workers) |
+| 連鎖爆発 | `chain` | [games/board.md#chain](games/board.md#chain) |
+| 角つなぎ | `corners` | [games/board.md#corners](games/board.md#corners) |
+| 庭づくり | `garden` | [games/board.md#garden](games/board.md#garden) |
+| 色集め | `colors` | [games/cards-party.md#colors](games/cards-party.md#colors) |
 | そろえて出し | `rummy` | [games/cards-party.md#rummy](games/cards-party.md#rummy) |
 | あみだづくり | `amida` | [games/mind.md#amida](games/mind.md#amida) |
 | ボウリング | `bowling` | [games/action.md#bowling](games/action.md#bowling) |
 | プログラムロボ | `robot` | [games/brain.md#robot](games/brain.md#robot) |
 | かぶせて三目 | `kabuse` | [games/duo.md#kabuse](games/duo.md#kabuse) |
-| はさみしょうぎ | `hasami` | [games/duo.md#hasami](games/duo.md#hasami) |
+| はさみ将棋 | `hasami` | [games/duo.md#hasami](games/duo.md#hasami) |
 | チェッカー | `checkers` | [games/duo.md#checkers](games/duo.md#checkers) |
-| ならべてとる | `mill` | [games/duo.md#mill](games/duo.md#mill) |
-| どうぶつ大将 | `jungle` | [games/duo.md#jungle](games/duo.md#jungle) |
-| つなぎばし | `hex` | [games/duo.md#hex](games/duo.md#hex) |
-| とっぱレース | `breakthrough` | [games/duo.md#breakthrough](games/duo.md#breakthrough) |
+| 並べて取る | `mill` | [games/duo.md#mill](games/duo.md#mill) |
+| 動物大将 | `jungle` | [games/duo.md#jungle](games/duo.md#jungle) |
+| つなぎ橋 | `hex` | [games/duo.md#hex](games/duo.md#hex) |
+| 突破レース | `breakthrough` | [games/duo.md#breakthrough](games/duo.md#breakthrough) |
 | おおかみとひつじ | `wolf` | [games/duo.md#wolf](games/duo.md#wolf) |
 | スーパーまるばつ | `ultimate` | [games/duo.md#ultimate](games/duo.md#ultimate) |
-| かずあてバトル | `numbers` | [games/duo.md#numbers](games/duo.md#numbers) |
-| はたとり | `flags` | [games/duo.md#flags](games/duo.md#flags) |
+| 数当てバトル | `numbers` | [games/duo.md#numbers](games/duo.md#numbers) |
+| 旗取り | `flags` | [games/duo.md#flags](games/duo.md#flags) |
 | にせものアーティスト | `fakeartist` | [games/words.md#fakeartist](games/words.md#fakeartist) |

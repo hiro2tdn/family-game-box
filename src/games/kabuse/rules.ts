@@ -4,8 +4,8 @@ import { seededRandom } from "../../platform/random";
 import { defineRules } from "../../platform/types";
 
 /**
- * かぶせて三目：大・中・小のこまで遊ぶ三目ならべ。小さいこまには、大きいこまをかぶせられる。
- * 盤のこまを動かしてもよい（下のこまが出てくる）。自分の色のこま（いちばん上）が3つならんだら勝ち
+ * かぶせて三目：大・中・小のコマで遊ぶ三目並べ。小さいコマには、大きいコマをかぶせられる。
+ * 盤のコマを動かしてもよい（下のコマが出てくる）。自分の色のコマ（一番上）が3つ並んだら勝ち
  */
 export const SIZES = 3;
 export const EACH = 2;
@@ -19,9 +19,9 @@ export const LINES = [
 
 export type Piece = { seat: number; size: number };
 export interface KabuseState extends DuoBase {
-  /** マスごとのこまの山（下から上） */
+  /** マスごとのコマの山（下から上） */
   cells: Piece[][];
-  /** 手もち（hand[席][大きさ] = のこりの数） */
+  /** 手持ち（hand[席][大きさ] = 残りの数） */
   hand: number[][];
   turn: number;
   moves: number;
@@ -62,7 +62,7 @@ function play(s: KabuseState, a: KabuseAction, seat: number): KabuseState {
   } else piece = cells[a.from].pop()!;
   cells[a.to].push(piece);
   const next: KabuseState = { ...s, cells, hand, turn: other(seat), moves: s.moves + 1, last: { to: a.to, from: a.type === "move" ? a.from : null } };
-  // 自分のならびが先。こまを動かして相手のならびが出てきたら相手の勝ち
+  // 自分の並びが先。コマを動かして相手の並びが出てきたら相手の勝ち
   const winner = lineOf(next, seat) ? seat : lineOf(next, other(seat)) ? other(seat) : next.moves >= MAX_MOVES || movesOf(next, other(seat)).length === 0 ? -1 : null;
   return { ...next, winner };
 }
@@ -78,7 +78,7 @@ function evaluate(s: KabuseState, me: number): number {
     if (theirs === 0) v += mine * mine;
     if (mine === 0) v -= theirs * theirs;
   }
-  // 大きいこまを手もちにのこしておくと強い
+  // 大きいコマを手持ちに残しておくと強い
   v += s.hand[me][2] * 2 - s.hand[other(me)][2] * 2;
   return v;
 }
@@ -87,12 +87,12 @@ export const rules = defineRules<KabuseState, KabuseAction, Record<string, never
   id: "kabuse",
   name: "かぶせて三目",
   ...duoRules(),
-  description: "大・中・小のこまの三目ならべ。小さいこまには大きいこまをかぶせて、ひっくり返せる",
+  description: "大・中・小のコマの三目並べ。小さいコマには大きいコマをかぶせて、ひっくり返せる",
   howToPlay: [
-    "こまは大・中・小が2こずつ。自分の番に、手もちのこまを盤におくか、盤の上の自分のこまを動かします。",
-    "どのこまも、自分より小さいこま（相手のでも自分のでも）の上にかぶせられます。",
-    "いちばん上が自分の色のこまで、たて・よこ・ななめに3つならべたら勝ち。",
-    "こまを動かすと、下にかくれていたこまが出てきます。相手のならびが出てきたら、相手の勝ちになるので気をつけて。",
+    "コマは大・中・小が2個ずつ。自分の番に、手持ちのコマを盤に置くか、盤の上の自分のコマを動かします。",
+    "どのコマも、自分より小さいこま（相手のでも自分のでも）の上にかぶせられます。",
+    "一番上が自分の色のコマで、縦・横・斜めに3つ並べたら勝ち。",
+    "コマを動かすと、下にかくれていたコマが出てきます。相手の並びが出てきたら、相手の勝ちになるので気をつけて。",
     DUO_HOWTO,
   ],
   defaultOptions: {},
@@ -110,7 +110,7 @@ export const rules = defineRules<KabuseState, KabuseAction, Record<string, never
     if (player !== s.turn) return { ok: false, reason: "あなたの番ではありません" };
     if (!a || (a.type !== "put" && a.type !== "move")) return { ok: false, reason: "その操作はできません" };
     const ok = movesOf(s, player).some((m) => JSON.stringify(m) === JSON.stringify(a.type === "put" ? { type: "put", size: a.size, to: a.to } : { type: "move", from: a.from, to: a.to }));
-    if (!ok) return { ok: false, reason: "そこにはおけません" };
+    if (!ok) return { ok: false, reason: "そこには置けません" };
     return { ok: true, state: play(s, a, player) };
   },
   getTurn: (s) => (s.winner !== null ? -1 : s.turn),
@@ -118,8 +118,8 @@ export const rules = defineRules<KabuseState, KabuseAction, Record<string, never
     s.winner === null
       ? null
       : s.winner === -1
-        ? { winner: null, reason: s.moves >= MAX_MOVES ? `${MAX_MOVES}手で決まらなかった` : "動かせるこまがない" }
-        : { winner: s.winner, reason: `${labelOf(s.names, s.winner)}が3つならべた` },
+        ? { winner: null, reason: s.moves >= MAX_MOVES ? `${MAX_MOVES}手で決まらなかった` : "動かせるコマがない" }
+        : { winner: s.winner, reason: `${labelOf(s.names, s.winner)}が3つ並べた` },
   cpuAction: (s, p, seed) =>
     searchBest(s, p, {
       moves: (st) => movesOf(st, st.turn),

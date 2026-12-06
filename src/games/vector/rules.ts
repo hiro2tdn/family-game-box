@@ -4,9 +4,9 @@ import { seededRandom } from "../../platform/random";
 import { defineRules } from "../../platform/types";
 
 /**
- * いきおいレース：方眼のコースを、下のスタートから上のゴールへ。
- * 車は前の番の動き（いきおい）をおぼえていて、毎回それを たて・よこ1マスずつまで変えられる。
- * コースの外に出たら、とまってその場にもどる。さきにゴールの列に着いた人の勝ち
+ * 勢いレース：方眼のコースを、下のスタートから上のゴールへ。
+ * 車は前の番の動き（いきおい）を覚えていて、毎回それを 縦・横1マスずつまで変えられる。
+ * コースの外に出たら、止まってその場に戻る。先にゴールの列に着いた人の勝ち
  */
 // コース（上がゴール F、下がスタート S。# はコースの外）
 const MAP = [
@@ -33,7 +33,7 @@ export const COLS = MAP[0].length;
 export const ROWS = MAP.length;
 export const cellAt = (x: number, y: number) => (y < 0 || y >= ROWS || x < 0 || x >= COLS ? "#" : MAP[y][x]);
 export const onTrack = (x: number, y: number) => cellAt(x, y) !== "#";
-/** 何まわりでおわるか（そのときはゴールにいちばん近い人の勝ち） */
+/** 何周で終わるか（そのときはゴールに一番近い人の勝ち） */
 export const MAX_ROUNDS = 30;
 
 export interface Car {
@@ -98,13 +98,13 @@ export const distOf = (c: { x: number; y: number }) => DIST[c.y]?.[c.x] ?? 99;
 
 export const rules = defineRules<VectorState, VectorAction, Record<string, never>>({
   id: "vector",
-  name: "いきおいレース",
+  name: "勢いレース",
   category: "board",
   description: "いきおいのついた車を、方眼のコースで走らせる。曲がり角でスピードを落とさないと、とび出してしまう",
   howToPlay: [
-    "車は、前の番と同じだけ進もうとします（いきおい）。自分の番には、そのいきおいを たて・よこ1マスずつまで変えられます。光っている9つの点から行き先をえらんでね。",
-    "コースの外に出たり、ほかの車のいるところに入ったりすると、とまってしまいます（その場にとどまり、いきおいは0）。",
-    `さきに上のゴールの列に着いた人の勝ち。${MAX_ROUNDS}まわりでおわったときは、ゴールにいちばん近い人の勝ちです。`,
+    "車は、前の番と同じだけ進もうとします（いきおい）。自分の番には、そのいきおいを 縦・横1マスずつまで変えられます。光っている9つの点から行き先を選んでね。",
+    "コースの外に出たり、ほかの車のいるところに入ったりすると、止まってしまいます（その場にとどまり、いきおいは0）。",
+    `先に上のゴールの列に着いた人の勝ち。${MAX_ROUNDS}周りで終わったときは、ゴールに一番近い人の勝ちです。`,
     PARTY_HOWTO,
   ],
   ...partyRules(),
@@ -141,7 +141,7 @@ export const rules = defineRules<VectorState, VectorAction, Record<string, never
     if (!isOver(s)) return null;
     const best = Math.min(...s.cars.map(distOf));
     const ws = s.cars.map((c, k) => (distOf(c) === best ? k : -1)).filter((k) => k >= 0);
-    return { winner: ws.length === 1 ? ws[0] : null, winners: ws, reason: "時間切れ（ゴールにいちばん近い人の勝ち）" };
+    return { winner: ws.length === 1 ? ws[0] : null, winners: ws, reason: "時間切れ（ゴールに一番近い人の勝ち）" };
   },
   // CPU：2手先まで見て、ぶつからずにゴールへ近づく動き
   cpuAction: (s, p, seed) => {

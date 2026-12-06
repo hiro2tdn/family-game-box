@@ -24,17 +24,17 @@ export function Board(props: BoardProps<MillState, MillAction>) {
     else if (sel !== null && targets.has(i)) props.onAction({ type: "move", from: sel, to: i });
     else setSel(froms.has(i) ? i : null);
   };
-  const hint = s.removing ? "取る相手のこまをタップ" : s.hand[me] > 0 ? "こまをおく点をタップ" : sel !== null ? "動かす先をタップ" : "動かすこまをタップ";
+  const hint = s.removing ? "取る相手のコマをタップ" : s.hand[me] > 0 ? "コマを置く点をタップ" : sel !== null ? "動かす先をタップ" : "動かすコマをタップ";
   return (
     <GameFrame
       className="mill"
       {...frame}
       scores={[0, 1].map((p) => onBoard(s, p) + s.hand[p])}
-      unit="こ"
-      notes={s.hand.map((h) => (h > 0 ? `手もち ${h}` : undefined))}
+      unit="個"
+      notes={s.hand.map((h) => (h > 0 ? `手持ち ${h}` : undefined))}
       hint={hint}
     >
-      <p className="kit-msg">{s.removing ? (s.turn === me ? "3つならんだ！ 相手のこまを1つ取ろう" : "3つならべられた…") : "線の上に3つならべると、相手のこまを取れる"}</p>
+      <p className="kit-msg">{s.removing ? (s.turn === me ? "3つ並んだ！ 相手のコマを1つ取ろう" : "3つ並べられた…") : "線の上に3つ並べると、相手のコマを取れる"}</p>
       <svg className="ml-board" viewBox="0 0 100 100" role="img" aria-label="盤">
         <rect x="1" y="1" width="98" height="98" rx="6" className="ml-bg" />
         {MILLS.map((m, k) => {

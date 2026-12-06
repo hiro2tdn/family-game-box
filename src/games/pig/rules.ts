@@ -3,7 +3,7 @@ import { dieRoll, mixSeed } from "../../platform/random";
 import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
 
-/** ふりつづけ：サイコロをふりつづけて点をためる。1が出たら、その番の点はなし。先に50点 */
+/** 振りつづけ：サイコロを振りつづけて点をためる。1が出たら、その番の点はなし。先に50点 */
 export const GOAL = 50;
 export interface PigState extends PartyBase {
   seed: number;
@@ -11,7 +11,7 @@ export interface PigState extends PartyBase {
   /** この番でためている点 */
   pot: number;
   turn: number;
-  /** ふった回数（サイコロのシードに使う） */
+  /** 振った回数（サイコロのシードに使う） */
   rolls: number;
   /** 直前の目（0 ならまだ） */
   die: number;
@@ -24,13 +24,13 @@ export const winnerOf = (s: PigState) => s.totals.findIndex((t) => t >= GOAL);
 
 export const rules = defineRules<PigState, PigAction, Record<string, never>>({
   id: "pig",
-  name: "ふりつづけ",
+  name: "振りつづけ",
   category: "dice",
-  description: "サイコロをふるたびに点がたまる。でも1が出たら、その番の点はぜんぶなし。どこでやめるか",
+  description: "サイコロを振るたびに点がたまる。でも1が出たら、その番の点は全部なし。どこでやめるか",
   howToPlay: [
-    "自分の番に「ふる」でサイコロをふります。出た目がこの番の点にたまります。",
+    "自分の番に「振る」でサイコロを振ります。出た目がこの番の点にたまります。",
     "1が出たら、この番にためた点はなくなり、次の人の番です。",
-    "「やめる」をおすと、ためた点が自分の点になります。",
+    "「やめる」を押すと、ためた点が自分の点になります。",
     `先に${GOAL}点になった人の勝ちです。`,
     PARTY_HOWTO,
   ],
@@ -54,7 +54,7 @@ export const rules = defineRules<PigState, PigAction, Record<string, never>>({
       return { ok: true, state: { ...s, die: d, rolls: s.rolls + 1, pot, last: null } };
     }
     if (a?.type === "stop") {
-      if (s.pot === 0) return { ok: false, reason: "まだ1回もふっていません" };
+      if (s.pot === 0) return { ok: false, reason: "まだ1回も振っていません" };
       return { ok: true, state: { ...s, totals: s.totals.map((t, i) => (i === player ? t + s.pot : t)), pot: 0, die: 0, turn: nextSeat(s, s.turn), last: { seat: player, kind: "bank", points: s.pot } } };
     }
     return { ok: false, reason: "その操作はできません" };

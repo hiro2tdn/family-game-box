@@ -20,8 +20,8 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
       turn={turn}
       scores={state.pos.map((x, p) => distOf(state.walls, p, x))}
       unit="歩"
-      notes={state.wallsLeft.map((w) => `かべ ${w}`)}
-      hint={mode === "move" ? "進むマスをタップ" : "かべを置くマスをタップ"}
+      notes={state.wallsLeft.map((w) => `壁 ${w}`)}
+      hint={mode === "move" ? "進むマスをタップ" : "壁を置くマスをタップ"}
       canResign={!disabled && !over}
       onResign={() => myPlayer !== null && onResign(myPlayer)}
     >
@@ -50,7 +50,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
             進む
           </button>
           <button type="button" className={"kit-btn" + (mode === "wall" ? " is-selected" : "")} disabled={state.wallsLeft[myPlayer!] <= 0} onClick={() => setMode("wall")}>
-            かべを置く（のこり{state.wallsLeft[myPlayer!]}）
+            壁を置く（残り{state.wallsLeft[myPlayer!]}）
           </button>
           {steps.size === 0 && !state.walls.some((_w, i) => canWall(state, myPlayer!, i)) && (
             <button type="button" className="kit-btn" onClick={() => onAction({ type: "stay" })}>

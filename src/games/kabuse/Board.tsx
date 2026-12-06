@@ -37,7 +37,7 @@ export function Board(props: BoardProps<KabuseState, KabuseAction>) {
           className={"kb-handbtn" + (sel?.kind === "hand" && sel.size === size && seat === me ? " is-selected" : "")}
           disabled={!myTurn || seat !== me || s.hand[seat][size] <= 0}
           onClick={() => setSel({ kind: "hand", size })}
-          aria-label={`${SIZE_NAMES[size]}のこま のこり${s.hand[seat][size]}`}
+          aria-label={`${SIZE_NAMES[size]}のコマ 残り${s.hand[seat][size]}`}
         >
           <span className={`kb-piece kb-s${size} seat-c${seat}`} />
           <small>×{s.hand[seat][size]}</small>
@@ -46,7 +46,7 @@ export function Board(props: BoardProps<KabuseState, KabuseAction>) {
     </div>
   );
   return (
-    <GameFrame className="kabuse" {...frame} hint={sel ? "おくマスをタップ" : "手もちのこまか、動かすこまをえらぶ"}>
+    <GameFrame className="kabuse" {...frame} hint={sel ? "置くマスをタップ" : "手持ちのこまか、動かすコマを選ぶ"}>
       {hand(1 - me)}
       <div className="kb-board">
         {s.cells.map((stack, i) => {

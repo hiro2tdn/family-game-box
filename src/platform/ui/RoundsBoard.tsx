@@ -4,9 +4,9 @@ import { defineGame, type BoardProps } from "../types";
 import { GameFrame } from "./GameFrame";
 
 export interface RoundsView<X> {
-  /** えらぶものの見せ方（ボタンの中身・結果の表） */
+  /** 選ぶものの見せ方（ボタンの中身・結果の表） */
   label(p: Pick, s: RoundsState<X>): ReactNode;
-  /** ボタンを何列にならべるか（省略は3） */
+  /** ボタンを何列に並べるか（省略は3） */
   columns?: number;
   /** ゲームごとの状態の見せ方（場の数・手札など。任意） */
   extra?(s: RoundsState<X>, myPlayer: number | null): ReactNode;
@@ -17,8 +17,8 @@ export interface RoundsView<X> {
 }
 
 /**
- * 「みんなで同時にえらぶ」型の共通の画面：
- * 上に前のラウンドの結果（だれが何をえらんで何点か）、まん中にゲームの状態、下にえらぶボタン
+ * 「みんなで同時に選ぶ」型の共通の画面：
+ * 上に前のラウンドの結果（だれが何を選んで何点か）、真ん中にゲームの状態、下に選ぶボタン
  */
 export function makeRoundsBoard<X>(spec: RoundsSpec<X>, view: RoundsView<X>) {
   return function RoundsBoard({ state, myPlayer, onAction, disabled, playerLabels, onResign }: BoardProps<RoundsState<X>, RoundsAction>) {
@@ -28,7 +28,7 @@ export function makeRoundsBoard<X>(spec: RoundsSpec<X>, view: RoundsView<X>) {
     const canPick = !disabled && !over && myPlayer !== null && mine === null;
     const last = state.history[state.history.length - 1];
     const choices = myPlayer !== null && !over ? spec.choices(state, myPlayer) : [];
-    const notes = view.notes?.(state) ?? state.picks.map((x) => (x !== null && !over ? "えらんだ" : undefined));
+    const notes = view.notes?.(state) ?? state.picks.map((x) => (x !== null && !over ? "選んだ" : undefined));
     return (
       <GameFrame
         className={`rounds rd-${spec.id}`}
@@ -39,12 +39,12 @@ export function makeRoundsBoard<X>(spec: RoundsSpec<X>, view: RoundsView<X>) {
         scores={state.scores}
         unit={spec.unit}
         notes={notes}
-        hint={myPlayer !== null ? (view.hint?.(state, myPlayer) ?? "1つえらんでね") : ""}
+        hint={myPlayer !== null ? (view.hint?.(state, myPlayer) ?? "1つ選んでね") : ""}
         canResign={!disabled && !over}
         onResign={() => myPlayer !== null && onResign(myPlayer)}
       >
         <p className="kit-sub">
-          {over ? "おわり" : `ラウンド ${state.round + 1} / ${state.rounds}`}
+          {over ? "終わり" : `ラウンド ${state.round + 1} / ${state.rounds}`}
         </p>
         {last && (
           <div className="kit-panel rd-last" aria-live="polite">
@@ -66,7 +66,7 @@ export function makeRoundsBoard<X>(spec: RoundsSpec<X>, view: RoundsView<X>) {
         {!over && myPlayer !== null && (
           mine !== null ? (
             <p className="kit-lead">
-              <strong>{view.label(mine, state)}</strong> をえらびました。みんなを待っています…
+              <strong>{view.label(mine, state)}</strong> を選びました。みんなを待っています…
             </p>
           ) : (
             <div className="rd-choices" style={{ gridTemplateColumns: `repeat(${view.columns ?? 3}, minmax(0, 1fr))` }}>
@@ -83,7 +83,7 @@ export function makeRoundsBoard<X>(spec: RoundsSpec<X>, view: RoundsView<X>) {
   };
 }
 
-/** 同時にえらぶゲームのモジュール（rules.ts の roundsRules と見せ方をあわせる） */
+/** 同時に選ぶゲームのモジュール（rules.ts の roundsRules と見せ方を合わせる） */
 export function roundsGame<X>(rules: ReturnType<typeof roundsRules<X>>, view: RoundsView<X>) {
   return defineGame({ ...rules, Board: makeRoundsBoard(rules.spec, view) });
 }

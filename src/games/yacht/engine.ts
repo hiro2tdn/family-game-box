@@ -18,23 +18,23 @@ export const CATEGORIES = [
   { name: "4の目", note: "4の目の合計" },
   { name: "5の目", note: "5の目の合計" },
   { name: "6の目", note: "6の目の合計" },
-  { name: "チョイス", note: "ぜんぶの目の合計" },
-  { name: "4つ同じ", note: "4つ以上同じ目なら、ぜんぶの目の合計" },
-  { name: "3つと2つ", note: "3つ同じ目と2つ同じ目なら、ぜんぶの目の合計" },
-  { name: "4つならび", note: "1-2-3-4 などの4つ続きなら15点" },
-  { name: "5つならび", note: "1-2-3-4-5 か 2-3-4-5-6 なら30点" },
+  { name: "チョイス", note: "全部の目の合計" },
+  { name: "4つ同じ", note: "4つ以上同じ目なら、全部の目の合計" },
+  { name: "3つと2つ", note: "3つ同じ目と2つ同じ目なら、全部の目の合計" },
+  { name: "4つ並び", note: "1-2-3-4 などの4つ続きなら15点" },
+  { name: "5つ並び", note: "1-2-3-4-5 か 2-3-4-5-6 なら30点" },
   { name: "5つ同じ", note: "5つとも同じ目なら50点" },
 ] as const;
 export const UPPER = 6;
 
-/** サイコロをふる（hold[i] が true のサイコロはそのまま） / 役をえらんで点をつける */
+/** サイコロを振る（hold[i] が true のサイコロはそのまま） / 役を選んで点をつける */
 export type YachtAction = { type: "roll"; hold?: boolean[] } | { type: "score"; cat: number };
 
 export interface YachtState {
   players: number;
   names: string[];
   seed: number;
-  /** これまでにふったサイコロの数（目はシードとこの数から決まる） */
+  /** これまでに振ったサイコロの数（目はシードとこの数から決まる） */
   rolls: number;
   /** 今のサイコロ（まだふっていなければ 0） */
   dice: number[];
@@ -108,8 +108,8 @@ export function applyAction(s: YachtState, action: YachtAction, player: number):
   if (isOver(s)) return { ok: false, reason: "ゲームはもう終わっています" };
   if (player !== s.turn) return { ok: false, reason: "まだあなたの番ではありません" };
   if (action?.type === "roll") {
-    if (s.left <= 0) return { ok: false, reason: "もうふれません。役をえらんでください" };
-    // 最初の1回は、ぜんぶふる
+    if (s.left <= 0) return { ok: false, reason: "もうふれません。役を選んでください" };
+    // 最初の1回は、全部ふる
     const hold = s.left === ROLLS ? [] : Array.isArray(action.hold) ? action.hold : [];
     let rolls = s.rolls;
     const rolled: number[] = [];
@@ -118,12 +118,12 @@ export function applyAction(s: YachtState, action: YachtAction, player: number):
       rolled.push(i);
       return dieRoll(s.seed, rolls++);
     });
-    if (rolled.length === 0) return { ok: false, reason: "ふるサイコロがありません" };
+    if (rolled.length === 0) return { ok: false, reason: "振るサイコロがありません" };
     return { ok: true, state: { ...s, dice, rolls, left: s.left - 1, last: { player, kind: "roll", rolled } } };
   }
   if (action?.type === "score") {
     const cat = action.cat;
-    if (s.left === ROLLS) return { ok: false, reason: "先にサイコロをふってください" };
+    if (s.left === ROLLS) return { ok: false, reason: "先にサイコロを振ってください" };
     if (!Number.isInteger(cat) || cat < 0 || cat >= CATEGORIES.length || s.sheet[player][cat] !== null) {
       return { ok: false, reason: "そこには点をつけられません" };
     }

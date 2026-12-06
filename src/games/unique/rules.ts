@@ -1,15 +1,15 @@
 import { roundsRules } from "../../platform/kit/rounds";
 import { randInt } from "../../platform/kit/cpu";
 
-/** ひとりだけの数：1〜8 をえらぶ。ほかの人とかぶらなかったら、その数が点。かぶったら0点 */
+/** 一人だけの数：1〜8 を選ぶ。ほかの人とかぶらなかったら、その数が点。かぶったら0点 */
 export const MAX = 8;
 export const rules = roundsRules({
   id: "unique",
   minSeats: 3,
-  name: "ひとりだけの数",
-  description: "1〜8の数をえらぶ。だれともかぶらなければ、その数だけ点が入る。大きい数はかぶりやすい？",
+  name: "一人だけの数",
+  description: "1〜8の数を選ぶ。だれともかぶらなければ、その数だけ点が入る。大きい数はかぶりやすい？",
   category: "mind",
-  howToPlay: [`1〜${MAX}の数を1つえらびます。`, "ほかのだれともかぶらなかった人は、えらんだ数がそのまま点。かぶった人は0点です。", "6回やって、点の多い人の勝ち。"],
+  howToPlay: [`1〜${MAX}の数を1つ選びます。`, "ほかのだれともかぶらなかった人は、選んだ数がそのまま点。かぶった人は0点です。", "6回やって、点の多い人の勝ち。"],
   rounds: 6,
   unit: "点",
   choices: () => Array.from({ length: MAX }, (_, i) => i + 1),

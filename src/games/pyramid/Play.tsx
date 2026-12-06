@@ -10,7 +10,7 @@ export function Play({ seed, onDone }: ChallengePlayProps) {
   const deal = useMemo(() => dealOf(seed), [seed]);
   const [removed, setRemoved] = useState<boolean[]>(() => Array(COUNT).fill(false));
   const [stockPos, setStockPos] = useState(0);
-  /** めくった山（上がさいご）。けしたカードはのぞく */
+  /** めくった山（上が最後）。消したカードはのぞく */
   const [waste, setWaste] = useState<number[]>([]);
   const [sel, setSel] = useState<Sel | null>(null);
   const [count, setCount] = useState(0);
@@ -49,7 +49,7 @@ export function Play({ seed, onDone }: ChallengePlayProps) {
   };
   const flip = () => {
     if (stockPos >= deal.stock.length) {
-      // 山札がなくなったら、めくった山をうらがえしてもどす（1回めくりなおせる）
+      // 山札がなくなったら、めくった山を裏がえしてもどす（1回めくりなおせる）
       setStockPos(0);
       setWaste([]);
     } else {
@@ -62,7 +62,7 @@ export function Play({ seed, onDone }: ChallengePlayProps) {
   return (
     <>
       <TimeBar left={left} total={TIME} />
-      <p className="kit-sub">けした数 {count}</p>
+      <p className="kit-sub">消した数 {count}</p>
       <div className="pyr" style={{ display: "grid", gap: 2, justifyItems: "center", ["--w" as string]: W }}>
         {Array.from({ length: ROWS }, (_, r) => (
           <div key={r} style={{ display: "flex", gap: 2, marginTop: r ? "calc(var(--w) * -0.55)" : 0 }}>
@@ -81,7 +81,7 @@ export function Play({ seed, onDone }: ChallengePlayProps) {
       </div>
       <div className="kit-row" style={{ gap: 10 }}>
         <button type="button" className="kit-btn" onClick={flip}>
-          {stockPos >= deal.stock.length ? "山札をもどす" : `山札をめくる（${deal.stock.length - stockPos}）`}
+          {stockPos >= deal.stock.length ? "山札を戻す" : `山札をめくる（${deal.stock.length - stockPos}）`}
         </button>
         {wasteTop !== undefined ? <PlayingCard card={cardOf(wasteTop)} small can picked={sel?.from === "w"} onClick={() => choose({ from: "w" })} /> : <PlayingCard card={null} small label="めくった札" />}
       </div>

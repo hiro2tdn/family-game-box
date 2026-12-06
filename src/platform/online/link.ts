@@ -136,7 +136,7 @@ export class OnlineLink {
   private pongTimer: number | undefined;
   /** 相手ごとの、最後に接続を作り直そうとした時刻（つながらないまま止まらないように） */
   private attempts = new Map<MemberId, number>();
-  /** 相手ごとの、接続を作った回数（いちばん新しいものだけを使う） */
+  /** 相手ごとの、接続を作った回数（一番新しいものだけを使う） */
   private gens = new Map<MemberId, number>();
 
   constructor(

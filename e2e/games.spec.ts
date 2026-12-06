@@ -11,7 +11,7 @@ import { CATEGORIES } from "../src/platform/types";
 import { backToList, backToSelect, categoryTab, collectErrors, createRoom, expectFitsWidth, gameTiles, openSelectedGame, startButton } from "./helpers";
 
 for (const category of CATEGORIES) {
-  test(`${category.name}のゲームを、ひとりで始められる`, async ({ page }) => {
+  test(`${category.name}のゲームを、一人で始められる`, async ({ page }) => {
     const errors = collectErrors(page);
     await createRoom(page);
     await categoryTab(page, category.name).click();
@@ -47,7 +47,7 @@ for (const category of CATEGORIES) {
       });
     }
     expect(errors).toEqual([]);
-    test.info().annotations.push({ type: "games", description: `${count - skipped.length}/${count}こ始めた（飛ばした：${skipped.join("・") || "なし"}）` });
-    expect(skipped.length, "ひとりで始められるゲームが1つもない").toBeLessThan(count);
+    test.info().annotations.push({ type: "games", description: `${count - skipped.length}/${count}個始めた（飛ばした：${skipped.join("・") || "なし"}）` });
+    expect(skipped.length, "一人で始められるゲームが1つもない").toBeLessThan(count);
   });
 }

@@ -4,10 +4,10 @@
  */
 
 /** 席の呼び名（名前を入れていない席・CPU の席）。席の色（styles.css の --seat0〜5）の名前 */
-export const SEAT_NAMES = ["オレンジ", "あお", "ピンク", "みどり", "むらさき", "みずいろ"];
+export const SEAT_NAMES = ["オレンジ", "青", "ピンク", "緑", "紫", "水色"];
 
 /** 席 i の呼び名（入力した名前があればそれ） */
-export const labelOf = (names: readonly string[], i: number): string => names[i] || SEAT_NAMES[i] || `${i + 1}ばん`;
+export const labelOf = (names: readonly string[], i: number): string => names[i] || SEAT_NAMES[i] || `${i + 1}番`;
 
 /** 席の数を範囲に収める */
 export const clampSeats = (players: number, min = 2, max = 4): number => Math.max(min, Math.min(max, players));
@@ -22,7 +22,7 @@ export function partyBase(players: number, names: readonly string[], min = 2, ma
   return { players: n, names: Array.from({ length: n }, (_, i) => names[i] ?? "") };
 }
 
-/** 次の席（番をまわす） */
+/** 次の席（番を回す） */
 export const nextSeat = (s: { players: number }, seat: number): number => (seat + 1) % s.players;
 
 /** 席 seat から見た、ほかの席（番の順） */
@@ -44,4 +44,4 @@ export function partyRules(min = 2, max = 4) {
 }
 
 /** 共通の遊び方の最後の1行 */
-export const PARTY_HOWTO = "人が足りないときや、もっと大ぜいで遊びたいときは CPU を入れられます。順番はゲームのはじめにランダムで決まります。";
+export const PARTY_HOWTO = "人が足りないときや、もっと大ぜいで遊びたいときは CPU を入れられます。順番はゲームの最初にランダムで決まります。";

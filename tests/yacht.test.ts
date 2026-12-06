@@ -33,15 +33,15 @@ test("ボーナス：1〜6の目の合計が63以上で35点", () => {
   assert.equal(totalOf(row), 62);
 });
 
-test("1回の番に3回まで。のこしたサイコロは変わらない。点をつけたら次の人", () => {
+test("1回の番に3回まで。残したサイコロは変わらない。点をつけたら次の人", () => {
   let s = createInitialState(5, 2, []);
-  assert.equal(applyAction(s, { type: "score", cat: 0 }, 0).ok, false, "ふる前");
+  assert.equal(applyAction(s, { type: "score", cat: 0 }, 0).ok, false, "振る前");
   s = ok(applyAction(s, { type: "roll", hold: [true, true, true, true, true] }, 0));
-  assert.ok(s.dice.every((d) => d >= 1 && d <= 6), "1回目はぜんぶふる");
+  assert.ok(s.dice.every((d) => d >= 1 && d <= 6), "1回目は全部ふる");
   const keep = s.dice.slice(0, 2);
   s = ok(applyAction(s, { type: "roll", hold: [true, true, false, false, false] }, 0));
   assert.deepEqual(s.dice.slice(0, 2), keep);
-  assert.equal(applyAction(s, { type: "roll", hold: [true, true, true, true, true] }, 0).ok, false, "ふるサイコロがない");
+  assert.equal(applyAction(s, { type: "roll", hold: [true, true, true, true, true] }, 0).ok, false, "振るサイコロがない");
   s = ok(applyAction(s, { type: "roll" }, 0));
   assert.equal(s.left, 0);
   assert.equal(applyAction(s, { type: "roll" }, 0).ok, false, "4回目");
@@ -69,7 +69,7 @@ test("CPU どうしで最後まで遊べる（2〜4人）。表がうまった�
       assert.ok(s.sheet.every((row) => row.every((x) => x !== null)));
       const r = getResult(s)!;
       assert.equal(r.details?.length, n);
-      // CPU はそれなりに点をとる
+      // CPU はそれなりに点を取る
       assert.ok(Math.max(...s.sheet.map(totalOf)) > 100);
     }
   }

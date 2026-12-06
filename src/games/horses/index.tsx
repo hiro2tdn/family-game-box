@@ -20,7 +20,7 @@ export const horses = roundsGame(rules, {
     </span>
   ),
   columns: 2,
-  hint: () => "1着になるうまをえらんでね",
+  hint: () => "1着になるうまを選んでね",
   extra: (s) => {
     const last = s.extra.lastRace?.[s.extra.lastRace.length - 1];
     return (

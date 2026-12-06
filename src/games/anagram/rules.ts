@@ -3,12 +3,12 @@ import { randInt } from "../../platform/kit/cpu";
 import { wordsOfLength } from "../../platform/kit/words";
 import { seededRandom, shuffled } from "../../platform/random";
 
-/** ならべかえことば：ばらばらになったひらがなを、正しいじゅんにタッチしてことばにする */
+/** 並べかえ言葉：ばらばらになったひらがなを、正しいじゅんにタッチして言葉にする */
 export const TIME = 45;
 export interface AnagramQ {
   word: string;
   kind: string;
-  /** ならんでいる文字（シードでまぜた順） */
+  /** 並んでいる文字（シードでまぜた順） */
   letters: string[];
 }
 export function questionsOf(seed: number, count = 30): AnagramQ[] {
@@ -25,13 +25,13 @@ export function questionsOf(seed: number, count = 30): AnagramQ[] {
 }
 export const rules = challengeRules({
   id: "anagram",
-  name: "ならべかえことば",
+  name: "並べかえ言葉",
   category: "words",
-  description: "ばらばらのひらがなをならべかえて、ことばを作る。たくさん作れた人の勝ち",
-  howToPlay: [`ばらばらになった文字を、ことばになるじゅんにタッチしてね。ヒントになかま（たべもの・どうぶつなど）が出ます。`, `できたら1点で次のことばへ。まちがえたら、そのことばのはじめからやりなおし。時間は${TIME}びょう。問題はみんな同じ。`],
+  description: "ばらばらのひらがなを並べかえて、言葉を作る。たくさん作れた人の勝ち",
+  howToPlay: [`ばらばらになった文字を、言葉になるじゅんにタッチしてね。ヒントに仲間（食べもの・動物など）が出ます。`, `できたら1点で次の言葉へ。間違えたら、その言葉の最初からやりなおし。時間は${TIME}秒。問題はみんな同じ。`],
   rounds: 2,
   min: 0,
   max: 30,
-  unit: "こ",
+  unit: "個",
   cpuScore: (rand) => randInt(rand, 4, 10),
 });

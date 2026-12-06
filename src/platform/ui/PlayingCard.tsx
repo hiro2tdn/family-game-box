@@ -42,7 +42,7 @@ export function PlayingCard({
     </>
   ) : null;
   const style = suit ? ({ "--suit": suit.color } as React.CSSProperties) : undefined;
-  const name = label ?? (joker ? "ジョーカー" : card && suit ? `${suit.name}の${card.rank}` : "うら向きのカード");
+  const name = label ?? (joker ? "ジョーカー" : card && suit ? `${suit.name}の${card.rank}` : "裏向きのカード");
   return onClick ? (
     <button type="button" className={cls} style={style} onClick={onClick} disabled={!can} aria-label={name} aria-pressed={picked}>
       {body}
@@ -56,7 +56,7 @@ export function PlayingCard({
 
 /**
  * カードの列（手札・場）。ids はカードの番号、cardOf で絵にする。
- * can(id) が true のカードは押せる（onPick）。picked はえらんでいるカード
+ * can(id) が true のカードは押せる（onPick）。picked は選んでいるカード
  */
 export function CardRow({
   ids,
@@ -74,7 +74,7 @@ export function CardRow({
   picked?: readonly number[];
   onPick?: (id: number) => void;
   small?: boolean;
-  /** うら向きで出す */
+  /** 裏向きで出す */
   hidden?: boolean;
   isJoker?: (id: number) => boolean;
 }) {

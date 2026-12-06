@@ -2,7 +2,7 @@ import { challengeRules } from "../../platform/kit/challenge";
 import { randInt } from "../../platform/kit/cpu";
 import { seededRandom, shuffled } from "../../platform/random";
 
-/** えあわせかるた：読まれた名前の絵を、4まいの中からさがしてタッチ。絵は platform/ui/Pictures の番号 */
+/** 絵合わせかるた：読まれた名前の絵を、4枚の中から探してタッチ。絵は platform/ui/Pictures の番号 */
 export const TIME = 30;
 export const PICTURE_COUNT = 18;
 export interface KarutaQ {
@@ -19,13 +19,13 @@ export function questionsOf(seed: number, count = 60): KarutaQ[] {
 }
 export const rules = challengeRules({
   id: "karuta",
-  name: "えあわせかるた",
+  name: "絵合わせかるた",
   description: "出てきた名前の絵を、すばやくさがしてタッチ。たくさんとった人の勝ち",
   category: "action",
-  howToPlay: [`上に出てきた名前の絵をタッチしてね。正解は1点、まちがいは1点へります。時間は${TIME}びょう。`, "とちゅうから、絵のまい数がふえます。問題はみんな同じ。"],
+  howToPlay: [`上に出てきた名前の絵をタッチしてね。正解は1点、間違いは1点へります。時間は${TIME}秒。`, "とちゅうから、絵のまい数が増えます。問題はみんな同じ。"],
   rounds: 2,
   min: -60,
   max: 80,
-  unit: "まい",
+  unit: "枚",
   cpuScore: (rand) => randInt(rand, 10, 20),
 });

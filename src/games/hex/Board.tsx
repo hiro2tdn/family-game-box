@@ -3,7 +3,7 @@ import { GameFrame, turnFrame } from "../../platform/ui/GameFrame";
 import { distance, N, type HexAction, type HexState } from "./rules";
 import "./style.css";
 
-/** 六角形の中心（ひし形を、たてに長くなるように回してならべる） */
+/** 六角形の中心（ひし形を、縦に長くなるように回してならべる） */
 const R = 10;
 const W = Math.sqrt(3) * R;
 const center = (i: number) => {

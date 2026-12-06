@@ -4,16 +4,16 @@ import { diceRoll, mixSeed, seededRandom } from "../../platform/random";
 import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
 
-/** ふたしめ：1〜9のふたを、サイコロの合計になるようにしめていく。のこったふたの数の合計が少ない人の勝ち */
+/** ふたしめ：1〜9のふたを、サイコロの合計になるようにしめていく。残ったふたの数の合計が少ない人の勝ち */
 export const TILES = 9;
 export const ROUNDS = 2;
 export interface ShutState extends PartyBase {
   seed: number;
-  /** 今の番の人の、あいているふた */
+  /** 今の番の人の、空いているふた */
   open: number[];
-  /** ふった目（番のおわりでは、さいごにふった目） */
+  /** 振った目（番の終わりでは、最後に振った目） */
   dice: number[];
-  /** 次にすること：ふる・しめる */
+  /** 次にすること：振る・しめる */
   phase: "roll" | "shut";
   turn: number;
   /** 何回めの番か（全員で ROUNDS 回ずつ） */
@@ -27,7 +27,7 @@ export type ShutAction = { type: "roll" } | { type: "shut"; tiles: number[] };
 const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
 export const isOver = (s: ShutState) => s.turns >= s.players * ROUNDS;
 
-/** open の中から合計が target になる組み合わせ（ぜんぶ） */
+/** open の中から合計が target になる組み合わせ（全部） */
 export function combos(open: number[], target: number): number[][] {
   const out: number[][] = [];
   const walk = (i: number, left: number, cur: number[]) => {
@@ -40,7 +40,7 @@ export function combos(open: number[], target: number): number[][] {
   walk(0, target, []);
   return out;
 }
-/** 1つでふるか（のこりの合計が6以下なら1つ） */
+/** 1つで振るか（残りの合計が6以下なら1つ） */
 export const diceCount = (open: number[]) => (sum(open) <= 6 ? 1 : 2);
 
 function endTurn(s: ShutState, open: number[], dice: number[]): ShutState {
@@ -61,12 +61,12 @@ export const rules = defineRules<ShutState, ShutAction, Record<string, never>>({
   id: "shutbox",
   name: "ふたしめ",
   category: "dice",
-  description: "サイコロをふって、出た目の合計になるように1〜9のふたをしめていく。のこったふたの合計が少ない人の勝ち",
+  description: "サイコロを振って、出た目の合計になるように1〜9のふたをしめていく。残ったふたの合計が少ない人の勝ち",
   howToPlay: [
-    "自分の番に、サイコロを2つふります（のこりのふたの合計が6以下なら1つ）。",
-    "出た目の合計と同じになるように、あいているふたをえらんでしめます（例：8 なら 8、または 5 と 3 など）。",
-    "しめたら、またふります。しめられる組み合わせがなくなったら番はおわり。のこったふたの数の合計が点になります。",
-    `みんな${ROUNDS}回ずつ番をして、点の合計が少ない人の勝ち。ぜんぶしめたら0点です。`,
+    "自分の番に、サイコロを2つ振ります（残りのふたの合計が6以下なら1つ）。",
+    "出た目の合計と同じになるように、空いているふたを選んでしめます（例：8 なら 8、または 5 と 3 など）。",
+    "しめたら、またふります。しめられる組み合わせがなくなったら番は終わり。残ったふたの数の合計が点になります。",
+    `みんな${ROUNDS}回ずつ番をして、点の合計が少ない人の勝ち。全部しめたら0点です。`,
     PARTY_HOWTO,
   ],
   ...partyRules(),
@@ -85,9 +85,9 @@ export const rules = defineRules<ShutState, ShutAction, Record<string, never>>({
       return { ok: true, state: combos(s.open, sum(dice)).length ? next : endTurn(next, s.open, dice) };
     }
     if (a?.type === "shut") {
-      if (s.phase !== "shut") return { ok: false, reason: "先にサイコロをふってね" };
+      if (s.phase !== "shut") return { ok: false, reason: "先にサイコロを振ってね" };
       if (!Array.isArray(a.tiles) || new Set(a.tiles).size !== a.tiles.length || !a.tiles.every((t) => s.open.includes(t)) || sum(a.tiles) !== sum(s.dice)) {
-        return { ok: false, reason: "目の合計と同じになるようにえらんでね" };
+        return { ok: false, reason: "目の合計と同じになるように選んでね" };
       }
       const open = s.open.filter((t) => !a.tiles.includes(t));
       if (open.length === 0) return { ok: true, state: endTurn(s, open, s.dice) };
@@ -96,7 +96,7 @@ export const rules = defineRules<ShutState, ShutAction, Record<string, never>>({
     return { ok: false, reason: "その操作はできません" };
   },
   getTurn: (s) => (isOver(s) ? -1 : s.turn),
-  getResult: (s) => (isOver(s) ? rankResult(s.scores, (i) => labelOf(s.names, i), "点", "のこったふたの合計", true) : null),
+  getResult: (s) => (isOver(s) ? rankResult(s.scores, (i) => labelOf(s.names, i), "点", "残ったふたの合計", true) : null),
   // CPU：大きい数のふたから、少ない枚数でしめる
   cpuAction: (s, _p, seed) => {
     if (s.phase === "roll") return { type: "roll" };

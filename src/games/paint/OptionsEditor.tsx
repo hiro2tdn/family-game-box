@@ -8,7 +8,7 @@ export function OptionsEditor({ options, onChange }: OptionsEditorProps<PaintOpt
   return (
     <ChoiceGroup<PaintSize>
       legend="盤の大きさ"
-      choices={SIZES.map((id) => ({ value: id, label: `${NAMES[id]}：よこ${GRIDS[id].cols}×たて${GRIDS[id].rows}` }))}
+      choices={SIZES.map((id) => ({ value: id, label: `${NAMES[id]}：横${GRIDS[id].cols}×縦${GRIDS[id].rows}` }))}
       value={options.size}
       onChange={(size) => onChange({ ...options, size })}
     />

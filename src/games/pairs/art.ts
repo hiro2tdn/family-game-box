@@ -1,4 +1,4 @@
-/** ペアさがしのカードの絵（オリジナル）。家族のキャラクター3つと、ここで描いた9つ */
+/** ペア探しのカードの絵（オリジナル）。家族のキャラクター3つと、ここで描いた9つ */
 import { CHARACTER_ICONS } from "../../characters";
 import apple from "./art/apple.svg?url";
 import bone from "./art/bone.svg?url";
@@ -17,7 +17,7 @@ export const FACES: { src: string; name: string }[] = [
   { src: CHARACTER_ICONS.munchkin, name: "マンチカン" },
   { src: bone, name: "ほね" },
   { src: fish, name: "さかな" },
-  { src: star, name: "ほし" },
+  { src: star, name: "星" },
   { src: heart, name: "ハート" },
   { src: moon, name: "おつきさま" },
   { src: flower, name: "おはな" },

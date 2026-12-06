@@ -5,8 +5,8 @@ import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
 
 /**
- * そろえて出し：手札7まい。自分の番には、山札かすて札から1まいひき、そろった組（同じ数3まい以上、または同じマークで続いた数3まい以上）を出してよい。
- * さいごに1まいすてて番がおわる。さきに手札をなくした人の勝ち（山札がなくなったら、手札の少ない人の勝ち）
+ * そろえて出し：手札7枚。自分の番には、山札かすて札から1枚ひき、そろった組（同じ数3枚以上、または同じマークで続いた数3枚以上）を出してよい。
+ * 最後に1枚すてて番が終わる。先に手札をなくした人の勝ち（山札がなくなったら、手札の少ない人の勝ち）
  */
 export const HAND = 7;
 const DECK = makeDeck();
@@ -20,7 +20,7 @@ export interface RummyState extends PartyBase {
   phase: "draw" | "play";
   winner: number;
   over: boolean;
-  /** 直前にひいたすて札（そのまますてるのはだめ） */
+  /** 直前に引いたすて札（そのまますてるのはだめ） */
   tookDiscard: number;
 }
 export type RummyAction = { type: "draw"; from: "stock" | "discard" } | { type: "meld"; ids: number[] } | { type: "discard"; id: number };
@@ -65,11 +65,11 @@ export const rules = defineRules<RummyState, RummyAction, Record<string, never>>
   id: "rummy",
   name: "そろえて出し",
   category: "cards",
-  description: "1まいひいて、そろった組を出して、1まいすてる。さきに手札をなくした人の勝ち",
+  description: "1枚ひいて、そろった組を出して、1枚すてる。先に手札をなくした人の勝ち",
   howToPlay: [
-    `手札は${HAND}まい。自分の番には、山札かすて札（いちばん上）から1まいひきます。`,
-    "そろった組（同じ数が3まい以上、または同じマークで続いた数が3まい以上）があれば、えらんで「出す」で場に出せます。",
-    "さいごに1まいえらんで「すてる」と番がおわります（ひいたすて札をそのまますてるのはだめ）。さきに手札がなくなった人の勝ち。",
+    `手札は${HAND}枚。自分の番には、山札かすて札（一番上）から1枚ひきます。`,
+    "そろった組（同じ数が3枚以上、または同じマークで続いた数が3枚以上）があれば、選んで「出す」で場に出せます。",
+    "最後に1枚えらんで「捨てる」と番が終わります（引いたすて札をそのまますてるのはだめ）。先に手札がなくなった人の勝ち。",
     "山札がなくなったらおわりで、手札の少ない人の勝ちです。",
     PARTY_HOWTO,
   ],
@@ -95,7 +95,7 @@ export const rules = defineRules<RummyState, RummyAction, Record<string, never>>
         const top = s.discard[s.discard.length - 1];
         return { ok: true, state: { ...s, discard: s.discard.slice(0, -1), hands: s.hands.map((h, i) => (i === player ? sortHand([...h, top], DECK) : h)), phase: "play", tookDiscard: top } };
       }
-      return { ok: false, reason: "そこからはひけません" };
+      return { ok: false, reason: "そこからは引けません" };
     }
     if (a?.type === "meld" && s.phase === "play") {
       if (!Array.isArray(a.ids) || !a.ids.every((i) => hand.includes(i)) || !isMeld(a.ids)) return { ok: false, reason: "そろった組ではありません" };
@@ -104,19 +104,19 @@ export const rules = defineRules<RummyState, RummyAction, Record<string, never>>
       return { ok: true, state: left.length ? next : { ...next, winner: player, over: true } };
     }
     if (a?.type === "discard" && s.phase === "play") {
-      if (!hand.includes(a.id) || (a.id === s.tookDiscard && hand.length > 1)) return { ok: false, reason: "そのカードはすてられません" };
+      if (!hand.includes(a.id) || (a.id === s.tookDiscard && hand.length > 1)) return { ok: false, reason: "そのカードは捨てられません" };
       const left = hand.filter((i) => i !== a.id);
       const next: RummyState = { ...s, hands: s.hands.map((h, i) => (i === player ? left : h)), discard: [...s.discard, a.id], phase: "draw", turn: nextSeat(s, player), tookDiscard: -1 };
       if (!left.length) return { ok: true, state: { ...next, winner: player, over: true } };
       if (!next.stock.length) return { ok: true, state: { ...next, over: true } };
       return { ok: true, state: next };
     }
-    return { ok: false, reason: "いまはできません" };
+    return { ok: false, reason: "今はできません" };
   },
   getTurn: (s) => (s.over ? -1 : s.turn),
   getResult: (s) =>
-    !s.over ? null : s.winner >= 0 ? { winner: s.winner, reason: `${labelOf(s.names, s.winner)}の手札がなくなった` } : rankResult(cardsLeft(s), (i) => labelOf(s.names, i), "まい", "山札がなくなった（手札の少ない人の勝ち）", true),
-  // CPU：すて札で組ができるならひく。組があれば出す。すてるのは、ほかのカードとつながりのいちばん少ない（同じなら大きい）カード
+    !s.over ? null : s.winner >= 0 ? { winner: s.winner, reason: `${labelOf(s.names, s.winner)}の手札がなくなった` } : rankResult(cardsLeft(s), (i) => labelOf(s.names, i), "枚", "山札がなくなった（手札の少ない人の勝ち）", true),
+  // CPU：捨て札で組ができるならひく。組があれば出す。捨てるのは、ほかのカードとつながりの一番少ない（同じなら大きい）カード
   cpuAction: (s, p) => {
     const hand = s.hands[p];
     if (s.phase === "draw") {

@@ -6,7 +6,7 @@ import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
 
 /**
- * うそっこ出し：決まった数のカードを、うら向きで出す（うそでもよい）。次の人は「うそ！」か「しんじる」。
+ * うそっこ出し：決まった数のカードを、裏向きで出す（うそでもよい）。次の人は「うそ！」か「しんじる」。
  * うそがばれたら出した人が場のカードを全部ひきとり、本当だったら「うそ！」と言った人がひきとる。手札を先になくした人の勝ち
  */
 export const RANKS = 10;
@@ -21,7 +21,7 @@ export interface CheatState extends PartyBase {
   /** 今出す数 */
   want: number;
   turn: number;
-  /** うら向きで出たカード（次の人がきめるのを待っている） */
+  /** 裏向きで出たカード（次の人が決めるのを待っている） */
   claim: { seat: number; ids: number[] } | null;
   winner: number;
   plays: number;
@@ -36,13 +36,13 @@ export const rules = defineRules<CheatState, CheatAction, Record<string, never>>
   id: "cheat",
   name: "うそっこ出し",
   category: "cards",
-  description: "決まった数のカードを、うら向きで出す。うそでもいいけど、ばれたら場のカードを全部ひきとり。手札を先になくした人の勝ち",
+  description: "決まった数のカードを、裏向きで出す。うそでもいいけど、ばれたら場のカードを全部ひきとり。手札を先になくした人の勝ち",
   howToPlay: [
-    `カードは4マーク × 1〜${RANKS}。全部配ります。出す数は 1 からはじまり、1回ごとに1つずつふえます（${RANKS}の次は1）。`,
-    "自分の番に、その数のカードを1〜4枚、うら向きで出します。持っていなければ、ちがう数を出してもかまいません（うそ）。",
-    "次の人は「うそ！」か「しんじる」をえらびます。「うそ！」なら表にして、1枚でもちがう数があれば出した人が、全部本当なら「うそ！」と言った人が、場のカードを全部ひきとります。",
+    `カードは4マーク × 1〜${RANKS}。全部配ります。出す数は 1 から始まり、1回ごとに1つずつ増えます（${RANKS}の次は1）。`,
+    "自分の番に、その数のカードを1〜4枚、裏向きで出します。持っていなければ、違う数を出してもかまいません（うそ）。",
+    "次の人は「うそ！」か「しんじる」を選びます。「うそ！」なら表にして、1枚でも違う数があれば出した人が、全部本当なら「うそ！」と言った人が、場のカードを全部ひきとります。",
     "手札を先になくした人の勝ち（最後のカードがうそとばれたら、ひきとって続きます）。",
-    `1人${MAX_PLAYS}回ずつ出してもおわらないときは、手札の少ない人の勝ちです。`,
+    `1人${MAX_PLAYS}回ずつ出しても終わらないときは、手札の少ない人の勝ちです。`,
     PARTY_HOWTO,
   ],
   ...partyRules(3),
@@ -58,7 +58,7 @@ export const rules = defineRules<CheatState, CheatAction, Record<string, never>>
     if (!s.claim) {
       if (player !== s.turn) return { ok: false, reason: "あなたの番ではありません" };
       if (a?.type !== "play" || !Array.isArray(a.ids) || a.ids.length < 1 || a.ids.length > 4 || new Set(a.ids).size !== a.ids.length || !a.ids.every((id) => s.hands[player].includes(id))) {
-        return { ok: false, reason: "1〜4まいえらんでね" };
+        return { ok: false, reason: "1〜4枚えらんでね" };
       }
       const hands = s.hands.map((h, i) => (i === player ? h.filter((x) => !a.ids.includes(x)) : h));
       return { ok: true, state: { ...s, hands, pile: [...s.pile, ...a.ids], claim: { seat: player, ids: a.ids } } };
@@ -73,7 +73,7 @@ export const rules = defineRules<CheatState, CheatAction, Record<string, never>>
     const hands = s.hands.map((h, i) => (i === taker ? [...h, ...s.pile] : h));
     const pile = taker >= 0 ? [] : s.pile;
     const plays = s.plays + 1;
-    // 時間切れは、手札がいちばん少ない人（同じなら先の席）を「勝ち」の印にして、順位は手札の数で決める
+    // 時間切れは、手札が一番少ない人（同じなら先の席）を「勝ち」の印にして、順位は手札の数で決める
     const fewest = hands.reduce((b, h, i) => (h.length < hands[b].length ? i : b), 0);
     const winner = hands[c.seat].length === 0 ? c.seat : plays >= MAX_PLAYS * s.players ? fewest : -1;
     return {
@@ -82,7 +82,7 @@ export const rules = defineRules<CheatState, CheatAction, Record<string, never>>
     };
   },
   getTurn: (s) => (s.winner >= 0 ? -1 : s.claim ? judgeOf(s) : s.turn),
-  getResult: (s) => (s.winner >= 0 ? rankResult(s.hands.map((h) => h.length), (i) => labelOf(s.names, i), "まい", s.hands.some((h) => h.length === 0) ? "手札がなくなりました" : "時間切れ。のこった手札の数", true) : null),
+  getResult: (s) => (s.winner >= 0 ? rankResult(s.hands.map((h) => h.length), (i) => labelOf(s.names, i), "枚", s.hands.some((h) => h.length === 0) ? "手札がなくなりました" : "時間切れ。残った手札の数", true) : null),
   cpuAction: (s, p, seed) => {
     const rand = seededRandom(seed);
     if (s.claim) {

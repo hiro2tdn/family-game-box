@@ -74,7 +74,7 @@ export function Play({ onDone }: ChallengePlayProps) {
       <p className="kit-sub">
         {frame + 1} / {FRAMES} 回め・{throwNo + 1}投め　合計 {total}本
       </p>
-      <svg viewBox={`0 0 ${W} ${H}`} style={{ height: "60cqh", maxWidth: "92cqw", touchAction: "manipulation" }} onPointerDown={tap} role="button" aria-label="とめる">
+      <svg viewBox={`0 0 ${W} ${H}`} style={{ height: "60cqh", maxWidth: "92cqw", touchAction: "manipulation" }} onPointerDown={tap} role="button" aria-label="止める">
         <rect x="18" y="0" width="64" height={H} fill="#e8c98f" />
         <rect x="14" y="0" width="4" height={H} fill="#8f876f" />
         <rect x="82" y="0" width="4" height={H} fill="#8f876f" />
@@ -94,7 +94,7 @@ export function Play({ onDone }: ChallengePlayProps) {
         )}
       </svg>
       <button type="button" className="kit-btn is-primary is-big" onPointerDown={tap} disabled={phase !== "aim" && phase !== "power"}>
-        {phase === "aim" ? "向きをきめる" : phase === "power" ? "強さをきめる" : "…"}
+        {phase === "aim" ? "向きを決める" : phase === "power" ? "強さを決める" : "…"}
       </button>
     </>
   );

@@ -6,7 +6,7 @@ import { PlayingCard } from "../../platform/ui/PlayingCard";
 import { card, FLAGS, flagsOf, formOf, FORMS, movesOf, NEED, type FlagsAction, type FlagsState } from "./rules";
 import "./style.css";
 
-/** はたの横にならべる小さなカード（マークと数） */
+/** はたの横に並べる小さなカード（マークと数） */
 function Mini({ id }: { id: number }) {
   const c = card(id);
   const suit = SUITS[c.suit];
@@ -35,9 +35,9 @@ export function Board(props: BoardProps<FlagsState, FlagsAction>) {
       scores={[flagsOf(s, 0), flagsOf(s, 1)]}
       unit="本"
       notes={[0, 1].map((p) => `手札 ${s.hands[p].length}`)}
-      hint={sel !== null ? "出すはたをタップ" : "出すカードをえらぶ"}
+      hint={sel !== null ? "出すはたをタップ" : "出すカードを選ぶ"}
     >
-      <p className="kit-sub">山 のこり{s.deck.length}まい・先に3本取ったら勝ち</p>
+      <p className="kit-sub">山 残り{s.deck.length}枚・先に3本取ったら勝ち</p>
       <div className="fl-field">
         {Array.from({ length: FLAGS }, (_, f) => {
           const owner = s.owner[f];

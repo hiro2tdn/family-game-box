@@ -146,7 +146,7 @@ export function bestMoves<S, M>(game: SearchGame<S, M>, root: S, me: number, lim
       let bestScore = -Infinity;
       let bests: M[] = [];
       for (const m of rootMoves) {
-        // 同じ点の手も見分けられるように、いまの最高点より 1 低いところを下限にして読む
+        // 同じ点の手も見分けられるように、今の最高点より 1 低いところを下限にして読む
         const v = search(game.play(root, m), depth - 1, 1, bestScore - 1, Infinity);
         if (v > bestScore) {
           bestScore = v;

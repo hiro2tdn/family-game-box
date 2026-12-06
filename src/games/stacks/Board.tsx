@@ -16,12 +16,12 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
       turn={turn}
       scores={pointsOf(state)}
       unit="点"
-      notes={state.left.map((x) => `のこり ${x}こ`)}
-      hint="こまを置くマスをタップ"
+      notes={state.left.map((x) => `残り ${x}個`)}
+      hint="コマを置くマスをタップ"
       canResign={!disabled && !over}
       onResign={() => myPlayer !== null && onResign(myPlayer)}
     >
-      <p className="kit-sub">いちばん上の色が持ち主。数字は高さ（＝点）。{MAX_H}だんでおしまい</p>
+      <p className="kit-sub">一番上の色が持ち主。数字は高さ（＝点）。{MAX_H}段でおしまい</p>
       <GridBoard
         cols={SIZE}
         rows={SIZE}

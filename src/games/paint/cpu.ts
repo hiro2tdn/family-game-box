@@ -2,7 +2,7 @@ import { seededRandom } from "../../platform/random";
 import { choices, gainOf, neighbors, type PaintAction, type PaintState } from "./engine";
 
 /**
- * CPU の色（決定的）：いちばん多く広がる色。同じなら、陣地のとなりに多い色（次に広げやすい）、それも同じならシードで選ぶ
+ * CPU の色（決定的）：一番多く広がる色。同じなら、陣地の隣に多い色（次に広げやすい）、それも同じならシードで選ぶ
  */
 export function cpuAction(s: PaintState, player: number, seed: number): PaintAction {
   const rand = seededRandom(seed);

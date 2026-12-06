@@ -13,7 +13,7 @@ import { seededRandom } from "../random";
 import type { LogEntry, Session } from "../session";
 
 /**
- * 部屋にいる人のうち番号のいちばん小さい人の席。"random" ならゲーム開始時にランダムで決める（2人までで遊ぶときだけ使う）。
+ * 部屋にいる人のうち番号の一番小さい人の席。"random" ならゲーム開始時にランダムで決める（2人までで遊ぶときだけ使う）。
  * 名前は、部屋を作った人の席だったころのなごり
  */
 export type HostSeatChoice = 0 | 1 | "random";
@@ -29,7 +29,7 @@ export interface Lobby {
 
 /**
  * 進行中のゲーム。seats[人の番号] がその人の席（参加していない人は -1 か、なし）。
- * colors[席] はその席の色（COLOR_NAMES の番号。人の席はその人がえらんだ色、CPU の席は残りの色。前の版にはない）
+ * colors[席] はその席の色（COLOR_NAMES の番号。人の席はその人が選んだ色、CPU の席は残りの色。前の版にはない）
  */
 export interface Match {
   session: Session;
@@ -121,7 +121,7 @@ export function classifyEntry(
   return JSON.stringify(log[index]) === JSON.stringify(entry) ? "duplicate" : "conflict";
 }
 
-/** ゲーム開始時に、番号のいちばん小さい人の席を決める。ランダムはシードから決める（決定的） */
+/** ゲーム開始時に、番号の一番小さい人の席を決める。ランダムはシードから決める（決定的） */
 export function resolveHostSeat(choice: HostSeatChoice, seed: number): number {
   if (choice === "random") return Math.floor(seed / 2) % 2;
   return choice;
@@ -272,13 +272,13 @@ export function fitsPlayers(game: { minPlayers: number; maxPlayers: number }, co
 /** 切断から何秒でゲームを終わりにするか */
 export const RECONNECT_LIMIT_MS = 60_000;
 
-/** ゲームのあとに送れるスタンプ（ことばと、いっしょに出す絵。絵は `ui/stamps/` でスタンプごとに別） */
+/** ゲームのあとに送れるスタンプ（言葉と、一緒に出す絵。絵は `ui/stamps/` でスタンプごとに別） */
 export const STAMPS = [
   { text: "たのしかった！", icon: "fun" },
   { text: "おめでとう！", icon: "congrats" },
   { text: "くやしい〜", icon: "frustrated" },
   { text: "もう1回！", icon: "again" },
-  { text: "つぎは勝つ！", icon: "next" },
+  { text: "次は勝つ！", icon: "next" },
   { text: "またね", icon: "bye" },
 ] as const;
 
@@ -296,8 +296,8 @@ export function againReady(match: Match, present: readonly MemberId[], votes: re
   return need.length > 0 && need.every((m) => votes.includes(m));
 }
 
-/** えらべる色の名前（色の番号の順。styles.css の --color0〜7 と同じならび） */
-export const COLOR_NAMES = ["オレンジ", "あお", "ピンク", "みどり", "むらさき", "みずいろ", "あか", "ちゃいろ"] as const;
+/** 選べる色の名前（色の番号の順。styles.css の --color0〜7 と同じならび） */
+export const COLOR_NAMES = ["オレンジ", "青", "ピンク", "緑", "紫", "水色", "赤", "茶色"] as const;
 
 /** 色の番号か */
 export function isColor(c: unknown): c is number {

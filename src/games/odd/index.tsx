@@ -7,7 +7,7 @@ const Play = quizPlay({
   time: TIME,
   questionsOf,
   view: (q, i) => ({
-    prompt: "ちがう絵は どれ？",
+    prompt: "違う絵は どれ？",
     columns: q.size,
     choices: Array.from({ length: q.size * q.size }, (_, k) => ({
       key: `${i}-${k}`,

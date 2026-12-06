@@ -3,7 +3,7 @@ import { randInt } from "../../platform/kit/cpu";
 import { KANA, wordsOfLength } from "../../platform/kit/words";
 import { seededRandom, shuffled } from "../../platform/random";
 
-/** ことばさがし：ひらがながならぶマスの中から、かくれたことばをさがす（よこは左から右、たては上から下） */
+/** 言葉探し：ひらがなが並ぶマスの中から、かくれた言葉を探す（横は左から右、縦は上から下） */
 export const SIZE = 6;
 export const TIME = 60;
 export const COUNT = 5;
@@ -21,7 +21,7 @@ export function puzzleOf(seed: number): Puzzle {
   const words: Placed[] = [];
   for (const w of shuffled(wordsOfLength(3, 5), rand)) {
     if (words.length >= COUNT) break;
-    // 置ける場所をさがす（文字が重なるときは同じ文字ならよい）
+    // 置ける場所を探す（文字が重なるときは同じ文字ならよい）
     const spots: number[][] = [];
     for (const dir of [1, SIZE]) {
       for (let start = 0; start < SIZE * SIZE; start++) {
@@ -43,13 +43,13 @@ export function puzzleOf(seed: number): Puzzle {
 }
 export const rules = challengeRules({
   id: "wordsearch",
-  name: "ことばさがし",
+  name: "言葉探し",
   category: "words",
-  description: "ひらがなのマスの中にかくれたことばを、時間内にさがす",
+  description: "ひらがなのマスの中にかくれた言葉を、時間内に探す",
   howToPlay: [
-    `${SIZE}×${SIZE} のマスに、${COUNT}つのことばがかくれています（よこは左から右、たては上から下）。下にさがすことばが出ます。`,
-    "ことばのさいしょの文字と、さいごの文字をタッチすると見つけたことになります。",
-    `見つけた数が点。${TIME}びょうでぜんぶ見つけたら、のこり時間（10びょうで1点）がボーナス。マスはみんな同じ。`,
+    `${SIZE}×${SIZE} のマスに、${COUNT}つの言葉がかくれています（横は左から右、縦は上から下）。下に探す言葉が出ます。`,
+    "言葉の最初の文字と、最後の文字をタッチすると見つけたことになります。",
+    `見つけた数が点。${TIME}秒で全部見つけたら、残り時間（10秒で1点）がボーナス。マスはみんな同じ。`,
   ],
   rounds: 2,
   min: 0,

@@ -6,7 +6,7 @@ import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
 
 /**
- * かいだん出し：前の人より強い（数が大きい）カードを、同じ枚数で出していく。
+ * 階段出し：前の人より強い（数が大きい）カードを、同じ枚数で出していく。
  * みんながパスしたら場が流れ、最後に出した人から。手札を先になくした人の勝ち
  */
 export const RANKS = 13;
@@ -16,7 +16,7 @@ export const rankOf = (id: number) => card(id).rank;
 
 export interface ClimbState extends PartyBase {
   hands: number[][];
-  /** 場のいちばん上（なければ null） */
+  /** 場の一番上（なければ null） */
   top: { seat: number; ids: number[] } | null;
   /** 場が流れるまでに、続けてパスした人の数 */
   passCount: number;
@@ -46,7 +46,7 @@ export function optionsOf(s: ClimbState, p: number): number[][] {
 
 export const rules = defineRules<ClimbState, ClimbAction, Record<string, never>>({
   id: "climb",
-  name: "かいだん出し",
+  name: "階段出し",
   category: "cards",
   description: "前の人より大きい数のカードを、同じ枚数で出していく。みんながパスしたら流れる。手札を先になくした人の勝ち",
   howToPlay: [
@@ -54,7 +54,7 @@ export const rules = defineRules<ClimbState, ClimbAction, Record<string, never>>
     "場に何もないときは、同じ数のカードを何枚でも（1〜4枚）出せます。",
     "場にカードがあるときは、それと同じ枚数で、もっと大きい数を出します。出せない・出したくないときはパス。",
     "ほかのみんながパスしたら場が流れ、最後に出した人が次を好きに出せます。",
-    "手札を先にぜんぶ出した人の勝ち。ほかの人は、のこった枚数で順位が決まります。",
+    "手札を先に全部出した人の勝ち。ほかの人は、残った枚数で順位が決まります。",
     PARTY_HOWTO,
   ],
   ...partyRules(3),
@@ -85,8 +85,8 @@ export const rules = defineRules<ClimbState, ClimbAction, Record<string, never>>
     };
   },
   getTurn: (s) => (s.winner >= 0 ? -1 : s.turn),
-  getResult: (s) => (s.winner >= 0 ? rankResult(s.hands.map((h) => h.length), (i) => labelOf(s.names, i), "まい", "のこった手札の数", true) : null),
-  // CPU：場がなければ、いちばん小さい数をまとめて出す。場があれば、出せるいちばん小さい数（組をくずさない）
+  getResult: (s) => (s.winner >= 0 ? rankResult(s.hands.map((h) => h.length), (i) => labelOf(s.names, i), "枚", "残った手札の数", true) : null),
+  // CPU：場がなければ、一番小さい数をまとめて出す。場があれば、出せる一番小さい数（組をくずさない）
   cpuAction: (s, p, seed) => {
     const rand = seededRandom(seed);
     const opts = optionsOf(s, p);

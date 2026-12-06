@@ -74,7 +74,7 @@ export function Play({ seed, onDone }: ChallengePlayProps) {
         onPointerCancel={() => setHeld(false)}
         disabled={done}
       >
-        {held ? "すすんでる…" : "おして すすむ"}
+        {held ? "進んでる…" : "押して 進む"}
       </button>
     </>
   );

@@ -5,7 +5,7 @@ export function pick<T>(list: readonly T[], rand: () => number): T {
   return list[Math.floor(rand() * list.length)];
 }
 
-/** 点のいちばん高いもの（同じならランダム）。list が空なら undefined */
+/** 点の一番高いもの（同じならランダム）。list が空なら undefined */
 export function pickBest<T>(list: readonly T[], score: (x: T) => number, rand: () => number): T {
   let best: T[] = [];
   let bestScore = -Infinity;

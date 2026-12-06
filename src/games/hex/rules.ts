@@ -4,8 +4,8 @@ import { seededRandom } from "../../platform/random";
 import { defineRules } from "../../platform/types";
 
 /**
- * つなぎばし（ヘックス）：ひし形の六角形のマスに、順番に石をおく。
- * 席0 は右上と左下、席1 は左上と右下の、自分の色の辺どうしを石でつないだら勝ち。引き分けはない（画面ではひし形をたてにおく）
+ * つなぎ橋（ヘックス）：ひし形の六角形のマスに、順番に石を置く。
+ * 席0 は右上と左下、席1 は左上と右下の、自分の色の辺どうしを石でつないだら勝ち。引き分けはない（画面ではひし形を縦に置く）
  */
 export const N = 7;
 const NB: [number, number][] = [[-1, 0], [-1, 1], [0, -1], [0, 1], [1, -1], [1, 0]];
@@ -42,7 +42,7 @@ export function distance(board: number[], seat: number): number {
     dist[i] = board[i] === seat ? 0 : 1;
     dq.push(i);
   }
-  // 小さい順に（マスが少ないので、毎回いちばん小さいものを取り出す）
+  // 小さい順に（マスが少ないので、毎回一番小さいものを取り出す）
   const done = new Set<number>();
   while (dq.length) {
     let k = 0;
@@ -104,14 +104,14 @@ function evaluate(s: HexState, me: number): number {
 
 export const rules = defineRules<HexState, HexAction, Record<string, never>>({
   id: "hex",
-  name: "つなぎばし",
+  name: "つなぎ橋",
   ...duoRules(),
-  description: "六角形のマスに石をおいて、自分の色の辺どうしをつなげる。相手の道をふさぎながら、先につないだ人の勝ち",
+  description: "六角形のマスに石を置いて、自分の色の辺どうしをつなげる。相手の道をふさぎながら、先につないだ人の勝ち",
   howToPlay: [
     "自分の番に、空いているマスに石を1つおきます。",
     "1人は右上と左下の辺、もう1人は左上と右下の辺の担当です（辺の色が自分の色）。",
-    "自分の石をつなげて、担当の2つの辺のあいだに橋をかけたら勝ち。必ずどちらかが勝ちます（引き分けはありません）。",
-    "となりあう六角形どうしがつながっています。相手の道をふさぐのも大事です。",
+    "自分の石をつなげて、担当の2つの辺の間に橋をかけたら勝ち。必ずどちらかが勝ちます（引き分けはありません）。",
+    "隣あう六角形どうしがつながっています。相手の道をふさぐのも大事です。",
     DUO_HOWTO,
   ],
   defaultOptions: {},
@@ -119,14 +119,14 @@ export const rules = defineRules<HexState, HexAction, Record<string, never>>({
   applyAction: (s, a, player) => {
     if (s.winner !== null) return { ok: false, reason: "ゲームはもう終わっています" };
     if (player !== s.turn) return { ok: false, reason: "あなたの番ではありません" };
-    if (a?.type !== "put" || !Number.isInteger(a.at) || !(s.board[a.at] < 0)) return { ok: false, reason: "そこにはおけません" };
+    if (a?.type !== "put" || !Number.isInteger(a.at) || !(s.board[a.at] < 0)) return { ok: false, reason: "そこには置けません" };
     return { ok: true, state: play(s, { type: "put", at: a.at }, player) };
   },
   getTurn: (s) => (s.winner !== null ? -1 : s.turn),
   getResult: (s) => (s.winner === null ? null : { winner: s.winner, reason: `${labelOf(s.names, s.winner)}が辺と辺をつないだ` }),
   cpuAction: (s, p, seed) => {
     const rand = seededRandom(seed);
-    // 最初の1手はまん中あたり
+    // 最初の1手は真ん中あたり
     if (s.moves === 0) return { type: "put", at: (N >> 1) * N + (N >> 1) };
     return searchBest(s, p, {
       moves: movesOf,

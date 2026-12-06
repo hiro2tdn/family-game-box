@@ -27,7 +27,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
   const myTurn = !disabled && myPlayer !== null && turn === myPlayer;
   const counts = state.hands.map((h) => h.length);
   const hand = myPlayer !== null ? [...state.hands[myPlayer]].sort((a, b) => DECK[a].suit - DECK[b].suit || DECK[a].num - DECK[b].num) : [];
-  /** どれでもカードを出すときに、色をえらんでいるカード */
+  /** どれでもカードを出すときに、色を選んでいるカード */
   const [wildPick, setWildPick] = useState<number | null>(null);
   useEffect(() => setWildPick(null), [state.pile.length, myTurn]);
   const top = topCard(state);
@@ -51,11 +51,11 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
       <PlayerChips labels={playerLabels} myPlayer={myPlayer} turn={turn} scores={counts} unit="枚" />
       <div className="cd-table">
         <div className="cd-center">
-          <button className="cd-deck" disabled={!myTurn} onClick={() => myTurn && onAction({ type: "draw" })} aria-label={`山札から1枚引く（のこり${state.deck.length}枚）`}>
+          <button className="cd-deck" disabled={!myTurn} onClick={() => myTurn && onAction({ type: "draw" })} aria-label={`山札から1枚引く（残り${state.deck.length}枚）`}>
             <span className="cd-card cd-back" />
             <span className="cd-deck-label">{myTurn ? "引く" : `山札 ${state.deck.length}`}</span>
           </button>
-          <div className="cd-pile" aria-label={`いちばん上：${cardName(top)}`}>
+          <div className="cd-pile" aria-label={`一番上：${cardName(top)}`}>
             <span key={top} className="cd-pile-top">
               <CardFace id={top} />
             </span>
@@ -67,7 +67,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
         <p className="cd-last" aria-live="polite">{lastText}</p>
       </div>
       {wildPick !== null ? (
-        <div className="cd-wildpick" role="group" aria-label="色をえらぶ">
+        <div className="cd-wildpick" role="group" aria-label="色を選ぶ">
           <span>どの色にする？</span>
           <div className="cd-wildpick-row">
             {SUITS.map((s, k) => (

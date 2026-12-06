@@ -6,8 +6,8 @@ import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
 
 /**
- * ことばあて：かくれたことば（ヒントはなかま）の文字を、順番に1つずつえらんであける。
- * あいた文字の数だけ点。さいごの文字をあけた人はボーナス。3つのことばで点を競う
+ * 言葉当て：かくれた言葉（ヒントは仲間）の文字を、順番に1つずつ選んで開ける。
+ * 空いた文字の数だけ点。最後の文字を開けた人はボーナス。3つの言葉で点を競う
  */
 export const WORDS = 3;
 export const POOL = 12;
@@ -15,7 +15,7 @@ export const BONUS = 2;
 
 export interface HangmanState extends PartyBase {
   words: Word[];
-  /** ことばごとの、えらべる文字（ことばの文字＋まぜた文字） */
+  /** 言葉ごとの、選べる文字（言葉の文字＋まぜた文字） */
   pools: string[][];
   index: number;
   opened: string[];
@@ -32,13 +32,13 @@ export const lettersLeft = (s: HangmanState) => (isOver(s) ? [] : s.pools[s.inde
 
 export const rules = defineRules<HangmanState, HangmanAction, Record<string, never>>({
   id: "hangman",
-  name: "ことばあて",
+  name: "言葉当て",
   category: "words",
-  description: "かくれたことばの文字を、順番に1つずつえらんであける。あけた文字の数が点。さいごの文字をあけるとボーナス",
+  description: "かくれた言葉の文字を、順番に1つずつ選んで開ける。開けた文字の数が点。最後の文字を開けるとボーナス",
   howToPlay: [
-    `かくれたことばがあります（ヒントになかまが出ます）。自分の番には、下の${POOL}文字から1つえらびます。`,
-    "その文字がことばに入っていたら、あいた数だけ点。入っていなかったら0点。",
-    `ことばがぜんぶあいたら、さいごにあけた人に${BONUS}点のボーナス。次のことばへ。${WORDS}つのことばで点の多い人の勝ち。`,
+    `かくれた言葉があります（ヒントに仲間が出ます）。自分の番には、下の${POOL}文字から1つ選びます。`,
+    "その文字が言葉に入っていたら、空いた数だけ点。入っていなかったら0点。",
+    `言葉が全部あいたら、最後に開けた人に${BONUS}点のボーナス。次の言葉へ。${WORDS}つの言葉で点の多い人の勝ち。`,
     PARTY_HOWTO,
   ],
   ...partyRules(),
@@ -57,7 +57,7 @@ export const rules = defineRules<HangmanState, HangmanAction, Record<string, nev
   applyAction: (s, a, player) => {
     if (isOver(s)) return { ok: false, reason: "ゲームはもう終わっています" };
     if (player !== s.turn) return { ok: false, reason: "あなたの番ではありません" };
-    if (a?.type !== "letter" || !lettersLeft(s).includes(a.letter)) return { ok: false, reason: "その文字はえらべません" };
+    if (a?.type !== "letter" || !lettersLeft(s).includes(a.letter)) return { ok: false, reason: "その文字は選べません" };
     const hits = [...word(s)].filter((c) => c === a.letter).length;
     const opened = [...s.opened, a.letter];
     const done = [...word(s)].every((c) => opened.includes(c));
@@ -68,8 +68,8 @@ export const rules = defineRules<HangmanState, HangmanAction, Record<string, nev
     };
   },
   getTurn: (s) => (isOver(s) ? -1 : s.turn),
-  getResult: (s) => (isOver(s) ? rankResult(s.scores, (i) => labelOf(s.names, i), "点", "あけた文字の数") : null),
-  // CPU：ことばのなかから、あたるかもしれない文字をえらぶ（半分くらいは当てる）
+  getResult: (s) => (isOver(s) ? rankResult(s.scores, (i) => labelOf(s.names, i), "点", "開けた文字の数") : null),
+  // CPU：言葉のなかから、当たるかもしれない文字を選ぶ（半分くらいは当てる）
   cpuAction: (s, _p, seed) => {
     const rand = seededRandom(seed);
     const left = lettersLeft(s);

@@ -339,7 +339,7 @@ export class Room {
     for (const o of this.othersOf(-1)) this.send(o.ws, { type: "hub", member });
   }
 
-  /** いっぱいのとき、譲ってもらえる枠（いちばん長く戻ってこない人）。なければ -1 */
+  /** いっぱいのとき、譲ってもらえる枠（一番長く戻ってこない人）。なければ -1 */
   private reclaimable(room: StoredRoom, now: number): MemberId {
     let best = -1;
     for (let i = 0; i < MAX_MEMBERS; i++) {

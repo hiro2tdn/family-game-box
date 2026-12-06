@@ -19,12 +19,12 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
       turn={turn}
       scores={state.scores}
       unit="点"
-      hint="あけるマスをタップ"
+      hint="開けるマスをタップ"
       canResign={!disabled && !over}
       onResign={() => myPlayer !== null && onResign(myPlayer)}
     >
       <p className="kit-msg" aria-live="polite">
-        {last ? (last.boom ? `${playerLabels[last.seat]}がじらいをあけた！ ${last.count}点` : `${playerLabels[last.seat]}が ${last.count}マスあけた`) : "数字は、まわりのじらいの数"}
+        {last ? (last.boom ? `${playerLabels[last.seat]}がじらいを開けた！ ${last.count}点` : `${playerLabels[last.seat]}が ${last.count}マス開けた`) : "数字は、周りのじらいの数"}
       </p>
       <GridBoard
         cols={G.cols}
@@ -33,7 +33,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
         className="mn-board"
         cell={(i) => {
           const o = state.open[i];
-          if (o < 0) return { can: myTurn, className: over && state.mines[i] ? "mn-mine" : "mn-shut", content: over && state.mines[i] ? <Mine /> : null, label: "あいていないマス" };
+          if (o < 0) return { can: myTurn, className: over && state.mines[i] ? "mn-mine" : "mn-shut", content: over && state.mines[i] ? <Mine /> : null, label: "空いていないマス" };
           if (state.mines[i]) return { className: "mn-mine is-last", content: <Mine /> };
           const n = countAt(state, i);
           return {

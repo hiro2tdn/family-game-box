@@ -6,8 +6,8 @@ import { seededRandom } from "../../platform/random";
 import { defineRules } from "../../platform/types";
 
 /**
- * はたとり（バトルライン風）：5本のはたをはさんで、それぞれのはたの自分の側にカードを3まいずつ出す。
- * 両方3まいそろったら、役の強いほうがはたを取る。先に3本取った人の勝ち
+ * 旗取り（バトルライン風）：5本のはたをはさんで、それぞれのはたの自分の側にカードを3枚ずつ出す。
+ * 両方3枚そろったら、役の強いほうがはたを取る。先に3本取った人の勝ち
  */
 export const RANKS = 10;
 export const SUITS_N = 4;
@@ -24,7 +24,7 @@ export interface FlagsState extends DuoBase {
   lines: number[][][];
   /** はたを取った席（まだなら -1） */
   owner: number[];
-  /** 先に3まいそろえた席（同じ強さのときはこちらの勝ち） */
+  /** 先に3枚そろえた席（同じ強さのときはこちらの勝ち） */
   firstFull: number[];
   turn: number;
   moves: number;
@@ -33,10 +33,10 @@ export interface FlagsState extends DuoBase {
 }
 export type FlagsAction = { type: "play"; card: number; flag: number } | { type: "pass" };
 
-/** 役の名前（強い順のならびの番号） */
-export const FORMS = ["ばらばら", "れんばん", "おなじマーク", "おなじ数", "マークのれんばん"];
+/** 役の名前（強い順の並びの番号） */
+export const FORMS = ["ばらばら", "れんばん", "同じマーク", "同じ数", "マークのれんばん"];
 
-/** 3まいの役（強さ）と合計。くらべるときは強さ→合計 */
+/** 3枚の役（強さ）と合計。くらべるときは強さ→合計 */
 export function formOf(ids: number[]): { form: number; sum: number } {
   const cs = ids.map(card);
   const ranks = cs.map((c) => c.rank).sort((a, b) => a - b);
@@ -91,7 +91,7 @@ function play(s: FlagsState, a: FlagsAction, seat: number): FlagsState {
   return settle({ ...s, deck, hands, lines, firstFull, turn: other(seat), moves: s.moves + 1, last: { seat, flag: a.flag, card: a.card } });
 }
 
-/** CPU：出したあとのならびのよさ（そろいそうな役ほど高い）と、相手とのくらべ */
+/** CPU：出したあとの並びのよさ（そろいそうな役ほど高い）と、相手とのくらべ */
 function cpuScore(s: FlagsState, seat: number, a: FlagsAction): number {
   if (a.type === "pass") return 0;
   const mine = [...s.lines[a.flag][seat], a.card];
@@ -115,14 +115,14 @@ function cpuScore(s: FlagsState, seat: number, a: FlagsAction): number {
 
 export const rules = defineRules<FlagsState, FlagsAction, Record<string, never>>({
   id: "flags",
-  name: "はたとり",
+  name: "旗取り",
   ...duoRules(),
-  description: "5本のはたの自分の側に、カードを3まいずつ出して役をつくる。役の強いほうがはたを取る。先に3本取った人の勝ち",
+  description: "5本のはたの自分の側に、カードを3枚ずつ出して役を作る。役の強いほうがはたを取る。先に3本取った人の勝ち",
   howToPlay: [
-    `カードは4つのマーク×1〜${RANKS}。手札は${HAND}まい。自分の番に、手札を1まい、どれかのはたの自分の側に出して、山から1まいひきます。`,
-    "はたの両側に3まいずつそろったら、役の強いほうがそのはたを取ります。",
-    "役は強い順に：マークのれんばん（同じマークで 4・5・6 など）＞ おなじ数（7・7・7）＞ おなじマーク ＞ れんばん（マークはばらばら）＞ ばらばら。",
-    "同じ役なら数の合計が大きいほうが勝ち。それも同じなら、先に3まいそろえたほうが勝ちです。",
+    `カードは4つのマーク×1〜${RANKS}。手札は${HAND}枚。自分の番に、手札を1枚、どれかのはたの自分の側に出して、山から1枚ひきます。`,
+    "はたの両側に3枚ずつそろったら、役の強いほうがそのはたを取ります。",
+    "役は強い順に：マークのれんばん（同じマークで 4・5・6 など）＞ 同じ数（7・7・7）＞ 同じマーク ＞ れんばん（マークはばらばら）＞ ばらばら。",
+    "同じ役なら数の合計が大きいほうが勝ち。それも同じなら、先に3枚そろえたほうが勝ちです。",
     "先に3本のはたを取った人の勝ち。出せるところがないときはパスします。",
     DUO_HOWTO,
   ],

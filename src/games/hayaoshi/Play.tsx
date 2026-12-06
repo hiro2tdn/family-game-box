@@ -40,7 +40,7 @@ export function Play({ seed, onDone }: ChallengePlayProps) {
         {Math.min(k + 1, TRIES)} / {TRIES} 回め
       </p>
       <button type="button" className={`hy-pad is-${phase}`} onPointerDown={press}>
-        {phase === "wait" ? "まって…" : phase === "now" ? "いま！" : last === EARLY ? "はやすぎ！" : `${last.toFixed(3)} びょう`}
+        {phase === "wait" ? "待って…" : phase === "now" ? "いま！" : last === EARLY ? "はやすぎ！" : `${last.toFixed(3)} 秒`}
       </button>
     </>
   );

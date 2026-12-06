@@ -4,14 +4,14 @@ import { DIRS4, idxOf, inGrid, rcOf } from "../../platform/kit/grid";
 import { seededRandom, shuffled } from "../../platform/random";
 
 /**
- * プログラムロボ：「まえ」「みぎ」「ひだり」のめいれいをならべてから「じっこう」。ロボットがめいれいどおりに動いて、ほしを集める。
- * かべや外にぶつかったら、そこでとまる。3もんやって、集めたほしの数が点
+ * プログラムロボ：「前」「右」「左」のめいれいを並べてから「じっこう」。ロボットがめいれいどおりに動いて、星を集める。
+ * 壁や外にぶつかったら、そこで止まる。3もんやって、集めたほしの数が点
  */
 export const G = { cols: 5, rows: 5 };
 export const PUZZLES = 3;
 export const MAX_CMDS = 12;
 export type Cmd = "F" | "L" | "R";
-/** 向き：0 うえ・1 みぎ・2 した・3 ひだり */
+/** 向き：0 うえ・1 右・2 した・3 左 */
 const STEP = [DIRS4[0], DIRS4[3], DIRS4[1], DIRS4[2]];
 export interface Puzzle {
   start: number;
@@ -21,7 +21,7 @@ export interface Puzzle {
   /** 作るときに使ったお手本（めいれいの数のめやす） */
   par: number;
 }
-/** めいれいを1つずつ実行したときの、場所と向きのならび（ぶつかったらとまる） */
+/** めいれいを1つずつ実行したときの、場所と向きの並び（ぶつかったらとまる） */
 export function run(p: Puzzle, cmds: Cmd[]): { at: number; dir: number; bump: boolean }[] {
   let at = p.start;
   let dir = p.dir;
@@ -72,14 +72,14 @@ export const rules = challengeRules({
   id: "robot",
   name: "プログラムロボ",
   category: "brain",
-  description: "めいれいをならべてロボットを動かし、ほしを集める。プログラミングのパズル",
+  description: "めいれいを並べてロボットを動かし、星を集める。プログラミングのパズル",
   howToPlay: [
-    "「まえ」は1マスすすむ、「みぎ」「ひだり」はその場で向きをかえます。めいれいをならべてから「じっこう」をおしてね。",
-    `かべや外にぶつかったら、そこでとまります。じっこうは1もん1回だけ。${PUZZLES}もんやって、集めたほしの数が点（めいれいは${MAX_CMDS}こまで）。問題はみんな同じ。`,
+    "「前」は1マス進む、「右」「左」はその場で向きをかえます。めいれいを並べてから「じっこう」を押してね。",
+    `壁や外にぶつかったら、そこで止まります。じっこうは1もん1回だけ。${PUZZLES}もんやって、集めたほしの数が点（めいれいは${MAX_CMDS}コマで）。問題はみんな同じ。`,
   ],
   rounds: 2,
   min: 0,
   max: PUZZLES * 3,
-  unit: "こ",
+  unit: "個",
   cpuScore: (rand) => randInt(rand, 3, 8),
 });

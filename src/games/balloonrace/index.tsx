@@ -10,7 +10,7 @@ export const balloonrace = roundsGame(rules, {
     </span>
   ),
   columns: 3,
-  hint: () => "ききゅうの高さをえらんでね",
+  hint: () => "ききゅうの高さを選んでね",
   extra: (s) => {
     const max = Math.max(10, ...s.extra.dist);
     return (

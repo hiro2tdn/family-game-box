@@ -58,7 +58,7 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
   const voted = me >= 0 && s.votes[me] >= 0;
   const votedCount = s.votes.filter((v) => v >= 0).length;
   const round = Math.min(ROUNDS, Math.floor(s.strokes.length / s.players) + 1);
-  const notes = s.votes.map((v, i) => (phase === "vote" ? (v >= 0 ? "えらんだ" : "考え中") : i === s.fake && phase === "guess" ? "お題を考え中" : undefined));
+  const notes = s.votes.map((v, i) => (phase === "vote" ? (v >= 0 ? "選んだ" : "考え中") : i === s.fake && phase === "guess" ? "お題を考え中" : undefined));
 
   const hint =
     phase === "draw"
@@ -66,7 +66,7 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
         ? "この線でよければ「この線でOK」"
         : "絵の上を指でなぞって、線を1本かく"
       : phase === "vote"
-        ? "にせものだと思う人をえらぶ"
+        ? "にせものだと思う人を選ぶ"
         : "お題を当てよう";
 
   return (

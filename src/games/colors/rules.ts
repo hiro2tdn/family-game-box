@@ -5,11 +5,11 @@ import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
 
 /**
- * いろあつめ：山札をめくって、人数分の列のどれかにならべる。または、カードののった列をまるごと取る（取ったらその回はおやすみ）。
- * みんなが列を取ったら次の回。山札がなくなったらおわり。いちばん多い色2つは「まい数の三角数」の点、ほかの色は1まい −1点。★は1まい2点
+ * 色集め：山札をめくって、人数分の列のどれかに並べる。または、カードののった列をまるごと取る（取ったらその回はお休み）。
+ * みんなが列を取ったら次の回。山札がなくなったらおわり。一番多い色2つは「まい数の三角数」の点、ほかの色は1枚 −1点。★は1枚2点
  */
 export const COLORS = ["#d4463c", "#ec9a22", "#3a9a5c", "#3f7fc8", "#8a5cc8"];
-export const COLOR_NAMES = ["あか", "オレンジ", "みどり", "あお", "むらさき"];
+export const COLOR_NAMES = ["赤", "オレンジ", "緑", "青", "紫"];
 export const STAR = 5;
 export const ROW_MAX = 3;
 export interface ColorsState extends PartyBase {
@@ -48,8 +48,8 @@ function nextTurn(s: ColorsState, from: number): number {
 }
 
 /**
- * 番を進めたあとの始末：まだ取っていない人がいるのに、めくれず取れる列もないときは、のこった人は空の列を取る（何ももらわない）。
- * みんなが取ったら次の回（さいごに取った人から）。山札がなければおわり
+ * 番を進めたあとの始末：まだ取っていない人がいるのに、めくれず取れる列もないときは、残った人は空の列を取る（何ももらわない）。
+ * みんなが取ったら次の回（最後に取った人から）。山札がなければおわり
  */
 function settle(st: ColorsState, lastTaker: number): ColorsState {
   let last = lastTaker;
@@ -66,14 +66,14 @@ function settle(st: ColorsState, lastTaker: number): ColorsState {
 
 export const rules = defineRules<ColorsState, ColorsAction, Record<string, never>>({
   id: "colors",
-  name: "いろあつめ",
+  name: "色集め",
   category: "cards",
-  description: "めくったカードを列にならべるか、列をまるごと取るか。集める色は2つにしぼろう",
+  description: "めくったカードを列に並べるか、列をまるごと取るか。集める色は2つにしぼろう",
   howToPlay: [
-    `自分の番には「めくる」か「列を取る」。めくったカードは、人数分ある列（1列に${ROW_MAX}まいまで）のどれかにならべます。`,
-    "列を取ると、そのカードは自分のものになり、その回はおやすみ。みんなが列を取ったら、次の回（取った列はなくなり、新しい列が出ます）。",
-    "点：いちばん多い色2つは、まい数に合わせて 1・3・6・10・15・21点。ほかの色は1まい1点へります。★は1まい2点。",
-    "山札がなくなったら、その回でおわり。点の多い人の勝ち。",
+    `自分の番には「めくる」か「列を取る」。めくったカードは、人数分ある列（1列に${ROW_MAX}枚まで）のどれかに並べます。`,
+    "列を取ると、そのカードは自分のものになり、その回はお休み。みんなが列を取ったら、次の回（取った列はなくなり、新しい列が出ます）。",
+    "点：一番多い色2つは、まい数に合わせて 1・3・6・10・15・21点。ほかの色は1枚1点へります。★は1枚2点。",
+    "山札がなくなったら、その回で終わり。点の多い人の勝ち。",
     PARTY_HOWTO,
   ],
   ...partyRules(3),
@@ -87,11 +87,11 @@ export const rules = defineRules<ColorsState, ColorsAction, Record<string, never
     if (s.over) return { ok: false, reason: "ゲームはもう終わっています" };
     if (player !== s.turn) return { ok: false, reason: "あなたの番ではありません" };
     if (a?.type === "flip") {
-      if (!canFlip(s)) return { ok: false, reason: "いまはめくれません" };
+      if (!canFlip(s)) return { ok: false, reason: "今はめくれません" };
       return { ok: true, state: { ...s, drawn: s.deck[0], deck: s.deck.slice(1) } };
     }
     if (a?.type === "place") {
-      if (!placeRows(s).includes(a.row)) return { ok: false, reason: "その列にはおけません" };
+      if (!placeRows(s).includes(a.row)) return { ok: false, reason: "その列には置けません" };
       const rows = s.rows.map((r, i) => (i === a.row ? [...r, s.drawn] : r));
       return { ok: true, state: settle({ ...s, rows, drawn: -1, turn: nextTurn(s, player), log: "" }, -1) };
     }
@@ -106,13 +106,13 @@ export const rules = defineRules<ColorsState, ColorsAction, Record<string, never
   },
   getTurn: (s) => (s.over ? -1 : s.turn),
   getResult: (s) => (s.over ? rankResult(s.collected.map(scoreOf), (i) => labelOf(s.names, i), "点", "集めた色の点") : null),
-  // CPU：取ったときに点がふえる列があれば取る（2まい以上）。めくったら、いちばん点が上がる（下がらない）列へ
+  // CPU：取ったときに点が増える列があれば取る（2枚以上）。めくったら、一番点が上がる（下がらない）列へ
   cpuAction: (s, p, seed) => {
     const rand = seededRandom(seed);
     const gain = (cards: number[]) => scoreOf([...s.collected[p], ...cards]) - scoreOf(s.collected[p]);
     if (s.drawn >= 0) {
       const rows = placeRows(s);
-      // 自分がほしい列には良いカード、ほかの列にはいらないカードを
+      // 自分がほしい列には良いカード、ほかの列に入らないカードを
       return { type: "place", row: pickBest(rows, (r) => gain([...s.rows[r], s.drawn]) - gain(s.rows[r]) - s.rows[r].length * 0.2, rand) };
     }
     const takes = takeableRows(s);

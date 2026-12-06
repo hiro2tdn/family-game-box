@@ -10,7 +10,7 @@ export function Play({ onDone }: ChallengePlayProps) {
     setStopped(at);
     setTimeout(() => onDone(Math.abs(at - TARGET)), 1500);
   };
-  // 20びょうたったら、とめたことにする
+  // 20秒たったら、止めたことにする
   useEffect(() => {
     if (stopped === null && t > TARGET * 2) stop(t);
   });
@@ -22,10 +22,10 @@ export function Play({ onDone }: ChallengePlayProps) {
       </div>
       {stopped !== null ? (
         <p className="kit-lead">
-          ずれ <strong>{Math.abs(stopped - TARGET).toFixed(2)}</strong> びょう
+          ずれ <strong>{Math.abs(stopped - TARGET).toFixed(2)}</strong> 秒
         </p>
       ) : (
-        <p className="kit-lead">{TARGET}びょうちょうどで、とめてね</p>
+        <p className="kit-lead">{TARGET}秒ちょうどで、止めてね</p>
       )}
       <button
         type="button"
@@ -35,7 +35,7 @@ export function Play({ onDone }: ChallengePlayProps) {
           if (stopped === null) stop(t);
         }}
       >
-        とめる
+        止める
       </button>
     </>
   );

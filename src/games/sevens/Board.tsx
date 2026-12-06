@@ -25,7 +25,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
       onResign={() => myPlayer !== null && onResign(myPlayer)}
     >
       <p className="kit-msg" aria-live="polite">
-        {last ? (last.id === null ? `${playerLabels[last.seat]}はパス` : `${playerLabels[last.seat]}が ${SUITS[card(last.id).suit].name}の${card(last.id).rank} を出しました`) : "7のとなりから、ならべていこう"}
+        {last ? (last.id === null ? `${playerLabels[last.seat]}はパス` : `${playerLabels[last.seat]}が ${SUITS[card(last.id).suit].name}の${card(last.id).rank} を出しました`) : "7の隣から、並べていこう"}
       </p>
       <div className="sv-rows">
         {state.rows.map(([lo, hi], suit) => (
@@ -41,7 +41,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
       </div>
       {myTurn && (
         <button type="button" className="kit-btn" disabled={options.length > 0 && myPlayer !== null && state.passes[myPlayer] <= 0} onClick={() => onAction({ type: "pass" })}>
-          パス{options.length && myPlayer !== null ? `（のこり${state.passes[myPlayer]}回）` : ""}
+          パス{options.length && myPlayer !== null ? `（残り${state.passes[myPlayer]}回）` : ""}
         </button>
       )}
       <CardRow

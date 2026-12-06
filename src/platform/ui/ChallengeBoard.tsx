@@ -25,7 +25,7 @@ export function makeChallengeBoard(spec: ChallengeSpec, Play: ComponentType<Chal
     const canPlay = !disabled && myPlayer !== null && row !== null && mine === null;
     const [phase, setPhase] = useState<"ready" | "count" | "play">("ready");
     const [count, setCount] = useState(3);
-    // ラウンドが変わったら、始めの画面にもどす
+    // ラウンドが変わったら、始めの画面に戻す
     useEffect(() => setPhase("ready"), [state.round]);
     useEffect(() => {
       if (phase !== "count") return;
@@ -48,7 +48,7 @@ export function makeChallengeBoard(spec: ChallengeSpec, Play: ComponentType<Chal
         actors={actors}
         scores={totals.map(fmt)}
         unit={spec.unit}
-        notes={row ? row.map((x) => (x !== null ? "おわった" : undefined)) : undefined}
+        notes={row ? row.map((x) => (x !== null ? "終わった" : undefined)) : undefined}
         hint={phase === "play" ? "チャレンジ中！" : "スタートを押してね"}
         canResign={!disabled && !over}
         onResign={() => myPlayer !== null && onResign(myPlayer)}
@@ -129,7 +129,7 @@ function ScoreTable({ state, labels, fmt, unit }: { state: ChallengeState; label
   );
 }
 
-/** チャレンジ型のゲームのモジュール（rules.ts の challengeRules と、中身の Play をあわせる） */
+/** チャレンジ型のゲームのモジュール（rules.ts の challengeRules と、中身の Play を合わせる） */
 export function challengeGame(rules: ReturnType<typeof challengeRules>, Play: ComponentType<ChallengePlayProps>) {
   return defineGame({ ...rules, Board: makeChallengeBoard(rules.spec, Play) });
 }
@@ -152,18 +152,18 @@ export function useClock(running = true): number {
   return t;
 }
 
-/** のこり時間の棒 */
+/** 残り時間の棒 */
 export function TimeBar({ left, total }: { left: number; total: number }) {
   const r = Math.max(0, Math.min(1, left / total));
   return (
-    <div className="kit-timebar" role="timer" aria-label={`のこり ${Math.ceil(left)} びょう`}>
+    <div className="kit-timebar" role="timer" aria-label={`残り ${Math.ceil(left)} 秒`}>
       <span style={{ width: `${r * 100}%` }} className={r < 0.25 ? "is-low" : ""} />
       <em>{Math.max(0, Math.ceil(left))}</em>
     </div>
   );
 }
 
-/** 制限時間つきのチャレンジ：time 秒たったら onEnd を1回呼ぶ。のこり秒を返す */
+/** 制限時間つきのチャレンジ：time 秒たったら onEnd を1回呼ぶ。残り秒を返す */
 export function useTimeLimit(time: number, onEnd: () => void, running = true): number {
   const t = useClock(running);
   const ended = useRef(false);

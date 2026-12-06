@@ -6,12 +6,12 @@ import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
 
 /**
- * ぴょんぴょんおひっこし：すみの6このこまを、むかいのすみへ引っこしさせる。
- * となりへ1マス動くか、こまを1つとびこえて（何回でも続けて）進む。先に全部引っこした人の勝ち
+ * ぴょんぴょんお引っ越し：隅の6個のコマを、むかいの隅へ引っこしさせる。
+ * 隣へ1マス動くか、コマを1つとびこえて（何回でも続けて）進む。先に全部引っこした人の勝ち
  */
 export const G = { cols: 8, rows: 8 };
 export const PIECES = 6;
-/** 1人この回数動いたらおわり（引っこしたこまの数で順位） */
+/** 1人この回数動いたらおわり（引っこしたコマの数で順位） */
 export const MAX_MOVES = 45;
 
 /** すみ（0：左下、1：右上、2：左上、3：右下）の6マス（3・2・1 の三角） */
@@ -39,7 +39,7 @@ export interface HalmaState extends PartyBase {
 }
 export type HalmaAction = { type: "move"; from: number; to: number };
 
-/** from のこまが行けるマス（1マス、またはとびこえの続き） */
+/** from のコマが行けるマス（1マス、またはとびこえの続き） */
 export function reachOf(cells: number[], from: number): number[] {
   const out = new Set<number>();
   for (const n of neighborsOf(G, from, DIRS8)) if (cells[n] < 0) out.add(n);
@@ -74,14 +74,14 @@ const dist = (seat: number, i: number) => {
 
 export const rules = defineRules<HalmaState, HalmaAction, Record<string, never>>({
   id: "halma",
-  name: "ぴょんぴょんおひっこし",
+  name: "ぴょんぴょんお引っ越し",
   category: "board",
-  description: "すみの6このこまを、ぴょんぴょんとびこえて、むかいのすみへ引っこしさせる。先に全部引っこした人の勝ち",
+  description: "隅の6個のコマを、ぴょんぴょんとびこえて、むかいの隅へ引っこしさせる。先に全部引っこした人の勝ち",
   howToPlay: [
-    "みんな盤のすみに6このこまを持っています。行き先は、むかいのすみ（うすく色がついたところ）です。",
-    "自分の番に、こまを1つえらんで動かします。となりのマス（ななめも）へ1マス動くか、となりのこま（だれのでも）を1つとびこえて、その先の空きマスへ。とびこえは何回でも続けられます。",
-    "行き先のすみに、こまを6こ全部入れた人の勝ち。",
-    `1人${MAX_MOVES}回ずつ動かしてもおわらないときは、行き先に入ったこまの多い人の勝ちです。`,
+    "みんな盤の隅に6個のコマを持っています。行き先は、むかいのすみ（うすく色がついたところ）です。",
+    "自分の番に、コマを1つ選んで動かします。隣のマス（斜めも）へ1マス動くか、隣のコマ（だれのでも）を1つとびこえて、その先の空きマスへ。とびこえは何回でも続けられます。",
+    "行き先の隅に、コマを6個全部入れた人の勝ち。",
+    `1人${MAX_MOVES}回ずつ動かしても終わらないときは、行き先に入ったコマの多い人の勝ちです。`,
     PARTY_HOWTO,
   ],
   ...partyRules(),
@@ -108,11 +108,11 @@ export const rules = defineRules<HalmaState, HalmaAction, Record<string, never>>
       ? rankResult(
           Array.from({ length: s.players }, (_, p) => homeCount(s, p)),
           (i) => labelOf(s.names, i),
-          "こ",
-          s.winner >= 0 ? `${labelOf(s.names, s.winner)}が全部引っこしました` : "引っこしたこまの数",
+          "個",
+          s.winner >= 0 ? `${labelOf(s.names, s.winner)}が全部引っこしました` : "引っこしたコマの数",
         )
       : null,
-  // CPU：行き先に近づく分がいちばん大きい手（行き先に入ったこまはなるべく動かさない）
+  // CPU：行き先に近づく分が一番大きい手（行き先に入ったコマはなるべく動かさない）
   cpuAction: (s, p, seed) => {
     const moves: HalmaAction[] = [];
     s.cells.forEach((c, from) => {

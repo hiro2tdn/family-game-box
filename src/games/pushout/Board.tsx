@@ -14,7 +14,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
   const myTurn = !disabled && myPlayer !== null && turn === myPlayer;
   const [sel, setSel] = useState<number | null>(null);
   useEffect(() => setSel(null), [state.moves]);
-  // えらんだこまのとなり：動ける向きの矢印
+  // 選んだこまの隣：動ける向きの矢印
   const arrows = new Map<number, number>();
   if (sel !== null) {
     const { r, c } = rcOf(G, sel);
@@ -30,14 +30,14 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
       myPlayer={myPlayer}
       turn={turn}
       scores={Array.from({ length: state.players }, (_, p) => piecesOf(state, p))}
-      unit="こ"
-      notes={state.pushed.map((x) => (x ? `おしだした ${x}` : undefined))}
-      hint={sel === null ? "動かすこまをえらんでね" : "矢印のマスへ動かすよ"}
+      unit="個"
+      notes={state.pushed.map((x) => (x ? `押し出した ${x}` : undefined))}
+      hint={sel === null ? "動かすコマを選んでね" : "矢印のマスへ動かすよ"}
       canResign={!disabled && !over}
       onResign={() => myPlayer !== null && onResign(myPlayer)}
     >
       <p className="kit-msg" aria-live="polite">
-        {last?.out.length ? `${playerLabels[last.seat]}のおしで、${last.out.map((p) => playerLabels[p]).join("・")}のこまが外へ！` : "はしのこまはおしだされやすいよ"}
+        {last?.out.length ? `${playerLabels[last.seat]}のおしで、${last.out.map((p) => playerLabels[p]).join("・")}のコマが外へ！` : "はしのこまはおしだされやすいよ"}
       </p>
       <GridBoard
         cols={G.cols}

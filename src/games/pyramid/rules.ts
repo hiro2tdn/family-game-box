@@ -4,7 +4,7 @@ import { randInt } from "../../platform/kit/cpu";
 import { seededRandom } from "../../platform/random";
 
 /**
- * ピラミッドけし：カードを7だんのピラミッドにならべる。上にカードがのっていないカードどうしで、たして13になる2まいをけす（13 はそれだけでけせる）。
+ * ピラミッド消し：カードを7段のピラミッドに並べる。上にカードがのっていないカードどうしで、たして13になる2枚を消す（13 はそれだけで消せる）。
  * 山札をめくって、めくったカードとも組み合わせられる
  */
 export const ROWS = 7;
@@ -22,7 +22,7 @@ export const posOf = (i: number) => {
   return { r, c: i - (r * (r + 1)) / 2 };
 };
 export const idxOf = (r: number, c: number) => (r * (r + 1)) / 2 + c;
-/** 上にのっているカード（下のだんの2まい）がもうないか */
+/** 上にのっているカード（下のだんの2枚）がもうないか */
 export const isFree = (removed: boolean[], i: number) => {
   const { r, c } = posOf(i);
   if (r === ROWS - 1) return true;
@@ -30,17 +30,17 @@ export const isFree = (removed: boolean[], i: number) => {
 };
 export const rules = challengeRules({
   id: "pyramid",
-  name: "ピラミッドけし",
+  name: "ピラミッド消し",
   category: "cards",
-  description: "ピラミッドにならんだカードから、たして13になる2まいをけしていく。たくさんけした人の勝ち",
+  description: "ピラミッドに並んだカードから、たして13になる2枚を消していく。たくさんけした人の勝ち",
   howToPlay: [
-    "上にカードがのっていないカードを2まいえらび、たして13になったらけせます（K=13 は1まいでけせる。J=11・Q=12）。",
+    "上にカードがのっていないカードを2枚えらび、たして13になったらけせます（K=13 は1枚で消せる。J=11・Q=12）。",
     "こまったら山札をめくります。めくったカードも組み合わせに使えます。",
-    `${TIME}びょうでけしたまい数が点。ピラミッドをぜんぶけしたら、のこり時間（5びょうで1点）がボーナス。カードはみんな同じ。`,
+    `${TIME}秒で消したまい数が点。ピラミッドを全部けしたら、残り時間（5秒で1点）がボーナス。カードはみんな同じ。`,
   ],
   rounds: 2,
   min: 0,
   max: 52 + TIME / 5,
-  unit: "まい",
+  unit: "枚",
   cpuScore: (rand) => randInt(rand, 6, 18),
 });

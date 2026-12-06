@@ -1,7 +1,7 @@
 /**
- * みんなが同時にえらぶゲームの共通の道具。
- * えらんだものは picks[席] に入れ（まだなら null）、みんながえらんだら、ゲームが結果を出して次のラウンドへ。
- * ゲームの getActors に pendingSeats(picks) を返すと、基盤がまだの CPU にえらばせる
+ * みんなが同時に選ぶゲームの共通の道具。
+ * 選んだものは picks[席] に入れ（まだなら null）、みんなが選んだら、ゲームが結果を出して次のラウンドへ。
+ * ゲームの getActors に pendingSeats(picks) を返すと、基盤がまだの CPU に選ばせる
  */
 export const pendingSeats = (picks: readonly unknown[]): number[] =>
   picks.map((p, i) => (p === null ? i : -1)).filter((i) => i >= 0);

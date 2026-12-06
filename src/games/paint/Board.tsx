@@ -11,7 +11,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
   const scores = scoresOf(state);
   const can = myPlayer !== null ? choices(state, myPlayer) : [];
 
-  /** 陣地のさかいめに線を引く（となりと持ち主がちがう辺） */
+  /** 陣地のさかいめに線を引く（隣と持ち主が違う辺） */
   const edges = (i: number): string => {
     const o = owner[i];
     if (o < 0) return "none";
@@ -62,7 +62,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
               style={{ background: p.color }}
               disabled={!ok}
               onClick={() => ok && onAction({ type: "paint", color: c })}
-              aria-label={`${p.name}にぬる` + (by >= 0 ? `（${playerLabels[by]}の色なのでえらべません）` : ok ? `（${gainOf(state, myPlayer!, c)}マス広がる）` : "")}
+              aria-label={`${p.name}にぬる` + (by >= 0 ? `（${playerLabels[by]}の色なので選べません）` : ok ? `（${gainOf(state, myPlayer!, c)}マス広がる）` : "")}
             >
               {by >= 0 ? <span className={`pt-taken seat-c${by}`}>{[...(playerLabels[by] ?? "")][0]}</span> : ok ? <span className="pt-gain">+{gainOf(state, myPlayer!, c)}</span> : null}
             </button>
@@ -75,7 +75,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
         turn={turn}
         scores={scores}
         unit="マス"
-        hint="色をえらぶと、陣地がその色になって広がるよ"
+        hint="色を選ぶと、陣地がその色になって広がるよ"
         canResign={!disabled && !state.over}
         onResign={() => myPlayer !== null && onResign(myPlayer)}
       />

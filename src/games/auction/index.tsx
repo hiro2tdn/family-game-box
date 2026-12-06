@@ -2,10 +2,10 @@ import { roundsGame } from "../../platform/ui/RoundsBoard";
 import { rules } from "./rules";
 
 export const auction = roundsGame(rules, {
-  label: (p) => `${p}まい`,
+  label: (p) => `${p}枚`,
   columns: 5,
-  hint: () => "出すコインの数をえらんでね",
-  notes: (s) => s.extra.coins.map((c, i) => `コイン${c}${s.picks[i] !== null && s.round < s.rounds ? "・えらんだ" : ""}`),
+  hint: () => "出すコインの数を選んでね",
+  notes: (s) => s.extra.coins.map((c, i) => `コイン${c}${s.picks[i] !== null && s.round < s.rounds ? "・選んだ" : ""}`),
   extra: (s) =>
     s.round < s.rounds ? (
       <div className="kit-table-area">

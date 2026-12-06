@@ -18,20 +18,20 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
       turn={turn}
       scores={state.stars}
       unit="★"
-      hint={`取りたいところまでのおかしをタップ（1〜${MAX_TAKE}こ）`}
+      hint={`取りたいところまでのおかしをタップ（1〜${MAX_TAKE}個）`}
       canResign={!disabled && !over}
       onResign={() => myPlayer !== null && onResign(myPlayer)}
     >
       <p className="kit-msg">
-        {last ? `${playerLabels[last.seat]}が ${last.take}こ取りました${last.star ? "。最後の1こで星ゲット！" : ""}` : "最後の1こを取ると星がもらえるよ"}
+        {last ? `${playerLabels[last.seat]}が ${last.take}個取りました${last.star ? "。最後の1個で星ゲット！" : ""}` : "最後の1個を取ると星がもらえるよ"}
       </p>
       <div className="nim-piles">
         {state.piles.map((n, pile) => (
           <div key={pile} className={"nim-pile" + (last?.pile === pile ? " is-last" : "")}>
-            <span className="nim-count">{n === 0 ? "★" : `${n}こ`}</span>
+            <span className="nim-count">{n === 0 ? "★" : `${n}個`}</span>
             <div className="nim-stack">
               {Array.from({ length: n }, (_, k) => {
-                // k = 0 がいちばん上。上から k+1 こ取る
+                // k = 0 が一番上。上から k+1 こ取る
                 const can = myTurn && k < MAX_TAKE;
                 return (
                   <button
@@ -41,7 +41,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
                     style={{ "--candy": CANDY[pile % CANDY.length] } as React.CSSProperties}
                     disabled={!can}
                     onClick={() => onAction({ type: "take", pile, n: k + 1 })}
-                    aria-label={`${pile + 1}番目の山から${k + 1}こ取る`}
+                    aria-label={`${pile + 1}番目の山から${k + 1}個取る`}
                   />
                 );
               })}

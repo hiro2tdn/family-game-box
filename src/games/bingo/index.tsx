@@ -16,7 +16,7 @@ function Card({ nums, called, size }: { nums: number[]; called: number[]; size: 
 export const bingo = roundsGame(rules, {
   label: (p) => String(p),
   columns: 7,
-  hint: () => "よぶ数をえらんでね",
+  hint: () => "よぶ数を選んでね",
   extra: (s, me) => (
     <div className="kit-row" style={{ alignItems: "flex-start", gap: 10 }}>
       {me !== null && (

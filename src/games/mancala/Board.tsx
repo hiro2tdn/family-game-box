@@ -14,13 +14,13 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
       myPlayer={myPlayer}
       turn={turn}
       scores={storesOf(state)}
-      unit="こ"
-      hint="たねをまく穴をえらんでね"
+      unit="個"
+      hint="たねをまく穴を選んでね"
       canResign={!disabled && !state.over}
       onResign={() => myPlayer !== null && onResign(myPlayer)}
     >
       <p className="kit-msg" aria-live="polite">
-        {last ? `${playerLabels[last.seat]}がまきました${last.captured ? `。${last.captured}こ取った！` : ""}${last.again ? "。倉に入ったのでもう1回！" : ""}` : "たねは 上の行 → 下の行 → また上 と進みます"}
+        {last ? `${playerLabels[last.seat]}がまきました${last.captured ? `。${last.captured}個取った！` : ""}${last.again ? "。倉に入ったのでもう1回！" : ""}` : "たねは 上の行 → 下の行 → また上 と進みます"}
       </p>
       <div className="mc-ring">
         {Array.from({ length: state.players }, (_, seat) => (
@@ -37,14 +37,14 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
                   className={"mc-pit" + (can ? " can" : "") + (last?.end === cell ? " is-end" : "") + (last?.from === cell ? " is-from" : "")}
                   disabled={!can}
                   onClick={() => onAction({ type: "sow", pit: i })}
-                  aria-label={`${playerLabels[seat]}の穴 ${n}こ`}
+                  aria-label={`${playerLabels[seat]}の穴 ${n}個`}
                 >
                   <Seeds n={n} />
                   <span className="mc-n">{n}</span>
                 </button>
               );
             })}
-            <span className={"mc-store" + (last?.end === storeOf(seat) ? " is-end" : "")} aria-label={`${playerLabels[seat]}の倉 ${state.cells[storeOf(seat)]}こ`}>
+            <span className={"mc-store" + (last?.end === storeOf(seat) ? " is-end" : "")} aria-label={`${playerLabels[seat]}の倉 ${state.cells[storeOf(seat)]}個`}>
               {state.cells[storeOf(seat)]}
             </span>
           </div>

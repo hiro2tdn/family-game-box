@@ -5,7 +5,7 @@ import type { BoxesAction, BoxesOptions, BoxesSize, BoxesState, Grid } from "./t
 import { SEAT_NAMES } from "../../platform/kit/party";
 export { SEAT_NAMES };
 
-/** 盤の大きさごとの、はこの並び（どれも縦長） */
+/** 盤の大きさごとの、箱の並び（どれも縦長） */
 export const GRIDS: Record<BoxesSize, Grid> = {
   small: { cols: 3, rows: 4 },
   medium: { cols: 4, rows: 6 },
@@ -13,12 +13,12 @@ export const GRIDS: Record<BoxesSize, Grid> = {
 };
 export const SIZES = Object.keys(GRIDS) as BoxesSize[];
 
-/** よこ線の数 */
+/** 横線の数 */
 export const hCount = (g: Grid) => (g.rows + 1) * g.cols;
-/** 線の数（よこ＋たて） */
+/** 線の数（横＋縦） */
 export const lineCount = (g: Grid) => hCount(g) + g.rows * (g.cols + 1);
 
-/** 線の形：よこ線なら h、たて線なら v と、行・列 */
+/** 線の形：横線なら h、縦線なら v と、行・列 */
 export function lineAt(g: Grid, line: number): { dir: "h" | "v"; r: number; c: number } {
   const H = hCount(g);
   if (line < H) return { dir: "h", r: Math.floor(line / g.cols), c: line % g.cols };
@@ -29,7 +29,7 @@ export function lineAt(g: Grid, line: number): { dir: "h" | "v"; r: number; c: n
 export const hLine = (g: Grid, r: number, c: number) => r * g.cols + c;
 export const vLine = (g: Grid, r: number, c: number) => hCount(g) + r * (g.cols + 1) + c;
 
-/** はこの4辺の線の番号（上・下・左・右） */
+/** 箱の4辺の線の番号（上・下・左・右） */
 export function sidesOf(g: Grid, box: number): number[] {
   const r = Math.floor(box / g.cols);
   const c = box % g.cols;
@@ -50,7 +50,7 @@ export function boxesOf(g: Grid, line: number): number[] {
   return list;
 }
 
-/** はこの、引いてある辺の数 */
+/** 箱の、引いてある辺の数 */
 export function sideCount(g: Grid, lines: readonly number[], box: number): number {
   return sidesOf(g, box).filter((l) => lines[l] >= 0).length;
 }
@@ -93,14 +93,14 @@ export function applyAction(state: BoxesState, action: BoxesAction, player: numb
       made.push(b);
     }
   }
-  // はこを取ったら、もう一度同じ人の番
+  // 箱を取ったら、もう一度同じ人の番
   const turn = made.length > 0 ? player : (player + 1) % state.players;
   return { ok: true, state: { ...state, lines, boxes, turn, last: { line, player, made } } };
 }
 
 export const isOver = (state: BoxesState) => state.boxes.every((b) => b >= 0);
 
-/** 席ごとのはこの数 */
+/** 席ごとの箱の数 */
 export function scoresOf(state: BoxesState): number[] {
   const s = Array(state.players).fill(0);
   for (const b of state.boxes) if (b >= 0) s[b]++;
@@ -113,5 +113,5 @@ export function getTurn(state: BoxesState): number {
 
 export function getResult(state: BoxesState): GameResult | null {
   if (!isOver(state)) return null;
-  return rankResult(scoresOf(state), (i) => state.names[i] || SEAT_NAMES[i], "こ", `はこの数（全部で${state.boxes.length}こ）`);
+  return rankResult(scoresOf(state), (i) => state.names[i] || SEAT_NAMES[i], "個", `箱の数（全部で${state.boxes.length}個）`);
 }

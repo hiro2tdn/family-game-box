@@ -6,14 +6,14 @@ import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
 
 /**
- * カードゴルフ：1人6枚（2だん×3れつ）のうら向きのカードを、ひいたカードと入れかえて点を小さくしていく。
+ * カードゴルフ：1人6枚（2段×3れつ）の裏向きのカードを、引いたカードと入れかえて点を小さくしていく。
  * 同じれつの上下が同じ数なら、そのれつは0点。13は0点。点の合計が少ない人の勝ち
  */
 export const RANKS = 13;
 export const SLOTS = 6;
 export const card = (id: number) => cardOf(id, RANKS);
 export const valueOf = (id: number) => (card(id).rank === 13 ? 0 : card(id).rank);
-/** 長くなりすぎないよう、1人この回数の番でおわり */
+/** 長くなりすぎないよう、1人この回数の番で終わり */
 export const MAX_TURNS = 12;
 
 export interface GolfState extends PartyBase {
@@ -22,7 +22,7 @@ export interface GolfState extends PartyBase {
   grids: number[][];
   up: boolean[][];
   turn: number;
-  /** ひいたカード（ひく前は null）と、どこからひいたか */
+  /** 引いたカード（引く前は null）と、どこから引いたか */
   drawn: { id: number; from: "pile" | "discard" } | null;
   /** 全部表になった人（その人の番がもう一度来たらおわり） */
   closer: number;
@@ -32,7 +32,7 @@ export interface GolfState extends PartyBase {
 }
 export type GolfAction = { type: "draw"; from: "pile" | "discard" } | { type: "swap"; pos: number } | { type: "toss"; flip: number };
 
-/** 点（れつの上下が同じ数なら0。うら向きも数える） */
+/** 点（れつの上下が同じ数なら0。裏向きも数える） */
 export function scoreOf(grid: number[]): number {
   let t = 0;
   for (let c = 0; c < 3; c++) {
@@ -42,7 +42,7 @@ export function scoreOf(grid: number[]): number {
   }
   return t;
 }
-/** 見えている分だけの点（うら向きは数えない） */
+/** 見えている分だけの点（裏向きは数えない） */
 export function shownScore(grid: number[], up: boolean[]): number {
   let t = 0;
   for (let c = 0; c < 3; c++) {
@@ -65,13 +65,13 @@ export const rules = defineRules<GolfState, GolfAction, Record<string, never>>({
   id: "cardgolf",
   name: "カードゴルフ",
   category: "cards",
-  description: "うら向きの6枚を、ひいたカードと入れかえて点を小さくしていく。点の合計が少ない人の勝ち",
+  description: "裏向きの6枚を、引いたカードと入れかえて点を小さくしていく。点の合計が少ない人の勝ち",
   howToPlay: [
-    "1人6枚（2だん×3れつ）をうら向きにならべ、2枚だけ表にしてはじめます。カードの数が点で、13は0点です。",
-    "自分の番に、山（うら）かすて札（表）から1枚ひきます。ひいたカードは、自分のカード1枚と入れかえます（入れかえたカードはすて札へ）。",
-    "山からひいたカードがいらないときは、すてて、自分のうら向きのカードを1枚表にします。",
+    "1人6枚（2段×3れつ）を裏向きに並べ、2枚だけ表にしてはじめます。カードの数が点で、13は0点です。",
+    "自分の番に、山（うら）かすて札（表）から1枚ひきます。引いたカードは、自分のカード1枚と入れかえます（入れかえたカードは捨て札へ）。",
+    "山から引いたカードがいらないときは、捨てて、自分の裏向きのカードを1枚表にします。",
     "同じれつの上と下が同じ数なら、そのれつは0点になります。",
-    "だれかのカードが全部表になったら、ほかの人はあと1回ずつでおわり。全部表にして、点の合計が少ない人の勝ちです。",
+    "だれかのカードが全部表になったら、ほかの人はあと1回ずつで終わり。全部表にして、点の合計が少ない人の勝ちです。",
     PARTY_HOWTO,
   ],
   ...partyRules(),
@@ -99,7 +99,7 @@ export const rules = defineRules<GolfState, GolfAction, Record<string, never>>({
       if (a.from === "pile") {
         let pile = [...s.pile];
         let discard = [...s.discard];
-        // 山がなくなったら、すて札（いちばん上をのこす）を山にもどす
+        // 山がなくなったら、捨て札（一番上を残す）を山に戻す
         if (!pile.length) {
           pile = discard.slice(0, -1).reverse();
           discard = discard.slice(-1);
@@ -118,17 +118,17 @@ export const rules = defineRules<GolfState, GolfAction, Record<string, never>>({
       return { ok: true, state: endTurn({ ...s, grids, up, discard: [...s.discard, old] }, player, `${card(s.drawn.id).rank} と入れかえ`) };
     }
     if (a?.type === "toss") {
-      if (!s.drawn || s.drawn.from !== "pile") return { ok: false, reason: "すて札からひいたカードは、入れかえてね" };
+      if (!s.drawn || s.drawn.from !== "pile") return { ok: false, reason: "捨て札から引いたカードは、入れかえてね" };
       const hidden = s.up[player].map((x, k) => (x ? -1 : k)).filter((k) => k >= 0);
-      if (hidden.length ? !hidden.includes(a.flip) : a.flip !== -1) return { ok: false, reason: "うら向きのカードをえらんでね" };
+      if (hidden.length ? !hidden.includes(a.flip) : a.flip !== -1) return { ok: false, reason: "裏向きのカードを選んでね" };
       const up = s.up.map((u, i) => (i === player ? u.map((x, k) => (k === a.flip ? true : x)) : u));
-      return { ok: true, state: endTurn({ ...s, up, discard: [...s.discard, s.drawn.id] }, player, `${card(s.drawn.id).rank} をすてた`) };
+      return { ok: true, state: endTurn({ ...s, up, discard: [...s.discard, s.drawn.id] }, player, `${card(s.drawn.id).rank} を捨てた`) };
     }
     return { ok: false, reason: "その操作はできません" };
   },
   getTurn: (s) => (s.over ? -1 : s.turn),
   getResult: (s) => (s.over ? rankResult(s.grids.map(scoreOf), (i) => labelOf(s.names, i), "点", "カードの点の合計", true) : null),
-  // CPU：入れかえたあとの点（うら向きは 6 点とみる）がいちばん小さくなるところへ
+  // CPU：入れかえたあとの点（裏向きは 6 点とみる）が一番小さくなるところへ
   cpuAction: (s, p, seed) => {
     const rand = seededRandom(seed);
     const guess = (grid: number[], up: boolean[]) => {

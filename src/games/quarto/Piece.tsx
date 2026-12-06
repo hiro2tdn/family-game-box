@@ -1,4 +1,4 @@
-/** とくちょうならべのこま（番号の4つのビットで見た目が決まる） */
+/** 特徴並べのコマ（番号の4つのビットで見た目が決まる） */
 export function QuartoPiece({ id, size = 40 }: { id: number; size?: number }) {
   const color = id & 1 ? "#3f7fc8" : "#d4463c";
   const tall = (id & 2) !== 0;

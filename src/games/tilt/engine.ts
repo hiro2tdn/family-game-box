@@ -11,18 +11,18 @@ export const HEIGHT = 1.5;
 export const LAPS = 3;
 export const BALL_R = 0.028;
 /**
- * 地面ごとの動き。accel：いっぱいに傾けたときの加速、friction：ころがる抵抗（1秒あたりに減る速さの割合）、
- * cap：傾けて出せるいちばんの速さ、decay：cap より速いとき（ダッシュのあとなど）に1秒あたりに減る割合
+ * 地面ごとの動き。accel：いっぱいに傾けたときの加速、friction：転がる抵抗（1秒あたりに減る速さの割合）、
+ * cap：傾けて出せる一番の速さ、decay：cap より速いとき（ダッシュのあとなど）に1秒あたりに減る割合
  */
 export const SURFACES = {
   /** 道 */
   road: { accel: 1.5, friction: 0.8, cap: 0.9, decay: 1.5 },
-  /** 草むら（道のまわり）。とてもおそい */
+  /** 草むら（道の周り）。とても遅い */
   grass: { accel: 1.2, friction: 5, cap: 0.12, decay: 8 },
   /** 氷。つるつるで、ほとんど止まらず曲がれない（入ったときの向きのまますべっていく） */
   ice: { accel: 0.15, friction: 0, cap: 1.4, decay: 0.05 },
 } as const;
-/** うんち・かみなりでおそくなっているときは、出せる速さがこの割合になる */
+/** うんち・かみなりで遅くなっているときは、出せる速さがこの割合になる */
 export const SLOW_FACTOR = 0.35;
 /** ダッシュ板の大きさ（半径）と、乗ったとき・アイテムのダッシュを使ったときの速さ */
 export const BOOST_R = 0.035;
@@ -33,7 +33,7 @@ export const BUMPER_BOUNCE = 1;
 /** アイテムの箱の大きさ（半径）。取ってからまた出てくるまで（ミリ秒） */
 export const ITEM_R = 0.03;
 export const ITEM_RESPAWN_MS = 3000;
-/** うんちの大きさ（半径）、当たったらおそくなる時間、かみなりでおそくなる時間（ミリ秒） */
+/** うんちの大きさ（半径）、当たったらおそくなる時間、かみなりで遅くなる時間（ミリ秒） */
 export const MUD_R = 0.035;
 export const MUD_SLOW_MS = 1500;
 export const THUNDER_SLOW_MS = 4000;
@@ -45,13 +45,13 @@ export const EDGE_BOUNCE = 0.4;
 export const GRASS_BAND = 0.045;
 /** 何度傾けたら「いっぱい」か */
 export const FULL_TILT_DEG = 25;
-/** 道のまん中の線の点の間隔 */
+/** 道の真ん中の線の点の間隔 */
 const STEP = 0.01;
 
 /**
- * 決まったコース。道の形（まん中の線が通る点。ぐるっと一周する順に）と、そのコースだけのギミック。
+ * 決まったコース。道の形（真ん中の線が通る点。ぐるっと一周する順に）と、そのコースだけのギミック。
  * 場所は「スタート・ゴールの線から道のりで何割の所か」（0〜1）で書く。
- * bumpers の side は道のまん中からのずれ（道幅の何割か。マイナスは左）
+ * bumpers の side は道の真ん中からのずれ（道幅の何割か。マイナスは左）
  */
 export interface CourseSpec {
   id: CourseId;
@@ -91,7 +91,7 @@ export const COURSES: CourseSpec[] = [
   },
   {
     id: "lake",
-    label: "こおりの湖",
+    label: "氷の湖",
     note: "つるつるの氷で、曲がれずにすべる",
     width: 0.17,
     points: [
@@ -181,7 +181,7 @@ export function makeCourse(id: CourseId): Course {
 }
 const courseCache = new Map<CourseId, Course>();
 
-/** 道の上で、2点のあいだの道のりの点の数（ひとまわりなので、近い方の向きで数える） */
+/** 道の上で、2点の間の道のりの点の数（ひとまわりなので、近い方の向きで数える） */
 function along(c: Course, i: number, j: number): number {
   const n = c.path.length - 1;
   const d = Math.abs(i - j) % n;
@@ -189,7 +189,7 @@ function along(c: Course, i: number, j: number): number {
 }
 
 /**
- * 道のとなり合わない所どうしが、十分はなれているか（道がくっついたり、草むらの帯どうしがつながって突っ切れたりしない）。
+ * 道の隣合わない所どうしが、十分はなれているか（道がくっついたり、草むらの帯どうしがつながって突っ切れたりしない）。
  * 道のりで道幅の3倍より遠い2点は、道幅＋草むらの帯2本分＋0.02 よりはなれていること
  */
 export function separated(c: Course): boolean {
@@ -225,7 +225,7 @@ function smoothLoop(pts: Point[], per: number): Point[] {
   return out;
 }
 
-/** 線を、ほぼ等間隔（STEP）の点にならべ直す（最後の点は最初の点にそろえる） */
+/** 線を、ほぼ等間隔（STEP）の点に並べ直す（最後の点は最初の点にそろえる） */
 function resampleLoop(line: Point[]): Point[] {
   const out = [{ ...line[0] }];
   let left = STEP;
@@ -249,17 +249,17 @@ function resampleLoop(line: Point[]): Point[] {
 
 /**
  * ひとまわりの道を作る。決まった点をなめらかにつなぎ、コースいっぱいに広げ、
- * いちばん下の点をスタート・ゴールにする（右へ進む向き）
+ * 一番下の点をスタート・ゴールにする（右へ進む向き）
  */
 function buildTrack(spec: CourseSpec): Course {
   let line = smoothLoop(spec.points, 40);
-  // コースいっぱいに広げる（道と草むらがはみ出さないように、まわりに余白をとる）
+  // コースいっぱいに広げる（道と草むらがはみ出さないように、周りに余白を取る）
   const m = spec.width / 2 + GRASS_BAND + 0.01;
   const xs = line.map((p) => p.x);
   const ys = line.map((p) => p.y);
   const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
   line = line.map((p) => ({ x: m + ((p.x - x0) / (x1 - x0)) * (1 - 2 * m), y: m + ((p.y - y0) / (y1 - y0)) * (HEIGHT - 2 * m) }));
-  // いちばん下の点からはじめ、右へ進む向き（画面で左回り）にする
+  // 一番下の点から始め、右へ進む向き（画面で左回り）にする
   line.pop();
   let k = 0;
   line.forEach((p, i) => {
@@ -287,7 +287,7 @@ function placeGimmicks(c: Course, spec: CourseSpec): Pick<Course, "boosts" | "ic
     const t = tangent(i);
     return { x: r4(c.path[i].x - t.y * off), y: r4(c.path[i].y + t.x * off) };
   };
-  // アイテムの箱は、道幅いっぱいに2つならべる
+  // アイテムの箱は、道幅いっぱいに2つ並べる
   const itemBoxes = spec.items.flatMap((f) => [side(at(f), c.width * 0.22), side(at(f), -c.width * 0.22)]);
   const ice = (spec.ice ?? []).map(([a, b]) => ({ from: at(a), to: at(b) }));
   const boosts: Boost[] = (spec.boosts ?? []).map((f) => {
@@ -303,7 +303,7 @@ function placeGimmicks(c: Course, spec: CourseSpec): Pick<Course, "boosts" | "ic
 // 道と地面
 // ---------------------------------------------------------------------------
 
-/** 道のまん中の線でいちばん近い点（何番めか）と、そこまでの距離 */
+/** 道の真ん中の線で一番近い点（何番めか）と、そこまでの距離 */
 export function nearest(c: Course, p: Point): { index: number; dist: number; at: Point } {
   let best = { index: 0, dist: Infinity, at: c.path[0] };
   for (let i = 0; i < c.path.length - 1; i++) {
@@ -341,7 +341,7 @@ export function surfaceAt(c: Course, p: Point): keyof typeof SURFACES {
 // ---------------------------------------------------------------------------
 
 /**
- * 周回のようす。lap：まわり終えた数、cp：この周で通った見はり所の数（道のりの 1/4・2/4・3/4 の3か所）。
+ * 周回のようす。lap：周り終えた数、cp：この周で通った見はり所の数（道のりの 1/4・2/4・3/4 の3か所）。
  * 見はり所を順に通ってからスタート・ゴールの線をこえると1周（逆まわりでは数えない）
  */
 export interface LapState {
@@ -359,7 +359,7 @@ export function lapStep(c: Course, s: LapState, index: number): LapState {
   const n = c.path.length - 1;
   const f = index / n;
   let { lap, cp } = s;
-  // 次の見はり所（1/4・2/4・3/4）を通ったか。見はり所から少し先までのあいだにいれば通ったことにする
+  // 次の見はり所（1/4・2/4・3/4）を通ったか。見はり所から少し先までの間にいれば通ったことにする
   if (cp < 3 && f >= (cp + 1) / 4 && f < (cp + 1) / 4 + 0.12) cp++;
   // 3か所通ったあとでスタート・ゴールの線をこえたら1周
   if (cp === 3 && f < 0.1) {
@@ -404,7 +404,7 @@ export function stepBall(c: Course, b: Ball, tilt: Point, dt: number, slow = fal
   const keep = Math.max(0, 1 - f.friction * dt);
   vx *= keep;
   vy *= keep;
-  // 傾けて出せるのは cap まで。それより速かったとき（ダッシュのあとなど）は、少しずつ cap までおそくなる
+  // 傾けて出せるのは cap まで。それより速かったとき（ダッシュのあとなど）は、少しずつ cap まで遅くなる
   const sp = Math.hypot(vx, vy);
   const allowed = Math.max(cap, Math.hypot(b.vx, b.vy) * (1 - f.decay * dt));
   if (sp > allowed) {
@@ -472,11 +472,11 @@ export function dash(c: Course, b: Ball): Ball {
   return { ...b, vx: (dx / l) * BOOST_SPEED, vy: (dy / l) * BOOST_SPEED };
 }
 
-/** うんちを落としたボールと、うんちとのすきま（ボールのすぐうしろに、少しだけはなして置く） */
+/** うんちを落としたボールと、うんちとのすきま（ボールのすぐ後ろに、少しだけはなして置く） */
 export const MUD_GAP = 0.005;
 
 /**
- * うんちを落とす場所：ボールのすぐうしろ（今進んでいる向きの反対。止まっていれば道の進む向きの反対）。
+ * うんちを落とす場所：ボールのすぐ後ろ（今進んでいる向きの反対。止まっていれば道の進む向きの反対）。
  * ボールの中心から ballR + MUD_R + MUD_GAP はなす。森の中（ボールが入れない所）には置かない
  */
 export function mudSpot(c: Course, b: Point & { vx?: number; vy?: number }): Point {
@@ -494,14 +494,14 @@ export function mudSpot(c: Course, b: Point & { vx?: number; vy?: number }): Poi
   }
   const back = c.ballR + MUD_R + MUD_GAP;
   let spot = { x: b.x - (dx / l) * back, y: b.y - (dy / l) * back };
-  // 森の中なら、ボールが入れる所（草むらのふち）までもどす
+  // 森の中なら、ボールが入れる所（草むらのふち）まで戻す
   const near = roadNear(c, spot);
   const keepAt = c.width / 2 + GRASS_BAND;
   if (near.edge > GRASS_BAND) spot = { x: near.at.x + near.out.x * keepAt, y: near.at.y + near.out.y * keepAt };
   return { x: r4(spot.x), y: r4(spot.y) };
 }
 
-/** アイテムの箱から出るアイテム。前の人ほどダッシュとうんち、うしろの人ほどかみなりが出やすい（r：0〜1の乱数、rank：0 が1位、players：人数） */
+/** アイテムの箱から出るアイテム。前の人ほどダッシュとうんち、後ろの人ほどかみなりが出やすい（r：0〜1の乱数、rank：0 が1位、players：人数） */
 export function rollItem(r: number, rank: number, players: number): ItemKind {
   if (players <= 1) return r < 0.6 ? "dash" : "mud";
   const behind = rank / (players - 1); // 0（1位）〜1（最下位）

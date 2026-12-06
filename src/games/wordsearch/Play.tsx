@@ -47,7 +47,7 @@ export function Play({ seed, onDone }: ChallengePlayProps) {
         })}
         onCell={tap}
       />
-      <p className="kit-sub">{first === null ? "さいしょの文字をタッチ" : "さいごの文字をタッチ"}</p>
+      <p className="kit-sub">{first === null ? "最初の文字をタッチ" : "最後の文字をタッチ"}</p>
     </>
   );
 }

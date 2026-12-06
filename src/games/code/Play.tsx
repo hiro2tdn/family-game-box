@@ -45,7 +45,7 @@ export function Play({ seed, onDone }: ChallengePlayProps) {
       </div>
       {done ? (
         <div className="kit-row">
-          <span className="kit-lead">{rows[rows.length - 1]?.exact === PEGS ? "当たり！" : "こたえ"}</span>
+          <span className="kit-lead">{rows[rows.length - 1]?.exact === PEGS ? "当たり！" : "答え"}</span>
           {code.map((c, j) => <Peg key={j} c={c} />)}
         </div>
       ) : (

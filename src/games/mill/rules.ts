@@ -4,9 +4,9 @@ import { seededRandom } from "../../platform/random";
 import { defineRules } from "../../platform/types";
 
 /**
- * ならべてとる（ナイン・メンズ・モリス）：線でつながった24の点に、こまを9こずつおいていく。
- * 線の上に自分のこまを3つならべたら、相手のこまを1つ取れる。おき終わったら、となりの点へ動かす。
- * 相手のこまを2こにするか、動けなくした人の勝ち
+ * 並べて取る（ナイン・メンズ・モリス）：線でつながった24の点に、コマを9個ずつ置いていく。
+ * 線の上に自分のコマを3つ並べたら、相手のコマを1つ取れる。おき終わったら、隣の点へ動かす。
+ * 相手のコマを2個にするか、動けなくした人の勝ち
  */
 export const HAND = 9;
 export const MAX_MOVES = 200;
@@ -20,7 +20,7 @@ export const MILLS = [
   [0, 1, 2], [3, 4, 5], [6, 7, 8], [9, 10, 11], [12, 13, 14], [15, 16, 17], [18, 19, 20], [21, 22, 23],
   [0, 9, 21], [3, 10, 18], [6, 11, 15], [1, 4, 7], [16, 19, 22], [8, 12, 17], [5, 13, 20], [2, 14, 23],
 ];
-/** となりの点（ならびの中でとなりあう点） */
+/** 隣の点（並びの中で隣あう点） */
 export const ADJ: number[][] = POINTS.map((_, i) => {
   const set = new Set<number>();
   for (const m of MILLS) {
@@ -33,11 +33,11 @@ export const ADJ: number[][] = POINTS.map((_, i) => {
 });
 
 export interface MillState extends DuoBase {
-  /** 点ごとのこま（席。なければ -1） */
+  /** 点ごとのコマ（席。なければ -1） */
   board: number[];
   hand: number[];
   turn: number;
-  /** ならべたので、相手のこまを取るところ */
+  /** 並べたので、相手のコマを取るところ */
   removing: boolean;
   moves: number;
   last: { from: number | null; to: number | null; removed: number | null } | null;
@@ -48,10 +48,10 @@ export type MillAction = { type: "place"; to: number } | { type: "move"; from: n
 export const onBoard = (s: MillState, seat: number) => s.board.filter((p) => p === seat).length;
 const total = (s: MillState, seat: number) => onBoard(s, seat) + s.hand[seat];
 const inMill = (board: number[], i: number) => MILLS.some((m) => m.includes(i) && m.every((j) => board[j] === board[i]));
-/** こまが3こだけになったら、どこへでもとべる */
+/** コマが3こだけになったら、どこへでもとべる */
 export const canFly = (s: MillState, seat: number) => s.hand[seat] === 0 && onBoard(s, seat) === 3;
 
-/** 取れる相手のこま（ならびの中のこまは、ほかに取れるこまがないときだけ） */
+/** 取れる相手のコマ（並びの中のコマは、ほかに取れるコマがないときだけ） */
 export function removable(s: MillState, seat: number): number[] {
   const foe = s.board.flatMap((p, i) => (p === other(seat) ? [i] : []));
   const free = foe.filter((i) => !inMill(s.board, i));
@@ -103,7 +103,7 @@ function evaluate(s: MillState, me: number): number {
   if (s.winner === -1) return 0;
   let v = (total(s, me) - total(s, other(me))) * 100;
   if (s.removing) v += s.turn === me ? 90 : -90;
-  // あと1つでならぶ線
+  // あと1つで並ぶ線
   for (const m of MILLS) {
     const mine = m.filter((i) => s.board[i] === me).length;
     const theirs = m.filter((i) => s.board[i] === other(me)).length;
@@ -115,14 +115,14 @@ function evaluate(s: MillState, me: number): number {
 
 export const rules = defineRules<MillState, MillAction, Record<string, never>>({
   id: "mill",
-  name: "ならべてとる",
+  name: "並べて取る",
   ...duoRules(),
-  description: "こまを点において、線の上に3つならべたら相手のこまを1つ取る。相手のこまを2こにした人の勝ち",
+  description: "コマを点に置いて、線の上に3つ並べたら相手のコマを1つ取る。相手のコマを2個にした人の勝ち",
   howToPlay: [
-    `はじめは手もちのこま${HAND}こを、1こずつ空いている点におきます。`,
-    "線の上に自分のこまを3つならべたら、相手のこまを1つ取れます（3つならんでいるこまは、ほかに取れるこまがないときだけ取れます）。",
-    "手もちがなくなったら、自分のこまを線でつながったとなりの点へ動かします。こまが3こになったら、どの点へもとべます。",
-    `相手のこまを2こにするか、動けなくした人の勝ち。${MAX_MOVES}手で決まらなければ、こまの多い人の勝ちです。`,
+    `最初は手持ちのコマ${HAND}個を、1個ずつ空いている点におきます。`,
+    "線の上に自分のコマを3つ並べたら、相手のコマを1つ取れます（3つ並んでいるコマは、ほかに取れるコマがないときだけ取れます）。",
+    "手持ちがなくなったら、自分のコマを線でつながったとなりの点へ動かします。コマが3個になったら、どの点へもとべます。",
+    `相手のコマを2個にするか、動けなくした人の勝ち。${MAX_MOVES}手で決まらなければ、コマの多い人の勝ちです。`,
     DUO_HOWTO,
   ],
   defaultOptions: {},
@@ -144,7 +144,7 @@ export const rules = defineRules<MillState, MillAction, Record<string, never>>({
     const same = (m: MillAction) =>
       m.type === a.type && (m.type === "remove" ? m.at === (a as typeof m).at : m.type === "place" ? m.to === (a as typeof m).to : m.from === (a as typeof m).from && m.to === (a as typeof m).to);
     const m = ms.find(same);
-    if (!m) return { ok: false, reason: s.removing ? "取る相手のこまをえらんでね" : "そこにはおけません" };
+    if (!m) return { ok: false, reason: s.removing ? "取る相手のコマを選んでね" : "そこには置けません" };
     return { ok: true, state: play(s, m, player) };
   },
   getTurn: (s) => (s.winner !== null ? -1 : s.turn),
@@ -152,10 +152,10 @@ export const rules = defineRules<MillState, MillAction, Record<string, never>>({
     s.winner === null
       ? null
       : s.winner === -1
-        ? { winner: null, reason: `${MAX_MOVES}手で、こまの数が同じ` }
+        ? { winner: null, reason: `${MAX_MOVES}手で、コマの数が同じ` }
         : {
             winner: s.winner,
-            reason: s.moves >= MAX_MOVES ? "のこったこまが多い" : total(s, other(s.winner)) < 3 ? `${labelOf(s.names, s.winner)}が相手のこまを2こにした` : "相手が動けなくなった",
+            reason: s.moves >= MAX_MOVES ? "残ったコマが多い" : total(s, other(s.winner)) < 3 ? `${labelOf(s.names, s.winner)}が相手のコマを2個にした` : "相手が動けなくなった",
           },
   cpuAction: (s, p, seed) =>
     searchBest(s, p, {

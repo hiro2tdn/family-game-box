@@ -6,7 +6,7 @@ import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
 
 /**
- * あつめてカード：ほかの人に「○の数ある？」と聞いて、同じ数を4枚あつめる。
+ * 集めてカード：ほかの人に「○の数ある？」と聞いて、同じ数を4枚あつめる。
  * カードは 4マーク × 1〜10。4枚そろったら1組。組の多い人の勝ち
  */
 export const RANKS = 10;
@@ -45,7 +45,7 @@ function settle(s: GoFishState): GoFishState {
   const pile = [...s.pile];
   for (let p = 0; p < s.players; p++) if (hands[p].length === 0 && pile.length) hands[p].push(pile.pop()!);
   let next = { ...s, hands, pile };
-  // 手札がない人はとばす（みんなないときは、組がそろっているのでおわり）
+  // 手札がない人は飛ばす（みんなないときは、組がそろっているので終わり）
   for (let k = 0; k < s.players && next.hands[next.turn].length === 0; k++) next = { ...next, turn: nextSeat(next, next.turn) };
   return next;
 }
@@ -54,13 +54,13 @@ export const canAsk = (s: GoFishState, p: number) => s.hands.some((h, q) => q !=
 
 export const rules = defineRules<GoFishState, GoFishAction, Record<string, never>>({
   id: "gofish",
-  name: "あつめてカード",
+  name: "集めてカード",
   category: "cards",
   description: "ほかの人に「この数ある？」と聞いてカードをもらい、同じ数を4枚あつめる。そろえた組の多い人の勝ち",
   howToPlay: [
-    `カードは4マーク × 1〜${RANKS}。はじめに5枚ずつ配ります（2人なら7枚）。`,
-    "自分の番に、聞く人と、自分の手札にある数をえらんで「○ある？」と聞きます。",
-    "持っていたら、その数のカードを全部もらえて、もう1回聞けます。持っていなければ山から1枚ひきます。ひいたのが聞いた数なら、もう1回。",
+    `カードは4マーク × 1〜${RANKS}。最初に5枚ずつ配ります（2人なら7枚）。`,
+    "自分の番に、聞く人と、自分の手札にある数を選んで「○ある？」と聞きます。",
+    "持っていたら、その数のカードを全部もらえて、もう1回聞けます。持っていなければ山から1枚ひきます。引いたのが聞いた数なら、もう1回。",
     "同じ数が4枚そろったら1組。全部の組がそろったら終わりで、組の多い人の勝ちです。",
     PARTY_HOWTO,
   ],

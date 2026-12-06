@@ -14,7 +14,7 @@ export interface GridCell {
 }
 
 /**
- * マス目の盤（共通）。cols×rows のマスを、残りの幅と高さに収まる正方形でならべる。
+ * マス目の盤（共通）。cols×rows のマスを、残りの幅と高さに収まる正方形で並べる。
  * cell(i) でマスごとの見た目、onCell(i) で押したとき。fit は盤に使える高さ（例："70cqh"）
  */
 export function GridBoard({

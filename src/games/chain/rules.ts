@@ -6,9 +6,9 @@ import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
 
 /**
- * れんさばくはつ：あいているマスか自分のマスに、たまを1つおく。たまがとなりのマスの数と同じになると、ばくはつして
- * となりのマスに1つずつとびちり、そのマスを自分の色にする。とびちった先でもばくはつがつづく（れんさ）。
- * みんながおいたあとに、マスがなくなった人はおしまい。最後までのこった人の勝ち
+ * 連鎖爆発：空いているマスか自分のマスに、たまを1つ置く。たまが隣のマスの数と同じになると、ばくはつして
+ * 隣のマスに1つずつとびちり、そのマスを自分の色にする。とびちった先でもばくはつが続く（れんさ）。
+ * みんなが置いたあとに、マスがなくなった人はおしまい。最後まで残った人の勝ち
  */
 export const G = { cols: 5, rows: 7 };
 export const MAX_MOVES = 120;
@@ -18,7 +18,7 @@ export interface ChainState extends PartyBase {
   owner: number[];
   turn: number;
   moves: number;
-  /** 1回でもおいた人 */
+  /** 1回でも置いた人 */
   played: boolean[];
   out: boolean[];
   last: number;
@@ -31,7 +31,7 @@ export const capOf = (i: number) => neighborsOf(G, i).length;
 export const cellsOf = (s: { owner: number[] }, p: number) => s.owner.filter((o) => o === p).length;
 export const canPut = (s: ChainState, p: number, i: number) => s.owner[i] === -1 || s.owner[i] === p;
 
-/** たまをおいて、ばくはつをすすめる */
+/** たまを置いて、ばくはつを進める */
 export function put(s: ChainState, p: number, at: number): { count: number[]; owner: number[]; blasts: number } {
   const count = s.count.slice();
   const owner = s.owner.slice();
@@ -51,7 +51,7 @@ export function put(s: ChainState, p: number, at: number): { count: number[]; ow
       if (count[j] >= capOf(j)) queue.push(j);
     }
     if (count[i] >= capOf(i)) queue.push(i);
-    // みんな自分の色になったら、そこでとめる
+    // みんな自分の色になったら、そこで止める
     if (owner.every((o) => o === -1 || o === p) && blasts > 3) break;
   }
   return { count, owner, blasts };
@@ -61,13 +61,13 @@ export const isOver = (s: ChainState) => alive(s).length <= 1 || s.moves >= MAX_
 
 export const rules = defineRules<ChainState, ChainAction, Record<string, never>>({
   id: "chain",
-  name: "れんさばくはつ",
+  name: "連鎖爆発",
   category: "board",
-  description: "たまをおいて、いっぱいになったらばくはつ！ となりのマスをうばいながら、れんさでどんどん広がる",
+  description: "たまを置いて、いっぱいになったらばくはつ！ 隣のマスをうばいながら、れんさでどんどん広がる",
   howToPlay: [
-    "自分の番に、あいているマスか自分の色のマスにたまを1つおきます。",
-    "マスのたまが、そのマスのとなりの数（すみは2、へりは3、まん中は4）になると、ばくはつしてとなりに1つずつとびちり、そのマスは自分の色になります。とびちった先がいっぱいになると、またばくはつ（れんさ）。",
-    "みんなが1回ずつおいたあとで、自分の色のマスがなくなったらおしまい。最後までのこった人の勝ち。",
+    "自分の番に、空いているマスか自分の色のマスにたまを1つおきます。",
+    "マスのたまが、そのマスの隣の数（隅は2、へりは3、真ん中は4）になると、ばくはつしてとなりに1つずつとびちり、そのマスは自分の色になります。とびちった先がいっぱいになると、またばくはつ（れんさ）。",
+    "みんなが1回ずつ置いたあとで、自分の色のマスがなくなったらおしまい。最後まで残った人の勝ち。",
     PARTY_HOWTO,
   ],
   ...partyRules(),
@@ -80,7 +80,7 @@ export const rules = defineRules<ChainState, ChainAction, Record<string, never>>
   applyAction: (s, a, player) => {
     if (isOver(s)) return { ok: false, reason: "ゲームはもう終わっています" };
     if (player !== s.turn) return { ok: false, reason: "あなたの番ではありません" };
-    if (a?.type !== "put" || !Number.isInteger(a.at) || a.at < 0 || a.at >= s.owner.length || !canPut(s, player, a.at)) return { ok: false, reason: "そこにはおけません" };
+    if (a?.type !== "put" || !Number.isInteger(a.at) || a.at < 0 || a.at >= s.owner.length || !canPut(s, player, a.at)) return { ok: false, reason: "そこには置けません" };
     const r = put(s, player, a.at);
     const played = s.played.map((x, i) => x || i === player);
     const out = s.out.map((o, i) => o || (played[i] && r.owner.every((w) => w !== i)));
@@ -93,8 +93,8 @@ export const rules = defineRules<ChainState, ChainAction, Record<string, never>>
     return { ok: true, state: { ...next, turn: t } };
   },
   getTurn: (s) => (isOver(s) ? -1 : s.turn),
-  getResult: (s) => (isOver(s) ? rankResult(Array.from({ length: s.players }, (_x, p) => cellsOf(s, p)), (i) => labelOf(s.names, i), "マス", alive(s).length <= 1 ? "最後までのこった" : "マスの数") : null),
-  // CPU：おいたあとに自分のマスがいちばん多くなるところ。いっぱい手前のマスを大事に
+  getResult: (s) => (isOver(s) ? rankResult(Array.from({ length: s.players }, (_x, p) => cellsOf(s, p)), (i) => labelOf(s.names, i), "マス", alive(s).length <= 1 ? "最後まで残った" : "マスの数") : null),
+  // CPU：置いたあとに自分のマスが一番多くなるところ。いっぱい手前のマスを大事に
   cpuAction: (s, p, seed) => {
     const opts = s.owner.map((_o, i) => i).filter((i) => canPut(s, p, i));
     const at = pickBest(opts, (i) => {

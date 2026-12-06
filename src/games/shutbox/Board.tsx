@@ -14,7 +14,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
   const target = state.dice.reduce((a, b) => a + b, 0);
   const picking = myTurn && state.phase === "shut";
   const total = sel.reduce((a, b) => a + b, 0);
-  // えらべるふた：今えらんでいるものと合わせて、どれかの組み合わせに入るもの
+  // 選べるふた：今えらんでいるものと合わせて、どれかの組み合わせに入るもの
   const usable = new Set(picking ? combos(state.open, target).filter((c) => sel.every((x) => c.includes(x))).flat() : []);
   const last = state.last;
   return (
@@ -25,7 +25,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
       turn={turn}
       scores={state.scores}
       unit="点"
-      hint={state.phase === "roll" ? "サイコロをふってね" : `合計 ${target} になるように、ふたをえらんでね`}
+      hint={state.phase === "roll" ? "サイコロを振ってね" : `合計 ${target} になるように、ふたを選んでね`}
       canResign={!disabled && !over}
       onResign={() => myPlayer !== null && onResign(myPlayer)}
     >
@@ -33,7 +33,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
         {Math.min(ROUNDS, Math.floor(state.turns / state.players) + 1)} / {ROUNDS} 回め　点は少ないほどよい
       </p>
       <p className="kit-msg" aria-live="polite">
-        {last ? (last.left === 0 ? `${playerLabels[last.seat]}がぜんぶしめた！ 0点` : `${playerLabels[last.seat]}は のこり ${last.left}点 でおわり`) : `${playerLabels[state.turn] ?? ""}の番`}
+        {last ? (last.left === 0 ? `${playerLabels[last.seat]}が全部しめた！ 0点` : `${playerLabels[last.seat]}は 残り ${last.left}点 で終わり`) : `${playerLabels[state.turn] ?? ""}の番`}
       </p>
       <div className="sb-box">
         {Array.from({ length: TILES }, (_, i) => i + 1).map((t) => {
@@ -61,7 +61,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
       </div>
       {myTurn && state.phase === "roll" && (
         <button type="button" className="kit-btn is-primary is-big" onClick={() => onAction({ type: "roll" })}>
-          ふる
+          振る
         </button>
       )}
       {picking && (

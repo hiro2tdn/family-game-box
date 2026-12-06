@@ -4,13 +4,13 @@ import { seededRandom } from "../../platform/random";
 import { defineRules } from "../../platform/types";
 
 /**
- * とっぱレース（ブレイクスルー）：7×7の盤。こまは前か、ななめ前に1マス進む。ななめ前の相手のこまは取れる。
- * 1つでも相手のいちばん奥の列にたどり着いた人の勝ち
+ * 突破レース（ブレイクスルー）：7×7の盤。コマは前か、斜め前に1マス進む。斜め前の相手のコマは取れる。
+ * 1つでも相手の一番奥の列にたどり着いた人の勝ち
  */
 export const N = 7;
 
 export interface BreakState extends DuoBase {
-  /** マスごとのこま（席。なければ -1）。席0 は下から上へ、席1 は上から下へ進む */
+  /** マスごとのコマ（席。なければ -1）。席0 は下から上へ、席1 は上から下へ進む */
   board: number[];
   turn: number;
   moves: number;
@@ -67,7 +67,7 @@ function evaluate(s: BreakState, me: number): number {
     if (p < 0) return;
     const r = Math.floor(i / N);
     const adv = p === 0 ? N - 1 - r : r;
-    // こまの数と、進みぐあい（奥ほど大きく）
+    // コマの数と、進みぐあい（奥ほど大きく）
     v += (p === me ? 1 : -1) * (100 + adv * adv * 4);
   });
   return v;
@@ -75,13 +75,13 @@ function evaluate(s: BreakState, me: number): number {
 
 export const rules = defineRules<BreakState, BreakAction, Record<string, never>>({
   id: "breakthrough",
-  name: "とっぱレース",
+  name: "突破レース",
   ...duoRules(),
-  description: "こまを前に進めて、相手の陣地のいちばん奥をめざす。ななめ前の相手は取れる。先にとっぱした人の勝ち",
+  description: "コマを前に進めて、相手の陣地の一番奥をめざす。斜め前の相手は取れる。先にとっぱした人の勝ち",
   howToPlay: [
-    "自分のこまは手前の2列。自分の番に、こまを1つ、前かななめ前に1マス進めます。",
-    "ななめ前に相手のこまがいたら、取って進めます（まっすぐ前のこまは取れません）。",
-    "1つでも相手のいちばん奥の列にたどり着いたら勝ち。相手のこまをぜんぶ取っても勝ちです。",
+    "自分のコマは手前の2列。自分の番に、コマを1つ、前か斜め前に1マス進めます。",
+    "斜め前に相手のコマがいたら、取って進めます（まっすぐ前のコマは取れません）。",
+    "1つでも相手の一番奥の列にたどり着いたら勝ち。相手のコマを全部取っても勝ちです。",
     DUO_HOWTO,
   ],
   defaultOptions: {},
@@ -103,7 +103,7 @@ export const rules = defineRules<BreakState, BreakAction, Record<string, never>>
   getResult: (s) =>
     s.winner === null
       ? null
-      : { winner: s.winner, reason: countOf(s, other(s.winner)) === 0 ? `${labelOf(s.names, s.winner)}が相手のこまをぜんぶ取った` : `${labelOf(s.names, s.winner)}がとっぱした！` },
+      : { winner: s.winner, reason: countOf(s, other(s.winner)) === 0 ? `${labelOf(s.names, s.winner)}が相手のコマを全部取った` : `${labelOf(s.names, s.winner)}がとっぱした！` },
   cpuAction: (s, p, seed) =>
     searchBest(s, p, {
       moves: (st) => movesOf(st, st.turn),

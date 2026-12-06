@@ -22,12 +22,12 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
       myPlayer={myPlayer}
       turn={turn}
       scores={Array.from({ length: state.players }, (_, p) => homeCount(state, p))}
-      unit="こ"
-      hint={sel === null ? "動かすこまをえらんでね" : "行き先をえらんでね"}
+      unit="個"
+      hint={sel === null ? "動かすコマを選んでね" : "行き先を選んでね"}
       canResign={!disabled && !over}
       onResign={() => myPlayer !== null && onResign(myPlayer)}
     >
-      <p className="kit-sub">のこり {Math.max(0, Math.ceil((MAX_MOVES * state.players - state.moves) / state.players))} 回ずつ　色のついたすみが行き先</p>
+      <p className="kit-sub">残り {Math.max(0, Math.ceil((MAX_MOVES * state.players - state.moves) / state.players))} 回ずつ　色のついたすみが行き先</p>
       <GridBoard
         cols={G.cols}
         rows={G.rows}

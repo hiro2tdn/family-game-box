@@ -2,9 +2,9 @@ import { roundsGame } from "../../platform/ui/RoundsBoard";
 import { rules, SHOPS } from "./rules";
 
 export const stock = roundsGame(rules, {
-  label: (p) => (p === "sell" ? "ぜんぶ売る" : p === "wait" ? "なにもしない" : `${SHOPS[Number(String(p).slice(3))]}を買う`),
+  label: (p) => (p === "sell" ? "全部売る" : p === "wait" ? "なにもしない" : `${SHOPS[Number(String(p).slice(3))]}を買う`),
   columns: 2,
-  hint: () => "売り買いをえらんでね",
+  hint: () => "売り買いを選んでね",
   extra: (s, me) => (
     <div className="kit-panel" style={{ width: "min(100cqw, 340px)" }}>
       <table className="kit-table" style={{ width: "100%" }}>

@@ -1,8 +1,8 @@
 /**
- * 「みんなで同時にえらぶ」型のゲームの共通のルール。
- * ラウンドごとに、みんなが同時に1つえらぶ（ほかの人のえらんだものは、みんながえらぶまで見えない）。
- * みんながえらんだら resolve で点を決め、次のラウンドへ。決まった回数（または endEarly）で終わり、合計点で順位を決める。
- * ゲームは choices（えらべるもの）・resolve（点の決め方）・cpuPick（CPU のえらび方）を書くだけでよい
+ * 「みんなで同時に選ぶ」型のゲームの共通のルール。
+ * ラウンドごとに、みんなが同時に1つ選ぶ（ほかの人の選んだものは、みんなが選ぶまで見えない）。
+ * みんなが選んだら resolve で点を決め、次のラウンドへ。決まった回数（または endEarly）で終わり、合計点で順位を決める。
+ * ゲームは choices（選べるもの）・resolve（点の決め方）・cpuPick（CPU の選び方）を書くだけでよい
  */
 import { mixSeed, seededRandom } from "../random";
 import { rankResult } from "../ranking";
@@ -15,12 +15,12 @@ export interface RoundsState<X = null> extends PartyBase {
   seed: number;
   rounds: number;
   round: number;
-  /** 今のラウンドでえらんだもの（まだなら null） */
+  /** 今のラウンドで選んだもの（まだなら null） */
   picks: (Pick | null)[];
   scores: number[];
   /** ゲームごとの状態（手札・場の数など） */
   extra: X;
-  /** これまでのラウンド（えらんだもの・点・ひとこと） */
+  /** これまでのラウンド（選んだもの・点・ひとこと） */
   history: { picks: Pick[]; points: number[]; note: string }[];
 }
 
@@ -28,7 +28,7 @@ export type RoundsAction = { type: "pick"; value: Pick };
 
 export interface RoundsSpec<X = null> {
   id: string;
-  /** いちばん少ない席の数（任意。既定は2。2人だとつまらないゲームは3にする。足りない席は CPU） */
+  /** 一番少ない席の数（任意。既定は2。2人だとつまらないゲームは3にする。足りない席は CPU） */
   minSeats?: number;
   name: string;
   description: string;
@@ -38,13 +38,13 @@ export interface RoundsSpec<X = null> {
   rounds: number | ((players: number) => number);
   unit: string;
   lowerWins?: boolean;
-  /** ゲームごとの状態のはじめ（rand はシードから） */
+  /** ゲームごとの状態の最初（rand はシードから） */
   init?(players: number, rand: () => number): X;
   /** その席が今えらべるもの */
   choices(s: RoundsState<X>, seat: number): Pick[];
-  /** みんながえらんだあと：席ごとの点・新しいゲームの状態・ひとこと（例：「グーの勝ち」） */
+  /** みんなが選んだあと：席ごとの点・新しいゲームの状態・ひとこと（例：「グーの勝ち」） */
   resolve(s: RoundsState<X>, picks: Pick[], rand: () => number): { points: number[]; extra?: X; note: string };
-  /** CPU のえらび方（rand はシードから） */
+  /** CPU の選び方（rand はシードから） */
   cpuPick(s: RoundsState<X>, seat: number, rand: () => number): Pick;
   /** 決まった回数の前に終わるか（任意） */
   endEarly?(s: RoundsState<X>): boolean;
@@ -63,7 +63,7 @@ export function roundsRules<X>(spec: RoundsSpec<X>): GameRules<RoundsState<X>, R
     name: spec.name,
     description: spec.description,
     category: spec.category,
-    howToPlay: [...spec.howToPlay, "みんな同時にえらびます。ほかの人が何をえらんだかは、みんながえらび終わるまで見えません。", PARTY_HOWTO],
+    howToPlay: [...spec.howToPlay, "みんな同時に選びます。ほかの人が何を選んだかは、みんなが選び終わるまで見えません。", PARTY_HOWTO],
     ...partyRules(spec.minSeats ?? 2),
     cpuAction: (s, p, seed) => ({ type: "pick", value: spec.cpuPick(s, p, seededRandom(seed)) }),
     defaultOptions: {},
@@ -85,7 +85,7 @@ export function roundsRules<X>(spec: RoundsSpec<X>): GameRules<RoundsState<X>, R
       if (roundsOver(spec, s)) return { ok: false, reason: "ゲームはもう終わっています" };
       if (a?.type !== "pick" || (typeof a.value !== "number" && typeof a.value !== "string")) return { ok: false, reason: "その操作はできません" };
       if (s.picks[player] !== null) return { ok: false, reason: "もうえらびました" };
-      if (!spec.choices(s, player).includes(a.value)) return { ok: false, reason: "それはえらべません" };
+      if (!spec.choices(s, player).includes(a.value)) return { ok: false, reason: "それは選べません" };
       const picks = s.picks.map((x, i) => (i === player ? a.value : x));
       if (picks.some((x) => x === null)) return { ok: true, state: { ...s, picks } };
       const all = picks as Pick[];

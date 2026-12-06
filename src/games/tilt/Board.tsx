@@ -37,7 +37,7 @@ const COUNTDOWN_MS = 3000;
 const SEND_MS = 350;
 /** 指で引っぱるとき、これだけ引くと「いっぱいに傾けた」 */
 const DRAG_FULL_PX = 70;
-/** 席ごとのボールの色（基盤が席の色 --seat0〜 を、その席の人がえらんだ色にする。読めないときはこの色） */
+/** 席ごとのボールの色（基盤が席の色 --seat0〜 を、その席の人が選んだ色にする。読めないときはこの色） */
 const COLORS = ["#ec9a22", "#3f7fc8", "#d0508e", "#3a9a5c", "#8a5cc8", "#2a9fa8"];
 /** 席の色を画面の CSS（--seat0〜）から読む */
 function seatColors(el: Element | null): string[] {
@@ -96,7 +96,7 @@ function drawCourse(c: Course, w: number, h: number, mugio: HTMLImageElement | n
   };
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
-  // いちばん外は森（入れない）
+  // 一番外は森（入れない）
   ctx.fillStyle = "#2f6b3a";
   ctx.fillRect(0, 0, w, h);
   for (let i = 0; i < 160; i++) {
@@ -112,7 +112,7 @@ function drawCourse(c: Course, w: number, h: number, mugio: HTMLImageElement | n
     ctx.arc(x - r * 0.3, y - r * 0.3, r * 0.45, 0, Math.PI * 2);
     ctx.fill();
   }
-  // 道のまわりの草むら（ボールがおそくなる）
+  // 道の周りの草むら（ボールが遅くなる）
   ctx.strokeStyle = "#24502c";
   line();
   ctx.lineWidth = (c.width + GRASS_BAND * 2) * u + 3;
@@ -153,7 +153,7 @@ function drawCourse(c: Course, w: number, h: number, mugio: HTMLImageElement | n
   ctx.strokeStyle = "#ecd29e";
   ctx.lineWidth = c.width * u - 5;
   ctx.stroke();
-  // 道のまん中の点線
+  // 道の真ん中の点線
   line();
   ctx.strokeStyle = "rgba(160,115,60,0.25)";
   ctx.lineWidth = 2;
@@ -198,7 +198,7 @@ function drawCourse(c: Course, w: number, h: number, mugio: HTMLImageElement | n
       }
     }
     ctx.restore();
-    // むぎおが線のそばで待つ（コースからはみ出さないように、まわりの広い方に）
+    // むぎおが線のそばで待つ（コースからはみ出さないように、周りの広い方に）
     if (mugio?.complete && mugio.naturalWidth) {
       const ms = Math.max(26, c.width * u * 0.75);
       const off = (c.width / 2 + GRASS_BAND / 2) * u + ms * 0.15;
@@ -295,7 +295,7 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<TiltSt
   const iAmReady = state.ready[me];
 
   const wrapRef = useRef<HTMLDivElement>(null);
-  /** 席ごとの色（その席の人がえらんだ色） */
+  /** 席ごとの色（その席の人が選んだ色） */
   const colorsRef = useRef<string[]>(COLORS);
   const [, setColorsRead] = useState(false);
   useEffect(() => {
@@ -365,7 +365,7 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<TiltSt
   const boxGoneRef = useRef<number[]>([]);
   /** かみなりを受けたとき（いなずまを描く） */
   const thunderAtRef = useRef(-1e9);
-  /** いつまでおそいか（うんち・かみなり） */
+  /** いつまで遅いか（うんち・かみなり） */
   const slowUntilRef = useRef(0);
   const hitSentRef = useRef(new Set<number>());
   const [toast, setToast] = useState<{ text: string; key: number } | null>(null);
@@ -377,10 +377,10 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<TiltSt
   };
   useEffect(() => () => window.clearTimeout(toastTimer.current), []);
 
-  // 自分の記録（ゲームの難しさを調べるため。場所の知らせといっしょに送る）
+  // 自分の記録（ゲームの難しさを調べるため。場所の知らせと一緒に送る）
   const statRef = useRef({ grassMs: 0, bumps: 0, boosts: 0, items: 0 });
 
-  // 新しいゲーム（コースが変わった）ら、はじめから
+  // 新しいゲーム（コースが変わった）ら、最初から
   useEffect(() => {
     ballRef.current = { ...course.start, vx: 0, vy: 0 };
     lapRef.current = startLap();
@@ -393,7 +393,7 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<TiltSt
     go("wait");
   }, [course]);
 
-  // 全員のじゅんびがそろったら、カウントダウン
+  // 全員の準備がそろったら、カウントダウン
   useEffect(() => {
     if (!started || state.winner || phaseRef.current !== "wait") return;
     go("count");
@@ -427,7 +427,7 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<TiltSt
     progress: myProgress(),
   });
 
-  // かみなり：ほかの人が使ったら、その人より前にいる人はおそくなる
+  // かみなり：ほかの人が使ったら、その人より前にいる人は遅くなる
   const thundersSeen = useRef(state.thunders.length);
   useEffect(() => {
     const list = state.thunders;
@@ -487,7 +487,7 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<TiltSt
       ballRef.current = dash(stateRef.current.course, b);
       sound.move();
     } else if (k === "mud") {
-      // ボールのすぐうしろ（進んでいる向きの反対）に落とす
+      // ボールのすぐ後ろ（進んでいる向きの反対）に落とす
       const spot = mudSpot(stateRef.current.course, b);
       onActionRef.current({ type: "mud", x: spot.x, y: spot.y });
     } else {
@@ -561,7 +561,7 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<TiltSt
         const near = roadNear(c, b);
         if (near.edge > 0) statRef.current.grassMs += dt * 1000;
 
-        // アイテムの箱（持っていないときだけ取れる。持っているときは通りぬけ、箱はそのまま。取った箱は少しのあいだ消える）
+        // アイテムの箱（持っていないときだけ取れる。持っているときは通りぬけ、箱はそのまま。取った箱は少しの間消える）
         const gone = boxGoneRef.current;
         c.itemBoxes.forEach((box, i) => {
           if (itemRef.current) return;
@@ -574,7 +574,7 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<TiltSt
           showToast(`${ITEM_NAMES[k]}をゲット！`);
         });
 
-        // うんち（当たると少しのあいだおそくなる。自分で落としたうんちには当たらない）
+        // うんち（当たると少しの間おそくなる。自分で落としたうんちには当たらない）
         for (const m of s.muds) {
           if (hitSentRef.current.has(m.id)) continue;
           if (m.by === me) continue;
@@ -594,7 +594,7 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<TiltSt
           setLapShown(lapRef.current.lap);
           if (lapRef.current.lap < LAPS) {
             sound.move();
-            showToast(lapRef.current.lap === LAPS - 1 ? "さいごの1周！" : `${lapRef.current.lap + 1}周め！`);
+            showToast(lapRef.current.lap === LAPS - 1 ? "最後の1周！" : `${lapRef.current.lap + 1}周め！`);
           }
         }
         if (lapRef.current.lap >= LAPS) {
@@ -642,7 +642,7 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<TiltSt
       if (courseImgRef.current) ctx.drawImage(courseImgRef.current, 0, 0, w, h);
       const at = (p: Point) => ({ x: p.x * u, y: p.y * u });
 
-      // アイテムの箱（取ったあと少しのあいだ消える）
+      // アイテムの箱（取ったあと少しの間消える）
       c.itemBoxes.forEach((box, i) => {
         if (now < (boxGoneRef.current[i] ?? 0)) return;
         const q = at(box);
@@ -734,7 +734,7 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<TiltSt
         ctx.beginPath();
         ctx.arc(q.x, q.y, r + (mine ? 1.5 : 0.5), 0, Math.PI * 2);
         ctx.stroke();
-        // おそいあいだは、まわりがちかちか
+        // 遅いあいだは、周りがちかちか
         if (slow) {
           ctx.strokeStyle = Math.floor(now / 150) % 2 ? "#f5c518" : "#8a5a2b";
           ctx.lineWidth = 3;
@@ -827,7 +827,7 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<TiltSt
   const readyCount = state.ready.filter((r) => r).length;
   const name = (i: number) => (i === me ? "あなた" : state.names[i]);
   let status: string;
-  if (!started) status = n > 1 ? `じゅんびOK ${readyCount}/${n}` : "じゅんびしてね";
+  if (!started) status = n > 1 ? `準備OK ${readyCount}/${n}` : "準備してね";
   else if (phase === "count") status = "よーい…";
   else if (state.winner) status = state.winner.seat === me ? `ゴール！ ${seconds(state.winner.ms)}秒` : `${name(state.winner.seat)}がゴール`;
   else if (phase === "goal") status = "ゴール！";
@@ -900,7 +900,7 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<TiltSt
         {!started && !iAmReady && (
           <div className="tl-overlay tl-overlay-ready">
             <p>
-              スマホを地面と水平に持って、傾けてボールをころがすレースです。ひとまわりの道を{LAPS}周したら勝ち！ 草むらではおそくなり、森には入れないよ。「？」の箱を通るとアイテムがもらえます。
+              スマホを地面と水平に持って、傾けてボールを転がすレースです。ひとまわりの道を{LAPS}周したら勝ち！ 草むらでは遅くなり、森には入れないよ。「？」の箱を通るとアイテムがもらえます。
             </p>
             <button
               className="btn btn-primary tl-ready"
@@ -910,14 +910,14 @@ export function Board({ state, myPlayer, onAction, disabled }: BoardProps<TiltSt
                 onAction({ type: "ready" });
               }}
             >
-              じゅんびOK
+              準備OK
             </button>
             <small>押すと傾きセンサーを使う許可を聞かれることがあります。「許可」を選んでね</small>
           </div>
         )}
         {!started && iAmReady && (
           <div className="tl-overlay tl-overlay-soft">
-            <span className="tl-msg">みんなのじゅんびを待っています…</span>
+            <span className="tl-msg">みんなの準備を待っています…</span>
           </div>
         )}
       </div>

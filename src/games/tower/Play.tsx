@@ -35,7 +35,7 @@ export function Play({ onDone }: ChallengePlayProps) {
     setStack([...stack, { x: left, w: right - left }]);
     startT.current = t;
   };
-  // 高くなったら下を見せない（上の12だんだけ）
+  // 高くなったら下を見せない（上の12段だけ）
   const view = stack.slice(-12);
   const base = stack.length - view.length;
   const H = 100;
@@ -54,7 +54,7 @@ export function Play({ onDone }: ChallengePlayProps) {
         {over && <text x={W / 2} y="20" textAnchor="middle" fontSize="8" fontWeight="700" fill="#d4463c">おしまい！</text>}
       </svg>
       <button type="button" className="kit-btn is-primary is-big" onPointerDown={drop} disabled={over}>
-        おとす
+        落とす
       </button>
     </>
   );

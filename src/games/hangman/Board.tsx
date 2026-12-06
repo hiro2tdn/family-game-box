@@ -8,11 +8,11 @@ export function Board(props: BoardProps<HangmanState, HangmanAction>) {
   const w = s.words[s.index];
   const left = lettersLeft(s);
   return (
-    <GameFrame className="hangman" {...frame} scores={s.scores} unit="点" hint="文字を1つえらんでね">
-      <p className="kit-sub">{isOver(s) ? "おわり" : `ことば ${s.index + 1} / ${WORDS}　ヒント：${w.kind}`}</p>
+    <GameFrame className="hangman" {...frame} scores={s.scores} unit="点" hint="文字を1つ選んでね">
+      <p className="kit-sub">{isOver(s) ? "終わり" : `言葉 ${s.index + 1} / ${WORDS}　ヒント：${w.kind}`}</p>
       {s.last && (
         <p className="kit-msg">
-          {props.playerLabels[s.last.seat]}：「{s.last.letter}」→ {s.last.hits ? `${s.last.hits}こ あった！` : "なかった"}
+          {props.playerLabels[s.last.seat]}：「{s.last.letter}」→ {s.last.hits ? `${s.last.hits}個 あった！` : "なかった"}
         </p>
       )}
       {w && (

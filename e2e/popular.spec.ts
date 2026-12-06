@@ -1,10 +1,10 @@
 /**
- * ゲーム選択の「人気」：遊ばれた回数の多いゲームがならび、そこからえらんで遊べる（docs/spec.md の 2.7・2.8）
+ * ゲーム選択の「人気」：遊ばれた回数の多いゲームが並び、そこから選んで遊べる（docs/spec.md の 2.7・2.8）
  */
 import { expect, test } from "@playwright/test";
 import { backToList, backToSelect, categoryTab, collectErrors, createRoom, gameTiles, openSelectedGame, startButton } from "./helpers";
 
-test("ゲーム選択の「人気」から、ゲームをえらんで始められる", async ({ page, request }) => {
+test("ゲーム選択の「人気」から、ゲームを選んで始められる", async ({ page, request }) => {
   const errors = collectErrors(page);
   // リバーシを遊んだことにして、人気に出す
   for (let i = 0; i < 3; i++) {

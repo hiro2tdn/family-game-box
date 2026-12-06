@@ -2,7 +2,7 @@ import { roundsRules } from "../../platform/kit/rounds";
 import { diceRoll, mixSeed } from "../../platform/random";
 
 /**
- * ふってかく：毎回サイコロを2つふる（みんな同じ目）。その合計を、自分の8つのマスのどこかに書く。
+ * 振って書く：毎回サイコロを2つ振る（みんな同じ目）。その合計を、自分の8つのマスのどこかに書く。
  * 左から右へ大きくなるならびを長く作れた人の勝ち
  */
 export const SLOTS = 8;
@@ -10,7 +10,7 @@ export const rollOf = (seed: number, round: number) => diceRoll(mixSeed(seed, 70
 export interface RollExtra {
   sheets: (number | null)[][];
 }
-/** 点：左から右へ、前に書いた数より大きいところごとに2点。ぜんぶうまって、ぜんぶ大きくなっていたら +6 */
+/** 点：左から右へ、前に書いた数より大きいところごとに2点。全部うまって、全部大きくなっていたら +6 */
 export function sheetScore(sheet: (number | null)[]): number {
   const xs = sheet.filter((v): v is number => v !== null);
   let p = 0;
@@ -23,12 +23,12 @@ export function sheetScore(sheet: (number | null)[]): number {
 }
 export const rules = roundsRules<RollExtra>({
   id: "rollwrite",
-  name: "ふってかく",
+  name: "振って書く",
   category: "dice",
   description: "2つのサイコロの合計を、自分の8つのマスのどこかに書く。左から右へ大きくなるならびを作ろう",
   howToPlay: [
-    `サイコロの合計（2〜12）を、${SLOTS}つのマスのあいているところに書きます。サイコロの目はみんな同じ。`,
-    "となりどうし（左より右が大きい）になっているところごとに2点。ぜんぶ左から右へ大きくなっていたら、さらに6点。8回で点の多い人の勝ち。",
+    `サイコロの合計（2〜12）を、${SLOTS}つのマスの空いているところに書きます。サイコロの目はみんな同じ。`,
+    "隣どうし（左より右が大きい）になっているところごとに2点。全部左から右へ大きくなっていたら、さらに6点。8回で点の多い人の勝ち。",
   ],
   rounds: SLOTS,
   unit: "点",
@@ -39,7 +39,7 @@ export const rules = roundsRules<RollExtra>({
     const sheets = s.extra.sheets.map((sh, i) => sh.map((v, k) => (k === Number(picks[i]) ? a + b : v)));
     return { points: sheets.map((sh, i) => sheetScore(sh) - sheetScore(s.extra.sheets[i])), extra: { sheets }, note: `サイコロ ${a}＋${b}＝${a + b}` };
   },
-  // CPU：数の大きさに合ったあたりのマス（2→左、12→右）に近い、あいたマス
+  // CPU：数の大きさに合ったあたりのマス（2→左、12→右）に近い、空いたマス
   cpuPick: (s, seat, rand) => {
     const [a, b] = rollOf(s.seed, s.round);
     const want = ((a + b - 2) / 10) * (SLOTS - 1);
