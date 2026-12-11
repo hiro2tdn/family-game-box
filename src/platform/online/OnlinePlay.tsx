@@ -915,8 +915,8 @@ export function OnlinePlay(props: Props) {
         })}
       </div>
     );
-    // 上の枠：自分の名前と色、その下に「部屋 1234 にいる人」（自分も含めてみんな。見出しの右に招待のボタン）
-    const members = (withInvite: boolean) => (
+    // 上の枠（ゲームの一覧だけ。ゲームのページには出さない）：自分の名前と色、その下に「部屋 1234 にいる人」（自分も含めてみんな。見出しの右に招待のボタン）
+    const members = (
       <div className="lobby-members">
         {online && (
           <div className="lobby-section lobby-me">
@@ -942,12 +942,12 @@ export function OnlinePlay(props: Props) {
           </div>
         )}
         <div className="lobby-section lobby-who">
-          {/* 見出しの行：左に部屋コードを入れた「部屋 1234 にいる人」、右に招待のボタン（ゲームの一覧のときだけ） */}
+          {/* 見出しの行：左に部屋コードを入れた「部屋 1234 にいる人」、右に招待のボタン */}
           <div className="lobby-who-head">
             <p className="lobby-label">
               部屋 {props.code} にいる人{online ? `（${roster.length}人）` : ""}
             </p>
-            {withInvite && <InviteButtons code={props.code} />}
+            <InviteButtons code={props.code} />
           </div>
           {online ? (
             <ul className="member-list member-chips" aria-label="部屋にいる人">
@@ -974,7 +974,7 @@ export function OnlinePlay(props: Props) {
     if (pickView === "list") {
       return (
         <section className="play lobby">
-          {members(true)}
+          {members}
           <div className="cat-tabs" role="group" aria-label="ゲームの種類">
             {tabs.map((c) => (
               <button
@@ -1030,7 +1030,6 @@ export function OnlinePlay(props: Props) {
     const hasSettings = canPickSeat || cpuList.length > 0 || (!!Editor && fits);
     return (
       <section className="play lobby">
-        {members(false)}
         <div className="lobby-body">
           <GameGuide key={lobbyGame.id} game={lobbyGame} note={playersNote(lobbyGame)} />
           {hasSettings && (
@@ -1084,14 +1083,14 @@ export function OnlinePlay(props: Props) {
             {stampPicker("start")}
           </div>
         )}
-        {(!fits || (everConnected && online && reconnecting) || message) && (
+        {(!fits || (everConnected && reconnecting) || message) && (
           <div className="lobby-start-bar">
             {!fits && (
               <p className="setup-error">
                 {lobbyGame.name}は{range(lobbyGame)}のゲームです（今は{count}人）
               </p>
             )}
-            {everConnected && online && reconnecting && <p className="online-text">{reconnecting}</p>}
+            {everConnected && reconnecting && <p className="online-text">{reconnecting}</p>}
             {message && <p className="online-text">{message.text}</p>}
           </div>
         )}
