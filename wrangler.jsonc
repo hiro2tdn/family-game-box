@@ -10,7 +10,7 @@
     "run_worker_first": ["/api/*"]
   },
   // 部屋 = Durable Object（部屋コードごとに1つ）。部屋の一覧（トップに出す）も Durable Object（全体で1つ）。
-  // 遊ばれた回数と評価（Stats）も Durable Object（全体で1つ）
+  // いいね（Stats）も Durable Object（全体で1つ）
   "durable_objects": {
     "bindings": [
       { "name": "ROOMS", "class_name": "Room" },
