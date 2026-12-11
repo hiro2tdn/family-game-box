@@ -24,9 +24,9 @@ import type { AnyGameModule, GameCategory } from "../types";
 import { ChoiceGroup } from "../ui/ChoiceGroup";
 import { GameGuide } from "../ui/GameGuide";
 import { OnlineLink, type LinkPhase } from "./link";
-import { reportFinish, reportPlay, reportRate, useGameStats } from "../stats";
-import { byPlays, isRating, MIN_HUMANS, playId, type Rating } from "../../shared/stats";
-import { RatingMark, ThumbIcon } from "../ui/Rating";
+import { reportFinish, reportPlay, reportLike, useGameStats } from "../stats";
+import { byPlays, MIN_HUMANS, playId } from "../../shared/stats";
+import { LikeMark } from "../ui/Like";
 import {
   assignSeats,
   classifyEntry,
@@ -127,13 +127,13 @@ export function OnlinePlay(props: Props) {
   );
   /** 遊ばれた回数（ゲーム選択で、種類の中を人気の順に並べる。docs/spec/screens.md の 2.7・2.8） */
   const stats = useGameStats();
-  /** この部屋で変えた評価（ゲーム → 評価）。部屋に入ったときに読んだ評価より優先する */
-  const [ratingChanges, setRatingChanges] = useState<ReadonlyMap<string, Rating>>(new Map());
-  const setGameRating = useCallback((game: string, value: Rating) => {
-    setRatingChanges((m) => new Map(m).set(game, value));
+  /** この部屋で変えたいいね（ゲーム → いいね）。部屋に入ったときに読んだいいねより優先する */
+  const [likeChanges, setLikeChanges] = useState<ReadonlyMap<string, boolean>>(new Map());
+  const setGameLiked = useCallback((game: string, value: boolean) => {
+    setLikeChanges((m) => new Map(m).set(game, value));
   }, []);
-  /** ゲームの評価（ゲームごとに1つ。0 はまだつけていない） */
-  const ratingOf = (game: string): Rating => ratingChanges.get(game) ?? stats?.get(game)?.rating ?? 0;
+  /** ゲームのいいね（ゲームごとに1つ。家族みんなで1つ） */
+  const likedOf = (game: string): boolean => likeChanges.get(game) ?? stats?.get(game)?.liked ?? false;
   // ゲーム選択で見ている種類（自分の画面だけ）。だれかが別の種類のゲームを選んだら、その種類に合わせる
   const [category, setCategory] = useState<GameCategory>(() => categoryOf(findGame(lobby.gameId) ?? GAMES[0]));
   useEffect(() => {
@@ -390,11 +390,11 @@ export function OnlinePlay(props: Props) {
           if (host) share({ t: "stamp", by, stamp: st }, from);
           break;
         }
-        case "rate": {
+        case "like": {
           const by = host ? from : msg.by;
-          if (typeof msg.game !== "string" || !findGame(msg.game) || typeof by !== "number" || !isRating(msg.rating)) return;
-          setGameRating(msg.game, msg.rating);
-          if (host) share({ t: "rate", by, game: msg.game, rating: msg.rating }, from);
+          if (typeof msg.game !== "string" || !findGame(msg.game) || typeof by !== "number" || typeof msg.liked !== "boolean") return;
+          setGameLiked(msg.game, msg.liked);
+          if (host) share({ t: "like", by, game: msg.game, liked: msg.liked }, from);
           break;
         }
         case "ready": {
@@ -547,6 +547,18 @@ export function OnlinePlay(props: Props) {
       : [];
   /** みんなとやりとりできる（中継役なら自分自身、そうでなければ中継役とつながっている） */
   const online = isHub || (hub !== null && links.includes(hub));
+  /** いいねのボタン（ゲームの画面の名前の右）。押すと部屋のみんなに伝え、サーバーにも知らせる。もう一度押すと外す */
+  const likeOf = (gameId: string) => ({
+    liked: likedOf(gameId),
+    disabled: !online,
+    onToggle: () => {
+      if (!online) return;
+      const liked = !likedOf(gameId);
+      setGameLiked(gameId, liked);
+      share({ t: "like", by: me, game: gameId, liked });
+      reportLike({ game: gameId, liked });
+    },
+  });
 
   // 部屋を出た人の番号は、後から入った人が使うことがある。部屋に戻ってきたら「出た人」から外す
   const rosterKey = roster.join(",");
@@ -888,7 +900,7 @@ export function OnlinePlay(props: Props) {
     };
     // 種類の中は、遊ばれた回数の多い順（同じなら名前の順）
     const playsOf = (id: string) => stats?.get(id)?.plays ?? 0;
-    const shownGames = byPlays(gamesOf(category), playsOf, ratingOf);
+    const shownGames = byPlays(gamesOf(category), playsOf, likedOf);
     const tabs = categoriesInUse();
 
     // 自分の色を選ぶ段（押して開く必要はない。ほかの人が使っている色は、その人の名前の1文字目を出して選べなくする）
@@ -1001,9 +1013,9 @@ export function OnlinePlay(props: Props) {
                 >
                   <span className="game-tile-name">{g.name}</span>
                   <span className="game-tile-note">{range(g)}</span>
-                  {/* 遊ばれた回数は左下、評価は右下の決まった位置（出ても出なくても人数の文字は動かない） */}
+                  {/* 遊ばれた回数は左下、いいねは右下の決まった位置（出ても出なくても人数の文字は動かない） */}
                   {playsOf(g.id) > 0 && <span className="game-tile-plays">{playsOf(g.id)}回</span>}
-                  <RatingMark rating={ratingOf(g.id)} />
+                  <LikeMark liked={likedOf(g.id)} />
                 </button>
               ))}
             </div>
@@ -1031,7 +1043,7 @@ export function OnlinePlay(props: Props) {
     return (
       <section className="play lobby">
         <div className="lobby-body">
-          <GameGuide key={lobbyGame.id} game={lobbyGame} note={playersNote(lobbyGame)} />
+          <GameGuide key={lobbyGame.id} game={lobbyGame} note={playersNote(lobbyGame)} like={likeOf(lobbyGame.id)} />
           {hasSettings && (
             <div className="lobby-settings">
               <h2 className="setup-heading">このゲームの設定</h2>
@@ -1191,34 +1203,6 @@ export function OnlinePlay(props: Props) {
       やり直す
     </button>
   );
-  /** 結果の画面の評価（ゲームごとに1つ。前につけた評価が出ている。同じボタンをもう一度押すと取り消し） */
-  const myRating = ratingOf(game.id);
-  const rate = (v: 1 | -1) => {
-    if (!online) return;
-    const value: Rating = myRating === v ? 0 : v;
-    setGameRating(game.id, value);
-    share({ t: "rate", by: me, game: game.id, rating: value });
-    reportRate({ game: game.id, rating: value });
-  };
-  const ratingRow = (
-    <div className="rating-row" role="group" aria-label="このゲームの評価">
-      <span className="rating-label">このゲームは？</span>
-      {([1, -1] as const).map((v) => (
-        <button
-          key={v}
-          type="button"
-          className={"rating-btn" + (v > 0 ? " is-good" : " is-bad") + (myRating === v ? " is-on" : "")}
-          aria-pressed={myRating === v}
-          onClick={() => rate(v)}
-          disabled={!online}
-        >
-          <ThumbIcon down={v < 0} />
-          {v > 0 ? "高評価" : "低評価"}
-        </button>
-      ))}
-    </div>
-  );
-
   const won = result ? (result.winners ? result.winners.includes(seat) : result.winner === seat) : false;
   /** 結果の見出しの色（2席のゲームだけ席の色。3席以上は席の色が2つにおさまらないので付けない） */
   const resultColor = (s: number | null) => (s === null || playerCount(match.session) !== 2 ? "" : ` result-p${s}`);
@@ -1262,7 +1246,6 @@ export function OnlinePlay(props: Props) {
               ))}
             </ul>
           )}
-          {ratingRow}
           {againTotal > 1 && (
             <ul className="again-list" aria-label="もう一度したい人">
               {againPlayers.map((m) => {
@@ -1340,7 +1323,7 @@ export function OnlinePlay(props: Props) {
 
         {guideOpen && (
           <div className="result guide-sheet" role="dialog" aria-label="遊び方">
-            <GameGuide key={game.id} game={game} open />
+            <GameGuide key={game.id} game={game} open like={likeOf(game.id)} />
             <div className="button-row">
               <button className="btn btn-primary" onClick={() => setGuideSeed(null)}>閉じる</button>
             </div>

@@ -4,10 +4,10 @@
  *
  * - POST /play    ゲームを始めた（同じ id は1回だけ数える）
  * - POST /finish  最後まで遊んだ
- * - POST /rate    結果の画面の評価（ゲームごとに1つ。数えずに、後から来たもので置きかえる。0 は取り消し）
+ * - POST /like    ゲームの画面のいいね（ゲームごとに1つ。数えずに、後から来たもので置きかえる）
  * - GET  /summary ゲームごとの数（トップの「人気のゲーム」。一人で遊んだゲームは入れない）
  */
-import { byPopularity, MIN_HUMANS, validFinish, validPlay, validRate, type GameStats } from "../shared/stats";
+import { byPopularity, MIN_HUMANS, validFinish, validPlay, validLike, type GameStats } from "../shared/stats";
 
 export class Stats {
   private sql: SqlStorage;
@@ -21,10 +21,16 @@ export class Stats {
       id TEXT PRIMARY KEY, game TEXT NOT NULL, humans INTEGER NOT NULL, cpus INTEGER NOT NULL,
       at INTEGER NOT NULL, finished INTEGER NOT NULL DEFAULT 0)`);
     this.sql.exec(`CREATE INDEX IF NOT EXISTS plays_game ON plays (game)`);
-    // 前にあった評価（たのしかった？）はやめたので、保存していたものを消す（今の評価は game_ratings に入れる）
+    // 前にあった評価（たのしかった？・高評価／低評価）はやめた。高評価だったゲームはいいねにして引きつぐ
     this.sql.exec(`DROP TABLE IF EXISTS ratings`);
-    this.sql.exec(`CREATE TABLE IF NOT EXISTS game_ratings (
-      game TEXT PRIMARY KEY, rating INTEGER NOT NULL, at INTEGER NOT NULL)`);
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS likes (game TEXT PRIMARY KEY, at INTEGER NOT NULL)`);
+    const old = this.sql.exec<{ n: number }>(
+      "SELECT COUNT(*) AS n FROM sqlite_master WHERE type = 'table' AND name = 'game_ratings'",
+    ).one().n;
+    if (old > 0) {
+      this.sql.exec("INSERT OR IGNORE INTO likes (game, at) SELECT game, at FROM game_ratings WHERE rating > 0");
+      this.sql.exec("DROP TABLE game_ratings");
+    }
   }
 
   async fetch(request: Request): Promise<Response> {
@@ -46,15 +52,11 @@ export class Stats {
         this.sql.exec("UPDATE plays SET finished = 1 WHERE id = ?", f.id);
         return ok();
       }
-      if (path === "/rate") {
-        const r = validRate(body);
-        if (!r) return bad();
-        if (r.rating === 0) this.sql.exec("DELETE FROM game_ratings WHERE game = ?", r.game);
-        else
-          this.sql.exec(
-            "INSERT INTO game_ratings (game, rating, at) VALUES (?, ?, ?) ON CONFLICT (game) DO UPDATE SET rating = excluded.rating, at = excluded.at",
-            r.game, r.rating, Date.now(),
-          );
+      if (path === "/like") {
+        const l = validLike(body);
+        if (!l) return bad();
+        if (l.liked) this.sql.exec("INSERT OR REPLACE INTO likes (game, at) VALUES (?, ?)", l.game, Date.now());
+        else this.sql.exec("DELETE FROM likes WHERE game = ?", l.game);
         return ok();
       }
     }
@@ -62,7 +64,7 @@ export class Stats {
       const games = new Map<string, GameStats>();
       const entry = (game: string) => {
         let g = games.get(game);
-        if (!g) games.set(game, (g = { game, plays: 0, finished: 0, rating: 0 }));
+        if (!g) games.set(game, (g = { game, plays: 0, finished: 0, liked: false }));
         return g;
       };
       for (const r of this.sql.exec<{ game: string; plays: number; finished: number }>(
@@ -71,8 +73,8 @@ export class Stats {
       )) {
         Object.assign(entry(r.game), { plays: r.plays, finished: r.finished });
       }
-      for (const r of this.sql.exec<{ game: string; rating: number }>("SELECT game, rating FROM game_ratings")) {
-        entry(r.game).rating = r.rating > 0 ? 1 : -1;
+      for (const r of this.sql.exec<{ game: string }>("SELECT game FROM likes")) {
+        entry(r.game).liked = true;
       }
       return Response.json({ games: byPopularity([...games.values()]) });
     }
