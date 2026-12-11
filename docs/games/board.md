@@ -52,9 +52,9 @@ Grid boards use the shared `GridBoard` (`src/platform/ui/GridBoard.tsx`; square 
 
 - 8×10 board with 13 mines (seeded)
 - The current player opens one cell. Numbers show mines among the 8 neighbors. 0 opens connected zeros and their bordering numbers automatically
-- Score 1 per opened cell. Opening a mine is −5 (the mine stays visible)
-- Ends when all non-mine cells are open. Most points wins. Opened cells are tinted with the opener's color
-- CPU: opens a cell proven safe by the numbers if any; otherwise random, avoiding proven mines
+- Score: the number on the cell you opened (a 0 cell is 1 point). Cells opened automatically around a 0 score for nobody (so opening a big empty area is not a big lead; reading cells next to mines scores more). Opening a mine is −5 (the mine stays visible)
+- Ends when all non-mine cells are open. Most points wins. Cells a player opened are tinted with their color; automatically opened cells are plain
+- CPU: opens a cell proven safe by the numbers if any (preferring ones touching more known mines); otherwise random, avoiding proven mines
 
 <a id="neighbors"></a>
 ## Neighbor Capture (`neighbors`)

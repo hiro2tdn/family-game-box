@@ -7,16 +7,19 @@ import { defineRules } from "../../platform/types";
 import { turnRules } from "../../platform/kit/turns";
 
 /**
- * 地雷探し：順番にマスを開けていく。開けたマスの数だけ点。じらいを開けたら5点へる。
- * 数字は、周り8マスのじらいの数
+ * 地雷探し：順番にマスを開けていく。点は、自分で開けたマスの数字（0のマスは1点）。じらいを開けたら5点へる。
+ * 数字は、周り8マスのじらいの数。0のマスから自動で開いた周りのマスは、だれの点にもならない
+ * （大きな空白を開けた人が一気に勝つのを防ぎ、じらいの近くを読み当てるほど点が高い）
  */
 export const G = { cols: 8, rows: 10 };
 export const MINES = 13;
 export const PENALTY = 5;
+/** open に入れる「0のマスから自動で開いた」しるし（だれの点でもない） */
+export const AUTO = 9;
 
 export interface MinesState extends PartyBase {
   mines: boolean[];
-  /** 空いたマス：開けた席（まだなら -1） */
+  /** 空いたマス：開けた席（まだなら -1、自動で開いたなら AUTO） */
   open: number[];
   scores: number[];
   turn: number;
@@ -31,11 +34,11 @@ export const rules = defineRules<MinesState, MinesAction, Record<string, never>>
   id: "mines",
   name: "地雷探し",
   category: "board",
-  description: "順番にマスを開けていく。空いたマスの数だけ点。でも、じらいを開けたら点が減る",
+  description: "順番にマスを開けていく。開けたマスの数字が点。じらいの近くほど高い点。でも、じらいを開けたら点が減る",
   howToPlay: [
     `盤には${MINES}個、じらいがかくれています。自分の番に、マスを1つ開けます。`,
-    "空いたマスの数字は、周り8マスにあるじらいの数。0なら、周りも自動でひらきます。",
-    `空いたマスの数だけ点がもらえます。じらいを開けたら${PENALTY}点へります。`,
+    "空いたマスの数字は、周り8マスにあるじらいの数。0なら、周りも自動で開きます。",
+    `自分で開けたマスの数字が点になります（0のマスは1点）。自動で開いたマスは、だれの点にもなりません。じらいを開けたら${PENALTY}点へります。`,
     "じらいでないマスが全部あいたらおわり。点の多い人の勝ちです。",
     PARTY_HOWTO,
   ],
@@ -59,13 +62,14 @@ export const rules = defineRules<MinesState, MinesAction, Record<string, never>>
       const zero = countAt(s, a.at) === 0 ? floodFrom(G, a.at, (i) => !s.mines[i] && open[i] < 0 && countAt(s, i) === 0, DIRS8) : [a.at];
       const area = new Set(zero);
       for (const z of zero) if (countAt(s, z) === 0) for (const n of neighborsOf(G, z, DIRS8)) if (!s.mines[n] && open[n] < 0) area.add(n);
-      for (const i of area) open[i] = player;
-      gain = area.size;
+      for (const i of area) open[i] = AUTO;
+      open[a.at] = player;
+      gain = Math.max(1, countAt(s, a.at));
     }
     return { ok: true, state: { ...s, open, scores: s.scores.map((x, i) => (i === player ? x + gain : x)), turn: nextSeat(s, player), last: { seat: player, at: a.at, boom, count: gain } } };
   }),
-  getResult: (s) => (isOver(s) ? rankResult(s.scores, (i) => labelOf(s.names, i), "点", "開けたマスの点") : null),
-  // CPU：数字から「ぜったい安全」なマスがあればあける。なければ、空いたマスから遠いマス
+  getResult: (s) => (isOver(s) ? rankResult(s.scores, (i) => labelOf(s.names, i), "点", "開けたマスの数字の点") : null),
+  // CPU：数字から「ぜったい安全」なマスがあれば、わかっているじらいに多く接する（数字が大きいはずの）マスをあける。なければ、じらいとわかったマス以外から
   cpuAction: (s, _p, seed) => {
     const rand = seededRandom(seed);
     const closed = s.open.map((o, i) => (o < 0 ? i : -1)).filter((i) => i >= 0);
@@ -80,7 +84,11 @@ export const rules = defineRules<MinesState, MinesAction, Record<string, never>>
       else if (countAt(s, i) - known === shut.length) shut.forEach((j) => danger.add(j));
     });
     const safeList = closed.filter((i) => safe.has(i));
-    if (safeList.length) return { type: "open", at: pick(safeList, rand) };
+    if (safeList.length) {
+      const known = (i: number) => neighborsOf(G, i, DIRS8).filter((j) => danger.has(j) || (s.open[j] >= 0 && s.mines[j])).length;
+      const best = Math.max(...safeList.map(known));
+      return { type: "open", at: pick(safeList.filter((i) => known(i) === best), rand) };
+    }
     const ok = closed.filter((i) => !danger.has(i));
     return { type: "open", at: pick(ok.length ? ok : closed, rand) };
   },

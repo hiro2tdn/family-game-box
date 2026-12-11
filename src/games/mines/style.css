@@ -1,5 +1,7 @@
-/* ---- じらいさがし：とじたマスは草、あいたマスは土（あけた人の色が少し） ---- */
+/* ---- じらいさがし：とじたマスは草、あいたマスは土 ---- */
 .mn-board .mn-shut { background: #8bc46a; box-shadow: inset 0 -3px 0 #6aa04c; }
 .mn-board .mn-shut.can { background: #9fd27e; box-shadow: inset 0 -3px 0 #6aa04c; }
-.mn-board .mn-open { background: color-mix(in srgb, var(--seat) 18%, #f3ead2); }
 .mn-board .mn-mine { background: #f6b5ad; }
+/* 自分で開けたマス（点になったマス）は色を濃く、0から自動で開いたマスは色なし */
+.mn-board .mn-open:not(.is-auto) { background: color-mix(in srgb, var(--seat) 45%, #f3ead2); }
+.mn-board .mn-open.is-auto { background: #f3ead2; }
