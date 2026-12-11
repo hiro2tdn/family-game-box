@@ -6,6 +6,9 @@ export const choiceGroup = (page: Page, name: string) =>
 
 export const startButton = (page: Page) => page.getByRole("button", { name: "始める", exact: true });
 
+/** 2人以上のときの、ゲームのページの「準備OK」（みんなが押すと始まる） */
+export const readyButton = (page: Page) => page.locator(".play-menu").getByRole("button", { name: /準備OK|待っています/ });
+
 /** ゲーム選択の、ゲームの種類のタブ */
 export const categoryTab = (page: Page, name: string) =>
   page.getByRole("group", { name: "ゲームの種類", exact: true }).getByRole("button", { name, exact: true });
@@ -16,7 +19,7 @@ export const gameTiles = (page: Page) => page.getByRole("group", { name: "ゲー
 /** ゲーム選択で、選んでいるゲームの画面（説明と設定と「始める」）へ進む */
 export async function openSelectedGame(page: Page) {
   await page.getByRole("button", { name: "次へ", exact: true }).click();
-  await expect(startButton(page)).toBeVisible();
+  await expect(startButton(page).or(readyButton(page))).toBeVisible();
 }
 
 /** ゲームの画面から、ゲームの一覧へ戻る */
@@ -48,9 +51,10 @@ export async function backToSelect(page: Page) {
   await page.locator(".play-menu").getByRole("button", { name: "ゲーム選択に戻る" }).click();
   const yes = page.locator(".play-menu").getByRole("button", { name: "はい" });
   // ゲームの途中なら「はい」が出る（出るまで少しかかることがあるので、どちらかが出るまで待つ）
-  await expect(startButton(page).or(yes)).toBeVisible();
+  const forward = startButton(page).or(readyButton(page));
+  await expect(forward.or(yes)).toBeVisible();
   if (await yes.isVisible()) await yes.click();
-  await expect(startButton(page)).toBeVisible();
+  await expect(forward).toBeVisible();
 }
 
 /** ページで起きたエラー（例外）を集める */

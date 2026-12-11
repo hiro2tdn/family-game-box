@@ -24,6 +24,10 @@ import {
   seatOfMember,
   shouldSendSync,
   STAMPS,
+  cleanMembers,
+  lobbyKey,
+  readyAll,
+  stampsFor,
 } from "../src/platform/online/sync";
 import { makeSession } from "../src/platform/session";
 import { HUMAN_NAMES } from "../src/games/tilt/engine";
@@ -228,6 +232,14 @@ test("スタンプは決まったものだけ", () => {
   for (const v of [-1, STAMPS.length, 1.5, "1", null]) assert.equal(cleanStamp(v), null);
 });
 
+test("スタンプ：ゲームの前とあとで別のものを6つずつ（結果のスタンプは前と同じ番号）", () => {
+  assert.deepEqual(stampsFor("end"), [0, 1, 2, 3, 4, 5]);
+  assert.equal(stampsFor("start").length, 6);
+  assert.equal(STAMPS[0].text, "たのしかった！");
+  const icons = STAMPS.map((s) => s.icon);
+  assert.equal(new Set(icons).size, icons.length, "絵はスタンプごとに別");
+});
+
 test("色：ほしい色がほかの人に使われていなければその色、使われていたら空いている色", () => {
   assert.equal(resolveColor(3, [0, 1]), 3);
   assert.equal(resolveColor(1, [0, 1]), 2, "使われているので、空いている色のうち番号の小さいもの");
@@ -261,4 +273,17 @@ test("playersNote：CPU も含めた遊ぶ人数と、CPU が入るかを、ゲ�
   eq(playersNote({ minPlayers: 3, maxPlayers: 4 }), "3〜4人");
   eq(playersRange({ minPlayers: 1, maxPlayers: 4, seats: { min: 2, max: 4 } }), "2〜4人");
   eq(playersRange({ minPlayers: 2, maxPlayers: 2 }), "2人用");
+});
+
+test("準備OK：今部屋にいる人がみんな押したらそろう。ゲーム選択が変わったら別のものになる", () => {
+  assert.equal(readyAll([0, 1, 2], [0, 2]), false);
+  assert.equal(readyAll([0, 1, 2], [2, 1, 0]), true);
+  assert.equal(readyAll([0, 2], [0, 1, 2]), true, "部屋を出た人が押していても構わない");
+  assert.equal(readyAll([], []), false);
+  const l = { gameId: "tilt", options: {}, hostSeat: "random" as const };
+  assert.equal(lobbyKey(l), lobbyKey({ ...l }));
+  assert.notEqual(lobbyKey(l), lobbyKey({ ...l, cpus: 1 }));
+  assert.notEqual(lobbyKey(l), lobbyKey({ ...l, gameId: "reversi" }));
+  assert.deepEqual(cleanMembers([2, 0, 2, -1, 1.5, "1"]), [0, 2]);
+  assert.deepEqual(cleanMembers(null), []);
 });

@@ -216,6 +216,10 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 .member-item { display: flex; align-items: center; gap: 5px; }
 .member-item small { font-weight: 500; color: var(--ink-dim); }
 .member-dot { width: 14px; height: 14px; border-radius: 50%; background: #c9c2a9; border: 2px solid var(--ink); }
+/* 部屋にいる人の札：「準備OK」を押した人は、色の丸に白いチェック（丸の大きさは変えない） */
+.member-dot { display: inline-grid; place-items: center; }
+.member-dot > svg { width: 100%; height: 100%; visibility: hidden; }
+.member-dot.is-ready > svg { visibility: visible; }
 /* ゲーム選択の名前と色：上の枠の一番下で、自分の名前はいつも入力欄、その下に色の段 */
 .lobby-members .name-input { flex: 1; min-width: 0; max-width: 14em; min-height: 0; height: 38px; padding: 0 10px; border-radius: 12px; border-width: 2px; font-size: 1.1rem; }
 .color-choices { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 5px; padding: 4px 3px 2px; }
@@ -446,13 +450,16 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 .result-panel.is-closed .btn { flex: none; padding: 0 12px; }
 .result-panel.is-closed .result-toggle { position: static; flex: none; }
 /* 結果は詰めて出す：もう一度したい人は1人1行（届いたスタンプは絵と文字で）、スタンプのボタンは絵と文字を横に並べた小さなボタンを3つずつ2段 */
-.result-panel .again-list { margin: 0 0 6px; gap: 3px; }
-.result-panel .again-list li { min-height: 30px; padding: 2px 8px; gap: 6px; }
-.result-panel .again-note { margin: 0 0 6px; font-size: 0.72rem; }
-.result-panel .stamp-picker { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin-bottom: 8px; }
-.result-panel .stamp-btn { flex-direction: row; justify-content: center; gap: 1px; min-height: 0; height: 36px; padding: 0 2px; border-width: 1.5px; border-radius: 10px; font-size: 0.66rem; letter-spacing: -0.06em; white-space: nowrap; }
-.result-panel .stamp-btn img { flex: none; width: 20px; height: 20px; }
-.result-panel .stamp-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* ゲームのページの「準備OK」の欄も、結果と同じ詰めた形 */
+.result-panel .again-list, .lobby-ready .again-list { margin: 0 0 6px; gap: 3px; }
+.result-panel .again-list li, .lobby-ready .again-list li { min-height: 30px; padding: 2px 8px; gap: 6px; }
+.result-panel .again-note, .lobby-ready .again-note { margin: 0 0 6px; font-size: 0.72rem; }
+.result-panel .stamp-picker, .lobby-ready .stamp-picker { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin-bottom: 8px; }
+.result-panel .stamp-btn, .lobby-ready .stamp-btn { flex-direction: row; justify-content: center; gap: 1px; min-height: 0; height: 36px; padding: 0 2px; border-width: 1.5px; border-radius: 10px; font-size: 0.66rem; letter-spacing: -0.06em; white-space: nowrap; }
+.result-panel .stamp-btn img, .lobby-ready .stamp-btn img { flex: none; width: 20px; height: 20px; }
+.result-panel .stamp-text, .lobby-ready .stamp-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.lobby-ready { flex: none; padding: 8px 10px 0; border-radius: 18px; background: var(--surface); box-shadow: 0 -2px 12px rgba(38, 50, 79, 0.08); }
+.lobby-ready .stamp-picker { margin-bottom: 10px; }
 /* 上に少しすき間：番の人の札の「今の番」の札がはみ出す分 */
 /* ほかの人の札：盤の上に人数分を横1列。札は2段（1段め：色と名前、2段め：点数とメモ）。上に少しすき間：「今の番」の札がはみ出す分 */
 .player-chips { flex: none; display: flex; gap: 6px; margin: 0; padding: 8px 0 0; list-style: none; }

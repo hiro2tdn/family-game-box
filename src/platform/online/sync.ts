@@ -63,8 +63,13 @@ export type PeerMessage =
   | { t: "need-sync" }
   /** ゲーム選択に戻る：ゲーム選択に戻る。by はゲームの途中で「ゲーム選択に戻る」を押した人の番号 */
   | { t: "setup"; by?: MemberId }
-  /** ゲームのあとのスタンプ（stamp は STAMPS の番号）。by は送った人（中継役が中継するときにつける） */
+  /** スタンプ（ゲームの前・あと。stamp は STAMPS の番号）。by は送った人（中継役が中継するときにつける） */
   | { t: "stamp"; by: MemberId; stamp: number }
+  /**
+   * ゲームのページの「準備OK」。key はどのゲーム選択に対してか（lobbyKey）。ほかの人 → 中継役は押したことだけ、
+   * 中継役 → みんなは押した人の一覧（members）。みんながそろったら中継役が始める
+   */
+  | { t: "ready"; key: string; members?: MemberId[] }
   /** 「もう一度」を押した（seed はどのゲームのあとか）。みんながそろったら中継役が始める */
   | { t: "again"; by: MemberId; seed: number }
   /** 結果の画面の評価（ゲームごとに1つ。rating は 1 高評価／-1 低評価／0 取り消し） */
@@ -277,15 +282,29 @@ export function fitsPlayers(game: { minPlayers: number; maxPlayers: number }, co
 /** 切断から何秒でゲームを終わりにするか */
 export const RECONNECT_LIMIT_MS = 60_000;
 
-/** ゲームのあとに送れるスタンプ（言葉と、一緒に出す絵。絵は `ui/stamps/` でスタンプごとに別） */
+/**
+ * 送れるスタンプ（言葉と、一緒に出す絵。絵は `ui/stamps/` でスタンプごとに別）。when は出す場面：
+ * "end" はゲームのあと（結果）、"start" はゲームの前（ゲームのページ）。番号は送り合うので、並びは変えずに後ろに足す
+ */
 export const STAMPS = [
-  { text: "たのしかった！", icon: "fun" },
-  { text: "おめでとう！", icon: "congrats" },
-  { text: "くやしい〜", icon: "frustrated" },
-  { text: "もう1回！", icon: "again" },
-  { text: "次は勝つ！", icon: "next" },
-  { text: "またね", icon: "bye" },
+  { text: "たのしかった！", icon: "fun", when: "end" },
+  { text: "おめでとう！", icon: "congrats", when: "end" },
+  { text: "くやしい〜", icon: "frustrated", when: "end" },
+  { text: "もう1回！", icon: "again", when: "end" },
+  { text: "次は勝つ！", icon: "next", when: "end" },
+  { text: "またね", icon: "bye", when: "end" },
+  { text: "よろしく！", icon: "hello", when: "start" },
+  { text: "これやろう！", icon: "letsplay", when: "start" },
+  { text: "いいね！", icon: "nice", when: "start" },
+  { text: "ちょっと待って", icon: "wait", when: "start" },
+  { text: "負けないよ！", icon: "rival", when: "start" },
+  { text: "がんばろう！", icon: "cheer", when: "start" },
 ] as const;
+
+/** その場面で出すスタンプの番号（ゲームの前は "start"、結果は "end"） */
+export function stampsFor(when: "start" | "end"): number[] {
+  return STAMPS.flatMap((st, i) => (st.when === when ? [i] : []));
+}
 
 /** 受け取ったスタンプの番号を確かめる（だめなら null） */
 export function cleanStamp(v: unknown): number | null {
@@ -299,6 +318,21 @@ export function cleanStamp(v: unknown): number | null {
 export function againReady(match: Match, present: readonly MemberId[], votes: readonly MemberId[]): boolean {
   const need = playersOf(match).filter((m) => present.includes(m));
   return need.length > 0 && need.every((m) => votes.includes(m));
+}
+
+/** ゲーム選択を表す文字列（「準備OK」がどのゲーム選択に対してか。だれかが選び直したら変わり、「準備OK」はやり直し） */
+export function lobbyKey(l: Lobby): string {
+  return JSON.stringify([l.gameId, l.options ?? null, l.hostSeat, l.cpus ?? null]);
+}
+
+/** 「準備OK」がそろったか：今部屋にいる人がみんな押した */
+export function readyAll(present: readonly MemberId[], ready: readonly MemberId[]): boolean {
+  return present.length > 0 && present.every((m) => ready.includes(m));
+}
+
+/** 受け取った人の一覧を確かめる（番号でないものは捨てる） */
+export function cleanMembers(v: unknown): MemberId[] {
+  return Array.isArray(v) ? [...new Set(v.filter((m): m is number => Number.isInteger(m) && m >= 0))].sort((a, b) => a - b) : [];
 }
 
 /** 選べる色の名前（色の番号の順。styles.css の --color0〜7 と同じならび） */

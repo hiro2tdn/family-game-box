@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>スタンプ：ちょっと待って（むぎお。砂時計）</title>
+  <g transform="translate(2 12) scale(0.78)">
+  <!-- 垂れ耳（もこもこ） -->
+  <g fill="#c98a4f">
+    <circle cx="13" cy="30" r="7"/>
+    <circle cx="11" cy="38" r="6.5"/>
+    <circle cx="14" cy="45" r="6"/>
+    <circle cx="51" cy="30" r="7"/>
+    <circle cx="53" cy="38" r="6.5"/>
+    <circle cx="50" cy="45" r="6"/>
+  </g>
+  <!-- 頭のもこもこ -->
+  <g fill="#e9b27a">
+    <circle cx="32" cy="14" r="8"/>
+    <circle cx="23" cy="17" r="7"/>
+    <circle cx="41" cy="17" r="7"/>
+    <circle cx="18" cy="24" r="6"/>
+    <circle cx="46" cy="24" r="6"/>
+  </g>
+  <!-- 顔 -->
+  <ellipse cx="32" cy="34" rx="17" ry="16" fill="#efc08c"/>
+  <!-- 口まわりの明るい毛 -->
+  <ellipse cx="32" cy="42" rx="9" ry="7" fill="#f6d5ad"/>
+  <!-- 目 -->
+  <circle cx="25" cy="32" r="3.2" fill="#2b1d14"/>
+  <circle cx="39" cy="32" r="3.2" fill="#2b1d14"/>
+  <circle cx="26" cy="31" r="1" fill="#fff"/>
+  <circle cx="40" cy="31" r="1" fill="#fff"/>
+  <!-- 鼻と口 -->
+  <ellipse cx="32" cy="39" rx="3.4" ry="2.6" fill="#2b1d14"/>
+  <path d="M32 41.5 v2.5 M32 44 q-2.5 2 -4.5 0.5 M32 44 q2.5 2 4.5 0.5" stroke="#2b1d14" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+  </g>
+  <!-- 砂時計 -->
+  <g transform="translate(51 13)">
+    <rect x="-8" y="-11" width="16" height="3" rx="1.2" fill="#8a5a2b"/>
+    <rect x="-8" y="8" width="16" height="3" rx="1.2" fill="#8a5a2b"/>
+    <path d="M-6 -8 L6 -8 Q6 -2 1.2 0 Q6 2 6 8 L-6 8 Q-6 2 -1.2 0 Q-6 -2 -6 -8 Z" fill="#e8f3fb" stroke="#4a90c2" stroke-width="1.4"/>
+    <path d="M-3.5 -5 L3.5 -5 Q2.5 -2 0 -0.6 Q-2.5 -2 -3.5 -5 Z" fill="#f2c14e"/>
+    <path d="M0 0.5 L0 5" stroke="#f2c14e" stroke-width="1"/>
+    <path d="M-4.5 7.2 Q0 3.5 4.5 7.2 Z" fill="#f2c14e"/>
+  </g>
+</svg>
