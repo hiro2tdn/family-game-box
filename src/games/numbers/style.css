@@ -5,13 +5,19 @@
 .nb-secret strong { font-family: var(--display); font-weight: 400; font-size: 1.2rem; letter-spacing: 0.1em; }
 .nb-logs { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .nb-history { padding: 6px 8px; border-radius: 12px; background: rgba(255, 255, 255, 0.8); border-top: 4px solid var(--seat); min-width: 0; }
-.nb-title { margin: 0 0 4px; font-size: 0.75rem; font-weight: 700; }
-.nb-list { height: 88px; }
-.nb-history ol { height: 100%; margin: 0; padding: 0; list-style: none; overflow-y: auto; display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 2px; }
-.nb-history li { flex: none; display: flex; justify-content: space-between; gap: 4px; font-size: 0.75rem; }
-.nb-history li.is-hit { background: #ffe7a8; border-radius: 6px; }
-.nb-digits { font-family: var(--display); font-size: 0.95rem; letter-spacing: 0.06em; }
-.nb-res b { font-size: 0.95rem; }
+.nb-title { margin: 0 0 2px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 0.75rem; font-weight: 700; }
+/* 予想の表：見出し1行＋12行。12回分がいつも全部入る高さで、増えても大きさは変わらない */
+.nb-row { display: grid; grid-template-columns: 1fr 36px 36px; align-items: center; height: 15px; white-space: nowrap; text-align: center; }
+.nb-row > :first-child { text-align: left; }
+.nb-head { font-size: 0.6rem; color: var(--ink-dim); border-bottom: 1px solid rgba(38, 50, 79, 0.15); margin-bottom: 2px; }
+.nb-list { height: calc(12 * 15px + 11 * 1px); margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 1px; }
+.nb-list li { flex: none; font-size: 0.75rem; }
+.nb-list li.is-hit { background: #ffe7a8; border-radius: 4px; }
+.nb-digits { font-family: var(--display); font-size: 0.85rem; line-height: 15px; letter-spacing: 0.06em; }
+.nb-list b { font-size: 0.85rem; line-height: 15px; }
+.nb-entry { display: flex; align-items: center; justify-content: center; gap: 12px; }
 .nb-slots { display: flex; gap: 8px; }
-.nb-slot { width: 44px; height: 52px; border-radius: 10px; border: 3px solid var(--ink); background: #fff; display: grid; place-items: center; font-family: var(--display); font-size: 1.6rem; }
-.nb-pad { display: grid; grid-template-columns: repeat(3, 56px); gap: 6px; }
+.nb-slot { width: 40px; height: 44px; border-radius: 10px; border: 3px solid var(--ink); background: #fff; display: grid; place-items: center; font-family: var(--display); font-size: 1.6rem; }
+.nb-pad { display: grid; grid-template-columns: repeat(3, 64px); gap: 6px; }
+.nb-pad .kit-btn { min-height: 40px; padding: 4px; }
+.numbers .kit-panel { padding: 10px; gap: 8px; }

@@ -1,7 +1,7 @@
 import type { BoardProps } from "../../platform/types";
 import { GameFrame, turnFrame } from "../../platform/ui/GameFrame";
 import { GridBoard } from "../../platform/ui/GridBoard";
-import { countAt, G, isOver, type MinesAction, type MinesState } from "./rules";
+import { AUTO, countAt, G, isOver, type MinesAction, type MinesState } from "./rules";
 import "./style.css";
 
 const NUM_COLORS = ["", "#3f7fc8", "#3a9a5c", "#d4463c", "#8a5cc8", "#9a5b00", "#2a9fa8", "#26324f", "#5b6787"];
@@ -18,7 +18,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
       hint="開けるマスをタップ"
     >
       <p className="kit-msg" aria-live="polite">
-        {last ? (last.boom ? `${playerLabels[last.seat]}がじらいを開けた！ ${last.count}点` : `${playerLabels[last.seat]}が ${last.count}マス開けた`) : "数字は、周りのじらいの数"}
+        {last ? (last.boom ? `${playerLabels[last.seat]}がじらいを開けた！ ${last.count}点` : `${playerLabels[last.seat]}が開けて ${last.count}点`) : "開けたマスの数字が点（0は1点）"}
       </p>
       <GridBoard
         cols={G.cols}
@@ -30,9 +30,10 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
           if (o < 0) return { can: myTurn, className: over && state.mines[i] ? "mn-mine" : "mn-shut", content: over && state.mines[i] ? <Mine /> : null, label: "空いていないマス" };
           if (state.mines[i]) return { className: "mn-mine is-last", content: <Mine /> };
           const n = countAt(state, i);
+          // 自動で開いたマスはだれの点でもないので、色をつけない
           return {
-            className: "mn-open" + (last?.at === i ? " is-last" : ""),
-            seat: o,
+            className: "mn-open" + (o === AUTO ? " is-auto" : "") + (last?.at === i ? " is-last" : ""),
+            seat: o === AUTO ? undefined : o,
             content: n ? <span style={{ color: NUM_COLORS[n] }}>{n}</span> : null,
           };
         }}
