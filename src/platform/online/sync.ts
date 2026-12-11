@@ -72,8 +72,8 @@ export type PeerMessage =
   | { t: "ready"; key: string; members?: MemberId[] }
   /** 「もう一度」を押した（seed はどのゲームのあとか）。みんながそろったら中継役が始める */
   | { t: "again"; by: MemberId; seed: number }
-  /** 結果の画面の評価（ゲームごとに1つ。rating は 1 高評価／-1 低評価／0 取り消し） */
-  | { t: "rate"; by: MemberId; game: string; rating: number };
+  /** ゲームのいいね（ゲームごとに1つ。liked はつけた・外した） */
+  | { t: "like"; by: MemberId; game: string; liked: boolean };
 
 export interface Progress {
   len: number;

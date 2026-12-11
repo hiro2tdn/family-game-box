@@ -2,10 +2,10 @@
  * 遊ばれた回数の決まりごと（src/shared/stats.ts）のテスト
  */
 import assert from "node:assert/strict";
-import { byPlays, byPopularity, playId, validFinish, validPlay, validRate, type GameStats, type Rating } from "../src/shared/stats";
+import { byPlays, byPopularity, playId, validFinish, validLike, validPlay, type GameStats } from "../src/shared/stats";
 import { test } from "vitest";
 
-const g = (game: string, plays: number, finished: number): GameStats => ({ game, plays, finished, rating: 0 });
+const g = (game: string, plays: number, finished: number): GameStats => ({ game, plays, finished, liked: false });
 
 test("1回のゲームの id は部屋コードとシードから決まる", () => {
   assert.equal(playId("1234", 99), "1234-99");
@@ -20,13 +20,12 @@ test("知らせの中身を確かめる", () => {
   assert.equal(validFinish({ id: "../x" }), null);
 });
 
-test("評価の知らせはゲームと 1（高評価）・-1（低評価）・0（取り消し）だけ", () => {
-  assert.deepEqual(validRate({ game: "reversi", rating: 1 }), { game: "reversi", rating: 1 });
-  assert.ok(validRate({ game: "reversi", rating: -1 }));
-  assert.ok(validRate({ game: "reversi", rating: 0 }));
-  assert.equal(validRate({ game: "reversi", rating: 2 }), null);
-  assert.equal(validRate({ game: "reversi", rating: "1" }), null);
-  assert.equal(validRate({ rating: 1 }), null);
+test("いいねの知らせはゲームと true（つけた）・false（外した）だけ", () => {
+  assert.deepEqual(validLike({ game: "reversi", liked: true }), { game: "reversi", liked: true });
+  assert.deepEqual(validLike({ game: "reversi", liked: false }), { game: "reversi", liked: false });
+  assert.equal(validLike({ game: "reversi", liked: 1 }), null);
+  assert.equal(validLike({ game: "reversi", liked: "true" }), null);
+  assert.equal(validLike({ liked: true }), null);
 });
 
 test("人気の順：遊ばれた回数の多い順、同じなら最後まで遊んだ回数の多い順", () => {
@@ -47,7 +46,7 @@ test("ゲーム選択の種類の中の順：遊ばれた回数の多い順、�
   assert.deepEqual(order, ["c", "a", "b", "d"]);
 });
 
-test("ゲーム選択の種類の中の順：高評価が上、低評価が下（同じ評価の中は遊ばれた回数の順）", () => {
+test("ゲーム選択の種類の中の順：いいねのあるゲームが上（その中も、ほかも遊ばれた回数の順）", () => {
   const games = [
     { id: "a", name: "ことば" },
     { id: "b", name: "あいうえお" },
@@ -55,7 +54,7 @@ test("ゲーム選択の種類の中の順：高評価が上、低評価が下�
     { id: "d", name: "かるた" },
   ];
   const plays: Record<string, number> = { c: 5, a: 2 };
-  const ratings: Record<string, Rating> = { c: -1, d: 1 };
-  const order = byPlays(games, (id) => plays[id] ?? 0, (id) => ratings[id] ?? 0).map((x) => x.id);
-  assert.deepEqual(order, ["d", "a", "b", "c"]);
+  const liked = new Set(["d", "b"]);
+  const order = byPlays(games, (id) => plays[id] ?? 0, (id) => liked.has(id)).map((x) => x.id);
+  assert.deepEqual(order, ["b", "d", "c", "a"]);
 });
