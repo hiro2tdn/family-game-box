@@ -7,7 +7,7 @@ import { test } from "vitest";
 import { cardOf, deal, makeDeck, shuffledIds, sortHand } from "../src/platform/kit/cards";
 import { pick, pickBest, randInt } from "../src/platform/kit/cpu";
 import { duoBase, duoRules, levelSearch, other, searchBest, slips } from "../src/platform/kit/duo";
-import { cornerOf, DIRS8, floodFrom, idxOf, inGrid, neighborsOf, rcOf } from "../src/platform/kit/grid";
+import { cornerOf, DIRS8, facingMe, floodFrom, gridOf, idxOf, inGrid, neighborsOf, rcOf } from "../src/platform/kit/grid";
 import { clampSeats, labelOf, nextSeat, othersOf, partyBase, partyRules, SEAT_NAMES } from "../src/platform/kit/party";
 import { roundsRules, type RoundsState } from "../src/platform/kit/rounds";
 import { turnRules } from "../src/platform/kit/turns";
@@ -116,6 +116,21 @@ test("grid：番号と行・列の行き来、盤の中か", () => {
   assert.ok(!inGrid(g, -1, 0) && !inGrid(g, 3, 0) && !inGrid(g, 0, 5) && !inGrid(g, 0, -1));
 });
 
+test("gridOf：大きさを決めた盤の rc・at・inside", () => {
+  const { rc, at, inside } = gridOf(7, 9);
+  assert.deepEqual(rc(10), [1, 3]);
+  assert.equal(at(1, 3), 10);
+  assert.ok(inside(8, 6) && !inside(9, 0) && !inside(0, 7));
+  assert.ok(gridOf(4).inside(3, 3) && !gridOf(4).inside(4, 0));
+});
+
+test("facingMe：席1だけ盤を180度回す", () => {
+  assert.equal(facingMe(0, 64)(0), 0);
+  assert.equal(facingMe(null, 64)(5), 5);
+  assert.equal(facingMe(1, 64)(0), 63);
+  assert.equal(facingMe(1, 63)(62), 0);
+});
+
 test("grid：隣のマスは盤の外を含まない", () => {
   const g = { cols: 3, rows: 3 };
   assert.deepEqual(neighborsOf(g, 0).sort(), [1, 3]);
@@ -156,6 +171,9 @@ test("cards：sortHand はマーク・数の順。元の手札は変えない", 
   const hand = [27, 3, 14, 0];
   assert.deepEqual(sortHand(hand, deck), [0, 3, 14, 27]);
   assert.deepEqual(hand, [27, 3, 14, 0]);
+  // カードを引く関数でもよい。"rank" なら数・マークの順
+  assert.deepEqual(sortHand(hand, (id) => cardOf(id)), [0, 3, 14, 27]);
+  assert.deepEqual(sortHand(hand, (id) => cardOf(id), "rank"), [0, 14, 27, 3]);
 });
 
 test("cards：deal は山の後ろから配り、山を減らす。足りなければある分だけ", () => {

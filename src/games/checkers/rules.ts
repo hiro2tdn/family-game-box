@@ -2,6 +2,7 @@ import { DUO_HOWTO, duoBase, duoRules, other, levelSearch, type DuoBase } from "
 import { labelOf } from "../../platform/kit/party";
 import { defineRules } from "../../platform/types";
 import { turnRules } from "../../platform/kit/turns";
+import { gridOf } from "../../platform/kit/grid";
 
 /**
  * チェッカー：8×8の黒いマスだけを使う。コマは斜め前に1マス進む。相手のコマをとびこえて取る（取れるときは必ず取る）。
@@ -23,9 +24,7 @@ export interface CheckersState extends DuoBase {
 }
 export type CheckersAction = { type: "move"; from: number; to: number };
 
-const rc = (i: number) => [Math.floor(i / N), i % N] as const;
-const at = (r: number, c: number) => r * N + c;
-const inside = (r: number, c: number) => r >= 0 && r < N && c >= 0 && c < N;
+const { rc, at, inside } = gridOf(N);
 /** 席0 は下から上へ、席1 は上から下へ進む */
 const forward = (seat: number) => (seat === 0 ? -1 : 1);
 

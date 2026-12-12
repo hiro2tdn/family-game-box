@@ -2,6 +2,7 @@ import { DUO_HOWTO, duoBase, duoRules, other, levelSearch, type DuoBase } from "
 import { labelOf } from "../../platform/kit/party";
 import { defineRules } from "../../platform/types";
 import { turnRules } from "../../platform/kit/turns";
+import { gridOf } from "../../platform/kit/grid";
 
 /**
  * 動物大将（闘獣棋）：7×9の盤。動物には強さ（1〜8）があり、同じか弱い相手を取れる。
@@ -27,9 +28,7 @@ export interface JungleState extends DuoBase {
 }
 export type JungleAction = { type: "move"; from: number; to: number };
 
-const rc = (i: number) => [Math.floor(i / COLS), i % COLS] as const;
-const at = (r: number, c: number) => r * COLS + c;
-const inside = (r: number, c: number) => r >= 0 && r < ROWS && c >= 0 && c < COLS;
+const { rc, at, inside } = gridOf(COLS, ROWS);
 export const isWater = (i: number) => {
   const [r, c] = rc(i);
   return r >= 3 && r <= 5 && (c === 1 || c === 2 || c === 4 || c === 5);

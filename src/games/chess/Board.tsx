@@ -4,6 +4,7 @@ import { GameFrame, turnFrame } from "../../platform/ui/GameFrame";
 import { GridBoard } from "../../platform/ui/GridBoard";
 import { KIND_NAMES, N, pointsOf, stepsFrom, type ChessAction, type ChessState, type Kind } from "./rules";
 import "./style.css";
+import { facingMe } from "../../platform/kit/grid";
 
 /** コマの絵（オリジナル）。体は席の色、台は共通 */
 const BASE = <rect x="9" y="30" width="22" height="5" rx="1.5" className="ch-body" />;
@@ -60,8 +61,7 @@ export function Board(props: BoardProps<ChessState, ChessAction>) {
   const s = props.state;
   const { myTurn, frame } = turnFrame(props, s.winner !== null ? -1 : s.turn);
   const me = props.myPlayer ?? 0;
-  const flip = me === 1;
-  const real = (v: number) => (flip ? N * N - 1 - v : v);
+  const real = facingMe(me, N * N);
   const [sel, setSel] = useState<number | null>(null);
   useEffect(() => setSel(null), [s.moves]);
   const steps = new Set(myTurn && sel !== null ? stepsFrom(s, sel) : []);
