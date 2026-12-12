@@ -990,12 +990,10 @@ export function OnlinePlay(props: Props) {
           </div>
         )}
         <div className="lobby-section lobby-who">
-          {/* 見出しの行：左に「部屋にいる人」、右に招待のボタン */}
           <div className="lobby-who-head">
             <p className="lobby-label">
               部屋にいる人{online ? `（${roster.length}人）` : ""}
             </p>
-            <InviteButtons />
           </div>
           {online ? (
             <ul className="member-list member-chips" aria-label="部屋にいる人">
@@ -1408,54 +1406,4 @@ function seatColorStyle(colors: number[] | undefined): CSSProperties | undefined
     if (isColor(c)) style[`--seat${i}`] = `var(--color${c})`;
   });
   return style as CSSProperties;
-}
-
-/** 招待リンク（サイトのアドレス。合言葉は付けない）を送る（共有メニュー／コピー） */
-function InviteButtons() {
-  const url = `${location.origin}/`;
-  const text = "ファミリーゲームボックスで遊ぼう！";
-  const canShare = typeof navigator.share === "function";
-
-  // 共有メニューのないブラウザ（パソコンなど）では、LINE の送る画面を開く
-  function send() {
-    if (canShare) {
-      navigator.share({ title: "ファミリーゲームボックス", text, url }).catch(() => undefined);
-    } else {
-      window.open(`https://line.me/R/msg/text/?${encodeURIComponent(`${text}\n${url}`)}`, "_blank", "noopener");
-    }
-  }
-
-  // コピーできたら、ボタンの下に「コピーしました」を少しだけ出す（ボタンの大きさや並びは変えない）
-  const [copied, setCopied] = useState(false);
-  const copiedTimer = useRef(0);
-  useEffect(() => () => window.clearTimeout(copiedTimer.current), []);
-
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(url);
-      setCopied(true);
-      window.clearTimeout(copiedTimer.current);
-      copiedTimer.current = window.setTimeout(() => setCopied(false), 1800);
-    } catch {
-      window.prompt("このリンクを送ってください", url);
-    }
-  }
-
-  return (
-    <div className="invite invite-compact">
-      <div className="button-row">
-        <button className="btn btn-primary btn-small" onClick={send}>
-          送る
-        </button>
-        <button className="btn btn-quiet btn-small" onClick={copy}>
-          コピー
-        </button>
-      </div>
-      {copied && (
-        <p className="copy-note" role="status">
-          コピーしました
-        </p>
-      )}
-    </div>
-  );
 }
