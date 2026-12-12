@@ -1,10 +1,10 @@
-import { useEffect, useState } from "react";
 import type { BoardProps } from "../../platform/types";
 import { GameFrame, turnFrame } from "../../platform/ui/GameFrame";
 import { SUITS } from "../../platform/kit/cards";
 import { PlayingCard } from "../../platform/ui/PlayingCard";
 import { card, DRAWN, FLAGS, flagsOf, formOf, FORMS, movesOf, NEED, type FlagsAction, type FlagsState } from "./rules";
 import "./style.css";
+import { useCardPicks } from "../../platform/ui/useCardPicks";
 
 /** はたの横に並べる小さなカード（マークと数） */
 function Mini({ id }: { id: number }) {
@@ -24,8 +24,9 @@ export function Board(props: BoardProps<FlagsState, FlagsAction>) {
   const me = props.myPlayer ?? 0;
   const foe = 1 - me;
   const moves = myTurn ? movesOf(s, me) : [];
-  const [sel, setSel] = useState<number | null>(null);
-  useEffect(() => setSel(null), [s.moves]);
+  const playable = s.hands[me].filter((c) => moves.some((m) => m.type === "play" && m.card === c));
+  const pick = useCardPicks({ among: playable, resetOn: [s.moves], max: 1 });
+  const sel = pick.picked[0] ?? null;
   const canFlag = (f: number) => sel !== null && moves.some((m) => m.type === "play" && m.card === sel && m.flag === f);
   const formText = (ids: number[]) => (ids.length === NEED ? FORMS[formOf(ids).form] : "");
   return (
@@ -68,7 +69,7 @@ export function Board(props: BoardProps<FlagsState, FlagsAction>) {
       </div>
       <div className="fl-hand">
         {s.hands[me].map((c) => (
-          <PlayingCard key={c} card={card(c)} can={myTurn && moves.some((m) => m.type === "play" && m.card === c)} picked={sel === c} onClick={() => myTurn && setSel(sel === c ? null : c)} />
+          <PlayingCard key={c} card={card(c)} can={playable.includes(c)} picked={sel === c} onClick={() => pick.toggle(c)} />
         ))}
       </div>
       {myTurn && moves[0]?.type === "pass" && (
