@@ -14,7 +14,7 @@ Each game's rules, pieces and screen are specified in its own spec. Most 2–4 p
 | Connect 4 | `connect` | [games/connect.md](connect.md) |
 | Card Shedding | `cards` | [games/cards.md](cards.md) |
 | Dice Combos | `yacht` | [games/yacht.md](yacht.md) |
-| Tap Race | `renda` | [games/action.md#renda](action.md#renda) |
+| Balloon Pump | `renda` | [games/action.md#renda](action.md#renda) |
 | Exactly 10 Seconds | `stopwatch` | [games/action.md#stopwatch](action.md#stopwatch) |
 | Whack-a-Mole | `mole` | [games/action.md#mole](action.md#mole) |
 | Tap in Order | `order` | [games/brain.md#order](brain.md#order) |

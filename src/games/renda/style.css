@@ -1,8 +1,22 @@
-/* ---- れんだきょうそう：大きな丸いボタン ---- */
-.rn-button {
-  width: min(70cqw, 50cqh); aspect-ratio: 1 / 1; border-radius: 50%; border: 4px solid var(--ink);
-  background: radial-gradient(circle at 35% 30%, #ff9b8f, var(--alert)); color: #fff;
-  font-family: var(--display); font-size: 2rem; box-shadow: 0 8px 0 #8f2a22; touch-action: manipulation; user-select: none;
+/* ---- 風船ふくらまし ---- */
+.bl-slots { display: flex; align-items: center; gap: 6px; justify-content: center; }
+.bl-slot {
+  width: 40px; height: 34px; display: grid; place-items: center; border-radius: 8px; border: 2px solid var(--ink);
+  background: #fff; font-weight: bold; font-variant-numeric: tabular-nums;
 }
-.rn-button:active:not(:disabled) { transform: translateY(6px); box-shadow: 0 2px 0 #8f2a22; }
-.ch-renda .kit-big small { font-size: 1rem; margin-left: 4px; }
+.bl-slot.is-now { background: #fff4b8; }
+.bl-slot.is-pop { color: var(--alert); }
+.bl-total { width: 64px; text-align: right; font-family: var(--display); font-size: 1.6rem; font-variant-numeric: tabular-nums; }
+.bl-total small { font-size: 0.9rem; margin-left: 2px; }
+.bl-stage { display: flex; flex-direction: column; align-items: center; }
+.bl-stage svg { width: min(72cqw, 40cqh); height: min(72cqw, 40cqh); }
+.bl-size { margin: 0; height: 1.6em; font-weight: bold; font-size: 1.1rem; }
+.bl-buttons { display: flex; gap: 12px; align-items: center; justify-content: center; }
+.bl-stop { width: 110px; height: 64px; font-size: 1.2rem; }
+.bl-pump {
+  width: min(40cqw, 22cqh); aspect-ratio: 1 / 1; border-radius: 50%; border: 4px solid var(--ink);
+  background: radial-gradient(circle at 35% 30%, #ff9b8f, var(--alert)); color: #fff;
+  font-family: var(--display); font-size: 1.1rem; box-shadow: 0 6px 0 #8f2a22; touch-action: manipulation; user-select: none;
+}
+.bl-pump:active:not(:disabled) { transform: translateY(5px); box-shadow: 0 1px 0 #8f2a22; }
+.bl-pump:disabled { opacity: 0.6; }
