@@ -1,10 +1,10 @@
 import type { Who } from "./rules";
 
 /** 服の色（赤・青・黄・緑） */
-export const SHIRTS = ["#e2483d", "#3b7ddd", "#f2c230", "#43a55a"];
+export const SHIRTS = ["#d4463c", "#3f7fc8", "#f2c230", "#3a9a5c"];
 const FUR = ["#d9a066", "#a9a9b3", "#f6f2ea", "#9a6a43", "#f2a7b5"];
 const DARK = ["#a8703e", "#7d7d88", "#e7b9c4", "#6e4a2c", "#d97f92"];
-const LINE = "#2a2f45";
+const LINE = "#26324f";
 
 /** 耳（動物ごと） */
 function Ears({ animal }: { animal: number }) {

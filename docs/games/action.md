@@ -55,9 +55,9 @@ ranked by the total over a fixed number of rounds. Played only by the people in 
 <a id="runner"></a>
 ## Jump and Dodge (`runner`)
 
-- Obstacles (low and high) come at a running dog. Tap the screen or "Jump" to jump over them. Hitting one ends the run
+- Obstacles (low and high) come at a running dog (the Mugio picture). Tap the screen or "Jump" to jump over them. Hitting one ends the run
 - Time survived (seconds, max 30) is the score. Obstacle timing is seeded, the same for everyone. Gradually faster
-- Ghosts: the other players' dogs run faintly in their colors at the same place (using each one's jump times). A dog that crashed stays where it crashed and scrolls away behind
+- Ghosts: the other players' dogs (Mugio with a body in their color) run faintly at the same place (using each one's jump times). A dog that crashed stays where it crashed and scrolls away behind
 - Auto-player (tests only): 6–28 seconds per round
 
 <a id="breakout"></a>

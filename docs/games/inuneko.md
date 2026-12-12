@@ -16,7 +16,7 @@ Family Game Box's first game. Shared spec (rooms, connection, screen flow): [../
 - Two ways to win
   - Capture the opponent's king (catch)
   - Move your king to the opponent's first row and not have it captured on the opponent's next turn (try)
-- Before the game (game select), choose who moves first: dog first / cat first / random. Default random
+- Before the game (game select), choose who moves first: orange first / blue first / random (option values stay `dog` / `cat` / `random`). Default random
 - If the same position (piece placement, pieces in hand and turn all identical) occurs 3 times, it's a draw (screen: "The same position appeared 3 times")
 - No illegal-move rules: two pups in one column are allowed, the king may move into capture (and loses if captured), etc.
 
@@ -27,28 +27,28 @@ Adding or changing pieces must take only editing the config file.
 
 Definition file: `src/games/inuneko/pieces.json`. Fields:
 - id (identifier, the role: king / diagonal / straight / pup / grown)
-- looks (per-team look, in [dog, cat] order: name (display name) and icon (picture name; a key of `PIECE_ART` in `src/games/inuneko/art.ts`))
+- look (the same for both teams: name (role name read aloud, e.g. "王"; never a breed or character name, and not shown on the piece) and icon (picture name; a key of `PIECE_ART` in `src/games/inuneko/art.ts`))
 - isKing (whether it's the king; target of catch and try)
 - moves (list of movable directions relative to the piece's facing: N/NE/E/SE/S/SW/W/NW; N is forward)
 - promotesTo (id of the promoted piece, or null)
 
-Team names are also in the file (teams). The theme is "dogs vs cats". Seat 0 is the dog team, seat 1 the cat team; pieces of the same role are drawn as different dog and cat breeds. Who is on which team and who moves first are chosen in game select.
-A captured piece changes to the capturing team's look when it goes into hand (its role is unchanged).
+Team names are also in the file (teams): the rim color names "オレンジ" (seat 0, ids `dog`) and "青" (seat 1, `cat`). The theme is "dogs and cats together": both players use the same pieces, and each team has both dogs and cats. Teams are told apart only by the rim color and the facing. Which color you take and who moves first are chosen in game select (seat heading "<your name>'s color").
+A captured piece keeps its picture; only its rim changes to the capturing team's color (its role is unchanged).
 
-| Role (id) | Moves | Dog | Cat |
-|---|---|---|---|
-| King (king) | 1 step in all 8 directions | Mugio (apricot Maltipoo; our dog) | Maine Coon |
-| Diagonal (diagonal) | 1 step in the 4 diagonals | Poodle | Siamese |
-| Straight (straight) | 1 step in the 4 orthogonals | Dachshund | Bombay |
-| Pup (pup) | 1 step forward; becomes grown on the opponent's first row | Shiba puppy | Munchkin |
-| Grown (grown) | 1 step in 6 directions (not diagonally back) | Shiba Inu | Ragdoll |
+| Role (id) | Moves | Picture (both teams) |
+|---|---|---|
+| King (king) | 1 step in all 8 directions | Mugio (dog; our apricot Maltipoo) |
+| Diagonal (diagonal) | 1 step in the 4 diagonals | Poodle (dog) |
+| Straight (straight) | 1 step in the 4 orthogonals | Bombay (cat) |
+| Pup (pup) | 1 step forward; becomes grown on the opponent's first row | Munchkin (cat) |
+| Grown (grown) | 1 step in 6 directions (not diagonally back) | Ragdoll (cat) |
 
 Piece display:
-- Rounded squares. Opponent pieces are shown upside down (the text direction shows whose piece it is)
-- Rim color shows the team (dog amber, cat blue)
+- Rounded squares. Opponent pieces are shown upside down (the picture direction shows whose piece it is)
+- Rim color shows the team (seat 0 amber "オレンジ", seat 1 blue "青"; fixed colors `--p0` / `--p1`)
 - Movable directions are shown as outward triangles on the rim (drawn from `moves`)
-- Shows the breed picture and name. All pictures are original (Mugio, Shiba puppy, Munchkin are the family characters in `src/characters/`; others in `src/games/inuneko/art/`). Grown pieces have their name in vermilion
-- On-screen side names are "Dog"/"Cat", not "first/second" (module playerNames)
+- Shows the picture only (no name: breed and character names never appear on screen). All pictures are original (Mugio and Munchkin are the family characters in `src/characters/`; Poodle, Bombay, Ragdoll in `src/games/inuneko/art/`). A grown piece is told apart by its picture and its extra triangles
+- On-screen side names are the rim colors "オレンジ"/"青", not "first/second" (module playerNames)
 - Movable cells show a gray dot (also on cells with an opponent's piece)
 - The selected piece's cell turns yellow and the piece gets a yellow ring (piece size unchanged)
 

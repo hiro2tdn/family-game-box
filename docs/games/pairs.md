@@ -8,7 +8,7 @@ Flip face-down cards two at a time to match pictures (2–4 players). Shared spe
 ## 1. Rules
 
 - Card count start option: small (12 cards = 6 pairs, 3 × 4), medium (20 = 10 pairs, 4 × 5; default), large (24 = 12 pairs, 4 × 6), all portrait
-- 12 pictures (3 family characters — Mugio, Shiba, Munchkin — and 9 originals: bone, fish, star, heart, moon, flower, mushroom, cloud, apple). Which pictures and their layout are decided by the seed
+- 12 pictures (3 family characters — Mugio, Shiba, Munchkin; read aloud as "たれ耳のいぬ", "立ち耳のいぬ", "ねこ" (no breed or character names on screen) — and 9 originals: bone, fish, star, heart, moon, flower, mushroom, cloud, apple). Which pictures and their layout are decided by the seed
 - On your turn, flip two face-down cards
   - Same picture: you take the pair and flip again
   - Different: both stay face up and the turn passes; they're turned down when the next player flips their first card

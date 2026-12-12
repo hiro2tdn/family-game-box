@@ -17,7 +17,7 @@
 - Production: https://family-game-box.hiro2tdn.workers.dev/ (a push to main auto-deploys via Workers Builds)
 - PR preview: `https://<branch name with / replaced by ->-family-game-box.hiro2tdn.workers.dev/` (e.g. `feat/game-guide` → `feat-game-guide-family-game-box…`). Each preview has its own Durable Objects, separate from production (3 per preview; the free plan allows 100 per account. Closing a PR makes `.github/workflows/cleanup-preview.yml` delete that preview, using the secret `CLOUDFLARE_API_TOKEN`)
 - First game Inuneko Shogi (`inuneko`): rules in `docs/games/inuneko.md`
-- The dog team's king "Mugio" is the user's own dog (an apricot Maltipoo). Never change its name or look
+- The king piece of `inuneko` (both teams use the same pieces, dogs and cats mixed) is "Mugio", the user's own dog (an apricot Maltipoo). Never change its look; its name is only the background setting and never appears on screen
 
 # Code map
 
@@ -38,7 +38,7 @@
 - いいね (`docs/spec/screens.md` 2.8): stored by Durable Object `src/worker/stats.ts`, types and rules in `src/shared/stats.ts`, reported from the browser by `src/platform/stats.ts`. Play counts are not counted; game select lists each category in `GAMES` order
 - `src/shared/room-protocol.ts`: types shared by Worker and browser
 - `src/characters/`: original pictures of the family characters (Mugio, Shiba, Munchkin). Any game uses them via `CHARACTER_ICONS`
-- All pictures are original SVG (no emoji). Pictures used by one game only go in `src/games/<id>/art/`, gathered in `src/games/<id>/art.ts`
+- All pictures are original SVG (no emoji). Pictures used by one game only go in `src/games/<id>/art/`, gathered in `src/games/<id>/art.ts`. One drawing style for all games: navy `#26324f` outlines, theme palette colors, and any dog/cat is a family character, but neither character names (むぎお) nor breed names (マルプー, 豆柴…) ever appear on screen — just いぬ／ねこ (`docs/spec/module.md` 2.1.1)
 - `src/styles.css`: shared styles. Per-game styles in `src/games/<id>/style.css` (imported by `Board.tsx`)
 - `src/games/<id>/`: per-game code. The game list (name, id, spec) and per-category code conventions (seat counts, CPU, parts used) are in `docs/games/README.md`
 - Shared tools for 2–4 player games (`docs/spec/module.md` 2.1.1):

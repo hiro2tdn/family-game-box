@@ -7,7 +7,7 @@ import mameshiba from "./mameshiba.svg?url";
 import munchkin from "./munchkin.svg?url";
 
 export const CHARACTER_ICONS = {
-  /** むぎお（いぬチームの王） */
+  /** むぎお（いぬねこ将棋の王。画面に名前は出さない） */
   mugio,
   /** 豆柴 */
   mameshiba,

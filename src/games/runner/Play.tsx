@@ -2,6 +2,17 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useClock, type ChallengePlayProps } from "../../platform/ui/ChallengeBoard";
 import { useGhosts } from "../../platform/live";
 import { obstaclesOf, TIME } from "./rules";
+import { CHARACTER_ICONS } from "../../characters";
+
+/** 走るいぬ：むぎお（家族のキャラクター）。体の色だけ変えられる（ゴーストは席の色） */
+function Mugio({ body }: { body: string }) {
+  return (
+    <>
+      <ellipse cx="-1" cy="-5.5" rx="7.5" ry="5" fill={body} stroke="#26324f" strokeWidth="0.8" />
+      <image href={CHARACTER_ICONS.mugio} x="0" y="-19.5" width="14" height="14" />
+    </>
+  );
+}
 
 const W = 120;
 const H = 60;
@@ -54,16 +65,12 @@ export function Play({ seed, onDone }: ChallengePlayProps) {
           if (gx < -12) return null;
           return (
             <g key={seat} className={`ch-ghost seat-c${seat}`} transform={`translate(${gx} ${H - 8 - gy})`}>
-              <ellipse cx="0" cy="-6" rx="8" ry="5.5" fill="var(--seat)" stroke="#26324f" strokeWidth="0.8" />
-              <circle cx="7" cy="-11" r="4.5" fill="var(--seat)" stroke="#26324f" strokeWidth="0.8" />
+              <Mugio body="var(--seat)" />
             </g>
           );
         })}
         <g transform={`translate(${DOG_X} ${H - 8 - dogY})`}>
-          <ellipse cx="0" cy="-6" rx="8" ry="5.5" fill="#e6b27a" stroke="#26324f" strokeWidth="0.8" />
-          <circle cx="7" cy="-11" r="4.5" fill="#e6b27a" stroke="#26324f" strokeWidth="0.8" />
-          <circle cx="8.5" cy="-12" r="0.9" fill="#26324f" />
-          <ellipse cx="4.5" cy="-13" rx="1.6" ry="3" fill="#b07a46" />
+          <Mugio body="#e9b27a" />
         </g>
         {over !== null && <text x={W / 2} y="24" textAnchor="middle" fontSize="10" fontWeight="700" fill="#d4463c">{over >= TIME ? "ゴール！" : "ぶつかった！"}</text>}
       </svg>
