@@ -3,6 +3,7 @@ import { expect, test } from "vitest";
 import { angleOf, targetAt, taskOf, SWING } from "../src/games/angle/rules";
 import { blocksAt, gustsOf, stepTower, windAt, TIME as CARRY_TIME, MAX_BLOCKS } from "../src/games/carry/rules";
 import { FIELD as IR_FIELD, nearest, outOf, pathOf, speedOf } from "../src/games/iraira/rules";
+import { walkOf, WALK_DEG, FULL_DEG } from "../src/games/daruma/rules";
 import { cupOf, OVERFLOW, pourOf, scoreOf } from "../src/games/juice/rules";
 import { cluesOf, DIAL, DIGITS, numberAt } from "../src/games/safe/rules";
 import { FIELD as TW_FIELD, GAP, RADIUS, SPOTS, spotsOf } from "../src/games/twister/rules";
@@ -116,4 +117,13 @@ test("金庫破り：計算の答えは 1〜39 で、書いてある計算と合
   expect(numberAt(-9)).toBe(1);
   expect(numberAt(9)).toBe(DIAL - 1);
   expect(numberAt(-360 - 18)).toBe(2);
+});
+
+test("だるまさんがころんだ：少し前に傾けただけでは進まず、深く傾けるほど速い。後ろに傾けても進まない", () => {
+  expect(walkOf(0)).toBe(0);
+  expect(walkOf(WALK_DEG)).toBe(0);
+  expect(walkOf(-30)).toBe(0);
+  expect(walkOf(12)).toBeGreaterThan(0);
+  expect(walkOf(12)).toBeLessThan(walkOf(18));
+  expect(walkOf(FULL_DEG + 10)).toBe(1);
 });

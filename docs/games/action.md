@@ -43,8 +43,10 @@ ranked by the total over a fixed number of rounds. Played only by the people in 
 <a id="daruma"></a>
 ## Red Light, Green Light (`daruma`)
 
-- You move forward only while holding "Hold to move" (goal at 100). Moving while the "it" player is looking sends you back to the start
+- Tilt the phone forward (lower its far edge) to move forward (goal at 100): from 5° you start walking, at 20° you go fastest (14 per second). The tilt is measured from how the phone was held when the round started (any holding angle is fine)
+- While the "it" player is looking, freeze: 0.3 s after it turns, still leaning forward (walking) sends you back to the start, and after that moving more than 4° from that pose (front-back or sideways; lightly smoothed) does too. A meter shows the walking speed, and while "it" looks, how far you moved (full = out)
 - When "it" turns around is seeded, the same for everyone. "…fell down!" appears just before it turns
+- Tilt input: `useTilt` (`src/platform/sensor.ts`), iPhone permission on "Ready"/"Start" (`prepare: askSensor`). Without a sensor, dragging a finger up on the picture counts as leaning forward (releasing = upright)
 - Distance after 20 seconds is the score. Reaching the goal scores 100 + time left × 5. Highest total over 2 rounds wins
 - Auto-player (tests only): 55–125 points per round
 
