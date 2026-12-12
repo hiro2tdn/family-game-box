@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
 import type { BoardProps } from "../../platform/types";
 import { GameFrame, turnFrame } from "../../platform/ui/GameFrame";
 import { GridBoard } from "../../platform/ui/GridBoard";
+import { usePieceMove } from "../../platform/ui/usePieceMove";
 import { N, SHEEP, stepsFrom, WOLF, type WolfAction, type WolfState } from "./rules";
 import "./style.css";
 
@@ -34,11 +34,15 @@ export function Board(props: BoardProps<WolfState, WolfAction>) {
   const s = props.state;
   const { myTurn, frame } = turnFrame(props, s.winner !== null ? -1 : s.turn);
   const me = props.myPlayer ?? 0;
-  const [sel, setSel] = useState<number | null>(null);
-  // おおかみは1匹なので、選ばなくても進める
-  useEffect(() => setSel(me === WOLF ? s.wolf : null), [s.moves, me, s.wolf]);
-  const steps = new Set(sel !== null ? stepsFrom(s, sel) : []);
   const mine = (i: number) => (me === WOLF ? i === s.wolf : s.sheep.includes(i));
+  const { sel, targets: steps, canTap, tap } = usePieceMove({
+    active: myTurn,
+    resetKey: s.moves,
+    targetsFrom: (i) => (mine(i) ? stepsFrom(s, i) : []),
+    onMove: (from, to) => props.onAction({ type: "move", from, to }),
+    // おおかみは1匹なので、選ばなくても進める
+    fixed: me === WOLF ? s.wolf : null,
+  });
   return (
     <GameFrame
       className="wolf"
@@ -53,9 +57,8 @@ export function Board(props: BoardProps<WolfState, WolfAction>) {
         className="wf-board"
         cell={(i) => {
           const dark = (Math.floor(i / N) + (i % N)) % 2 === 1;
-          const can = myTurn && ((mine(i) && stepsFrom(s, i).length > 0) || steps.has(i));
           return {
-            can,
+            can: canTap(i),
             className: (dark ? "wf-dark" : "wf-light") + (sel === i && me === SHEEP ? " is-selected" : "") + (s.last && (s.last.to === i || s.last.from === i) ? " is-last" : ""),
             content:
               i === s.wolf ? (
@@ -71,10 +74,7 @@ export function Board(props: BoardProps<WolfState, WolfAction>) {
               ) : null,
           };
         }}
-        onCell={(i) => {
-          if (sel !== null && steps.has(i)) props.onAction({ type: "move", from: sel, to: i });
-          else if (me === SHEEP) setSel(s.sheep.includes(i) ? i : null);
-        }}
+        onCell={tap}
       />
     </GameFrame>
   );

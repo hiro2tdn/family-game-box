@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
 import type { BoardProps } from "../../platform/types";
 import { GameFrame, turnFrame } from "../../platform/ui/GameFrame";
 import { GridBoard } from "../../platform/ui/GridBoard";
+import { usePieceMove } from "../../platform/ui/usePieceMove";
 import { ANIMALS, COLS, denOf, isWater, ROWS, stepsFrom, trapsOf, type JungleAction, type JungleState } from "./rules";
 import "./style.css";
 import { facingMe } from "../../platform/kit/grid";
@@ -11,9 +11,12 @@ export function Board(props: BoardProps<JungleState, JungleAction>) {
   const { myTurn, frame } = turnFrame(props, s.winner !== null ? -1 : s.turn);
   const me = props.myPlayer ?? 0;
   const real = facingMe(me, COLS * ROWS);
-  const [sel, setSel] = useState<number | null>(null);
-  useEffect(() => setSel(null), [s.moves]);
-  const steps = new Set(sel !== null ? stepsFrom(s, sel) : []);
+  const { sel, targets: steps, canTap, tap } = usePieceMove({
+    active: myTurn,
+    resetKey: s.moves,
+    targetsFrom: (i) => (s.board[i]?.seat === me ? stepsFrom(s, i) : []),
+    onMove: (from, to) => props.onAction({ type: "move", from, to }),
+  });
   const traps = new Set([...trapsOf(0), ...trapsOf(1)]);
   const last = s.last;
   return (
@@ -29,10 +32,9 @@ export function Board(props: BoardProps<JungleState, JungleAction>) {
         cell={(v) => {
           const i = real(v);
           const p = s.board[i];
-          const can = myTurn && ((p?.seat === me && stepsFrom(s, i).length > 0) || steps.has(i));
           const den = i === denOf(0) || i === denOf(1);
           return {
-            can,
+            can: canTap(i),
             className:
               (isWater(i) ? "jg-water" : den ? "jg-den" : traps.has(i) ? "jg-trap" : "") +
               (sel === i ? " is-selected" : "") +
@@ -50,11 +52,7 @@ export function Board(props: BoardProps<JungleState, JungleAction>) {
             ) : null,
           };
         }}
-        onCell={(v) => {
-          const i = real(v);
-          if (sel !== null && steps.has(i)) props.onAction({ type: "move", from: sel, to: i });
-          else setSel(s.board[i]?.seat === me ? i : null);
-        }}
+        onCell={(v) => tap(real(v))}
       />
     </GameFrame>
   );
