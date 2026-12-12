@@ -1411,17 +1411,18 @@ function seatColorStyle(colors: number[] | undefined): CSSProperties | undefined
 
 /**
  * 招待：サイトのアドレスと、この部屋の合言葉を送る（受け取った人が同じ合言葉を入れれば同じ部屋に入れる）。
- * 共有メニュー、ないブラウザ（パソコンなど）では LINE の送る画面。合言葉は文に書くだけで、アドレスには付けない
+ * 共有メニュー、ないブラウザ（パソコンなど）では LINE の送る画面。文・合言葉・アドレスを1つの文にして送る。合言葉は文に書くだけで、アドレスには付けない
  */
 function InviteButton() {
   function send() {
     const url = `${location.origin}/`;
     const key = familyKey()?.trim();
-    const text = "ファミリーゲームボックスで遊ぼう！" + (key ? `\n合言葉は「${key}」` : "");
+    // 文とアドレスは1つの文にまとめて渡す（url を別に渡すと、アプリによっては文が落ちて合言葉が届かない）
+    const text = "ファミリーゲームボックスで遊ぼう！" + (key ? `\n合言葉は「${key}」` : "") + `\n${url}`;
     if (typeof navigator.share === "function") {
-      navigator.share({ title: "ファミリーゲームボックス", text, url }).catch(() => undefined);
+      navigator.share({ title: "ファミリーゲームボックス", text }).catch(() => undefined);
     } else {
-      window.open(`https://line.me/R/msg/text/?${encodeURIComponent(`${text}\n${url}`)}`, "_blank", "noopener");
+      window.open(`https://line.me/R/msg/text/?${encodeURIComponent(text)}`, "_blank", "noopener");
     }
   }
   return (
