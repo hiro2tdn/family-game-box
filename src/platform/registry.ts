@@ -5,7 +5,6 @@ import { inuneko } from "../games/inuneko";
 import { pairs } from "../games/pairs";
 import { paint } from "../games/paint";
 import { reversi } from "../games/reversi";
-import { sugoroku } from "../games/sugoroku";
 import { tilt } from "../games/tilt";
 import { yacht } from "../games/yacht";
 import { renda } from "../games/renda";
@@ -15,7 +14,8 @@ import { order } from "../games/order";
 import { calc } from "../games/calc";
 import { stroop } from "../games/stroop";
 import { simon } from "../games/simon";
-import { rps } from "../games/rps";
+import { yubisuma } from "../games/yubisuma";
+import { cave } from "../games/cave";
 import { average } from "../games/average";
 import { unique } from "../games/unique";
 import { nim } from "../games/nim";
@@ -101,11 +101,11 @@ import { shiritori } from "../games/shiritori";
 import { CATEGORIES, type AnyGameModule, type GameCategory } from "./types";
 
 /** ゲーム一覧。新しいゲームはここに1行足すだけで追加できる。 */
-export const GAMES: AnyGameModule[] = [inuneko, reversi, tilt, boxes, pairs, sugoroku, paint, connect, cards, yacht,
+export const GAMES: AnyGameModule[] = [inuneko, reversi, tilt, boxes, pairs, paint, connect, cards, yacht,
   // 2人で対戦するゲーム
   kabuse, hasami, checkers, mill, jungle, hex, chess, wolf, ultimate, numbers, flags,
   // 2〜4人で遊ぶゲーム（種類ごとに分けて出る）
-  renda, stopwatch, mole, order, calc, stroop, simon, rps, average, unique, nim, pig, mancala,
+  renda, stopwatch, mole, order, calc, stroop, simon, yubisuma, cave, average, unique, nim, pig, mancala,
   oldmaid, gofish, tricks, sevens, climb, cardgolf, sumcapture, cheat,
   snake, surround, mines, neighbors, halma, pushout, gems, battleship, walls, dicewar,
   hayaoshi, darts, daruma, fruit, runner, breakout, karuta, odd, shell, maze, lights,

@@ -1,0 +1,15 @@
+/* ---- 指スマ ---- */
+.yubisuma .ys-msg { height: 3em; display: flex; align-items: center; justify-content: center; }
+.ys-seats { list-style: none; margin: 0; padding: 8px 12px; gap: 4px; width: min(100%, 360px); }
+.ys-seats li { display: grid; grid-template-columns: 14px minmax(0, 1fr) 52px 92px; align-items: center; gap: 6px; height: 46px; border-radius: 10px; padding: 0 4px; }
+.ys-seats li.is-caller { background: #fff3c4; }
+.ys-name { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ys-tag { font-size: 0.75rem; font-weight: 700; color: var(--alert); }
+.ys-hands { display: flex; gap: 4px; justify-content: flex-end; }
+.ys-hand { width: 36px; height: 43px; }
+.ys-pick { width: min(100%, 360px); padding: 10px 12px; gap: 6px; align-items: center; }
+.ys-row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.ys-btn { width: 72px; }
+.ys-calls { gap: 4px; }
+.ys-num { width: 32px; min-width: 0; padding: 6px 0; }
+.ys-go { width: 220px; }
