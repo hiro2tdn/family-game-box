@@ -26,6 +26,7 @@ export function Play({ seed, onDone }: ChallengePlayProps) {
         cols={G.cols}
         rows={G.rows}
         fit="56cqh"
+        className="kit-tiles"
         cell={(i) => ({
           can: !done && neighborsOf(G, i).includes(hole),
           className: b[i] === 0 ? "is-hole" : done ? "is-ok" : "",

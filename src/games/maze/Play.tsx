@@ -76,6 +76,7 @@ export function Play({ seed, onDone }: ChallengePlayProps) {
           );
         })}
         <circle cx={me.c * S + S / 2} cy={me.r * S + S / 2} r={S * 0.32} fill="#d4463c" style={{ pointerEvents: "none" }} />
+        <circle cx={me.c * S + S / 2} cy={me.r * S + S / 2} r={S * 0.32} fill="url(#g-ball)" style={{ pointerEvents: "none" }} />
       </svg>
       <div className="maze-pad" style={{ display: "grid", gridTemplateColumns: "repeat(3, 56px)", gap: 6 }}>
         <span />

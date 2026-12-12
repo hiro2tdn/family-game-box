@@ -7,13 +7,14 @@
 .pr-back, .pr-front { position: absolute; inset: 0; border-radius: 10px; backface-visibility: hidden; display: grid; place-items: center; }
 .pr-back {
   background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 45%),
     radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.35) 0 12%, transparent 13%),
     repeating-linear-gradient(45deg, #2f3d62 0 8px, var(--ink) 8px 16px);
   border: 3px solid #fff;
-  box-shadow: 0 3px 0 rgba(38, 50, 79, 0.3);
+  box-shadow: 0 3px 0 rgba(38, 50, 79, 0.3), 0 5px 8px rgba(38, 50, 79, 0.2);
 }
 .pr-card.can .pr-back { border-color: #ffe7a8; }
-.pr-front { transform: rotateY(180deg); background: #fff; border: 3px solid rgba(38, 50, 79, 0.2); }
+.pr-front { transform: rotateY(180deg); background: #fff; border: 3px solid rgba(38, 50, 79, 0.2); box-shadow: 0 3px 0 rgba(38, 50, 79, 0.2); }
 .pr-front img { width: 78%; height: 78%; object-fit: contain; }
 .pr-card.is-taken .pr-front { border: 4px solid var(--seat); background: #fbfbf6; }
 .pr-card.is-taken .pr-front img { opacity: 0.8; }

@@ -14,6 +14,17 @@
   --p1: #3f7fc8;         /* ねこ：青 */
   --p1-ink: #1d4f8c;
   --alert: #d4463c;
+  /*
+   * 立体の見た目（どのゲームも同じ光：左上から当たる）。
+   * 丸いコマ：background: var(--gloss), var(--seat); box-shadow: var(--lift);
+   * 四角いブロック・タイル：background: var(--bevel), 色; 盤：box-shadow: var(--board-lift)。
+   * SVG の絵には index.html の url(#g-ball)（玉）・url(#g-block)（ブロック）・url(#g-cyl)（立った柱）を上に重ねる（.kit-light：押しても反応しない）
+   */
+  --gloss: radial-gradient(circle at 34% 30%, rgba(255, 255, 255, 0.7) 0, rgba(255, 255, 255, 0.18) 22%, rgba(255, 255, 255, 0) 45%),
+    radial-gradient(circle at 50% 45%, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, 0.3) 100%);
+  --bevel: linear-gradient(180deg, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0.06) 25%, rgba(0, 0, 0, 0) 65%, rgba(0, 0, 0, 0.18));
+  --lift: 0 2px 2px rgba(0, 0, 0, 0.28), 0 4px 6px rgba(0, 0, 0, 0.14);
+  --board-lift: 0 5px 0 rgba(0, 0, 0, 0.28), 0 10px 18px rgba(38, 50, 79, 0.25);
   /* 部屋の人がえらべる色（色0〜7。src/platform/online/sync.ts の COLOR_NAMES と同じならび） */
   --color0: #ec9a22;
   --color1: #3f7fc8;
@@ -554,8 +565,12 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 /* ---- サイコロ（src/platform/ui/Die.tsx） ---- */
 .die { flex: none; display: block; }
 .die-face { fill: #fff; stroke: var(--ink); stroke-width: 3; }
+.die-side { fill: #c9c2a9; stroke: var(--ink); stroke-width: 3; }
+.die-light, .kit-light { pointer-events: none; }
 .die.is-held .die-face { fill: #ffe7a8; stroke: var(--p0-ink); stroke-width: 4; }
-.die-pip { fill: var(--ink); }
+.die.is-held .die-side { fill: #d9a64a; stroke: var(--p0-ink); stroke-width: 4; }
+/* 目は少しくぼんで見える */
+.die-pip { fill: var(--ink); stroke: rgba(0, 0, 0, 0.35); stroke-width: 1; }
 .die-pip.is-one { fill: var(--alert); }
 .die-q { font-family: var(--display); font-size: 26px; fill: var(--ink-dim); }
 .die.is-rolling { animation: die-roll 0.45s ease-out; }

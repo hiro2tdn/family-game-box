@@ -78,9 +78,22 @@ export function Play({ onDone }: ChallengePlayProps) {
         <rect x="18" y="0" width="64" height={H} fill="#e8c98f" />
         <rect x="14" y="0" width="4" height={H} fill="#8f876f" />
         <rect x="82" y="0" width="4" height={H} fill="#8f876f" />
-        {PINS.map(([x, y], i) => (standing[i] ? <ellipse key={i} cx={x} cy={y} rx={PIN_R} ry={PIN_R * 1.3} fill="#fff" stroke="#d4463c" strokeWidth="0.8" /> : null))}
+        {PINS.map(([x, y], i) =>
+          standing[i] ? (
+            <g key={i}>
+              <ellipse cx={x} cy={y + 1} rx={PIN_R} ry={PIN_R * 1.3} fill="rgba(0,0,0,0.18)" />
+              <ellipse cx={x} cy={y} rx={PIN_R} ry={PIN_R * 1.3} fill="#fff" stroke="#d4463c" strokeWidth="0.8" />
+              <ellipse cx={x} cy={y} rx={PIN_R} ry={PIN_R * 1.3} fill="url(#g-ball)" />
+            </g>
+          ) : null,
+        )}
         {(phase === "aim" || phase === "power") && <line x1="50" y1="100" x2={50 + curAim * 60 * 0.42} y2="40" stroke="#26324f" strokeWidth="0.8" strokeDasharray="2 2" />}
-        {phase !== "show" && <circle cx={ballX} cy={ballY} r={BALL_R} fill="#3f7fc8" stroke="#26324f" strokeWidth="0.8" />}
+        {phase !== "show" && (
+          <g>
+            <circle cx={ballX} cy={ballY} r={BALL_R} fill="#3f7fc8" stroke="#26324f" strokeWidth="0.8" />
+            <circle cx={ballX} cy={ballY} r={BALL_R} fill="url(#g-ball)" />
+          </g>
+        )}
         {phase === "power" && (
           <g>
             <rect x="88" y="40" width="8" height="60" rx="2" fill="#fff" stroke="#26324f" strokeWidth="0.6" />

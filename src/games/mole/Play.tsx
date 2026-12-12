@@ -34,13 +34,16 @@ export function Play({ seed, onDone }: ChallengePlayProps) {
           return (
             <button key={h} type="button" className="ml-hole" onPointerDown={() => whack(h)} aria-label={p ? (p.cat ? "ねこ" : "もぐら") : "あな"}>
               <svg viewBox="0 0 100 100" aria-hidden>
-                <ellipse cx="50" cy="78" rx="42" ry="14" fill="#5b3b22" />
+                {/* 穴：ふちは明るく、奥は暗く（深く見せる） */}
+                <ellipse cx="50" cy="77" rx="43" ry="15" fill="#7a5532" />
+                <ellipse cx="50" cy="79" rx="38" ry="12" fill="#3a2414" />
                 {p && (
                   <g className={"ml-pop" + (isHit ? " is-hit" : "")}>
                     {p.cat ? <Cat /> : <Mole />}
                   </g>
                 )}
                 <path d="M6 78 a44 15 0 0 0 88 0 v22 h-88z" fill="#8bc46a" />
+                <path d="M6 78 a44 15 0 0 0 88 0" fill="none" stroke="#b7e09a" strokeWidth="3" />
               </svg>
             </button>
           );

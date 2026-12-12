@@ -6,6 +6,7 @@
 .ml-can { cursor: pointer; }
 .ml-dot { fill: #6b4f2a; }
 .ml-dot.is-target { fill: #f1c40f; stroke: var(--ink); stroke-width: 0.6; }
+.ml-shadow { fill: rgba(0, 0, 0, 0.3); }
 .ml-piece { fill: var(--seat); stroke: var(--ink); stroke-width: 0.9; }
 .ml-piece.is-selected { stroke: #fff; stroke-width: 1.6; }
 .ml-piece.is-last { stroke: var(--alert); stroke-width: 1.4; }

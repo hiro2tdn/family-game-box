@@ -48,9 +48,17 @@ export function Play({ onDone }: ChallengePlayProps) {
       <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "min(92cqw, 60cqh)", background: "#dcedf8", borderRadius: 12, touchAction: "manipulation" }} onPointerDown={drop} role="button" aria-label="落とす">
         <rect y={H - 4} width={W} height="4" fill="#8bc46a" />
         {view.map((b, k) => (
-          <rect key={base + k} x={b.x} y={H - 4 - (k + 1) * BH} width={b.w} height={BH - 0.6} rx="1" fill={COLORS[(base + k) % COLORS.length]} stroke="#26324f" strokeWidth="0.4" />
+          <g key={base + k}>
+            <rect x={b.x} y={H - 4 - (k + 1) * BH} width={b.w} height={BH - 0.6} rx="1" fill={COLORS[(base + k) % COLORS.length]} stroke="#26324f" strokeWidth="0.4" />
+            <rect x={b.x} y={H - 4 - (k + 1) * BH} width={b.w} height={BH - 0.6} rx="1" fill="url(#g-block)" />
+          </g>
         ))}
-        {!over && <rect x={x} y={H - 4 - (view.length + 1) * BH - 4} width={top.w} height={BH - 0.6} rx="1" fill={COLORS[stack.length % COLORS.length]} stroke="#26324f" strokeWidth="0.4" />}
+        {!over && (
+          <g>
+            <rect x={x} y={H - 4 - (view.length + 1) * BH - 4} width={top.w} height={BH - 0.6} rx="1" fill={COLORS[stack.length % COLORS.length]} stroke="#26324f" strokeWidth="0.4" />
+            <rect x={x} y={H - 4 - (view.length + 1) * BH - 4} width={top.w} height={BH - 0.6} rx="1" fill="url(#g-block)" />
+          </g>
+        )}
         {over && <text x={W / 2} y="20" textAnchor="middle" fontSize="8" fontWeight="700" fill="#d4463c">おしまい！</text>}
       </svg>
       <button type="button" className="kit-btn is-primary is-big" onPointerDown={drop} disabled={over}>

@@ -55,7 +55,7 @@ export function Play({ seed, onDone }: ChallengePlayProps) {
       <p className="kit-lead">{over ? `ざんねん！ ${len - 1}個できました` : show >= 0 ? "よく見て…" : `押してね（${pos} / ${len}）`}</p>
       <div className="sm-pads">
         {PAD_COLORS.map((c, p) => (
-          <button key={p} type="button" className={"sm-pad" + (lit === p ? " is-lit" : "")} style={{ background: c }} onPointerDown={() => press(p)} aria-label={`ボタン${p + 1}`} />
+          <button key={p} type="button" className={"sm-pad" + (lit === p ? " is-lit" : "")} style={{ backgroundColor: c }} onPointerDown={() => press(p)} aria-label={`ボタン${p + 1}`} />
         ))}
       </div>
     </>

@@ -37,7 +37,7 @@
   /* --fit：盤に使える高さ（ほかに出すものがあるときは小さくする） */
   width: min(100cqw, var(--fit, 100cqh) * var(--cols) / var(--rows));
   display: grid; grid-template-columns: repeat(var(--cols), 1fr); gap: 3px;
-  padding: 5px; border-radius: 14px; background: var(--ink);
+  padding: 5px; border-radius: 14px; background: var(--ink); box-shadow: var(--board-lift);
 }
 .kit-cell {
   position: relative; aspect-ratio: 1 / 1; min-width: 0; padding: 0; border: 0; border-radius: 6px;
@@ -50,7 +50,7 @@
 .kit-cell.is-seat { background: color-mix(in srgb, var(--seat) 35%, #fff); }
 .kit-cell.is-dark { background: #c9c2a9; }
 /* 席の色のこま（マスの中の丸） */
-.kit-piece { width: 78%; height: 78%; border-radius: 50%; background: var(--seat); box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.2); display: grid; place-items: center; color: #fff; }
+.kit-piece { width: 78%; height: 78%; border-radius: 50%; background: var(--gloss), var(--seat); box-shadow: var(--lift); display: grid; place-items: center; color: #fff; }
 .kit-piece.is-small { width: 45%; height: 45%; }
 
 /* 表 */
@@ -67,17 +67,18 @@
   flex: none; position: relative; width: 54px; height: 78px; padding: 0; border-radius: 9px;
   border: 2px solid var(--ink); background: #fff; color: var(--suit);
   display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1;
-  font: inherit; box-shadow: 0 2px 0 rgba(0, 0, 0, 0.15);
+  font: inherit; background-image: linear-gradient(160deg, rgba(255, 255, 255, 0) 55%, rgba(0, 0, 0, 0.05));
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.15), 0 4px 8px rgba(38, 50, 79, 0.18);
 }
 .pcard-rank { font-family: var(--display); font-size: 1.5rem; }
 .pcard-mark { font-size: 1.1rem; margin-top: 4px; }
-.pcard.is-back { background: repeating-linear-gradient(45deg, #3f7fc8 0 6px, #5a95d6 6px 12px); }
+.pcard.is-back { background: linear-gradient(160deg, rgba(255, 255, 255, 0.25), rgba(255, 255, 255, 0) 40%), repeating-linear-gradient(45deg, #3f7fc8 0 6px, #5a95d6 6px 12px); }
 .pcard.is-small { width: 38px; height: 54px; border-radius: 7px; }
 .pcard.is-small .pcard-rank { font-size: 1.05rem; }
 .pcard.is-small .pcard-mark { font-size: 0.8rem; margin-top: 2px; }
 button.pcard:disabled { cursor: default; }
-button.pcard.can { cursor: pointer; box-shadow: 0 0 0 3px #f1c40f; }
-.pcard.is-picked { transform: translateY(-10px); box-shadow: 0 0 0 3px var(--alert); }
+button.pcard.can { cursor: pointer; box-shadow: 0 0 0 3px #f1c40f, 0 4px 8px rgba(38, 50, 79, 0.18); }
+.pcard.is-picked { transform: translateY(-10px); box-shadow: 0 0 0 3px var(--alert), 0 10px 14px rgba(38, 50, 79, 0.25); }
 /* 手札：横に重ねてならべる（はみ出すときは重なりを深く） */
 .pcard-hand { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px; padding-top: 10px; }
 .pcard-hand.is-tight .pcard { margin-left: -12px; }
@@ -100,7 +101,7 @@ button.pcard.can { cursor: pointer; box-shadow: 0 0 0 3px #f1c40f; }
 .pcard.is-joker { background: #fffaf0; }
 .pcard-joker { font-size: 0.5rem; font-weight: 700; color: var(--ink); }
 /* 場：カードを置くところ */
-.kit-table-area { width: 100%; min-height: 96px; padding: 10px; border-radius: 18px; background: #2f7a55; box-shadow: inset 0 0 0 3px rgba(0, 0, 0, 0.15); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: #fff; }
+.kit-table-area { width: 100%; min-height: 96px; padding: 10px; border-radius: 18px; background: radial-gradient(ellipse at 50% 35%, #3a8e65, #2f7a55 60%, #276848); box-shadow: inset 0 0 0 3px rgba(0, 0, 0, 0.15), inset 0 4px 10px rgba(0, 0, 0, 0.25); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: #fff; }
 .kit-table-area .kit-sub { color: #d9f0e2; }
 /* 出したカードと、出した人の名前 */
 .kit-played { display: flex; flex-direction: column; align-items: center; gap: 3px; max-width: 64px; }
@@ -109,7 +110,7 @@ button.pcard.can { cursor: pointer; box-shadow: 0 0 0 3px #f1c40f; }
 /* マス目の盤のこま：席の色の四角（陣地）・小さな点 */
 .kit-cell.is-wall { background: #5b6787; }
 .kit-cell.is-hole { background: #26324f; }
-.kit-dot { width: 30%; height: 30%; border-radius: 50%; background: var(--seat, var(--ink)); }
+.kit-dot { width: 30%; height: 30%; border-radius: 50%; background: var(--seat, var(--ink)); box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.3); }
 
 /* quizPlay（時間内にどんどん答えるチャレンジ） */
 .quiz-prompt { font-size: 1.5rem; font-weight: 700; text-align: center; min-height: 2.2em; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; }
@@ -122,3 +123,9 @@ button.pcard.can { cursor: pointer; box-shadow: 0 0 0 3px #f1c40f; }
 /* 正解・まちがいのマス */
 .kit-cell.is-ok { background: #cdeccd; box-shadow: inset 0 0 0 3px #3a9a5c; }
 .kit-cell.is-ng { background: #f6c9c4; box-shadow: inset 0 0 0 3px var(--alert); }
+
+/* 盤のマスを、ふくらんだタイル（押せる木のこまのような）に見せる：盤に kit-tiles を付ける */
+.kit-tiles .kit-cell:not(.is-hole) { background-image: var(--bevel); }
+.kit-tiles .kit-cell:not(.is-hole):not(.can):not(.is-last):not(.is-ok):not(.is-ng) { box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.14); }
+.kit-tiles .kit-cell.is-dark { background-image: none; box-shadow: inset 0 3px 4px rgba(0, 0, 0, 0.2); }
+.kit-tiles .kit-cell.is-hole { box-shadow: inset 0 4px 6px rgba(0, 0, 0, 0.45); }
