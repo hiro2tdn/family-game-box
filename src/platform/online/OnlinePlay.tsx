@@ -24,8 +24,7 @@ import type { AnyGameModule, GameCategory } from "../types";
 import { ChoiceGroup } from "../ui/ChoiceGroup";
 import { GameGuide } from "../ui/GameGuide";
 import { OnlineLink, type LinkPhase } from "./link";
-import { reportFinish, reportPlay, reportLike, useGameStats } from "../stats";
-import { byPlays, MIN_HUMANS, playId } from "../../shared/stats";
+import { reportLike, useGameStats } from "../stats";
 import { LikeMark } from "../ui/Like";
 import {
   assignSeats,
@@ -125,7 +124,7 @@ export function OnlinePlay(props: Props) {
       ? { gameId: initialMatch.session.gameId, options: initialMatch.session.options, hostSeat: "random" }
       : defaultLobby(),
   );
-  /** 遊ばれた回数（ゲーム選択で、種類の中を人気の順に並べる。docs/spec/screens.md の 2.7・2.8） */
+  /** いいね（docs/spec/screens.md の 2.8） */
   const stats = useGameStats();
   /** この部屋で変えたいいね（ゲーム → いいね）。部屋に入ったときに読んだいいねより優先する */
   const [likeChanges, setLikeChanges] = useState<ReadonlyMap<string, boolean>>(new Map());
@@ -522,11 +521,6 @@ export function OnlinePlay(props: Props) {
     return () => setResultSlots((n) => n - 1);
   }, []);
   const resultKey = result ? `${match?.session.seed}:${match?.session.log.length}` : "";
-  // 最後まで遊んだことを知らせる（遊ばれた回数のうち、途中でやめなかった回数。同じゲームは何度知らせても1回）
-  const finishedSeed = result && match ? match.session.seed : null;
-  useEffect(() => {
-    if (finishedSeed !== null) reportFinish({ id: playId(props.code, finishedSeed) });
-  }, [finishedSeed, props.code]);
   useEffect(() => {
     setResultOpen(true);
     if (!resultKey || boardBusy) {
@@ -726,8 +720,6 @@ export function OnlinePlay(props: Props) {
       : undefined;
     const m: Match = { session: makeSession(g.id, options, seed, seatCount, names), seats, colors };
     share(restartOf === undefined ? { t: "start", match: m } : { t: "start", match: m, restartOf });
-    // 遊ばれた回数を数える（始めた人だけが知らせる。一人で遊ぶときは数えない）
-    if (roster.length >= MIN_HUMANS) reportPlay({ id: playId(props.code, seed), game: g.id, humans: roster.length, cpus: cpuSeatsOf(m).length });
     setConfirm(null);
     setMatch(m);
   };
@@ -898,9 +890,8 @@ export function OnlinePlay(props: Props) {
     const pick = (g: AnyGameModule) => {
       if (g.id !== lobby.gameId) change({ gameId: g.id, options: g.defaultOptions, hostSeat: lobby.hostSeat });
     };
-    // 種類の中は、遊ばれた回数の多い順（同じなら名前の順）
-    const playsOf = (id: string) => stats?.get(id)?.plays ?? 0;
-    const shownGames = byPlays(gamesOf(category), playsOf, likedOf);
+    // 種類の中は、ゲーム一覧（registry.ts）の順
+    const shownGames = gamesOf(category);
     const tabs = categoriesInUse();
 
     // 自分の色を選ぶ段（押して開く必要はない。ほかの人が使っている色は、その人の名前の1文字目を出して選べなくする）
@@ -1013,8 +1004,7 @@ export function OnlinePlay(props: Props) {
                 >
                   <span className="game-tile-name">{g.name}</span>
                   <span className="game-tile-note">{range(g)}</span>
-                  {/* 遊ばれた回数は左下、いいねは右下の決まった位置（出ても出なくても人数の文字は動かない） */}
-                  {playsOf(g.id) > 0 && <span className="game-tile-plays">{playsOf(g.id)}回</span>}
+                  {/* いいねは右下の決まった位置（出ても出なくても人数の文字は動かない） */}
                   <LikeMark liked={likedOf(g.id)} />
                 </button>
               ))}

@@ -602,4 +602,3 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 .game-tile { position: relative; }
 .game-tile > .like-mark { position: absolute; right: 9px; bottom: 7px; }
 /* 遊ばれた回数はボタンの左下の決まった位置に重ねる（人数の文字の位置を動かさない） */
-.game-tile-plays { position: absolute; left: 9px; bottom: 7px; font-size: 0.66rem; line-height: 1; color: var(--ink-dim); }
