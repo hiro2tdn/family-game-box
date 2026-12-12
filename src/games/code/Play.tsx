@@ -3,7 +3,7 @@ import type { ChallengePlayProps } from "../../platform/ui/ChallengeBoard";
 import { codeOf, COLOR_NAMES, COLORS, judge, MAX_TRIES, PEGS } from "./rules";
 
 function Peg({ c, size = 26 }: { c: number | null; size?: number }) {
-  return <span style={{ display: "inline-block", width: size, height: size, borderRadius: "50%", background: c === null ? "#e6e2d4" : COLORS[c], border: "2px solid #26324f" }} />;
+  return <span style={{ display: "inline-block", width: size, height: size, borderRadius: "50%", background: c === null ? "#e6e2d4" : `var(--gloss), ${COLORS[c]}`, border: "2px solid #26324f", boxShadow: c === null ? "inset 0 2px 3px rgba(0, 0, 0, 0.2)" : "none" }} />;
 }
 
 export function Play({ seed, onDone }: ChallengePlayProps) {

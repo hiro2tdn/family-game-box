@@ -48,12 +48,16 @@ export function Board(props: BoardProps<MillState, MillAction>) {
             <g key={i} onClick={() => can && tap(i)} className={can ? "ml-can" : ""}>
               <circle cx={X(c)} cy={X(r)} r="6" className="ml-hit" />
               {p >= 0 ? (
-                <circle
-                  cx={X(c)}
-                  cy={X(r)}
-                  r="4.6"
-                  className={`ml-piece seat-c${p}` + (sel === i ? " is-selected" : "") + (s.last?.to === i ? " is-last" : "") + (s.removing && targets.has(i) ? " is-target" : "")}
-                />
+                <>
+                  <circle cx={X(c)} cy={X(r) + 1} r="4.6" className="ml-shadow" />
+                  <circle
+                    cx={X(c)}
+                    cy={X(r)}
+                    r="4.6"
+                    className={`ml-piece seat-c${p}` + (sel === i ? " is-selected" : "") + (s.last?.to === i ? " is-last" : "") + (s.removing && targets.has(i) ? " is-target" : "")}
+                  />
+                  <circle cx={X(c)} cy={X(r)} r="4.2" fill="url(#g-ball)" className="kit-light" />
+                </>
               ) : (
                 <circle cx={X(c)} cy={X(r)} r={targets.has(i) ? 2.4 : 1.6} className={targets.has(i) ? "ml-dot is-target" : "ml-dot"} />
               )}

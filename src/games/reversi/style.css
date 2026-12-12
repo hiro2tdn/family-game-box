@@ -12,6 +12,7 @@
   padding: 6px;
   border-radius: 14px;
   background: var(--ink);
+  box-shadow: var(--board-lift);
 }
 .rv-square {
   position: relative;
@@ -23,6 +24,7 @@
   border: 0;
   border-radius: 3px;
   background: #3e9a5f;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 -1px 0 rgba(0, 0, 0, 0.15);
 }
 .rv-square:disabled { cursor: default; opacity: 1; }
 .rv-square.target { cursor: pointer; background: #5bb47a; }
@@ -40,10 +42,10 @@
   width: 84%;
   aspect-ratio: 1;
   border-radius: 50%;
-  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+  box-shadow: 0 2px 0 var(--edge), 0 4px 4px rgba(0, 0, 0, 0.35);
 }
-.rv-stone-p0 { background: radial-gradient(circle at 35% 30%, #5a5f6e, #15171c 70%); }
-.rv-stone-p1 { background: radial-gradient(circle at 35% 30%, #ffffff, #e2e2dc 70%); border: 1px solid #b9b9b0; }
+.rv-stone-p0 { --edge: #000; background: radial-gradient(circle at 34% 28%, #9aa0b0 0, #4a4f5c 18%, #15171c 62%); }
+.rv-stone-p1 { --edge: #a3a397; background: radial-gradient(circle at 34% 28%, #ffffff 0, #f4f4ef 30%, #d6d6cc 80%); border: 1px solid #b9b9b0; }
 .rv-place { animation: rv-place 200ms ease-out; }
 .rv-flip { animation: rv-flip 320ms ease-out; }
 @keyframes rv-place { from { transform: scale(1.25); } to { transform: scale(1); } }

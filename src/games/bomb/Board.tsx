@@ -21,6 +21,7 @@ function BombArt({ boom, heat }: { boom: boolean; heat: number }) {
           <circle cx="99" cy="21" r={5 + heat * 4} fill={heat > 0.6 ? "#e0443a" : "#f2a53c"} className="bm-spark" />
           <rect x="62" y="30" width="18" height="12" rx="3" fill="#56607a" stroke={ink} strokeWidth="2.5" transform="rotate(35 71 36)" />
           <circle cx="56" cy="70" r="38" fill="#3b4258" stroke={ink} strokeWidth="3" />
+          <circle cx="56" cy="70" r="36.5" fill="url(#g-ball)" />
           <ellipse cx="42" cy="56" rx="9" ry="13" fill="#fff" opacity="0.25" transform="rotate(30 42 56)" />
         </>
       )}

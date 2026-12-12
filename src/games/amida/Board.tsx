@@ -32,6 +32,7 @@ export function Board(props: BoardProps<AmidaState, AmidaAction>) {
             <g key={p} className={`seat-c${p}`}>
               <polyline points={t.path.map(([l, lv]) => `${X(l) + (p - 1.5) * 1.1},${Y(lv)}`).join(" ")} fill="none" stroke="var(--seat)" strokeWidth="0.8" strokeDasharray="2 1.5" opacity="0.8" />
               <circle cx={X(startOf(s, p))} cy="8" r="5" fill="var(--seat)" stroke="#26324f" strokeWidth="0.8" />
+              <circle cx={X(startOf(s, p))} cy="8" r="4.6" fill="url(#g-ball)" />
             </g>
           );
         })}

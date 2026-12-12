@@ -11,7 +11,7 @@ export function Play({ seed, onDone }: ChallengePlayProps) {
     <>
       <p className="kit-big">{t.toFixed(1)}<small style={{ fontSize: "1rem" }}>秒</small></p>
       <p className="kit-lead">次は <strong>{Math.min(next, COUNT)}</strong></p>
-      <div className="kit-grid" style={{ "--cols": 4, "--rows": 4, "--fit": "66cqh" } as React.CSSProperties}>
+      <div className="kit-grid kit-tiles" style={{ "--cols": 4, "--rows": 4, "--fit": "66cqh" } as React.CSSProperties}>
         {nums.map((n) => (
           <button
             key={n}

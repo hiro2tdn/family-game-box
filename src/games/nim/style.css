@@ -7,7 +7,8 @@
 .nim-stack { display: flex; flex-direction: column; gap: 2px; min-height: calc(min(30px, 5.5cqh) * 10 + 18px); justify-content: flex-end; }
 .nim-candy {
   width: min(48px, 11cqw); height: min(30px, 5.5cqh); padding: 0; border-radius: 50%; border: 2px solid rgba(0, 0, 0, 0.25);
-  background: radial-gradient(circle at 35% 35%, #fff 0 12%, var(--candy) 13%);
+  background: radial-gradient(circle at 35% 35%, #fff 0 12%, rgba(255, 255, 255, 0) 13%), var(--gloss), var(--candy);
+  box-shadow: 0 2px 2px rgba(0, 0, 0, 0.25);
 }
-.nim-candy.can { box-shadow: 0 0 0 3px #f1c40f; cursor: pointer; }
+.nim-candy.can { box-shadow: 0 0 0 3px #f1c40f, 0 2px 2px rgba(0, 0, 0, 0.25); cursor: pointer; }
 .nim-candy.can:hover ~ .nim-candy.can { opacity: 1; }

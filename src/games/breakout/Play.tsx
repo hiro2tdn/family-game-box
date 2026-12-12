@@ -88,10 +88,17 @@ export function Play({ seed, onDone }: ChallengePlayProps) {
         aria-label="板を動かすところ"
       >
         {s.bricks.map((on, i) =>
-          on ? <rect key={i} x={(i % COLS) * (W / COLS) + 0.6} y={10 + Math.floor(i / COLS) * BR_H + 0.6} width={W / COLS - 1.2} height={BR_H - 1.2} rx="1" fill={COLORS[Math.floor(i / COLS)]} /> : null,
+          on ? (
+            <g key={i}>
+              <rect x={(i % COLS) * (W / COLS) + 0.6} y={10 + Math.floor(i / COLS) * BR_H + 0.6} width={W / COLS - 1.2} height={BR_H - 1.2} rx="1" fill={COLORS[Math.floor(i / COLS)]} />
+              <rect x={(i % COLS) * (W / COLS) + 0.6} y={10 + Math.floor(i / COLS) * BR_H + 0.6} width={W / COLS - 1.2} height={BR_H - 1.2} rx="1" fill="url(#g-block)" />
+            </g>
+          ) : null,
         )}
         <circle cx={s.ball.x} cy={s.ball.y} r="2.4" fill="#fff" />
+        <circle cx={s.ball.x} cy={s.ball.y} r="2.4" fill="url(#g-ball)" />
         <rect x={s.pad - PAD_W / 2} y={H - 10} width={PAD_W} height="4" rx="2" fill="#ec9a22" />
+        <rect x={s.pad - PAD_W / 2} y={H - 10} width={PAD_W} height="4" rx="2" fill="url(#g-block)" />
       </svg>
     </>
   );

@@ -8,7 +8,7 @@
 .ch-board .kit-cell.ch-checked { background: #e07a6a; }
 .ch-board .kit-dot { background: rgba(255, 255, 255, 0.9); }
 .ch-piece { width: 92%; height: 92%; display: grid; place-items: center; }
-.ch-piece svg { width: 100%; height: 100%; overflow: visible; }
+.ch-piece svg { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 2px 1px rgba(0, 0, 0, 0.4)); }
 .ch-piece .ch-body { fill: var(--seat); stroke: #26324f; stroke-width: 1.6; stroke-linejoin: round; }
 .ch-piece .ch-eye { fill: #26324f; }
 .ch-piece .ch-line { stroke: #26324f; stroke-width: 1.6; stroke-linecap: round; fill: none; }
