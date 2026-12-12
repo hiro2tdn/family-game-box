@@ -22,7 +22,7 @@ const MARKS: Record<Dir, { x: number; y: number; angle: number }> = {
 
 function PieceFace({ id, owner, upsideDown }: { id: string; owner: PlayerId; upsideDown: boolean }) {
   const def = pieceDef(id);
-  const look = def.looks[owner];
+  const look = def.look;
   return (
     <span
       className={`piece piece-p${owner} piece-${id}` + (upsideDown ? " upside-down" : "")}
@@ -38,7 +38,6 @@ function PieceFace({ id, owner, upsideDown }: { id: string; owner: PlayerId; ups
           />
         ))}
         <img className="piece-icon" src={PIECE_ART[look.icon]} alt="" aria-hidden />
-        <span className="piece-name" aria-hidden>{look.name}</span>
       </span>
     </span>
   );
@@ -95,7 +94,7 @@ function Hand({
 export function Board({ state, myPlayer, onAction, onResign, disabled, playerLabels }: BoardProps<InunekoState, InunekoAction>) {
   const [selection, setSelection] = useState<Selection>(null);
 
-  // オンライン対戦で自分が席1（ねこ）のときは盤を 180° 回して、自分の駒が手前に見えるようにする
+  // オンライン対戦で自分が席1（青）のときは盤を 180° 回して、自分の駒が手前に見えるようにする
   const flipped = myPlayer === 1;
   const bottom: PlayerId = flipped ? 1 : 0;
   const top: PlayerId = flipped ? 0 : 1;
@@ -171,7 +170,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
                 onClick={() => tapCell(r, c)}
                 aria-label={
                   `${"ABC"[c]}${r + 1}` +
-                  (cell ? ` ${pieceDef(cell.piece).looks[cell.owner].name}（${playerLabels[cell.owner]}）` : " 空き") +
+                  (cell ? ` ${pieceDef(cell.piece).look.name}（${playerLabels[cell.owner]}）` : " 空き") +
                   (targets.has(key) ? "（ここに指せます）" : "")
                 }
               >

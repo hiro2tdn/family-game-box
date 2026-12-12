@@ -12,9 +12,9 @@ import star from "./art/star.svg?url";
 
 /** 絵の番号 → 絵と名前（engine の cards の値が番号） */
 export const FACES: { src: string; name: string }[] = [
-  { src: CHARACTER_ICONS.mugio, name: "むぎお" },
-  { src: CHARACTER_ICONS.mameshiba, name: "豆柴" },
-  { src: CHARACTER_ICONS.munchkin, name: "マンチカン" },
+  { src: CHARACTER_ICONS.mugio, name: "たれ耳のいぬ" },
+  { src: CHARACTER_ICONS.mameshiba, name: "立ち耳のいぬ" },
+  { src: CHARACTER_ICONS.munchkin, name: "ねこ" },
   { src: bone, name: "ほね" },
   { src: fish, name: "さかな" },
   { src: star, name: "星" },

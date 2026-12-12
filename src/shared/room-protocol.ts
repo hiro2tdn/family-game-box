@@ -60,7 +60,7 @@ export function cleanName(name: unknown): string {
 }
 
 /** 名前を入れていない人の呼び名（人の番号の順。部屋は4人まで） */
-export const DEFAULT_NAMES = ["豆柴", "こねこ", "パンダ", "きつね", "ペンギン", "くま"];
+export const DEFAULT_NAMES = ["こいぬ", "こねこ", "パンダ", "きつね", "ペンギン", "くま"];
 
 /** その人の呼び名（入力した名前、なければ人の番号ごとの動物の名前） */
 export function displayName(names: string[], member: MemberId): string {

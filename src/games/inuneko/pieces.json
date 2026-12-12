@@ -2,26 +2,20 @@
   "teams": [
     {
       "id": "dog",
-      "name": "いぬ"
+      "name": "オレンジ"
     },
     {
       "id": "cat",
-      "name": "ねこ"
+      "name": "青"
     }
   ],
   "pieces": [
     {
       "id": "king",
-      "looks": [
-        {
-          "name": "むぎお",
-          "icon": "mugio"
-        },
-        {
-          "name": "メインクーン",
-          "icon": "mainecoon"
-        }
-      ],
+      "look": {
+        "name": "王",
+        "icon": "mugio"
+      },
       "isKing": true,
       "moves": [
         "N",
@@ -37,16 +31,10 @@
     },
     {
       "id": "diagonal",
-      "looks": [
-        {
-          "name": "プードル",
-          "icon": "poodle"
-        },
-        {
-          "name": "シャム",
-          "icon": "siamese"
-        }
-      ],
+      "look": {
+        "name": "斜め",
+        "icon": "poodle"
+      },
       "isKing": false,
       "moves": [
         "NE",
@@ -58,16 +46,10 @@
     },
     {
       "id": "straight",
-      "looks": [
-        {
-          "name": "ダックス",
-          "icon": "dachshund"
-        },
-        {
-          "name": "ボンベイ",
-          "icon": "bombay"
-        }
-      ],
+      "look": {
+        "name": "縦横",
+        "icon": "bombay"
+      },
       "isKing": false,
       "moves": [
         "N",
@@ -79,16 +61,10 @@
     },
     {
       "id": "pup",
-      "looks": [
-        {
-          "name": "豆柴",
-          "icon": "mameshiba"
-        },
-        {
-          "name": "マンチカン",
-          "icon": "munchkin"
-        }
-      ],
+      "look": {
+        "name": "子ども",
+        "icon": "munchkin"
+      },
       "isKing": false,
       "moves": [
         "N"
@@ -97,16 +73,10 @@
     },
     {
       "id": "grown",
-      "looks": [
-        {
-          "name": "柴犬",
-          "icon": "shiba"
-        },
-        {
-          "name": "ラグドール",
-          "icon": "ragdoll"
-        }
-      ],
+      "look": {
+        "name": "大人",
+        "icon": "ragdoll"
+      },
       "isKing": false,
       "moves": [
         "N",

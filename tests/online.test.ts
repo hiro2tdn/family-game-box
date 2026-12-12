@@ -222,8 +222,8 @@ test("名前：名前があるときだけゲームに入り、保存してあ�
 });
 
 test("名前：入れていない人は人の番号ごとの動物の名前", () => {
-  assert.equal(DEFAULT_NAMES[0], "豆柴");
-  assert.equal(displayName(["", "はなこ"], 0), "豆柴");
+  assert.equal(DEFAULT_NAMES[0], "こいぬ");
+  assert.equal(displayName(["", "はなこ"], 0), "こいぬ");
   assert.equal(displayName(["", "はなこ"], 1), "はなこ");
   assert.equal(displayName([], 2), "パンダ");
   assert.ok(DEFAULT_NAMES.every((n) => Array.from(n).length <= 4));

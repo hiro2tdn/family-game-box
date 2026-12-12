@@ -3,6 +3,7 @@
  * PICTURES[i].name は、ひらがなの名前（言葉のゲームでも使う）
  */
 import type { ReactNode } from "react";
+import { CHARACTER_ICONS } from "../../characters";
 
 export interface Picture {
   id: string;
@@ -14,19 +15,9 @@ const P = (id: string, name: string, art: ReactNode): Picture => ({ id, name, ar
 const ink = "#26324f";
 
 export const PICTURES: Picture[] = [
-  P("inu", "いぬ", <>
-    <ellipse cx="50" cy="58" rx="30" ry="26" fill="#e6b27a" stroke={ink} strokeWidth="4" />
-    <ellipse cx="24" cy="44" rx="10" ry="18" fill="#b07a46" stroke={ink} strokeWidth="4" />
-    <ellipse cx="76" cy="44" rx="10" ry="18" fill="#b07a46" stroke={ink} strokeWidth="4" />
-    <circle cx="40" cy="54" r="4" fill={ink} /><circle cx="60" cy="54" r="4" fill={ink} />
-    <ellipse cx="50" cy="66" rx="6" ry="4.5" fill={ink} />
-  </>),
-  P("neko", "ねこ", <>
-    <path d="M18 80 V40 L26 14 L42 30 H58 L74 14 L82 40 V80z" fill="#9aa3b5" stroke={ink} strokeWidth="4" strokeLinejoin="round" />
-    <circle cx="38" cy="52" r="4" fill={ink} /><circle cx="62" cy="52" r="4" fill={ink} />
-    <path d="M46 62 h8 l-4 5z" fill="#e77a8e" />
-    <path d="M20 62 h14 M20 70 h14 M66 62 h14 M66 70 h14" stroke={ink} strokeWidth="2.5" />
-  </>),
+  // いぬ・ねこは家族のキャラクター（むぎお・マンチカン）の絵を使う（どのゲームでも同じ顔）
+  P("inu", "いぬ", <image href={CHARACTER_ICONS.mugio} x="2" y="2" width="96" height="96" />),
+  P("neko", "ねこ", <image href={CHARACTER_ICONS.munchkin} x="2" y="2" width="96" height="96" />),
   P("ringo", "りんご", <>
     <path d="M50 30 C 20 18, 10 60, 30 82 C 40 92, 46 86, 50 84 C 54 86, 60 92, 70 82 C 90 60, 80 18, 50 30z" fill="#d4463c" stroke={ink} strokeWidth="4" />
     <path d="M50 30 V14" stroke="#7a4a1e" strokeWidth="5" strokeLinecap="round" />
