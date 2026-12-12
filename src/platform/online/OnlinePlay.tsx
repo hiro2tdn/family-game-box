@@ -82,7 +82,7 @@ interface Props {
   initialMatch: unknown;
   /** 保存（リロード後に再開するため） */
   onSave: (save: OnlineSave) => void;
-  /** 入れなかったとき：トップに戻って合言葉を確かめ直し、合っていればもう一度入る */
+  /** トップへ戻る */
   onExit: () => void;
   labelsOf: (game: AnyGameModule) => string[];
 }
@@ -144,8 +144,8 @@ export function OnlinePlay(props: Props) {
   const [pickView, setPickView] = useState<"list" | "detail">("list");
   /** 短いお知らせ。info は普通のお知らせ（紺色）、そうでなければできない操作のエラー（赤） */
   const [message, setMessage] = useState<{ text: string; info?: boolean } | null>(null);
-  /** 下のメニューで確かめている操作（ゲームの途中でゲーム選択に戻る／やり直す） */
-  const [confirm, setConfirm] = useState<"quit" | "restart" | null>(null);
+  /** 下のメニューで確かめている操作（部屋を出る／ゲームの途中でゲーム選択に戻る） */
+  const [confirm, setConfirm] = useState<"exit" | "quit" | "restart" | null>(null);
   /** ゲーム中に「遊び方」を開いているゲーム（シード）。別のゲームになったら閉じる */
   const [guideSeed, setGuideSeed] = useState<number | null>(null);
   const [lostAt, setLostAt] = useState<number | null>(null);
@@ -568,7 +568,7 @@ export function OnlinePlay(props: Props) {
   const reconnecting = !online
     ? phase === "connecting"
       ? "通信が途切れました。つなぎ直しています…"
-      : "みんなとつなぎ直しています…"
+      : "部屋の人とつなぎ直しています…"
     : phase === "connecting"
       ? "通信が途切れました。つなぎ直しています…"
       : null;
@@ -666,22 +666,27 @@ export function OnlinePlay(props: Props) {
     else if (hubRef.current !== null) linkRef.current?.send({ t: "name", name: myNameRef.current, color }, hubRef.current);
   };
 
+  const leave = () => {
+    linkRef.current?.leave();
+    props.onExit();
+  };
+
   // ---- 画面：入れなかった・つないでいる ----
-  // 部屋は1つだけで、出るボタンはない。入れなかったら「もう一度」（合言葉を確かめ直して入り直す）
-  backRef.current = error ? props.onExit : () => {};
+  backRef.current = props.onExit;
   if (error) {
     return (
       <section className="online-center">
-        <p className="online-title">入れませんでした</p>
+        <p className="online-title">部屋に入れませんでした</p>
         <p className="online-text">{error}</p>
-        <button className="btn btn-primary" onClick={props.onExit}>もう一度</button>
+        <button className="btn btn-primary" onClick={props.onExit}>トップに戻る</button>
       </section>
     );
   }
   if (hub === null) {
     return (
       <section className="online-center">
-        <p className="online-text">つないでいます…</p>
+        <p className="online-text">部屋につないでいます…</p>
+        <button className="btn btn-quiet" onClick={props.onExit}>トップに戻る</button>
       </section>
     );
   }
@@ -743,20 +748,20 @@ export function OnlinePlay(props: Props) {
   const canGoBack = online;
 
   /** 下のメニューの「‹」の戻るボタン。どの画面でも1つだけで、1つ前の画面に戻る（docs/spec/screens.md の 2.7）。
-   *  ゲームの一覧が最初の画面なので、そこにはない（部屋を出るボタンはない） */
-  const back: { label: string; run: () => void; disabled: boolean } | null = canQuit
+   *  ゲーム中は部屋を直接出られない。まずゲーム選択に戻る */
+  const back: { label: string; run: () => void; disabled: boolean } = canQuit
     ? { label: "ゲーム選択に戻る", run: () => setConfirm("quit"), disabled: !online }
     : canBack
       ? { label: "ゲーム選択に戻る", run: backToSelect, disabled: !canGoBack }
       : !match && pickView === "detail"
         ? { label: "ゲーム一覧に戻る", run: () => setPickView("list"), disabled: false }
-        : null;
+        : { label: "部屋を出る", run: () => setConfirm("exit"), disabled: false };
   // スマホの「戻る」：開いている確かめや欄があれば閉じる。なければ「‹」の戻るボタンと同じ
   const guideOpen = match !== null && guideSeed === match.session.seed;
   backRef.current = () => {
     if (confirm) setConfirm(null);
     else if (guideOpen) setGuideSeed(null);
-    else if (back && !back.disabled) back.run();
+    else if (!back.disabled) back.run();
   };
 
   /** ゲームの途中で、同じゲーム・同じ設定で最初からやり直す（確かめてから。みんなの画面もやり直しになる） */
@@ -772,7 +777,13 @@ export function OnlinePlay(props: Props) {
    */
   const menuBar = (forward?: ReactNode) => (
     <div className="play-menu">
-      {confirm === "quit" && canQuit ? (
+      {confirm === "exit" && !canQuit ? (
+        <>
+          <span>部屋を出る？</span>
+          <button className="btn btn-danger btn-small" onClick={leave}>はい</button>
+          <button className="btn btn-quiet btn-small" onClick={() => setConfirm(null)}>いいえ</button>
+        </>
+      ) : confirm === "quit" && canQuit ? (
         <>
           <span>ゲームをやめる？</span>
           <button className="btn btn-danger btn-small" onClick={() => backToSetup(true)} disabled={!online}>はい</button>
@@ -786,15 +797,10 @@ export function OnlinePlay(props: Props) {
         </>
       ) : (
         <>
-          {back ? (
-            <button className="btn-text menu-back" onClick={back.run} disabled={back.disabled}>
-              <span aria-hidden="true">‹ </span>
-              {back.label}
-            </button>
-          ) : (
-            /* 戻るボタンのないゲームの一覧でも、右の「次へ」の位置は同じ */
-            <span className="menu-back-space" aria-hidden="true" />
-          )}
+          <button className="btn-text menu-back" onClick={back.run} disabled={back.disabled}>
+            <span aria-hidden="true">‹ </span>
+            {back.label}
+          </button>
           {match && game && mySeat !== null && (
             <button
               type="button"
@@ -949,15 +955,15 @@ export function OnlinePlay(props: Props) {
           </div>
         )}
         <div className="lobby-section lobby-who">
-          {/* 見出しの行：左に「参加者」、右に招待のボタン */}
+          {/* 見出しの行：左に「部屋にいる人」、右に招待のボタン */}
           <div className="lobby-who-head">
             <p className="lobby-label">
-              参加者{online ? `（${roster.length}人）` : ""}
+              部屋にいる人{online ? `（${roster.length}人）` : ""}
             </p>
             <InviteButtons />
           </div>
           {online ? (
-            <ul className="member-list member-chips" aria-label="参加者">
+            <ul className="member-list member-chips" aria-label="部屋にいる人">
               {roster.map((m) => (
                 <li key={m} className={"member-chip" + (m === me ? " is-me" : "")} title={isReady(m) ? "準備OK" : undefined}>
                   <span className={"member-dot" + (isReady(m) ? " is-ready" : "")} style={dotStyle(colorOfMember(m))} aria-hidden>
@@ -971,7 +977,7 @@ export function OnlinePlay(props: Props) {
               ))}
             </ul>
           ) : (
-            <p className="online-text">{everConnected && reconnecting ? reconnecting : "みんなとつないでいます…"}</p>
+            <p className="online-text">{everConnected && reconnecting ? reconnecting : "部屋の人とつないでいます…"}</p>
           )}
         </div>
       </div>
@@ -1134,7 +1140,7 @@ export function OnlinePlay(props: Props) {
     return (
       <section className="online-center">
         <p className="online-text">このゲームはこの端末では遊べません。ページを読み込み直してください</p>
-        <button className="btn btn-primary" onClick={() => location.reload()}>読み込み直す</button>
+        <button className="btn btn-primary" onClick={leave}>部屋を出る</button>
       </section>
     );
   }
@@ -1316,7 +1322,7 @@ export function OnlinePlay(props: Props) {
             <p className="result-title">ゲーム終了</p>
             <p className="result-reason">
               {goneInMatch !== undefined
-                ? `${nameOf(goneInMatch)}が抜けました`
+                ? `${nameOf(goneInMatch)}が部屋を出ました`
                 : "接続が戻らなかったため、ゲームを終わりにしました"}
             </p>
             <div className="button-row">

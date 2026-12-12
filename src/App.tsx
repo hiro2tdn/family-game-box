@@ -4,19 +4,19 @@ import { loadOrReload } from "./platform/lazy";
 import { apiFetch, checkKey, familyKey, roomFromUrl, roomUrl, type KeyCheck } from "./platform/family";
 import type { OnlineSave } from "./platform/online/OnlinePlay";
 import type { AnyGameModule } from "./platform/types";
-import { KEY_MAX } from "./shared/family";
+import { FAMILY_ROOM, KEY_MAX } from "./shared/family";
 import { loadName, storeName } from "./platform/name";
-import { cleanName, isRoomCode, NAME_MAX } from "./shared/room-protocol";
+import { cleanName, displayName, isRoomCode, MAX_MEMBERS, NAME_MAX, type RoomSummary } from "./shared/room-protocol";
 
 /**
  * 画面は「トップ」と「部屋（オンライン対戦）」の2つ。部屋は家族の部屋1つだけ（部屋コードは出さない）。
- * トップは名前と合言葉を入れるところだけ。合言葉が合えば、すぐ部屋（ゲーム選択）に入る。
- * 合言葉を一度入れたスマホは、サイトを開くとすぐ部屋に入る（src/platform/family.ts）。部屋を出るボタンはない。
+ * 家族の合言葉を一度入れたスマホは、サイトを開くとすぐ家族の部屋に入る（src/platform/family.ts）。
+ * トップは、合言葉を入れるところと、「部屋を出る」で出たあとにまた入るところ。
  * 読み込み直したら、同じ部屋に同じ人として戻る。
  */
 type Screen =
-  /** enter：合言葉が合っていたら入る部屋 */
-  | { name: "top"; enter: string }
+  /** enter：合言葉が合っていたら、すぐ入る部屋（なければトップのまま） */
+  | { name: "top"; enter: string | null }
   /** token が null なら、新しく参加する */
   | ({ name: "room" } & SavedRoom);
 
@@ -113,7 +113,7 @@ export function App() {
   const goTop = () => {
     save(null);
     leaveBrowserBack();
-    setScreen({ name: "top", enter: roomFromUrl() });
+    setScreen({ name: "top", enter: null });
   };
   return (
     <div className={"app" + (screen.name === "room" ? " is-playing" : "")}>
@@ -139,11 +139,48 @@ export function App() {
   );
 }
 
+/** 部屋にいる人を読み直す間隔（使用量を抑えるため、見ている間だけ読み直す） */
+const ROOMS_REFRESH_MS = 10_000;
+
+/** 家族の部屋に今つながっている人（null は読み込み中）。画面が見えていない間は読み直さず、戻ってきたらすぐ読み直す */
+function useFamilyRoom(active: boolean): RoomSummary["members"] | null {
+  const [members, setMembers] = useState<RoomSummary["members"] | null>(null);
+  useEffect(() => {
+    if (!active) return;
+    let alive = true;
+    let timer = 0;
+    const load = async () => {
+      try {
+        const res = await apiFetch("/api/rooms", { cache: "no-store" });
+        const body = (await res.json()) as { rooms?: RoomSummary[] };
+        if (alive && Array.isArray(body.rooms)) setMembers(body.rooms.find((r) => r.code === FAMILY_ROOM)?.members ?? []);
+      } catch {
+        if (alive) setMembers((m) => m ?? []);
+      }
+    };
+    const stop = () => window.clearInterval(timer);
+    const start = () => {
+      stop();
+      void load();
+      timer = window.setInterval(load, ROOMS_REFRESH_MS);
+    };
+    const onVisibility = () => (document.visibilityState === "visible" ? start() : stop());
+    if (document.visibilityState === "visible") start();
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      alive = false;
+      stop();
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, [active]);
+  return members;
+}
+
 /**
  * トップ：まず合言葉を確かめる（覚えている合言葉、なければ合言葉なしで）。
- * 合っていればすぐ部屋に入る。違えば名前と合言葉を聞く
+ * 合っていれば、enter があればすぐその部屋に入り、なければ「部屋に入る」を出す。違えば合言葉を聞く
  */
-function TopScreen({ enter, onEnter }: { enter: string; onEnter: (code: string) => void }) {
+function TopScreen({ enter, onEnter }: { enter: string | null; onEnter: (code: string) => void }) {
   const [check, setCheck] = useState<KeyCheck | "checking">("checking");
   const [tries, setTries] = useState(0);
   const onEnterRef = useRef(onEnter);
@@ -155,20 +192,21 @@ function TopScreen({ enter, onEnter }: { enter: string; onEnter: (code: string) 
     setCheck("checking");
     void checkKey().then((r) => {
       if (!alive) return;
-      if (r === "ok") onEnterRef.current(enter);
+      if (r === "ok" && enter) onEnterRef.current(enter);
       else setCheck(r);
     });
     return () => {
       alive = false;
     };
   }, [enter, tries]);
+  const members = useFamilyRoom(check === "ok");
 
   return (
     <section className="top">
       <h1 className="wordmark">ファミリーゲームボックス</h1>
       <p className="top-lead">小さなゲームの詰め合わせ。それぞれのスマホから、オンラインで一緒に遊べます。</p>
 
-      {(check === "checking" || check === "ok") && <p className="setup-note">確かめています…</p>}
+      {check === "checking" && <p className="setup-note">確かめています…</p>}
       {check === "offline" && (
         <div className="top-block">
           <p className="setup-error" role="alert">つながりませんでした。通信状態を確認してください。</p>
@@ -177,9 +215,31 @@ function TopScreen({ enter, onEnter }: { enter: string; onEnter: (code: string) 
           </button>
         </div>
       )}
-      {check === "wrong" && <KeyForm onOk={() => onEnter(enter)} />}
+      {check === "wrong" && <KeyForm onOk={() => onEnter(enter ?? FAMILY_ROOM)} />}
+      {check === "ok" && (
+        <div className="top-block">
+          <h2 className="setup-heading">部屋</h2>
+          <p className="setup-note top-members">
+            {members === null
+              ? "見ています…"
+              : members.length === 0
+                ? "今は誰もいません。"
+                : `${members.map((m) => memberName(m)).join("、")}がいます（${members.length >= MAX_MEMBERS ? "満員" : `${members.length}人`}）。`}
+          </p>
+          <button className="btn btn-primary btn-wide" onClick={() => onEnter(FAMILY_ROOM)}>
+            部屋に入る
+          </button>
+        </div>
+      )}
     </section>
   );
+}
+
+/** 部屋にいる人の呼び名（名前、なければ人の番号ごとの動物の名前） */
+function memberName(m: RoomSummary["members"][number]): string {
+  const names: string[] = [];
+  names[m.member] = m.name;
+  return displayName(names, m.member);
 }
 
 /**

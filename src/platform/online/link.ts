@@ -220,7 +220,7 @@ export class OnlineLink {
         // 同じ部屋・同じ人が別の画面（タブ）で開かれた：取り合いにならないよう、こちらは止める
         this.closed = true;
         for (const m of [...this.peers.keys()]) this.resetPeer(m);
-        this.h.onError("別の画面で開かれています。こちらの画面は閉じてください");
+        this.h.onError("この部屋は別の画面で開かれています。こちらの画面は閉じてください");
         return;
       }
       this.socketLost(false);
