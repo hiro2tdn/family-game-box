@@ -41,11 +41,12 @@ ranked by the total over a fixed number of rounds. Playable by 1–4 people in t
 - CPU: 9–18 points per round
 
 <a id="shell"></a>
-## Which Cup? (`shell`)
+## Which Card? (`shell`)
 
-- A ball is under one of 3 cups. After the cups are shuffled, tap the cup with the ball
-- 5 tries; correct guesses are the score. Shuffle count (4, 6, 8…) and speed increase each try. Shuffles are seeded, the same for everyone
-- CPU: 2–4 per round
+- 3 face-up cards with different pictures (from the shared `PICTURES`) are shown for a moment, turned face down and shuffled
+- After shuffling, "Where is <picture>?" asks for one of the 3 cards (which one is not known until the end, so you must follow all of them). Tap that card; then all cards turn face up (the asked card framed green, a wrong pick red)
+- 5 tries per round; correct guesses are the score. Shuffle count (4, 6, 8…) and speed increase each try. Pictures, shuffles and the asked card are seeded, the same for everyone. Highest total over 2 rounds wins
+- CPU: 1–4 per round
 
 <a id="maze"></a>
 ## Maze Race (`maze`)
