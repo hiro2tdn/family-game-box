@@ -89,7 +89,7 @@ test("コース：ひとまわりの道が、くっつかずに、コースい�
     assert.ok(Math.min(...xs) >= m - 1e-6 && Math.max(...xs) <= 1 - m + 1e-6, id);
     assert.ok(Math.min(...ys) >= m - 1e-6 && Math.max(...ys) <= HEIGHT - m + 1e-6, id);
     // 左右も上下もいっぱいに使う
-    assert.ok(Math.max(...xs) - Math.min(...xs) > 0.6 && Math.max(...ys) - Math.min(...ys) > 1.1, id);
+    assert.ok(Math.max(...xs) - Math.min(...xs) > 0.6 && Math.max(...ys) - Math.min(...ys) > HEIGHT - 0.4, id);
     // 輪になっている（最後の点は最初の点）。スタート・ゴールの線は一番下
     assert.deepEqual(c.path[c.path.length - 1], c.path[0]);
     assert.equal(Math.max(...ys), c.path[0].y);
