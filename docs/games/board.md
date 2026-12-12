@@ -78,9 +78,10 @@ Grid boards use the shared `GridBoard` (`src/platform/ui/GridBoard.tsx`; square 
 
 - 6×6 ring. Everyone has 2 pieces
 - The current player moves one of their pieces one step vertically or horizontally. If pieces are ahead, the whole line is pushed one step. Pushed-out pieces are gone. You can't move your own piece out alone
-- Ends when only one player has pieces left, or after 30 turns each. Ranked by remaining pieces × 10 + pieces pushed out
-- Screen: selecting a piece shows arrows next to it in movable directions
-- Auto-player (tests only): moves that push others out. Avoids moves that push its own out or stand at the edge
+- The ring shrinks: after every 4 turns each, its outer layer is gone (6×6 → 4×4 → 2×2). Pieces standing there fall out (counted for nobody). This makes sure the game is decided (without it, players who stay away from the edge are never pushed out)
+- Ends when only one player has pieces left, or after 12 turns each. Ranked by remaining pieces × 10 + pieces pushed out
+- Screen: selecting a piece shows arrows next to it in movable directions. Cells that are gone are shown empty; cells that go away after the current round are tinted. The message line counts down the turns until the ring shrinks
+- Auto-player (tests only): moves that push others out. Avoids moves that push its own out or stand at the edge (of the next, smaller ring when it is about to shrink)
 
 <a id="gems"></a>
 ## Gem Dash (`gems`)

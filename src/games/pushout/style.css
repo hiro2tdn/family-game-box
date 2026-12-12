@@ -4,3 +4,6 @@
 .po-ring .kit-cell.can { box-shadow: none; }
 .po-ring .po-arrow { background: #fff3a8; color: var(--alert); }
 .po-sel { box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--ink); }
+/* 土俵の外になったマス・次に外になるマス */
+.po-ring .kit-cell.po-gone { background: transparent; box-shadow: none; }
+.po-ring .kit-cell.po-soon { background: #f2b8a0; }
