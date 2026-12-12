@@ -2,4 +2,4 @@ import { defineGame } from "../../platform/types";
 import { Board } from "./Board";
 import { rules } from "./rules";
 
-export const oldmaid = defineGame({ ...rules, Board });
+export const wordwolf = defineGame({ ...rules, Board });

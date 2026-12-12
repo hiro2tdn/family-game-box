@@ -27,6 +27,16 @@ Playable by 1–4 people in the room with 2–4 seats (missing seats and those c
 - Screen: an event line, the turned cards as a fixed 8-column path (empty slots for cards not yet turned), players in the cave / gems on the path / gems you carry, then "Go on" and "Go home"
 - CPU: goes home more often the more it carries and the more cards of an already-seen danger remain
 
+<a id="bomb"></a>
+## Hold-Out Bomb (`bomb`)
+
+- Turn-based (`turnRules`). A bomb explodes on one press between the 6th and the 15th (seeded per bomb; nobody can see it)
+- On your turn press the bomb button 1–3 times (each safe press +1 point), then pass (passing is automatic after the 3rd press). Pressing more earns more but leaves less room for the next player and for yourself
+- The press that makes it explode costs that player 10 points; the next bomb starts. There are "players × 2" bombs, and the first presser of each bomb moves one seat each time so everyone starts equally often
+- Most points after all bombs wins
+- Screen: an event line, the bomb picture (an explosion picture right after one goes off; the spark grows redder as presses pile up), the press count, "explodes somewhere between the 6th and 15th press", 3 dots for this turn's presses, "Pass" and the big "Press" button
+- CPU: always presses once; then presses again while the chance of the next press exploding is low (about 14–24%)
+
 <a id="average"></a>
 ## Guess the Middle (`average`)
 

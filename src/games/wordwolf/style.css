@@ -1,0 +1,11 @@
+/* ---- ワードウルフ ---- */
+.ww-word {
+  width: 100%; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 14px 12px; border-radius: 16px;
+  background: #fffdf6; border: 3px solid var(--ink); text-align: center;
+}
+.ww-word span { font-size: 0.85rem; color: var(--ink-dim); }
+.ww-word strong { font-family: var(--display); font-weight: 400; font-size: 2rem; line-height: 1.2; }
+.ww-word small { font-size: 0.75rem; color: var(--ink-dim); }
+.ww-timer { margin: 0; height: 1.5em; font-weight: 700; font-variant-numeric: tabular-nums; }
+.ww-guess { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 100%; }
+.ww-guess .kit-btn { padding: 8px 6px; font-size: 0.95rem; }
