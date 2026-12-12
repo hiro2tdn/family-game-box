@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type PointerEvent as RPointerEvent } from "react";
 import type { BoardProps } from "../../platform/types";
+import { COUNTDOWN_HINT, CountdownOverlay, useCountdown } from "../../platform/ui/Countdown";
 import { PlayerChips, PlayerInfo } from "../../platform/ui/PlayerPanel";
 import { sound } from "../../platform/sound";
 import { MUGIO_ART } from "./art";
@@ -33,8 +34,6 @@ import {
 import type { Course, ItemKind, Point, TiltAction, TiltState, TiltStats } from "./types";
 import "./style.css";
 
-/** よーいドンまでの秒数 */
-const COUNTDOWN_MS = 3000;
 /** ボールの場所を知らせる間隔 */
 const SEND_MS = 350;
 /** 指で引っぱるとき、これだけ引くと「いっぱいに傾けた」 */
@@ -341,7 +340,6 @@ export function Board({ state, myPlayer, onAction, disabled, playerLabels }: Boa
   const ballRef = useRef<Ball>({ ...course.start, vx: 0, vy: 0 });
   const lapRef = useRef<LapState>(startLap());
   const goAtRef = useRef(0);
-  const [count, setCount] = useState(3);
   const [elapsed, setElapsed] = useState(0);
   const [lapShown, setLapShown] = useState(0);
 
@@ -394,24 +392,17 @@ export function Board({ state, myPlayer, onAction, disabled, playerLabels }: Boa
     onAction({ type: "ready" });
   }, [disabled, myPlayer, iAmReady, state.winner, onAction]);
 
-  // 全員の準備がそろったら、カウントダウン
+  // 全員の準備がそろったら、共通の 3・2・1（みんなをそろえて数える始まり方。Countdown.tsx）。数え終わったら走れる
   useEffect(() => {
-    if (!started || state.winner || phaseRef.current !== "wait") return;
-    go("count");
-    const begin = performance.now();
-    const id = window.setInterval(() => {
-      const left = COUNTDOWN_MS - (performance.now() - begin);
-      setCount(Math.ceil(left / 1000));
-      if (left <= 0) {
-        window.clearInterval(id);
-        level();
-        goAtRef.current = performance.now();
-        go("run");
-        sound.move();
-      }
-    }, 50);
-    return () => window.clearInterval(id);
+    if (started && !state.winner && phaseRef.current === "wait") go("count");
   }, [started, state.winner]);
+  const count = useCountdown(course, started && !state.winner, () => {
+    if (phaseRef.current !== "count") return;
+    level();
+    goAtRef.current = performance.now();
+    go("run");
+    sound.move();
+  });
 
   // だれかが3周したら止める
   useEffect(() => {
@@ -829,7 +820,7 @@ export function Board({ state, myPlayer, onAction, disabled, playerLabels }: Boa
   const name = (i: number) => state.names[i];
   let status: string;
   if (!started) status = n > 1 ? `準備OK ${readyCount}/${n}` : "もうすぐスタート";
-  else if (phase === "count") status = "よーい…";
+  else if (phase === "count") status = COUNTDOWN_HINT;
   else if (state.winner) status = state.winner.seat === me ? `ゴール！ ${seconds(state.winner.ms)}秒` : `${name(state.winner.seat)}がゴール`;
   else if (phase === "goal") status = "ゴール！";
   else status = `${Math.min(LAPS, lapShown + 1)}/${LAPS}周 ${seconds(elapsed)}秒`;
@@ -876,17 +867,7 @@ export function Board({ state, myPlayer, onAction, disabled, playerLabels }: Boa
             {toast.text}
           </div>
         )}
-        {phase === "count" && (
-          <div className="tl-overlay">
-            <span className="tl-count" key={count}>{count > 0 ? count : "GO!"}</span>
-            <small>スマホを水平に持ってね</small>
-          </div>
-        )}
-        {!started && (
-          <div className="tl-overlay tl-overlay-soft">
-            <span className="tl-msg">みんなを待っています…</span>
-          </div>
-        )}
+        <CountdownOverlay count={count} waiting={started ? undefined : "みんなを待っています…"} note={started ? "スマホを水平に持ってね" : undefined} />
       </div>
 
       <div className="tl-foot">

@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
 import type { BoardProps } from "../../platform/types";
+import { useCountdown } from "../../platform/ui/Countdown";
 import { GameFrame } from "../../platform/ui/GameFrame";
 import { MAX_HAND, ROUNDS, totalCards, type SilentAction, type SilentState } from "./rules";
 import "./style.css";
@@ -9,17 +9,8 @@ export function Board({ state: s, myPlayer, onAction, disabled, playerLabels }: 
   const over = s.phase === "over";
   const hand = s.hands[me] ?? [];
   const actors = over ? [] : s.hands.flatMap((h, p) => (h.length ? [p] : []));
-  // ラウンドの始めは、この画面で 3・2・1 と数えてから出せる（ボタンは押さない。途中から開いたときは数えない）
-  const [count, setCount] = useState(s.top === 0 && !over ? 3 : 0);
-  useEffect(() => {
-    if (s.top === 0 && s.phase === "play") setCount(3);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [s.round]);
-  useEffect(() => {
-    if (count <= 0) return;
-    const t = setTimeout(() => setCount((c) => c - 1), 700);
-    return () => clearTimeout(t);
-  }, [count]);
+  // ラウンドの始めは共通の 3・2・1（ボタンは押さない。まだだれも出していないときだけ。途中から開いたときは数えない）
+  const count = useCountdown(s.round, s.top === 0 && s.phase === "play");
   const counting = count > 0 && !over;
   const can = !disabled && !over && myPlayer !== null;
   const last = s.last;
@@ -37,7 +28,8 @@ export function Board({ state: s, myPlayer, onAction, disabled, playerLabels }: 
       turn={-1}
       actors={actors}
       notes={notes}
-      hint={counting ? "もうすぐスタート" : "話さずに、間を合わせて出そう"}
+      hint="話さずに、間を合わせて出そう"
+      countdown={{ count, note: `ラウンド${s.round + 1}：1人${hand.length}枚` }}
       canResign={false}
       onResign={() => undefined}
     >
@@ -50,7 +42,6 @@ export function Board({ state: s, myPlayer, onAction, disabled, playerLabels }: 
       <div className="sl-pile">
         <span className="kit-sub">場のカード</span>
         <div className={"sl-card is-big" + (s.top ? "" : " is-empty")}>{s.top || ""}</div>
-        <span className="kit-sub">{counting ? `ラウンド${s.round + 1}：1人${hand.length}枚` : " "}</span>
       </div>
       <p className="kit-sub">{playerLabels[me]}の手札</p>
       {/* 手札：いつも同じ高さ（カードがなくても段は残す） */}
@@ -67,7 +58,7 @@ export function Board({ state: s, myPlayer, onAction, disabled, playerLabels }: 
         disabled={!can || counting || hand.length === 0}
         onClick={() => onAction({ type: "play", card: hand[0] })}
       >
-        {counting ? `${count}…` : hand.length ? `${hand[0]} を出す` : "出しきった"}
+        {hand.length ? `${hand[0]} を出す` : "出しきった"}
       </button>
     </GameFrame>
   );

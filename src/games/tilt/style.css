@@ -7,14 +7,6 @@
 .tl-field { position: relative; border-radius: 14px; overflow: hidden; border: 3px solid #6b4a28; box-shadow: 0 3px 0 #4a3a25; flex: none; }
 .tl-canvas { display: block; touch-action: none; user-select: none; -webkit-user-select: none; }
 
-.tl-overlay {
-  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
-  padding: 20px; text-align: center; background: rgba(38, 50, 79, 0.45); color: #fff; pointer-events: none;
-}
-.tl-overlay small { font-weight: 700; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5); }
-.tl-overlay-soft { background: rgba(38, 50, 79, 0.25); }
-.tl-count { font-family: var(--display); font-size: 5rem; line-height: 1; text-shadow: 0 3px 0 rgba(0, 0, 0, 0.3); animation: tl-pop 0.4s ease-out; }
-.tl-msg { font-weight: 700; font-size: 1.1rem; padding: 8px 14px; border-radius: 12px; background: rgba(38, 50, 79, 0.75); }
 
 .tl-foot { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px 8px; min-height: 36px; font-size: 0.78rem; color: var(--ink-dim); text-align: center; }
 
@@ -37,5 +29,5 @@
 @keyframes tl-toast { 0% { opacity: 0; margin-top: -6px; } 12% { opacity: 1; margin-top: 0; } 80% { opacity: 1; } 100% { opacity: 0; } }
 
 @keyframes tl-pop { from { opacity: 0; transform: scale(1.6); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .tl-count, .tl-item.has-item { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .tl-item.has-item { animation: none; } }
 .tl-course-note { margin: 0; text-align: center; font-size: 0.85rem; color: var(--ink-dim); }

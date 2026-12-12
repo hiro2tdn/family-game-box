@@ -75,8 +75,8 @@ A race where you hold the phone level with the ground and tilt it to roll a ball
 
 ## 6. Flow
 
-1. No "Ready" button on the game screen (everyone already pressed it in game select). Each screen sends `ready` by itself when it opens ("Waiting for everyone…" until all screens are open). Others' status (OK/…) is visible
-2. When all are ready, each screen counts down 3, 2, 1 ("Hold your phone level"). At GO you can roll. Lap and time are shown at the top
+1. No "Ready" button on the game screen (everyone already pressed it in game select). Each screen sends `ready` by itself when it opens ("Waiting for everyone…" on the shared countdown cover until all screens are open). Others' status (OK/…) is visible
+2. When all are ready, each screen shows the shared 3, 2, 1 ("Everyone together, then 3, 2, 1" in `docs/spec/module.md` 2.1.2; note "Hold your phone level"). When it ends you can roll. Lap and time are shown at the top
 3. Ball positions are sent to everyone about every 0.35s; others' balls are shown moving smoothly
 4. After 3 laps, "goal" is sent. The first goal entered in the history wins (order of arrival at the host). Once decided, all balls stop
 - Laps, getting an item, stepping on poop and being struck by lightning show a short notice above the field ("Lap 2!", "Final lap!", "Got a dash!", "Stepped on X's poop!", "X's lightning!")

@@ -17,6 +17,7 @@ Chapter 2 is split into one file per section so only the needed one is read. Sec
 |---|---|---|
 | 2.1 | Game module contract (`GameModule`, seats, CPU, start options) | [spec/module.md](spec/module.md) |
 | 2.1.1 | Shared tools for building games (`kit/`, `GameFrame`, play styles, categories) | [spec/module.md](spec/module.md) |
+| 2.1.2 | How a game starts after "Start" (right away / 3, 2, 1 / everyone together then 3, 2, 1) | [spec/module.md](spec/module.md) |
 | 2.2 | Game synchronization | [spec/online.md](spec/online.md) |
 | 2.3 | Tech stack | [spec/online.md](spec/online.md) |
 | 2.4 | Game flow (rooms, seats, colors, start, play again) | [spec/flow.md](spec/flow.md) |
