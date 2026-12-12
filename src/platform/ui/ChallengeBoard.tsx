@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ComponentType } from "react";
+import { useCountdown } from "./Countdown";
 import { challengeRules, roundSeed, totalsOf, type ChallengeAction, type ChallengeSpec, type ChallengeState } from "../kit/challenge";
 import { defineGame, type BoardProps } from "../types";
 import { GameFrame } from "./GameFrame";
@@ -12,7 +13,7 @@ export interface ChallengePlayProps {
 
 /**
  * 「みんなで同時にチャレンジ」型のゲームの共通の画面。
- * ラウンドの始め → 3・2・1（ボタンは押さない。ゲームの前にみんな「準備OK」を押しているので）→ 中身（Play）→ 点を送る → みんなを待つ、をくり返す。
+ * ラウンドの始め → 共通の 3・2・1（Countdown.tsx。ボタンは押さない。ゲームの前にみんな「準備OK」を押しているので）→ 中身（Play）→ 点を送る → みんなを待つ、をくり返す。
  * それまでのラウンドの点は表で見られる（今のラウンドの点は、みんなが終わるまで見せない）
  */
 export function makeChallengeBoard(spec: ChallengeSpec, Play: ComponentType<ChallengePlayProps>) {
@@ -23,22 +24,10 @@ export function makeChallengeBoard(spec: ChallengeSpec, Play: ComponentType<Chal
     const actors = row ? row.map((x, p) => (x === null ? p : -1)).filter((p) => p >= 0) : [];
     const mine = myPlayer !== null && row ? row[myPlayer] : null;
     const canPlay = !disabled && myPlayer !== null && row !== null && mine === null;
-    const [phase, setPhase] = useState<"count" | "play">("count");
-    const [count, setCount] = useState(3);
-    // ラウンドが変わったら、またカウントダウンから
-    useEffect(() => {
-      setCount(3);
-      setPhase("count");
-    }, [state.round]);
-    useEffect(() => {
-      if (phase !== "count") return;
-      if (count <= 0) {
-        setPhase("play");
-        return;
-      }
-      const t = setTimeout(() => setCount((c) => c - 1), 700);
-      return () => clearTimeout(t);
-    }, [phase, count]);
+    // ラウンドの始めは共通の 3・2・1（ラウンドが変わるたびに。数え終わるまで中身は出さない。中身の時計は出たときから動く）
+    const [goRound, setGoRound] = useState(-1);
+    const count = useCountdown(state.round, canPlay, () => setGoRound(state.round));
+    const playing = canPlay && goRound === state.round && count === 0;
 
     // 点は、みんなが終わったラウンドの分だけ（今のラウンドの点は、みんなが終わるまで見せない）
     const totals = totalsOf({ ...state, scores: state.scores.slice(0, state.round) });
@@ -52,23 +41,22 @@ export function makeChallengeBoard(spec: ChallengeSpec, Play: ComponentType<Chal
         scores={totals.map(fmt)}
         unit={spec.unit}
         notes={row ? row.map((x) => (x !== null ? "終わった" : undefined)) : undefined}
-        hint={phase === "play" ? "チャレンジ中！" : "もうすぐスタート"}
+        hint="チャレンジ中！"
+        countdown={{
+          count,
+          note: (
+            <>
+              ラウンド {state.round + 1} / {state.rounds}
+              <small>{spec.howToPlay[0]}</small>
+            </>
+          ),
+        }}
         canResign={!disabled && !over}
         onResign={() => myPlayer !== null && onResign(myPlayer)}
       >
-        {canPlay && phase === "play" ? (
+        {playing ? (
           <Play key={state.round} seed={roundSeed(state)} round={state.round} onDone={(v) => onAction({ type: "score", value: v })} />
-        ) : canPlay ? (
-          <div className="kit-panel kit-center">
-            <p className="kit-sub">
-              ラウンド {state.round + 1} / {state.rounds}
-            </p>
-            <p className="kit-lead">{spec.howToPlay[0]}</p>
-            <p className="kit-countdown" aria-live="assertive">
-              {count > 0 ? count : "GO!"}
-            </p>
-          </div>
-        ) : (
+        ) : canPlay ? null : (
           <div className="kit-panel kit-center">
             {!over && mine !== null && (
               <p className="kit-lead">

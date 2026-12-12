@@ -52,7 +52,7 @@
 
 2–4 player games (the most common) follow the form in `docs/spec/module.md` 2.1.1:
 
-1. Pick one play style: take turns / everyone picks at once (`roundsRules`) / everyone takes a challenge at once (`challengeRules`)
+1. Pick one play style: take turns / everyone picks at once (`roundsRules`) / everyone takes a challenge at once (`challengeRules`). The game starts in one of the shared ways of `docs/spec/module.md` 2.1.2 (right away / 3, 2, 1 with `useCountdown` + `GameFrame`'s `countdown` / everyone together then 3, 2, 1); never build a game's own start
 2. Write `export const rules = ...` in `src/games/<id>/rules.ts` (rules and an automatic player `cpuAction` for the tests; `...partyRules()` sets players and seat names; also set `category`). No React or CSS imports
 3. Combine with the screen in `src/games/<id>/index.ts(x)`: turn-based `defineGame({ ...rules, Board })` (`Board` built with `GameFrame`), pick-at-once `roundsGame(rules, { label })`, challenge `challengeGame(rules, Play)`
 4. Add one line to `GAMES` in `src/platform/registry.ts`. It appears under its category in game select automatically
