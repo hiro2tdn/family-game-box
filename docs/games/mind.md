@@ -4,7 +4,7 @@ Spec for the 2–4 player "mind games" category. Rooms, connection and screen fl
 
 Most games here use the "everyone picks at once" style (`roundsRules`): each round everyone picks one thing simultaneously, and points are decided once all have picked.
 Others' picks are hidden until everyone has picked. The previous round's result (who picked what, how many points) is shown at the top.
-Playable by 1–4 people in the room with 2–4 seats (missing seats and those chosen in game select are CPU). However, Guess the Middle, Share or Steal?, Job Picking, Balloon Race and Ladder Lottery have 3–4 seats since with 2 there's no mind game (`minSeats: 3`, `partyRules(3)`; with 2 people one CPU joins).
+Playable by 1–4 people in the room with 2–4 seats (missing seats and those chosen in game select are CPU). However, Share or Steal?, Job Picking, Balloon Race and Ladder Lottery have 3–4 seats since with 2 there's no mind game (`minSeats: 3`, `partyRules(3)`; with 2 people one CPU joins).
 
 <a id="yubisuma"></a>
 ## Thumbs Up Call (`yubisuma`)
@@ -36,13 +36,6 @@ Playable by 1–4 people in the room with 2–4 seats (missing seats and those c
 - Most points after all bombs wins
 - Screen: an event line, the bomb picture (an explosion picture right after one goes off; the spark grows redder as presses pile up), the press count, "explodes somewhere between the 6th and 15th press", 3 dots for this turn's presses, "Pass" and the big "Press" button
 - CPU: always presses once; then presses again while the chance of the next press exploding is low (about 14–24%)
-
-<a id="average"></a>
-## Guess the Middle (`average`)
-
-- Pick a number 0–20. Half of everyone's average is the "target". Closest to the target gets 1 point (all equally closest)
-- 5 rounds; most points wins
-- CPU: 3–8 at first, then about 0.6–1.2× the previous target
 
 <a id="rpscards"></a>
 ## Rock-Paper-Scissors Cards (`rpscards`)

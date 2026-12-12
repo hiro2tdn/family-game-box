@@ -6,7 +6,7 @@ Spec for 2-player games (category "2-player"). Dog & Cat Shogi and Reversi are i
 - Seat colors are the colors chosen by each seat's person ([../spec/flow.md](../spec/flow.md) 2.4). Pieces and stones use seat colors
 - Games whose board has an orientation (Hasami Shogi, Checkers, Jungle, Chess) rotate the board 180° for seat 1 so your own pieces are nearest (bottom)
 - The screen is the shared `GameFrame` (opponent's chip above the board, your area below it). Pieces are moved by "select, then tap the destination". Reachable cells show a dot; the last move has a red frame
-- CPU uses `searchBest` (minimax with alpha-beta; searches a few plies and picks the move with the highest state score, ties by seed). Capture the Flag looks only one move ahead. Number Guess Battle picks among numbers consistent with the answers so far
+- CPU uses `searchBest` (minimax with alpha-beta; searches a few plies and picks the move with the highest state score, ties by seed). Capture the Flag looks only one move ahead. Number Guess Battle picks among numbers consistent with the answers so far; Who Is It? asks the question that splits its candidates most evenly
 - Games that can drag on without a result end at a move limit (decided by score at that point; equal is a draw)
 
 <a id="kabuse"></a>
@@ -114,3 +114,15 @@ Spec for 2-player games (category "2-player"). Dog & Cat Shogi and Reversi are i
 - First to take 3 flags wins (if all 5 are decided (taken or drawn) or neither can play, more flags wins, equal is a draw)
 - Screen: per flag, opponent's cards on top, the flag in the middle (taker's color; a drawn flag is faded with "引き分け"), your cards below. Completing 3 cards shows the formation name. Your hand at the bottom. Select a card, then tap the flag
 - CPU: looks one move ahead. Scores likely formations (same suit, close numbers, same number) and the comparison with the opponent
+
+<a id="whoisit"></a>
+## Who Is It? (`whoisit`)
+
+- A guess-who style deduction game. 20 animal characters (original pictures): 5 animals (dog, cat, rabbit, bear, pig; 4 each) × shirt color (red, blue, yellow, green) × item (hat, glasses, ribbon, none). Which 20 and their order are seeded; no two look the same
+- First both players simultaneously choose their own character (hidden; the opponent's chip shows "Choosing" / "Chosen")
+- Then, from seat 0, take turns. Either ask one question about the opponent's character (one of the 12: each animal, each shirt color, each item) — the answer (yes/no) is worked out automatically and characters that don't match are greyed out on the asker's screen — or pick a remaining character and "This one!"
+- A wrong guess loses at once. If seat 0 guesses right, seat 1 gets one last turn: guessing right too is a draw, anything else and seat 0 wins
+- Screen: your character (small picture + description) on top, the last question and answer, the 5×4 characters (greyed out when ruled out; tap one to select it for a guess), the 12 question buttons (asked ones disabled with ○ / ✕), and "This one!". Chips show how many candidates each player has left
+- Result details show both characters
+- CPU: chooses at random; asks the question that splits its remaining candidates most evenly; guesses when one is left, when the opponent has already guessed right, or when two are left and the opponent has two or fewer
+

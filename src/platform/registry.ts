@@ -16,7 +16,7 @@ import { stroop } from "../games/stroop";
 import { simon } from "../games/simon";
 import { yubisuma } from "../games/yubisuma";
 import { cave } from "../games/cave";
-import { average } from "../games/average";
+import { whoisit } from "../games/whoisit";
 import { rpscards } from "../games/rpscards";
 import { nim } from "../games/nim";
 import { pig } from "../games/pig";
@@ -103,9 +103,9 @@ import { CATEGORIES, type AnyGameModule, type GameCategory } from "./types";
 /** ゲーム一覧。新しいゲームはここに1行足すだけで追加できる。 */
 export const GAMES: AnyGameModule[] = [inuneko, reversi, tilt, boxes, pairs, paint, connect, cards, yacht,
   // 2人で対戦するゲーム
-  kabuse, hasami, checkers, mill, jungle, hex, chess, wolf, ultimate, numbers, flags,
+  kabuse, hasami, checkers, mill, jungle, hex, chess, wolf, ultimate, numbers, flags, whoisit,
   // 2〜4人で遊ぶゲーム（種類ごとに分けて出る）
-  renda, stopwatch, mole, order, calc, stroop, simon, yubisuma, cave, bomb, average, rpscards, nim, pig, mancala,
+  renda, stopwatch, mole, order, calc, stroop, simon, yubisuma, cave, bomb, rpscards, nim, pig, mancala,
   gofish, tricks, sevens, climb, cardgolf, sumcapture, cheat,
   snake, surround, mines, neighbors, halma, pushout, gems, battleship, walls, dicewar,
   hayaoshi, darts, daruma, fruit, runner, breakout, karuta, shell, maze, lights,
