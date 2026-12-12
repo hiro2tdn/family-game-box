@@ -21,7 +21,7 @@ import { unique } from "../games/unique";
 import { nim } from "../games/nim";
 import { pig } from "../games/pig";
 import { mancala } from "../games/mancala";
-import { oldmaid } from "../games/oldmaid";
+import { bomb } from "../games/bomb";
 import { gofish } from "../games/gofish";
 import { tricks } from "../games/tricks";
 import { sevens } from "../games/sevens";
@@ -46,7 +46,7 @@ import { fruit } from "../games/fruit";
 import { runner } from "../games/runner";
 import { breakout } from "../games/breakout";
 import { karuta } from "../games/karuta";
-import { odd } from "../games/odd";
+import { wordwolf } from "../games/wordwolf";
 import { shell } from "../games/shell";
 import { maze } from "../games/maze";
 import { lights } from "../games/lights";
@@ -105,17 +105,17 @@ export const GAMES: AnyGameModule[] = [inuneko, reversi, tilt, boxes, pairs, pai
   // 2人で対戦するゲーム
   kabuse, hasami, checkers, mill, jungle, hex, chess, wolf, ultimate, numbers, flags,
   // 2〜4人で遊ぶゲーム（種類ごとに分けて出る）
-  renda, stopwatch, mole, order, calc, stroop, simon, yubisuma, cave, average, unique, nim, pig, mancala,
-  oldmaid, gofish, tricks, sevens, climb, cardgolf, sumcapture, cheat,
+  renda, stopwatch, mole, order, calc, stroop, simon, yubisuma, cave, bomb, average, unique, nim, pig, mancala,
+  gofish, tricks, sevens, climb, cardgolf, sumcapture, cheat,
   snake, surround, mines, neighbors, halma, pushout, gems, battleship, walls, dicewar,
-  hayaoshi, darts, daruma, fruit, runner, breakout, karuta, odd, shell, maze, lights,
+  hayaoshi, darts, daruma, fruit, runner, breakout, karuta, shell, maze, lights,
   quarto, ice, artillery, vector, domino,
   trust, bingo, code, anagram, wordsearch, hangman, fukuwarai,
   tower, slide, rhythm, kingyo, balance,
   draft, stock, balloonrace, workers, auction,
   chain, corners, colors, amida,
   bowling, robot, rummy, garden,
-  fakeartist,
+  fakeartist, wordwolf,
   kuzushi, usodice, dicegrid, cakecut, thief, shiritori,
 ];
 

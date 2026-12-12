@@ -1,7 +1,7 @@
 # Words/drawing games
 
 Word games use the shared word list (`WORDS` in `src/platform/kit/words.ts`: hiragana words children understand, with their categories).
-Playable by 1–4 people in the room with 2–4 seats (missing seats and those chosen in game select are CPU). Only Fake Artist is humans only (3–4 players, no CPU).
+Playable by 1–4 people in the room with 2–4 seats (missing seats and those chosen in game select are CPU). Only Fake Artist and Word Wolf are humans only (3–4 players, no CPU).
 
 <a id="anagram"></a>
 ## Anagram (`anagram`)
@@ -57,3 +57,12 @@ A game like "A Fake Artist Goes to New York": everyone draws one picture togethe
 - Each candidate shows how many words the next player would have. If you pick a word that leaves the next player none, you get +3 and the next player starts from a new word
 - 8 turns each; most points wins
 - CPU: prefers words that leave the next player nothing, then longer words
+
+<a id="wordwolf"></a>
+## Word Wolf (`wordwolf`)
+
+- Humans only, 3–4 (no CPU; `cpuAction` is for tests). Players talk face to face or on a call
+- Everyone gets a word from a pair of similar words (e.g. ramen / udon); one random player (the wolf) gets the other word. Nobody is told whether they are the wolf
+- Talk about the word without saying it. A 3-minute talk guide is shown (only a guide, not a rule). Then everyone votes at once for the wolf (hidden until all have voted). If the single most-voted player is the wolf, the wolf is caught (a tie means not caught)
+- A caught wolf can still win by picking everyone's word from 5 choices. Otherwise the others win; an uncaught wolf wins
+- Screen: "<name>'s word" card, the talk timer line (space always kept), vote buttons for the other players, then the wolf's guess buttons

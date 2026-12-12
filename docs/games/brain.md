@@ -33,13 +33,6 @@ ranked by the total over a fixed number of rounds. Playable by 1–4 people in t
 - On a mistake, the length completed so far is the score. Highest total over 2 rounds wins (max 30)
 - CPU: 4–9 per round
 
-<a id="odd"></a>
-## Odd One Out (`odd`)
-
-- Among identical pictures, exactly one differs. Tap it. Grids grow from 3×3 to 4×4 and 5×5 (each picture keeps the same size; the grid gets more pictures)
-- Correct +1, wrong −1. 30 seconds. Same questions for everyone
-- CPU: 9–18 points per round
-
 <a id="shell"></a>
 ## Which Card? (`shell`)
 

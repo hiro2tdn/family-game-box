@@ -3,18 +3,10 @@
 Spec for the 2–4 player "cards" category (Card Shedding: [cards.md](cards.md)). Rooms, connection and screen flow: [../spec.md](../spec.md); shared tools for building games: [../spec/module.md](../spec/module.md) 2.1.1. All rules are checked automatically by `tests/games.test.ts`.
 
 - Playable by 1–4 people in the room with 2–4 seats (missing seats and those chosen in game select are CPU). Turn order is randomized at the start
-- Old Maid, Cheat, Climbing, Auction, Color Collecting and Pass and Pick have 3–4 seats since with 2 there's no interplay (with 2 people one CPU joins)
+- Cheat, Climbing, Auction, Color Collecting and Pass and Pick have 3–4 seats since with 2 there's no interplay (with 2 people one CPU joins)
 - Cards come from the shared tools (`src/platform/kit/cards.ts`): 4 suits (star, drop, flower, leaf, each with its color) × numbers. Decks are shuffled by seed
 - Card pictures are the shared `PlayingCard`/`CardRow` (7+ cards shown smaller, 17+ slightly overlapped). Only your own hand is shown face up
 - The screen uses the shared `GameFrame`. Other players' chips show notes like hand size
-
-<a id="oldmaid"></a>
-## Old Maid (`oldmaid`)
-
-- Cards: two each of 1–12 (24) plus one joker. Deal all; pairs are discarded at the start
-- The current player draws one card from the next player's (with cards left) face-down hand (in dealt order). A pair is discarded
-- Emptying your hand means you're out. The last one left (holding the joker) loses and everyone else wins. Details list the order players went out
-- CPU: draws at random
 
 <a id="gofish"></a>
 ## Go Fish (`gofish`)
