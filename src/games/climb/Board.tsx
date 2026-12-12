@@ -1,20 +1,17 @@
-import { useEffect, useState } from "react";
 import type { BoardProps } from "../../platform/types";
 import { GameFrame, turnFrame } from "../../platform/ui/GameFrame";
+import { useCardPicks } from "../../platform/ui/useCardPicks";
 import { CardRow, PlayingCard } from "../../platform/ui/PlayingCard";
 import { canPlay, card, rankOf, type ClimbAction, type ClimbState } from "./rules";
 import { sortHand } from "../../platform/kit/cards";
 
 export function Board({ state, myPlayer, onAction, onResign, disabled, playerLabels }: BoardProps<ClimbState, ClimbAction>) {
   const { myTurn, frame } = turnFrame({ myPlayer, disabled, playerLabels, onResign }, state.winner >= 0 ? -1 : state.turn);
-  const [sel, setSel] = useState<number[]>([]);
-  useEffect(() => setSel([]), [state.last]);
+  const hand = myPlayer !== null ? sortHand(state.hands[myPlayer], card, "rank") : [];
+  // 同じ数のカードだけいっしょに選べる（ほかの数をタップすると選び直す）
+  const { picked: sel, toggle } = useCardPicks({ among: hand, resetOn: [state.last], fits: (picked, id) => !picked.length || rankOf(picked[0]) === rankOf(id) });
   const ok = myPlayer !== null && myTurn && canPlay(state, myPlayer, sel);
   const last = state.last;
-  const toggle = (id: number) => {
-    if (sel.includes(id)) setSel(sel.filter((x) => x !== id));
-    else setSel(sel.length && rankOf(sel[0]) !== rankOf(id) ? [id] : [...sel, id]);
-  };
   return (
     <GameFrame
       className="climb"
@@ -49,7 +46,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
           </button>
         </div>
       )}
-      <CardRow ids={myPlayer !== null ? sortHand(state.hands[myPlayer], card, "rank") : []} cardOf={card} can={() => myTurn} picked={sel} onPick={toggle} />
+      <CardRow ids={hand} cardOf={card} can={() => myTurn} picked={sel} onPick={toggle} />
     </GameFrame>
   );
 }

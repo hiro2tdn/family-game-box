@@ -1,15 +1,14 @@
-import { useEffect, useState } from "react";
 import type { BoardProps } from "../../platform/types";
 import { GameFrame, turnFrame } from "../../platform/ui/GameFrame";
+import { useCardPicks } from "../../platform/ui/useCardPicks";
 import { CardRow, PlayingCard } from "../../platform/ui/PlayingCard";
 import { card, judgeOf, rankOf, type CheatAction, type CheatState } from "./rules";
 
 export function Board({ state, myPlayer, onAction, onResign, disabled, playerLabels }: BoardProps<CheatState, CheatAction>) {
   const { myTurn, frame } = turnFrame({ myPlayer, disabled, playerLabels, onResign }, state.winner >= 0 ? -1 : state.claim ? judgeOf(state) : state.turn);
-  const [sel, setSel] = useState<number[]>([]);
-  useEffect(() => setSel([]), [state.claim, state.last]);
   const last = state.last;
   const mine = myPlayer !== null ? [...state.hands[myPlayer]].sort((a, b) => rankOf(a) - rankOf(b)) : [];
+  const { picked: sel, toggle } = useCardPicks({ among: mine, resetOn: [state.claim, state.last], max: 4 });
   return (
     <GameFrame
       className="cheat"
@@ -71,7 +70,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
         cardOf={card}
         can={() => myTurn && !state.claim}
         picked={sel}
-        onPick={(id) => setSel(sel.includes(id) ? sel.filter((x) => x !== id) : sel.length < 4 ? [...sel, id] : sel)}
+        onPick={toggle}
       />
     </GameFrame>
   );

@@ -1,17 +1,17 @@
-import { useEffect, useState } from "react";
 import type { BoardProps } from "../../platform/types";
 import { GameFrame, turnFrame } from "../../platform/ui/GameFrame";
+import { useCardPicks } from "../../platform/ui/useCardPicks";
 import { CardRow } from "../../platform/ui/PlayingCard";
 import { card, pointsOf, rankOf, type SumAction, type SumState } from "./rules";
 
 export function Board({ state, myPlayer, onAction, onResign, disabled, playerLabels }: BoardProps<SumState, SumAction>) {
   const { myTurn, frame } = turnFrame({ myPlayer, disabled, playerLabels, onResign }, state.over ? -1 : state.turn);
-  const [hand, setHand] = useState<number | null>(null);
-  const [take, setTake] = useState<number[]>([]);
-  useEffect(() => {
-    setHand(null);
-    setTake([]);
-  }, [state.last]);
+  const mine = myPlayer !== null ? state.hands[myPlayer] : [];
+  const handPick = useCardPicks({ among: mine, resetOn: [state.last], max: 1 });
+  const hand = handPick.picked[0] ?? null;
+  // 取る場のカード（出すカードを選び直したら、選び直す）
+  const tablePick = useCardPicks({ among: state.table, resetOn: [state.last, hand] });
+  const take = tablePick.picked;
   const total = take.reduce((a, id) => a + rankOf(id), 0);
   const last = state.last;
   return (
@@ -29,7 +29,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
       {/* 場：カードはいつも小さく、2段ぶんの高さを取っておく（カードが増えたり減ったりしても、場の大きさは変わらない） */}
       <div className="kit-table-area" style={{ minHeight: 170, justifyContent: "flex-start" }}>
         <p className="kit-sub">場{hand !== null ? `（選んだ合計 ${total} / ${rankOf(hand)}）` : ""}</p>
-        <CardRow small ids={state.table} cardOf={card} can={() => myTurn && hand !== null} picked={take} onPick={(id) => setTake(take.includes(id) ? take.filter((x) => x !== id) : [...take, id])} />
+        <CardRow small ids={state.table} cardOf={card} can={() => myTurn && hand !== null} picked={take} onPick={tablePick.toggle} />
       </div>
       {myTurn && hand !== null && (
         <div className="kit-row">
@@ -42,7 +42,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
         </div>
       )}
       <p className="kit-sub">{myPlayer !== null ? playerLabels[myPlayer] : ""}の手札</p>
-      <CardRow ids={myPlayer !== null ? state.hands[myPlayer] : []} cardOf={card} can={() => myTurn} picked={hand !== null ? [hand] : []} onPick={(id) => { setHand(id); setTake([]); }} />
+      <CardRow ids={mine} cardOf={card} can={() => myTurn} picked={handPick.picked} onPick={handPick.toggle} />
     </GameFrame>
   );
 }

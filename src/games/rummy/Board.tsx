@@ -1,7 +1,7 @@
-import { useState } from "react";
 import { cardOf } from "../../platform/kit/cards";
 import type { BoardProps } from "../../platform/types";
 import { GameFrame, turnFrame } from "../../platform/ui/GameFrame";
+import { useCardPicks } from "../../platform/ui/useCardPicks";
 import { CardRow, PlayingCard } from "../../platform/ui/PlayingCard";
 import { HAND, isMeld, type RummyAction, type RummyState } from "./rules";
 
@@ -9,9 +9,8 @@ export function Board(props: BoardProps<RummyState, RummyAction>) {
   const s = props.state;
   const { myTurn, frame } = turnFrame(props, s.over ? -1 : s.turn);
   const me = props.myPlayer;
-  const [sel, setSel] = useState<number[]>([]);
   const hand = me !== null ? s.hands[me] : [];
-  const picked = sel.filter((i) => hand.includes(i));
+  const { picked, toggle, clear } = useCardPicks({ among: hand });
   const play = myTurn && s.phase === "play";
   const top = s.discard[s.discard.length - 1];
   return (
@@ -42,14 +41,14 @@ export function Board(props: BoardProps<RummyState, RummyAction>) {
         </div>
       </div>
       {me !== null && (
-        <CardRow most={HAND + 1} ids={hand} cardOf={(id) => cardOf(id)} can={() => play} picked={picked} onPick={(id) => setSel(picked.includes(id) ? picked.filter((x) => x !== id) : [...picked, id])} />
+        <CardRow most={HAND + 1} ids={hand} cardOf={(id) => cardOf(id)} can={() => play} picked={picked} onPick={toggle} />
       )}
       {play && (
         <div className="kit-row">
-          <button type="button" className="kit-btn is-primary" disabled={!isMeld(picked)} onClick={() => { props.onAction({ type: "meld", ids: picked }); setSel([]); }}>
+          <button type="button" className="kit-btn is-primary" disabled={!isMeld(picked)} onClick={() => { props.onAction({ type: "meld", ids: picked }); clear(); }}>
             出す
           </button>
-          <button type="button" className="kit-btn" disabled={picked.length !== 1 || (picked[0] === s.tookDiscard && hand.length > 1)} onClick={() => { props.onAction({ type: "discard", id: picked[0] }); setSel([]); }}>
+          <button type="button" className="kit-btn" disabled={picked.length !== 1 || (picked[0] === s.tookDiscard && hand.length > 1)} onClick={() => { props.onAction({ type: "discard", id: picked[0] }); clear(); }}>
             捨てる
           </button>
         </div>
