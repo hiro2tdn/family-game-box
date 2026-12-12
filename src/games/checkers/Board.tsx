@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
 import type { BoardProps } from "../../platform/types";
 import { GameFrame, turnFrame } from "../../platform/ui/GameFrame";
 import { GridBoard } from "../../platform/ui/GridBoard";
+import { usePieceMove } from "../../platform/ui/usePieceMove";
 import { countOf, movesOf, N, type CheckersAction, type CheckersState } from "./rules";
 import "./style.css";
 import { facingMe } from "../../platform/kit/grid";
@@ -12,11 +12,14 @@ export function Board(props: BoardProps<CheckersState, CheckersAction>) {
   const me = props.myPlayer ?? 0;
   const real = facingMe(me, N * N);
   const moves = myTurn ? movesOf(s, me) : [];
-  const [sel, setSel] = useState<number | null>(null);
-  // 続けて取るときは、そのコマを選んだままにする
-  useEffect(() => setSel(s.chain >= 0 ? s.chain : null), [s.moves, s.chain]);
-  const froms = new Set(moves.map((m) => m.from));
-  const tos = new Set(moves.filter((m) => m.from === sel).map((m) => m.to));
+  const { sel, targets: tos, canTap, tap } = usePieceMove({
+    active: myTurn,
+    resetKey: s.moves,
+    targetsFrom: (i) => moves.filter((m) => m.from === i).map((m) => m.to),
+    onMove: (from, to) => props.onAction({ type: "move", from, to }),
+    // 続けて取るときは、そのコマを選んだままにする
+    fixed: s.chain >= 0 ? s.chain : null,
+  });
   const mustJump = moves.length > 0 && Math.abs(Math.floor(moves[0].to / N) - Math.floor(moves[0].from / N)) === 2;
   return (
     <GameFrame
@@ -35,9 +38,8 @@ export function Board(props: BoardProps<CheckersState, CheckersAction>) {
           const i = real(v);
           const p = s.board[i];
           const dark = (Math.floor(i / N) + (i % N)) % 2 === 1;
-          const can = myTurn && (froms.has(i) || tos.has(i));
           return {
-            can,
+            can: canTap(i),
             className:
               (dark ? "ck-dark" : "ck-light") +
               (sel === i ? " is-selected" : "") +
@@ -46,11 +48,7 @@ export function Board(props: BoardProps<CheckersState, CheckersAction>) {
             content: p ? <span className={`kit-piece seat-c${p.seat}`}>{p.king ? "★" : ""}</span> : tos.has(i) ? <span className="kit-dot" /> : null,
           };
         }}
-        onCell={(v) => {
-          const i = real(v);
-          if (sel !== null && tos.has(i)) props.onAction({ type: "move", from: sel, to: i });
-          else if (s.chain < 0) setSel(froms.has(i) ? i : null);
-        }}
+        onCell={(v) => tap(real(v))}
       />
     </GameFrame>
   );

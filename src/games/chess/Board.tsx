@@ -1,7 +1,8 @@
-import { useEffect, useState, type ReactElement } from "react";
+import type { ReactElement } from "react";
 import type { BoardProps } from "../../platform/types";
 import { GameFrame, turnFrame } from "../../platform/ui/GameFrame";
 import { GridBoard } from "../../platform/ui/GridBoard";
+import { usePieceMove } from "../../platform/ui/usePieceMove";
 import { KIND_NAMES, N, pointsOf, stepsFrom, type ChessAction, type ChessState, type Kind } from "./rules";
 import "./style.css";
 import { facingMe } from "../../platform/kit/grid";
@@ -62,9 +63,12 @@ export function Board(props: BoardProps<ChessState, ChessAction>) {
   const { myTurn, frame } = turnFrame(props, s.winner !== null ? -1 : s.turn);
   const me = props.myPlayer ?? 0;
   const real = facingMe(me, N * N);
-  const [sel, setSel] = useState<number | null>(null);
-  useEffect(() => setSel(null), [s.moves]);
-  const steps = new Set(myTurn && sel !== null ? stepsFrom(s, sel) : []);
+  const { sel, targets: steps, canTap, tap } = usePieceMove({
+    active: myTurn,
+    resetKey: s.moves,
+    targetsFrom: (i) => (s.board[i]?.seat === me ? stepsFrom(s, i) : []),
+    onMove: (from, to) => props.onAction({ type: "move", from, to }),
+  });
   const checkedKing = s.check ? s.board.findIndex((p) => p?.seat === s.turn && p.kind === "K") : -1;
   const last = s.last;
   const msg = s.check
@@ -86,9 +90,8 @@ export function Board(props: BoardProps<ChessState, ChessAction>) {
           const i = real(v);
           const p = s.board[i];
           const dark = (Math.floor(i / N) + (i % N)) % 2 === 1;
-          const can = myTurn && ((p?.seat === me && stepsFrom(s, i).length > 0) || steps.has(i));
           return {
-            can,
+            can: canTap(i),
             className:
               (dark ? "ch-dark" : "ch-light") +
               (sel === i ? " is-selected" : "") +
@@ -103,11 +106,7 @@ export function Board(props: BoardProps<ChessState, ChessAction>) {
             ),
           };
         }}
-        onCell={(v) => {
-          const i = real(v);
-          if (sel !== null && steps.has(i)) props.onAction({ type: "move", from: sel, to: i });
-          else setSel(s.board[i]?.seat === me && sel !== i ? i : null);
-        }}
+        onCell={(v) => tap(real(v))}
       />
     </GameFrame>
   );
