@@ -52,11 +52,14 @@ A game like "A Fake Artist Goes to New York": everyone draws one picture togethe
 <a id="shiritori"></a>
 ## Shiritori Battle (`shiritori`)
 
-- Turn-based. Uses the shiritori word list (`SHIRITORI_WORDS` in `src/platform/kit/words.ts`: `WORDS` plus more everyday words; words ending in ん are not used)
-- On your turn up to 4 candidate words (seeded) starting with the last character of the current word are shown. Picking one scores 1 point per character. Dakuten and handakuten are ignored (が = か, ば = ぱ = は). A word used once doesn't come again
-- Each candidate shows how many words the next player would have. If you pick a word that leaves the next player none, you get +3 and the next player starts from a new word
-- 8 turns each; most points wins
-- CPU: prefers words that leave the next player nothing, then longer words
+- Turn-based, a shedding game with word cards. Uses the shiritori word list (`SHIRITORI_WORDS` in `src/platform/kit/words.ts`: `WORDS` plus more everyday words; words ending in ん are not used)
+- Everyone gets 5 word cards (seeded deal); only your own hand is shown. One card from the deck is the first word
+- On your turn play a card whose first character is in the same gojūon row (行: か・き・く・け・こ) or the same vowel column (段: い・き・し・ち…) as the current word's last character. Dakuten and handakuten are ignored (が = か, ば = ぱ = は)
+- Exactly the same character (ぴったり) lets you play one more card right away, or "End" the turn
+- With no card to play, draw one (hand limit 10). If the drawn card fits you may play it (or "End"); otherwise the turn ends. When everyone in a row couldn't play, a new word is turned up from the deck
+- When someone empties their hand, play continues to the last seat of that round (so playing first is no advantage); everyone with an empty hand wins. If not over after 25 rounds (or the deck is out and nobody can play), fewest cards wins
+- Screen: the last action, the current word (last character in red), the characters that connect (the exact one highlighted), your hand in a fixed 2×5 grid (playable cards highlighted, exact ones darker), and "Draw 1" / "End"
+- CPU: plays an exact card first (to play again), otherwise the card whose last character's row the others are least likely to have; ends when it has nothing more to play
 
 <a id="wordwolf"></a>
 ## Word Wolf (`wordwolf`)
