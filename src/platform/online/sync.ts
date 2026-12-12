@@ -272,9 +272,14 @@ export function playersRange(game: SeatSpec & { minPlayers: number; maxPlayers: 
   return min === max ? `${min}人用` : `${min}〜${max}人`;
 }
 
-/** 遊ぶ人数と、CPU が入るか（例：「2人用（人が足りない分は CPU）」）。ゲームの設定の値から作る */
+/**
+ * 遊ぶ人数と、CPU が入るか（例：「2人用（1人なら CPU と対戦）」）。ゲームの設定の値から作る。
+ * 席の数を選べるゲーム（画面の確認用のビルドだけ）は「（人が足りない分は CPU）」
+ */
 export function playersNote(game: SeatSpec & { minPlayers: number; maxPlayers: number }): string {
-  return game.seats === undefined ? playersRange(game) : `${playersRange(game)}（人が足りない分は CPU）`;
+  const s = game.seats;
+  if (s === undefined) return playersRange(game);
+  return typeof s === "number" ? `${playersRange(game)}（1人なら CPU と対戦）` : `${playersRange(game)}（人が足りない分は CPU）`;
 }
 
 /** その人数で遊べるゲームか */

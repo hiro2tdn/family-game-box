@@ -221,7 +221,7 @@ function TopScreen({ onCreate, onJoin }: { onCreate: () => Promise<void>; onJoin
 
       <div className="top-block">
         <h2 className="setup-heading">部屋を作る</h2>
-        <p className="setup-note">新しい部屋を作ると、すぐにゲームを選べます。2人で対戦するゲームは、人が足りない分は CPU が入るので一人でも遊べます。あとから入ってきた人とはそのまま一緒に遊べます。</p>
+        <p className="setup-note">新しい部屋を作ると、すぐにゲームを選べます。2人で対戦するゲームは、1人なら CPU と対戦できます。あとから入ってきた人とはそのまま一緒に遊べます。</p>
         <button
           className="btn btn-primary btn-wide"
           disabled={creating}
