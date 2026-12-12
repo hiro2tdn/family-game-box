@@ -2,7 +2,7 @@ import { challengeRules } from "../../platform/kit/challenge";
 import { seededRandom } from "../../platform/random";
 
 /**
- * イライラ道：スマホを傾けて点を動かし、うねった細い道を、はみ出さずに下のスタートから上のゴールまで進む。
+ * そーっと迷路：スマホを傾けて点を動かし、うねった細い道を、はみ出さずに下のスタートから上のゴールまで進む。
  * 点は傾けた向きに、傾けた分の速さで動く（勢いはつかない。傾きを戻すと止まる）。
  * 道からはみ出すと「ビリッ」として、最後に通った曲がり角（チェックポイント）に戻る。ゴールまでの秒が点（少ないほどよい）。
  * ラウンドが進むと道が細くなる
@@ -83,7 +83,7 @@ export const outOf = (path: Point[], p: Point, round: number): boolean => neares
 
 export const rules = challengeRules({
   id: "iraira",
-  name: "イライラ道",
+  name: "そーっと迷路",
   description: "スマホを傾けて点を動かし、細い道をはみ出さずにゴールまで進む。早くゴールした人の勝ち",
   category: "action",
   howToPlay: [

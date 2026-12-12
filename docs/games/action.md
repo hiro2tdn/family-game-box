@@ -136,7 +136,7 @@ ranked by the total over a fixed number of rounds. Played only by the people in 
 - Auto-player (tests only): 1.5–5.5 seconds per round
 
 <a id="iraira"></a>
-## Narrow Path (`iraira`)
+## Careful Maze (`iraira`)
 
 - Tilt the phone to move a dot along a winding path (seeded, 7 corners) from the start at the bottom to the goal at the top. The dot moves in the tilt direction at a speed set by the tilt (no momentum; still under 2°, full at 15°)
 - Leaving the path ("Zap!") sends the dot back to the last corner passed and freezes it for 0.6 s. The path narrows each round. Seconds to the goal is the score (40 when timed out). Lowest total over 3 rounds wins
@@ -145,7 +145,7 @@ ranked by the total over a fixed number of rounds. Played only by the people in 
 - Auto-player (tests only): 9–25 seconds per round
 
 <a id="twister"></a>
-## Finger Twister (`twister`)
+## Finger Tangle (`twister`)
 
 - With the phone flat on a table, circles (numbered) appear one at a time at seeded places (never overlapping). Press each new one within 3 seconds (a ring shows the time) and keep every pressed circle held. The next appears 0.4 s after a press
 - Lifting a finger, sliding it far off its circle, or not pressing in time ends the round. Circles held (max 10) is the score. Highest total over 2 rounds wins

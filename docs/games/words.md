@@ -1,7 +1,7 @@
 # Words/drawing games
 
 Word games use the shared word list (`WORDS` in `src/platform/kit/words.ts`: hiragana words children understand, with their categories).
-Played only by the people in the room, 2–4 (no CPU). A game's "Auto-player (tests only)" line describes the `cpuAction` used only by the automated tests. Fake Artist and Word Wolf are for 3–4 people.
+Played only by the people in the room, 2–4 (no CPU). A game's "Auto-player (tests only)" line describes the `cpuAction` used only by the automated tests. Fake Artist and Word Werewolf are for 3–4 people.
 
 <a id="anagram"></a>
 ## Anagram (`anagram`)
@@ -39,7 +39,7 @@ Played only by the people in the room, 2–4 (no CPU). A game's "Auto-player (te
 <a id="fakeartist"></a>
 ## Fake Artist (`fakeartist`)
 
-A game like "A Fake Artist Goes to New York": everyone draws one picture together and looks for the "fake" who doesn't know the subject.
+Everyone draws one picture together and looks for the "fake" who doesn't know the subject.
 
 - Humans only (3–4 people in the room; seats equal head count, no CPU; no `seats`, `minPlayers: 3`). No resigning
 - At the start the seed decides the theme and subject (`THEMES`: places, jobs, actions, events, sports, daily life, school, folk tales, play, feelings, sounds, mysterious things; 12 each. Subjects are hard to capture in one picture, so even the first player has to think about what to draw. Difficulty is even across themes (nothing easy to draw like weather), since with clear-shaped subjects the first stroke would give away the subject or theme) and the fake (one person). At the top of the screen, non-fakes see "subject (theme) + subject" and the fake sees "You're the fake! The theme is X" (nothing about others)
@@ -63,10 +63,10 @@ A game like "A Fake Artist Goes to New York": everyone draws one picture togethe
 - Auto-player (tests only): plays an exact card first (to play again), otherwise the card whose last character's row the others are least likely to have; ends when it has nothing more to play
 
 <a id="wordwolf"></a>
-## Word Wolf (`wordwolf`)
+## Word Werewolf (`wordwolf`)
 
 - Humans only, 3–4 (no CPU; `cpuAction` is for tests). Players talk face to face or on a call
-- Everyone gets a word from a pair of similar words (e.g. ramen / udon); one random player (the wolf) gets the other word. Nobody is told whether they are the wolf
+- Everyone gets a word from a pair of similar words (e.g. ramen / udon); one random player (the werewolf, shown as 「人狼」) gets the other word. Nobody is told whether they are the wolf
 - Talk about the word without saying it. A 3-minute talk guide is shown (only a guide, not a rule). Then everyone votes at once for the wolf (hidden until all have voted). If the single most-voted player is the wolf, the wolf is caught (a tie means not caught)
 - A caught wolf can still win by picking everyone's word from 5 choices. Otherwise the others win; an uncaught wolf wins
 - Screen: "<name>'s word" card, the talk timer line (space always kept), vote buttons for the other players, then the wolf's guess buttons

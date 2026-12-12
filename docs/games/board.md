@@ -48,13 +48,13 @@ Grid boards use the shared `GridBoard` (`src/platform/ui/GridBoard.tsx`; square 
 - Auto-player (tests only): moves that capture many stones, increase its liberties, or press others' endangered groups. Avoids moves leaving a single liberty
 
 <a id="mines"></a>
-## Minesweeper (`mines`)
+## Ghost Hunt (`mines`)
 
-- 8×10 board with 13 mines (seeded)
-- The current player opens one cell. Numbers show mines among the 8 neighbors. 0 opens connected zeros and their bordering numbers automatically
-- Score: the number on the cell you opened (a 0 cell is 1 point). Cells opened automatically around a 0 score for nobody (so opening a big empty area is not a big lead; reading cells next to mines scores more). Opening a mine is −5 (the mine stays visible)
-- Ends when all non-mine cells are open. Most points wins. Cells a player opened are tinted with their color; automatically opened cells are plain
-- Auto-player (tests only): opens a cell proven safe by the numbers if any (preferring ones touching more known mines); otherwise random, avoiding proven mines
+- 8×10 board with 13 hidden ghosts (seeded)
+- The current player opens one cell. Numbers show ghosts among the 8 neighbors. 0 opens connected zeros and their bordering numbers automatically
+- Score: the number on the cell you opened (a 0 cell is 1 point). Cells opened automatically around a 0 score for nobody (so opening a big empty area is not a big lead; reading cells next to ghosts scores more). Opening a ghost is −5 (the ghost stays visible)
+- Ends when all non-ghost cells are open. Most points wins. Cells a player opened are tinted with their color; automatically opened cells are plain
+- Auto-player (tests only): opens a cell proven safe by the numbers if any (preferring ones touching more known ghosts); otherwise random, avoiding proven ghosts
 
 <a id="neighbors"></a>
 ## Neighbor Capture (`neighbors`)
