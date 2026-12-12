@@ -6,3 +6,9 @@
 .bs-sea .bs-hit { background: #ec9a22; }
 .bs-sea .bs-sunk { background: #d4463c; }
 .bs-sea .bs-miss { background: #5d93c7; }
+/* 船を置く画面：押せるマスでも船は灰色。選んでいる船は黄色の枠 */
+.bs-sea .kit-cell.can.bs-ship { background: #7a8698; }
+.bs-sea .kit-cell.bs-ship.is-picked { background: #5b6678; box-shadow: inset 0 0 0 3px #ffd84a; }
+.bs-tools .kit-btn { padding-left: 10px; padding-right: 10px; }
+.bs-pick { min-width: 4.2em; }
+.bs-done { align-self: center; min-width: 9em; }

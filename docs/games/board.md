@@ -96,11 +96,12 @@ Grid boards use the shared `GridBoard` (`src/platform/ui/GridBoard.tsx`; square 
 <a id="battleship"></a>
 ## Battleship (`battleship`)
 
-- Each player's sea (6×6) has 3 ships (3, 2, 2 cells). Positions are seeded (no overlap)
+- Each player's sea (6×6) has 3 ships (3, 2, 2 cells). At the start everyone places their own ships at once, hidden from the others (`getActors`; no overlap, inside the sea). Shooting starts when everyone has placed
+- Placing screen: a random layout to start from. Pick a ship (button, or tap one of its cells) and tap a cell to move it there (pushed back inside the sea if it would stick out; refused if it would overlap). "Turn" switches vertical/horizontal, "Random" lays all out again, "Done" sends it. Others' chips show "Placing" / "Placed"
 - The current player picks a target (someone with ships left) and a cell. A hit goes again. A player whose ships all sink is out
 - Last player with ships wins. Ranked by remaining cells, then hits
 - Screen: the opponent's sea on top (buttons to switch target), your own sea small at the bottom (your ships and where you've been shot)
-- CPU: shoots next to a hit but unsunk ship. Otherwise checkerboard cells of the sea of the player with the most remaining
+- CPU: places ships randomly. Shoots next to a hit but unsunk ship (along the line when 2 are hit). Otherwise checkerboard cells of the sea of the player with the most remaining
 
 <a id="walls"></a>
 ## Wall Race (`walls`)
