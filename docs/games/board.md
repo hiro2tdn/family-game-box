@@ -73,14 +73,17 @@ Grid boards use the shared `GridBoard` (`src/platform/ui/GridBoard.tsx`; square 
 - Screen: selecting a piece shows dots on reachable cells
 - Auto-player (tests only): the move advancing most toward the destination corner (avoids moving pieces already in it)
 
-<a id="pushout"></a>
-## Push-out Sumo (`pushout`)
+<a id="stacks"></a>
+## Stack Capture (`stacks`)
 
-- 6×6 ring. Everyone has 2 pieces
-- The current player moves one of their pieces one step vertically or horizontally. If pieces are ahead, the whole line is pushed one step. Pushed-out pieces are gone. You can't move your own piece out alone
-- Ends when only one player has pieces left, or after 30 turns each. Ranked by remaining pieces × 10 + pieces pushed out
-- Screen: selecting a piece shows arrows next to it in movable directions
-- Auto-player (tests only): moves that push others out. Avoids moves that push its own out or stand at the edge
+- 6×6 board. The middle 4×4 starts with one piece per cell: a 2×2 pattern turned 90° per quadrant, with the seat shifted by one each turn, so every seat has the same shape (2 players: seats 0+2 and 1+3 merged; 3 players: the 4th seat's cells are empty)
+- A stack belongs to whoever's piece is on top. On your turn lift the top k pieces (1 ≤ k ≤ height) of one of your stacks and move them exactly k cells straight (vertical/horizontal) onto that cell (empty or a stack). Or instead place one reserve piece on any cell
+- Stacks hold up to 3. Pieces pushed out at the bottom are taken: other players' pieces count as taken, your own go to your reserve
+- Players who can't move (no stack on top and no reserve) are skipped
+- Ends after 12 turns each, or when only one player can move. Score: pieces you hold (all pieces in stacks you top + reserve). Most wins. This is a points game on purpose: careful play rarely wipes anyone out, so the end is a fixed count, and the lead changes with almost every move
+- Balance: checked with a 2-ply CPU. 2–3 players come out even. With 4, later seats win a little more often (about 27% vs 19%); giving early seats a reserve piece over-corrects (the first seat then wins 35%), so there is no head start
+- Screen: selecting a stack lights the cells it can reach, each labelled with how many pieces it lifts. "Place a reserve piece" switches to placing (fixed-width button)
+- Auto-player (tests only): the move that raises its own count and lowers others' most, preferring captures
 
 <a id="gems"></a>
 ## Gem Dash (`gems`)

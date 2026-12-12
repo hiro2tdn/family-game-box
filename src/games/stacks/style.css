@@ -1,0 +1,7 @@
+/* ---- 重ね取り：木の盤 ---- */
+.st-board .kit-cell { position: relative; background: #f3e2bd; }
+.st-board .kit-cell.can { box-shadow: none; }
+.st-board .st-target { background: #fff3a8; }
+.st-board .kit-cell.st-sel { box-shadow: 0 0 0 3px #fff, inset 0 0 0 3px var(--ink); }
+.st-lift { position: absolute; right: 3px; top: 3px; font-size: 0.7rem; font-weight: 800; color: var(--alert); line-height: 1; }
+.st-actions .kit-btn { width: 13em; }
