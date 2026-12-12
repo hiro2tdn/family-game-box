@@ -17,7 +17,7 @@ import { simon } from "../games/simon";
 import { yubisuma } from "../games/yubisuma";
 import { cave } from "../games/cave";
 import { average } from "../games/average";
-import { unique } from "../games/unique";
+import { rpscards } from "../games/rpscards";
 import { nim } from "../games/nim";
 import { pig } from "../games/pig";
 import { mancala } from "../games/mancala";
@@ -105,7 +105,7 @@ export const GAMES: AnyGameModule[] = [inuneko, reversi, tilt, boxes, pairs, pai
   // 2人で対戦するゲーム
   kabuse, hasami, checkers, mill, jungle, hex, chess, wolf, ultimate, numbers, flags,
   // 2〜4人で遊ぶゲーム（種類ごとに分けて出る）
-  renda, stopwatch, mole, order, calc, stroop, simon, yubisuma, cave, bomb, average, unique, nim, pig, mancala,
+  renda, stopwatch, mole, order, calc, stroop, simon, yubisuma, cave, bomb, average, rpscards, nim, pig, mancala,
   gofish, tricks, sevens, climb, cardgolf, sumcapture, cheat,
   snake, surround, mines, neighbors, halma, pushout, gems, battleship, walls, dicewar,
   hayaoshi, darts, daruma, fruit, runner, breakout, karuta, shell, maze, lights,

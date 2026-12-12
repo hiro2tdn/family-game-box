@@ -4,7 +4,7 @@ Spec for the 2–4 player "mind games" category. Rooms, connection and screen fl
 
 Most games here use the "everyone picks at once" style (`roundsRules`): each round everyone picks one thing simultaneously, and points are decided once all have picked.
 Others' picks are hidden until everyone has picked. The previous round's result (who picked what, how many points) is shown at the top.
-Playable by 1–4 people in the room with 2–4 seats (missing seats and those chosen in game select are CPU). However, Guess the Middle, Unique Number, Share or Steal?, Job Picking, Balloon Race and Ladder Lottery have 3–4 seats since with 2 there's no mind game (`minSeats: 3`, `partyRules(3)`; with 2 people one CPU joins).
+Playable by 1–4 people in the room with 2–4 seats (missing seats and those chosen in game select are CPU). However, Guess the Middle, Share or Steal?, Job Picking, Balloon Race and Ladder Lottery have 3–4 seats since with 2 there's no mind game (`minSeats: 3`, `partyRules(3)`; with 2 people one CPU joins).
 
 <a id="yubisuma"></a>
 ## Thumbs Up Call (`yubisuma`)
@@ -44,12 +44,15 @@ Playable by 1–4 people in the room with 2–4 seats (missing seats and those c
 - 5 rounds; most points wins
 - CPU: 3–8 at first, then about 0.6–1.2× the previous target
 
-<a id="unique"></a>
-## Unique Number (`unique`)
+<a id="rpscards"></a>
+## Rock-Paper-Scissors Cards (`rpscards`)
 
-- Pick a number 1–8. If nobody else picked it, you score that number; duplicates score 0
-- 6 rounds; most points wins
-- CPU: 60% from 4–8, otherwise 1–8
+- Everyone has 3 cards each of rock, scissors and paper. Everyone's remaining cards are always shown (a table: seat × hand)
+- 9 rounds; each round a prize appears (★1, 1, 1, 2, 2, 2, 3, 3, 3; order by seed). Everyone plays one card at once
+- If exactly 2 different hands were played, everyone who played the winning hand gets the prize. Otherwise (all the same, or all 3 hands) it's a tie and the prize is added to the next one; a tie in the last round goes to nobody
+- Used cards don't come back, so counting the others' remaining cards matters (the last rounds can be read exactly with 2 players)
+- Most ★ wins
+- CPU: from the others' remaining cards, the hand most likely to win (slightly prefers hands it has more of; some randomness)
 
 <a id="trust"></a>
 ## Share or Steal? (`trust`)
