@@ -3,6 +3,7 @@ import type { BoardProps } from "../../platform/types";
 import { PlayerChips, PlayerInfo } from "../../platform/ui/PlayerPanel";
 import { sound } from "../../platform/sound";
 import { MUGIO_ART } from "./art";
+import { askSensor } from "./sensor";
 import {
   allReady,
   BOOST_R,
@@ -54,18 +55,6 @@ type Phase = "wait" | "count" | "run" | "goal" | "over";
 interface Orientation {
   beta: number;
   gamma: number;
-}
-
-/** iPhone などは、傾きセンサーを使う前に許可が要る（ボタンを押したときに聞く） */
-async function askSensor(): Promise<boolean> {
-  const D = (globalThis as { DeviceOrientationEvent?: { requestPermission?: () => Promise<string> } }).DeviceOrientationEvent;
-  if (!D) return false;
-  if (typeof D.requestPermission !== "function") return true;
-  try {
-    return (await D.requestPermission()) === "granted";
-  } catch {
-    return false;
-  }
 }
 
 /** 道の i 番めでの、進む向き（長さ1） */
@@ -394,6 +383,16 @@ export function Board({ state, myPlayer, onAction, disabled, playerLabels }: Boa
     setLapShown(0);
     go("wait");
   }, [course]);
+
+  // 画面を開いたら「準備できた」を自動で送る（ボタンは押さない。ゲーム選択でみんな「準備OK」を押していて、
+  // センサーの許可もそのときに聞いている）。みんなの画面がそろったら、カウントダウン
+  const readySentRef = useRef(false);
+  useEffect(() => {
+    if (iAmReady) readySentRef.current = false; // 届いた（「もう一回」の次のゲームでは、また送る）
+    if (readySentRef.current || disabled || myPlayer === null || iAmReady || state.winner) return;
+    readySentRef.current = true;
+    onAction({ type: "ready" });
+  }, [disabled, myPlayer, iAmReady, state.winner, onAction]);
 
   // 全員の準備がそろったら、カウントダウン
   useEffect(() => {
@@ -829,7 +828,7 @@ export function Board({ state, myPlayer, onAction, disabled, playerLabels }: Boa
   const readyCount = state.ready.filter((r) => r).length;
   const name = (i: number) => state.names[i];
   let status: string;
-  if (!started) status = n > 1 ? `準備OK ${readyCount}/${n}` : "準備してね";
+  if (!started) status = n > 1 ? `準備OK ${readyCount}/${n}` : "もうすぐスタート";
   else if (phase === "count") status = "よーい…";
   else if (state.winner) status = state.winner.seat === me ? `ゴール！ ${seconds(state.winner.ms)}秒` : `${name(state.winner.seat)}がゴール`;
   else if (phase === "goal") status = "ゴール！";
@@ -883,27 +882,9 @@ export function Board({ state, myPlayer, onAction, disabled, playerLabels }: Boa
             <small>スマホを水平に持ってね</small>
           </div>
         )}
-        {!started && !iAmReady && (
-          <div className="tl-overlay tl-overlay-ready">
-            <p>
-              スマホを地面と水平に持って、傾けてボールを転がすレースです。ひとまわりの道を{LAPS}周したら勝ち！ 草むらでは遅くなり、森には入れないよ。「？」の箱を通るとアイテムがもらえます。
-            </p>
-            <button
-              className="btn btn-primary tl-ready"
-              disabled={disabled}
-              onClick={async () => {
-                await turnOnSensor();
-                onAction({ type: "ready" });
-              }}
-            >
-              準備OK
-            </button>
-            <small>押すと傾きセンサーを使う許可を聞かれることがあります。「許可」を選んでね</small>
-          </div>
-        )}
-        {!started && iAmReady && (
+        {!started && (
           <div className="tl-overlay tl-overlay-soft">
-            <span className="tl-msg">みんなの準備を待っています…</span>
+            <span className="tl-msg">みんなを待っています…</span>
           </div>
         )}
       </div>

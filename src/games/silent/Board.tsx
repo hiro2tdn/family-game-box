@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import type { BoardProps } from "../../platform/types";
 import { GameFrame } from "../../platform/ui/GameFrame";
 import { MAX_HAND, ROUNDS, totalCards, type SilentAction, type SilentState } from "./rules";
@@ -7,7 +8,19 @@ export function Board({ state: s, myPlayer, onAction, disabled, playerLabels }: 
   const me = myPlayer ?? 0;
   const over = s.phase === "over";
   const hand = s.hands[me] ?? [];
-  const actors = over ? [] : s.phase === "ready" ? s.ready.flatMap((x, p) => (x ? [] : [p])) : s.hands.flatMap((h, p) => (h.length ? [p] : []));
+  const actors = over ? [] : s.hands.flatMap((h, p) => (h.length ? [p] : []));
+  // ラウンドの始めは、この画面で 3・2・1 と数えてから出せる（ボタンは押さない。途中から開いたときは数えない）
+  const [count, setCount] = useState(s.top === 0 && !over ? 3 : 0);
+  useEffect(() => {
+    if (s.top === 0 && s.phase === "play") setCount(3);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [s.round]);
+  useEffect(() => {
+    if (count <= 0) return;
+    const t = setTimeout(() => setCount((c) => c - 1), 700);
+    return () => clearTimeout(t);
+  }, [count]);
+  const counting = count > 0 && !over;
   const can = !disabled && !over && myPlayer !== null;
   const last = s.last;
   const msg = !last
@@ -15,9 +28,7 @@ export function Board({ state: s, myPlayer, onAction, disabled, playerLabels }: 
     : last.lost.length
       ? `ミス！ ${last.lost.map((l) => `${playerLabels[l.seat]}が ${l.cards.join("・")}`).join("、")} を持っていた`
       : `${playerLabels[last.seat]}が ${last.card} を出した`;
-  const notes = s.hands.map((h, p) => (over ? undefined : s.phase === "ready" ? (s.ready[p] ? "準備OK" : "待っている") : `残り${h.length}枚`));
-  const ready = s.phase === "ready";
-  const mineReady = ready && s.ready[me];
+  const notes = s.hands.map((h) => (over ? undefined : `残り${h.length}枚`));
   return (
     <GameFrame
       className="silent"
@@ -26,7 +37,7 @@ export function Board({ state: s, myPlayer, onAction, disabled, playerLabels }: 
       turn={-1}
       actors={actors}
       notes={notes}
-      hint={ready ? (mineReady ? "みんなを待っています" : "準備ができたら「準備OK」") : "話さずに、間を合わせて出そう"}
+      hint={counting ? "もうすぐスタート" : "話さずに、間を合わせて出そう"}
       canResign={false}
       onResign={() => undefined}
     >
@@ -39,13 +50,13 @@ export function Board({ state: s, myPlayer, onAction, disabled, playerLabels }: 
       <div className="sl-pile">
         <span className="kit-sub">場のカード</span>
         <div className={"sl-card is-big" + (s.top ? "" : " is-empty")}>{s.top || ""}</div>
-        <span className="kit-sub">{ready ? `ラウンド${s.round + 1}：1人${hand.length}枚` : " "}</span>
+        <span className="kit-sub">{counting ? `ラウンド${s.round + 1}：1人${hand.length}枚` : " "}</span>
       </div>
       <p className="kit-sub">{playerLabels[me]}の手札</p>
       {/* 手札：いつも同じ高さ（カードがなくても段は残す） */}
       <div className="sl-hand">
         {Array.from({ length: MAX_HAND }, (_, k) => (
-          <div key={k} className={"sl-card" + (hand[k] === undefined ? " is-gone" : "") + (k === 0 && !ready ? " is-next" : "")}>
+          <div key={k} className={"sl-card" + (hand[k] === undefined ? " is-gone" : "") + (k === 0 && !counting ? " is-next" : "")}>
             {hand[k] ?? ""}
           </div>
         ))}
@@ -53,10 +64,10 @@ export function Board({ state: s, myPlayer, onAction, disabled, playerLabels }: 
       <button
         type="button"
         className="kit-btn is-primary is-big sl-go"
-        disabled={!can || (ready ? mineReady : hand.length === 0)}
-        onClick={() => onAction(ready ? { type: "ready" } : { type: "play", card: hand[0] })}
+        disabled={!can || counting || hand.length === 0}
+        onClick={() => onAction({ type: "play", card: hand[0] })}
       >
-        {ready ? (mineReady ? "待っています" : "準備OK") : hand.length ? `${hand[0]} を出す` : "出しきった"}
+        {counting ? `${count}…` : hand.length ? `${hand[0]} を出す` : "出しきった"}
       </button>
     </GameFrame>
   );

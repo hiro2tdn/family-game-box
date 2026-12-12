@@ -123,6 +123,11 @@ export interface GameModule<S = unknown, A = unknown, O = unknown> {
   Board: ComponentType<BoardProps<S, A>>;
   /** 開始オプションの選択UI（任意） */
   OptionsEditor?: ComponentType<OptionsEditorProps<O>>;
+  /**
+   * ゲーム選択の「準備OK」（一人なら「始める」）を押したときに呼ぶ（任意）。ボタンを押したときにしかできないこと
+   * （例：ころころレースの傾きセンサーの許可）をここでしておく。ゲームの画面には「準備OK」や「スタート」のボタンを置かない
+   */
+  prepare?(): void | Promise<unknown>;
 }
 
 /** ゲームの種類（ゲーム選択の分け方）。並びはこの順 */
