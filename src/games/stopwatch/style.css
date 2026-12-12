@@ -1,5 +1,7 @@
 /* ---- ぴったり10びょう：大きな時計の数字 ---- */
 .sw-face {
-  padding: 18px 26px; border-radius: 22px; background: var(--ink); color: #9ff5c4;
-  font-family: var(--display); font-size: 3.2rem; letter-spacing: 0.05em; font-variant-numeric: tabular-nums;
+  padding: 0.35em 0.5em; border-radius: 22px; background: var(--ink); color: #9ff5c4;
+  font-family: var(--display); font-size: clamp(3.2rem, min(20cqw, 13cqh), 5rem); letter-spacing: 0.05em; font-variant-numeric: tabular-nums;
 }
+/* 止めるボタン：大きく押しやすく */
+.sw-stop { width: min(80cqw, 300px); min-height: clamp(60px, 16cqh, 96px); font-size: 1.7rem; }

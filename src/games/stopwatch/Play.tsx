@@ -29,7 +29,7 @@ export function Play({ onDone }: ChallengePlayProps) {
       )}
       <button
         type="button"
-        className="kit-btn is-primary is-big"
+        className="kit-btn is-primary is-big sw-stop"
         disabled={stopped !== null}
         onPointerDown={() => {
           if (stopped === null) stop(t);

@@ -15,7 +15,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
       hint="振る？ やめる？"
     >
       <p className="kit-sub">{GOAL}点で勝ち</p>
-      <Die key={state.rolls} value={state.die} size={96} rolling={state.die > 0} />
+      <Die key={state.rolls} value={state.die} size={128} rolling={state.die > 0} />
       <p className="kit-msg" aria-live="polite">
         {last?.kind === "bust" ? `1が出た！ ${playerLabels[last.seat]}の${last.points}点はなしに…` : last?.kind === "bank" ? `${playerLabels[last.seat]}が ${last.points}点 をゲット` : " "}
       </p>

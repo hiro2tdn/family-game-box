@@ -18,7 +18,7 @@ export function Board(props: BoardProps<HangmanState, HangmanAction>) {
       {w && (
         <div className="kit-row" style={{ gap: 6, margin: "8px 0" }}>
           {[...w.word].map((c, k) => (
-            <span key={k} style={{ width: 44, height: 52, display: "grid", placeItems: "center", fontSize: "1.7rem", fontWeight: 700, background: "#fff", borderRadius: 8, border: "3px solid #26324f" }}>
+            <span key={k} style={{ width: 50, height: 60, display: "grid", placeItems: "center", fontSize: "2rem", fontWeight: 700, background: "#fff", borderRadius: 8, border: "3px solid #26324f" }}>
               {s.opened.includes(c) ? c : ""}
             </span>
           ))}
@@ -27,7 +27,7 @@ export function Board(props: BoardProps<HangmanState, HangmanAction>) {
       {!isOver(s) && (
         <div style={{ display: "grid", gridTemplateColumns: "repeat(6, 1fr)", gap: 6, width: "min(100cqw, 340px)" }}>
           {s.pools[s.index].map((c) => (
-            <button key={c} type="button" className="kit-btn" style={{ fontSize: "1.3rem", padding: "8px 0", minWidth: 0, opacity: left.includes(c) ? 1 : 0.3 }} disabled={!myTurn || !left.includes(c)} onClick={() => props.onAction({ type: "letter", letter: c })}>
+            <button key={c} type="button" className="kit-btn" style={{ fontSize: "1.5rem", padding: "14px 0", minWidth: 0, opacity: left.includes(c) ? 1 : 0.3 }} disabled={!myTurn || !left.includes(c)} onClick={() => props.onAction({ type: "letter", letter: c })}>
               {c}
             </button>
           ))}

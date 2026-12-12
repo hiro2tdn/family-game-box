@@ -13,7 +13,7 @@ export function Play({ seed, onDone }: ChallengePlayProps) {
     <>
       <TimeBar left={left} total={TIME} />
       <p className="kit-sub">{score.current} 点{miss ? "（ざんねん）" : ""}</p>
-      <p className="kit-big" style={{ color: COLORS[c.ink].css, fontSize: "3.4rem" }} aria-label={`${COLORS[c.word].name}という言葉`}>
+      <p className="kit-big" style={{ color: COLORS[c.ink].css, fontSize: "clamp(3.4rem, min(24cqw, 14cqh), 5rem)" }} aria-label={`${COLORS[c.word].name}という言葉`}>
         {COLORS[c.word].name}
       </p>
       <p className="kit-sub">文字の色は？</p>
@@ -23,7 +23,7 @@ export function Play({ seed, onDone }: ChallengePlayProps) {
             key={k}
             type="button"
             className="kit-btn is-big"
-            style={{ background: col.css, color: "#fff" }}
+            style={{ background: col.css, color: "#fff", minHeight: "clamp(60px, 15cqh, 96px)", fontSize: "1.6rem" }}
             disabled={left <= 0}
             onClick={() => {
               const ok = k === c.ink;
