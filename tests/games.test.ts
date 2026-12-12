@@ -4,13 +4,16 @@
  * - CPU の手がいつも通る（ルールに合う）こと
  * - 決まった手数のうちに終わり、結果が出ること
  * - 同じシードなら同じ結果になること（決定的）
- * - おかしな操作は弾くこと
+ * - おかしな操作は弾くこと。番でない人の操作も弾くこと
+ * - 操作で元の状態を書き換えないこと
+ * - 操作の記録から同じ状態・結果を作り直せること
  */
 import { readdirSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { test } from "vitest";
 import { mixSeed } from "../src/platform/random";
+import { replay, type LogEntry } from "../src/platform/session";
 import { CPU_LEVELS, type CpuLevel, type GameRules } from "../src/platform/types";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -21,19 +24,29 @@ const MAX_STEPS = 6000;
 function play(g: R, players: number, seed: number, level: CpuLevel = 1, maxSteps = MAX_STEPS) {
   let s = g.createInitialState(g.defaultOptions, seed, players, []);
   const actions: unknown[] = [];
+  const log: LogEntry[] = [];
   for (let step = 0; step < maxSteps; step++) {
     const result = g.getResult(s);
-    if (result) return { result, state: s, steps: step, actions };
+    if (result) return { result, state: s, steps: step, actions, log };
     const actors = g.getActors ? g.getActors(s) : [g.getTurn(s)];
     if (actors.length === 0 || actors[0] < 0) throw new Error(`${g.id}: 結果が出ていないのに操作できる人がいない`);
     const p = actors[step % actors.length];
     const a = g.cpuAction!(s, p, mixSeed(seed, step), level);
     actions.push(a);
+    log.push({ kind: "action", player: p, action: a });
+    const before = JSON.stringify(s);
+    // 番でない人が同じ操作を送っても弾く（オンラインでは、番でない人の操作が届くことがある）
+    for (let q = 0; q < players; q++) {
+      if (actors.includes(q)) continue;
+      if (g.applyAction(s, a, q).ok) throw new Error(`${g.id}: 番でない席${q}の操作が通った ${JSON.stringify(a)}`);
+    }
     const r = g.applyAction(s, a, p);
     if (!r.ok) throw new Error(`${g.id}: CPU の手が弾かれた（${r.reason}） ${JSON.stringify(a)}`);
+    // 元の状態は書き換えない（同期と、履歴からの作り直しの前提）
+    if (JSON.stringify(s) !== before) throw new Error(`${g.id}: 操作で元の状態が書き換わった ${JSON.stringify(a)}`);
     s = r.state;
   }
-  if (maxSteps < MAX_STEPS) return { result: null, state: s, steps: maxSteps, actions };
+  if (maxSteps < MAX_STEPS) return { result: null, state: s, steps: maxSteps, actions, log };
   throw new Error(`${g.id}: ${MAX_STEPS}手で終わらない`);
 }
 
@@ -81,6 +94,11 @@ for (const id of ids) {
           const b = play(g, n, seed);
           if (JSON.stringify(a.result) !== JSON.stringify(b.result) || a.steps !== b.steps) throw new Error("同じシードで結果が違う");
         }
+        // 操作の記録から同じ状態・同じ結果を作り直せる（つなぎ直したときに使う）
+        const again = replay({ ...g, Board: () => null }, { gameId: id, options: g.defaultOptions, seed, players: n, log: a.log });
+        if (again.error) throw new Error(`記録から作り直せない（${again.error}）`);
+        if (JSON.stringify(again.state) !== JSON.stringify(a.state) || JSON.stringify(again.result) !== JSON.stringify(a.result))
+          throw new Error("記録から作り直すと状態が違う");
         const r = a.result!;
         const winners = r.winners ?? (r.winner === null ? [] : [r.winner]);
         if (winners.some((w) => !(w >= 0 && w < n))) throw new Error(`勝った席がおかしい ${JSON.stringify(r)}`);
