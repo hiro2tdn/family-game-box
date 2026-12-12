@@ -56,7 +56,7 @@ Each game's rules, pieces and screen are specified in its own spec. Most 2–4 p
 | Battleship | `battleship` | [games/board.md#battleship](board.md#battleship) |
 | Wall Race | `walls` | [games/board.md#walls](board.md#walls) |
 | Dice War | `dicewar` | [games/dice.md#dicewar](dice.md#dicewar) |
-| Quick Press | `hayaoshi` | [games/action.md#hayaoshi](action.md#hayaoshi) |
+| Chain Drop | `rensa` | [games/action.md#rensa](action.md#rensa) |
 | Darts | `darts` | [games/action.md#darts](action.md#darts) |
 | Red Light, Green Light | `daruma` | [games/action.md#daruma](action.md#daruma) |
 | Fruit Catch | `fruit` | [games/action.md#fruit](action.md#fruit) |
@@ -121,7 +121,7 @@ Game code lives in `src/games/<id>/`. Shared tools for 2–4 player games: [../s
   - `yacht`: make combinations with 5 dice for points
 - 2-player games ([duo.md](duo.md); category "2-player", which also holds `inuneko` and `reversi`. `seats: 2`, `usesNames`, CPU. Shared settings `duoRules()` and CPU search `searchBest` in `src/platform/kit/duo.ts`. If the board has an orientation, seat 1 sees it rotated 180°): `kabuse`, `hasami`, `checkers`, `mill`, `jungle`, `hex`, `chess`, `wolf`, `ultimate`, `numbers`, `flags`, `whoisit`
 - 2–4 player games by category (spec in `docs/games/<category>.md`. Games dull with 2 use 3–4 seats: `partyRules(3)`, `partyBase(…, 3)`; pick-at-once games `minSeats: 3`):
-  - Speed/action ([action.md](action.md)): `renda`, `stopwatch`, `mole`, `hayaoshi`, `darts`, `daruma`, `fruit`, `runner`, `breakout`, `karuta`, `tower`, `rhythm`, `kingyo`, `bowling`
+  - Speed/action ([action.md](action.md)): `renda`, `stopwatch`, `mole`, `rensa`, `darts`, `daruma`, `fruit`, `runner`, `breakout`, `karuta`, `tower`, `rhythm`, `kingyo`, `bowling`
   - Brain/memory ([brain.md](brain.md)): `order`, `calc`, `stroop`, `simon`, `shell`, `maze`, `lights`, `code`, `slide`, `balance`, `robot`, `trio`
   - Mind games ([mind.md](mind.md)): `yubisuma`, `cave`, `bomb`, `rpscards`, `trust`, `bingo`, `silent` (cooperative; humans only, 2–4, no CPU), `amida`
   - Board/territory ([board.md](board.md)): `nim`, `mancala`, `snake`, `surround`, `mines`, `neighbors`, `halma`, `pushout`, `gems`, `battleship`, `walls`, `quarto`, `ice`, `artillery`, `vector`, `domino`, `chain`, `corners`, `garden`, `thief` (3–4 seats; one hidden thief against the police)

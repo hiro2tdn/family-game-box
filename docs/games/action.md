@@ -30,12 +30,15 @@ ranked by the total over a fixed number of rounds. Playable by 1–4 people in t
 - Each mole can be whacked only once
 - CPU: 14–24 points per round
 
-<a id="hayaoshi"></a>
-## Quick Press (`hayaoshi`)
+<a id="rensa"></a>
+## Chain Drop (`rensa`)
 
-- A red "Wait…" turns into a green "Now!" after a while. Press as soon as it changes. The average time (seconds) over 3 tries is the score; lowest total over 2 rounds wins
-- The delay is seeded, the same for everyone. Pressing before "Now!" counts as 1 second for that try
-- CPU: 0.26–0.46 seconds per round
+- A falling-block matching game (original drops; 6 columns × 12 rows). Pairs of drops (4 colors, each with its own white mark) fall from the 3rd column. "◀" / "▶" move, "Rotate" turns clockwise (kicks off walls; in a 1-wide gap it swaps top and bottom), "▼" drops at once. Arrow keys work on a computer. A faint mark shows where the pair will land
+- Pieces fall one row every 0.8s, gradually faster (down to 0.35s). After landing, floating drops fall
+- 4 or more of the same color connected vertically/horizontally pop: popped count × 10 × chain multiplier. When drops fall after a pop and form another group, it's a chain: 1 chain ×1, 2 chains ×4, 3 ×8, 4 ×16 (×2^n). "N chains!" is shown for 2+
+- 120 seconds. If the spawn cell is filled when the next pair should appear, the round ends there. When time runs out mid-chain, the rest of the chain is counted. Pair order is seeded, the same for everyone (the first 2 pairs use only 3 colors)
+- Screen: time bar, the board with score, next pair, the pair after, and best chain on the right (all inside the board picture), 4 buttons below. Highest total over 2 rounds wins
+- CPU: 300–1600 points per round
 
 <a id="darts"></a>
 ## Darts (`darts`)
