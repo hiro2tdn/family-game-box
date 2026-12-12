@@ -25,6 +25,7 @@ Chapter 2 is split into one file per section so only the needed one is read. Sec
 | 2.6 | Not built | this file (below) |
 | 2.7 | Shared screens (top, game select, in game, back, how to play) | [spec/screens.md](spec/screens.md) |
 | 2.8 | Likes | [spec/screens.md](spec/screens.md) |
+| 2.9 | Family room and passphrase (one room, only the family can enter) | [spec/online.md](spec/online.md) |
 
 ### 2.6 Not built
 

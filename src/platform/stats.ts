@@ -4,9 +4,10 @@
  */
 import { useEffect, useState } from "react";
 import type { GameStats, LikeReport } from "../shared/stats";
+import { apiFetch } from "./family";
 
 function post(path: string, body: unknown): Promise<boolean> {
-  return fetch(`/api/stats/${path}`, {
+  return apiFetch(`/api/stats/${path}`, {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify(body),
@@ -23,7 +24,7 @@ export function useGameStats(): Map<string, GameStats> | null {
   const [stats, setStats] = useState<Map<string, GameStats> | null>(null);
   useEffect(() => {
     let alive = true;
-    fetch("/api/stats")
+    apiFetch("/api/stats")
       .then((r) => r.json() as Promise<{ games?: GameStats[] }>)
       .then((b) => alive && setStats(new Map((b.games ?? []).map((g) => [g.game, g]))))
       .catch(() => alive && setStats(new Map()));

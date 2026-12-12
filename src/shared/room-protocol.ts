@@ -19,13 +19,8 @@ export const MAX_MEMBERS = 4;
  */
 export type MemberId = number;
 
-export interface CreateRoomResponse {
-  code: string;
-  /** 再接続のときに同じ番号で入り直すための合言葉（ブラウザに保存する） */
-  token: string;
-}
-
-export type JoinErrorReason = "full";
+/** full：満員。auth：家族の合言葉が違う */
+export type JoinErrorReason = "full" | "auth";
 
 /** サーバー → ブラウザ（WebSocket） */
 export type RoomToClient =
@@ -74,8 +69,3 @@ export function displayName(names: string[], member: MemberId): string {
 
 /** 4桁の部屋コードか */
 export const isRoomCode = (s: string): boolean => /^\d{4}$/.test(s);
-
-/** 4桁の部屋コードを作る（0000〜9999） */
-export function randomRoomCode(random: () => number = Math.random): string {
-  return String(Math.floor(random() * 10000)).padStart(4, "0");
-}

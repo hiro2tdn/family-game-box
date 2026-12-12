@@ -1,4 +1,4 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 /** 見出し（legend）がちょうど name の、選ぶボタンの列 */
 export const choiceGroup = (page: Page, name: string) =>
@@ -28,13 +28,25 @@ export async function backToList(page: Page) {
   await expect(page.getByRole("group", { name: "ゲームの種類", exact: true })).toBeVisible();
 }
 
-/** トップから部屋を作って、ゲーム選択（ゲームの一覧）まで進む。部屋コードを返す */
-export async function createRoom(page: Page): Promise<string> {
-  await page.goto("/");
-  await page.getByRole("button", { name: "部屋を作る", exact: true }).click();
+let roomCount = 0;
+/**
+ * テストごとに別の部屋（1000〜9999）。同時に動くテスト同士、続けて動かしたとき（手元）の前の回と重ならないようにする。
+ * E2E_RUN は playwright.config.ts が回ごとに決める
+ */
+export function newRoomCode(): string {
+  const run = Math.floor(Number(process.env.E2E_RUN ?? 0) / 1000);
+  return String(1000 + ((run * 37 + test.info().workerIndex * 500 + roomCount++) % 9000));
+}
+
+/**
+ * テスト用の部屋に入って、ゲーム選択（ゲームの一覧）まで進む。部屋コードを返す。
+ * いつもは家族の部屋1つだけだが、画面の確認（vite build --mode e2e）のときだけ ?room=1234 で別の部屋に入れる
+ */
+export async function enterRoom(page: Page, code = newRoomCode()): Promise<string> {
+  await page.goto(`/?room=${code}`);
   await expect(page.getByRole("button", { name: "次へ", exact: true })).toBeEnabled({ timeout: 30_000 });
-  await expect(page).toHaveURL(/\?room=\d{4}/);
-  return new URL(page.url()).searchParams.get("room")!;
+  await expect(page).toHaveURL(new RegExp(`\\?room=${code}$`));
+  return code;
 }
 
 /** 画面が横にはみ出していないか（スマホの幅に収まっているか） */

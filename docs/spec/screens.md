@@ -8,7 +8,7 @@ There are 3 screens: "Top", "Game select", "In game". Moves go only to the adjac
 
 ```
 Top  ⇄  Game select  ⇄  In game
-   "Create room", "Enter room" →   "Start" →
+   "Enter room" (auto)  →   "Start" →
    ← "‹ Leave room"             ← "‹ Back to game select"
 ```
 
@@ -19,12 +19,12 @@ Back/forward controls have the same form on every screen:
 - The phone/browser "back" (Android back button, iPhone left-edge swipe) acts like the "‹" button. While in a room "back" never leaves the site. If a confirmation ("Leave room?" etc.) is open, it closes that first. When entering a room failed or while connecting, it returns to the top (`src/platform/back.ts`)
 - Confirmations use the form "Do X? Yes / No" (leave room?, quit the game?, resign?)
 
-"Room" means the people gathered by a 4-digit room code (not used as a screen name). The only on-screen texts using "room" are create room, enter room, leave room (and room code). You are still in the room during a game
+"Room" means the family room, the one place where the family gathers (no room codes on screen; 2.9 in `docs/spec/online.md`). The only on-screen texts using "room" are "Room" (top), enter room, leave room and "In room". The top's texts don't say "family" (only the title Family Game Box does) You are still in the room during a game
 
-- Top: "Rooms in play" (list of rooms being played now, by room code and head count; choose one to enter) / "Create room" (also when playing alone). The game list is not on the top; they're in game select
-- Game select: the first screen after entering. Same for the creator and later joiners. Bottom menu has "‹ Leave room" (confirms with "Leave room? Yes / No", then goes to the top)
-  - Game select is split into "Game list" and "Game page" (per person; on entering, the game list first). Only the game list shows a top panel (the game page has none; who is ready is in its Ready panel): first "Name and color" with your name input and a color row below it (no button needed to open it; colors used by others can't be chosen). Below that "In room 1234 (N)" (the room code is in the heading, not prominent) with everyone's name (including yourself) as chips with color marks (your own chip has a thicker border and "Me" (自分)). Invite buttons to the right of that heading
-  - Game list: invite buttons ("Send" (share menu, or LINE's send screen when none) and "Copy" (copies the invite link and briefly shows "Copied" in a small bubble under the button, without changing the button size or layout), small to the right of the "In room 1234" heading in the top panel), category tabs (in a row, scrolling sideways when many), and that category's game buttons (2 columns, with head count). Only the game buttons area scrolls. As games increase, you find them by switching category tabs
+- Top: shown when the phone doesn't know the passphrase yet ("Name" and "Passphrase" inputs and "Enter", then straight to game select), and after "Leave room" ("Room": who is in it now and "Enter room"). Otherwise opening the site goes straight into the room. The game list is not on the top; they're in game select
+- Game select: the first screen after entering. Same for everyone. Bottom menu has "‹ Leave room" (confirms with "Leave room? Yes / No", then goes to the top)
+  - Game select is split into "Game list" and "Game page" (per person; on entering, the game list first). Only the game list shows a top panel (the game page has none; who is ready is in its Ready panel): first "Name and color" with your name input and a color row below it (no button needed to open it; colors used by others can't be chosen). Below that "In room (N)" with everyone's name (including yourself) as chips with color marks (your own chip has a thicker border and "Me" (自分)). Invite buttons to the right of that heading
+  - Game list: invite buttons ("Send" (share menu, or LINE's send screen when none) and "Copy" (copies the site's address and briefly shows "Copied" in a small bubble under the button, without changing the button size or layout), small to the right of the "In room" heading in the top panel), category tabs (in a row, scrolling sideways when many), and that category's game buttons (2 columns, with head count). Only the game buttons area scrolls. As games increase, you find them by switching category tabs
     - Within each category, games are listed in the order of the game list (`GAMES` in `src/platform/registry.ts`); いいね (2.8) doesn't change the order. Play counts are not counted or shown. There is no separate "Popular" tab
     - When someone selects a game of another category, switch to that category's tab
     - Pressing a game button selects it (shared with everyone in the room; stays on the list). The bottom area shows the selected game's (including one chosen by someone else) name, head count (one line) and description. The bottom menu's right has "Next" (to that game's screen; the same big button as "Start")
@@ -44,7 +44,7 @@ Back/forward controls have the same form on every screen:
     - So the last move is visible, the result appears about 0.7s after the game is decided. If the game screen is mid-animation (reported via `onBusyChange`; e.g. while showing others' or CPU moves in sequence), it waits until that ends
     - On the result, a stamp appears (picture and words) in the sender's row of the "Play again" list (it pops in), not as a bubble over the board. Stamps can be sent while waiting for others after pressing "Play again"
   - When the game ended because someone left or a connection didn't return: "Game over" with the reason, and "Back to game select"
-- Room code, reconnection passphrase and the game (start options, seed, head count, names, history, seats, seat colors) are saved in the browser (localStorage) so a reload continues play. Cleared on leaving the room (own name and color are kept). Used only when the address has the same room code (reload) or the same room is chosen on the top
+- Room code, reconnection passphrase and the game (start options, seed, head count, names, history, seats, seat colors) are saved in the browser (localStorage) so a reload continues play. Cleared on leaving the room (own name and color are kept, and so is the family passphrase)
 - Loading: to show the top fast, the screens after entering a room (including all games) are a separate file loaded in idle time after the top is shown (`src/platform/lazy.ts`). If a new version was published and the old version's file is missing, the page reloads once. Hashed files (`/assets/*`) are cached long in the browser (`public/_headers`)
 
 ## 2.8 Likes

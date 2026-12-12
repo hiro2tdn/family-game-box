@@ -110,29 +110,12 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 .top-lead { margin: 14px 0 32px; color: var(--ink-dim); }
 
 
-/* ---- トップ：遊んでいる部屋・部屋を作る ---- */
+/* ---- トップ：合言葉・家族の部屋 ---- */
 .top-block { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 18px; margin-bottom: 16px; border-radius: 20px; background: var(--surface); border: 3px solid var(--ink); box-shadow: 0 5px 0 var(--ink); }
-.room-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.room-item {
-  width: 100%;
-  min-height: 56px;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 14px;
-  border-radius: 14px;
-  border: 2px solid var(--ink);
-  background: var(--surface);
-  color: var(--ink);
-  text-align: left;
-  font: inherit;
-  cursor: pointer;
-}
-.room-item:active { transform: translateY(1px); }
-.room-item:disabled { opacity: 0.45; cursor: default; }
-.room-item-code { font-weight: 800; white-space: nowrap; }
-.room-item-count { font-weight: 700; font-size: 0.9rem; white-space: nowrap; }
+.top-members { font-weight: 700; color: var(--ink); }
+.key-label { margin: 4px 0 -4px; font-weight: 700; font-size: 0.95rem; }
+/* 合言葉が違うときの知らせ（出ていなくても1行ぶんの場所を取っておく） */
+.key-error { min-height: 1.5em; font-size: 0.9rem; }
 
 /* ---- ゲーム選択 ----
  * その1：ゲームの一覧（上に部屋の人、種類のタブ。スクロールするのはゲームの一覧だけ。下に「えらんでいるゲーム」と「つぎへ」）
