@@ -4,7 +4,7 @@ import { angleOf, targetAt, taskOf, SWING } from "../src/games/angle/rules";
 import { blocksAt, gustsOf, stepTower, windAt, TIME as CARRY_TIME, MAX_BLOCKS } from "../src/games/carry/rules";
 import { FIELD as IR_FIELD, nearest, outOf, pathOf, speedOf } from "../src/games/iraira/rules";
 import { walkOf, WALK_DEG, FULL_DEG } from "../src/games/daruma/rules";
-import { cupOf, OVERFLOW, pourOf, scoreOf } from "../src/games/juice/rules";
+import { CUPS, cupsOf, EMPTY, heightOf, OVERFLOW, overflowed, pourOf, scoreOf, stepPour } from "../src/games/juice/rules";
 import { cluesOf, DIAL, DIGITS, numberAt } from "../src/games/safe/rules";
 import { FIELD as TW_FIELD, GAP, RADIUS, SPOTS, spotsOf } from "../src/games/twister/rules";
 
@@ -26,19 +26,76 @@ test("ぴったり角度：お題は 15〜75°（動くお題もこの中）。�
   expect(angleOf(120)).toBe(90);
 });
 
-test("ジュースつぎ：線は 50〜85％。浅い傾きでは出ず、深いほど勢いよく出る。あふれたら一番悪い点", () => {
+test("ジュースつぎ：1回に3杯。線は 40〜85％で、となりの杯とは 10％以上ちがう。浅い傾きでは出ず、深いほど勢いよく出る。あふれたら一番悪い点", () => {
   for (const seed of seeds) {
-    const cup = cupOf(seed);
-    expect(cup.target).toBeGreaterThanOrEqual(50);
-    expect(cup.target).toBeLessThanOrEqual(85);
-    expect(scoreOf(cup, 101)).toBe(OVERFLOW);
-    expect(scoreOf(cup, cup.target)).toBe(0);
+    for (const round of [0, 1, 2]) {
+      const cups = cupsOf(seed, round);
+      expect(cups).toEqual(cupsOf(seed, round));
+      expect(cups).toHaveLength(CUPS);
+      for (const [i, cup] of cups.entries()) {
+        expect(cup.kind).toBe(round);
+        expect(cup.juice).toBe(cups[0].juice);
+        expect(cup.target).toBeGreaterThanOrEqual(40);
+        expect(cup.target).toBeLessThanOrEqual(85);
+        if (i > 0) expect(Math.abs(cup.target - cups[i - 1].target)).toBeGreaterThanOrEqual(10);
+        expect(scoreOf(cup, { ...EMPTY, volume: 101 })).toBe(OVERFLOW);
+        expect(scoreOf(cup, EMPTY)).toBe(OVERFLOW);
+        expect(heightOf(cup, 0)).toBe(0);
+        expect(heightOf(cup, 100)).toBeCloseTo(100, 6);
+      }
+    }
+    const straight = cupsOf(seed, 0)[0];
+    expect(scoreOf(straight, { ...EMPTY, volume: straight.target })).toBe(0);
   }
   expect(pourOf(0)).toBe(0);
   expect(pourOf(-30)).toBe(0);
   expect(pourOf(15)).toBeGreaterThan(0);
   expect(pourOf(15)).toBeLessThan(pourOf(25));
   expect(pourOf(60)).toBe(1);
+});
+
+test("ジュースつぎ：上が広いグラスは下の方が早くたまる。炭酸は勢いよく注ぐと泡が立ち、泡ごとあふれたら失敗", () => {
+  const glass = { ...cupsOf(1, 1)[0], size: 1 };
+  expect(heightOf(glass, 25)).toBeGreaterThan(25);
+  expect(heightOf(glass, 75)).toBeGreaterThan(75);
+  expect(heightOf(glass, 50) - heightOf(glass, 25)).toBeGreaterThan(heightOf(glass, 100) - heightOf(glass, 75));
+  // 高さは量とともに増えていく
+  for (let v = 1; v <= 100; v++) expect(heightOf(glass, v)).toBeGreaterThan(heightOf(glass, v - 1));
+
+  const soda = { ...cupsOf(1, 2)[0], size: 1, target: 70 };
+  const run = (gamma: number, until: number) => {
+    let p = EMPTY;
+    while (heightOf(soda, p.volume) < until && !overflowed(soda, p)) p = stepPour(soda, p, gamma, 1 / 60);
+    return p;
+  };
+  const fast = run(40, 70);
+  const slow = run(14, 70);
+  expect(fast.foam).toBeGreaterThan(slow.foam);
+  expect(fast.foam).toBeGreaterThan(15);
+  // 泡がコップの口をこえたら、線の高さでもあふれ
+  expect(scoreOf(soda, { flow: 0, volume: 80, foam: 25 })).toBe(OVERFLOW);
+  expect(scoreOf(soda, { flow: 0, volume: 70, foam: 10 })).toBe(0);
+  // まっすぐなコップには泡が立たない
+  const plain = cupsOf(1, 0)[0];
+  expect(stepPour(plain, EMPTY, 40, 0.5).foam).toBe(0);
+});
+
+test("ジュースつぎ：「できた！」（傾きを戻す）のあとも、出ているジュースは少し入る。勢いよく注いでいたほど多い", () => {
+  const cup = { ...cupsOf(1, 0)[0], size: 1 };
+  const after = (gamma: number) => {
+    let p = EMPTY;
+    for (let i = 0; i < 60; i++) p = stepPour(cup, p, gamma, 1 / 60);
+    const at = p.volume;
+    while (p.flow > 0) p = stepPour(cup, p, 0, 1 / 60);
+    return p.volume - at;
+  };
+  expect(after(40)).toBeGreaterThan(8);
+  expect(after(14)).toBeLessThan(after(40) / 3);
+  // ゆっくり傾けても（1コマ目の流れが細くても）出はじめる
+  let p = EMPTY;
+  for (let i = 0; i < 30; i++) p = stepPour(cup, p, 10, 1 / 60);
+  expect(p.flow).toBeGreaterThan(0);
+  expect(p.volume).toBeGreaterThan(0);
 });
 
 /** 0.25秒おくれて、かたむきと逆へ傾ける人 */
