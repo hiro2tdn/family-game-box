@@ -242,7 +242,7 @@ function KeyForm({ onOk }: { onOk: () => void }) {
         enterKeyHint="go"
       />
       <button className="btn btn-primary btn-wide" type="submit" disabled={busy || !key.trim()}>
-        {busy ? "確かめています…" : "入る"}
+        {busy ? "確かめています…" : "部屋に入る"}
       </button>
       {/* 出ても出なくても大きさが変わらないよう、場所を取っておく */}
       <p className="setup-error key-error" role="alert">

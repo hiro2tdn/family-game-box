@@ -8,7 +8,7 @@ There are 3 screens: "Top", "Game select", "In game". Moves go only to the adjac
 
 ```
 Top  ⇄  Game select  ⇄  In game
-   "Enter" (or auto)  →   "Start" →
+   "Enter room" (or auto) →   "Start" →
    ← "‹ Leave room"             ← "‹ Back to game select"
 ```
 
@@ -19,9 +19,9 @@ Back/forward controls have the same form on every screen:
 - The phone/browser "back" (Android back button, iPhone left-edge swipe) acts like the "‹" button. While in a room "back" never leaves the site. If a confirmation ("Leave room?" etc.) is open, it closes that first. When entering a room failed or while connecting, it returns to the top (`src/platform/back.ts`)
 - Confirmations use the form "Do X? Yes / No" (leave room?, quit the game?, resign?)
 
-"Room" means the family room, the one place where the family gathers (no room codes on screen; 2.9 in `docs/spec/online.md`). The only on-screen texts using "room" are leave room, "In room" and the messages about entering or connecting to the room. The top's texts don't say "family" (only the title Family Game Box does). You are still in the room during a game
+"Room" means the family room, the one place where the family gathers (no room codes on screen; 2.9 in `docs/spec/online.md`). The only on-screen texts using "room" are enter room, leave room, "In room" and the messages about entering or connecting to the room. The top's texts don't say "family" (only the title Family Game Box does). You are still in the room during a game
 
-- Top: "Getting started" with "Name" and "Passphrase" inputs and "Enter", then straight to game select. Shown when the phone doesn't know the passphrase yet, and after "Leave room" (to enter again, or with another passphrase). Otherwise opening the site goes straight into the room. The game list is not on the top; they're in game select
+- Top: "Getting started" with "Name" and "Passphrase" inputs and "Enter room" (pairs with "Leave room"), then straight to game select. Shown when the phone doesn't know the passphrase yet, and after "Leave room" (to enter again, or with another passphrase). Otherwise opening the site goes straight into the room. The game list is not on the top; they're in game select
 - Game select: the first screen after entering. Same for everyone. Bottom menu has "‹ Leave room" (confirms with "Leave room? Yes / No", then goes to the top)
   - Game select is split into "Game list" and "Game page" (per person; on entering, the game list first). Only the game list shows a top panel (the game page has none; who is ready is in its Ready panel): first "Name and color" with your name input and a color row below it (no button needed to open it; colors used by others can't be chosen). Below that "In room (N)" with everyone's name (including yourself) as chips with color marks (your own chip has a thicker border and "Me" (自分)). Invite buttons to the right of that heading
   - Game list: invite buttons ("Send" (share menu, or LINE's send screen when none) and "Copy" (copies the site's address and briefly shows "Copied" in a small bubble under the button, without changing the button size or layout), small to the right of the "In room" heading in the top panel), category tabs (in a row, scrolling sideways when many), and that category's game buttons (2 columns, with head count). Only the game buttons area scrolls. As games increase, you find them by switching category tabs

@@ -17,7 +17,7 @@ test("名前と合言葉を入れるとゲーム選択に入れて、次から�
 
   // 合言葉を聞かれる。違うと入れない（入れる欄やボタンの大きさは変わらない）
   const input = page.getByLabel("合言葉", { exact: true });
-  const enter = page.getByRole("button", { name: "入る", exact: true });
+  const enter = page.getByRole("button", { name: "部屋に入る", exact: true });
   await expect(input).toBeVisible();
   await expectFitsWidth(page, "合言葉");
   if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT + "/key.png" });
