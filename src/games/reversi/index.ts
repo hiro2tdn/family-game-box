@@ -12,7 +12,7 @@ export const reversi = defineGame<ReversiState, ReversiAction, ReversiOptions>({
   minPlayers: 1,
   maxPlayers: 2,
   seats: 2,
-  cpuAction: (s, player, seed) => cpuAction(s, player, seed),
+  cpuAction: (s, player, seed, level) => cpuAction(s, player, seed, level),
   playerNames: COLOR_NAMES,
   seatLabel: "色",
   howToPlay: [

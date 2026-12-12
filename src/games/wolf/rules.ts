@@ -1,6 +1,5 @@
-import { DUO_HOWTO, duoBase, duoRules, searchBest, type DuoBase } from "../../platform/kit/duo";
+import { DUO_HOWTO, duoBase, duoRules, levelSearch, type DuoBase } from "../../platform/kit/duo";
 import { labelOf } from "../../platform/kit/party";
-import { seededRandom } from "../../platform/random";
 import { defineRules } from "../../platform/types";
 import { turnRules } from "../../platform/kit/turns";
 
@@ -123,13 +122,12 @@ export const rules = defineRules<WolfState, WolfAction, Record<string, never>>({
               ? `おおかみ（${labelOf(s.names, WOLF)}）がすりぬけた！`
               : `ひつじ（${labelOf(s.names, SHEEP)}）がおおかみをつかまえた！`,
         },
-  cpuAction: (s, p, seed) =>
-    searchBest(s, p, {
+  cpuAction: (s, p, seed, level) =>
+    levelSearch(s, p, level, seed, {
       moves: (st) => movesOf(st, st.turn),
       play: (st, a) => play(st, a, st.turn),
       turn: (st) => (st.winner !== null ? -1 : st.turn),
       evaluate,
-      depth: p === SHEEP ? 6 : 5,
-      rand: seededRandom(seed),
+      depth: p === SHEEP ? [2, 6, 7] : [2, 5, 6],
     }),
 });

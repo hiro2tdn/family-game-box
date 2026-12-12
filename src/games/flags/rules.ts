@@ -1,6 +1,6 @@
 import { cardOf, shuffledIds, sortHand, makeDeck } from "../../platform/kit/cards";
-import { DUO_HOWTO, duoBase, duoRules, other, type DuoBase } from "../../platform/kit/duo";
-import { pickBest } from "../../platform/kit/cpu";
+import { DUO_HOWTO, duoBase, duoRules, other, slips, type DuoBase } from "../../platform/kit/duo";
+import { pick, pickBest } from "../../platform/kit/cpu";
 import { labelOf } from "../../platform/kit/party";
 import { seededRandom } from "../../platform/random";
 import { defineRules } from "../../platform/types";
@@ -113,6 +113,34 @@ function cpuScore(s: FlagsState, seat: number, a: FlagsAction): number {
   return v;
 }
 
+/** まだ場に出ていないカード（山と、両方の手札） */
+const unseen = (s: FlagsState): number[] => [...s.deck, ...s.hands[0], ...s.hands[1]];
+
+/** 並び side に、cards のうちのカードを足して3枚にしたときの、一番強い役 */
+function bestReach(side: number[], cards: number[]): number {
+  if (side.length === NEED) return power(side);
+  let best = -1;
+  const rest = cards.filter((c) => !side.includes(c));
+  if (side.length === 2) for (const c of rest) best = Math.max(best, power([...side, c]));
+  else
+    for (let i = 0; i < rest.length; i++)
+      for (let j = i + 1; j < rest.length; j++) best = Math.max(best, power([...side, rest[i], rest[j]].slice(0, NEED)));
+  return best;
+}
+
+/** 強い CPU：cpuScore に加えて、もう勝てないはたにカードを捨てない・もう負けないはたを先に決める */
+function strongScore(s: FlagsState, seat: number, a: FlagsAction): number {
+  const v = cpuScore(s, seat, a);
+  if (a.type === "pass") return v;
+  const mine = [...s.lines[a.flag][seat], a.card];
+  const theirs = s.lines[a.flag][other(seat)];
+  if (mine.length === 1 && theirs.length === 0) return v;
+  const cards = unseen(s).filter((c) => c !== a.card);
+  if (theirs.length === NEED && mine.length < NEED) return v + (bestReach(mine, cards) > power(theirs) ? 10 : -50);
+  if (mine.length === NEED && theirs.length < NEED) return v + (bestReach(theirs, cards) < power(mine) ? 40 : 0);
+  return v;
+}
+
 export const rules = defineRules<FlagsState, FlagsAction, Record<string, never>>({
   id: "flags",
   name: "旗取り",
@@ -158,5 +186,11 @@ export const rules = defineRules<FlagsState, FlagsAction, Record<string, never>>
       : s.winner === -1
         ? { winner: null, reason: "取ったはたの数が同じ" }
         : { winner: s.winner, reason: `${labelOf(s.names, s.winner)}がはたを${flagsOf(s, s.winner)}本取った` },
-  cpuAction: (s, p, seed) => pickBest(movesOf(s, p), (a) => cpuScore(s, p, a), seededRandom(seed)),
+  // 弱い：ときどき適当に出す。強い：もう勝てないはたにカードを捨てない
+  cpuAction: (s, p, seed, level) => {
+    const rand = seededRandom(seed);
+    const ms = movesOf(s, p);
+    if (slips(level, rand)) return pick(ms, rand);
+    return pickBest(ms, (a) => (level === 2 ? strongScore(s, p, a) : cpuScore(s, p, a)), rand);
+  },
 });

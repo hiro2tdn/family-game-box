@@ -2,8 +2,8 @@
 
 Spec for the 2–4 player "cards" category (Card Shedding: [cards.md](cards.md)). Rooms, connection and screen flow: [../spec.md](../spec.md); shared tools for building games: [../spec/module.md](../spec/module.md) 2.1.1. All rules are checked automatically by `tests/games.test.ts`.
 
-- Playable by 1–4 people in the room with 2–4 seats (missing seats and those chosen in game select are CPU). Turn order is randomized at the start
-- Cheat, Climbing, Auction, Color Collecting and Pass and Pick have 3–4 seats since with 2 there's no interplay (with 2 people one CPU joins)
+- Played only by the people in the room, 2–4 (no CPU). A game's "Auto-player (tests only)" line describes the `cpuAction` used only by the automated tests. Turn order is randomized at the start
+- Cheat, Climbing, Auction, Color Collecting and Pass and Pick are for 3–4 people since with 2 there's no interplay (`partyRules(3)`; pick-at-once games `minSeats: 3`)
 - Cards come from the shared tools (`src/platform/kit/cards.ts`): 4 suits (star, drop, flower, leaf, each with its color) × numbers. Decks are shuffled by seed
 - Card pictures are the shared `PlayingCard`/`CardRow` (7+ cards shown smaller, 17+ slightly overlapped). Only your own hand is shown face up
 - The screen uses the shared `GameFrame`. Other players' chips show notes like hand size
@@ -15,7 +15,7 @@ Spec for the 2–4 player "cards" category (Card Shedding: [cards.md](cards.md))
 - The current player picks someone to ask and a number in their own hand. If that player has any, you get all of them and go again. If not, draw one from the deck; if it's the asked number, go again
 - 4 of a number make a set (removed into your sets). A player with an empty hand draws one (skips if the deck is empty)
 - Ends when all 10 sets are made. Most sets wins
-- CPU: 75% of the time asks for a number another player asked for earlier (they hold it). Otherwise a number it holds most of, to a random player
+- Auto-player (tests only): 75% of the time asks for a number another player asked for earlier (they hold it). Otherwise a number it holds most of, to a random player
 
 <a id="tricks"></a>
 ## Trick Taking (`tricks`)
@@ -24,7 +24,7 @@ Spec for the 2–4 player "cards" category (Card Shedding: [cards.md](cards.md))
 - Each trick, players play one card in turn order. The leader plays anything; others must follow the led suit if they can
 - Highest card of the led suit wins, but "star" is trump and beats every suit. The winner leads the next trick
 - 8 tricks. Most tricks wins. The screen shows cards in the current trick (or the previous trick and its winner)
-- CPU: when leading, a high non-trump card. Otherwise the weakest card that wins, or the weakest card if it can't win
+- Auto-player (tests only): when leading, a high non-trump card. Otherwise the weakest card that wins, or the weakest card if it can't win
 
 <a id="sevens"></a>
 ## Sevens (`sevens`)
@@ -33,7 +33,7 @@ Spec for the 2–4 player "cards" category (Card Shedding: [cards.md](cards.md))
 - The current player plays one card extending a row on the table (the adjacent number). Pass if none. Passing while able to play is allowed up to 3 times per player
 - First to empty their hand wins; others ranked by cards left
 - Screen: a row of 1–13 per suit; played cards are marked
-- CPU: plays toward directions where it holds the next cards first. If playing doesn't help it, passes 30% of the time (if passes remain)
+- Auto-player (tests only): plays toward directions where it holds the next cards first. If playing doesn't help it, passes 30% of the time (if passes remain)
 
 <a id="climb"></a>
 ## Climbing (`climb`)
@@ -43,7 +43,7 @@ Spec for the 2–4 player "cards" category (Card Shedding: [cards.md](cards.md))
 - When everyone but the last player passes, the table clears and that player leads freely
 - First to empty their hand wins; others ranked by cards left
 - Screen: tap cards to select (selecting a different number restarts the selection), "Play", "Pass"
-- CPU: on an empty table plays all of its lowest number. Otherwise the lowest number it can play without breaking a group (may break groups at 11+). Else pass
+- Auto-player (tests only): on an empty table plays all of its lowest number. Otherwise the lowest number it can play without breaking a group (may break groups at 11+). Else pass
 
 <a id="cardgolf"></a>
 ## Card Golf (`cardgolf`)
@@ -53,7 +53,7 @@ Spec for the 2–4 player "cards" category (Card Shedding: [cards.md](cards.md))
 - When someone's 6 cards are all face up, everyone else gets one more turn (also ends after 12 turns each). All cards are revealed; lowest total wins
 - When the deck runs out, the discard pile (except its top) becomes the deck
 - Screen: others' 6 cards small on top, deck / discard / drawn card in the middle, your 6 cards at the bottom
-- CPU: counts face-down cards as 6 and swaps where the resulting points are lowest. Draws from the discard pile if it improves by 3 or more
+- Auto-player (tests only): counts face-down cards as 6 and swaps where the resulting points are lowest. Draws from the discard pile if it improves by 3 or more
 
 <a id="sumcapture"></a>
 ## Sum Capture (`sumcapture`)
@@ -63,7 +63,7 @@ Spec for the 2–4 player "cards" category (Card Shedding: [cards.md](cards.md))
 - Taking leaves the table empty: a "sweep" worth 3 points
 - When all hands are empty, deal 3 each. Ends when the deck is also empty. Cards left on the table go to the last player to take
 - Score = cards taken + sweeps × 3. Highest wins
-- CPU: the move taking the most cards (sweeps valued highly). Otherwise places its lowest card
+- Auto-player (tests only): the move taking the most cards (sweeps valued highly). Otherwise places its lowest card
 
 <a id="cheat"></a>
 ## Cheat (`cheat`)
@@ -72,7 +72,7 @@ Spec for the 2–4 player "cards" category (Card Shedding: [cards.md](cards.md))
 - The current player plays 1–4 cards face down as that number (they may be other numbers). The next player says "Liar!" or "Believe"
 - On "Liar!" the cards are revealed: if even one differs, the player takes the whole pile; if all are true, the caller takes it. On "Believe" the pile stays
 - The decider plays next. Whoever plays out their hand without being caught wins. If not over after 15 plays each, fewest cards wins (ranked by hand size)
-- CPU: plays all true cards if it has them, otherwise one card far from the upcoming numbers (a lie). Calls "Liar!" when its own cards plus the claim make 5 or more, or on a last card (80%); otherwise sometimes depending on count
+- Auto-player (tests only): plays all true cards if it has them, otherwise one card far from the upcoming numbers (a lie). Calls "Liar!" when its own cards plus the claim make 5 or more, or on a last card (80%); otherwise sometimes depending on count
 
 <a id="draft"></a>
 ## Pass and Pick (`draft`)
@@ -80,7 +80,7 @@ Spec for the 2–4 player "cards" category (Card Shedding: [cards.md](cards.md))
 - Everyone picks at once. Each player holds 6 cards (apple, star, cake, flower pictures; seeded). Each round take one and pass the rest to the neighbor (next seat number)
 - Points: 2 apples 5 / 1 star 2 / 3 cakes 10 / flowers: 6 to whoever has the most (3 each on a tie). Counted as soon as collected (the increase is that round's points)
 - 6 rounds; most points wins
-- CPU: the card that raises its score most; slightly favors sets in progress
+- Auto-player (tests only): the card that raises its score most; slightly favors sets in progress
 
 <a id="auction"></a>
 ## Auction (`auction`)
@@ -88,7 +88,7 @@ Spec for the 2–4 player "cards" category (Card Shedding: [cards.md](cards.md))
 - Everyone picks at once. Each player has 15 coins. Treasures (8 of them: 1–7 and 9 points; order by seed) appear one at a time, and everyone simultaneously picks how many coins to bid (0–8, up to what they have)
 - The highest bidder gets the treasure and pays. If two or more tie for highest (or all bid 0), nobody gets it or pays
 - At the end, every 2 remaining coins are worth 1 point. Highest total wins
-- CPU: about 80% of the treasure's value (with some spread)
+- Auto-player (tests only): about 80% of the treasure's value (with some spread)
 
 <a id="colors"></a>
 ## Color Collecting (`colors`)
@@ -98,7 +98,7 @@ Spec for the 2–4 player "cards" category (Card Shedding: [cards.md](cards.md))
 - When everyone has taken a row, the next round starts (rows empty; the last taker starts). If you can't flip and no row can be taken, remaining players take an empty row
 - Points: your 2 most collected colors score 1, 3, 6, 10, 15, 21 by count (up to 6 cards). Other colors −1 per card. ★ 2 each. Ends in the round the deck runs out
 - Screen: your collected cards are shown as a count per color (one small card and "×n" for each of the 5 colors and ★), so the panel never grows
-- CPU: takes a row (2+ cards) that raises its score well. Places flipped cards on rows that raise its score
+- Auto-player (tests only): takes a row (2+ cards) that raises its score well. Places flipped cards on rows that raise its score
 
 <a id="rummy"></a>
 ## Rummy (`rummy`)
@@ -106,7 +106,7 @@ Spec for the 2–4 player "cards" category (Card Shedding: [cards.md](cards.md))
 - 7-card hands. On your turn, draw one card from the deck or the discard pile (top)
 - If you have a meld (3+ of the same number, or 3+ consecutive numbers of the same suit), you may lay it down (any number of melds)
 - Discard one card to end the turn (you can't discard the card just drawn from the discard pile). First to empty their hand wins. If the deck runs out, fewest cards wins
-- CPU: draws from the discard pile if it completes a meld. Lays down melds it has. Discards the card least connected to others (higher on ties)
+- Auto-player (tests only): draws from the discard pile if it completes a meld. Lays down melds it has. Discards the card least connected to others (higher on ties)
 
 <a id="cakecut"></a>
 ## Cake Split (`cakecut`)
@@ -116,4 +116,4 @@ Spec for the 2–4 player "cards" category (Card Shedding: [cards.md](cards.md))
 - Starting from the player after the cutter, everyone takes one pile in turn. The cutter gets the last pile left
 - Score = sum of the numbers taken, plus +8 for each suit to the player with the most cards of it (no bonus on a tie)
 - Screen: when cutting, tap a card and then a pile to put it there, then "Cut like this". When choosing, tap a pile. Chips show each player's count per suit
-- CPU: cuts so the piles are as equal as possible by its own value; takes the pile worth most to it (bonus counted a little lighter)
+- Auto-player (tests only): cuts so the piles are as equal as possible by its own value; takes the pile worth most to it (bonus counted a little lighter)

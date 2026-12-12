@@ -45,7 +45,16 @@ export interface OptionsEditorProps<O> {
   players: number;
 }
 
-/** 席の数を選べるゲームの、席の数の範囲 */
+/** CPU の強さ（0 弱い・1 普通・2 強い） */
+export type CpuLevel = 0 | 1 | 2;
+export const CPU_LEVELS: readonly CpuLevel[] = [0, 1, 2];
+export const CPU_LEVEL_NAMES = ["弱い", "普通", "強い"] as const;
+/** ゲーム選択で、はじめに選ばれている強さ */
+export const DEFAULT_CPU_LEVEL: CpuLevel = 1;
+/** 受け取った値を強さに直す（おかしな値は「普通」） */
+export const cleanCpuLevel = (v: unknown): CpuLevel => (v === 0 || v === 1 || v === 2 ? v : DEFAULT_CPU_LEVEL);
+
+/** 席の数を選べるゲームの、席の数の範囲（画面の確認用。types の seats を見る） */
 export interface SeatRange {
   min: number;
   max: number;
@@ -77,19 +86,20 @@ export interface GameModule<S = unknown, A = unknown, O = unknown> {
   minPlayers: number;
   maxPlayers: number;
   /**
-   * 席の数（任意）。
+   * 席の数（任意。2人用のゲームだけ）。
    * - 数（例：いぬねこ将棋は2）：席の数が決まっているゲーム。部屋にいる人がこれより少ないときは、空いた席を CPU が受け持つ
-   * - { min, max }（例：箱取りは 2〜4）：席の数を選べるゲーム。ゲーム選択に「CPU」の欄が出て、人＋CPU が席の数になる
-   *   （人だけで min に足りないときは、足りない分は必ず CPU）
-   * CPU が入るゲームは cpuAction が要る。
-   * 省略したゲームは、部屋にいる人数がそのまま席の数になる（CPU を入れるならゲームの中で扱う）
+   *   （ゲーム選択に「CPU の強さ」の欄が出る）
+   * - { min, max }：席の数を選べる（人＋CPU）。画面の確認（e2e）で、一人で部屋を作ってどのゲームも始められるようにするときだけ使う
+   *   （registry.ts。ふつうのゲームには書かない）
+   * 省略したゲームは、部屋にいる人数がそのまま席の数になる（CPU は入らない）
    */
   seats?: number | SeatRange;
   /**
-   * CPU の手（任意。seats と組で使う）。その席の番のときに基盤が呼び、返した手を履歴に足す。
-   * 合法手を返すこと。揺らぎがほしいときは seed を使う（同じ状態・同じ seed なら同じ手）
+   * CPU の手。その席の番のときに基盤が呼び、返した手を履歴に足す。level は強さ（0 弱い・1 普通・2 強い）。
+   * 合法手を返すこと。揺らぎがほしいときは seed を使う（同じ状態・同じ seed・同じ強さなら同じ手）。
+   * 2人用でないゲームでは、テストで自動で遊ぶためだけに使う（ゲームの中に CPU は入らない）
    */
-  cpuAction?(state: S, player: number, seed: number): A;
+  cpuAction?(state: S, player: number, seed: number, level: CpuLevel): A;
   defaultOptions: O;
   /** 初期状態の生成（開始オプション・シード・遊ぶ人数・遊ぶ人の名前を受け取る。names は席の順で、名前がなければ ""） */
   createInitialState(options: O, seed: number, players: number, names: string[]): S;

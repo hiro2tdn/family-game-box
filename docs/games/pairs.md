@@ -14,11 +14,11 @@ Flip face-down cards two at a time to match pictures (2–4 players). Shared spe
   - Different: both stay face up and the turn passes; they're turned down when the next player flips their first card
 - Ends when all cards are taken. Most pairs wins (tied leaders all win; all equal is a draw; shared `rankResult`)
 
-## Players and CPU
+## Players
 
-- 2–4 seats (`seats: { min: 2, max: 4 }`); 1–4 people in the room can play. The "CPU" field in game select sets how many CPU join (platform feature; [../spec/module.md](../spec/module.md) 2.1, [../spec/flow.md](../spec/flow.md) 2.4)
+- Played by the 2–4 people in the room (`minPlayers: 2`, `maxPlayers: 4`; no `seats`, no CPU. `cpuAction` is used only by the automated tests)
 - Turn order (seats) is randomized at start; play goes from seat 0
-- Player names are used as seat names (`usesNames`). Unnamed and CPU seats use the seat color name: seat 0 "Orange", 1 "Blue", 2 "Pink", 3 "Green"
+- Player names are used as seat names (`usesNames`). Unnamed seats use the seat color name: seat 0 "Orange", 1 "Blue", 2 "Pink", 3 "Green"
 - Other players' chips in one row above the board, your area (turn guide, score, resign) below it: shared `PlayerPanel`
 - Resigning is handled by the platform
 
@@ -32,9 +32,9 @@ Flip face-down cards two at a time to match pictures (2–4 players). Shared spe
 
 - Cards have a navy striped back and white face, with a flip animation
 - Taken cards stay face up with a border in the taker's seat color
-- An unmatched pair stays visible briefly (about 2s) even after the next player flips (so it's visible even when a CPU flips immediately)
+- An unmatched pair stays visible briefly (about 2s) even after the next player flips (so it's visible even when the next player flips immediately)
 
-## 4. CPU
+## 4. Auto-player (tests only)
 
 - Uses only pictures of cards that have been flipped at least once (never peeks at face-down cards). Remembers each seen card with 60% probability (sometimes forgets; seeded)
 - First card: one of a remembered matching pair if any, otherwise an unflipped card

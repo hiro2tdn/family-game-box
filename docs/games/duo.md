@@ -2,11 +2,11 @@
 
 Spec for 2-player games (category "2-player"). Dog & Cat Shogi and Reversi are in the same category (rules: [inuneko.md](inuneko.md), [reversi.md](reversi.md)). Rooms, connection and screen flow: [../spec.md](../spec.md); shared tools for building games: [../spec/module.md](../spec/module.md) 2.1.1. All rules are checked automatically by `tests/games.test.ts` (two CPUs play each to the end).
 
-- Shared settings: `duoRules()` in `src/platform/kit/duo.ts`: 1–2 people in the room, 2 seats (CPU fills missing). Names are used as seat names; which seat you get (who moves first) is randomized at the start
+- Shared settings: `duoRules()` in `src/platform/kit/duo.ts`: 1–2 people in the room, 2 seats (CPU fills missing; its strength is chosen in game select: weak / normal / strong). Names are used as seat names; which seat you get (who moves first) is randomized at the start
 - Seat colors are the colors chosen by each seat's person ([../spec/flow.md](../spec/flow.md) 2.4). Pieces and stones use seat colors
 - Games whose board has an orientation (Hasami Shogi, Checkers, Jungle, Chess) rotate the board 180° for seat 1 so your own pieces are nearest (bottom)
 - The screen is the shared `GameFrame` (opponent's chip above the board, your area below it). Pieces are moved by "select, then tap the destination". Reachable cells show a dot; the last move has a red frame
-- CPU uses `searchBest` (minimax with alpha-beta; searches a few plies and picks the move with the highest state score, ties by seed). Capture the Flag looks only one move ahead. Number Guess Battle picks among numbers consistent with the answers so far; Who Is It? asks the question that splits its candidates most evenly
+- CPU uses `levelSearch` (`searchBest`: minimax with alpha-beta; searches a few plies and picks the move with the highest state score, ties by seed), with plies per strength written below as weak / normal / strong. Weak also plays a random move 35% of the time (`slips`). Capture the Flag looks only one move ahead. Number Guess Battle picks among numbers consistent with the answers so far; Who Is It? asks the question that splits its candidates most evenly
 - Games that can drag on without a result end at a move limit (decided by score at that point; equal is a draw)
 
 <a id="kabuse"></a>
@@ -17,7 +17,7 @@ Spec for 2-player games (category "2-player"). Dog & Cat Shogi and Reversi are i
 - Three in a row (vertical, horizontal, diagonal) with your piece on top wins. If moving a piece reveals the opponent's line underneath, the opponent wins (if your own line forms at the same time, you win)
 - Draw if undecided after 60 moves or if the opponent can't move
 - Screen: pieces in hand on each player's own side (the opponent's above the board, yours below it; remaining count per size). The side to move has its hand area filled with its seat color; the waiting side is dimmed. Then your area (turn guide and resign); no chips on top (`hideChips`). Cells with covered pieces show the stack count small
-- CPU: 3 plies. Counts potential lines and large pieces in hand
+- CPU: 1 / 3 / 4 plies. Counts potential lines and large pieces in hand
 
 <a id="hasami"></a>
 ## Hasami Shogi (`hasami`)
@@ -26,7 +26,7 @@ Spec for 2-player games (category "2-player"). Dog & Cat Shogi and Reversi are i
 - On your turn move one piece any distance straight vertically or horizontally (no jumping over pieces)
 - After moving, opponent pieces (any number in a line) sandwiched vertically or horizontally between yours are captured. An opponent piece in a corner is captured by blocking its 2 neighbors. Moving into a gap between opponent pieces doesn't get you captured
 - First to capture 5 wins. Also win if the opponent can't move. Undecided after 200 moves: more captures wins (equal is a draw)
-- CPU: 2 plies. Looks at the capture difference
+- CPU: 1 / 2 / 3 plies. Looks at the capture difference
 
 <a id="checkers"></a>
 ## Checkers (`checkers`)
@@ -36,7 +36,7 @@ Spec for 2-player games (category "2-player"). Dog & Cat Shogi and Reversi are i
 - If the same piece can capture again, it continues (the turn doesn't pass; other pieces can't move)
 - A piece reaching the far row becomes a king (★) and can also move backward (becoming a king ends the turn)
 - Capture all opponent pieces or leave them unable to move to win. Undecided after 160 moves: more pieces (kings count 2) wins
-- CPU: 4 plies. Looks at piece count and advancement
+- CPU: 1 / 4 / 6 plies. Looks at piece count and advancement
 
 <a id="mill"></a>
 ## Mill (`mill`)
@@ -45,7 +45,7 @@ Spec for 2-player games (category "2-player"). Dog & Cat Shogi and Reversi are i
 - While you have pieces in hand, place one per turn on an empty point. Then move your piece along a line to an adjacent empty point. With only 3 pieces left you may fly to any empty point
 - Three of your pieces on a line (16 lines) lets you remove one opponent piece (same turn; pieces in a mill can be removed only if no others can)
 - Reduce the opponent (including pieces in hand) to 2 pieces or leave them unable to move to win. Undecided after 200 moves: more pieces wins
-- CPU: 3 plies. Looks at piece count and lines one piece from complete
+- CPU: 1 / 2 / 3 plies. Looks at piece count and lines one piece from complete
 
 <a id="jungle"></a>
 ## Jungle (`jungle`)
@@ -56,7 +56,7 @@ Spec for 2-player games (category "2-player"). Dog & Cat Shogi and Reversi are i
 - Only the rat can enter rivers. No captures between in-river and out-of-river. Lion and tiger can jump straight across a river (not if a rat is in the river along the way)
 - An opponent in your trap can be captured by any strength. You can't enter your own den
 - Entering the opponent's den wins. Also win if the opponent can't move. Undecided after 200 moves: higher total strength of remaining animals wins
-- CPU: 3 plies. Looks at remaining animals and closeness to the opponent's den
+- CPU: 1 / 3 / 4 plies. Looks at remaining animals and closeness to the opponent's den
 
 <a id="hex"></a>
 ## Hex (`hex`)
@@ -65,7 +65,7 @@ Spec for 2-player games (category "2-player"). Dog & Cat Shogi and Reversi are i
 - On your turn place one stone on an empty cell. The very first stone of the game must go on an outer (rim) cell, to offset the first player's advantage (only those cells are tappable then)
 - Seat 0 owns the top-right and bottom-left edges, seat 1 the top-left and bottom-right (edge lines in seat colors). Connecting your two edges with adjacent stones wins. No draws. The connecting stones change color
 - Chips and your area show how many more stones are needed to connect (opponent stones count as impassable)
-- CPU: 2 plies, maximizing "opponent's stones needed − own stones needed"
+- CPU: 1 / 2 / 3 plies, maximizing "opponent's stones needed − own stones needed"
 
 <a id="chess"></a>
 ## Chess (`chess`)
@@ -75,7 +75,7 @@ Spec for 2-player games (category "2-player"). Dog & Cat Shogi and Reversi are i
 - Moves leaving your king attacked are illegal (trying shows "You can't move: your king would be attacked"). In check, the king's square turns red and "Check!" appears
 - Checkmate wins. Stalemate (no legal move while not in check) and insufficient material (king alone, or king with one bishop or knight) are draws. Undecided after 300 moves (both sides combined): higher remaining material (queen 9, rook 5, bishop/knight 3, pawn 1) wins (equal is a draw)
 - Chips and your area show remaining material. Reachable squares show a dot; capturable opponent pieces a round frame
-- CPU: 3 plies. Looks at material, center control and pawn advancement
+- CPU: 1 / 3 / 4 plies. Looks at material, center control and pawn advancement
 
 <a id="wolf"></a>
 ## Wolf and Sheep (`wolf`)
@@ -84,7 +84,7 @@ Spec for 2-player games (category "2-player"). Dog & Cat Shogi and Reversi are i
 - Sheep move one step diagonally forward (up) only; the wolf one step diagonally in any direction. No capturing or jumping. Sheep and wolf are original pictures (on seat-color circles)
 - The wolf wins by reaching the bottom row. The sheep win if the wolf can't move. The wolf wins if the sheep can't move
 - The board isn't rotated (sheep at the bottom). The wolf player just taps the destination without selecting
-- CPU: sheep 6 plies, wolf 5. Looks at how close the wolf is to the bottom and its number of moves
+- CPU: sheep 2 / 6 / 7 plies, wolf 2 / 5 / 6. Looks at how close the wolf is to the bottom and its number of moves
 
 <a id="ultimate"></a>
 ## Ultimate Tic-Tac-Toe (`ultimate`)
@@ -94,7 +94,7 @@ Spec for 2-player games (category "2-player"). Dog & Cat Shogi and Reversi are i
 - The position you play within a small board decides the small board the next player must play in (highlighted). If it's already decided, they may play anywhere undecided
 - The very first move of the game can't be in the center small board (to offset the first player's advantage)
 - Three in a row on the big board wins. If all are decided without a line, more cells wins (equal is a draw)
-- CPU: 2–3 plies. Looks at potential lines on big and small boards; avoids moves that let the opponent play anywhere
+- CPU: 1 / 2–3 / 4–5 plies (fewer when the next move may go anywhere). Looks at potential lines on big and small boards; avoids moves that let the opponent play anywhere
 
 <a id="numbers"></a>
 ## Number Guess Battle (`numbers`)
@@ -103,7 +103,7 @@ Spec for 2-player games (category "2-player"). Dog & Cat Shogi and Reversi are i
 - Once both have chosen, starting from seat 0 they take turns guessing the opponent's number. Correct digit and place counts as a "hit", correct digit only as a "blow". Your guesses and the opponent's are shown side by side as small tables (guess / hits / blows, one heading row), each always tall enough for all 12 guesses so nothing is cut off or resized. The digit slots and the guess button share one row above the 1–9 pad. The bottom bar hint stays short; the guess count shows as "n/12"
 - 3 hits is correct. Decided when both have guessed the same number of times: if only one is correct they win; if both are correct it's a draw (the second player gets the same number of chances). Neither correct after 12 each is a draw
 - Result details show both secret numbers
-- CPU: random secret number. Guesses randomly among numbers consistent with answers so far
+- CPU: random secret number. Normal guesses randomly among numbers consistent with all answers so far; weak only remembers the last 2 answers; strong picks the candidate that leaves the fewest candidates in the worst case
 
 <a id="flags"></a>
 ## Capture the Flag (`flags`)
@@ -113,7 +113,7 @@ Spec for 2-player games (category "2-player"). Dog & Cat Shogi and Reversi are i
 - When both sides of a flag have 3 cards, the stronger formation takes it. Strongest first: "straight flush", "three of a kind", "flush", "straight", "high". Equal formations compare sums; if those are equal too, the flag is drawn and nobody takes it
 - First to take 3 flags wins (if all 5 are decided (taken or drawn) or neither can play, more flags wins, equal is a draw)
 - Screen: per flag, opponent's cards on top, the flag in the middle (taker's color; a drawn flag is faded with "引き分け"), your cards below. Completing 3 cards shows the formation name. Your hand at the bottom. Select a card, then tap the flag
-- CPU: looks one move ahead. Scores likely formations (same suit, close numbers, same number) and the comparison with the opponent
+- CPU: looks one move ahead. Scores likely formations (same suit, close numbers, same number) and the comparison with the opponent. Weak sometimes plays at random; strong also avoids flags it can no longer win (checking the cards still unseen) and prefers completing flags it can no longer lose
 
 <a id="whoisit"></a>
 ## Who Is It? (`whoisit`)
@@ -124,5 +124,5 @@ Spec for 2-player games (category "2-player"). Dog & Cat Shogi and Reversi are i
 - A wrong guess loses at once. If seat 0 guesses right, seat 1 gets one last turn: guessing right too is a draw, anything else and seat 0 wins
 - Screen: your character (small picture + description) on top, the last question and answer, the 5×4 characters (greyed out when ruled out; tap one to select it for a guess), the 12 question buttons (asked ones disabled with ○ / ✕), and "This one!". Chips show how many candidates each player has left
 - Result details show both characters
-- CPU: chooses at random; asks the question that splits its remaining candidates most evenly; guesses when one is left, when the opponent has already guessed right, or when two are left and the opponent has two or fewer
+- CPU: chooses at random; asks the question that splits its remaining candidates most evenly (normal with a little randomness, strong always the best split, weak any question that splits at all); guesses when one is left, when the opponent has already guessed right, or when two are left and the opponent has two or fewer (strong also gambles with three left when the opponent has one)
 

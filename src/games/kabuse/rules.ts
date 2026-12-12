@@ -1,6 +1,5 @@
-import { DUO_HOWTO, duoBase, duoRules, other, searchBest, type DuoBase } from "../../platform/kit/duo";
+import { DUO_HOWTO, duoBase, duoRules, other, levelSearch, type DuoBase } from "../../platform/kit/duo";
 import { labelOf } from "../../platform/kit/party";
-import { seededRandom } from "../../platform/random";
 import { defineRules } from "../../platform/types";
 import { turnRules } from "../../platform/kit/turns";
 
@@ -118,13 +117,12 @@ export const rules = defineRules<KabuseState, KabuseAction, Record<string, never
       : s.winner === -1
         ? { winner: null, reason: s.moves >= MAX_MOVES ? `${MAX_MOVES}手で決まらなかった` : "動かせるコマがない" }
         : { winner: s.winner, reason: `${labelOf(s.names, s.winner)}が3つ並べた` },
-  cpuAction: (s, p, seed) =>
-    searchBest(s, p, {
+  cpuAction: (s, p, seed, level) =>
+    levelSearch(s, p, level, seed, {
       moves: (st) => movesOf(st, st.turn),
       play: (st, a) => play(st, a, st.turn),
       turn: (st) => (st.winner !== null ? -1 : st.turn),
       evaluate,
-      depth: 3,
-      rand: seededRandom(seed),
+      depth: [1, 3, 4],
     }),
 });

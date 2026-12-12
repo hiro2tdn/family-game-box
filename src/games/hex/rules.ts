@@ -1,6 +1,5 @@
-import { DUO_HOWTO, duoBase, duoRules, other, searchBest, type DuoBase } from "../../platform/kit/duo";
+import { DUO_HOWTO, duoBase, duoRules, other, levelSearch, type DuoBase } from "../../platform/kit/duo";
 import { labelOf } from "../../platform/kit/party";
-import { seededRandom } from "../../platform/random";
 import { defineRules } from "../../platform/types";
 import { turnRules } from "../../platform/kit/turns";
 
@@ -129,15 +128,12 @@ export const rules = defineRules<HexState, HexAction, Record<string, never>>({
     return { ok: true, state: play(s, { type: "put", at: a.at }, player) };
   }),
   getResult: (s) => (s.winner === null ? null : { winner: s.winner, reason: `${labelOf(s.names, s.winner)}が辺と辺をつないだ` }),
-  cpuAction: (s, p, seed) => {
-    const rand = seededRandom(seed);
-    return searchBest(s, p, {
+  cpuAction: (s, p, seed, level) =>
+    levelSearch(s, p, level, seed, {
       moves: movesOf,
       play: (st, a) => play(st, a, st.turn),
       turn: (st) => (st.winner !== null ? -1 : st.turn),
       evaluate,
-      depth: 2,
-      rand,
-    });
-  },
+      depth: [1, 2, 3],
+    }),
 });

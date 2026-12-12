@@ -1,7 +1,7 @@
 # Words/drawing games
 
 Word games use the shared word list (`WORDS` in `src/platform/kit/words.ts`: hiragana words children understand, with their categories).
-Playable by 1–4 people in the room with 2–4 seats (missing seats and those chosen in game select are CPU). Only Fake Artist and Word Wolf are humans only (3–4 players, no CPU).
+Played only by the people in the room, 2–4 (no CPU). A game's "Auto-player (tests only)" line describes the `cpuAction` used only by the automated tests. Fake Artist and Word Wolf are for 3–4 people.
 
 <a id="anagram"></a>
 ## Anagram (`anagram`)
@@ -9,7 +9,7 @@ Playable by 1–4 people in the room with 2–4 seats (missing seats and those c
 - Everyone takes the challenge at once. Tap the scrambled hiragana in the order that makes a word. The category is shown as a hint
 - 1 point per word, then the next. A mistake restarts that word. 45 seconds. Highest total over 2 rounds wins
 - The first 3 words have 3 characters; then 3-character and 4–5-character words alternate. Questions are seeded, the same for everyone
-- CPU: 4–10 per round
+- Auto-player (tests only): 4–10 per round
 
 <a id="wordsearch"></a>
 ## Word Search (`wordsearch`)
@@ -17,7 +17,7 @@ Playable by 1–4 people in the room with 2–4 seats (missing seats and those c
 - Everyone takes the challenge at once. 5 words hide in a 6×6 grid of hiragana (horizontal left to right, vertical top to bottom; may overlap)
 - Tapping a word's first and last characters finds it. Words found = points
 - Finding all within 60 seconds ends the round with a bonus for time left (1 point per 10s). Same grid for everyone
-- CPU: 2–6 points per round
+- Auto-player (tests only): 2–6 points per round
 
 <a id="hangman"></a>
 ## Guess the Word (`hangman`)
@@ -25,7 +25,7 @@ Playable by 1–4 people in the room with 2–4 seats (missing seats and those c
 - Turn-based. There's a hidden word (4–5 characters; category shown as a hint). On your turn pick one of 12 characters below (the word's characters plus decoys)
 - If it's in the word, score 1 per revealed spot; otherwise 0. Either way the turn passes
 - When the word is fully revealed, whoever opened the last spot gets a 2-point bonus, then the next word. 3 words; most points wins
-- CPU: picks a character in the word about half the time
+- Auto-player (tests only): picks a character in the word about half the time
 
 <a id="fukuwarai"></a>
 ## Fukuwarai Face (`fukuwarai`)
@@ -33,7 +33,7 @@ Playable by 1–4 people in the room with 2–4 seats (missing seats and those c
 - Everyone takes the challenge at once. A face is shown for 3 seconds to memorize. When it disappears, tap where each part shown at the top (right eyebrow, left eyebrow, right eye, left eye, nose, mouth) was, in order
 - After placing all, answers are shown (correct positions as green dots). Score = 100 − 3 × average offset (face height = 120), minimum 0. Highest total over 2 rounds wins
 - Part positions vary slightly by seed, the same for everyone
-- CPU: 45–85 points per round
+- Auto-player (tests only): 45–85 points per round
 
 <a id="fakeartist"></a>
 ## Fake Artist (`fakeartist`)
@@ -47,7 +47,7 @@ A game like "A Fake Artist Goes to New York": everyone draws one picture togethe
 - If exactly one person gets the most votes and that's the fake, the fake is caught. A tie means not caught
 - A caught fake may guess the subject: 8 words from the theme (the subject + 7 others; order by seed) are shown and they pick one. Guessing right is a comeback win for the fake
 - Winning: if the fake isn't caught or guesses the subject, the fake alone wins. Otherwise everyone except the fake wins (`winners`). Result details show the subject and who voted for whom
-- CPU for tests (`cpuAction`): lines between 2 random points, random votes and words (not used in real games)
+- Auto-player (tests only) (`cpuAction`): lines between 2 random points, random votes and words (not used in real games)
 
 <a id="shiritori"></a>
 ## Shiritori Battle (`shiritori`)
@@ -59,7 +59,7 @@ A game like "A Fake Artist Goes to New York": everyone draws one picture togethe
 - With no card to play, draw one (hand limit 10). If the drawn card fits you may play it (or "End"); otherwise the turn ends. When everyone in a row couldn't play, a new word is turned up from the deck
 - When someone empties their hand, play continues to the last seat of that round (so playing first is no advantage); everyone with an empty hand wins. If not over after 25 rounds (or the deck is out and nobody can play), fewest cards wins
 - Screen: the last action, the current word (last character in red), the characters that connect (the exact one highlighted), your hand in a fixed 2×5 grid (playable cards highlighted, exact ones darker), and "Draw 1" / "End"
-- CPU: plays an exact card first (to play again), otherwise the card whose last character's row the others are least likely to have; ends when it has nothing more to play
+- Auto-player (tests only): plays an exact card first (to play again), otherwise the card whose last character's row the others are least likely to have; ends when it has nothing more to play
 
 <a id="wordwolf"></a>
 ## Word Wolf (`wordwolf`)

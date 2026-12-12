@@ -45,7 +45,7 @@
   - `src/platform/ui/`: screen frame `GameFrame` (turn-based games use `turnFrame` to line up turn and resign), grid board `GridBoard`, shared styles `kit.css` (`.kit-grid`, `.kit-btn`, `.kit-panel` etc.), `PlayingCard`, `RoundsBoard` (`roundsGame`), `ChallengeBoard` (`challengeGame`, `TimeBar`, `useTimeLimit`), timed quiz challenge `QuizPlay` (`quizPlay`), shared small pictures `Pictures` (`PICTURES`, `PictureArt`)
   - Game select is split by game category (`category`)
 - `tests/`: rule and sync tests. Run with `npm test` (Vitest; write `import { test } from "vitest"`). `tests/games.test.ts` finds every `src/games/*/rules.ts` and plays it to the end CPU vs CPU
-- `e2e/`: screen tests. `npm run e2e` (Playwright; after `vite build`, runs the room server locally with `wrangler dev`). `e2e/games.spec.ts` finds every game from the game select buttons, starts each at phone width (375px) and checks for overflow and errors (new games are included automatically). `e2e/sizes.spec.ts` plays every game against CPUs by pressing its buttons and checks that no part (cells, cards, buttons, panels) changes size when pieces are placed or text changes (new games included automatically). `e2e/online.spec.ts` checks two people in separate browsers can join the same room and play. In CI the e2e runs as 4 parallel jobs (`E2E_SHARD`, split in `e2e/shard.ts`: the slow `sizes.spec.ts` spread over 3 jobs, everything else in the 4th); the `e2e` check passes when all of them pass
+- `e2e/`: screen tests. `npm run e2e` (Playwright; after `vite build --mode e2e` (every game can then be started alone with CPUs), runs the room server locally with `wrangler dev`). `e2e/games.spec.ts` finds every game from the game select buttons, starts each at phone width (375px) and checks for overflow and errors (new games are included automatically). `e2e/sizes.spec.ts` plays every game against CPUs by pressing its buttons and checks that no part (cells, cards, buttons, panels) changes size when pieces are placed or text changes (new games included automatically). `e2e/online.spec.ts` checks two people in separate browsers can join the same room and play. In CI the e2e runs as 4 parallel jobs (`E2E_SHARD`, split in `e2e/shard.ts`: the slow `sizes.spec.ts` spread over 3 jobs, everything else in the 4th); the `e2e` check passes when all of them pass
 - Code style check: `npm run lint` (ESLint; config `eslint.config.js`; also checks React hook dependencies)
 
 # Adding a game
@@ -53,17 +53,17 @@
 2–4 player games (the most common) follow the form in `docs/spec/module.md` 2.1.1:
 
 1. Pick one play style: take turns / everyone picks at once (`roundsRules`) / everyone takes a challenge at once (`challengeRules`)
-2. Write `export const rules = ...` in `src/games/<id>/rules.ts` (rules and CPU; `...partyRules()` sets players, CPU and seat names; also set `category`). No React or CSS imports
+2. Write `export const rules = ...` in `src/games/<id>/rules.ts` (rules and an automatic player `cpuAction` for the tests; `...partyRules()` sets players and seat names; also set `category`). No React or CSS imports
 3. Combine with the screen in `src/games/<id>/index.ts(x)`: turn-based `defineGame({ ...rules, Board })` (`Board` built with `GameFrame`), pick-at-once `roundsGame(rules, { label })`, challenge `challengeGame(rules, Play)`
 4. Add one line to `GAMES` in `src/platform/registry.ts`. It appears under its category in game select automatically
 5. `tests/games.test.ts` tests it automatically (add a dedicated test in `tests/` if the rules have subtle mechanics)
 6. Add a section to `docs/games/<category>.md` and add the game to the list in `docs/games/README.md` (the table and the id list per category)
 
-A new 2-player game uses the same form (`rules.ts` + `Board`) with `...duoRules()` instead of `...partyRules()` (CPU can be built with `searchBest`).
+A new 2-player game uses the same form (`rules.ts` + `Board`) with `...duoRules()` instead of `...partyRules()` (CPU with 3 strengths; build it with `levelSearch`).
 
 `inuneko` and `reversi` implement `GameModule` directly: `Board` orients itself to `myPlayer` (own seat) and places the turn display and resign button (`ResignButton` with `onResign`; omit in games without resigning) on the player's own side. Start option choices can be built with `ChoiceGroup`.
 
-Common rules: rules must be deterministic (randomness from the seed). Don't make similar games. The game count is kept at 100 (to add one, replace a similar or boring one). A game whose turn-order balance can't be fixed is removed and replaced by a new game, keeping 100. Screens fit a portrait phone (375px). Parts never change size during play (placing a piece or a text/number change must not resize cells, cards, buttons or panels: reserve space, hide instead of remove, fixed widths)
+Common rules: rules must be deterministic (randomness from the seed). CPU joins only 2-player games (`cpuAction(state, player, seed, level)`, strength 0 weak / 1 normal / 2 strong, chosen in game select). Other games are played only by the people in the room (2–4; 3–4 if the game doesn't work with 2); their `cpuAction` is used only by tests (and by the `vite build --mode e2e` build of the screen tests, which lets one browser fill seats with CPUs). Don't make similar games. The game count is kept at 100 (to add one, replace a similar or boring one). A game whose turn-order balance can't be fixed is removed and replaced by a new game, keeping 100. Screens fit a portrait phone (375px). Parts never change size during play (placing a piece or a text/number change must not resize cells, cards, buttons or panels: reserve space, hide instead of remove, fixed widths)
 
 # Checking tips
 

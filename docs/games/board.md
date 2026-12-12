@@ -2,7 +2,7 @@
 
 Spec for the 2–4 player "board/territory" category (Boxes, Paint Territory and Connect 4 have their own specs). Rooms, connection and screen flow: [../spec.md](../spec.md); shared tools for building games: [../spec/module.md](../spec/module.md) 2.1.1. All rules are checked automatically by `tests/games.test.ts`.
 
-All are turn-based. Playable by 1–4 people in the room with 2–4 seats (missing seats and those chosen in game select are CPU). Turn order is randomized at the start.
+All are turn-based. Played only by the people in the room, 2–4 (no CPU). A game's "Auto-player (tests only)" line describes the `cpuAction` used only by the automated tests. Turn order is randomized at the start.
 The screen is the shared `GameFrame` (others' chips above the board, your area and resign button below it).
 
 <a id="nim"></a>
@@ -13,7 +13,7 @@ The screen is the shared `GameFrame` (others' chips above the board, your area a
 - Ends when all piles are gone. Most stars wins
 - Screen: piles are candy stacked vertically. Up to the top 3 light up; tapping takes down to that one (counting from the top)
 - Data: state is count per pile, stars, turn, last move. Action `{ type: "take", pile, n }`
-- CPU: takes the last one if it can. Avoids leaving 1–3 so the next player can take the last
+- Auto-player (tests only): takes the last one if it can. Avoids leaving 1–3 so the next player can take the last
 
 <a id="mancala"></a>
 ## Seed Ring (`mancala`)
@@ -25,7 +25,7 @@ The screen is the shared `GameFrame` (others' chips above the board, your area a
 - If the last seed makes another player's pit 2 or 3, capture it into your store. If the pit before it (also another player's) is 2 or 3, capture it too, and so on
 - Ends when the current player's pits are all empty, or after 160 moves. Seeds left in pits go to their owner's store. Most seeds in store wins
 - Screen: one row per seat (name, 4 pits, store). Seeds go from upper rows to lower, and from the bottom row back to the top. The last sown pit and the ending pit are marked
-- CPU: the move adding the most to its store (go-again moves rated slightly higher)
+- Auto-player (tests only): the move adding the most to its store (go-again moves rated slightly higher)
 
 Grid boards use the shared `GridBoard` (`src/platform/ui/GridBoard.tsx`; square cells fitting the remaining width and height).
 
@@ -36,7 +36,7 @@ Grid boards use the shared `GridBoard` (`src/platform/ui/GridBoard.tsx`; square 
 - Everyone simultaneously picks a direction (up, right, down, left; not backward) (`getActors`; players who are out don't pick). Once all have picked, all move one cell together. Cells passed become permanent walls
 - Leaving the board, entering anyone's trail, entering the same cell, or heads swapping is out
 - Ends when 1 or fewer remain, or after 99 steps. Ranked by steps moved without going out (the last survivor tops)
-- CPU: the direction leaving the most room to move. Avoids cells next to other snakes' heads
+- Auto-player (tests only): the direction leaving the most room to move. Avoids cells next to other snakes' heads
 
 <a id="surround"></a>
 ## Surround (`surround`)
@@ -45,7 +45,7 @@ Grid boards use the shared `GridBoard` (`src/platform/ui/GridBoard.tsx`; square 
 - After placing, an adjacent group of another player's stones (orthogonally connected) with no empty neighbors is captured
 - You can't place where your own group would have no empty neighbors (allowed if it captures and creates space)
 - Ends after 14 turns each (passes count), when everyone passes in a row, or when the board fills. Most stones on board + captured wins
-- CPU: moves that capture many stones, increase its liberties, or press others' endangered groups. Avoids moves leaving a single liberty
+- Auto-player (tests only): moves that capture many stones, increase its liberties, or press others' endangered groups. Avoids moves leaving a single liberty
 
 <a id="mines"></a>
 ## Minesweeper (`mines`)
@@ -54,7 +54,7 @@ Grid boards use the shared `GridBoard` (`src/platform/ui/GridBoard.tsx`; square 
 - The current player opens one cell. Numbers show mines among the 8 neighbors. 0 opens connected zeros and their bordering numbers automatically
 - Score: the number on the cell you opened (a 0 cell is 1 point). Cells opened automatically around a 0 score for nobody (so opening a big empty area is not a big lead; reading cells next to mines scores more). Opening a mine is −5 (the mine stays visible)
 - Ends when all non-mine cells are open. Most points wins. Cells a player opened are tinted with their color; automatically opened cells are plain
-- CPU: opens a cell proven safe by the numbers if any (preferring ones touching more known mines); otherwise random, avoiding proven mines
+- Auto-player (tests only): opens a cell proven safe by the numbers if any (preferring ones touching more known mines); otherwise random, avoiding proven mines
 
 <a id="neighbors"></a>
 ## Neighbor Capture (`neighbors`)
@@ -62,7 +62,7 @@ Grid boards use the shared `GridBoard` (`src/platform/ui/GridBoard.tsx`; square 
 - 6×7 board. Cells hold numbers 1–9 (small numbers more common; seeded)
 - One seeded cell is the start (value 0, shown with the red frame). The current player takes an empty cell adjacent (orthogonally) to the cell the previous player took (the first player: adjacent to the start). If all neighbors are taken, anywhere. The start cell itself can be taken later (0 points)
 - Highest total of taken numbers wins. To offset the first player's advantage, later players start with points (2 players: 0, 3; 3: 0, 2, 3; 4: 0, 2, 4, 4)
-- CPU: the cell maximizing "taken number − 0.8 × the largest number the next player can take"
+- Auto-player (tests only): the cell maximizing "taken number − 0.8 × the largest number the next player can take"
 
 <a id="halma"></a>
 ## Hop Moving (`halma`)
@@ -71,7 +71,7 @@ Grid boards use the shared `GridBoard` (`src/platform/ui/GridBoard.tsx`; square 
 - The current player moves one piece one step to an adjacent (incl. diagonal) empty cell, or jumps over an adjacent piece to the empty cell beyond (jumps may chain)
 - First to fill their destination with all 6 wins. If not over after 45 turns each, ranked by pieces in the destination
 - Screen: selecting a piece shows dots on reachable cells
-- CPU: the move advancing most toward the destination corner (avoids moving pieces already in it)
+- Auto-player (tests only): the move advancing most toward the destination corner (avoids moving pieces already in it)
 
 <a id="pushout"></a>
 ## Push-out Sumo (`pushout`)
@@ -80,7 +80,7 @@ Grid boards use the shared `GridBoard` (`src/platform/ui/GridBoard.tsx`; square 
 - The current player moves one of their pieces one step vertically or horizontally. If pieces are ahead, the whole line is pushed one step. Pushed-out pieces are gone. You can't move your own piece out alone
 - Ends when only one player has pieces left, or after 30 turns each. Ranked by remaining pieces × 10 + pieces pushed out
 - Screen: selecting a piece shows arrows next to it in movable directions
-- CPU: moves that push others out. Avoids moves that push its own out or stand at the edge
+- Auto-player (tests only): moves that push others out. Avoids moves that push its own out or stand at the edge
 
 <a id="gems"></a>
 ## Gem Dash (`gems`)
@@ -91,7 +91,7 @@ Grid boards use the shared `GridBoard` (`src/platform/ui/GridBoard.tsx`; square 
 - After moving, a gem cell with exactly one player on it is theirs (its points). If 2 or more are on the same gem cell, nobody gets it ("bumped") and the gem stays
 - Ends when no gems remain or after 16 rounds. Most points wins
 - Gems are original SVG (color by points); pieces are seat-color circles (several on one cell are shown side by side)
-- CPU: moves toward the gem with the best "points ÷ (distance + 1)". Partly avoids gem cells another player could also reach this round
+- Auto-player (tests only): moves toward the gem with the best "points ÷ (distance + 1)". Partly avoids gem cells another player could also reach this round
 
 <a id="battleship"></a>
 ## Battleship (`battleship`)
@@ -101,7 +101,7 @@ Grid boards use the shared `GridBoard` (`src/platform/ui/GridBoard.tsx`; square 
 - The current player picks a target (someone with ships left) and a cell. A hit goes again. A player whose ships all sink is out
 - Last player with ships wins. Ranked by remaining cells, then hits
 - Screen: the opponent's sea on top (buttons to switch target), your own sea small at the bottom (your ships and where you've been shot)
-- CPU: places ships randomly. Shoots next to a hit but unsunk ship (along the line when 2 are hit). Otherwise checkerboard cells of the sea of the player with the most remaining
+- Auto-player (tests only): places ships randomly. Shoots next to a hit but unsunk ship (along the line when 2 are hit). Otherwise checkerboard cells of the sea of the player with the most remaining
 
 <a id="walls"></a>
 ## Wall Race (`walls`)
@@ -109,7 +109,7 @@ Grid boards use the shared `GridBoard` (`src/platform/ui/GridBoard.tsx`; square 
 - 7×7 board. Everyone starts at the middle of an edge; the opposite edge is the goal
 - The current player moves one step (vertical/horizontal; may jump an adjacent piece) or places a wall on an empty cell (up to 4 each; with 2 players 8 for the first player and 9 for the second, to offset moving first). Walls that cut off anyone's path to their goal aren't allowed. "Wait" only when you can neither move nor place a wall
 - First to reach their goal edge wins. If not over after 40 turns each, fewest steps left wins
-- CPU: advances if it's closest. If someone is closer (or within 2 steps), places the wall that forces that player the longest detour
+- Auto-player (tests only): advances if it's closest. If someone is closer (or within 2 steps), places the wall that forces that player the longest detour
 
 <a id="quarto"></a>
 ## Attribute Line-up (`quarto`)
@@ -117,7 +117,7 @@ Grid boards use the shared `GridBoard` (`src/platform/ui/GridBoard.tsx`; square 
 - 16 pieces, every combination of "color (red/blue)", "height (tall/short)", "shape (round/square)", "hole (yes/no)". 4×4 board
 - On your turn place the piece the previous player chose for you on an empty cell, then choose a piece from the rest for the next player (the first player only chooses). The 16 pieces to choose from stay in fixed places (used pieces leave an empty space)
 - A line of 4 (vertical, horizontal, diagonal) sharing any one attribute wins for whoever placed it (regardless of who placed the others). Full board is a draw
-- CPU: completes a line if it can. When choosing, gives a piece the next player can't complete with
+- Auto-player (tests only): completes a line if it can. When choosing, gives a piece the next player can't complete with
 
 <a id="ice"></a>
 ## Ice Breaking (`ice`)
@@ -125,7 +125,7 @@ Grid boards use the shared `GridBoard` (`src/platform/ui/GridBoard.tsx`; square 
 - Penguins start in corners of 6×7 ice. 2–4 tiles are broken from the start (seeded)
 - On your turn step to one of the 8 surrounding (incl. diagonal) ice tiles, then break one unoccupied tile
 - If you can't move on your turn, you lose (drop out). The last one remaining wins
-- CPU: moves where it has the most moves afterward. Breaks the tile that most reduces others' moves
+- Auto-player (tests only): moves where it has the most moves afterward. Breaks the tile that most reduces others' moves
 
 <a id="artillery"></a>
 ## Snowball Fight (`artillery`)
@@ -134,7 +134,7 @@ Grid boards use the shared `GridBoard` (`src/platform/ui/GridBoard.tsx`; square 
 - Wind changes each turn (seeded; 0–8 left or right). The snowball's path is computed deterministically, the same on every screen
 - Landing near someone (within 5 horizontally and vertically) costs them one heart (yourself included). 3 hearts; at 0 you're out and your turns are skipped
 - The last one remaining wins. If it ends after 10 rounds, most hearts wins
-- CPU: simulates throws and picks one landing near the nearest other player; sometimes power is off by 1
+- Auto-player (tests only): simulates throws and picks one landing near the nearest other player; sometimes power is off by 1
 
 <a id="vector"></a>
 ## Momentum Race (`vector`)
@@ -143,7 +143,7 @@ Grid boards use the shared `GridBoard` (`src/platform/ui/GridBoard.tsx`; square 
 - On your turn change momentum by up to 1 vertically and horizontally, choosing the destination among 9 points
 - If the path leaves the course, you stop (stay put, momentum 0). Cars don't block each other (cars on the same point are drawn slightly apart). Whether a path leaves the course is checked the same way on the left and right (rounded from the course's center), so both sides are equally fast
 - Reaching the goal row wins. When someone reaches it, the round still continues to the last seat (so moving first is no advantage). If several reach it in that round, the faster one (momentum) wins; equal speed is a shared win. If it ends after 30 rounds, closest to the goal wins
-- CPU: looks 2 moves ahead for moves approaching the goal without crashing
+- Auto-player (tests only): looks 2 moves ahead for moves approaching the goal without crashing
 
 <a id="domino"></a>
 ## Blockade (`domino`)
@@ -151,7 +151,7 @@ Grid boards use the shared `GridBoard` (`src/platform/ui/GridBoard.tsx`; square 
 - On a 5×6 grid (2–3 cells blocked from the start; seeded), players take turns placing a tile covering 2 adjacent cells
 - If you can't place a tile on your turn, you lose; the last player to place wins
 - On screen, choose the first cell, then the adjacent second cell
-- CPU: picks a move leaving the next player no placement if any. Avoids moves leaving 1–2 spots
+- Auto-player (tests only): picks a move leaving the next player no placement if any. Avoids moves leaving 1–2 spots
 
 <a id="chain"></a>
 ## Chain Reaction (`chain`)
@@ -159,7 +159,7 @@ Grid boards use the shared `GridBoard` (`src/platform/ui/GridBoard.tsx`; square 
 - 5×7 grid. On your turn place one orb on an empty cell or a cell of your color
 - When a cell's orbs reach its neighbor count (corner 2, edge 3, middle 4), it explodes, sending one orb to each neighbor and turning them your color. Full neighbors explode in turn (chain). Stops once every cell is your color
 - A player with no cells left after having placed at least once is out (turns skipped). The last one remaining wins. If it ends at 120 moves, most cells wins
-- CPU: the placement leaving it the most cells. Avoids cells next to another player's cell one orb from exploding
+- Auto-player (tests only): the placement leaving it the most cells. Avoids cells next to another player's cell one orb from exploding
 
 <a id="corners"></a>
 ## Corner Link (`corners`)
@@ -168,7 +168,7 @@ Grid boards use the shared `GridBoard` (`src/platform/ui/GridBoard.tsx`; square 
 - The first block must cover your corner (bottom left, top right, top left, bottom right). Later blocks must touch your own blocks at a corner (not along an edge with your own; touching others' is fine)
 - Players who can't place are skipped. Ends when nobody can place; most cells covered wins
 - On screen, choose a block, "Rotate" to change orientation, and tap a cell twice to place (the first tap previews; invalid spots are red)
-- CPU: its largest block, as close to the center as possible
+- Auto-player (tests only): its largest block, as close to the center as possible
 
 <a id="garden"></a>
 ## Garden Building (`garden`)
@@ -176,7 +176,7 @@ Grid boards use the shared `GridBoard` (`src/platform/ui/GridBoard.tsx`; square 
 - From a bag of tiles (14 each of 4 flower colors and 8 ponds; seeded shuffle), 4 are laid out in the middle. On your turn take one and place it on an empty cell of your garden (3×4). The bag refills the taken one
 - Orthogonally connected groups of same-colored flowers score 2 for 2, 4 for 3, 7 for 4, 10 for 5 (+3 per additional). A pond scores 2 per adjacent flower color
 - Ends when gardens are full. Most points wins. Others' gardens are shown small
-- CPU: the tile and spot that raise its score most
+- Auto-player (tests only): the tile and spot that raise its score most
 
 <a id="thief"></a>
 ## Catch the Thief (`thief`)
@@ -187,4 +187,4 @@ Grid boards use the shared `GridBoard` (`src/platform/ui/GridBoard.tsx`; square 
 - Order: thief, then the police in seat order. Everyone moves 1 cell vertically or horizontally. The thief must move and can't enter a police cell (stays only when it can't move). Police may stay ("Stay")
 - Police screens light up the cells where the thief could be (worked out from the last sighting and the moves since)
 - A police officer entering the thief's cell catches it: the police win. The thief wins after 14 moves (2 police) or 10 moves (3 police)
-- CPU: thief moves away from the nearest police (prefers cells with more ways out); police move toward the cells where the thief could be, keeping a little apart
+- Auto-player (tests only): thief moves away from the nearest police (prefers cells with more ways out); police move toward the cells where the thief could be, keeping a little apart

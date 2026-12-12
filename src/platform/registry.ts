@@ -101,7 +101,7 @@ import { shiritori } from "../games/shiritori";
 import { CATEGORIES, type AnyGameModule, type GameCategory } from "./types";
 
 /** ゲーム一覧。新しいゲームはここに1行足すだけで追加できる。 */
-export const GAMES: AnyGameModule[] = [inuneko, reversi, tilt, boxes, pairs, paint, connect, cards, yacht,
+const ALL: AnyGameModule[] = [inuneko, reversi, tilt, boxes, pairs, paint, connect, cards, yacht,
   // 2人で対戦するゲーム
   kabuse, hasami, checkers, mill, jungle, hex, chess, wolf, ultimate, numbers, flags, whoisit,
   // 2〜4人で遊ぶゲーム（種類ごとに分けて出る）
@@ -118,6 +118,15 @@ export const GAMES: AnyGameModule[] = [inuneko, reversi, tilt, boxes, pairs, pai
   fakeartist, wordwolf,
   kuzushi, usodice, dicegrid, cakecut, thief, shiritori,
 ];
+
+/**
+ * 画面の確認（e2e。`vite build --mode e2e`）のときだけ：人だけで遊ぶゲームも、一人で部屋を作って始められるように、
+ * 足りない席を CPU（テスト用の cpuAction）で埋められるようにする。ふつうに作ったもの（本番・プレビュー）では何も変えない
+ */
+const forE2e = (g: AnyGameModule): AnyGameModule =>
+  g.seats === undefined && g.cpuAction ? { ...g, minPlayers: 1, seats: { min: g.minPlayers, max: g.maxPlayers } } : g;
+
+export const GAMES: AnyGameModule[] = import.meta.env.MODE === "e2e" ? ALL.map(forE2e) : ALL;
 
 export function findGame(id: string): AnyGameModule | undefined {
   return GAMES.find((g) => g.id === id);

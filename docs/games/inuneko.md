@@ -60,7 +60,7 @@ Board and screen:
 
 - With 1 person in the room, the CPU takes the other team (module `seats: 2` and `cpuAction`; CPU in `src/games/inuneko/cpu.ts`)
 - Your team and the first player are chosen in game select, as with 2 people
-- CPU strength: the strongest reasonable for a simple game, but capped at 40,000 positions searched per move (an instant to under 1s per move on a phone). The cap is a position count, not time, so the same position gives the same move regardless of device speed
+- CPU strength: chosen in game select (weak / normal / strong; `LIMITS` in `cpu.ts`). Strong is the strongest reasonable for a simple game, capped at 40,000 positions searched per move (an instant to under 1s per move on a phone). Normal searches at most 3 plies (4,000 positions). Weak looks only 1 ply ahead and plays a random move 35% of the time. The cap is a position count, not time, so the same position gives the same move regardless of device speed
 - CPU thinking: the shared search (`src/platform/search.ts`; iterative-deepening alpha-beta up to the cap). Positions already searched are remembered (transposition table), and if a capture exchange is in progress at the search horizon it keeps searching until quiet (quiescence search). Reaches about 6–10 plies
 - When a win or loss is proven, it picks the fastest win (or, if losing, the longest delay). Threefold-repetition draws are included in the search
 - Evaluation: value of pieces on board and in hand, king advancement, and number of reachable cells. Piece values: straight 50, diagonal 30, grown 40, pup 10 (pieces in hand 80% of that)

@@ -5,8 +5,11 @@
  * 局面の点：角や辺を大事にするマスの価値と、置ける場所の多さ。終盤は最後まで読み切って石の差で選ぶ。
  * 同じくらいよい手が複数あるときは、シードの乱数で選ぶ（毎回同じ打ち方にならないように）。
  */
+import { pick } from "../../platform/kit/cpu";
+import { slips } from "../../platform/kit/duo";
 import { seededRandom } from "../../platform/random";
-import { bestMoves, WIN_SCORE, type SearchGame } from "../../platform/search";
+import type { CpuLevel } from "../../platform/types";
+import { bestMoves, WIN_SCORE, type SearchGame, type SearchLimits } from "../../platform/search";
 import { SIZE } from "./engine";
 import type { ReversiAction, ReversiState } from "./types";
 
@@ -158,8 +161,19 @@ export const internals = {
   fromState,
 };
 
-export function cpuAction(state: ReversiState, player: number, seed: number): ReversiAction {
-  const best = bestMoves(reversiSearch, fromState(state), player, { maxNodes: MAX_NODES, maxDepth: 64 });
-  const sq = best[Math.floor(seededRandom(seed)() * best.length)];
+/**
+ * 強さごとの読み方（弱い・普通・強い）。弱いは1手先だけ見て、ときどき適当に指す（slips）。
+ * 普通は少しだけ読む。強いは読める範囲で一番よい手
+ */
+const LIMITS: SearchLimits[] = [
+  { maxNodes: MAX_NODES, maxDepth: 1 },
+  { maxNodes: MAX_NODES / 10, maxDepth: 3 },
+  { maxNodes: MAX_NODES, maxDepth: 64 },
+];
+
+export function cpuAction(state: ReversiState, player: number, seed: number, level: CpuLevel = 2): ReversiAction {
+  const rand = seededRandom(seed);
+  const root = fromState(state);
+  const sq = slips(level, rand) ? pick(reversiSearch.moves(root), rand) : pick(bestMoves(reversiSearch, root, player, LIMITS[level]), rand);
   return { type: "place", to: [sq >> 3, sq & 7] };
 }

@@ -2,12 +2,12 @@
  * 「みんなで同時に選ぶ」型のゲームの共通のルール。
  * ラウンドごとに、みんなが同時に1つ選ぶ（ほかの人の選んだものは、みんなが選ぶまで見えない）。
  * みんなが選んだら resolve で点を決め、次のラウンドへ。決まった回数（または endEarly）で終わり、合計点で順位を決める。
- * ゲームは choices（選べるもの）・resolve（点の決め方）・cpuPick（CPU の選び方）を書くだけでよい
+ * ゲームは choices（選べるもの）・resolve（点の決め方）・cpuPick（テストで自動で選ぶときの選び方）を書くだけでよい
  */
 import { mixSeed, seededRandom } from "../random";
 import { rankResult } from "../ranking";
 import type { GameCategory, GameResult, GameRules } from "../types";
-import { labelOf, partyBase, partyRules, PARTY_HOWTO, type PartyBase } from "./party";
+import { labelOf, partyBase, partyRules, type PartyBase } from "./party";
 
 export type Pick = number | string;
 
@@ -28,7 +28,7 @@ export type RoundsAction = { type: "pick"; value: Pick };
 
 export interface RoundsSpec<X = null> {
   id: string;
-  /** 一番少ない席の数（任意。既定は2。2人だとつまらないゲームは3にする。足りない席は CPU） */
+  /** 一番少ない人数（任意。既定は2。2人だと成り立たないゲームは3にする） */
   minSeats?: number;
   name: string;
   description: string;
@@ -44,7 +44,7 @@ export interface RoundsSpec<X = null> {
   choices(s: RoundsState<X>, seat: number): Pick[];
   /** みんなが選んだあと：席ごとの点・新しいゲームの状態・ひとこと（例：「グーの勝ち」） */
   resolve(s: RoundsState<X>, picks: Pick[], rand: () => number): { points: number[]; extra?: X; note: string };
-  /** CPU の選び方（rand はシードから） */
+  /** 自動で選ぶときの選び方（テスト用。rand はシードから） */
   cpuPick(s: RoundsState<X>, seat: number, rand: () => number): Pick;
   /** 決まった回数の前に終わるか（任意） */
   endEarly?(s: RoundsState<X>): boolean;
@@ -63,7 +63,7 @@ export function roundsRules<X>(spec: RoundsSpec<X>): GameRules<RoundsState<X>, R
     name: spec.name,
     description: spec.description,
     category: spec.category,
-    howToPlay: [...spec.howToPlay, "みんな同時に選びます。ほかの人が何を選んだかは、みんなが選び終わるまで見えません。", PARTY_HOWTO],
+    howToPlay: [...spec.howToPlay, "みんな同時に選びます。ほかの人が何を選んだかは、みんなが選び終わるまで見えません。"],
     ...partyRules(spec.minSeats ?? 2),
     cpuAction: (s, p, seed) => ({ type: "pick", value: spec.cpuPick(s, p, seededRandom(seed)) }),
     defaultOptions: {},

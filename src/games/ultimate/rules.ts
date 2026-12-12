@@ -1,6 +1,5 @@
-import { DUO_HOWTO, duoBase, duoRules, other, searchBest, type DuoBase } from "../../platform/kit/duo";
+import { DUO_HOWTO, duoBase, duoRules, other, levelSearch, type DuoBase } from "../../platform/kit/duo";
 import { labelOf } from "../../platform/kit/party";
-import { seededRandom } from "../../platform/random";
 import { defineRules } from "../../platform/types";
 import { turnRules } from "../../platform/kit/turns";
 
@@ -122,13 +121,12 @@ export const rules = defineRules<UltState, UltAction, Record<string, never>>({
       : s.winner === -1
         ? { winner: null, reason: "取ったマスの数が同じ" }
         : { winner: s.winner, reason: bigLine(s) ? `${labelOf(s.names, s.winner)}が大きな盤で3つ並べた` : "取ったマスが多い" },
-  cpuAction: (s, p, seed) =>
-    searchBest(s, p, {
+  cpuAction: (s, p, seed, level) =>
+    levelSearch(s, p, level, seed, {
       moves: movesOf,
       play: (st, a) => play(st, a, st.turn),
       turn: (st) => (st.winner !== null ? -1 : st.turn),
       evaluate,
-      depth: s.next < 0 ? 2 : 3,
-      rand: seededRandom(seed),
+      depth: s.next < 0 ? [1, 2, 4] : [1, 3, 5],
     }),
 });

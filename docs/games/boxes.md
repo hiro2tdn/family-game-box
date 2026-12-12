@@ -18,12 +18,11 @@ Family Game Box's fourth game. 2–4 players take turns. Shared spec (rooms, con
 - The end reason is "box counts (24 in total)". Details (`details`) list rank, name and box count, one player per line
 - Resigning is handled by the platform (with 2 the opponent wins; with 3+ everyone but the resigner wins)
 
-## 2. Players and CPU
+## 2. Players
 
-- 2–4 seats (`seats: { min: 2, max: 4 }`); 1–4 people in the room can play
-- The "CPU" field in game select sets how many CPU join (platform feature; [../spec/module.md](../spec/module.md) 2.1, [../spec/flow.md](../spec/flow.md) 2.4). People + CPU = seats. Alone, at least 1 CPU
-- Turn order (seats) is randomized at start (people and CPU may get any seat). Lines are drawn from seat 0 in order
-- Player names are used as seat names (`usesNames`). Unnamed and CPU seats use the seat color name (`playerNames`): seat 0 "Orange", 1 "Blue", 2 "Pink", 3 "Green"
+- Played by the 2–4 people in the room (`minPlayers: 2`, `maxPlayers: 4`; no `seats`, no CPU. `cpuAction` is used only by the automated tests)
+- Turn order (seats) is randomized at start. Lines are drawn from seat 0 in order
+- Player names are used as seat names (`usesNames`). Unnamed seats use the seat color name (`playerNames`): seat 0 "Orange", 1 "Blue", 2 "Pink", 3 "Green"
 
 ## 3. Data
 
@@ -41,9 +40,9 @@ Family Game Box's fourth game. 2–4 players take turns. Shared spec (rooms, con
 - On your turn, a single tap on a line draws it (your area says "Tap the line to draw"). Near dots, both ends of each tap area are shortened slightly so vertical and horizontal tap areas don't overlap
 - The last drawn line and boxes it took get a short animation
 
-## 5. CPU
+## 5. Auto-player (tests only)
 
-- CPU in `src/games/boxes/cpu.ts` (module `cpuAction`)
+- In `src/games/boxes/cpu.ts` (module `cpuAction`; used only by the automated tests)
 - 1. Draw a line that closes a box if any
 - 2. Otherwise choose among lines that don't make a third side (don't hand a box to the next player)
 - 3. Otherwise choose the line that lets the next player take the fewest boxes in a row

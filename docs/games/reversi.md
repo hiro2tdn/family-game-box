@@ -41,7 +41,7 @@ Family Game Box's second game. Shared spec (rooms, connection, screen flow): [..
 
 - With 1 person in the room, the CPU takes the other color (module `seats: 2` and `cpuAction`; CPU in `src/games/reversi/cpu.ts`)
 - Your color is chosen with "Your color" in game select, as with 2 people
-- CPU strength: the strongest reasonable for a simple game, but capped at 40,000 positions searched per move (an instant to under 1s per move on a phone). The cap is a position count, not time, so the same position gives the same move regardless of device speed
+- CPU strength: chosen in game select (weak / normal / strong; `LIMITS` in `cpu.ts`). Strong is the strongest reasonable for a simple game, capped at 40,000 positions searched per move (an instant to under 1s per move on a phone). Normal searches at most 3 plies (4,000 positions). Weak looks only 1 ply ahead and plays a random move 35% of the time. The cap is a position count, not time, so the same position gives the same move regardless of device speed
 - CPU thinking: the shared search (`src/platform/search.ts`; iterative-deepening alpha-beta up to the cap). About 6–7 plies in the midgame; in the endgame (about 11 or fewer empty cells) it searches to the end and picks the move with the biggest stone difference
 - Evaluation: per-cell values (corners high, cells next to corners low — no longer low once that corner is taken) and mobility
 - For speed, the CPU searches on a lightweight board (an array of 64 numbers). Tests confirm its rules match the engine
