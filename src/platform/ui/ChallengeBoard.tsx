@@ -42,20 +42,21 @@ export function makeChallengeBoard(spec: ChallengeSpec, Play: ComponentType<Chal
         unit={spec.unit}
         notes={row ? row.map((x) => (x !== null ? "終わった" : undefined)) : undefined}
         hint="チャレンジ中！"
-        countdown={{ count, note: `ラウンド ${state.round + 1} / ${state.rounds}` }}
+        countdown={{
+          count,
+          note: (
+            <>
+              ラウンド {state.round + 1} / {state.rounds}
+              <small>{spec.howToPlay[0]}</small>
+            </>
+          ),
+        }}
         canResign={!disabled && !over}
         onResign={() => myPlayer !== null && onResign(myPlayer)}
       >
         {playing ? (
           <Play key={state.round} seed={roundSeed(state)} round={state.round} onDone={(v) => onAction({ type: "score", value: v })} />
-        ) : canPlay ? (
-          <div className="kit-panel kit-center">
-            <p className="kit-sub">
-              ラウンド {state.round + 1} / {state.rounds}
-            </p>
-            <p className="kit-lead">{spec.howToPlay[0]}</p>
-          </div>
-        ) : (
+        ) : canPlay ? null : (
           <div className="kit-panel kit-center">
             {!over && mine !== null && (
               <p className="kit-lead">

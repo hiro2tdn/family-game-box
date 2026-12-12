@@ -14,15 +14,16 @@
 .kit-sub { margin: 0; font-size: 0.8rem; color: var(--ink-dim); }
 .kit-big { margin: 0; font-family: var(--display); font-size: 2.6rem; line-height: 1.1; }
 .kit-msg { margin: 0; min-height: 1.5em; font-size: 0.85rem; font-weight: 700; color: var(--ink); text-align: center; }
-/* ゲームの始まりの 3・2・1（Countdown.tsx の CountdownOverlay。全部のゲームで同じ見た目）。中身の上にかぶせ、下の中身はうすく見える */
+/* ゲームの始まりの 3・2・1（Countdown.tsx の CountdownOverlay。全部のゲームで同じ見た目）。中身の上に暗い幕をかぶせる（下の中身はかすかに見える） */
 .kit-countdown-overlay {
   position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
-  max-width: none; padding: 20px; text-align: center; background: rgba(38, 50, 79, 0.5); color: #fff; pointer-events: none; border-radius: 14px;
+  max-width: none; padding: 20px; text-align: center; background: rgba(38, 50, 79, 0.82); color: #fff; pointer-events: none; border-radius: 14px;
 }
-.kit-countdown-overlay.is-waiting { background: rgba(38, 50, 79, 0.3); }
+.kit-countdown-overlay.is-waiting { background: rgba(38, 50, 79, 0.35); }
 .kit-countdown { font-family: var(--display); font-size: 5rem; line-height: 1; text-shadow: 0 3px 0 rgba(0, 0, 0, 0.3); animation: kit-pop 0.5s ease-out; }
 .kit-countdown-wait { font-weight: 700; font-size: 1.1rem; padding: 8px 14px; border-radius: 12px; background: rgba(38, 50, 79, 0.75); }
-.kit-countdown-note { font-weight: 700; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5); }
+.kit-countdown-note { display: flex; flex-direction: column; gap: 6px; max-width: 30em; font-weight: 700; line-height: 1.5; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5); }
+.kit-countdown-note small { font-weight: 400; font-size: 0.9rem; }
 @keyframes kit-pop { from { transform: scale(1.4); opacity: 0.4; } to { transform: scale(1); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .kit-countdown { animation: none; } }
 
