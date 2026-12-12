@@ -1,0 +1,16 @@
+/* ---- うそつきサイコロ ---- */
+.ud-reveal { width: 100%; min-height: 64px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.ud-all { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.ud-hand { display: flex; gap: 2px; padding: 3px; border-radius: 6px; background: var(--seat); }
+.ud-mini { width: 18px; height: 18px; display: grid; place-items: center; }
+.ud-table { height: 96px; min-height: 0; }
+.ud-bid { margin: 0; display: flex; align-items: center; gap: 4px; height: 42px; line-height: 1; font-weight: 700; }
+.ud-bid strong { font-family: var(--display); font-size: 1.5rem; }
+.ud-mine { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.ud-slot { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 10px; background: rgba(38, 50, 79, 0.08); }
+.ud-pad { display: flex; flex-direction: column; gap: 6px; }
+.ud-pad.is-off { visibility: hidden; }
+.ud-face { min-width: 0; min-height: 0; padding: 3px; }
+.ud-count { min-width: 5.5em; text-align: center; font-family: var(--display); font-size: 1.2rem; }
+.ud-go { min-width: 120px; }
+.ud-call { background: var(--alert); color: #fff; }

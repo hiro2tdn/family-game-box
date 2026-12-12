@@ -1,0 +1,10 @@
+/* ---- ケーキ分け ---- */
+.cc-pool { width: 100%; min-height: 62px; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px; padding-top: 6px; }
+.cc-piles { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.cc-pile { display: flex; flex-direction: column; gap: 4px; padding: 6px; border-radius: 14px; background: #2f7a55; }
+.cc-pile.is-taken { background: color-mix(in srgb, var(--seat) 70%, #2f7a55); }
+.cc-pile-head { min-height: 36px; padding: 2px 8px; display: flex; justify-content: center; gap: 6px; font-size: 0.85rem; }
+.cc-taker { max-width: 6em; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 0.75rem; }
+.cc-pile-cards { height: 118px; display: flex; flex-wrap: wrap; align-content: flex-start; justify-content: center; gap: 4px; padding-top: 6px; }
+.cc-go { min-width: 180px; }
+.cc-go.is-off { visibility: hidden; }

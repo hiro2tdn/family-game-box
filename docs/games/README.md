@@ -27,7 +27,6 @@ Each game's rules, pieces and screen are specified in its own spec. Most 2–4 p
 | Candy Piles | `nim` | [games/board.md#nim](board.md#nim) |
 | Seed Ring | `mancala` | [games/board.md#mancala](board.md#mancala) |
 | Keep Rolling | `pig` | [games/dice.md#pig](dice.md#pig) |
-| Shut the Box | `shutbox` | [games/dice.md#shutbox](dice.md#shutbox) |
 | Old Maid | `oldmaid` | [games/cards-party.md#oldmaid](cards-party.md#oldmaid) |
 | Go Fish | `gofish` | [games/cards-party.md#gofish](cards-party.md#gofish) |
 | Trick Taking | `tricks` | [games/cards-party.md#tricks](cards-party.md#tricks) |
@@ -54,7 +53,6 @@ Each game's rules, pieces and screen are specified in its own spec. Most 2–4 p
 | Breakout | `breakout` | [games/action.md#breakout](action.md#breakout) |
 | Picture Karuta | `karuta` | [games/action.md#karuta](action.md#karuta) |
 | Odd One Out | `odd` | [games/brain.md#odd](brain.md#odd) |
-| Let's Count | `count` | [games/brain.md#count](brain.md#count) |
 | Which Cup? | `shell` | [games/brain.md#shell](brain.md#shell) |
 | Maze Race | `maze` | [games/brain.md#maze](brain.md#maze) |
 | Lights Out | `lights` | [games/brain.md#lights](brain.md#lights) |
@@ -63,7 +61,6 @@ Each game's rules, pieces and screen are specified in its own spec. Most 2–4 p
 | Snowball Fight | `artillery` | [games/board.md#artillery](board.md#artillery) |
 | Momentum Race | `vector` | [games/board.md#vector](board.md#vector) |
 | Blockade | `domino` | [games/board.md#domino](board.md#domino) |
-| Horse Race Bets | `horses` | [games/dice.md#horses](dice.md#horses) |
 | Share or Steal? | `trust` | [games/mind.md#trust](mind.md#trust) |
 | Pick Bingo | `bingo` | [games/mind.md#bingo](mind.md#bingo) |
 | Color Code | `code` | [games/brain.md#code](brain.md#code) |
@@ -75,13 +72,10 @@ Each game's rules, pieces and screen are specified in its own spec. Most 2–4 p
 | Rhythm Tap | `rhythm` | [games/action.md#rhythm](action.md#rhythm) |
 | Goldfish Scooping | `kingyo` | [games/action.md#kingyo](action.md#kingyo) |
 | Slide Puzzle | `slide` | [games/brain.md#slide](brain.md#slide) |
-| Tone Quiz | `tone` | [games/brain.md#tone](brain.md#tone) |
 | Balance Puzzle | `balance` | [games/brain.md#balance](brain.md#balance) |
-| Pyramid Clear | `pyramid` | [games/cards-party.md#pyramid](cards-party.md#pyramid) |
 | Pass and Pick | `draft` | [games/cards-party.md#draft](cards-party.md#draft) |
 | Auction | `auction` | [games/cards-party.md#auction](cards-party.md#auction) |
 | Stock Market | `stock` | [games/dice.md#stock](dice.md#stock) |
-| Roll and Write | `rollwrite` | [games/dice.md#rollwrite](dice.md#rollwrite) |
 | Balloon Race | `balloonrace` | [games/mind.md#balloonrace](mind.md#balloonrace) |
 | Job Picking | `workers` | [games/mind.md#workers](mind.md#workers) |
 | Chain Reaction | `chain` | [games/board.md#chain](board.md#chain) |
@@ -104,6 +98,12 @@ Each game's rules, pieces and screen are specified in its own spec. Most 2–4 p
 | Number Guess Battle | `numbers` | [games/duo.md#numbers](duo.md#numbers) |
 | Capture the Flag | `flags` | [games/duo.md#flags](duo.md#flags) |
 | Fake Artist | `fakeartist` | [games/words.md#fakeartist](words.md#fakeartist) |
+| Dice Crush | `kuzushi` | [games/dice.md#kuzushi](dice.md#kuzushi) |
+| Liar Dice | `usodice` | [games/dice.md#usodice](dice.md#usodice) |
+| Dice Territory | `dicegrid` | [games/dice.md#dicegrid](dice.md#dicegrid) |
+| Cake Split | `cakecut` | [games/cards-party.md#cakecut](cards-party.md#cakecut) |
+| Catch the Thief | `thief` | [games/board.md#thief](board.md#thief) |
+| Shiritori Battle | `shiritori` | [games/words.md#shiritori](words.md#shiritori) |
 
 ## Code conventions by category
 
@@ -123,9 +123,9 @@ Game code lives in `src/games/<id>/`. Shared tools for 2–4 player games: [../s
 - 2-player games ([duo.md](duo.md); category "2-player", which also holds `inuneko` and `reversi`. `seats: 2`, `usesNames`, CPU. Shared settings `duoRules()` and CPU search `searchBest` in `src/platform/kit/duo.ts`. If the board has an orientation, seat 1 sees it rotated 180°): `kabuse`, `hasami`, `checkers`, `mill`, `jungle`, `hex`, `chess`, `wolf`, `ultimate`, `numbers`, `flags`
 - 2–4 player games by category (spec in `docs/games/<category>.md`. Games dull with 2 use 3–4 seats: `partyRules(3)`, `partyBase(…, 3)`; pick-at-once games `minSeats: 3`):
   - Speed/action ([action.md](action.md)): `renda`, `stopwatch`, `mole`, `hayaoshi`, `darts`, `daruma`, `fruit`, `runner`, `breakout`, `karuta`, `tower`, `rhythm`, `kingyo`, `bowling`
-  - Brain/memory ([brain.md](brain.md)): `order`, `calc`, `stroop`, `simon`, `odd`, `count`, `shell`, `maze`, `lights`, `code`, `slide`, `tone`, `balance`, `robot`
+  - Brain/memory ([brain.md](brain.md)): `order`, `calc`, `stroop`, `simon`, `odd`, `shell`, `maze`, `lights`, `code`, `slide`, `balance`, `robot`
   - Mind games ([mind.md](mind.md)): `rps`, `average`, `unique`, `trust`, `bingo`, `balloonrace`, `workers`, `amida`
-  - Board/territory ([board.md](board.md)): `nim`, `mancala`, `snake`, `surround`, `mines`, `neighbors`, `halma`, `pushout`, `gems`, `battleship`, `walls`, `quarto`, `ice`, `artillery`, `vector`, `domino`, `chain`, `corners`, `garden`
-  - Dice/luck ([dice.md](dice.md)): `pig`, `shutbox`, `dicewar`, `horses`, `stock`, `rollwrite`
-  - Words/drawing ([words.md](words.md); words in `src/platform/kit/words.ts`): `anagram`, `wordsearch`, `hangman`, `fukuwarai`, `fakeartist` (a fake-artist-style drawing game; humans only, 3–4, no CPU)
-  - Cards ([cards-party.md](cards-party.md)): `oldmaid`, `gofish`, `tricks`, `sevens`, `climb`, `cardgolf`, `sumcapture`, `cheat`, `pyramid`, `draft`, `auction`, `colors`, `rummy`
+  - Board/territory ([board.md](board.md)): `nim`, `mancala`, `snake`, `surround`, `mines`, `neighbors`, `halma`, `pushout`, `gems`, `battleship`, `walls`, `quarto`, `ice`, `artillery`, `vector`, `domino`, `chain`, `corners`, `garden`, `thief` (3–4 seats; one hidden thief against the police)
+  - Dice/luck ([dice.md](dice.md)): `pig`, `dicewar`, `stock`, `kuzushi`, `usodice`, `dicegrid`
+  - Words/drawing ([words.md](words.md); words in `src/platform/kit/words.ts`): `anagram`, `wordsearch`, `hangman`, `fukuwarai`, `fakeartist` (a fake-artist-style drawing game; humans only, 3–4, no CPU), `shiritori`
+  - Cards ([cards-party.md](cards-party.md)): `oldmaid`, `gofish`, `tricks`, `sevens`, `climb`, `cardgolf`, `sumcapture`, `cheat`, `draft`, `auction`, `colors`, `rummy`, `cakecut`

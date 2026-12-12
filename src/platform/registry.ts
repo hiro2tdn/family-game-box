@@ -20,7 +20,6 @@ import { average } from "../games/average";
 import { unique } from "../games/unique";
 import { nim } from "../games/nim";
 import { pig } from "../games/pig";
-import { shutbox } from "../games/shutbox";
 import { mancala } from "../games/mancala";
 import { oldmaid } from "../games/oldmaid";
 import { gofish } from "../games/gofish";
@@ -48,7 +47,6 @@ import { runner } from "../games/runner";
 import { breakout } from "../games/breakout";
 import { karuta } from "../games/karuta";
 import { odd } from "../games/odd";
-import { count } from "../games/count";
 import { shell } from "../games/shell";
 import { maze } from "../games/maze";
 import { lights } from "../games/lights";
@@ -57,7 +55,6 @@ import { ice } from "../games/ice";
 import { artillery } from "../games/artillery";
 import { vector } from "../games/vector";
 import { domino } from "../games/domino";
-import { horses } from "../games/horses";
 import { trust } from "../games/trust";
 import { bingo } from "../games/bingo";
 import { code } from "../games/code";
@@ -69,12 +66,9 @@ import { tower } from "../games/tower";
 import { slide } from "../games/slide";
 import { rhythm } from "../games/rhythm";
 import { kingyo } from "../games/kingyo";
-import { tone } from "../games/tone";
-import { pyramid } from "../games/pyramid";
 import { balance } from "../games/balance";
 import { draft } from "../games/draft";
 import { stock } from "../games/stock";
-import { rollwrite } from "../games/rollwrite";
 import { balloonrace } from "../games/balloonrace";
 import { workers } from "../games/workers";
 import { auction } from "../games/auction";
@@ -98,6 +92,12 @@ import { ultimate } from "../games/ultimate";
 import { numbers } from "../games/numbers";
 import { flags } from "../games/flags";
 import { fakeartist } from "../games/fakeartist";
+import { kuzushi } from "../games/kuzushi";
+import { usodice } from "../games/usodice";
+import { dicegrid } from "../games/dicegrid";
+import { cakecut } from "../games/cakecut";
+import { thief } from "../games/thief";
+import { shiritori } from "../games/shiritori";
 import { CATEGORIES, type AnyGameModule, type GameCategory } from "./types";
 
 /** ゲーム一覧。新しいゲームはここに1行足すだけで追加できる。 */
@@ -105,17 +105,18 @@ export const GAMES: AnyGameModule[] = [inuneko, reversi, tilt, boxes, pairs, sug
   // 2人で対戦するゲーム
   kabuse, hasami, checkers, mill, jungle, hex, chess, wolf, ultimate, numbers, flags,
   // 2〜4人で遊ぶゲーム（種類ごとに分けて出る）
-  renda, stopwatch, mole, order, calc, stroop, simon, rps, average, unique, nim, pig, shutbox, mancala,
+  renda, stopwatch, mole, order, calc, stroop, simon, rps, average, unique, nim, pig, mancala,
   oldmaid, gofish, tricks, sevens, climb, cardgolf, sumcapture, cheat,
   snake, surround, mines, neighbors, halma, pushout, gems, battleship, walls, dicewar,
-  hayaoshi, darts, daruma, fruit, runner, breakout, karuta, odd, count, shell, maze, lights,
+  hayaoshi, darts, daruma, fruit, runner, breakout, karuta, odd, shell, maze, lights,
   quarto, ice, artillery, vector, domino,
-  horses, trust, bingo, code, anagram, wordsearch, hangman, fukuwarai,
-  tower, slide, rhythm, kingyo, tone, pyramid, balance,
-  draft, stock, rollwrite, balloonrace, workers, auction,
+  trust, bingo, code, anagram, wordsearch, hangman, fukuwarai,
+  tower, slide, rhythm, kingyo, balance,
+  draft, stock, balloonrace, workers, auction,
   chain, corners, colors, amida,
   bowling, robot, rummy, garden,
   fakeartist,
+  kuzushi, usodice, dicegrid, cakecut, thief, shiritori,
 ];
 
 export function findGame(id: string): AnyGameModule | undefined {

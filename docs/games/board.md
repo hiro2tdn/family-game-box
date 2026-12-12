@@ -176,3 +176,14 @@ Grid boards use the shared `GridBoard` (`src/platform/ui/GridBoard.tsx`; square 
 - Orthogonally connected groups of same-colored flowers score 2 for 2, 4 for 3, 7 for 4, 10 for 5 (+3 per additional). A pond scores 2 per adjacent flower color
 - Ends when gardens are full. Most points wins. Others' gardens are shown small
 - CPU: the tile and spot that raise its score most
+
+<a id="thief"></a>
+## Catch the Thief (`thief`)
+
+- 3–4 seats. At the start one player (seeded) becomes the thief; the others are police and win or lose together
+- A 7×7 town with 9 buildings (can't be entered). Police start at the bottom, the thief near the top
+- Only the thief's own screen shows where the thief is. Everyone sees it at the start and after the thief's 3rd, 6th, 9th and 12th moves (a faded mark shows the last place seen)
+- Order: thief, then the police in seat order. Everyone moves 1 cell vertically or horizontally. The thief must move and can't enter a police cell (stays only when it can't move). Police may stay ("Stay")
+- Police screens light up the cells where the thief could be (worked out from the last sighting and the moves since)
+- A police officer entering the thief's cell catches it: the police win. The thief wins after 14 moves (2 police) or 10 moves (3 police)
+- CPU: thief moves away from the nearest police (prefers cells with more ways out); police move toward the cells where the thief could be, keeping a little apart
