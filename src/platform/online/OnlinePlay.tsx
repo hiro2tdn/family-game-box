@@ -20,7 +20,7 @@ import { categoriesInUse, categoryOf, findGame, GAMES, gamesOf } from "../regist
 import { mixSeed } from "../random";
 import { makeSession, playerCount, replay, tryAppend, type LogEntry } from "../session";
 import { sound } from "../sound";
-import type { AnyGameModule, GameCategory } from "../types";
+import { cleanCpuLevel, CPU_LEVEL_NAMES, CPU_LEVELS, type AnyGameModule, type CpuLevel, type GameCategory } from "../types";
 import { ChoiceGroup } from "../ui/ChoiceGroup";
 import { GameGuide } from "../ui/GameGuide";
 import { OnlineLink, type LinkPhase } from "./link";
@@ -121,7 +121,7 @@ export function OnlinePlay(props: Props) {
   const [match, setMatchState] = useState<Match | null>(initialMatch);
   const [lobby, setLobbyState] = useState<Lobby>(() =>
     initialMatch
-      ? { gameId: initialMatch.session.gameId, options: initialMatch.session.options, hostSeat: "random" }
+      ? { gameId: initialMatch.session.gameId, options: initialMatch.session.options, hostSeat: "random", cpuLevel: initialMatch.session.cpuLevel }
       : defaultLobby(),
   );
   /** いいね（docs/spec/screens.md の 2.8） */
@@ -625,7 +625,8 @@ export function OnlinePlay(props: Props) {
     timer = window.setTimeout(() => {
       const begin = Date.now();
       const base = mixSeed(match.session.seed, match.session.log.length);
-      const action = game.cpuAction!(replayed.state, turn, game.getActors ? mixSeed(base, turn) : base);
+      const level = cleanCpuLevel(match.session.cpuLevel);
+      const action = game.cpuAction!(replayed.state, turn, game.getActors ? mixSeed(base, turn) : base, level);
       timer = window.setTimeout(() => {
         const cur = matchRef.current;
         if (cur !== match) return;
@@ -705,8 +706,11 @@ export function OnlinePlay(props: Props) {
     setMatch(null);
   };
 
-  /** 今部屋にいる人でゲームを始める（みんなの画面もゲームに切り替わる）。cpus は入れる CPU の数（席の数を選べるゲームだけ） */
-  const startMatch = (g: AnyGameModule, options: unknown, cpus?: number, restartOf?: number) => {
+  /**
+   * 今部屋にいる人でゲームを始める（みんなの画面もゲームに切り替わる）。cpus は入れる CPU の数（席の数を選べるゲームだけ）、
+   * cpuLevel は CPU の強さ（CPU が入るときだけ使う）
+   */
+  const startMatch = (g: AnyGameModule, options: unknown, cpus: number | undefined, cpuLevel: CpuLevel | undefined, restartOf?: number) => {
     if (!online || !fitsPlayers(g, roster.length)) return;
     const seatCount = seatCountFor(g, roster.length, cpus);
     const seed = Math.floor(Math.random() * 0x7fffffff);
@@ -718,7 +722,9 @@ export function OnlinePlay(props: Props) {
     const names = g.usesNames
       ? seatNames(seats, seats.map((_, m) => nameOfMember(m)), seatCount).map((n, s) => n || COLOR_NAMES[colors[s]])
       : undefined;
-    const m: Match = { session: makeSession(g.id, options, seed, seatCount, names), seats, colors };
+    const session = makeSession(g.id, options, seed, seatCount, names);
+    if (g.cpuAction && roster.length < seatCount) session.cpuLevel = cleanCpuLevel(cpuLevel);
+    const m: Match = { session, seats, colors };
     share(restartOf === undefined ? { t: "start", match: m } : { t: "start", match: m, restartOf });
     setConfirm(null);
     setMatch(m);
@@ -727,13 +733,13 @@ export function OnlinePlay(props: Props) {
   startAgainRef.current = () => {
     const m = matchRef.current;
     const g = m ? findGame(m.session.gameId) : undefined;
-    // CPU の数も前のゲームと同じにする（人が増えたら、席の数の範囲に収まるように減る）
-    if (m && g && fitsPlayers(g, roster.length)) startMatch(g, m.session.options, cpuSeatsOf(m).length);
+    // CPU の数と強さも前のゲームと同じにする（人が増えたら、席の数の範囲に収まるように減る）
+    if (m && g && fitsPlayers(g, roster.length)) startMatch(g, m.session.options, cpuSeatsOf(m).length, m.session.cpuLevel);
   };
 
   startReadyRef.current = () => {
     const g = findGame(lobby.gameId);
-    if (g && fitsPlayers(g, roster.length)) startMatch(g, lobby.options, lobby.cpus);
+    if (g && fitsPlayers(g, roster.length)) startMatch(g, lobby.options, lobby.cpus, lobby.cpuLevel);
   };
 
   /** ゲーム中から、ゲーム選択に戻る（みんなそろって戻る） */
@@ -761,7 +767,7 @@ export function OnlinePlay(props: Props) {
   const restartMatch = () => {
     setConfirm(null);
     const g = match ? findGame(match.session.gameId) : undefined;
-    if (match && g && canQuit) startMatch(g, match.session.options, cpuSeatsOf(match).length, match.session.seed);
+    if (match && g && canQuit) startMatch(g, match.session.options, cpuSeatsOf(match).length, match.session.cpuLevel, match.session.seed);
   };
 
   /**
@@ -878,7 +884,7 @@ export function OnlinePlay(props: Props) {
     const start = () => {
       if (!fits || !online) return;
       if (count <= 1) {
-        startMatch(lobbyGame, lobby.options, lobby.cpus);
+        startMatch(lobbyGame, lobby.options, lobby.cpus, lobby.cpuLevel);
         return;
       }
       if (iAmReady) return;
@@ -888,7 +894,8 @@ export function OnlinePlay(props: Props) {
     };
     const myColor = colorOfMember(me);
     const pick = (g: AnyGameModule) => {
-      if (g.id !== lobby.gameId) change({ gameId: g.id, options: g.defaultOptions, hostSeat: lobby.hostSeat });
+      if (g.id !== lobby.gameId)
+        change({ gameId: g.id, options: g.defaultOptions, hostSeat: lobby.hostSeat, ...(lobby.cpuLevel !== undefined && { cpuLevel: lobby.cpuLevel }) });
     };
     // 種類の中は、ゲーム一覧（registry.ts）の順
     const shownGames = gamesOf(category);
@@ -1029,7 +1036,9 @@ export function OnlinePlay(props: Props) {
     }
 
     // ゲーム選択その2：選んだゲームの説明と設定。一番下に「始める」
-    const hasSettings = canPickSeat || cpuList.length > 0 || (!!Editor && fits);
+    // CPU が入るとき（人が席の数より少ないとき）は、CPU の強さを選べる
+    const hasCpu = fits && !!lobbyGame.cpuAction && count < seatCount;
+    const hasSettings = canPickSeat || cpuList.length > 0 || hasCpu || (!!Editor && fits);
     return (
       <section className="play lobby">
         <div className="lobby-body">
@@ -1051,6 +1060,14 @@ export function OnlinePlay(props: Props) {
                   choices={cpuList.map((n) => ({ value: n, label: n === 0 ? "なし" : `${n}人` }))}
                   value={seatCount - count}
                   onChange={(n) => change({ ...lobby, cpus: n })}
+                />
+              )}
+              {hasCpu && (
+                <ChoiceGroup<CpuLevel>
+                  legend="CPU の強さ"
+                  choices={CPU_LEVELS.map((v) => ({ value: v, label: CPU_LEVEL_NAMES[v] }))}
+                  value={cleanCpuLevel(lobby.cpuLevel)}
+                  onChange={(v) => change({ ...lobby, cpuLevel: v })}
                 />
               )}
               {Editor && fits && (

@@ -1,5 +1,5 @@
 import { DUO_HOWTO, duoBase, duoRules, other, type DuoBase } from "../../platform/kit/duo";
-import { pick } from "../../platform/kit/cpu";
+import { pick, pickBest } from "../../platform/kit/cpu";
 import { labelOf } from "../../platform/kit/party";
 import { seededRandom, shuffled } from "../../platform/random";
 import { defineRules } from "../../platform/types";
@@ -59,6 +59,22 @@ export function candidates(g: Guess[]): number[][] {
   return out;
 }
 
+/** 秘密の数になりうる、全部の数 */
+const ALL = candidates([]);
+
+/** d をよそうしたとき、残るこうほの数の見こみ（返ってくる答えごとの残りの数の2乗の和。小さいほどよくしぼれる） */
+function spread(list: number[][], d: number[]): number {
+  const count = new Map<number, number>();
+  for (const x of list) {
+    const j = judge(x, d);
+    const k = j.hit * 10 + j.blow;
+    count.set(k, (count.get(k) ?? 0) + 1);
+  }
+  let sum = 0;
+  for (const n of count.values()) sum += n * n;
+  return sum;
+}
+
 export const rules = defineRules<NumbersState, NumbersAction, Record<string, never>>({
   id: "numbers",
   name: "数当てバトル",
@@ -97,9 +113,15 @@ export const rules = defineRules<NumbersState, NumbersAction, Record<string, nev
     if (s.winner === -1) return { winner: null, reason: solved(s.guesses[0]) ? "2人とも同じ回数で当てた" : `${MAX_GUESSES}回で当たらなかった`, details };
     return { winner: s.winner, reason: `${labelOf(s.names, s.winner)}が${s.guesses[s.winner].length}回めで当てた`, details };
   },
-  cpuAction: (s, p, seed) => {
+  // 弱い：最後の2回のヒントだけ覚えている。普通：全部のヒントに合う数から選ぶ。強い：こうほが一番よくしぼれる数を選ぶ
+  cpuAction: (s, p, seed, level) => {
     const rand = seededRandom(seed);
     if (!s.secrets[p]) return { type: "secret", digits: shuffled([1, 2, 3, 4, 5, 6, 7, 8, 9], rand).slice(0, LEN) };
-    return { type: "guess", digits: pick(candidates(s.guesses[p]), rand) };
+    if (level === 0) return { type: "guess", digits: pick(candidates(s.guesses[p].slice(-2)), rand) };
+    const list = candidates(s.guesses[p]);
+    if (level === 1 || list.length <= 2 || list.length === ALL.length) return { type: "guess", digits: pick(list, rand) };
+    // こうほでない数も、よくしぼれるなら選ぶ（同じくらいなら、当たるかもしれないこうほを選ぶ）
+    const isCandidate = (d: number[]) => list.some((x) => x.every((v, i) => v === d[i]));
+    return { type: "guess", digits: pickBest(ALL, (d) => -spread(list, d) + (isCandidate(d) ? 0.5 : 0), rand) };
   },
 });

@@ -11,6 +11,7 @@
 import { cleanName, type MemberId } from "../../shared/room-protocol";
 import { seededRandom } from "../random";
 import type { LogEntry, Session } from "../session";
+import type { CpuLevel } from "../types";
 
 /**
  * 部屋にいる人のうち番号の一番小さい人の席。"random" ならゲーム開始時にランダムで決める（2人までで遊ぶときだけ使う）。
@@ -25,6 +26,8 @@ export interface Lobby {
   hostSeat: HostSeatChoice;
   /** 入れる CPU の数（席の数を選べるゲームだけ。なければ、足りない分だけ） */
   cpus?: number;
+  /** CPU の強さ（CPU が入るときだけ使う。なければ「普通」） */
+  cpuLevel?: CpuLevel;
 }
 
 /**
@@ -269,7 +272,7 @@ export function playersRange(game: SeatSpec & { minPlayers: number; maxPlayers: 
   return min === max ? `${min}人用` : `${min}〜${max}人`;
 }
 
-/** 遊ぶ人数と、CPU が入るか（例：「2〜4人（人が足りない分は CPU）」）。ゲームの設定の値から作る */
+/** 遊ぶ人数と、CPU が入るか（例：「2人用（人が足りない分は CPU）」）。ゲームの設定の値から作る */
 export function playersNote(game: SeatSpec & { minPlayers: number; maxPlayers: number }): string {
   return game.seats === undefined ? playersRange(game) : `${playersRange(game)}（人が足りない分は CPU）`;
 }
@@ -322,7 +325,7 @@ export function againReady(match: Match, present: readonly MemberId[], votes: re
 
 /** ゲーム選択を表す文字列（「準備OK」がどのゲーム選択に対してか。だれかが選び直したら変わり、「準備OK」はやり直し） */
 export function lobbyKey(l: Lobby): string {
-  return JSON.stringify([l.gameId, l.options ?? null, l.hostSeat, l.cpus ?? null]);
+  return JSON.stringify([l.gameId, l.options ?? null, l.hostSeat, l.cpus ?? null, l.cpuLevel ?? null]);
 }
 
 /** 「準備OK」がそろったか：今部屋にいる人がみんな押した */

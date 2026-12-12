@@ -5,8 +5,11 @@
  * 局面の点：盤の駒と持ち駒の価値、王の前進ぐあい、駒の動ける先の数。
  * 同じくらいよい手が複数あるときは、シードの乱数で選ぶ（毎回同じ指し方にならないように）。
  */
+import { pick } from "../../platform/kit/cpu";
+import { slips } from "../../platform/kit/duo";
 import { seededRandom } from "../../platform/random";
-import { bestMoves, WIN_SCORE, type SearchGame } from "../../platform/search";
+import type { CpuLevel } from "../../platform/types";
+import { bestMoves, WIN_SCORE, type SearchGame, type SearchLimits } from "../../platform/search";
 import { COLS, dirVector, goalRow, PIECES, positionKey, ROWS, unpromoted } from "./engine";
 import type { InunekoAction, InunekoState, PlayerId } from "./types";
 
@@ -214,10 +217,22 @@ export const internals = {
   },
 };
 
-export function cpuAction(state: InunekoState, player: number, seed: number): InunekoAction {
+/**
+ * 強さごとの読み方（弱い・普通・強い）。弱いは1手先だけ見て、ときどき適当に指す（slips）。
+ * 普通は少しだけ読む。強いは読める範囲で一番よい手
+ */
+const LIMITS: SearchLimits[] = [
+  { maxNodes: MAX_NODES, maxDepth: 1 },
+  { maxNodes: MAX_NODES / 10, maxDepth: 3 },
+  { maxNodes: MAX_NODES, maxDepth: 40 },
+];
+
+export function cpuAction(state: InunekoState, player: number, seed: number, level: CpuLevel = 2): InunekoAction {
   // 読み始めの局面の、これまでの出現回数（エンジンが数えている）。読み始めの局面自身はそこに含まれている
   rootCounts = { ...state.positions };
   root = fromState(state);
-  const best = bestMoves(inunekoSearch, root, player, { maxNodes: MAX_NODES, maxDepth: 40 });
-  return toAction(best[Math.floor(seededRandom(seed)() * best.length)]);
+  const rand = seededRandom(seed);
+  if (slips(level, rand)) return toAction(pick(genMoves(root), rand));
+  const best = bestMoves(inunekoSearch, root, player, LIMITS[level]);
+  return toAction(pick(best, rand));
 }

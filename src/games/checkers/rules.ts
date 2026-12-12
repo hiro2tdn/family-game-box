@@ -1,6 +1,5 @@
-import { DUO_HOWTO, duoBase, duoRules, other, searchBest, type DuoBase } from "../../platform/kit/duo";
+import { DUO_HOWTO, duoBase, duoRules, other, levelSearch, type DuoBase } from "../../platform/kit/duo";
 import { labelOf } from "../../platform/kit/party";
-import { seededRandom } from "../../platform/random";
 import { defineRules } from "../../platform/types";
 import { turnRules } from "../../platform/kit/turns";
 
@@ -160,13 +159,12 @@ export const rules = defineRules<CheckersState, CheckersAction, Record<string, n
       : s.winner === -1
         ? { winner: null, reason: `${MAX_MOVES}手で、コマの数が同じ` }
         : { winner: s.winner, reason: s.moves >= MAX_MOVES ? "残ったコマが多い" : countOf(s, other(s.winner)) === 0 ? `${labelOf(s.names, s.winner)}がコマを全部取った` : "相手が動けなくなった" },
-  cpuAction: (s, p, seed) =>
-    searchBest(s, p, {
+  cpuAction: (s, p, seed, level) =>
+    levelSearch(s, p, level, seed, {
       moves: (st) => movesOf(st, st.turn),
       play: (st, a) => play(st, a, st.turn),
       turn: (st) => (st.winner !== null ? -1 : st.turn),
       evaluate,
-      depth: 4,
-      rand: seededRandom(seed),
+      depth: [1, 4, 6],
     }),
 });

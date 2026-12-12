@@ -3,12 +3,12 @@
  * みんな同じ課題（シードで決まる）に、それぞれの画面で同時に挑み、点（または時間）を送る。
  * 全員が送ったら次のラウンド。決まった回数のあと、合計が一番よい人の勝ち。
  * 課題の中身（画面と点の数え方）はゲームの Play 部品が受け持ち、ここは点を集めるだけ。
- * CPU は cpuScore で点を決める（シードで決まる）
+ * cpuScore はテストで自動で遊ぶときの点（シードで決まる）
  */
 import { mixSeed, seededRandom } from "../random";
 import { rankResult } from "../ranking";
 import type { GameCategory, GameResult, GameRules } from "../types";
-import { labelOf, partyBase, partyRules, PARTY_HOWTO, type PartyBase } from "./party";
+import { labelOf, partyBase, partyRules, type PartyBase } from "./party";
 
 export interface ChallengeState extends PartyBase {
   seed: number;
@@ -35,7 +35,7 @@ export interface ChallengeSpec {
   lowerWins?: boolean;
   /** 点の単位（「点」「秒」など） */
   unit: string;
-  /** CPU の点（rand はシードから。round はラウンド） */
+  /** 自動で遊ぶときの点（テスト用。rand はシードから。round はラウンド） */
   cpuScore(rand: () => number, round: number): number;
   /** 点の見せ方（任意。たとえば時間を小数1けたで） */
   format?(value: number): string;
@@ -57,9 +57,8 @@ export function challengeRules(spec: ChallengeSpec): GameRules<ChallengeState, C
     name: spec.name,
     description: spec.description,
     category: spec.category,
-    howToPlay: [...spec.howToPlay, `${spec.rounds}回チャレンジして、合計で${spec.lowerWins ? "一番少ない" : "一番多い"}人の勝ち。みんな同じ課題に、同時に挑みます。`, PARTY_HOWTO],
+    howToPlay: [...spec.howToPlay, `${spec.rounds}回チャレンジして、合計で${spec.lowerWins ? "一番少ない" : "一番多い"}人の勝ち。みんな同じ課題に、同時に挑みます。`],
     ...partyRules(),
-    // CPU の点はシードで決まる（人のように、ときどきうまく、ときどきへた）
     cpuAction: (s, _p, seed) => ({ type: "score", value: clamp(spec.cpuScore(seededRandom(seed), s.round), spec) }),
     defaultOptions: {},
     createInitialState: (_o, seed, players, names) => {

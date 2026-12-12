@@ -128,14 +128,22 @@ export const rules = defineRules<WhoState, WhoAction, Record<string, never>>({
     return { winner: w, reason: wrong ? `${labelOf(s.names, other(w))}がはずした` : `${labelOf(s.names, w)}が当てた`, details };
   },
   // CPU：こうほがちょうど半分ずつに分かれる質問をする。1人にしぼれたら当てる。
-  // 2人まで減って、相手も近いとき（または相手がもう当てたとき）は思いきって当てる
-  cpuAction: (s, p, seed) => {
+  // 2人まで減って、相手も近いとき（または相手がもう当てたとき）は思いきって当てる。
+  // 弱い：分かれ方を考えずに質問する。普通：だいたいよく分かれる質問をする。強い：いつも一番よく分かれる質問をして、相手が次に当てそうなら早めに賭ける
+  cpuAction: (s, p, seed, level) => {
     const rand = seededRandom(seed);
     if (s.secrets[p] === null) return { type: "choose", who: Math.floor(rand() * s.cast.length) };
     const mine = candidates(s, p);
     const theirs = candidates(s, other(p)).length;
-    if (mine.length === 1 || s.solved[other(p)] !== null || (mine.length === 2 && theirs <= 2)) return { type: "guess", who: pick(mine, rand) };
-    const q = pickBest(QUESTIONS, (q) => Math.min(...[true, false].map((y) => mine.filter((i) => matches(s.cast[i], q) === y).length)) + rand() * 0.5, rand);
+    const gamble = (mine.length === 2 && theirs <= 2) || (level === 2 && mine.length === 3 && theirs === 1);
+    if (mine.length === 1 || s.solved[other(p)] !== null || gamble) return { type: "guess", who: pick(mine, rand) };
+    const split = (q: Question) => Math.min(...[true, false].map((y) => mine.filter((i) => matches(s.cast[i], q) === y).length));
+    if (level === 0) {
+      const useful = QUESTIONS.filter((q) => split(q) > 0);
+      return { type: "ask", q: pick(useful.length ? useful : QUESTIONS, rand) };
+    }
+    // 普通は、一番よく分かれる質問の近くから選ぶ（いつも一番とはかぎらない）
+    const q = pickBest(QUESTIONS, (q) => split(q) + (level === 1 ? rand() * 1.5 : 0), rand);
     return { type: "ask", q };
   },
 });

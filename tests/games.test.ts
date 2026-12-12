@@ -11,26 +11,27 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { test } from "vitest";
 import { mixSeed } from "../src/platform/random";
-import type { GameRules } from "../src/platform/types";
+import { CPU_LEVELS, type CpuLevel, type GameRules } from "../src/platform/types";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type R = GameRules<any, any, any>;
 const dir = join(import.meta.dirname, "../src/games");
 const MAX_STEPS = 6000;
 
-function play(g: R, players: number, seed: number) {
+function play(g: R, players: number, seed: number, level: CpuLevel = 1, maxSteps = MAX_STEPS) {
   let s = g.createInitialState(g.defaultOptions, seed, players, []);
-  for (let step = 0; step < MAX_STEPS; step++) {
+  for (let step = 0; step < maxSteps; step++) {
     const result = g.getResult(s);
     if (result) return { result, state: s, steps: step };
     const actors = g.getActors ? g.getActors(s) : [g.getTurn(s)];
     if (actors.length === 0 || actors[0] < 0) throw new Error(`${g.id}: 結果が出ていないのに操作できる人がいない`);
     const p = actors[step % actors.length];
-    const a = g.cpuAction!(s, p, mixSeed(seed, step));
+    const a = g.cpuAction!(s, p, mixSeed(seed, step), level);
     const r = g.applyAction(s, a, p);
     if (!r.ok) throw new Error(`${g.id}: CPU の手が弾かれた（${r.reason}） ${JSON.stringify(a)}`);
     s = r.state;
   }
+  if (maxSteps < MAX_STEPS) return { result: null, state: s, steps: maxSteps };
   throw new Error(`${g.id}: ${MAX_STEPS}手で終わらない`);
 }
 
@@ -47,7 +48,25 @@ for (const id of ids) {
     if (/[0-9０-９一二三四]\s*(〜\s*[0-9０-９]\s*)?人(。|）|\)|用|で遊|まで)|CPU/.test(g.description))
       throw new Error(`説明文に人数や CPU のことが書いてある：${g.description}`);
   });
-  // 席の数を選べるゲームはその範囲、決まっているゲームはその数、決まっていないゲームは遊べる人数
+  test(`${id}: CPU が入るのは2人用のゲームだけ。ほかのゲームは部屋にいる人だけで遊ぶ（2人で成り立たないゲームは3人から）`, () => {
+    if (g.category === "duo") {
+      if (g.seats !== 2) throw new Error("2人用のゲームは seats: 2");
+    } else {
+      if (g.seats !== undefined) throw new Error("2人用でないゲームに seats（CPU の入る席）がある");
+      if (g.minPlayers < 2 && id !== "tilt") throw new Error(`一人では遊べないので minPlayers は2以上：${g.minPlayers}`);
+    }
+  });
+  if (g.category === "duo") {
+    for (const level of CPU_LEVELS) {
+      // 強い CPU どうしだと最後まで長くかかるゲームがあるので、最初の手だけ（どの強さの手もルールに合い、決定的か）
+      test(`${id}: 強さ${level}の CPU の手がルールに合う`, () => {
+        const a = play(g, 2, 5, level, 40);
+        const b = play(g, 2, 5, level, 40);
+        if (JSON.stringify(a.result) !== JSON.stringify(b.result) || a.steps !== b.steps) throw new Error("同じシードで結果が違う");
+      });
+    }
+  }
+  // 席の数が決まっているゲームはその数、決まっていないゲームは遊べる人数
   const range =
     typeof g.seats === "object" ? g.seats : typeof g.seats === "number" ? { min: g.seats, max: g.seats } : { min: g.minPlayers, max: g.maxPlayers };
   for (let n = range.min; n <= range.max; n++) {
@@ -56,7 +75,7 @@ for (const id of ids) {
         const a = play(g, n, seed);
         const b = play(g, n, seed);
         if (JSON.stringify(a.result) !== JSON.stringify(b.result) || a.steps !== b.steps) throw new Error("同じシードで結果が違う");
-        const r = a.result;
+        const r = a.result!;
         const winners = r.winners ?? (r.winner === null ? [] : [r.winner]);
         if (winners.some((w) => !(w >= 0 && w < n))) throw new Error(`勝った席がおかしい ${JSON.stringify(r)}`);
       }

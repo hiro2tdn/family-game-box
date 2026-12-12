@@ -1,4 +1,4 @@
-import type { AnyGameModule, GameResult } from "./types";
+import type { AnyGameModule, CpuLevel, GameResult } from "./types";
 
 /** 通信・保存の対象になるのは「開始条件＋操作の履歴」だけ。 */
 export type LogEntry =
@@ -13,6 +13,8 @@ export interface Session {
   players?: number;
   /** 遊ぶ人が入力した名前（席の順。名前がない席・CPU の席は ""。名前を使うゲームだけ） */
   names?: string[];
+  /** CPU の強さ（CPU が入るゲームだけ。なければ「普通」） */
+  cpuLevel?: CpuLevel;
   log: LogEntry[];
 }
 

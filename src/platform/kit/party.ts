@@ -1,6 +1,7 @@
 /**
  * 2〜4人で遊ぶゲーム（パーティーゲーム）の共通の決まり。
- * 新しいゲームは rules.ts で `...partyRules()` を書くと、人数・CPU・呼び名の設定がそろう
+ * 新しいゲームは rules.ts で `...partyRules()` を書くと、人数・呼び名の設定がそろう。
+ * 2人用でないゲームに CPU は入らない（部屋にいる人だけで遊ぶ）。ゲームの cpuAction は、テストで自動で遊ぶためだけに使う
  */
 
 /** 席の呼び名（名前を入れていない席・CPU の席）。席の色（styles.css の --seat0〜5）の名前 */
@@ -30,18 +31,17 @@ export const othersOf = (players: number, seat: number): number[] =>
   Array.from({ length: players - 1 }, (_, i) => (seat + 1 + i) % players);
 
 /**
- * パーティーゲームの共通の設定：部屋の1〜max人で遊べて、足りない席は CPU（ゲーム選択の「CPU」でふやせる）。
+ * パーティーゲームの共通の設定：部屋の min〜max 人で遊ぶ（CPU は入らない。2人だと成り立たないゲームは min を3にする）。
  * 遊ぶ人の名前を呼び名に使う
  */
 export function partyRules(min = 2, max = 4) {
   return {
-    minPlayers: 1,
+    minPlayers: min,
     maxPlayers: max,
-    seats: { min, max },
     usesNames: true,
     playerNames: SEAT_NAMES.slice(0, max),
   };
 }
 
 /** 共通の遊び方の最後の1行 */
-export const PARTY_HOWTO = "人が足りないときや、もっと大ぜいで遊びたいときは CPU を入れられます。順番はゲームの最初にランダムで決まります。";
+export const PARTY_HOWTO = "順番はゲームの最初にランダムで決まります。";

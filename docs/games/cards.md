@@ -16,11 +16,11 @@ Play cards matching color or number and be first to empty your hand (2–4 playe
 - No start options
 - Your hand is shown only on your own screen (others show only a card count; it's family play, so the network data itself isn't hidden)
 
-## Players and CPU
+## Players
 
-- 2–4 seats (`seats: { min: 2, max: 4 }`); 1–4 people in the room can play. The "CPU" field in game select sets how many CPU join (platform feature; [../spec/module.md](../spec/module.md) 2.1, [../spec/flow.md](../spec/flow.md) 2.4)
+- Played by the 2–4 people in the room (`minPlayers: 2`, `maxPlayers: 4`; no `seats`, no CPU. `cpuAction` is used only by the automated tests)
 - Turn order (seats) is randomized at start; play goes from seat 0
-- Player names are used as seat names (`usesNames`). Unnamed and CPU seats use the seat color name: seat 0 "Orange", 1 "Blue", 2 "Pink", 3 "Green"
+- Player names are used as seat names (`usesNames`). Unnamed seats use the seat color name: seat 0 "Orange", 1 "Blue", 2 "Pink", 3 "Green"
 - Other players' chips in one row above the board, your area (turn guide, score, resign) below it: shared `PlayerPanel`
 - Resigning is handled by the platform (the number on chips and your area is the hand size)
 
@@ -34,7 +34,7 @@ Play cards matching color or number and be first to empty your hand (2–4 playe
 - Green table with the deck ("Draw" on your turn), the top pile card, the current color, and a line about the last action
 - Your hand at the bottom (sorted by color and number). Playable cards rise slightly; tap to play. For an "any" card, choose a color first ("Cancel" goes back)
 
-## 4. CPU
+## 4. Auto-player (tests only)
 
 - If it has a playable ordinary card, play one of the color it holds most
 - Otherwise play an "any" card and choose the color it holds most

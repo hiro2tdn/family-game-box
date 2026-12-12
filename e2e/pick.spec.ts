@@ -2,7 +2,7 @@
  * ゲーム選択：種類の中はゲーム一覧の順に並び、そこから選んで遊べる。いいね（docs/spec/screens.md の 2.7・2.8）
  */
 import { expect, test } from "@playwright/test";
-import { backToList, backToSelect, categoryTab, collectErrors, createRoom, gameTiles, openSelectedGame, startButton } from "./helpers";
+import { backToList, backToSelect, categoryTab, choiceGroup, collectErrors, createRoom, gameTiles, openSelectedGame, startButton } from "./helpers";
 
 test("種類の中はゲーム一覧の順で、遊ばれた回数は出ず、そこからゲームを選んで始められる", async ({ page, request }) => {
   const errors = collectErrors(page);
@@ -23,6 +23,12 @@ test("種類の中はゲーム一覧の順で、遊ばれた回数は出ず、�
   await expect(page.locator(".game-guide-name")).toContainText("リバーシ");
   await expect(page.locator(".game-guide-desc")).toBeInViewport();
   await expect(startButton(page)).toBeInViewport();
+  // 一人で2人用のゲーム：CPU が入るので、強さを3段階から選べる（はじめは「普通」）
+  const level = choiceGroup(page, "CPU の強さ");
+  await expect(level.getByRole("button")).toHaveText(["弱い", "普通", "強い"]);
+  await expect(level.getByRole("button", { name: "普通" })).toHaveAttribute("aria-pressed", "true");
+  await level.getByRole("button", { name: "強い" }).click();
+  await expect(level.getByRole("button", { name: "強い" })).toHaveAttribute("aria-pressed", "true");
 
   await startButton(page).click();
   await expect(page.locator(".play-menu").getByRole("button", { name: "ゲーム選択に戻る" })).toBeVisible();

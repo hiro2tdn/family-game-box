@@ -1,6 +1,5 @@
-import { DUO_HOWTO, duoBase, duoRules, other, searchBest, type DuoBase } from "../../platform/kit/duo";
+import { DUO_HOWTO, duoBase, duoRules, other, levelSearch, type DuoBase } from "../../platform/kit/duo";
 import { labelOf } from "../../platform/kit/party";
-import { seededRandom } from "../../platform/random";
 import { defineRules } from "../../platform/types";
 import { turnRules } from "../../platform/kit/turns";
 
@@ -155,13 +154,12 @@ export const rules = defineRules<MillState, MillAction, Record<string, never>>({
             winner: s.winner,
             reason: s.moves >= MAX_MOVES ? "残ったコマが多い" : total(s, other(s.winner)) < 3 ? `${labelOf(s.names, s.winner)}が相手のコマを2個にした` : "相手が動けなくなった",
           },
-  cpuAction: (s, p, seed) =>
-    searchBest(s, p, {
+  cpuAction: (s, p, seed, level) =>
+    levelSearch(s, p, level, seed, {
       moves: (st) => movesOf(st, st.turn),
       play: (st, a) => play(st, a, st.turn),
       turn: (st) => (st.winner !== null ? -1 : st.turn),
       evaluate,
-      depth: 3,
-      rand: seededRandom(seed),
+      depth: [1, 2, 3],
     }),
 });

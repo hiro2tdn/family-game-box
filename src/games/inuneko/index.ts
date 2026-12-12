@@ -15,7 +15,7 @@ export const inuneko = defineGame<InunekoState, InunekoAction, InunekoOptions>({
   minPlayers: 1,
   maxPlayers: 2,
   seats: 2,
-  cpuAction: (s, player, seed) => cpuAction(s, player, seed),
+  cpuAction: (s, player, seed, level) => cpuAction(s, player, seed, level),
   playerNames: TEAM_NAMES,
   howToPlay: [
     "3×4マスの盤で、いぬチームとねこチームが1手ずつ交互に指します。",

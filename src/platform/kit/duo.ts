@@ -3,7 +3,9 @@
  * 人が足りない分は CPU が入る。どちらの席になるか（先に動くか）は、ゲームの最初にランダムで決まる。
  * 入力した名前を呼び名に、その人が選んだ色を席の色（--seat0・--seat1）に使う
  */
-import { shuffled } from "../random";
+import { seededRandom, shuffled } from "../random";
+import type { CpuLevel } from "../types";
+import { pick } from "./cpu";
 import { SEAT_NAMES } from "./party";
 
 export interface DuoBase {
@@ -25,7 +27,7 @@ export function duoRules() {
 }
 
 /** 共通の遊び方の最後の1行 */
-export const DUO_HOWTO = "人が足りない分は CPU が入ります。どちらが先かは、ゲームの最初にランダムで決まります。";
+export const DUO_HOWTO = "人が足りない分は CPU が入ります（強さは3段階から選べます）。どちらが先かは、ゲームの最初にランダムで決まります。";
 
 /** 相手の席 */
 export const other = (seat: number) => 1 - seat;
@@ -80,4 +82,32 @@ export function searchBest<S, A>(
     }
   }
   return bestMove;
+}
+
+/** 弱い CPU が、よく考えずに適当な手を選ぶ割合（強さの順：弱い・普通・強い） */
+const SLIP_RATE = [0.35, 0, 0] as const;
+
+/** その強さの CPU が、今回はよく考えずに適当な手を選ぶか（rand を1回使う） */
+export const slips = (level: CpuLevel, rand: () => number): boolean => rand() < SLIP_RATE[level];
+
+/**
+ * 強さに合わせた CPU の手（searchBest を使うゲーム用）。depth は強さごとの読む深さ [弱い, 普通, 強い]。
+ * 弱いときは、ときどき適当な手を選ぶ（slips）
+ */
+export function levelSearch<S, A>(
+  s: S,
+  me: number,
+  level: CpuLevel,
+  seed: number,
+  o: {
+    moves: (s: S) => A[];
+    play: (s: S, a: A) => S;
+    turn: (s: S) => number;
+    evaluate: (s: S, me: number) => number;
+    depth: readonly [number, number, number];
+  },
+): A {
+  const rand = seededRandom(seed);
+  if (slips(level, rand)) return pick(o.moves(s), rand);
+  return searchBest(s, me, { ...o, depth: o.depth[level] ?? o.depth[1], rand });
 }

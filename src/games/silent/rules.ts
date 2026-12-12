@@ -55,7 +55,6 @@ export const rules = defineRules<SilentState, SilentAction, Record<string, never
     "話したり、合図したりしてはいけません。間の取り方だけで、息を合わせよう。",
     "出したカードより小さいカードをだれかが持っていたら、ミス。そのカードは捨てられます。",
     `ラウンドごとにカードが増えます。${ROUNDS}ラウンドで、うまく出せたカードが${CLEAR_RATE * 10}割以上ならクリア（みんなの勝ち）です。`,
-    "CPU は入れられません。部屋の2〜4人で遊んでね。",
   ],
   minPlayers: 2,
   maxPlayers: 4,
