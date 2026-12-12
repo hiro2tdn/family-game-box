@@ -1,5 +1,5 @@
 /* ---- サイコロ陣取り ---- */
-.dg-dice { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+.dg-dice { display: flex; align-items: center; gap: 8px; height: 44px; }
 .dg-dice .kit-sub { min-width: 8em; }
 .dg-board .kit-cell.dg-head { background: transparent; color: #fff; font-family: var(--display); }
 .dg-board .kit-cell.is-seat { background: color-mix(in srgb, var(--seat) 55%, #fff); }

@@ -3,8 +3,8 @@
 .ud-all { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
 .ud-hand { display: flex; gap: 2px; padding: 3px; border-radius: 6px; background: var(--seat); }
 .ud-mini { width: 18px; height: 18px; display: grid; place-items: center; }
-.ud-table { min-height: 80px; }
-.ud-bid { margin: 0; display: flex; align-items: center; gap: 4px; min-height: 36px; font-weight: 700; }
+.ud-table { height: 96px; min-height: 0; }
+.ud-bid { margin: 0; display: flex; align-items: center; gap: 4px; height: 42px; line-height: 1; font-weight: 700; }
 .ud-bid strong { font-family: var(--display); font-size: 1.5rem; }
 .ud-mine { display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .ud-slot { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 10px; background: rgba(38, 50, 79, 0.08); }
