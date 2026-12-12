@@ -58,7 +58,8 @@ export function Play({ seed, onDone }: ChallengePlayProps) {
       setState("pump");
     }, PAUSE);
     return () => clearTimeout(t);
-  });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- 時計で毎回描き直されても、待ち時間を数え直さない
+  }, [state, index, over]);
 
   const balloon = balloons[Math.min(index, BALLOONS - 1)];
   const kind = KINDS[balloon.kind];

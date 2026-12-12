@@ -9,7 +9,7 @@
 .bl-total { width: 64px; text-align: right; font-family: var(--display); font-size: 1.6rem; font-variant-numeric: tabular-nums; }
 .bl-total small { font-size: 0.9rem; margin-left: 2px; }
 .bl-stage { display: flex; flex-direction: column; align-items: center; }
-.bl-stage svg { width: min(60cqw, 34cqh); height: min(60cqw, 34cqh); }
+.bl-stage svg { width: min(72cqw, 40cqh); height: min(72cqw, 40cqh); }
 .bl-size { margin: 0; height: 1.6em; font-weight: bold; font-size: 1.1rem; }
 .bl-buttons { display: flex; gap: 12px; align-items: center; justify-content: center; }
 .bl-stop { width: 110px; height: 64px; font-size: 1.2rem; }
