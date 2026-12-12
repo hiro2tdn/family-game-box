@@ -39,12 +39,14 @@ test("名前と合言葉を入れるとゲーム選択に入れて、次から�
   await page.reload();
   await expect(page.getByRole("button", { name: "次へ", exact: true })).toBeEnabled({ timeout: 30_000 });
 
-  // 部屋を出ると、トップに家族の部屋と「部屋に入る」が出る
+  // 部屋を出ると、名前と合言葉の画面に戻る（名前は入れたまま）。合言葉を入れれば、また入れる
   await page.locator(".play-menu .menu-back").click();
   await page.locator(".play-menu").getByRole("button", { name: "はい", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "部屋", exact: true })).toBeVisible();
-  await expect(page.getByRole("button", { name: "部屋に入る", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "はじめに", exact: true })).toBeVisible();
+  await expect(page.getByLabel("名前", { exact: true })).toHaveValue("はなこ");
   await expectFitsWidth(page, "トップ");
-  if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT + "/top.png" });
+  await input.fill("むぎお");
+  await enter.click();
+  await expect(page.getByRole("button", { name: "次へ", exact: true })).toBeEnabled({ timeout: 30_000 });
   expect(errors).toEqual([]);
 });

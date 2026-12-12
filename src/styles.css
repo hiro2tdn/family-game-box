@@ -112,7 +112,6 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 
 /* ---- トップ：合言葉・家族の部屋 ---- */
 .top-block { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 18px; margin-bottom: 16px; border-radius: 20px; background: var(--surface); border: 3px solid var(--ink); box-shadow: 0 5px 0 var(--ink); }
-.top-members { font-weight: 700; color: var(--ink); }
 .key-label { margin: 4px 0 -4px; font-weight: 700; font-size: 0.95rem; }
 /* 合言葉が違うときの知らせ（出ていなくても1行ぶんの場所を取っておく） */
 .key-error { min-height: 1.5em; font-size: 0.9rem; }
