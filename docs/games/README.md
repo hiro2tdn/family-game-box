@@ -86,7 +86,7 @@ Each game's rules, pieces and screen are specified in its own spec. Most 2–4 p
 | Trio Cards | `trio` | [games/brain.md#trio](brain.md#trio) |
 | Pass and Pick | `draft` | [games/cards-party.md#draft](cards-party.md#draft) |
 | Stock Market | `stock` | [games/dice.md#stock](dice.md#stock) |
-| Balloon Race | `balloonrace` | [games/mind.md#balloonrace](mind.md#balloonrace) |
+| Silent Line-up | `silent` | [games/mind.md#silent](mind.md#silent) |
 | Auction | `auction` | [games/cards-party.md#auction](cards-party.md#auction) |
 | Chain Reaction | `chain` | [games/board.md#chain](board.md#chain) |
 | Corner Link | `corners` | [games/board.md#corners](board.md#corners) |
@@ -123,7 +123,7 @@ Game code lives in `src/games/<id>/`. Shared tools for 2–4 player games: [../s
 - 2–4 player games by category (spec in `docs/games/<category>.md`. Games dull with 2 use 3–4 seats: `partyRules(3)`, `partyBase(…, 3)`; pick-at-once games `minSeats: 3`):
   - Speed/action ([action.md](action.md)): `renda`, `stopwatch`, `mole`, `hayaoshi`, `darts`, `daruma`, `fruit`, `runner`, `breakout`, `karuta`, `tower`, `rhythm`, `kingyo`, `bowling`
   - Brain/memory ([brain.md](brain.md)): `order`, `calc`, `stroop`, `simon`, `shell`, `maze`, `lights`, `code`, `slide`, `balance`, `robot`, `trio`
-  - Mind games ([mind.md](mind.md)): `yubisuma`, `cave`, `bomb`, `rpscards`, `trust`, `bingo`, `balloonrace`, `amida`
+  - Mind games ([mind.md](mind.md)): `yubisuma`, `cave`, `bomb`, `rpscards`, `trust`, `bingo`, `silent` (cooperative; humans only, 2–4, no CPU), `amida`
   - Board/territory ([board.md](board.md)): `nim`, `mancala`, `snake`, `surround`, `mines`, `neighbors`, `halma`, `pushout`, `gems`, `battleship`, `walls`, `quarto`, `ice`, `artillery`, `vector`, `domino`, `chain`, `corners`, `garden`, `thief` (3–4 seats; one hidden thief against the police)
   - Dice/luck ([dice.md](dice.md)): `pig`, `dicewar`, `stock`, `kuzushi`, `usodice`, `dicegrid`
   - Words/drawing ([words.md](words.md); words in `src/platform/kit/words.ts`): `anagram`, `wordsearch`, `hangman`, `fukuwarai`, `fakeartist` (a fake-artist-style drawing game; humans only, 3–4, no CPU), `shiritori`, `wordwolf` (humans only, 3–4, no CPU)

@@ -69,7 +69,7 @@ import { kingyo } from "../games/kingyo";
 import { balance } from "../games/balance";
 import { draft } from "../games/draft";
 import { stock } from "../games/stock";
-import { balloonrace } from "../games/balloonrace";
+import { silent } from "../games/silent";
 import { trio } from "../games/trio";
 import { auction } from "../games/auction";
 import { chain } from "../games/chain";
@@ -112,7 +112,7 @@ export const GAMES: AnyGameModule[] = [inuneko, reversi, tilt, boxes, pairs, pai
   quarto, ice, artillery, vector, domino,
   trust, bingo, code, anagram, wordsearch, hangman, fukuwarai,
   tower, slide, rhythm, kingyo, balance, trio,
-  draft, stock, balloonrace, auction,
+  draft, stock, silent, auction,
   chain, corners, colors, amida,
   bowling, robot, rummy, garden,
   fakeartist, wordwolf,
