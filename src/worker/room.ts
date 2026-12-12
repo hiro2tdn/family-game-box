@@ -7,9 +7,7 @@
  * 部屋の人はみんな同じことができる（部屋を作った人も、あとから入った人も同じ）。入れるのは4人まで。
  * 誰が部屋を出ても部屋は閉じない。誰もつながっていない状態が続いた部屋は開放し（部屋コードを空ける）、
  * あとからその部屋コードで入れば、新しい部屋として使い直す。
- * つながっている人と名前が変わるたびに、部屋の一覧（RoomIndex。トップに出す）へ知らせる。
  */
-import { indexStub } from "./room-index";
 import {
   cleanName,
   MAX_MEMBERS,
@@ -75,17 +73,13 @@ const emptyRoom = (code: string): StoredRoom => ({
   lastActive: Date.now(),
 });
 
-interface Env {
-  ROOM_INDEX: DurableObjectNamespace;
-}
-
 export class Room {
   /** ping が届かなくなって、こちらから閉じた接続（閉じ終わるまで、つながっていないものとして扱う） */
   private stale = new WeakSet<WebSocket>();
 
   constructor(
     private ctx: DurableObjectState,
-    private env: Env,
+    _env: unknown,
   ) {
     // ブラウザからの生存確認（"ping"）には、部屋を起こさずに "pong" を返す
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair("ping", "pong"));
@@ -106,7 +100,6 @@ export class Room {
     if (room && member >= 0) {
       this.dropMember(room, member, Date.now());
       await this.save(room);
-      await this.report(room);
     }
     return new Response(null, { status: 204 });
   }
@@ -209,7 +202,6 @@ export class Room {
       if (hubChanged) this.send(o.ws, { type: "hub", member: room.hub! });
       this.send(o.ws, { type: "peer-joined", member });
     }
-    await this.report(room);
 
     return new Response(null, { status: 101, webSocket: client });
   }
@@ -237,7 +229,6 @@ export class Room {
       } catch {
         /* すでに閉じている */
       }
-      await this.report(room, ws);
     } else if (msg.type === "name") {
       const room = await this.load();
       if (!room || !room.members[member]) return;
@@ -245,7 +236,6 @@ export class Room {
       if ((room.names[member] ?? "") === name) return;
       room.names[member] = name;
       await this.ctx.storage.put("room", room);
-      await this.report(room);
     }
   }
 
@@ -269,7 +259,6 @@ export class Room {
       for (const o of this.othersOf(member)) this.send(o.ws, { type: "peer-left", member, final: false });
     }
     await this.save(room, ws);
-    await this.report(room, ws);
   }
 
   async webSocketError(ws: WebSocket): Promise<void> {
@@ -281,14 +270,10 @@ export class Room {
     const room = await this.load();
     if (!room) return;
     const now = Date.now();
-    // ping が届かなくなった接続（アプリを閉じた・裏に回したスマホなど）を閉じて、一覧から外す
-    if (this.closeStale(room, now)) {
-      if (!this.anyOnline()) room.lastActive = now;
-      await this.report(room);
-    }
+    // ping が届かなくなった接続（アプリを閉じた・裏に回したスマホなど）を閉じる
+    if (this.closeStale(room, now) && !this.anyOnline()) room.lastActive = now;
     if (!this.anyOnline() && now - room.lastActive >= RELEASE_MS) {
       await this.ctx.storage.deleteAll();
-      await this.report(emptyRoom(room.code));
       return;
     }
     if (room.hub !== null && room.hubLostAt !== null && !this.isOnline(room.hub) && now - room.hubLostAt >= HANDOFF_MS) {
@@ -416,22 +401,6 @@ export class Room {
     if (room.hubLostAt !== null) at = Math.min(at, room.hubLostAt + HANDOFF_MS);
     if (at === Infinity) await this.ctx.storage.deleteAlarm();
     else await this.ctx.storage.setAlarm(Math.max(at, Date.now() + 1000));
-  }
-
-  /** 部屋の一覧に、今つながっている人と名前を知らせる。except は閉じかけの接続 */
-  private async report(room: StoredRoom, except?: WebSocket) {
-    const members: { member: MemberId; name: string }[] = [];
-    for (let m = 0; m < MAX_MEMBERS; m++) {
-      if (room.members[m] && this.isOnline(m, except)) members.push({ member: m, name: room.names[m] ?? "" });
-    }
-    try {
-      await indexStub(this.env.ROOM_INDEX).fetch("https://index/update", {
-        method: "POST",
-        body: JSON.stringify({ code: room.code, members }),
-      });
-    } catch {
-      /* 一覧に出せなくても部屋は使える */
-    }
   }
 
   private async load(): Promise<StoredRoom | undefined> {
