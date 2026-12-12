@@ -6,11 +6,14 @@ All games here use the "everyone takes a challenge at once" style (`challengeRul
 ranked by the total over a fixed number of rounds. Playable by 1–4 people in the room with 2–4 seats (missing seats and those chosen in game select are CPU). CPU scores are seeded.
 
 <a id="renda"></a>
-## Tap Race (`renda`)
+## Balloon Pump (`renda`)
 
-- How many times can you press the big center button in 10 seconds? Highest total over 2 rounds wins
-- Counted the instant a finger touches (any number of fingers)
-- CPU: 45–80 per round
+- Press "Pump" repeatedly to inflate a balloon, and press "Stop" before it pops. Its size is the score; a popped balloon scores 0
+- 5 balloons per round, 20 seconds. Each balloon pops the instant it reaches its limit size. The limit depends on its color: red 10–24, yellow 16–34, blue 24–48 (color and exact limit are seeded, the same for everyone)
+- After a pop or stop the next balloon appears after a short pause. When time runs out, the balloon being inflated scores its current size
+- Highest total over 2 rounds wins. Taps count the instant a finger touches (any number of fingers)
+- Screen: 5 result slots and the round total on top, the balloon in the middle (grows inside a fixed frame), "Stop" and the big "Pump" button at the bottom
+- CPU: 45–95 per round
 
 <a id="stopwatch"></a>
 ## Exactly 10 Seconds (`stopwatch`)
