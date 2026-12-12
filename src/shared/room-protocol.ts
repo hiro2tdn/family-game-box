@@ -19,8 +19,8 @@ export const MAX_MEMBERS = 4;
  */
 export type MemberId = number;
 
-/** full：満員。auth：家族の合言葉が違う */
-export type JoinErrorReason = "full" | "auth";
+/** full：満員 */
+export type JoinErrorReason = "full";
 
 /** サーバー → ブラウザ（WebSocket） */
 export type RoomToClient =
@@ -41,7 +41,7 @@ export type RoomToClient =
  */
 export type ClientToRoom = { type: "signal"; to: MemberId; data: unknown } | { type: "leave" } | { type: "name"; name: string };
 
-/** トップに出す、今遊んでいる部屋（GET /api/rooms） */
+/** 部屋の一覧に知らせていた、部屋にいる人（今は使っていない。room-index.ts） */
 export interface RoomSummary {
   code: string;
   /** 今つながっている人（番号と名前。名前を入れていない人は ""） */

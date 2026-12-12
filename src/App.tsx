@@ -1,22 +1,21 @@
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { leaveBrowserBack } from "./platform/back";
 import { loadOrReload } from "./platform/lazy";
-import { apiFetch, checkKey, familyKey, roomFromUrl, roomUrl, type KeyCheck } from "./platform/family";
+import { apiFetch, familyKey, hasKey, keyLongEnough, rememberKey, roomFromUrl, roomUrl } from "./platform/family";
 import type { OnlineSave } from "./platform/online/OnlinePlay";
 import type { AnyGameModule } from "./platform/types";
-import { KEY_MAX } from "./shared/family";
+import { KEY_MAX, KEY_MIN, normalizeKey } from "./shared/family";
 import { loadName, storeName } from "./platform/name";
 import { cleanName, isRoomCode, NAME_MAX } from "./shared/room-protocol";
 
 /**
- * 画面は「トップ」と「部屋（オンライン対戦）」の2つ。部屋は家族の部屋1つだけ（部屋コードは出さない）。
- * トップは名前と合言葉を入れるところ。合言葉が合えば、すぐ部屋（ゲーム選択）に入る。
+ * 画面は「トップ」と「部屋（オンライン対戦）」の2つ。部屋は合言葉ごとに1つ（同じ合言葉の人どうしが同じ部屋。部屋コードは出さない）。
+ * トップは名前と合言葉を入れるところ。入れると、すぐその合言葉の部屋（ゲーム選択）に入る。
  * 合言葉を一度入れたスマホは、サイトを開くとすぐ部屋に入る（src/platform/family.ts）。
- * 「部屋を出る」で出ると、名前と合言葉の画面に戻る。読み込み直したら、同じ部屋に同じ人として戻る。
+ * 「部屋を出る」で出ると、名前と合言葉の画面に戻る（合言葉を変えれば別の部屋に入る）。読み込み直したら、同じ部屋に同じ人として戻る。
  */
 type Screen =
-  /** enter：覚えている合言葉が合っていたら、すぐ入る部屋。null なら確かめずに名前と合言葉を聞く（部屋を出たあと） */
-  | { name: "top"; enter: string | null }
+  | { name: "top" }
   /** token が null なら、新しく参加する */
   | ({ name: "room" } & SavedRoom);
 
@@ -58,7 +57,13 @@ function setUrl(code: string | null) {
  */
 function leavePrevious(nextCode: string) {
   const saved = loadSaved();
-  if (!saved || saved.code === nextCode) return;
+  if (saved && saved.code !== nextCode) leaveSaved();
+}
+
+/** 保存してある部屋から抜けて、保存を消す（合言葉を変える前に呼ぶ。今の合言葉の部屋から抜ける） */
+function leaveSaved() {
+  const saved = loadSaved();
+  if (!saved) return;
   save(null);
   if (!saved.token) return;
   void apiFetch(`/api/rooms/${saved.code}/leave`, {
@@ -90,10 +95,15 @@ function loadSaved(): SavedRoom | null {
   }
 }
 
-/** 合言葉を確かめたことがあれば、すぐ部屋に入る（違っていたら、部屋の画面がそう知らせる） */
+/** 合言葉を入れてあれば、すぐその部屋に入る */
 function loadInitialScreen(): Screen {
-  const code = roomFromUrl();
-  return familyKey() !== null ? roomScreen(code) : { name: "top", enter: code };
+  return hasKey() ? roomScreen(roomFromUrl()) : { name: "top" };
+}
+
+/** 合言葉を覚える。前と違う合言葉なら別の部屋なので、前の部屋から抜けておく */
+function changeKey(key: string) {
+  if (normalizeKey(familyKey() ?? "") !== normalizeKey(key)) leaveSaved();
+  rememberKey(key.trim());
 }
 
 function save(saved: OnlineSave | null) {
@@ -113,13 +123,13 @@ export function App() {
   const goTop = () => {
     save(null);
     leaveBrowserBack();
-    setScreen({ name: "top", enter: null });
+    setScreen({ name: "top" });
   };
   return (
     <div className={"app" + (screen.name === "room" ? " is-playing" : "")}>
       <main className="app-main">
         {screen.name === "top" && (
-          <TopScreen enter={screen.enter} onEnter={(code) => setScreen(roomScreen(code))} />
+          <TopScreen onEnter={() => setScreen(roomScreen(roomFromUrl()))} />
         )}
         {screen.name === "room" && (
           <Suspense fallback={<p className="setup-note">読み込んでいます…</p>}>
@@ -139,78 +149,38 @@ export function App() {
   );
 }
 
-/**
- * トップ：enter があれば、まず覚えている合言葉（なければ合言葉なし）を確かめ、合っていればすぐその部屋に入る。
- * 違っていたとき・部屋を出たあと（enter が null）は、名前と合言葉を聞く
- */
-function TopScreen({ enter, onEnter }: { enter: string | null; onEnter: (code: string) => void }) {
-  const [check, setCheck] = useState<KeyCheck | "checking">(enter ? "checking" : "wrong");
-  const [tries, setTries] = useState(0);
-  const onEnterRef = useRef(onEnter);
-  useEffect(() => {
-    onEnterRef.current = onEnter;
-  });
-  useEffect(() => {
-    if (!enter) return;
-    let alive = true;
-    setCheck("checking");
-    void checkKey().then((r) => {
-      if (!alive) return;
-      if (r === "ok") onEnterRef.current(enter);
-      else setCheck(r);
-    });
-    return () => {
-      alive = false;
-    };
-  }, [enter, tries]);
-
+/** トップ：名前と合言葉を聞く（はじめて開いたとき・部屋を出たあと） */
+function TopScreen({ onEnter }: { onEnter: () => void }) {
   return (
     <section className="top">
       <h1 className="wordmark">ファミリーゲームボックス</h1>
       <p className="top-lead">小さなゲームの詰め合わせ。それぞれのスマホから、オンラインで一緒に遊べます。</p>
-
-      {(check === "checking" || check === "ok") && <p className="setup-note">確かめています…</p>}
-      {check === "offline" && (
-        <div className="top-block">
-          <p className="setup-error" role="alert">つながりませんでした。通信状態を確認してください。</p>
-          <button className="btn btn-primary btn-wide" onClick={() => setTries((n) => n + 1)}>
-            もう一度
-          </button>
-        </div>
-      )}
-      {check === "wrong" && <KeyForm onOk={() => onEnter(enter ?? roomFromUrl())} />}
+      <KeyForm onOk={onEnter} />
     </section>
   );
 }
 
 /**
- * 名前と家族の合言葉を入れて入る（合言葉が合っていれば、このスマホが覚えて、そのままゲーム選択へ）。
- * 名前は入れなくてもよい（あとからゲーム選択でも変えられる）
+ * 名前と合言葉を入れて入る（このスマホが覚えて、そのままその合言葉の部屋のゲーム選択へ）。
+ * 合言葉は前に入れたものを最初から入れておく。名前は入れなくてもよい（あとからゲーム選択でも変えられる）
  */
 function KeyForm({ onOk }: { onOk: () => void }) {
   const [name, setName] = useState(loadName);
-  const [key, setKey] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [key, setKey] = useState(() => familyKey() ?? "");
+  const ok = keyLongEnough(key);
   return (
     <form
       className="top-block"
-      onSubmit={async (e) => {
+      onSubmit={(e) => {
         e.preventDefault();
-        if (busy || !key.trim()) return;
-        setBusy(true);
-        setError(null);
-        const r = await checkKey(key);
-        if (r === "ok") {
-          storeName(name);
-          return onOk();
-        }
-        setBusy(false);
-        setError(r === "wrong" ? "合言葉が違います" : "つながりませんでした。通信状態を確認して、もう一度試してください");
+        if (!ok) return;
+        storeName(name);
+        changeKey(key);
+        onOk();
       }}
     >
       <h2 className="setup-heading">はじめに</h2>
-      <p className="setup-note">名前と合言葉を入れてください。一度入れると、このスマホが覚えます。</p>
+      <p className="setup-note">名前と合言葉を入れてください。同じ合言葉の人どうしで遊べます。一度入れると、このスマホが覚えます。</p>
       <label className="key-label" htmlFor="top-name">
         名前
       </label>
@@ -241,13 +211,10 @@ function KeyForm({ onOk }: { onOk: () => void }) {
         spellCheck={false}
         enterKeyHint="go"
       />
-      <button className="btn btn-primary btn-wide" type="submit" disabled={busy || !key.trim()}>
-        {busy ? "確かめています…" : "入る"}
+      <p className="setup-note key-hint">{KEY_MIN}文字以上。ほかの人に当てられにくい言葉に</p>
+      <button className="btn btn-primary btn-wide" type="submit" disabled={!ok}>
+        部屋に入る
       </button>
-      {/* 出ても出なくても大きさが変わらないよう、場所を取っておく */}
-      <p className="setup-error key-error" role="alert">
-        {error ?? "\u00a0"}
-      </p>
     </form>
   );
 }

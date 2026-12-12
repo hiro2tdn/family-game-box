@@ -110,11 +110,10 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 .top-lead { margin: 14px 0 32px; color: var(--ink-dim); }
 
 
-/* ---- トップ：合言葉・家族の部屋 ---- */
+/* ---- トップ：名前と合言葉 ---- */
 .top-block { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 18px; margin-bottom: 16px; border-radius: 20px; background: var(--surface); border: 3px solid var(--ink); box-shadow: 0 5px 0 var(--ink); }
 .key-label { margin: 4px 0 -4px; font-weight: 700; font-size: 0.95rem; }
-/* 合言葉が違うときの知らせ（出ていなくても1行ぶんの場所を取っておく） */
-.key-error { min-height: 1.5em; font-size: 0.9rem; }
+.setup-note.key-hint { margin: -4px 0 2px; font-size: 0.8rem; }
 
 /* ---- ゲーム選択 ----
  * その1：ゲームの一覧（上に部屋の人、種類のタブ。スクロールするのはゲームの一覧だけ。下に「えらんでいるゲーム」と「つぎへ」）
@@ -123,9 +122,7 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 .lobby-members { flex: none; display: grid; gap: 6px; padding: 8px 10px 10px; border-radius: 16px; background: rgba(255, 255, 255, 0.7); }
 .lobby-who-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
 .lobby-who-head .lobby-label { min-width: 0; white-space: nowrap; }
-.lobby-who-head .invite { flex: none; width: auto; }
-.lobby-who-head .button-row { gap: 4px; flex-wrap: nowrap; }
-.lobby-who-head .btn-small { min-height: 26px; min-width: 0; padding: 0 8px; font-size: 0.72rem; white-space: nowrap; }
+.lobby-who-head .invite-send { flex: none; min-height: 26px; min-width: 0; padding: 0 10px; font-size: 0.72rem; white-space: nowrap; }
 .lobby-section { display: grid; gap: 3px; }
 .lobby-me + .lobby-who { padding-top: 6px; border-top: 2px dashed rgba(38, 50, 79, 0.15); }
 .lobby-label { margin: 0; font-size: 0.78rem; font-weight: 700; color: var(--ink-dim); }
@@ -243,25 +240,6 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
   font-size: 1.05rem;
 }
 .choice-note { margin-left: 8px; font-size: 0.75rem; font-weight: 500; color: var(--ink-dim); }
-.invite-compact .button-row { justify-content: flex-start; }
-/* 「コピー」を押したときのお知らせ：ボタンの下に重ねて出す（並びは動かさない） */
-.invite-compact { position: relative; }
-.copy-note {
-  position: absolute;
-  z-index: 12;
-  top: calc(100% + 6px);
-  right: 0;
-  margin: 0;
-  padding: 4px 10px;
-  border-radius: 10px;
-  background: var(--ink);
-  color: #fff;
-  font-size: 0.8rem;
-  font-weight: 700;
-  white-space: nowrap;
-  pointer-events: none;
-  animation: appear 150ms ease-out;
-}
 .choice.is-selected { border-color: var(--ink); box-shadow: 0 4px 0 var(--ink); }
 
 .btn-wide { width: 100%; min-height: 56px; font-size: 1.05rem; }
@@ -298,7 +276,6 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
   border: 3px solid var(--ink);
   box-shadow: 0 5px 0 var(--ink);
 }
-.invite { display: grid; gap: 10px; justify-items: center; width: 100%; }
 .room-code-small { font-size: 2rem; padding: 6px 4px 6px 12px; box-shadow: 0 3px 0 var(--ink); }
 
 /* ---- ゲーム ---- */

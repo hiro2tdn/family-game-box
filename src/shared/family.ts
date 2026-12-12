@@ -1,13 +1,11 @@
 /**
- * 家族の部屋と合言葉（docs/spec/online.md の 2.9）。サーバーとブラウザの両方から読む。
+ * 合言葉と部屋（docs/spec/online.md の 2.9）。サーバーとブラウザの両方から読む。
  *
- * 部屋は家族の部屋1つだけ（部屋コードは画面に出さない）。
- * 知らない人が入らないように、/api/* は家族の合言葉を知っている人だけが使える。
- * 合言葉は Worker の秘密の設定 FAMILY_PASSWORD に入れる（プログラムには書かない）。
- * 設定していなければ、合言葉なしで誰でも使える（手元での確認・画面のテスト用）。
+ * 部屋は合言葉ごとに1つ。同じ合言葉を入れた人どうしが、同じ部屋に入る（部屋コードは画面に出さない）。
+ * サーバーは合言葉そのものを覚えず、ハッシュにしたもの（groupOf）で部屋を分ける。
  */
 
-/** 家族の部屋の部屋コード（画面には出さない） */
+/** 部屋コード（画面には出さない。合言葉ごとに別の部屋になる） */
 export const FAMILY_ROOM = "0000";
 
 /** ブラウザが合言葉を送るヘッダー（日本語も送れるように encodeURIComponent したもの） */
@@ -15,7 +13,8 @@ export const KEY_HEADER = "x-family-key";
 /** WebSocket ではヘッダーを付けられないので、アドレスの ?key= で送る */
 export const KEY_PARAM = "key";
 
-/** 合言葉の長さの上限（文字数） */
+/** 合言葉の長さの下限・上限（文字数）。短すぎると、知らない人とたまたま同じになりやすい */
+export const KEY_MIN = 4;
 export const KEY_MAX = 40;
 
 /**
@@ -32,16 +31,12 @@ async function digest(s: string): Promise<Uint8Array> {
 }
 
 /**
- * 合言葉が合っているか。secret が空（設定していない）なら、いつでも合っている。
- * 比べるのにかかる時間から合言葉を推し量られないよう、ハッシュにして全部の文字を比べる
+ * 合言葉から、部屋を分けるための名前を作る（そろえた合言葉の SHA-256 の先頭 128 ビット、16進数）。
+ * 書き方の違い（全角・半角、大文字・小文字、前後の空白）は同じ部屋になる
  */
-export async function keyMatches(given: unknown, secret: string | undefined): Promise<boolean> {
-  const want = normalizeKey(secret);
-  if (!want) return true;
-  const [a, b] = await Promise.all([digest(normalizeKey(given)), digest(want)]);
-  let diff = 0;
-  for (let i = 0; i < a.length; i++) diff |= a[i] ^ b[i];
-  return diff === 0;
+export async function groupOf(key: unknown): Promise<string> {
+  const bytes = (await digest(normalizeKey(key))).slice(0, 16);
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
 /** ヘッダー・アドレスで届いた合言葉を読む（読めなければ ""） */
