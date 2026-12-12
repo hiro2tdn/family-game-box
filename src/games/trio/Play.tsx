@@ -43,8 +43,11 @@ export function Play({ seed, onDone }: ChallengePlayProps) {
   return (
     <>
       <TimeBar left={left} total={TIME} />
-      <p className="kit-sub">
-        {score.current} 点<span className="tr-msg">{msg}</span>
+      {/* 点はまん中。ひとこと（そろった！など）は右に出す */}
+      <p className="kit-sub tr-score">
+        <span />
+        <span>{score.current} 点</span>
+        <span className="tr-msg">{msg}</span>
       </p>
       <div className="tr-board">
         {cards.map((c, i) => (

@@ -1,0 +1,14 @@
+/* ---- だまって数ならべ ---- */
+.sl-msg { min-height: 2.6em; display: flex; align-items: center; justify-content: center; }
+.sl-pile { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.sl-card {
+  width: 48px; height: 66px; border: 2px solid var(--ink); border-radius: 10px; background: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--display); font-size: 1.1rem; color: var(--ink); box-shadow: 0 2px 0 var(--ink);
+}
+.sl-card.is-big { width: 96px; height: 132px; font-size: 3rem; background: #fff8d6; }
+.sl-card.is-empty { background: rgba(255, 255, 255, 0.5); border-style: dashed; box-shadow: none; }
+.sl-card.is-gone { display: none; }
+.sl-card.is-next { background: #ffe08a; }
+.sl-hand { min-height: 70px; display: flex; gap: 6px; justify-content: center; align-items: flex-start; }
+.sl-go { min-width: 10em; }

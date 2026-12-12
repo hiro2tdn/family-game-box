@@ -4,7 +4,7 @@ Spec for the 2–4 player "mind games" category. Rooms, connection and screen fl
 
 Most games here use the "everyone picks at once" style (`roundsRules`): each round everyone picks one thing simultaneously, and points are decided once all have picked.
 Others' picks are hidden until everyone has picked. The previous round's result (who picked what, how many points) is shown at the top.
-Playable by 1–4 people in the room with 2–4 seats (missing seats and those chosen in game select are CPU). However, Share or Steal?, Balloon Race and Ladder Lottery have 3–4 seats since with 2 there's no mind game (`minSeats: 3`, `partyRules(3)`; with 2 people one CPU joins).
+Playable by 1–4 people in the room with 2–4 seats (missing seats and those chosen in game select are CPU). However, Share or Steal? and Ladder Lottery have 3–4 seats since with 2 there's no mind game (`minSeats: 3`, `partyRules(3)`; with 2 people one CPU joins).
 
 <a id="yubisuma"></a>
 ## Thumbs Up Call (`yubisuma`)
@@ -63,13 +63,15 @@ Playable by 1–4 people in the room with 2–4 seats (missing seats and those c
 - 1 point per completed line (vertical, horizontal, diagonal). 6 rounds; most points wins
 - CPU: numbers on its card that are close to completing a line; slightly avoids numbers on others' cards
 
-<a id="balloonrace"></a>
-## Balloon Race (`balloonrace`)
+<a id="silent"></a>
+## Silent Line-up (`silent`)
 
-- Everyone picks a balloon altitude at once (low, middle, high). Wind strength is decided by seed: low 2–3, middle 1–5, high 0–8
-- Each other player at the same altitude reduces your progress by 1 (not below 0)
-- Distance (km) is the score. 7 rounds; most points wins
-- CPU: tends to pick middle
+- Cooperative: everyone is one team. Humans only, 2–4 people in the room (no CPU; no `seats`, `minPlayers: 2`; `cpuAction` is for tests). No resigning
+- 5 rounds. Each round cards 1–100 are dealt (seeded): cards per person by round — 2 players 2, 3, 4, 5, 6; 3 players 2, 3, 3, 4, 4; 4 players 1, 2, 2, 3, 3. Only your own hand is shown
+- Before each round everyone presses "Ready" (`getActors`: those not ready). Then there are no turns: anyone may play their lowest card at any time (`getActors`: everyone with cards). No talking or signals — only timing
+- If anyone holds a card lower than the one just played, it's a miss: those lower cards are shown in the message and discarded
+- Played cards count as "good". After 5 rounds, the team clears (everyone wins, `winners`) with at least 80% of all cards good; otherwise nobody wins. Details show good/miss totals and each round
+- Screen: round, good and miss counts, the last event (who played what, or who held which lower cards), the card on the table (large), your hand (lowest highlighted) and one big button ("Ready" / "Play N")
 
 <a id="amida"></a>
 ## Ladder Lottery (`amida`)
