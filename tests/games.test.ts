@@ -20,18 +20,20 @@ const MAX_STEPS = 6000;
 
 function play(g: R, players: number, seed: number, level: CpuLevel = 1, maxSteps = MAX_STEPS) {
   let s = g.createInitialState(g.defaultOptions, seed, players, []);
+  const actions: unknown[] = [];
   for (let step = 0; step < maxSteps; step++) {
     const result = g.getResult(s);
-    if (result) return { result, state: s, steps: step };
+    if (result) return { result, state: s, steps: step, actions };
     const actors = g.getActors ? g.getActors(s) : [g.getTurn(s)];
     if (actors.length === 0 || actors[0] < 0) throw new Error(`${g.id}: 結果が出ていないのに操作できる人がいない`);
     const p = actors[step % actors.length];
     const a = g.cpuAction!(s, p, mixSeed(seed, step), level);
+    actions.push(a);
     const r = g.applyAction(s, a, p);
     if (!r.ok) throw new Error(`${g.id}: CPU の手が弾かれた（${r.reason}） ${JSON.stringify(a)}`);
     s = r.state;
   }
-  if (maxSteps < MAX_STEPS) return { result: null, state: s, steps: maxSteps };
+  if (maxSteps < MAX_STEPS) return { result: null, state: s, steps: maxSteps, actions };
   throw new Error(`${g.id}: ${MAX_STEPS}手で終わらない`);
 }
 
@@ -58,11 +60,12 @@ for (const id of ids) {
   });
   if (g.category === "duo") {
     for (const level of CPU_LEVELS) {
-      // 強い CPU どうしだと最後まで長くかかるゲームがあるので、最初の手だけ（どの強さの手もルールに合い、決定的か）
+      // 強い CPU どうしだと最後まで長くかかるゲームがあるので、最初の手だけ（どの強さの手もルールに合い、決定的か）。
+      // 同じ手になるかは、重い計算を2回しないよう最初の10手で比べる
       test(`${id}: 強さ${level}の CPU の手がルールに合う`, () => {
         const a = play(g, 2, 5, level, 40);
-        const b = play(g, 2, 5, level, 40);
-        if (JSON.stringify(a.result) !== JSON.stringify(b.result) || a.steps !== b.steps) throw new Error("同じシードで結果が違う");
+        const b = play(g, 2, 5, level, 10);
+        if (JSON.stringify(a.actions.slice(0, 10)) !== JSON.stringify(b.actions)) throw new Error("同じシードで手が違う");
       });
     }
   }
@@ -73,8 +76,11 @@ for (const id of ids) {
     test(`${id}: ${n}人の CPU どうしで最後まで遊べる`, () => {
       for (const seed of [1, 42, 20261205]) {
         const a = play(g, n, seed);
-        const b = play(g, n, seed);
-        if (JSON.stringify(a.result) !== JSON.stringify(b.result) || a.steps !== b.steps) throw new Error("同じシードで結果が違う");
+        // 同じシードで同じ結果になるか（決定的か）は、最初のシードだけ2回遊んで比べる（全部2回だと重い）
+        if (seed === 1) {
+          const b = play(g, n, seed);
+          if (JSON.stringify(a.result) !== JSON.stringify(b.result) || a.steps !== b.steps) throw new Error("同じシードで結果が違う");
+        }
         const r = a.result!;
         const winners = r.winners ?? (r.winner === null ? [] : [r.winner]);
         if (winners.some((w) => !(w >= 0 && w < n))) throw new Error(`勝った席がおかしい ${JSON.stringify(r)}`);

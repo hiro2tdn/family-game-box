@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { defineConfig, devices } from "@playwright/test";
 import { shard } from "./e2e/shard";
 
@@ -9,6 +10,9 @@ const PORT = 8787;
 // 回ごとの印（テストごとの部屋コードを、前の回と重ならないようにする。e2e/helpers.ts の newRoomCode）。
 // 設定はテストを動かす各プロセスでも読まれるので、最初に決めた値を引き継ぐ
 process.env.E2E_RUN ??= String(Date.now());
+// Claude の作業環境には、Playwright の版と合わないブラウザが入っていることがある。そのときはそれを使う（CI では使わない）
+const PRESET_CHROMIUM = "/opt/pw-browsers/chromium";
+const executablePath = !process.env.CI && existsSync(PRESET_CHROMIUM) ? PRESET_CHROMIUM : undefined;
 
 export default defineConfig({
   testDir: "e2e",
@@ -16,7 +20,8 @@ export default defineConfig({
   ...(shard && (shard.current === shard.total ? { testIgnore: "**/sizes.spec.ts" } : { testMatch: "**/sizes.spec.ts" })),
   timeout: 5 * 60_000,
   fullyParallel: true,
-  workers: process.env.CI ? 4 : undefined,
+  // ほとんどがブラウザの動きを待つ時間なので、CPU の数より多く同時に動かしても速くなる
+  workers: process.env.CI ? 4 : 6,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",
   use: {
@@ -26,6 +31,7 @@ export default defineConfig({
     browserName: "chromium",
     viewport: { width: 375, height: 740 },
     trace: "off",
+    launchOptions: { executablePath },
   },
   webServer: {
     command: `npx wrangler dev --port ${PORT} --ip 127.0.0.1`,

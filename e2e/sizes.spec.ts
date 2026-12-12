@@ -59,6 +59,33 @@ function measureAll(page: Page) {
 
 type Sizes = Awaited<ReturnType<typeof measureAll>>;
 
+/**
+ * 盤の中の動き（部品の出し入れ・字や様子の変化）が quiet ミリ秒止まるまで待つ（長くても max ミリ秒）。
+ * 決まった時間だけ待つより、すぐ落ち着くゲームでは早く次へ進める
+ */
+function settle(page: Page, quiet: number, max: number) {
+  return page.evaluate(
+    ([quiet, max]) =>
+      new Promise<void>((done) => {
+        const board = document.querySelector(".play-board") ?? document.body;
+        let timer = setTimeout(finish, quiet);
+        const limit = setTimeout(finish, max);
+        const observer = new MutationObserver(() => {
+          clearTimeout(timer);
+          timer = setTimeout(finish, quiet);
+        });
+        observer.observe(board, { subtree: true, childList: true, attributes: true, characterData: true });
+        function finish() {
+          observer.disconnect();
+          clearTimeout(timer);
+          clearTimeout(limit);
+          done();
+        }
+      }),
+    [quiet, max] as const,
+  );
+}
+
 /** 前と同じ場所にある部品で、大きさが変わったもの */
 function compare(before: Sizes, after: Sizes): string[] {
   const out: string[] = [];
@@ -115,7 +142,7 @@ CATEGORIES.forEach((category, c) => {
         await test.step(name, async () => {
           await startButton(page).click();
           await expect(page.locator(".play-menu").getByRole("button", { name: "ゲーム選択に戻る" })).toBeVisible();
-          await page.waitForTimeout(800); // 盤が描かれるのを待つ
+          await settle(page, 200, 800); // 盤が描かれるのを待つ
           let seed = Number(process.env.SIZES_SEED ?? 7) + i; // SIZES_SEED で押す順を変えて試せる
           const found = new Set<string>();
           for (let step = 0; step < STEPS; step++) {
@@ -126,7 +153,7 @@ CATEGORIES.forEach((category, c) => {
               const b = buttons[(seed >>> 16) % buttons.length];
               await page.mouse.click(b.x, b.y);
             }
-            await page.waitForTimeout(350);
+            await settle(page, 150, 350);
             for (const c of compare(before, await measureAll(page))) found.add(c);
           }
           for (const c of found) problems.push(`${name}：${c}`);
