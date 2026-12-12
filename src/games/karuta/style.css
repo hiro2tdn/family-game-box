@@ -1,0 +1,17 @@
+/* 絵合わせかるた（取り合い） */
+/* 読み札の欄：いつも同じ高さ（名前と結果で大きさが変わらない） */
+.karuta .kr-read {
+  width: min(100%, 340px); height: 70px; display: grid; grid-template-rows: 1fr auto; place-items: center; padding: 6px 10px;
+  border-radius: 14px; background: #fff; border: 2px solid var(--ink); box-shadow: var(--lift);
+}
+.karuta .kr-read.is-taken { border-color: var(--seat); background: color-mix(in srgb, var(--seat) 18%, #fff); }
+.karuta .kr-prompt { font-family: var(--display); font-size: 1.5rem; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.karuta .kr-sub { font-size: 0.75rem; font-weight: 700; color: var(--ink-dim); min-height: 1.3em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+/* 場の札：3列×4段。取られた札は見えなくするだけ（場所は残す） */
+.karuta .kr-field { display: grid; grid-template-columns: repeat(3, min(27cqw, 15cqh)); gap: 8px; }
+.karuta .kr-card { width: 100%; aspect-ratio: 1; padding: 0; display: grid; place-items: center; background: #fffaf0; touch-action: manipulation; }
+.karuta .kr-card svg { width: 72%; height: 72%; }
+.karuta .kr-card.is-gone { visibility: hidden; }
+.karuta .kr-card.is-taken { background: color-mix(in srgb, var(--seat) 35%, #fff); box-shadow: 0 3px 0 var(--ink), inset 0 0 0 4px var(--seat); opacity: 1; }
+.karuta .kr-card.is-lost { opacity: 0.35; }
+.karuta .kr-card.is-wrong { background: #f9d2cf; }
