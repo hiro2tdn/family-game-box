@@ -16,7 +16,7 @@ import { SeatNamesContext } from "../ui/seatNames";
 import { STAMP_ICONS } from "../ui/stamps";
 import type { MemberId } from "../../shared/room-protocol";
 import { useBrowserBack } from "../back";
-import { roomUrl } from "../family";
+import { familyKey, roomUrl } from "../family";
 import { loadColor, loadName, storeColor, storeName } from "../name";
 import { categoriesInUse, categoryOf, findGame, GAMES, gamesOf } from "../registry";
 import { mixSeed } from "../random";
@@ -994,6 +994,7 @@ export function OnlinePlay(props: Props) {
             <p className="lobby-label">
               部屋にいる人{online ? `（${roster.length}人）` : ""}
             </p>
+            <InviteButton />
           </div>
           {online ? (
             <ul className="member-list member-chips" aria-label="部屋にいる人">
@@ -1406,4 +1407,26 @@ function seatColorStyle(colors: number[] | undefined): CSSProperties | undefined
     if (isColor(c)) style[`--seat${i}`] = `var(--color${c})`;
   });
   return style as CSSProperties;
+}
+
+/**
+ * 招待：サイトのアドレスと、この部屋の合言葉を送る（受け取った人が同じ合言葉を入れれば同じ部屋に入れる）。
+ * 共有メニュー、ないブラウザ（パソコンなど）では LINE の送る画面。合言葉は文に書くだけで、アドレスには付けない
+ */
+function InviteButton() {
+  function send() {
+    const url = `${location.origin}/`;
+    const key = familyKey()?.trim();
+    const text = "ファミリーゲームボックスで遊ぼう！" + (key ? `\n合言葉は「${key}」` : "");
+    if (typeof navigator.share === "function") {
+      navigator.share({ title: "ファミリーゲームボックス", text, url }).catch(() => undefined);
+    } else {
+      window.open(`https://line.me/R/msg/text/?${encodeURIComponent(`${text}\n${url}`)}`, "_blank", "noopener");
+    }
+  }
+  return (
+    <button className="btn btn-primary btn-small invite-send" onClick={send}>
+      送る
+    </button>
+  );
 }

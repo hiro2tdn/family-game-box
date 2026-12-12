@@ -1,13 +1,13 @@
 /**
- * 家族の合言葉と家族の部屋（ブラウザ側。docs/spec/online.md の 2.9）。
- * 合言葉は一度入れたらブラウザに覚えておき、/api/* に付けて送る。
+ * 合言葉と部屋（ブラウザ側。docs/spec/online.md の 2.9）。
+ * 合言葉は一度入れたらブラウザに覚えておき、/api/* に付けて送る。同じ合言葉の人どうしが同じ部屋に入る。
  */
-import { FAMILY_ROOM, KEY_HEADER, KEY_PARAM } from "../shared/family";
+import { FAMILY_ROOM, KEY_HEADER, KEY_MIN, KEY_PARAM, normalizeKey } from "../shared/family";
 import { isRoomCode } from "../shared/room-protocol";
 
 const KEY_STORE = "kazoku-game-box:key";
 
-/** 覚えている合言葉（まだ合言葉を確かめていなければ null。合言葉なしで使えるサーバーなら ""） */
+/** 覚えている合言葉（まだ入れていなければ null） */
 export function familyKey(): string | null {
   try {
     return localStorage.getItem(KEY_STORE);
@@ -16,7 +16,7 @@ export function familyKey(): string | null {
   }
 }
 
-function rememberKey(key: string | null) {
+export function rememberKey(key: string | null) {
   try {
     if (key === null) localStorage.removeItem(KEY_STORE);
     else localStorage.setItem(KEY_STORE, key);
@@ -35,32 +35,19 @@ export function apiFetch(path: string, init: RequestInit = {}): Promise<Response
 /** WebSocket のアドレスに付ける合言葉（?key=...。ほかの項目のあとに付ける） */
 export const keyQuery = () => `${KEY_PARAM}=${encodeURIComponent(familyKey() ?? "")}`;
 
-export type KeyCheck = "ok" | "wrong" | "offline";
-
-/**
- * 合言葉を確かめる。合っていれば覚える。違えば忘れる。
- * key を省くと、覚えている合言葉（なければ合言葉なし）で確かめる
- */
-export async function checkKey(key?: string): Promise<KeyCheck> {
-  const k = key ?? familyKey() ?? "";
-  try {
-    const res = await fetch("/api/auth", { headers: { [KEY_HEADER]: encodeURIComponent(k) }, cache: "no-store" });
-    if (res.status === 401) {
-      if (key === undefined) rememberKey(null);
-      return "wrong";
-    }
-    if (!res.ok) return "offline";
-    rememberKey(k);
-    return "ok";
-  } catch {
-    return "offline";
-  }
-}
+/** 合言葉として使えるか（そろえたあとで KEY_MIN 文字以上） */
+export const keyLongEnough = (key: string) => [...normalizeKey(key)].length >= KEY_MIN;
 
 /** 画面の確認（e2e）のときだけ、テストごとに別の部屋を使えるように、アドレスの ?room=1234 の部屋に入る */
 const E2E = import.meta.env.MODE === "e2e";
 
-/** 入る部屋（いつもは家族の部屋） */
+/** 画面の確認（e2e）で ?room=1234 を付けて開いたか（そのときは合言葉を聞かずに入る） */
+export const e2eRoom = () => E2E && isRoomCode(new URLSearchParams(location.search).get("room") ?? "");
+
+/** 合言葉を入れてあるか（入れてあれば、サイトを開くとすぐ部屋に入る） */
+export const hasKey = () => keyLongEnough(familyKey() ?? "") || e2eRoom();
+
+/** 入る部屋（いつもは部屋コード 0000。合言葉ごとに別の部屋になる） */
 export function roomFromUrl(): string {
   if (!E2E) return FAMILY_ROOM;
   const code = new URLSearchParams(location.search).get("room");

@@ -4,9 +4,9 @@ Spec index: [../spec.md](../spec.md). Section numbers match the index.
 
 ## 2.4 Game flow
 
-Play is online only (no mode for taking turns on one device). Even playing alone you enter the family room and play a 2-player game against the CPU (only 2-player games have CPU; other games need 2 or more people in the room).
+Play is online only (no mode for taking turns on one device). Even playing alone you enter your room and play a 2-player game against the CPU (only 2-player games have CPU; other games need 2 or more people in the room).
 
-1. There is one room, the family room, and only people who know the family passphrase can enter (2.9 in `docs/spec/online.md`). Opening the site enters it right away (the first time on a phone, after entering the passphrase). Nobody creates a room and no room code is shown. Neither the game nor seats are decided on entering
+1. The room is decided by the passphrase: people who enter the same passphrase are in the same room (2.9 in `docs/spec/online.md`). Opening the site enters it right away (the first time on a phone, after entering the passphrase). Nobody creates a room and no room code is shown. Neither the game nor seats are decided on entering
 2. Everyone in the family enters the same way. "Send" / "Copy" in game select send the site's address (both buttons are always shown regardless of head count; in browsers without a share menu, "Send" opens LINE's send screen). Up to 4 in the room (a stalled member's slot may be handed over after 60s)
    - "Leave room" goes back to the name and passphrase screen (the remembered passphrase is kept, so opening the site again enters right away)
    - The address stays the site's address (no room code). Reloading returns to the room as the same person
