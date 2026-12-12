@@ -96,15 +96,6 @@ Spec for 2-player games (category "2-player"). Dog & Cat Shogi and Reversi are i
 - Three in a row on the big board wins. If all are decided without a line, more cells wins (equal is a draw)
 - CPU: 1 / 2–3 / 4–5 plies (fewer when the next move may go anywhere). Looks at potential lines on big and small boards; avoids moves that let the opponent play anywhere
 
-<a id="numbers"></a>
-## Number Guess Battle (`numbers`)
-
-- Hit and Blow. First both players simultaneously choose a secret number of 3 different digits 1–9 (hidden from the opponent; the opponent's chip shows "Decided" / "Thinking")
-- Once both have chosen, starting from seat 0 they take turns guessing the opponent's number. Correct digit and place counts as a "hit", correct digit only as a "blow". Your guesses and the opponent's are shown side by side as small tables (guess / hits / blows, one heading row), each always tall enough for all 12 guesses so nothing is cut off or resized. The digit slots and the guess button share one row above the 1–9 pad. The bottom bar hint stays short; the guess count shows as "n/12"
-- 3 hits is correct. Decided when both have guessed the same number of times: if only one is correct they win; if both are correct it's a draw (the second player gets the same number of chances). Neither correct after 12 each is a draw
-- Result details show both secret numbers
-- CPU: random secret number. Normal guesses randomly among numbers consistent with all answers so far; weak only remembers the last 2 answers; strong picks the candidate that leaves the fewest candidates in the worst case
-
 <a id="flags"></a>
 ## Capture the Flag (`flags`)
 
@@ -125,4 +116,3 @@ Spec for 2-player games (category "2-player"). Dog & Cat Shogi and Reversi are i
 - Screen: your character (small picture + description) on top, the last question and answer, the 5×4 characters (greyed out when ruled out; tap one to select it for a guess), the 12 question buttons (asked ones disabled with ○ / ✕), and "This one!". Chips show how many candidates each player has left
 - Result details show both characters
 - CPU: chooses at random; asks the question that splits its remaining candidates most evenly (normal with a little randomness, strong always the best split, weak any question that splits at all); guesses when one is left, when the opponent has already guessed right, or when two are left and the opponent has two or fewer (strong also gambles with three left when the opponent has one)
-

@@ -1,0 +1,13 @@
+/* ---- 金庫破り ---- */
+.sf-clues { display: flex; gap: 8px; justify-content: center; }
+.sf-clue {
+  width: min(29cqw, 112px); height: 78px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  border-radius: 12px; border: 2px solid var(--ink); background: #fff; opacity: 0.6;
+}
+.sf-clue.is-now { opacity: 1; background: #fff4b8; }
+.sf-clue.is-done { opacity: 1; background: #c9f0d8; }
+.sf-clue small { font-size: 0.72rem; color: var(--ink-dim); }
+.sf-clue span { font-weight: 700; font-size: 1.05rem; white-space: nowrap; }
+.sf-clue strong { font-family: var(--display); font-size: 1.3rem; line-height: 1.1; }
+.sf-stage { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.sf-stage svg { display: block; width: min(86cqw, 54cqh); height: auto; aspect-ratio: 240 / 250; }

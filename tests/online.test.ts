@@ -30,7 +30,6 @@ import {
   stampsFor,
 } from "../src/platform/online/sync";
 import { makeSession } from "../src/platform/session";
-import { HUMAN_NAMES } from "../src/games/tilt/engine";
 import type { Session } from "../src/platform/session";
 import { isRoomCode, randomRoomCode } from "../src/shared/room-protocol";
 import { test } from "vitest";
@@ -181,7 +180,7 @@ test("CPU を入れて3席以上：人はどの席にもなりうる。残りの
 
 test("一人で、席の数が決まっていないゲーム（CPU はゲームの中）：席は0で CPU の席はなし", () => {
   assert.deepEqual(assignSeats([0], "random", 7), [0]);
-  const session: Session = { gameId: "tilt", options: { course: "meadow" }, seed: 1, players: 1, log: [] };
+  const session: Session = { gameId: "renda", options: {}, seed: 1, players: 1, log: [] };
   assert.deepEqual(cpuSeatsOf({ session, seats: [0] }), []);
 });
 
@@ -202,16 +201,16 @@ test("名前：席の順に並べ、名前のない席・CPU の席は既定の�
 });
 
 test("名前：名前があるときだけゲームに入り、保存してあったゲームの名前も整える", () => {
-  assert.equal(makeSession("tilt", {}, 1, 3, ["", "", ""]).names, undefined);
-  assert.deepEqual(makeSession("tilt", {}, 1, 3, ["", "はなこ", ""]).names, ["", "はなこ", ""]);
-  const bad = normalizeMatch({ session: { ...makeSession("tilt", {}, 1, 2), names: [" たろう ", 5] }, seats: [0, 1] });
+  assert.equal(makeSession("renda", {}, 1, 3, ["", "", ""]).names, undefined);
+  assert.deepEqual(makeSession("renda", {}, 1, 3, ["", "はなこ", ""]).names, ["", "はなこ", ""]);
+  const bad = normalizeMatch({ session: { ...makeSession("renda", {}, 1, 2), names: [" たろう ", 5] }, seats: [0, 1] });
   assert.deepEqual(bad?.session.names, ["たろう", ""]);
-  const notArray = normalizeMatch({ session: { ...makeSession("tilt", {}, 1, 2), names: "x" }, seats: [0, 1] });
+  const notArray = normalizeMatch({ session: { ...makeSession("renda", {}, 1, 2), names: "x" }, seats: [0, 1] });
   assert.equal(notArray?.session.names, undefined);
 });
 
-test("名前：入れていない人は人の番号ごとの動物の名前（むぎおのおやつ探しの既定の名前と同じ）", () => {
-  assert.deepEqual(DEFAULT_NAMES, HUMAN_NAMES);
+test("名前：入れていない人は人の番号ごとの動物の名前", () => {
+  assert.equal(DEFAULT_NAMES[0], "豆柴");
   assert.equal(displayName(["", "はなこ"], 0), "豆柴");
   assert.equal(displayName(["", "はなこ"], 1), "はなこ");
   assert.equal(displayName([], 2), "パンダ");
@@ -219,7 +218,7 @@ test("名前：入れていない人は人の番号ごとの動物の名前（�
 });
 
 test("もう一度：参加していて部屋にいる人がみんな押したらそろう。途中で入った人や出た人は待たない", () => {
-  const m = { session: makeSession("tilt", {}, 1, 3), seats: [0, 2, -1, 1] };
+  const m = { session: makeSession("renda", {}, 1, 3), seats: [0, 2, -1, 1] };
   assert.equal(againReady(m, [0, 1, 2, 3], [0, 1]), false);
   assert.equal(againReady(m, [0, 1, 2, 3], [0, 1, 3]), true, "2番の人は途中から入ったので待たない");
   assert.equal(againReady(m, [0, 1, 2], [0, 1]), true, "3番の人は部屋を出た");
@@ -280,7 +279,7 @@ test("準備OK：今部屋にいる人がみんな押したらそろう。ゲー
   assert.equal(readyAll([0, 1, 2], [2, 1, 0]), true);
   assert.equal(readyAll([0, 2], [0, 1, 2]), true, "部屋を出た人が押していても構わない");
   assert.equal(readyAll([], []), false);
-  const l = { gameId: "tilt", options: {}, hostSeat: "random" as const };
+  const l = { gameId: "renda", options: {}, hostSeat: "random" as const };
   assert.equal(lobbyKey(l), lobbyKey({ ...l }));
   assert.notEqual(lobbyKey(l), lobbyKey({ ...l, cpus: 1 }));
   assert.notEqual(lobbyKey(l), lobbyKey({ ...l, gameId: "reversi" }));

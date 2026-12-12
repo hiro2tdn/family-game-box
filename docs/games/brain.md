@@ -97,3 +97,10 @@ ranked by the total over a fixed number of rounds. Played only by the people in 
 - Screen: time bar, score and a short result word ("そろった！" / "ざんねん"; space always kept), the 3×3 cards (selected ones yellow), and a one-line reminder of the rule
 - Auto-player (tests only): 3–9 per round
 
+<a id="safe"></a>
+## Safe Cracker (`safe`)
+
+- A safe dial (0–39). Three arithmetic clues (seeded; round 1: one + − or × step, round 2: two steps) give three numbers in order. Turn the dial so the answer is under the mark at the top and hold it there 0.8 s ("click") to move on; all three open the safe
+- Turn the dial by twisting two fingers on it (the angle of the line between them), or with one finger circling around its center
+- Seconds to open is the score (45 when timed out). Lowest total over 2 rounds wins
+- Auto-player (tests only): 12–28 seconds per round

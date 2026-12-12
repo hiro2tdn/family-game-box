@@ -40,13 +40,6 @@ ranked by the total over a fixed number of rounds. Played only by the people in 
 - Screen: time bar, the board with score, next pair, the pair after, and best chain on the right (all inside the board picture), 4 buttons below. Highest total over 2 rounds wins
 - Auto-player (tests only): 300–1600 points per round
 
-<a id="darts"></a>
-## Darts (`darts`)
-
-- Tap to stop a horizontally moving line, then a vertically moving line; the dart hits there. 10, 7, 5, 3, 1 points from the center out
-- The total of 3 throws is the score. Highest total over 2 rounds wins
-- Auto-player (tests only): 10–24 points per round
-
 <a id="daruma"></a>
 ## Red Light, Green Light (`daruma`)
 
@@ -54,13 +47,6 @@ ranked by the total over a fixed number of rounds. Played only by the people in 
 - When "it" turns around is seeded, the same for everyone. "…fell down!" appears just before it turns
 - Distance after 20 seconds is the score. Reaching the goal scores 100 + time left × 5. Highest total over 2 rounds wins
 - Auto-player (tests only): 55–125 points per round
-
-<a id="fruit"></a>
-## Fruit Catch (`fruit`)
-
-- Catch falling fruit with the basket at the bottom. Slide a finger across the screen to move the basket left and right
-- Fruit +1, chestnut burr −2. 25 seconds. Positions and order are seeded, the same for everyone (gradually faster)
-- Auto-player (tests only): 14–28 points per round
 
 <a id="runner"></a>
 ## Jump and Dodge (`runner`)
@@ -112,3 +98,43 @@ ranked by the total over a fixed number of rounds. Played only by the people in 
 - Pins on the ball's path fall, and fallen pins knock over the pin diagonally behind on the outer side (from the ball's view). Each further step of the chain needs more power (0.3, 0.55, 0.8)
 - 2 throws per frame, 3 frames; pins knocked down are the score. All pins on the first throw +5, all within two throws +2. Highest total over 2 rounds wins
 - Auto-player (tests only): 14–32 pins per round
+
+<a id="juice"></a>
+## Juice Pour (`juice`)
+
+- Hold the phone level; lowering its right side pours juice from a pitcher into a cup. The deeper the tilt, the faster it pours (nothing below 6°, full at 30°). The flow lags 0.3 s behind the tilt, so it keeps pouring briefly after straightening
+- Each round a cup (small / normal / big: fills at 48 / 34 / 24 % per second at full pour) with a line at 50–85 % (seeded). Press "Done!" (できた！) at the line. Score = distance from the line (% of the cup). Overflowing (over 100 %) ends the round at once with 40 points. 12 seconds; time out scores what is in the cup
+- Lowest total over 3 rounds wins. Tilt input (shared, `src/platform/sensor.ts`): `useTilt` reads the phone's tilt sensor (`deviceorientation` beta/gamma, in degrees; flat on a table is 0/0). iPhone asks permission when "Ready"/"Start" is pressed in game select (the module's `prepare` = `askSensor`). Without a sensor (PC etc.) dragging a finger on the play area counts as tilting in that direction (drag right = pour)
+- Auto-player (tests only): 0–8 points per round, sometimes 40
+
+<a id="carry"></a>
+## Steady Carry (`carry`)
+
+- A tower of blocks stands on a tray (side view). Lowering the phone's right side makes the tower lean right, the left side left (full at 18°); once leaning, it leans further by itself, so keep correcting. Gusts of wind (arrows; seeded, getting stronger) push it. A block is added every 6 seconds (3 → 7), making it fall more easily. A meter under the tray shows the lean
+- The tower falls when the lean reaches the end of the meter. Seconds before falling (max 30) is the score. Highest total over 2 rounds wins
+- Tilt input (shared, `src/platform/sensor.ts`): `useTilt` reads the phone's tilt sensor (`deviceorientation` beta/gamma, in degrees; flat on a table is 0/0). iPhone asks permission when "Ready"/"Start" is pressed in game select (the module's `prepare` = `askSensor`). Without a sensor (PC etc.) dragging a finger on the play area counts as tilting in that direction
+- Auto-player (tests only): 8–30 seconds per round
+
+<a id="angle"></a>
+## Exact Angle (`angle`)
+
+- Raise the top edge of the phone to match the target angle: flat on a table is 0°, upright is 90° (only beta; raising the top edge does not rotate the screen). A protractor shows the target band (±3°, green) and the current angle (needle), with "Target" and "Now" numbers above
+- Staying inside the band for 1 second clears it. Seconds taken is the score (15 when timed out). Targets are 15–75° in steps of 5 (seeded); in the 3rd round the target swings ±12° around 30–60° (5 s period), so you follow it
+- Lowest total over 3 rounds wins. Tilt input (shared, `src/platform/sensor.ts`): `useTilt` reads the phone's tilt sensor (`deviceorientation` beta/gamma, in degrees; flat on a table is 0/0). iPhone asks permission when "Ready"/"Start" is pressed in game select (the module's `prepare` = `askSensor`). Without a sensor (PC etc.) dragging a finger on the play area counts as tilting in that direction (drag up = raise)
+- Auto-player (tests only): 1.5–5.5 seconds per round
+
+<a id="iraira"></a>
+## Narrow Path (`iraira`)
+
+- Tilt the phone to move a dot along a winding path (seeded, 7 corners) from the start at the bottom to the goal at the top. The dot moves in the tilt direction at a speed set by the tilt (no momentum; still under 2°, full at 15°)
+- Leaving the path ("Zap!") sends the dot back to the last corner passed and freezes it for 0.6 s. The path narrows each round. Seconds to the goal is the score (40 when timed out). Lowest total over 3 rounds wins
+- Tilt input (shared, `src/platform/sensor.ts`): `useTilt` reads the phone's tilt sensor (`deviceorientation` beta/gamma, in degrees; flat on a table is 0/0). iPhone asks permission when "Ready"/"Start" is pressed in game select (the module's `prepare` = `askSensor`). Without a sensor (PC etc.) dragging a finger on the play area counts as tilting in that direction
+- Auto-player (tests only): 9–25 seconds per round
+
+<a id="twister"></a>
+## Finger Twister (`twister`)
+
+- With the phone flat on a table, circles (numbered) appear one at a time at seeded places (never overlapping). Press each new one within 3 seconds (a ring shows the time) and keep every pressed circle held. The next appears 0.4 s after a press
+- Lifting a finger, sliding it far off its circle, or not pressing in time ends the round. Circles held (max 10) is the score. Highest total over 2 rounds wins
+- Multi-touch with pointer events (`touch-action: none`, long-press menu suppressed so iPhone gestures do not interfere)
+- Auto-player (tests only): 4–9 per round

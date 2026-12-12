@@ -1,0 +1,9 @@
+/* ---- そーっと運ぶ ---- */
+.cr-stage { touch-action: none; user-select: none; -webkit-user-select: none; }
+.cr-stage svg { display: block; width: min(88cqw, 60cqh); height: auto; aspect-ratio: 1 / 1; }
+/* かたむきの目もり：真ん中が安全、両はしで倒れる */
+.cr-meter {
+  position: relative; width: min(76cqw, 280px); height: 16px; border-radius: 8px; border: 2px solid var(--ink);
+  background: linear-gradient(90deg, var(--alert), #f4c93c 25%, #5cc98a 42%, #5cc98a 58%, #f4c93c 75%, var(--alert));
+}
+.cr-meter-mark { position: absolute; top: -6px; width: 6px; height: 24px; margin-left: -3px; border-radius: 3px; background: var(--ink); }

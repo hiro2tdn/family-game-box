@@ -4,7 +4,7 @@
  */
 import assert from "node:assert/strict";
 import * as inuneko from "../src/games/inuneko/engine";
-import * as tilt from "../src/games/tilt/engine";
+import { rules as stopwatch } from "../src/games/stopwatch/rules";
 import { makeSession, replay, tryAppend, type LogEntry, type Session } from "../src/platform/session";
 import type { AnyGameModule } from "../src/platform/types";
 import { test } from "vitest";
@@ -16,12 +16,8 @@ const inunekoGame = {
   getResult: (s: ReturnType<typeof inuneko.createInitialState>) => (s.result ? { winner: s.result.winner, reason: s.result.reason } : null),
 } as unknown as AnyGameModule;
 
-const tiltGame = {
-  createInitialState: tilt.createInitialState,
-  applyAction: tilt.applyAction,
-  getTurn: () => -1,
-  getResult: tilt.getResult,
-} as unknown as AnyGameModule;
+/** みんなで同時にチャレンジするゲーム（番がない） */
+const watchGame = stopwatch as unknown as AnyGameModule;
 
 /** 足せるはずの操作を順に足す */
 function play(game: AnyGameModule, session: Session, entries: LogEntry[]): Session {
@@ -49,8 +45,8 @@ test("降参：2人なら相手の勝ち。3人以上なら降参した人以外
   // 自分の番でなくても降参できる
   const notMyTurn = play(inunekoGame, makeSession("inuneko", { first: "dog" }, 1), [{ kind: "resign", player: 1 }]);
   assert.equal(replay(inunekoGame, notMyTurn).result?.winner, 0);
-  const three = play(tiltGame, makeSession("tilt", { course: "meadow" }, 1, 3), [{ kind: "resign", player: 1 }]);
-  assert.deepEqual(replay(tiltGame, three).result, { winner: null, winners: [0, 2], reason: "降参" });
+  const three = play(watchGame, makeSession("stopwatch", {}, 1, 3), [{ kind: "resign", player: 1 }]);
+  assert.deepEqual(replay(watchGame, three).result, { winner: null, winners: [0, 2], reason: "降参" });
 });
 
 test("勝負がついたあとの操作・降参は足さない（遅れて届いた操作で、結果の画面が出し直しにならない）", () => {
@@ -59,16 +55,13 @@ test("勝負がついたあとの操作・降参は足さない（遅れて届�
   const after = tryAppend(inunekoGame, resigned, { kind: "action", player: 1, action: { type: "move", from: [1, 1], to: [2, 1] } });
   assert.ok(!after.ok);
   assert.ok(!tryAppend(inunekoGame, resigned, { kind: "resign", player: 1 }).ok);
-  // ころころレース：誰かがゴールしたあとに届いた、ほかの人の場所の知らせ・ゴール
-  let race = makeSession("tilt", { course: "meadow" }, 1, 2);
-  race = play(tiltGame, race, [
-    { kind: "action", player: 0, action: { type: "ready" } },
-    { kind: "action", player: 1, action: { type: "ready" } },
-    { kind: "action", player: 0, action: { type: "goal", ms: 60000 } },
-  ]);
-  assert.equal(replay(tiltGame, race).result?.winner, 0);
-  assert.ok(!tryAppend(tiltGame, race, { kind: "action", player: 1, action: { type: "pos", x: 0.5, y: 0.5 } }).ok);
-  assert.ok(!tryAppend(tiltGame, race, { kind: "action", player: 1, action: { type: "goal", ms: 60100 } }).ok);
+  // みんなで同時に遊ぶゲーム：決まったあとに届いた、ほかの人の点
+  const score = (player: number, value: number): LogEntry => ({ kind: "action", player, action: { type: "score", value } });
+  let race = makeSession("stopwatch", {}, 1, 2);
+  race = play(watchGame, race, [score(0, 1), score(1, 2), score(0, 1), score(1, 2), score(0, 1), score(1, 2)]);
+  assert.equal(replay(watchGame, race).result?.winner, 0);
+  assert.ok(!tryAppend(watchGame, race, score(1, 0)).ok);
+  assert.ok(!tryAppend(watchGame, race, { kind: "resign", player: 1 }).ok);
 });
 
 test("おかしな形の操作は足さない", () => {

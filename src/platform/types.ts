@@ -114,7 +114,7 @@ export interface GameModule<S = unknown, A = unknown, O = unknown> {
   getActors?(state: S): number[];
   /**
    * 鳴らさない手（任意）。true を返した手は、履歴に足しても「コツ」の音を鳴らさない
-   * （例：ころころレースのボールの位置の知らせ。何度も送るので）
+   * （例：何度も送る、位置の知らせ）
    */
   quietAction?(action: A): boolean;
   /** 終了判定（未終了なら null） */
@@ -125,7 +125,7 @@ export interface GameModule<S = unknown, A = unknown, O = unknown> {
   OptionsEditor?: ComponentType<OptionsEditorProps<O>>;
   /**
    * ゲーム選択の「準備OK」（一人なら「始める」）を押したときに呼ぶ（任意）。ボタンを押したときにしかできないこと
-   * （例：ころころレースの傾きセンサーの許可）をここでしておく。ゲームの画面には「準備OK」や「スタート」のボタンを置かない
+   * （例：傾けて遊ぶゲーム（ジュースつぎなど）の傾きセンサーの許可。src/platform/sensor.ts の askSensor）をここでしておく。ゲームの画面には「準備OK」や「スタート」のボタンを置かない
    */
   prepare?(): void | Promise<unknown>;
 }
