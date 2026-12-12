@@ -32,7 +32,7 @@ export function Play({ seed, onDone }: ChallengePlayProps) {
       <p className="kit-sub">
         {score.current} こ　ヒント：{q.kind}
       </p>
-      <div className="quiz-prompt" style={{ letterSpacing: "0.2em", color: miss ? "var(--alert)" : undefined }}>
+      <div className="quiz-prompt" style={{ fontSize: "2rem", letterSpacing: "0.2em", color: miss ? "var(--alert)" : undefined }}>
         {[...q.word].map((_c, k) => (
           <span key={k} style={{ display: "inline-block", minWidth: "1.4em", borderBottom: "3px solid #26324f" }}>
             {typed[k] ?? " "}
@@ -41,7 +41,7 @@ export function Play({ seed, onDone }: ChallengePlayProps) {
       </div>
       <div className="quiz-choices">
         {q.letters.map((c, k) => (
-          <button key={`${i}-${k}`} type="button" className="kit-btn quiz-choice" disabled={used.includes(k) || left <= 0} onClick={() => tap(k)}>
+          <button key={`${i}-${k}`} type="button" className="kit-btn quiz-choice" style={{ width: "min(76px, (100cqw - 32px) / 5)", minWidth: 0, minHeight: 72, fontSize: "1.9rem" /* 5文字でも1段に並ぶ */ }} disabled={used.includes(k) || left <= 0} onClick={() => tap(k)}>
             {c}
           </button>
         ))}

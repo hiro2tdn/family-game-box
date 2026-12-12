@@ -63,7 +63,7 @@ export function Play({ seed, onDone }: ChallengePlayProps) {
     setPhase("open");
   };
   const W = 100;
-  const x = (s: number) => 18 + s * 32;
+  const x = (s: number) => 17 + s * 33;
   const faceUp = () => phase === "show" || phase === "open";
   // 答えのあとの印：当てるカードは緑、まちがって選んだカードは赤
   const mark = (k: number) => (phase !== "open" ? null : k === game.target ? "#3a9a5c" : k === picked ? "#d4463c" : null);
@@ -75,7 +75,7 @@ export function Play({ seed, onDone }: ChallengePlayProps) {
       <p className="kit-lead sh-ask">
         {phase === "show" ? "絵を覚えてね" : phase === "mix" ? "まぜています…" : phase === "pick" ? <><strong>{targetName}</strong>はどれ？</> : correct ? "当たり！" : `ざんねん（${targetName}は緑のカード）`}
       </p>
-      <svg viewBox={`0 0 ${W} 60`} style={{ width: "92cqw", maxHeight: "50cqh" }}>
+      <svg viewBox={`0 0 ${W} 58`} style={{ width: "96cqw", maxHeight: "55cqh" }}>
         {Array.from({ length: CARDS }, (_, k) => {
           const pic = PICTURES[game.pics[k]];
           const m = mark(k);
@@ -88,11 +88,11 @@ export function Play({ seed, onDone }: ChallengePlayProps) {
               role="button"
               aria-label={faceUp() ? pic.name : `カード ${spot[k] + 1}`}
             >
-              <rect x="-13" y="8" width="26" height="40" rx="3" fill={faceUp() ? "#fffdf6" : "#3f7fc8"} stroke={m ?? "#26324f"} strokeWidth={m ? 2.2 : 1.2} />
+              <rect x="-15" y="6" width="30" height="46" rx="3.5" fill={faceUp() ? "#fffdf6" : "#3f7fc8"} stroke={m ?? "#26324f"} strokeWidth={m ? 2.2 : 1.2} />
               {faceUp() ? (
-                <g transform="translate(-11 17) scale(0.22)">{pic.art}</g>
+                <g transform="translate(-13 16) scale(0.26)">{pic.art}</g>
               ) : (
-                <path d="M-9 13 h18 v30 h-18z M0 20 L6 28 L0 36 L-6 28z" fill="none" stroke="#cfe2f7" strokeWidth="1.2" />
+                <path d="M-11 11 h22 v36 h-22z M0 19 L7 29 L0 39 L-7 29z" fill="none" stroke="#cfe2f7" strokeWidth="1.2" />
               )}
             </g>
           );

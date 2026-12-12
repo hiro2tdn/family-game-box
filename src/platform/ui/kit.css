@@ -93,6 +93,11 @@ button.pcard.can { cursor: pointer; box-shadow: 0 0 0 3px #f1c40f, 0 4px 8px rgb
 .pcard-hand { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px; padding-top: 10px; }
 .pcard-hand.is-tight .pcard { margin-left: -12px; }
 .pcard-hand.is-tight .pcard:first-child { margin-left: 0; }
+/* 画面の幅に合わせた手札（CardRow で small を渡さないとき）：1段に --per-row 枚が並ぶ幅（上限 64px。背の低い画面では高さでも抑える） */
+.pcard-hand.is-fluid { --pcw: clamp(38px, min((100cqw - (var(--per-row) - 1) * 4px) / var(--per-row), 11cqh), 64px); }
+.pcard-hand.is-fluid .pcard { width: var(--pcw); height: calc(var(--pcw) * 1.44); border-radius: calc(var(--pcw) * 0.17); }
+.pcard-hand.is-fluid .pcard-rank { font-size: calc(var(--pcw) * 0.45); }
+.pcard-hand.is-fluid .pcard-mark { font-size: calc(var(--pcw) * 0.33); margin-top: calc(var(--pcw) * 0.07); }
 
 /* 同時にえらぶゲーム（RoundsBoard） */
 .rd-picks { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }

@@ -70,6 +70,7 @@ export function CardRow({
   small,
   hidden,
   isJoker,
+  most: planned = 0,
 }: {
   ids: readonly number[];
   cardOf: (id: number) => PlayCard;
@@ -80,19 +81,29 @@ export function CardRow({
   /** 裏向きで出す */
   hidden?: boolean;
   isJoker?: (id: number) => boolean;
+  /** 手札が増えるゲーム用：はじめからこの枚数まで入る大きさにする（増えてもカードが小さくならないように） */
+  most?: number;
 }) {
-  const [most, setMost] = useState(ids.length);
+  const [most, setMost] = useState(Math.max(ids.length, planned));
   if (ids.length > most) setMost(ids.length);
   const many = Math.max(most, ids.length);
+  // small を渡さないときは、画面の幅に合わせて大きく：6枚以上は2段に分けて、1段に並ぶ枚数で幅を決める
+  // （大きくなりすぎないように上限あり。もっと多いときは小さいカードを少し重ねる）
+  const tight = many > 16;
+  const fluid = small === undefined && !tight;
+  const perRow = many <= 5 ? 5 : Math.ceil(many / 2);
   return (
     // 枚数が多いときは小さく、もっと多いときは少し重ねる（375px の幅に2〜3段で収まるように）
-    <div className={"pcard-hand" + (many > 16 ? " is-tight" : "")}>
+    <div
+      className={"pcard-hand" + (tight ? " is-tight" : "") + (fluid ? " is-fluid" : "")}
+      style={fluid ? ({ "--per-row": perRow } as React.CSSProperties) : undefined}
+    >
       {ids.map((id, i) => (
         <PlayingCard
           key={`${id}-${i}`}
           card={hidden || isJoker?.(id) ? null : cardOf(id)}
           joker={!hidden && isJoker?.(id)}
-          small={small ?? many > 6}
+          small={small ?? tight}
           can={can?.(id)}
           picked={picked?.includes(id)}
           onClick={onPick ? () => onPick(id) : undefined}

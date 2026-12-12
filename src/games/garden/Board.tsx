@@ -54,7 +54,7 @@ export function Board(props: BoardProps<GardenState, GardenAction>) {
         <GridBoard
           cols={G.cols}
           rows={G.rows}
-          fit="40cqh"
+          fit="50cqh"
           className="garden-mine"
           cell={(i) => ({
             can: myTurn && tile !== null && s.gardens[me][i] === -1,

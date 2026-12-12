@@ -66,6 +66,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
         </button>
       )}
       <CardRow
+        small // 場のカードを引き取ると手札がとても増えるので、はじめから小さいカード
         ids={mine}
         cardOf={card}
         can={() => myTurn && !state.claim}

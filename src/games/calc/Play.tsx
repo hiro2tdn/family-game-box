@@ -13,7 +13,7 @@ export function Play({ seed, onDone }: ChallengePlayProps) {
     <>
       <TimeBar left={left} total={TIME} />
       <p className="kit-sub">{score.current} 点</p>
-      <p className={"kit-big" + (flash ? ` calc-${flash}` : "")} style={{ color: flash === "ng" ? "var(--alert)" : undefined }}>
+      <p className={"kit-big" + (flash ? ` calc-${flash}` : "")} style={{ color: flash === "ng" ? "var(--alert)" : undefined, fontSize: "clamp(2.6rem, min(14cqw, 9cqh), 3.6rem)" }}>
         {q.text} ＝ ？
       </p>
       <div className="kit-row">
@@ -22,7 +22,7 @@ export function Play({ seed, onDone }: ChallengePlayProps) {
             key={c}
             type="button"
             className="kit-btn is-big"
-            style={{ width: "min(100px, 30cqw)", paddingInline: 0 }} // 答えの桁が変わっても、ボタンの大きさは同じ
+            style={{ width: "min(110px, 30cqw)", minHeight: "clamp(60px, 15cqh, 96px)", fontSize: "1.7rem", paddingInline: 0 }} // 答えの桁が変わっても、ボタンの大きさは同じ
             disabled={left <= 0}
             onClick={() => {
               const ok = c === q.answer;

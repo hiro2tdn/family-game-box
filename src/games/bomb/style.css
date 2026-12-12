@@ -1,7 +1,7 @@
 /* ---- ガマンの爆弾ボタン ---- */
 .bomb .bm-log { height: 3em; display: flex; align-items: center; justify-content: center; }
 .bomb .bm-log.is-boom { color: var(--alert); font-size: 1rem; }
-.bm-art { width: min(44cqw, 26cqh); height: min(44cqw, 26cqh); }
+.bm-art { width: min(54cqw, 28cqh); height: min(54cqw, 28cqh); }
 .bm-spark { animation: bm-flicker 0.4s infinite alternate; }
 @keyframes bm-flicker { to { opacity: 0.55; } }
 @media (prefers-reduced-motion: reduce) { .bm-spark { animation: none; } }
@@ -11,9 +11,9 @@
 .bm-dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--ink); background: #fff; }
 .bm-dot.is-on { background: var(--alert); }
 .bm-buttons { display: flex; gap: 14px; align-items: center; justify-content: center; }
-.bm-pass { width: 110px; height: 60px; font-size: 1.1rem; }
+.bm-pass { width: 120px; height: 60px; font-size: 1.2rem; }
 .bm-press {
-  width: min(32cqw, 18cqh); aspect-ratio: 1 / 1; border-radius: 50%; border: 4px solid var(--ink);
+  width: min(38cqw, 20cqh); aspect-ratio: 1 / 1; border-radius: 50%; border: 4px solid var(--ink);
   background: radial-gradient(circle at 35% 30%, #ff9b8f, var(--alert)); color: #fff;
   font-family: var(--display); font-size: 1.1rem; box-shadow: 0 6px 0 #8f2a22; touch-action: manipulation;
 }

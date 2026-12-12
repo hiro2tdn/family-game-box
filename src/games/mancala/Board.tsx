@@ -18,7 +18,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
       <p className="kit-msg" aria-live="polite">
         {last ? `${playerLabels[last.seat]}がまきました${last.captured ? `。${last.captured}個取った！` : ""}${last.again ? "。倉に入ったのでもう1回！" : ""}` : "たねは 上の行 → 下の行 → また上 と進みます"}
       </p>
-      <div className="mc-ring">
+      <div className="mc-ring" style={{ "--rows": state.players } as React.CSSProperties}>
         {Array.from({ length: state.players }, (_, seat) => (
           <div key={seat} className={`mc-row seat-c${seat}` + (turn === seat ? " is-turn" : "")}>
             <span className="mc-name">{playerLabels[seat]}</span>

@@ -3,7 +3,7 @@ import { cardOf } from "../../platform/kit/cards";
 import type { BoardProps } from "../../platform/types";
 import { GameFrame, turnFrame } from "../../platform/ui/GameFrame";
 import { CardRow, PlayingCard } from "../../platform/ui/PlayingCard";
-import { isMeld, type RummyAction, type RummyState } from "./rules";
+import { HAND, isMeld, type RummyAction, type RummyState } from "./rules";
 
 export function Board(props: BoardProps<RummyState, RummyAction>) {
   const s = props.state;
@@ -42,7 +42,7 @@ export function Board(props: BoardProps<RummyState, RummyAction>) {
         </div>
       </div>
       {me !== null && (
-        <CardRow ids={hand} cardOf={(id) => cardOf(id)} can={() => play} picked={picked} onPick={(id) => setSel(picked.includes(id) ? picked.filter((x) => x !== id) : [...picked, id])} />
+        <CardRow most={HAND + 1} ids={hand} cardOf={(id) => cardOf(id)} can={() => play} picked={picked} onPick={(id) => setSel(picked.includes(id) ? picked.filter((x) => x !== id) : [...picked, id])} />
       )}
       {play && (
         <div className="kit-row">
