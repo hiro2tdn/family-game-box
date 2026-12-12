@@ -2,6 +2,7 @@ import { defineGame } from "../../platform/types";
 import { applyAction, createInitialState, getResult, HUMAN_NAMES } from "./engine";
 import { Board } from "./Board";
 import { OptionsEditor } from "./OptionsEditor";
+import { askSensor } from "./sensor";
 import type { TiltAction, TiltOptions, TiltState } from "./types";
 
 export const tilt = defineGame<TiltState, TiltAction, TiltOptions>({
@@ -31,4 +32,6 @@ export const tilt = defineGame<TiltState, TiltAction, TiltOptions>({
   getResult,
   Board,
   OptionsEditor,
+  // ゲーム選択の「準備OK」を押したときに、傾きセンサーの許可を聞く（iPhone はボタンを押したときにしか聞けない）
+  prepare: askSensor,
 });

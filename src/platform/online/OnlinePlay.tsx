@@ -883,6 +883,8 @@ export function OnlinePlay(props: Props) {
     const readyCount = roster.filter(isReady).length;
     const start = () => {
       if (!fits || !online) return;
+      // ボタンを押したときにしかできない準備（センサーの許可など）。ゲームの画面では準備のボタンを押さない
+      void lobbyGame.prepare?.();
       if (count <= 1) {
         startMatch(lobbyGame, lobby.options, lobby.cpus, lobby.cpuLevel);
         return;

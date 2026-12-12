@@ -70,12 +70,12 @@ A race where you hold the phone level with the ground and tilt it to roll a ball
 - Bounces off the forest (beyond the grass band) at 40% speed
 - Each frame is split into small substeps (so a fast ball doesn't skip over posts)
 - Without a tilt sensor (PC etc.): dragging a finger on the screen tilts in that direction (full at 70px). Arrow keys also work
-- On iPhone the sensor needs permission, asked when pressing "Ready". Can also be requested later with "Turn sensor on"
+- On iPhone the sensor needs permission (only askable on a button press). It is asked when pressing "Ready" (alone: "Start") in game select (`prepare` of the game module). Can also be requested later with "Turn sensor on"
 - Defined by `stepBall` in `engine.ts` and the numbers above it
 
 ## 6. Flow
 
-1. Everyone first presses "Ready" (sensor permission is asked then). Others' status (OK/…) is visible
+1. No "Ready" button on the game screen (everyone already pressed it in game select). Each screen sends `ready` by itself when it opens ("Waiting for everyone…" until all screens are open). Others' status (OK/…) is visible
 2. When all are ready, each screen counts down 3, 2, 1 ("Hold your phone level"). At GO you can roll. Lap and time are shown at the top
 3. Ball positions are sent to everyone about every 0.35s; others' balls are shown moving smoothly
 4. After 3 laps, "goal" is sent. The first goal entered in the history wins (order of arrival at the host). Once decided, all balls stop
@@ -107,7 +107,7 @@ A race where you hold the phone level with the ground and tilt it to roll a ball
 
 ## 9. Screen
 
-- Above the field (2+ players): other players' chips (ball color, name; "OK"/"準備中" before the start, then the lap or "ゴール"). Under the field: your area with the current status ("Ready 2/3", "Get set…", "Lap 2/3 12.3s", "Goal! 52.3s", "X finished") and the course name. The result appears in the same frame
+- Above the field (2+ players): other players' chips (ball color, name; "OK"/"準備中" before the start, then the lap or "ゴール"). Under the field: your area with the current status ("Ready 2/3" (alone "Starting soon"), "Get set…", "Lap 2/3 12.3s", "Goal! 52.3s", "X finished") and the course name. The result appears in the same frame
 - Middle: the course (fits the screen: full width, height matched to the screen)
   - Outermost is forest (dark green with round trees). A grass band around the road (bright green with a grass pattern). The road is light with a brown edge and casts a shadow, with a dotted centerline
   - The start/finish line is a black-and-white checker. Mugio waits beside it (off the road, on the roomier side, inside the course)

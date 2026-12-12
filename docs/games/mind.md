@@ -68,10 +68,10 @@ Played only by the people in the room, 2–4 (no CPU). A game's "Auto-player (te
 
 - Cooperative: everyone is one team. Humans only, 2–4 people in the room (no CPU; no `seats`, `minPlayers: 2`; `cpuAction` is for tests). No resigning
 - 5 rounds. Each round cards 1–100 are dealt (seeded): cards per person by round — 2 players 2, 3, 4, 5, 6; 3 players 2, 3, 3, 4, 4; 4 players 1, 2, 2, 3, 3. Only your own hand is shown
-- Before each round everyone presses "Ready" (`getActors`: those not ready). Then there are no turns: anyone may play their lowest card at any time (`getActors`: everyone with cards). No talking or signals — only timing
+- No "Ready" button (everyone already pressed it in game select). At the start of each round every screen counts down 3, 2, 1 (on that screen only; not when opened mid-round), then there are no turns: anyone may play their lowest card at any time (`getActors`: everyone with cards). No talking or signals — only timing
 - If anyone holds a card lower than the one just played, it's a miss: those lower cards are shown in the message and discarded
 - Played cards count as "good". After 5 rounds, the team clears (everyone wins, `winners`) with at least 80% of all cards good; otherwise nobody wins. Details show good/miss totals and each round
-- Screen: round, good and miss counts, the last event (who played what, or who held which lower cards), the card on the table (large), your hand (lowest highlighted) and one big button ("Ready" / "Play N")
+- Screen: round, good and miss counts, the last event (who played what, or who held which lower cards), the card on the table (large), your hand (lowest highlighted) and one big button ("3…" during the countdown / "Play N")
 
 <a id="amida"></a>
 ## Ladder Lottery (`amida`)

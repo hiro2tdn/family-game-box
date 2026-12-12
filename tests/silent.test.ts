@@ -7,11 +7,10 @@ const play = (s: SilentState, a: Parameters<typeof rules.applyAction>[1], p: num
   return r.state;
 };
 const started = () => {
-  let s = rules.createInitialState({}, 3, 2, ["A", "B"]) as SilentState;
+  const s = rules.createInitialState({}, 3, 2, ["A", "B"]) as SilentState;
   expect(rules.getActors!(s)).toEqual([0, 1]);
-  expect(rules.applyAction(s, { type: "play", card: s.hands[0][0] }, 0).ok).toBe(false); // みんなの準備OK の前は出せない
-  s = play(s, { type: "ready" }, 0);
-  return play(s, { type: "ready" }, 1);
+  expect(s.phase).toBe("play"); // 「準備OK」はない（ゲームの前にみんな押している）
+  return s;
 };
 
 test("一番小さいカードだけ出せる。小さい順なら成功", () => {
@@ -32,15 +31,10 @@ test("出したカードより小さいカードを持っていた人がいた�
   expect(t.last?.lost).toEqual([{ seat: 0, cards: [10] }]);
 });
 
-test("全部出したら次のラウンド（また準備OK）。5ラウンドで終わり、8割でクリア", () => {
+test("全部出したら次のラウンド。5ラウンドで終わり、8割でクリア", () => {
   let s = started();
   expect(s.hands[0].length).toBe(DEAL[2][0]);
   for (let k = 0; k < 1000 && s.phase !== "over"; k++) {
-    if (s.phase === "ready") {
-      s = play(s, { type: "ready" }, 0);
-      s = play(s, { type: "ready" }, 1);
-      continue;
-    }
     // いつも、みんなの中で一番小さいカードを持っている人が出す
     const p = s.hands[0].length && (!s.hands[1].length || s.hands[0][0] < s.hands[1][0]) ? 0 : 1;
     s = play(s, { type: "play", card: s.hands[p][0] }, p);

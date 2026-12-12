@@ -12,7 +12,7 @@ export interface ChallengePlayProps {
 
 /**
  * 「みんなで同時にチャレンジ」型のゲームの共通の画面。
- * ラウンドの始め →「スタート」→ 3・2・1 → 中身（Play）→ 点を送る → みんなを待つ、をくり返す。
+ * ラウンドの始め → 3・2・1（ボタンは押さない。ゲームの前にみんな「準備OK」を押しているので）→ 中身（Play）→ 点を送る → みんなを待つ、をくり返す。
  * それまでのラウンドの点は表で見られる（今のラウンドの点は、みんなが終わるまで見せない）
  */
 export function makeChallengeBoard(spec: ChallengeSpec, Play: ComponentType<ChallengePlayProps>) {
@@ -23,10 +23,13 @@ export function makeChallengeBoard(spec: ChallengeSpec, Play: ComponentType<Chal
     const actors = row ? row.map((x, p) => (x === null ? p : -1)).filter((p) => p >= 0) : [];
     const mine = myPlayer !== null && row ? row[myPlayer] : null;
     const canPlay = !disabled && myPlayer !== null && row !== null && mine === null;
-    const [phase, setPhase] = useState<"ready" | "count" | "play">("ready");
+    const [phase, setPhase] = useState<"count" | "play">("count");
     const [count, setCount] = useState(3);
-    // ラウンドが変わったら、始めの画面に戻す
-    useEffect(() => setPhase("ready"), [state.round]);
+    // ラウンドが変わったら、またカウントダウンから
+    useEffect(() => {
+      setCount(3);
+      setPhase("count");
+    }, [state.round]);
     useEffect(() => {
       if (phase !== "count") return;
       if (count <= 0) {
@@ -49,32 +52,21 @@ export function makeChallengeBoard(spec: ChallengeSpec, Play: ComponentType<Chal
         scores={totals.map(fmt)}
         unit={spec.unit}
         notes={row ? row.map((x) => (x !== null ? "終わった" : undefined)) : undefined}
-        hint={phase === "play" ? "チャレンジ中！" : "スタートを押してね"}
+        hint={phase === "play" ? "チャレンジ中！" : "もうすぐスタート"}
         canResign={!disabled && !over}
         onResign={() => myPlayer !== null && onResign(myPlayer)}
       >
         {canPlay && phase === "play" ? (
           <Play key={state.round} seed={roundSeed(state)} round={state.round} onDone={(v) => onAction({ type: "score", value: v })} />
-        ) : canPlay && phase === "count" ? (
-          <p className="kit-countdown" aria-live="assertive">
-            {count > 0 ? count : "スタート！"}
-          </p>
         ) : canPlay ? (
           <div className="kit-panel kit-center">
             <p className="kit-sub">
               ラウンド {state.round + 1} / {state.rounds}
             </p>
             <p className="kit-lead">{spec.howToPlay[0]}</p>
-            <button
-              type="button"
-              className="kit-btn is-primary is-big"
-              onClick={() => {
-                setCount(3);
-                setPhase("count");
-              }}
-            >
-              スタート
-            </button>
+            <p className="kit-countdown" aria-live="assertive">
+              {count > 0 ? count : "GO!"}
+            </p>
           </div>
         ) : (
           <div className="kit-panel kit-center">
