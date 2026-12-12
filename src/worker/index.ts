@@ -62,7 +62,7 @@ export default {
   },
 } satisfies ExportedHandler<Env>;
 
-const WRONG_KEY = "合言葉が変わりました。トップに戻って、新しい合言葉を入れてください";
+const WRONG_KEY = "合言葉が変わりました。「もう一度」を押して、新しい合言葉を入れてください";
 
 /**
  * 合言葉が違うとき。WebSocket は、つないでから理由を送って閉じる

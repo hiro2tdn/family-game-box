@@ -112,7 +112,6 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 
 /* ---- トップ：合言葉・家族の部屋 ---- */
 .top-block { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 18px; margin-bottom: 16px; border-radius: 20px; background: var(--surface); border: 3px solid var(--ink); box-shadow: 0 5px 0 var(--ink); }
-.top-members { font-weight: 700; color: var(--ink); }
 .key-label { margin: 4px 0 -4px; font-weight: 700; font-size: 0.95rem; }
 /* 合言葉が違うときの知らせ（出ていなくても1行ぶんの場所を取っておく） */
 .key-error { min-height: 1.5em; font-size: 0.9rem; }
@@ -361,7 +360,7 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 .play-menu { flex: none; min-height: 40px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 0.9rem; }
 .play-menu .btn-text { padding: 6px 0; white-space: nowrap; }
 /* 戻るボタン（どの画面でも左下に1つ）と、右に部屋コードなど */
-.play-menu:has(.menu-back) { justify-content: space-between; }
+.play-menu:has(.menu-back), .play-menu:has(.menu-back-space) { justify-content: space-between; }
 .play-menu .menu-back { padding: 6px 8px 6px 0; font-weight: 700; color: var(--p1-ink); text-decoration: none; }
 .play-menu .menu-back:disabled { opacity: 0.4; }
 /* 進むボタン（「次へ」「始める」）は右に大きく */

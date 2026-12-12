@@ -32,19 +32,16 @@ test("名前と合言葉を入れるとゲーム選択に入れて、次から�
   await input.fill("むぎお");
   await enter.click();
   await expect(page.getByRole("button", { name: "次へ", exact: true })).toBeEnabled({ timeout: 30_000 });
-  await expect(page.getByText(/部屋にいる人/)).toBeVisible();
+  await expect(page.getByText(/参加者/)).toBeVisible();
   await expect(page.getByLabel("名前", { exact: true })).toHaveValue("はなこ");
 
   // 読み込み直しても、合言葉は聞かれない
   await page.reload();
   await expect(page.getByRole("button", { name: "次へ", exact: true })).toBeEnabled({ timeout: 30_000 });
 
-  // 部屋を出ると、トップに家族の部屋と「部屋に入る」が出る
-  await page.locator(".play-menu .menu-back").click();
-  await page.locator(".play-menu").getByRole("button", { name: "はい", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "部屋", exact: true })).toBeVisible();
-  await expect(page.getByRole("button", { name: "部屋に入る", exact: true })).toBeVisible();
-  await expectFitsWidth(page, "トップ");
-  if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT + "/top.png" });
+  // 部屋を出るボタンはない（ゲームの一覧が最初の画面）
+  await expect(page.locator(".play-menu .menu-back")).toHaveCount(0);
+  await expectFitsWidth(page, "ゲームの一覧");
+  if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT + "/list.png" });
   expect(errors).toEqual([]);
 });

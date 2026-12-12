@@ -157,7 +157,7 @@ export class Room {
           await this.save(room);
           return reject(
             "full",
-            `この部屋はもう${MAX_MEMBERS}人そろっています。接続が切れたままの人がいれば、1分ほどで入れるようになります`,
+            `もう${MAX_MEMBERS}人そろっています。接続が切れたままの人がいれば、1分ほどで入れるようになります`,
           );
         }
         this.dropMember(room, member, now);
