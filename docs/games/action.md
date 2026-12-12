@@ -70,10 +70,13 @@ ranked by the total over a fixed number of rounds. Played only by the people in 
 <a id="karuta"></a>
 ## Picture Karuta (`karuta`)
 
-- Tap the picture matching the name shown at the top ("dog" etc.) among the pictures. 4 at first, 6 later
-- Correct +1, wrong −1 (either way, next question). 30 seconds. Questions are seeded, the same for everyone
+- Everyone fights over the same field of cards (not a challenge: one shared game state; `rules.ts` with `defineRules`, screen `Board.tsx`). 12 picture cards are laid out (3 columns × 4 rows, seeded). 10 of them are read in a seeded order; 2 are never read
+- Each read shows a name at the top ("dog" etc.). Tap that picture's card. The fastest correct tap takes the card. A wrong card is "お手つき": no card this read. Most cards after 10 reads wins
+- Fairness: each phone measures its own time from showing the name to the tap (ms) and sends it with the tap (`{ type: "tap", card, ms }`). The read is decided when everyone has sent a tap or a pass, by the smallest time among correct taps (a tie is broken by the seed). Network delay only delays the decision, not the winner
+- A phone sends a pass when 8 seconds pass, or as soon as someone else's correct tap has a smaller time than its own elapsed time (it can no longer win), so a read ends right after it is taken
+- Nobody correct: the card leaves the field ("流れ"). Taken cards disappear (the space stays). After each read everyone sees for 1.6 s who took it, the time and who made お手つき; the taken card shows in the taker's color. The game starts with the shared 3, 2, 1
 - Pictures are the shared small pictures (`src/platform/ui/Pictures.tsx`)
-- Auto-player (tests only): 10–20 per round
+- Auto-player (tests only): mostly correct taps of 0.6–3 seconds, sometimes a wrong card or a pass
 
 <a id="tower"></a>
 ## Stacking Tower (`tower`)
