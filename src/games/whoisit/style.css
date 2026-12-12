@@ -1,0 +1,17 @@
+/* ---- だれでしょう？ ---- */
+.whoisit .kit-body { justify-content: flex-start; gap: 6px; }
+.wi-mine { display: flex; align-items: center; gap: 8px; width: min(100%, 330px); overflow: hidden; white-space: nowrap; padding: 3px 12px 3px 4px; border-radius: 12px; background: #fff; border: 2px dashed var(--ink-dim); font-size: 0.8rem; }
+.wi-mine-art { width: 32px; height: 32px; flex: none; }
+.wi-cast { width: 100%; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; }
+.wi-who { aspect-ratio: 1; justify-self: center; width: min(100%, 11cqh); padding: 2px; border: 2px solid var(--ink); border-radius: 10px; background: #fff; cursor: pointer; }
+.wi-who:disabled { cursor: default; }
+.wi-who.is-gone { opacity: 0.18; filter: grayscale(1); }
+.wi-who.is-selected { background: #ffe08a; box-shadow: inset 0 0 0 3px var(--alert); }
+.wi-who.is-answer { background: #c9f0d2; box-shadow: inset 0 0 0 3px #2f9e55; opacity: 1; filter: none; }
+.wi-who svg { display: block; }
+.wi-questions { width: 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+.wi-questions.is-hidden { visibility: hidden; }
+.wi-q { position: relative; min-width: 0; min-height: 34px; padding: 2px 4px; font-size: 0.82rem; white-space: nowrap; display: flex; align-items: center; justify-content: center; gap: 3px; }
+.wi-dot { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--ink); flex: none; }
+.wi-ans { position: absolute; top: 1px; right: 4px; font-size: 0.7rem; font-weight: 700; color: var(--alert); }
+.wi-go { align-self: center; min-width: 9em; }

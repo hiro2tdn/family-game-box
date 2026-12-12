@@ -24,6 +24,7 @@ Each game's rules, pieces and screen are specified in its own spec. Most 2–4 p
 | Ultimate Tic-Tac-Toe | `ultimate` | [games/duo.md#ultimate](duo.md#ultimate) |
 | Number Guess Battle | `numbers` | [games/duo.md#numbers](duo.md#numbers) |
 | Capture the Flag | `flags` | [games/duo.md#flags](duo.md#flags) |
+| Who Is It? | `whoisit` | [games/duo.md#whoisit](duo.md#whoisit) |
 | Balloon Pump | `renda` | [games/action.md#renda](action.md#renda) |
 | Exactly 10 Seconds | `stopwatch` | [games/action.md#stopwatch](action.md#stopwatch) |
 | Whack-a-Mole | `mole` | [games/action.md#mole](action.md#mole) |
@@ -34,7 +35,6 @@ Each game's rules, pieces and screen are specified in its own spec. Most 2–4 p
 | Thumbs Up Call | `yubisuma` | [games/mind.md#yubisuma](mind.md#yubisuma) |
 | Treasure Cave | `cave` | [games/mind.md#cave](mind.md#cave) |
 | Hold-Out Bomb | `bomb` | [games/mind.md#bomb](mind.md#bomb) |
-| Guess the Middle | `average` | [games/mind.md#average](mind.md#average) |
 | Rock-Paper-Scissors Cards | `rpscards` | [games/mind.md#rpscards](mind.md#rpscards) |
 | Candy Piles | `nim` | [games/board.md#nim](board.md#nim) |
 | Keep Rolling | `pig` | [games/dice.md#pig](dice.md#pig) |
@@ -119,11 +119,11 @@ Game code lives in `src/games/<id>/`. Shared tools for 2–4 player games: [../s
   - `connect`: drop pieces to line up 4
   - `cards`: play a card matching color or number to empty your hand
   - `yacht`: make combinations with 5 dice for points
-- 2-player games ([duo.md](duo.md); category "2-player", which also holds `inuneko` and `reversi`. `seats: 2`, `usesNames`, CPU. Shared settings `duoRules()` and CPU search `searchBest` in `src/platform/kit/duo.ts`. If the board has an orientation, seat 1 sees it rotated 180°): `kabuse`, `hasami`, `checkers`, `mill`, `jungle`, `hex`, `chess`, `wolf`, `ultimate`, `numbers`, `flags`
+- 2-player games ([duo.md](duo.md); category "2-player", which also holds `inuneko` and `reversi`. `seats: 2`, `usesNames`, CPU. Shared settings `duoRules()` and CPU search `searchBest` in `src/platform/kit/duo.ts`. If the board has an orientation, seat 1 sees it rotated 180°): `kabuse`, `hasami`, `checkers`, `mill`, `jungle`, `hex`, `chess`, `wolf`, `ultimate`, `numbers`, `flags`, `whoisit`
 - 2–4 player games by category (spec in `docs/games/<category>.md`. Games dull with 2 use 3–4 seats: `partyRules(3)`, `partyBase(…, 3)`; pick-at-once games `minSeats: 3`):
   - Speed/action ([action.md](action.md)): `renda`, `stopwatch`, `mole`, `hayaoshi`, `darts`, `daruma`, `fruit`, `runner`, `breakout`, `karuta`, `tower`, `rhythm`, `kingyo`, `bowling`
   - Brain/memory ([brain.md](brain.md)): `order`, `calc`, `stroop`, `simon`, `shell`, `maze`, `lights`, `code`, `slide`, `balance`, `robot`
-  - Mind games ([mind.md](mind.md)): `yubisuma`, `cave`, `bomb`, `average`, `rpscards`, `trust`, `bingo`, `balloonrace`, `workers`, `amida`
+  - Mind games ([mind.md](mind.md)): `yubisuma`, `cave`, `bomb`, `rpscards`, `trust`, `bingo`, `balloonrace`, `workers`, `amida`
   - Board/territory ([board.md](board.md)): `nim`, `mancala`, `snake`, `surround`, `mines`, `neighbors`, `halma`, `pushout`, `gems`, `battleship`, `walls`, `quarto`, `ice`, `artillery`, `vector`, `domino`, `chain`, `corners`, `garden`, `thief` (3–4 seats; one hidden thief against the police)
   - Dice/luck ([dice.md](dice.md)): `pig`, `dicewar`, `stock`, `kuzushi`, `usodice`, `dicegrid`
   - Words/drawing ([words.md](words.md); words in `src/platform/kit/words.ts`): `anagram`, `wordsearch`, `hangman`, `fukuwarai`, `fakeartist` (a fake-artist-style drawing game; humans only, 3–4, no CPU), `shiritori`, `wordwolf` (humans only, 3–4, no CPU)
