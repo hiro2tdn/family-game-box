@@ -1,21 +1,20 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { TimeBar, useTimeLimit, type ChallengePlayProps } from "../../platform/ui/ChallengeBoard";
 import {
-  cellsOf,
   clearCells,
   COLS,
   dropped,
   emptyGrid,
   fall,
   fallInterval,
+  colorsOf,
   fits,
   groupsToPop,
   lock,
-  pairsOf,
   popPoints,
   resolveAll,
-  rotate,
   ROWS,
+  SPAWN_X,
   settle,
   shift,
   spawn,
@@ -28,7 +27,7 @@ import "./style.css";
 const S = 10;
 const BW = COLS * S;
 const BH = ROWS * S;
-const SIDE = 26;
+const SIDE = 22;
 const W = BW + SIDE;
 const H = BH;
 /** 消えるまでの間（秒） */
@@ -52,9 +51,9 @@ interface Game {
 }
 
 export function Play({ seed, onDone }: ChallengePlayProps) {
-  const pairs = useMemo(() => pairsOf(seed), [seed]);
+  const colors = useMemo(() => colorsOf(seed), [seed]);
   const [, setTick] = useState(0);
-  const g = useRef<Game>({ grid: emptyGrid(), piece: spawn(pairs[0]), next: 1, fallT: 0, popping: [], popT: 0, chain: 0, score: 0, best: 0, shown: null, over: false });
+  const g = useRef<Game>({ grid: emptyGrid(), piece: spawn(colors[0]), next: 1, fallT: 0, popping: [], popT: 0, chain: 0, score: 0, best: 0, shown: null, over: false });
   const sent = useRef(false);
   const finish = (score: number) => {
     if (sent.current) return;
@@ -74,9 +73,9 @@ export function Play({ seed, onDone }: ChallengePlayProps) {
   const finishRef = useRef(finish);
   finishRef.current = finish;
 
-  // 次の組を出す（出せなければおしまい）
+  // 次のドロップを出す（出せなければおしまい）
   const nextPiece = (s: Game) => {
-    const p = spawn(pairs[s.next % pairs.length]);
+    const p = spawn(colors[s.next % colors.length]);
     s.next++;
     s.chain = 0;
     s.fallT = 0;
@@ -137,13 +136,13 @@ export function Play({ seed, onDone }: ChallengePlayProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const control = (kind: "left" | "right" | "rotate" | "drop") => {
+  const control = (kind: "left" | "right" | "drop") => {
     const s = g.current;
     if (s.over || !s.piece) return;
     const p = s.piece;
     if (kind === "drop") land(s, dropped(s.grid, p));
     else {
-      const q = kind === "rotate" ? rotate(s.grid, p) : shift(s.grid, p, kind === "left" ? -1 : 1);
+      const q = shift(s.grid, p, kind === "left" ? -1 : 1);
       if (q) s.piece = q;
     }
     setTick((n) => n + 1);
@@ -151,7 +150,7 @@ export function Play({ seed, onDone }: ChallengePlayProps) {
   // パソコンでは矢印キーでも動かせる
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      const k = ({ ArrowLeft: "left", ArrowRight: "right", ArrowUp: "rotate", ArrowDown: "drop", " ": "drop" } as const)[e.key as "ArrowLeft"];
+      const k = ({ ArrowLeft: "left", ArrowRight: "right", ArrowDown: "drop", " ": "drop" } as const)[e.key as "ArrowLeft"];
       if (!k) return;
       e.preventDefault();
       control(k);
@@ -165,8 +164,7 @@ export function Play({ seed, onDone }: ChallengePlayProps) {
   const popping = new Set(s.popping);
   const blink = s.popping.length > 0 && Math.floor(s.popT * 12) % 2 === 0;
   const ghost = s.piece ? dropped(s.grid, s.piece) : null;
-  const nextPair = pairs[s.next % pairs.length];
-  const after = pairs[(s.next + 1) % pairs.length];
+  const upcoming = [0, 1, 2].map((k) => colors[(s.next + k) % colors.length]);
   const showChain = s.shown && s.shown.chain >= 2 && elapsed.current - s.shown.t < 1.4 ? s.shown.chain : 0;
   return (
     <>
@@ -177,11 +175,10 @@ export function Play({ seed, onDone }: ChallengePlayProps) {
           <line key={i} x1={(i + 1) * S} x2={(i + 1) * S} y1="0" y2={BH} stroke="rgba(255,255,255,0.06)" strokeWidth="0.4" />
         ))}
         {/* 出てくるところ（ここがうまると、おしまい） */}
-        <rect x={2 * S + 1} y="1" width={S - 2} height={S - 2} rx="1.5" fill="none" stroke="rgba(224,71,61,0.55)" strokeWidth="0.6" strokeDasharray="1.5 1" />
-        {ghost &&
-          cellsOf(ghost).map(([x, y], k) => (y >= 0 ? <circle key={`g${k}`} cx={x * S + S / 2} cy={y * S + S / 2} r={S * 0.2} fill={FILL[ghost.colors[k]]} opacity="0.45" /> : null))}
+        <rect x={SPAWN_X * S + 1} y="1" width={S - 2} height={S - 2} rx="1.5" fill="none" stroke="rgba(224,71,61,0.55)" strokeWidth="0.6" strokeDasharray="1.5 1" />
+        {ghost && <rect x={ghost.x * S + S * 0.3} y={ghost.y * S + S * 0.3} width={S * 0.4} height={S * 0.4} rx="0.8" fill={FILL[ghost.color]} opacity="0.45" />}
         {s.grid.map((c, i) => (c < 0 || (popping.has(i) && blink) ? null : <Drop key={i} x={i % COLS} y={Math.floor(i / COLS)} color={c} pop={popping.has(i)} />))}
-        {s.piece && cellsOf(s.piece).map(([x, y], k) => (y >= 0 ? <Drop key={`p${k}`} x={x} y={y} color={s.piece!.colors[k]} /> : null))}
+        {s.piece && <Drop x={s.piece.x} y={s.piece.y} color={s.piece.color} />}
         {showChain > 0 && (
           <text x={BW / 2} y={BH * 0.4} textAnchor="middle" className="rs-chain">
             {showChain}連鎖！
@@ -195,25 +192,20 @@ export function Play({ seed, onDone }: ChallengePlayProps) {
         {/* 右の欄：点・次・その次・一番の連鎖 */}
         <g transform={`translate(${BW + 3} 0)`}>
           <text x={SIDE / 2 - 1.5} y="7" textAnchor="middle" className="rs-label">点</text>
-          <text x={SIDE / 2 - 1.5} y="16" textAnchor="middle" className="rs-num">{s.score}</text>
+          <text x={SIDE / 2 - 1.5} y="16" textAnchor="middle" className="rs-num" style={s.score >= 10000 ? { fontSize: "5.5px" } : undefined}>{s.score}</text>
           <text x={SIDE / 2 - 1.5} y="30" textAnchor="middle" className="rs-label">次</text>
-          <rect x="3" y="33" width={SIDE - 9} height={S * 2 + 4} rx="2" fill="#eef2f8" />
-          <Drop x={0} y={0} color={nextPair[1]} ox={SIDE / 2 - 1.5 - S / 2} oy={35} />
-          <Drop x={0} y={1} color={nextPair[0]} ox={SIDE / 2 - 1.5 - S / 2} oy={35} />
-          <rect x="6" y="61" width={SIDE - 15} height={S * 1.3 + 3} rx="2" fill="#eef2f8" />
-          <Drop x={0} y={0} color={after[1]} ox={SIDE / 2 - 1.5 - S * 0.3} oy={62} scale={0.6} />
-          <Drop x={0} y={1} color={after[0]} ox={SIDE / 2 - 1.5 - S * 0.3} oy={62} scale={0.6} />
-          <text x={SIDE / 2 - 1.5} y="92" textAnchor="middle" className="rs-label">一番の</text>
-          <text x={SIDE / 2 - 1.5} y="99" textAnchor="middle" className="rs-label">連鎖</text>
-          <text x={SIDE / 2 - 1.5} y="109" textAnchor="middle" className="rs-num">{s.best}</text>
+          <rect x="3" y="33" width={SIDE - 9} height={S * 2.6 + 4} rx="2" fill="#eef2f8" />
+          <Drop x={0} y={0} color={upcoming[0]} ox={SIDE / 2 - 1.5 - S / 2} oy={35} />
+          <Drop x={0} y={0} color={upcoming[1]} ox={SIDE / 2 - 1.5 - S * 0.3} oy={35 + S + 1} scale={0.6} />
+          <Drop x={0} y={0} color={upcoming[2]} ox={SIDE / 2 - 1.5 - S * 0.3} oy={35 + S * 1.6 + 2} scale={0.6} />
+          <text x={SIDE / 2 - 1.5} y="77" textAnchor="middle" className="rs-label">一番の</text>
+          <text x={SIDE / 2 - 1.5} y="84" textAnchor="middle" className="rs-label">連鎖</text>
+          <text x={SIDE / 2 - 1.5} y="94" textAnchor="middle" className="rs-num">{s.best}</text>
         </g>
       </svg>
       <div className="rs-pad">
         <button type="button" className="kit-btn" aria-label="左へ" onPointerDown={() => control("left")}>
           ◀
-        </button>
-        <button type="button" className="kit-btn" onPointerDown={() => control("rotate")}>
-          回す
         </button>
         <button type="button" className="kit-btn" aria-label="右へ" onPointerDown={() => control("right")}>
           ▶
@@ -234,8 +226,8 @@ function Drop({ x, y, color, pop = false, ox = 0, oy = 0, scale = 1 }: { x: numb
   const m = r * 0.38;
   return (
     <g transform={`translate(${cx} ${cy})`}>
-      <circle r={r} fill={FILL[color]} stroke={pop ? "#fff" : DARK[color]} strokeWidth={pop ? 1 : 0.6} />
-      <ellipse cx={-r * 0.35} cy={-r * 0.4} rx={r * 0.28} ry={r * 0.18} fill="#fff" opacity="0.55" />
+      <rect x={-r} y={-r} width={r * 2} height={r * 2} rx={r * 0.45} fill={FILL[color]} stroke={pop ? "#fff" : DARK[color]} strokeWidth={pop ? 1 : 0.6} />
+      <rect x={-r * 0.7} y={-r * 0.78} width={r * 0.7} height={r * 0.22} rx={r * 0.11} fill="#fff" opacity="0.55" />
       {color === 0 && <circle r={m} fill="#fff" opacity="0.85" />}
       {color === 1 && <path d={`M0 ${-m * 1.2} L${m * 1.1} ${m * 0.8} L${-m * 1.1} ${m * 0.8}Z`} fill="#fff" opacity="0.85" />}
       {color === 2 && <rect x={-m} y={-m} width={m * 2} height={m * 2} fill="#fff" opacity="0.85" />}

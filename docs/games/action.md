@@ -34,11 +34,11 @@ ranked by the total over a fixed number of rounds. Played only by the people in 
 <a id="rensa"></a>
 ## Chain Drop (`rensa`)
 
-- A falling-block matching game (original drops; 6 columns × 12 rows). Pairs of drops (4 colors, each with its own white mark) fall from the 3rd column. "◀" / "▶" move, "Rotate" turns clockwise (kicks off walls; in a 1-wide gap it swaps top and bottom), "▼" drops at once. Arrow keys work on a computer. A faint mark shows where the pair will land
-- Pieces fall one row every 0.8s, gradually faster (down to 0.35s). After landing, floating drops fall
-- 4 or more of the same color connected vertically/horizontally pop: popped count × 10 × chain multiplier. When drops fall after a pop and form another group, it's a chain: 1 chain ×1, 2 chains ×4, 3 ×8, 4 ×16 (×2^n). "N chains!" is shown for 2+
-- 120 seconds. If the spawn cell is filled when the next pair should appear, the round ends there. When time runs out mid-chain, the rest of the chain is counted. Pair order is seeded, the same for everyone (the first 2 pairs use only 3 colors)
-- Screen: time bar, the board with score, next pair, the pair after, and best chain on the right (all inside the board picture), 4 buttons below. Highest total over 2 rounds wins
+- A falling-drop matching game (original drops: rounded squares; 7 columns × 10 rows). Single drops (4 colors, each with its own white mark) fall one at a time from the middle column. "◀" / "▶" move, "▼" drops at once (no rotating). Arrow keys work on a computer. A faint mark shows where the drop will land
+- Drops fall one row every 0.6s, gradually faster (down to 0.25s). After landing, floating drops fall
+- 3 or more of the same color connected vertically/horizontally pop: popped count × 10 × chain number. When drops fall after a pop and form another group, it's a chain: 1 chain ×1, 2 chains ×2, 3 ×3 (×n). "N chains!" is shown for 2+
+- 120 seconds. If the spawn cell (top of the middle column) is filled when the next drop should appear, the round ends there. When time runs out mid-chain, the rest of the chain is counted. Color order is seeded, the same for everyone (the first 4 drops use only 3 colors)
+- Screen: time bar, the board with score, the next 3 drops and best chain on the right (all inside the board picture), 3 buttons below. Highest total over 2 rounds wins
 - Auto-player (tests only): 300–1600 points per round
 
 <a id="daruma"></a>
