@@ -157,3 +157,22 @@ export function useTimeLimit(time: number, onEnd: () => void, running = true): n
   }, [t, time]);
   return time - t;
 }
+
+/** 1コマごとに onFrame(前のコマからの秒) を呼ぶ（running の間だけ）。onFrame は毎回新しくてよい */
+export function useFrame(onFrame: (dt: number) => void, running = true) {
+  const fn = useRef(onFrame);
+  fn.current = onFrame;
+  useEffect(() => {
+    if (!running) return;
+    let last = performance.now();
+    let id = 0;
+    const tick = (now: number) => {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      fn.current(dt);
+      id = requestAnimationFrame(tick);
+    };
+    id = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(id);
+  }, [running]);
+}

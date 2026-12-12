@@ -53,7 +53,7 @@ for (const id of ids) {
       if (g.seats !== 2) throw new Error("2人用のゲームは seats: 2");
     } else {
       if (g.seats !== undefined) throw new Error("2人用でないゲームに seats（CPU の入る席）がある");
-      if (g.minPlayers < 2 && id !== "tilt") throw new Error(`一人では遊べないので minPlayers は2以上：${g.minPlayers}`);
+      if (g.minPlayers < 2) throw new Error(`一人では遊べないので minPlayers は2以上：${g.minPlayers}`);
     }
   });
   if (g.category === "duo") {

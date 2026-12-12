@@ -1,0 +1,7 @@
+/* ---- 指ツイスター ---- */
+.tw-count { margin: 0; font-weight: 700; }
+.tw-count strong { display: inline-block; width: 2ch; text-align: right; font-family: var(--display); font-size: 1.5rem; }
+.tw-stage {
+  display: block; height: min(72cqh, 130cqw); width: auto; aspect-ratio: 300 / 400; touch-action: none;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}

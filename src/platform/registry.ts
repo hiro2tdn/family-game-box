@@ -1,11 +1,9 @@
 import { boxes } from "../games/boxes";
-import { cards } from "../games/cards";
 import { connect } from "../games/connect";
 import { inuneko } from "../games/inuneko";
 import { pairs } from "../games/pairs";
 import { paint } from "../games/paint";
 import { reversi } from "../games/reversi";
-import { tilt } from "../games/tilt";
 import { yacht } from "../games/yacht";
 import { renda } from "../games/renda";
 import { stopwatch } from "../games/stopwatch";
@@ -21,7 +19,6 @@ import { rpscards } from "../games/rpscards";
 import { nim } from "../games/nim";
 import { pig } from "../games/pig";
 import { mancala } from "../games/mancala";
-import { bomb } from "../games/bomb";
 import { gofish } from "../games/gofish";
 import { tricks } from "../games/tricks";
 import { sevens } from "../games/sevens";
@@ -40,9 +37,7 @@ import { battleship } from "../games/battleship";
 import { walls } from "../games/walls";
 import { dicewar } from "../games/dicewar";
 import { rensa } from "../games/rensa";
-import { darts } from "../games/darts";
 import { daruma } from "../games/daruma";
-import { fruit } from "../games/fruit";
 import { runner } from "../games/runner";
 import { breakout } from "../games/breakout";
 import { karuta } from "../games/karuta";
@@ -89,7 +84,6 @@ import { hex } from "../games/hex";
 import { chess } from "../games/chess";
 import { wolf } from "../games/wolf";
 import { ultimate } from "../games/ultimate";
-import { numbers } from "../games/numbers";
 import { flags } from "../games/flags";
 import { fakeartist } from "../games/fakeartist";
 import { kuzushi } from "../games/kuzushi";
@@ -98,17 +92,23 @@ import { dicegrid } from "../games/dicegrid";
 import { cakecut } from "../games/cakecut";
 import { thief } from "../games/thief";
 import { shiritori } from "../games/shiritori";
+import { juice } from "../games/juice";
+import { carry } from "../games/carry";
+import { angle } from "../games/angle";
+import { iraira } from "../games/iraira";
+import { twister } from "../games/twister";
+import { safe } from "../games/safe";
 import { CATEGORIES, type AnyGameModule, type GameCategory } from "./types";
 
 /** ゲーム一覧。新しいゲームはここに1行足すだけで追加できる。 */
-const ALL: AnyGameModule[] = [inuneko, reversi, tilt, boxes, pairs, paint, connect, cards, yacht,
+const ALL: AnyGameModule[] = [inuneko, reversi, boxes, pairs, paint, connect, yacht,
   // 2人で対戦するゲーム
-  kabuse, hasami, checkers, mill, jungle, hex, chess, wolf, ultimate, numbers, flags, whoisit,
+  kabuse, hasami, checkers, mill, jungle, hex, chess, wolf, ultimate, flags, whoisit,
   // 2〜4人で遊ぶゲーム（種類ごとに分けて出る）
-  renda, stopwatch, mole, order, calc, stroop, simon, yubisuma, cave, bomb, rpscards, nim, pig, mancala,
+  renda, stopwatch, mole, order, calc, stroop, simon, yubisuma, cave, rpscards, nim, pig, mancala,
   gofish, tricks, sevens, climb, cardgolf, sumcapture, cheat,
   snake, surround, mines, neighbors, halma, pushout, gems, battleship, walls, dicewar,
-  rensa, darts, daruma, fruit, runner, breakout, karuta, shell, maze, lights,
+  rensa, daruma, runner, breakout, karuta, shell, maze, lights,
   quarto, ice, artillery, vector, domino,
   trust, bingo, code, anagram, wordsearch, hangman, fukuwarai,
   tower, slide, rhythm, kingyo, balance, trio,
@@ -117,6 +117,8 @@ const ALL: AnyGameModule[] = [inuneko, reversi, tilt, boxes, pairs, paint, conne
   bowling, robot, rummy, garden,
   fakeartist, wordwolf,
   kuzushi, usodice, dicegrid, cakecut, thief, shiritori,
+  // スマホならではの操作（傾ける・何本もの指）
+  juice, carry, angle, iraira, twister, safe,
 ];
 
 /**

@@ -1,0 +1,4 @@
+/* ---- ジュースつぎ ---- */
+.jc-stage { touch-action: none; user-select: none; -webkit-user-select: none; }
+.jc-stage svg { display: block; width: min(88cqw, 58cqh); height: auto; aspect-ratio: 260 / 250; }
+.jc-done { width: min(70cqw, 260px); }
