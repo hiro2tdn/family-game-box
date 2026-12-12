@@ -2,17 +2,30 @@
 
 Spec for the 2–4 player "mind games" category. Rooms, connection and screen flow: [../spec.md](../spec.md); shared tools for building games: [../spec/module.md](../spec/module.md) 2.1.1. All rules are checked automatically by `tests/games.test.ts`.
 
-All games here use the "everyone picks at once" style (`roundsRules`): each round everyone picks one thing simultaneously, and points are decided once all have picked.
+Most games here use the "everyone picks at once" style (`roundsRules`): each round everyone picks one thing simultaneously, and points are decided once all have picked.
 Others' picks are hidden until everyone has picked. The previous round's result (who picked what, how many points) is shown at the top.
 Playable by 1–4 people in the room with 2–4 seats (missing seats and those chosen in game select are CPU). However, Guess the Middle, Unique Number, Share or Steal?, Job Picking, Balloon Race and Ladder Lottery have 3–4 seats since with 2 there's no mind game (`minSeats: 3`, `partyRules(3)`; with 2 people one CPU joins).
 
-<a id="rps"></a>
-## Rock-Paper-Scissors Battle (`rps`)
+<a id="yubisuma"></a>
+## Thumbs Up Call (`yubisuma`)
 
-- Pick rock, scissors or paper. If exactly 2 kinds appear, everyone with the winning hand gets 1 point. All 3 kinds, or all the same, is a tie
-- 7 rounds; most points wins
-- Hand pictures are original SVG
-- CPU: mostly random; plays the previous round's winning hand about 30% of the time
+- Not `roundsRules`, but the same "everyone at once" feel (own rules with `getActors`; hidden until everyone has shown). The classic "Isse-no!" finger game
+- Everyone has 2 hands. Each round everyone simultaneously chooses how many thumbs to raise (0 up to the number of hands they still have). The caller (rotating one seat each round) also calls the total number of raised thumbs (0 to the sum of everyone's remaining hands)
+- If the total equals the call, the caller lowers one hand (can raise one fewer thumb from then on)
+- Whoever lowers both hands wins. To keep the number of calls equal, the game ends only at the end of a cycle (when everyone has called the same number of times); everyone who lowered both hands in that cycle wins. After 15 cycles with no one done, ranking is by hands lowered
+- Screen: the previous round's thumbs for each seat (hand pictures; lowered hands dashed), the caller marked; below, the thumb count buttons, the call buttons (shown only to the caller; space always kept) and "Isse-no!"
+- CPU: random thumbs; as caller, calls its own thumbs plus about half of the others' hands
+
+<a id="cave"></a>
+## Treasure Cave (`cave`)
+
+- Not `roundsRules`: only players still in the cave decide (own rules with `getActors`; hidden until all have decided)
+- Deck: gem cards 1–13 and 3 kinds of danger (snake, rockfall, bats) × 3, shuffled per expedition (seeded). 4 expeditions
+- Each step a card is turned. Gems are split evenly among players in the cave; the remainder stays on the path. A danger is harmless the first time; when the same danger appears a second time, everyone in the cave drops all gems they carry and the expedition ends
+- After each card, everyone in the cave chooses at once "Go on" or "Go home". Those going home bank what they carry plus the path gems split evenly among them (remainder stays). When everyone has gone home (or the deck runs out, banking everything) the expedition ends
+- Most banked gems after 4 expeditions wins
+- Screen: an event line, the turned cards as a fixed 8-column path (empty slots for cards not yet turned), players in the cave / gems on the path / gems you carry, then "Go on" and "Go home"
+- CPU: goes home more often the more it carries and the more cards of an already-seen danger remain
 
 <a id="average"></a>
 ## Guess the Middle (`average`)
