@@ -3,6 +3,7 @@ import { applyAction, countStones, createInitialState, flipsFor, legalMoves } fr
 import type { ReversiAction, ReversiState, Stone } from "../src/games/reversi/types";
 import { cpuAction, internals } from "../src/games/reversi/cpu";
 import { seededRandom } from "../src/platform/random";
+import { CPU_LEVELS } from "../src/platform/types";
 import { test } from "vitest";
 
 /** 盤面を文字列で指定してテスト用の状態を作る。x が席0（黒）、o が席1（白）、. が空き */
@@ -157,12 +158,13 @@ test("最後まで打つと必ず終局し、石の数は合う", () => {
 });
 
 test("CPU：いつも置けるマスを選び、CPU どうしで最後まで打てる。同じシードなら同じ手", () => {
-  for (let game = 0; game < 3; game++) {
+  // 強さごとに1局ずつ（強いを何局も打つと、それだけで時間切れに近くなるため）
+  for (const level of CPU_LEVELS) {
     let s = createInitialState();
     let n = 0;
     while (!s.result) {
-      const a = cpuAction(s, s.turn, game * 1000 + n);
-      assert.deepEqual(a, cpuAction(s, s.turn, game * 1000 + n));
+      const a = cpuAction(s, s.turn, level * 1000 + n, level);
+      assert.deepEqual(a, cpuAction(s, s.turn, level * 1000 + n, level));
       const r = applyAction(s, a, s.turn);
       if (!r.ok) throw new Error(r.reason);
       s = r.state;
