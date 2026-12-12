@@ -87,3 +87,13 @@ ranked by the total over a fixed number of rounds. Playable by 1–4 people in t
 - The robot executes commands one at a time and stops if it hits a wall or the edge. It collects stars it passes. One run per puzzle
 - 3 puzzles; stars collected are the score. Puzzles are seeded, the same for everyone (stars are placed on a model path, so all can always be collected)
 - CPU: 3–8 per round
+
+<a id="trio"></a>
+## Trio Cards (`trio`)
+
+- 27 cards: every combination of shape (circle, triangle, square), color (red, blue, green) and count (1–3), drawn as original pictures
+- 9 cards are shown. Pick 3 where shape, color and count are each "all the same" or "all different". A right trio +1 and the next 9 cards appear; a wrong one −1 (selection clears, same cards stay). 60 seconds. Highest total over 2 rounds wins
+- Each set of 9 is seeded (the same for everyone) and has 1–2 trios
+- Screen: time bar, score and a short result word ("そろった！" / "ざんねん"; space always kept), the 3×3 cards (selected ones yellow), and a one-line reminder of the rule
+- CPU: 3–9 per round
+

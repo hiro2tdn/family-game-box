@@ -4,7 +4,7 @@ Spec for the 2–4 player "mind games" category. Rooms, connection and screen fl
 
 Most games here use the "everyone picks at once" style (`roundsRules`): each round everyone picks one thing simultaneously, and points are decided once all have picked.
 Others' picks are hidden until everyone has picked. The previous round's result (who picked what, how many points) is shown at the top.
-Playable by 1–4 people in the room with 2–4 seats (missing seats and those chosen in game select are CPU). However, Share or Steal?, Job Picking, Balloon Race and Ladder Lottery have 3–4 seats since with 2 there's no mind game (`minSeats: 3`, `partyRules(3)`; with 2 people one CPU joins).
+Playable by 1–4 people in the room with 2–4 seats (missing seats and those chosen in game select are CPU). However, Share or Steal?, Balloon Race and Ladder Lottery have 3–4 seats since with 2 there's no mind game (`minSeats: 3`, `partyRules(3)`; with 2 people one CPU joins).
 
 <a id="yubisuma"></a>
 ## Thumbs Up Call (`yubisuma`)
@@ -70,14 +70,6 @@ Playable by 1–4 people in the room with 2–4 seats (missing seats and those c
 - Each other player at the same altitude reduces your progress by 1 (not below 0)
 - Distance (km) is the score. 7 rounds; most points wins
 - CPU: tends to pick middle
-
-<a id="workers"></a>
-## Job Picking (`workers`)
-
-- Everyone picks at once among 4 jobs (field, fishing, wood chopping, shop). Each round a reward of 2–7 points is added to each (seeded)
-- Players picking the same job split its reward (rounded down). Rewards of jobs nobody picked carry over to the next round
-- 7 rounds; most points wins
-- CPU: picks high-reward jobs with some spread
 
 <a id="amida"></a>
 ## Ladder Lottery (`amida`)

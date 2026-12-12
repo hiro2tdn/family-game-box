@@ -70,7 +70,7 @@ import { balance } from "../games/balance";
 import { draft } from "../games/draft";
 import { stock } from "../games/stock";
 import { balloonrace } from "../games/balloonrace";
-import { workers } from "../games/workers";
+import { trio } from "../games/trio";
 import { auction } from "../games/auction";
 import { chain } from "../games/chain";
 import { corners } from "../games/corners";
@@ -111,8 +111,8 @@ export const GAMES: AnyGameModule[] = [inuneko, reversi, tilt, boxes, pairs, pai
   hayaoshi, darts, daruma, fruit, runner, breakout, karuta, shell, maze, lights,
   quarto, ice, artillery, vector, domino,
   trust, bingo, code, anagram, wordsearch, hangman, fukuwarai,
-  tower, slide, rhythm, kingyo, balance,
-  draft, stock, balloonrace, workers, auction,
+  tower, slide, rhythm, kingyo, balance, trio,
+  draft, stock, balloonrace, auction,
   chain, corners, colors, amida,
   bowling, robot, rummy, garden,
   fakeartist, wordwolf,
