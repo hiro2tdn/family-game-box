@@ -7,9 +7,9 @@ import { defineRules } from "../../platform/types";
 import { turnRules } from "../../platform/kit/turns";
 
 /**
- * 地雷探し：順番にマスを開けていく。点は、自分で開けたマスの数字（0のマスは1点）。じらいを開けたら5点へる。
- * 数字は、周り8マスのじらいの数。0のマスから自動で開いた周りのマスは、だれの点にもならない
- * （大きな空白を開けた人が一気に勝つのを防ぎ、じらいの近くを読み当てるほど点が高い）
+ * おばけ探し：順番にマスを開けていく。点は、自分で開けたマスの数字（0のマスは1点）。おばけを開けたら5点へる。
+ * 数字は、周り8マスのおばけの数。0のマスから自動で開いた周りのマスは、だれの点にもならない
+ * （大きな空白を開けた人が一気に勝つのを防ぎ、おばけの近くを読み当てるほど点が高い）
  */
 export const G = { cols: 8, rows: 10 };
 export const MINES = 13;
@@ -32,14 +32,14 @@ export const isOver = (s: MinesState) => s.mines.every((m, i) => m || s.open[i] 
 
 export const rules = defineRules<MinesState, MinesAction, Record<string, never>>({
   id: "mines",
-  name: "地雷探し",
+  name: "おばけ探し",
   category: "board",
-  description: "順番にマスを開けていく。開けたマスの数字が点。じらいの近くほど高い点。でも、じらいを開けたら点が減る",
+  description: "順番にマスを開けていく。開けたマスの数字が点。おばけの近くほど高い点。でも、おばけを開けたら点が減る",
   howToPlay: [
-    `盤には${MINES}個、じらいがかくれています。自分の番に、マスを1つ開けます。`,
-    "空いたマスの数字は、周り8マスにあるじらいの数。0なら、周りも自動で開きます。",
-    `自分で開けたマスの数字が点になります（0のマスは1点）。自動で開いたマスは、だれの点にもなりません。じらいを開けたら${PENALTY}点へります。`,
-    "じらいでないマスが全部あいたらおわり。点の多い人の勝ちです。",
+    `盤には${MINES}個、おばけがかくれています。自分の番に、マスを1つ開けます。`,
+    "空いたマスの数字は、周り8マスにあるおばけの数。0なら、周りも自動で開きます。",
+    `自分で開けたマスの数字が点になります（0のマスは1点）。自動で開いたマスは、だれの点にもなりません。おばけを開けたら${PENALTY}点へります。`,
+    "おばけでないマスが全部あいたらおわり。点の多い人の勝ちです。",
     PARTY_HOWTO,
   ],
   ...partyRules(),
@@ -69,7 +69,7 @@ export const rules = defineRules<MinesState, MinesAction, Record<string, never>>
     return { ok: true, state: { ...s, open, scores: s.scores.map((x, i) => (i === player ? x + gain : x)), turn: nextSeat(s, player), last: { seat: player, at: a.at, boom, count: gain } } };
   }),
   getResult: (s) => (isOver(s) ? rankResult(s.scores, (i) => labelOf(s.names, i), "点", "開けたマスの数字の点") : null),
-  // CPU：数字から「ぜったい安全」なマスがあれば、わかっているじらいに多く接する（数字が大きいはずの）マスをあける。なければ、じらいとわかったマス以外から
+  // CPU：数字から「ぜったい安全」なマスがあれば、わかっているおばけに多く接する（数字が大きいはずの）マスをあける。なければ、おばけとわかったマス以外から
   cpuAction: (s, _p, seed) => {
     const rand = seededRandom(seed);
     const closed = s.open.map((o, i) => (o < 0 ? i : -1)).filter((i) => i >= 0);

@@ -2,7 +2,7 @@ import { challengeRules } from "../../platform/kit/challenge";
 import { seededRandom } from "../../platform/random";
 
 /**
- * 指ツイスター：画面に丸が1つずつ出る。出た丸を PRESS_TIME 秒のうちに指で押さえ、押さえた丸からは指を離さない。
+ * 指からまり：画面に丸が1つずつ出る。出た丸を PRESS_TIME 秒のうちに指で押さえ、押さえた丸からは指を離さない。
  * 押さえるたびに次の丸が出て、どんどん指が足りなくなる。指を離したり、間に合わなかったりしたら終わり。
  * 押さえられた丸の数が点（多いほどよい。全部で SPOTS 個）。スマホは机に置いて、両手で遊ぶ
  */
@@ -45,7 +45,7 @@ export function spotsOf(seed: number): Point[] {
 
 export const rules = challengeRules({
   id: "twister",
-  name: "指ツイスター",
+  name: "指からまり",
   description: "出てくる丸を指で押さえつづける。指が足りなくなるまで、いくつ押さえられるかな",
   category: "action",
   howToPlay: [

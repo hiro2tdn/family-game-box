@@ -123,7 +123,7 @@ test("そーっと運ぶ：何もしないとすぐ倒れ、うまく直せば�
   expect(blocksAt(1000)).toBe(MAX_BLOCKS);
 });
 
-test("イライラ道：道は遊ぶところに収まり、角の上ははみ出していない。浅い傾きでは動かない", () => {
+test("そーっと迷路：道は遊ぶところに収まり、角の上ははみ出していない。浅い傾きでは動かない", () => {
   for (const seed of seeds) {
     const path = pathOf(seed);
     expect(path).toEqual(pathOf(seed));
@@ -140,7 +140,7 @@ test("イライラ道：道は遊ぶところに収まり、角の上ははみ�
   expect(speedOf(-40)).toBe(-1);
 });
 
-test("指ツイスター：丸は重ならず、遊ぶところからはみ出さない", () => {
+test("指からまり：丸は重ならず、遊ぶところからはみ出さない", () => {
   for (const seed of seeds) {
     const spots = spotsOf(seed);
     expect(spots).toHaveLength(SPOTS);

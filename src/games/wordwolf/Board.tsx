@@ -34,14 +34,14 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
       turn={phase === "guess" ? s.wolf : -1}
       actors={phase === "talk" ? s.votes.flatMap((v, i) => (v < 0 ? [i] : [])) : undefined}
       notes={notes}
-      hint={phase === "talk" ? "話し合って、ウルフだと思う人を選ぶ" : "ウルフがお題を当てます"}
+      hint={phase === "talk" ? "話し合って、人狼だと思う人を選ぶ" : "人狼がお題を当てます"}
       canResign={false}
       onResign={() => myPlayer !== null && onResign(myPlayer)}
     >
       <div className="ww-word">
         <span>{me >= 0 ? `${playerLabels[me]}のお題` : "お題"}</span>
         <strong>{me >= 0 ? wordOf(s, me) : "？"}</strong>
-        <small>お題の名前は言わずに話そう。自分がウルフかもしれないよ</small>
+        <small>お題の名前は言わずに話そう。自分が人狼かもしれないよ</small>
       </div>
       <p className="ww-timer" aria-label="話し合いの目安の残り時間">
         {phase === "talk" ? (left > 0 ? `話し合い 残り ${mm}:${ss}` : "そろそろ投票しよう") : ""}
@@ -54,7 +54,7 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
             </p>
           ) : (
             <>
-              <p className="kit-lead">ウルフはだれ？</p>
+              <p className="kit-lead">人狼はだれ？</p>
               <div className="kit-row">
                 {Array.from({ length: s.players }, (_, i) => i)
                   .filter((i) => i !== me)
@@ -72,7 +72,7 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
         <div className="kit-panel kit-center">
           {iAmWolf && !disabled ? (
             <>
-              <p className="kit-lead">{playerLabels[me]}がウルフ！ でもみんなのお題を当てれば逆転だ。みんなのお題はどれ？</p>
+              <p className="kit-lead">{playerLabels[me]}が人狼！ でもみんなのお題を当てれば逆転だ。みんなのお題はどれ？</p>
               <div className="ww-guess">
                 {s.choices
                   .filter((w) => w !== s.wolfWord)
@@ -84,7 +84,7 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
               </div>
             </>
           ) : (
-            <p className="kit-lead">ウルフは{playerLabels[s.wolf]}！ お題を当てられたら逆転されちゃう…</p>
+            <p className="kit-lead">人狼は{playerLabels[s.wolf]}！ お題を当てられたら逆転されちゃう…</p>
           )}
         </div>
       )}

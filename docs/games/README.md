@@ -44,7 +44,7 @@ Each game's rules, pieces and screen are specified in its own spec. Most 2–4 p
 | Cheat | `cheat` | [games/cards-party.md#cheat](cards-party.md#cheat) |
 | Snake Territory | `snake` | [games/board.md#snake](board.md#snake) |
 | Surround | `surround` | [games/board.md#surround](board.md#surround) |
-| Minesweeper | `mines` | [games/board.md#mines](board.md#mines) |
+| Ghost Hunt | `mines` | [games/board.md#mines](board.md#mines) |
 | Neighbor Capture | `neighbors` | [games/board.md#neighbors](board.md#neighbors) |
 | Hop Moving | `halma` | [games/board.md#halma](board.md#halma) |
 | Push-out Sumo | `pushout` | [games/board.md#pushout](board.md#pushout) |
@@ -91,7 +91,7 @@ Each game's rules, pieces and screen are specified in its own spec. Most 2–4 p
 | Rummy | `rummy` | [games/cards-party.md#rummy](cards-party.md#rummy) |
 | Garden Building | `garden` | [games/board.md#garden](board.md#garden) |
 | Fake Artist | `fakeartist` | [games/words.md#fakeartist](words.md#fakeartist) |
-| Word Wolf | `wordwolf` | [games/words.md#wordwolf](words.md#wordwolf) |
+| Word Werewolf | `wordwolf` | [games/words.md#wordwolf](words.md#wordwolf) |
 | Dice Crush | `kuzushi` | [games/dice.md#kuzushi](dice.md#kuzushi) |
 | Liar Dice | `usodice` | [games/dice.md#usodice](dice.md#usodice) |
 | Dice Territory | `dicegrid` | [games/dice.md#dicegrid](dice.md#dicegrid) |
@@ -101,8 +101,8 @@ Each game's rules, pieces and screen are specified in its own spec. Most 2–4 p
 | Juice Pour | `juice` | [games/action.md#juice](action.md#juice) |
 | Steady Carry | `carry` | [games/action.md#carry](action.md#carry) |
 | Exact Angle | `angle` | [games/action.md#angle](action.md#angle) |
-| Narrow Path | `iraira` | [games/action.md#iraira](action.md#iraira) |
-| Finger Twister | `twister` | [games/action.md#twister](action.md#twister) |
+| Careful Maze | `iraira` | [games/action.md#iraira](action.md#iraira) |
+| Finger Tangle | `twister` | [games/action.md#twister](action.md#twister) |
 | Safe Cracker | `safe` | [games/brain.md#safe](brain.md#safe) |
 
 ## Code conventions by category
