@@ -16,7 +16,7 @@ A race where you hold the phone level with the ground and tilt it to roll a ball
 
 ## 2. Courses (a loop road through a forest, with gimmicks)
 
-- A loop road inside a rectangle of width 1 and height 1.5. Grass surrounds the road; **when the ball's center leaves the road it becomes very slow** (no falling or restarting). The grass is only a 0.045 band from the road edge; beyond it is forest (impassable; the ball bounces). The forest prevents shortcuts across the inside of the loop
+- A loop road inside a rectangle of width 1 and height 1.3 (a little wider than tall, so the field can fill the phone width). Grass surrounds the road; **when the ball's center leaves the road it becomes very slow** (no falling or restarting). The grass is only a 0.045 band from the road edge; beyond it is forest (impassable; the ball bounces). The forest prevents shortcuts across the inside of the loop
 - 3 fixed courses (chosen by start option; default Meadow). Each course has its own road shape, road width and gimmicks, with exactly one gimmick type per course (`COURSES`). The same course on every play and every device (no seed)
 
 | Course | Summary | Road width | Gimmick | Item boxes |
@@ -56,6 +56,7 @@ A race where you hold the phone level with the ground and tilt it to roll a ball
 
 ## 5. Ball physics
 
+- The field is as large as fits the space left by the other areas (as wide as the screen where it fits; recomputed only when that space changes). The line under the field has a fixed height so changing text never resizes the field
 - Tilt: the phone's tilt sensor (`deviceorientation` beta/gamma). Full at 25°. Lowering the right side rolls right; lowering the near side rolls toward you (screen bottom)
 - How you hold it at the start counts as "level". "Set level now" at the bottom fixes it any time
 - Movement depends on the surface (`SURFACES`):

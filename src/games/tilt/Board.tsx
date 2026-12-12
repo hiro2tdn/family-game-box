@@ -292,19 +292,21 @@ export function Board({ state, myPlayer, onAction, disabled, playerLabels }: Boa
     setColorsRead(true);
   }, []);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const fitRef = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 320, h: 480 });
 
-  // ---- 画面の大きさ（横はいっぱい、縦は画面に収まるように） ----
+  // ---- 画面の大きさ（ほかの欄を置いて残った場所に収まる一番大きな大きさ。横はできるだけいっぱい） ----
   useEffect(() => {
+    const box = fitRef.current;
+    if (!box) return;
     const fit = () => {
-      const avail = wrapRef.current?.clientWidth ?? 320;
-      // 下の遊ぶ人の欄とメニューの分をあけて、縦も画面に収める
-      const w = Math.floor(Math.min(avail, 460, (window.innerHeight - 300) / HEIGHT));
-      setSize({ w, h: Math.round(w * HEIGHT) });
+      const w = Math.floor(Math.max(160, Math.min(box.clientWidth, 460, box.clientHeight / HEIGHT)));
+      setSize((s) => (s.w === w ? s : { w, h: Math.round(w * HEIGHT) }));
     };
     fit();
-    window.addEventListener("resize", fit);
-    return () => window.removeEventListener("resize", fit);
+    const ro = new ResizeObserver(fit);
+    ro.observe(box);
+    return () => ro.disconnect();
   }, []);
 
   // ---- 傾きセンサー ----
@@ -834,40 +836,42 @@ export function Board({ state, myPlayer, onAction, disabled, playerLabels }: Boa
   return (
     <div className="tl" ref={wrapRef}>
       {n > 1 && <PlayerChips labels={playerLabels} myPlayer={myPlayer} turn={-1} notes={tiltNotes} />}
-      <div className="tl-field" style={{ width: size.w, height: size.h }}>
-        <canvas
-          ref={canvasRef}
-          width={size.w}
-          height={size.h}
-          className="tl-canvas"
-          onPointerDown={onPointerDown}
-          onPointerMove={onPointerMove}
-          onPointerUp={onPointerUp}
-          onPointerCancel={onPointerUp}
-        />
-        {phase === "run" && !state.winner && (
-          <button
-            className={"tl-item" + (item ? " has-item" : "")}
-            disabled={!item || disabled}
-            onClick={fireItem}
-            aria-label={item ? `${ITEM_NAMES[item]}を使う` : "アイテムなし"}
-          >
-            {item ? (
-              <>
-                <ItemIcon kind={item} />
-                <span>{ITEM_NAMES[item]}</span>
-              </>
-            ) : (
-              <span className="tl-item-empty">？</span>
-            )}
-          </button>
-        )}
-        {toast && (
-          <div className="tl-toast" key={toast.key}>
-            {toast.text}
-          </div>
-        )}
-        <CountdownOverlay count={count} waiting={started ? undefined : "みんなを待っています…"} note={started ? "スマホを水平に持ってね" : undefined} />
+      <div className="tl-fit" ref={fitRef}>
+        <div className="tl-field" style={{ width: size.w, height: size.h }}>
+          <canvas
+            ref={canvasRef}
+            width={size.w}
+            height={size.h}
+            className="tl-canvas"
+            onPointerDown={onPointerDown}
+            onPointerMove={onPointerMove}
+            onPointerUp={onPointerUp}
+            onPointerCancel={onPointerUp}
+          />
+          {phase === "run" && !state.winner && (
+            <button
+              className={"tl-item" + (item ? " has-item" : "")}
+              disabled={!item || disabled}
+              onClick={fireItem}
+              aria-label={item ? `${ITEM_NAMES[item]}を使う` : "アイテムなし"}
+            >
+              {item ? (
+                <>
+                  <ItemIcon kind={item} />
+                  <span>{ITEM_NAMES[item]}</span>
+                </>
+              ) : (
+                <span className="tl-item-empty">？</span>
+              )}
+            </button>
+          )}
+          {toast && (
+            <div className="tl-toast" key={toast.key}>
+              {toast.text}
+            </div>
+          )}
+          <CountdownOverlay count={count} waiting={started ? undefined : "みんなを待っています…"} note={started ? "スマホを水平に持ってね" : undefined} />
+        </div>
       </div>
 
       <div className="tl-foot">
