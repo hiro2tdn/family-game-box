@@ -3,8 +3,7 @@ import type { BoardProps } from "../../platform/types";
 import { GameFrame, turnFrame } from "../../platform/ui/GameFrame";
 import { CardRow, PlayingCard } from "../../platform/ui/PlayingCard";
 import { canPlay, card, rankOf, type ClimbAction, type ClimbState } from "./rules";
-
-const sortHand = (ids: number[]) => [...ids].sort((a, b) => rankOf(a) - rankOf(b) || card(a).suit - card(b).suit);
+import { sortHand } from "../../platform/kit/cards";
 
 export function Board({ state, myPlayer, onAction, onResign, disabled, playerLabels }: BoardProps<ClimbState, ClimbAction>) {
   const { myTurn, frame } = turnFrame({ myPlayer, disabled, playerLabels, onResign }, state.winner >= 0 ? -1 : state.turn);
@@ -50,7 +49,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
           </button>
         </div>
       )}
-      <CardRow ids={myPlayer !== null ? sortHand(state.hands[myPlayer]) : []} cardOf={card} can={() => myTurn} picked={sel} onPick={toggle} />
+      <CardRow ids={myPlayer !== null ? sortHand(state.hands[myPlayer], card, "rank") : []} cardOf={card} can={() => myTurn} picked={sel} onPick={toggle} />
     </GameFrame>
   );
 }

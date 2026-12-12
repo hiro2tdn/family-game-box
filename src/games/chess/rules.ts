@@ -2,6 +2,7 @@ import { DUO_HOWTO, duoBase, duoRules, other, levelSearch, type DuoBase } from "
 import { labelOf } from "../../platform/kit/party";
 import { defineRules } from "../../platform/types";
 import { turnRules } from "../../platform/kit/turns";
+import { gridOf } from "../../platform/kit/grid";
 
 /**
  * チェス：8×8 の盤。席0 が先（下から上へ）、席1 は上から下へ進む。
@@ -35,9 +36,7 @@ export interface ChessState extends DuoBase {
 }
 export type ChessAction = { type: "move"; from: number; to: number };
 
-const rc = (i: number) => [Math.floor(i / N), i % N] as const;
-const at = (r: number, c: number) => r * N + c;
-const inside = (r: number, c: number) => r >= 0 && r < N && c >= 0 && c < N;
+const { rc, at, inside } = gridOf(N);
 const forward = (seat: number) => (seat === 0 ? -1 : 1);
 const homeRow = (seat: number) => (seat === 0 ? N - 1 : 0);
 

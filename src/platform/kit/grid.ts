@@ -7,6 +7,22 @@ export const rcOf = (g: GridSize, i: number) => ({ r: Math.floor(i / g.cols), c:
 export const idxOf = (g: GridSize, r: number, c: number) => r * g.cols + c;
 export const inGrid = (g: GridSize, r: number, c: number) => r >= 0 && r < g.rows && c >= 0 && c < g.cols;
 
+/**
+ * 大きさを決めた盤の道具（rules.ts で `const { rc, at, inside } = gridOf(COLS, ROWS)`）。
+ * rc はマスの番号 → [行, 列]、at は行・列 → 番号、inside は行・列が盤の中か
+ */
+export function gridOf(cols: number, rows = cols) {
+  const g = { cols, rows };
+  return {
+    rc: (i: number) => [Math.floor(i / cols), i % cols] as const,
+    at: (r: number, c: number) => idxOf(g, r, c),
+    inside: (r: number, c: number) => inGrid(g, r, c),
+  };
+}
+
+/** 自分のコマが手前（下）に来るように、席1には盤を180度回して見せる。画面のマス → 本当のマス（cells は盤のマスの数） */
+export const facingMe = (seat: number | null, cells: number) => (v: number) => (seat === 1 ? cells - 1 - v : v);
+
 export const DIRS4: [number, number][] = [
   [-1, 0],
   [1, 0],
