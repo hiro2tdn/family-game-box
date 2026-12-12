@@ -4,14 +4,14 @@ import { GameFrame, turnFrame } from "../../platform/ui/GameFrame";
 import { GridBoard } from "../../platform/ui/GridBoard";
 import { GOAL, N, stepsFrom, type HasamiAction, type HasamiState } from "./rules";
 import "./style.css";
+import { facingMe } from "../../platform/kit/grid";
 
 export function Board(props: BoardProps<HasamiState, HasamiAction>) {
   const s = props.state;
   const { myTurn, frame } = turnFrame(props, s.winner !== null ? -1 : s.turn);
   const me = props.myPlayer ?? 0;
   // 自分のコマが手前（下）に来るように、席1は盤を180度回す
-  const flip = me === 1;
-  const real = (v: number) => (flip ? N * N - 1 - v : v);
+  const real = facingMe(me, N * N);
   const [sel, setSel] = useState<number | null>(null);
   useEffect(() => setSel(null), [s.moves]);
   const steps = new Set(sel !== null ? stepsFrom(s, sel) : []);

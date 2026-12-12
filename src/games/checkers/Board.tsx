@@ -4,13 +4,13 @@ import { GameFrame, turnFrame } from "../../platform/ui/GameFrame";
 import { GridBoard } from "../../platform/ui/GridBoard";
 import { countOf, movesOf, N, type CheckersAction, type CheckersState } from "./rules";
 import "./style.css";
+import { facingMe } from "../../platform/kit/grid";
 
 export function Board(props: BoardProps<CheckersState, CheckersAction>) {
   const s = props.state;
   const { myTurn, frame } = turnFrame(props, s.winner !== null ? -1 : s.turn);
   const me = props.myPlayer ?? 0;
-  const flip = me === 1;
-  const real = (v: number) => (flip ? N * N - 1 - v : v);
+  const real = facingMe(me, N * N);
   const moves = myTurn ? movesOf(s, me) : [];
   const [sel, setSel] = useState<number | null>(null);
   // 続けて取るときは、そのコマを選んだままにする

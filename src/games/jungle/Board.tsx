@@ -4,13 +4,13 @@ import { GameFrame, turnFrame } from "../../platform/ui/GameFrame";
 import { GridBoard } from "../../platform/ui/GridBoard";
 import { ANIMALS, COLS, denOf, isWater, ROWS, stepsFrom, trapsOf, type JungleAction, type JungleState } from "./rules";
 import "./style.css";
+import { facingMe } from "../../platform/kit/grid";
 
 export function Board(props: BoardProps<JungleState, JungleAction>) {
   const s = props.state;
   const { myTurn, frame } = turnFrame(props, s.winner !== null ? -1 : s.turn);
   const me = props.myPlayer ?? 0;
-  const flip = me === 1;
-  const real = (v: number) => (flip ? COLS * ROWS - 1 - v : v);
+  const real = facingMe(me, COLS * ROWS);
   const [sel, setSel] = useState<number | null>(null);
   useEffect(() => setSel(null), [s.moves]);
   const steps = new Set(sel !== null ? stepsFrom(s, sel) : []);

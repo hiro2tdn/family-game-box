@@ -1,4 +1,5 @@
 import { roundsRules, type RoundsState } from "../../platform/kit/rounds";
+import { gridOf } from "../../platform/kit/grid";
 
 /**
  * 宝石あつめ：みんな盤の真ん中からスタートし、みんな同時に1マス動いて宝石を取りあう。
@@ -17,7 +18,7 @@ export interface GemsExtra {
 }
 export type GemsState = RoundsState<GemsExtra>;
 
-const rc = (i: number) => [Math.floor(i / SIZE), i % SIZE] as const;
+const { rc } = gridOf(SIZE);
 export const dist = (a: number, b: number) => {
   const [ar, ac] = rc(a);
   const [br, bc] = rc(b);

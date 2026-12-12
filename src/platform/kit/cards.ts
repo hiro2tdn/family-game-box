@@ -18,9 +18,15 @@ export function makeDeck(ranks = 13, suits = 4): PlayCard[] {
   return Array.from({ length: suits * ranks }, (_, i) => ({ suit: Math.floor(i / ranks), rank: (i % ranks) + 1 }));
 }
 
-/** 手札をマーク・数の順に並べる */
-export function sortHand(hand: readonly number[], deck: readonly PlayCard[]): number[] {
-  return [...hand].sort((a, b) => deck[a].suit - deck[b].suit || deck[a].rank - deck[b].rank);
+/**
+ * 手札を並べた新しい配列（元の手札は変えない）。deck は山（番号 → カード）か、番号からカードを引く関数。
+ * ふつうはマーク・数の順。by が "rank" なら数・マークの順
+ */
+export function sortHand(hand: readonly number[], deck: readonly PlayCard[] | ((id: number) => PlayCard), by: "suit" | "rank" = "suit"): number[] {
+  const c = typeof deck === "function" ? deck : (id: number) => deck[id];
+  return [...hand].sort((a, b) =>
+    by === "rank" ? c(a).rank - c(b).rank || c(a).suit - c(b).suit : c(a).suit - c(b).suit || c(a).rank - c(b).rank,
+  );
 }
 
 /** 山から n 枚ずつ配る（山の後ろから。山は変える） */

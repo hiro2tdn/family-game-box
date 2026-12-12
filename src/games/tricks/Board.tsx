@@ -1,10 +1,8 @@
-import { SUITS } from "../../platform/kit/cards";
+import { SUITS, sortHand } from "../../platform/kit/cards";
 import type { BoardProps } from "../../platform/types";
 import { GameFrame, turnFrame } from "../../platform/ui/GameFrame";
 import { CardRow, PlayingCard } from "../../platform/ui/PlayingCard";
 import { card, HAND, isOver, playable, TRUMP, type TricksAction, type TricksState } from "./rules";
-
-const sortHand = (ids: number[]) => [...ids].sort((a, b) => card(a).suit - card(b).suit || card(a).rank - card(b).rank);
 
 export function Board({ state, myPlayer, onAction, onResign, disabled, playerLabels }: BoardProps<TricksState, TricksAction>) {
   const { myTurn, frame } = turnFrame({ myPlayer, disabled, playerLabels, onResign }, isOver(state) ? -1 : state.turn);
@@ -34,7 +32,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
         </div>
       </div>
       <p className="kit-sub">{myPlayer !== null ? playerLabels[myPlayer] : ""}の手札</p>
-      <CardRow ids={myPlayer !== null ? sortHand(state.hands[myPlayer]) : []} cardOf={card} can={(id) => can.has(id)} onPick={(id) => can.has(id) && onAction({ type: "play", id })} />
+      <CardRow ids={myPlayer !== null ? sortHand(state.hands[myPlayer], card) : []} cardOf={card} can={(id) => can.has(id)} onPick={(id) => can.has(id) && onAction({ type: "play", id })} />
     </GameFrame>
   );
 }

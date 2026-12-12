@@ -2,6 +2,7 @@ import { DUO_HOWTO, duoBase, duoRules, levelSearch, type DuoBase } from "../../p
 import { labelOf } from "../../platform/kit/party";
 import { defineRules } from "../../platform/types";
 import { turnRules } from "../../platform/kit/turns";
+import { gridOf } from "../../platform/kit/grid";
 
 /**
  * おおかみとひつじ：8×8の黒いマスだけを使う。席0 はひつじ4匹、席1 はおおかみ1匹。
@@ -22,9 +23,7 @@ export interface WolfState extends DuoBase {
 }
 export type WolfAction = { type: "move"; from: number; to: number };
 
-const rc = (i: number) => [Math.floor(i / N), i % N] as const;
-const at = (r: number, c: number) => r * N + c;
-const inside = (r: number, c: number) => r >= 0 && r < N && c >= 0 && c < N;
+const { rc, at, inside } = gridOf(N);
 const taken = (s: WolfState, i: number) => i === s.wolf || s.sheep.includes(i);
 
 export function stepsFrom(s: WolfState, from: number): number[] {

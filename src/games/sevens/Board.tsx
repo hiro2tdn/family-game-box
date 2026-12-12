@@ -1,11 +1,9 @@
-import { SUITS } from "../../platform/kit/cards";
+import { SUITS, sortHand } from "../../platform/kit/cards";
 import type { BoardProps } from "../../platform/types";
 import { GameFrame, turnFrame } from "../../platform/ui/GameFrame";
 import { CardRow } from "../../platform/ui/PlayingCard";
 import { card, playableOf, RANKS, type SevensAction, type SevensState } from "./rules";
 import "./style.css";
-
-const sortHand = (ids: number[]) => [...ids].sort((a, b) => card(a).suit - card(b).suit || card(a).rank - card(b).rank);
 
 export function Board({ state, myPlayer, onAction, onResign, disabled, playerLabels }: BoardProps<SevensState, SevensAction>) {
   const { myTurn, frame } = turnFrame({ myPlayer, disabled, playerLabels, onResign }, state.winner >= 0 ? -1 : state.turn);
@@ -39,7 +37,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
         </button>
       )}
       <CardRow
-        ids={myPlayer !== null ? sortHand(state.hands[myPlayer]) : []}
+        ids={myPlayer !== null ? sortHand(state.hands[myPlayer], card) : []}
         cardOf={card}
         can={(id) => myTurn && options.includes(id)}
         onPick={(id) => onAction({ type: "play", id })}

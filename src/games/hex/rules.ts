@@ -2,6 +2,7 @@ import { DUO_HOWTO, duoBase, duoRules, other, levelSearch, type DuoBase } from "
 import { labelOf } from "../../platform/kit/party";
 import { defineRules } from "../../platform/types";
 import { turnRules } from "../../platform/kit/turns";
+import { gridOf } from "../../platform/kit/grid";
 
 /**
  * つなぎ橋（ヘックス）：ひし形の六角形のマスに、順番に石を置く。
@@ -21,7 +22,7 @@ export interface HexState extends DuoBase {
 }
 export type HexAction = { type: "put"; at: number };
 
-const rc = (i: number) => [Math.floor(i / N), i % N] as const;
+const { rc } = gridOf(N);
 export const neighbors = (i: number) => {
   const [r, c] = rc(i);
   return NB.filter(([dr, dc]) => r + dr >= 0 && r + dr < N && c + dc >= 0 && c + dc < N).map(([dr, dc]) => (r + dr) * N + c + dc);
