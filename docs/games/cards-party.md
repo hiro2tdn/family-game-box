@@ -82,15 +82,6 @@ Spec for the 2–4 player "cards" category (Card Shedding: [cards.md](cards.md))
 - The decider plays next. Whoever plays out their hand without being caught wins. If not over after 15 plays each, fewest cards wins (ranked by hand size)
 - CPU: plays all true cards if it has them, otherwise one card far from the upcoming numbers (a lie). Calls "Liar!" when its own cards plus the claim make 5 or more, or on a last card (80%); otherwise sometimes depending on count
 
-<a id="pyramid"></a>
-## Pyramid Clear (`pyramid`)
-
-- Everyone takes the challenge at once. A deck (shuffled by seed, the same for everyone) is laid out as a 7-row, 28-card pyramid; the other 24 are the stock
-- Remove two uncovered cards (both cards below removed) summing to 13. A K (13) is removed alone
-- Flipping the stock makes the top flipped card usable too. When the stock runs out, flipped cards can be turned back and flipped again
-- Cards removed in 90 seconds are the score. Clearing the pyramid adds a bonus for time left (1 point per 5s) and ends the round. Highest total over 2 rounds wins
-- CPU: 6–18 per round
-
 <a id="draft"></a>
 ## Pass and Pick (`draft`)
 
@@ -124,3 +115,13 @@ Spec for the 2–4 player "cards" category (Card Shedding: [cards.md](cards.md))
 - If you have a meld (3+ of the same number, or 3+ consecutive numbers of the same suit), you may lay it down (any number of melds)
 - Discard one card to end the turn (you can't discard the card just drawn from the discard pile). First to empty their hand wins. If the deck runs out, fewest cards wins
 - CPU: draws from the discard pile if it completes a meld. Lays down melds it has. Discards the card least connected to others (higher on ties)
+
+<a id="cakecut"></a>
+## Cake Split (`cakecut`)
+
+- Cards: 4 suits × 1–12 (shuffled by seed). The cutter rotates each round; everyone cuts twice
+- The cutter turns up (players + 2) cards and splits them into as many piles as there are players (empty piles allowed)
+- Starting from the player after the cutter, everyone takes one pile in turn. The cutter gets the last pile left
+- Score = sum of the numbers taken, plus +8 for each suit to the player with the most cards of it (no bonus on a tie)
+- Screen: when cutting, tap a card and then a pile to put it there, then "Cut like this". When choosing, tap a pile. Chips show each player's count per suit
+- CPU: cuts so the piles are as equal as possible by its own value; takes the pile worth most to it (bonus counted a little lighter)

@@ -1,0 +1,9 @@
+/* ---- サイコロ陣取り ---- */
+.dg-dice { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+.dg-dice .kit-sub { min-width: 8em; }
+.dg-board .kit-cell.dg-head { background: transparent; color: #fff; font-family: var(--display); }
+.dg-board .kit-cell.is-seat { background: color-mix(in srgb, var(--seat) 55%, #fff); }
+.dg-board .kit-cell.dg-spot { box-shadow: inset 0 0 0 3px rgba(241, 196, 15, 0.7); }
+.dg-lock { width: 55%; height: 55%; border-radius: 4px; background: var(--seat); box-shadow: inset 0 0 0 2px var(--ink); }
+.dg-pass { min-width: 200px; }
+.dg-pass.is-off { visibility: hidden; }

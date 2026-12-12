@@ -48,3 +48,12 @@ A game like "A Fake Artist Goes to New York": everyone draws one picture togethe
 - A caught fake may guess the subject: 8 words from the theme (the subject + 7 others; order by seed) are shown and they pick one. Guessing right is a comeback win for the fake
 - Winning: if the fake isn't caught or guesses the subject, the fake alone wins. Otherwise everyone except the fake wins (`winners`). Result details show the subject and who voted for whom
 - CPU for tests (`cpuAction`): lines between 2 random points, random votes and words (not used in real games)
+
+<a id="shiritori"></a>
+## Shiritori Battle (`shiritori`)
+
+- Turn-based. Uses the shiritori word list (`SHIRITORI_WORDS` in `src/platform/kit/words.ts`: `WORDS` plus more everyday words; words ending in ん are not used)
+- On your turn up to 4 candidate words (seeded) starting with the last character of the current word are shown. Picking one scores 1 point per character. Dakuten and handakuten are ignored (が = か, ば = ぱ = は). A word used once doesn't come again
+- Each candidate shows how many words the next player would have. If you pick a word that leaves the next player none, you get +3 and the next player starts from a new word
+- 8 turns each; most points wins
+- CPU: prefers words that leave the next player nothing, then longer words

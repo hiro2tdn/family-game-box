@@ -40,13 +40,6 @@ ranked by the total over a fixed number of rounds. Playable by 1–4 people in t
 - Correct +1, wrong −1. 30 seconds. Same questions for everyone
 - CPU: 9–18 points per round
 
-<a id="count"></a>
-## Let's Count (`count`)
-
-- Count how many of the picture shown at the top are among the scattered pictures, and pick from 3 numbers
-- Correct +1, wrong −1. 40 seconds. Same questions for everyone
-- CPU: 5–11 points per round
-
 <a id="shell"></a>
 ## Which Cup? (`shell`)
 
@@ -85,13 +78,6 @@ ranked by the total over a fixed number of rounds. Playable by 1–4 people in t
 - Puzzles are made by moving the gap 40 times from the solved state (always solvable; seeded, the same for everyone)
 - Time taken (seconds) is the score; lowest total over 2 rounds wins. Not done in 90 seconds counts as 120
 - CPU: 25–80 seconds per round
-
-<a id="tone"></a>
-## Tone Quiz (`tone`)
-
-- Hear 2 tones (0.6s apart) and pick the higher one (1st or 2nd). "Listen again" replays (sound via Web Audio)
-- The gap starts at 7 semitones and narrows by 1 every 3 questions (minimum 1). Correct +1, wrong −1. 40 seconds. Same tones for everyone
-- CPU: 5–11 points per round
 
 <a id="balance"></a>
 ## Balance Puzzle (`balance`)

@@ -1,0 +1,16 @@
+/* ---- しりとりバトル ---- */
+.sr-now { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.sr-word { margin: 0; min-height: 1.3em; font-family: var(--display); font-size: 2.4rem; letter-spacing: 0.06em; }
+.sr-word strong { color: var(--alert); font-weight: 400; }
+.sr-offers { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.sr-card {
+  height: 72px; min-width: 0; padding: 4px; border: 2px solid var(--ink); border-radius: 14px; background: #fff;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  font: inherit; color: var(--ink); box-shadow: 0 3px 0 var(--ink);
+}
+.sr-card:disabled { cursor: default; }
+.sr-card.can { background: #fff8d6; cursor: pointer; }
+.sr-card.is-gone { visibility: hidden; }
+.sr-text { font-weight: 700; font-size: 1.3rem; white-space: nowrap; }
+.sr-next { min-height: 1.2em; font-size: 0.72rem; color: var(--ink-dim); }
+.sr-next.is-zero { color: var(--alert); font-weight: 700; }

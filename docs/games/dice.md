@@ -14,16 +14,6 @@ Die values are decided by the seed and the roll index (the same on every screen)
 - To offset the first player's advantage, later players start with points: the second 2, the third 4, the fourth 6
 - CPU: stops at 15 (up to 22 when more than 20 behind the leader)
 
-<a id="shutbox"></a>
-## Shut the Box (`shutbox`)
-
-- Start your turn with lids 1–9 open. Roll 2 dice (1 die if the open lids total 6 or less)
-- Shut one or more open lids summing to the roll, then roll again
-- The turn ends when no combination can be shut. The sum of remaining lids is your score (0 if all shut)
-- Everyone takes 2 turns; lowest total wins
-- Screen: tap lids to select (only lids that belong to a valid combination light up), "Shut" to confirm
-- CPU: shuts high lids using as few as possible
-
 <a id="dicewar"></a>
 ## Dice War (`dicewar`)
 
@@ -33,14 +23,6 @@ Die values are decided by the seed and the roll index (the same on every screen)
 - Whoever takes all other cells wins. If not finished after 25 turns each, most cells wins
 - CPU: attacks only where it has more dice than the defender, largest difference first; otherwise ends
 
-<a id="horses"></a>
-## Horse Race Bets (`horses`)
-
-- Everyone picks at once: which of 4 horses (red, blue, yellow, green) will finish first
-- The race advances by dice (seeded). Each step a horse moves half the roll (rounded up); every other step red +1, green −1. Ranked by order reaching 12 (ties: the one further ahead, then the lower number)
-- Picking the winner scores that horse's points (red 2, blue 3, yellow 3, green 5); picking second scores 1. 5 races; most points wins
-- CPU: more likely to pick stronger horses
-
 <a id="stock"></a>
 ## Stock Market (`stock`)
 
@@ -49,9 +31,34 @@ Die values are decided by the seed and the roll index (the same on every screen)
 - Score is the increase in "money + share value". 8 rounds; most points wins
 - CPU: buys cheap shares, sells at 9 or more (and in the last round)
 
-<a id="rollwrite"></a>
-## Roll and Write (`rollwrite`)
+<a id="kuzushi"></a>
+## Dice Crush (`kuzushi`)
 
-- Everyone picks at once. Each round 2 dice are rolled (seeded; same for everyone) and you write the sum in an empty one of your 8 boxes
-- 2 points for each adjacent pair where the right is larger than the left; +6 if all 8 increase left to right. Points gained are counted in that round. 8 rounds; most points wins
-- CPU: the empty box nearest the position matching the value's size (2 → left, 12 → right)
+- Each player has their own board of 3 columns, up to 3 dice per column
+- On your turn a die is rolled (seeded); place it in one of your columns with space
+- Any dice of the same value in the same column of the next player (the one after you) are crushed and removed
+- A column scores the sum of its dice, but k dice of the same value score value × k × k (2 the same: ×4, 3 the same: ×9)
+- The game ends as soon as someone's board is full (or after 20 turns each). Most points wins
+- Screen: the other players' boards small on top (the next player's marked "can crush"), the rolled die in the middle, your board large at the bottom (tap a column)
+- CPU: the column with the best "own gain + 0.8 × points crushed from the next player"
+
+<a id="usodice"></a>
+## Liar Dice (`usodice`)
+
+- Everyone has 4 dice. Each round everyone's dice are rolled (seeded); only your own dice are shown on your screen
+- In turn, bid "there are at least N of face F among all dice". Each bid must be higher: more dice, or the same count with a higher face
+- Instead of bidding, call "Liar!" on the previous bid. All dice are shown and counted: if there are at least N, the caller loses a die; otherwise the bidder loses a die. The loser starts the next round
+- A player with no dice is out. The last player with dice wins. Details list the order players went out
+- The first round starts from the last seat (with 2 players, bidding first was an advantage)
+- Screen: the last reveal (everyone's dice small, the bid face highlighted), the current bid, your dice, face buttons 1–6, count −/+, "Bid" and "Liar!"
+- CPU: expects "own dice of that face + other dice ÷ 6". Calls "Liar!" when the bid is well above that; otherwise bids its most likely face at the lowest legal count (sometimes one more)
+
+<a id="dicegrid"></a>
+## Dice Territory (`dicegrid`)
+
+- A 6×6 board. Rows and columns are numbered 1–6. On your turn 2 dice are rolled (seeded); you may take cell (row a, column b) or (row b, column a)
+- Doubles: any cell in row a or column a
+- An empty cell becomes yours. Another player's cell is stolen. Choosing your own cell locks it (it can never be taken again; locked cells can't be chosen)
+- If no cell can be taken, press "Next" (pass)
+- Making 4 of your own cells in a row (vertical, horizontal or diagonal) wins at once. If no one has after 15 rounds, most cells wins
+- CPU: the cell that lengthens its own line most, breaking others' lines also counts; locks when nothing is better
