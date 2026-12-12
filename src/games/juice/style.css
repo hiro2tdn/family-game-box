@@ -2,3 +2,7 @@
 .jc-stage { touch-action: none; user-select: none; -webkit-user-select: none; }
 .jc-stage svg { display: block; width: min(88cqw, 58cqh); height: auto; aspect-ratio: 260 / 250; }
 .jc-done { width: min(70cqw, 260px); }
+.jc-stage svg { border-radius: 14px; box-shadow: var(--lift); }
+/* 結果のはんこ：ぽんと出る */
+.jc-stamp > * { animation: jc-pop 0.35s cubic-bezier(0.3, 1.6, 0.6, 1) both; transform-box: fill-box; transform-origin: center; }
+@keyframes jc-pop { from { transform: scale(0.2); opacity: 0; } to { transform: scale(1); opacity: 1; } }

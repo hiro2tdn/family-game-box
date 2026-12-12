@@ -103,9 +103,11 @@ ranked by the total over a fixed number of rounds. Played only by the people in 
 ## Juice Pour (`juice`)
 
 - Hold the phone level; lowering its right side pours juice from a pitcher into a cup. The deeper the tilt, the faster it pours (nothing below 6°, full at 30°). The flow lags 0.3 s behind the tilt, so it keeps pouring briefly after straightening
-- Each round a cup (small / normal / big: fills at 48 / 34 / 24 % per second at full pour) with a line at 50–85 % (seeded). Press "Done!" (できた！) at the line. Score = distance from the line (% of the cup). Overflowing (over 100 %) ends the round at once with 40 points. 12 seconds; time out scores what is in the cup
+- Each round a cup (small / normal / big: fills at 48 / 34 / 24 % of its volume per second at full pour) with a line at 50–85 % of its height (seeded). Press "Done!" (できた！) at the line. Score = distance from the line (% of the cup height). Overflowing (over 100 %) ends the round at once with 40 points. 12 seconds; time out scores what is in the cup. No live percentage is shown: judge by eye
+- The cup changes by round: 1st a straight cup; 2nd a glass wider at the top (bottom width 0.5 of the top, so the level rises fast low down and slowly near the top); 3rd a soda (straight cup): pouring raises foam (+32 %/s at full pour, fading with a 0.9 s time constant), so a fast pour builds a tall head. Juice plus foam over the rim counts as overflowing; the score uses the juice under the foam
+- Looks: a kitchen wall and table, a glass pitcher (fruit mark of the juice; its juice stays level and goes down as it pours) tilting around its spout, a stream with splashes, a wavy surface, rising bubbles in soda, spills down the glass and a puddle when it overflows. After "Done!" a stamp shows the result (under 1 "Perfect!" ぴったり！, under 3 "So close!" おしい！, under 8 "Not bad" まあまあ, else "Off…" ずれた…; "Overflow!" あふれた！) and the line under the picture shows line → level and the points
 - Lowest total over 3 rounds wins. Tilt input (shared, `src/platform/sensor.ts`): `useTilt` reads the phone's tilt sensor (`deviceorientation` beta/gamma, in degrees; flat on a table is 0/0). iPhone asks permission when "Ready"/"Start" is pressed in game select (the module's `prepare` = `askSensor`). Without a sensor (PC etc.) dragging a finger on the play area counts as tilting in that direction (drag right = pour)
-- Auto-player (tests only): 0–8 points per round, sometimes 40
+- Auto-player (tests only): 0–8 points per round, sometimes 40 (more often in later rounds)
 
 <a id="carry"></a>
 ## Steady Carry (`carry`)
