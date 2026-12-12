@@ -11,7 +11,8 @@
  * 中継役が部屋を出たり戻ってこなかったりすると、部屋のサーバーが別の人に引き継ぎ、つなぎ直す。
  * 中継役かどうかで、できることは変わらない。
  */
-import { type ClientToRoom, type CreateRoomResponse, type MemberId, type RoomToClient } from "../../shared/room-protocol";
+import { type ClientToRoom, type MemberId, type RoomToClient } from "../../shared/room-protocol";
+import { apiFetch, keyQuery } from "../family";
 import type { PeerMessage } from "./sync";
 
 /** 自分の接続の段階 */
@@ -47,19 +48,9 @@ export interface LinkHandlers {
   onError: (message: string) => void;
 }
 
-/** 部屋を作る（遊ぶゲームは部屋の中で決める） */
-export async function createRoom(): Promise<CreateRoomResponse> {
-  const res = await fetch("/api/rooms", { method: "POST" });
-  if (!res.ok) {
-    const body = (await res.json().catch(() => null)) as { error?: string } | null;
-    throw new Error(body?.error ?? "部屋を作れませんでした。通信状態を確認して、もう一度試してください");
-  }
-  return (await res.json()) as CreateRoomResponse;
-}
-
 async function loadIceServers(): Promise<RTCIceServer[]> {
   try {
-    const res = await fetch("/api/ice");
+    const res = await apiFetch("/api/ice");
     const body = (await res.json()) as { iceServers: RTCIceServer[] };
     return body.iceServers;
   } catch {
@@ -207,7 +198,7 @@ export class OnlineLink {
     if (this.closed) return;
     this.updatePhase();
     const proto = location.protocol === "https:" ? "wss:" : "ws:";
-    const q = this.token ? `?token=${encodeURIComponent(this.token)}` : "";
+    const q = `?${keyQuery()}` + (this.token ? `&token=${encodeURIComponent(this.token)}` : "");
     const ws = new WebSocket(`${proto}//${location.host}/api/rooms/${this.code}/ws${q}`);
     this.ws = ws;
     ws.onmessage = (e) => {

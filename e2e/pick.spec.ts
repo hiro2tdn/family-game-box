@@ -2,13 +2,13 @@
  * ゲーム選択：種類の中はゲーム一覧の順に並び、そこから選んで遊べる。いいね（docs/spec/screens.md の 2.7・2.8）
  */
 import { expect, test } from "@playwright/test";
-import { backToList, backToSelect, categoryTab, choiceGroup, collectErrors, createRoom, gameTiles, openSelectedGame, startButton } from "./helpers";
+import { backToList, backToSelect, categoryTab, choiceGroup, collectErrors, enterRoom, gameTiles, openSelectedGame, startButton } from "./helpers";
 
 test("種類の中はゲーム一覧の順で、遊ばれた回数は出ず、そこからゲームを選んで始められる", async ({ page, request }) => {
   const errors = collectErrors(page);
   // いいねがついても並びは変わらない（ゲーム一覧で2番目のリバーシは2番目のまま）
   expect((await request.post("/api/stats/like", { data: { game: "reversi", liked: true } })).ok()).toBe(true);
-  await createRoom(page);
+  await enterRoom(page);
   await expect(categoryTab(page, "人気")).toHaveCount(0);
   await categoryTab(page, "2人で対戦").click();
   await expect(gameTiles(page).nth(0)).toContainText("いぬねこ将棋");
@@ -56,7 +56,7 @@ test("いいねはゲームごとに1つ（数えずに置きかえ）で、ゲ�
   expect((await like("reversi", true)).ok()).toBe(true);
 
   // ゲームの一覧のボタンに出る（表示だけ）
-  await createRoom(page);
+  await enterRoom(page);
   await categoryTab(page, "2人で対戦").click();
   const tile = gameTiles(page).filter({ hasText: "リバーシ" });
   await expect(tile.getByRole("img", { name: "いいね" })).toBeVisible();

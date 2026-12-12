@@ -2,11 +2,11 @@
  * ゲーム中の「遊び方」（docs/spec/screens.md の 2.7）：下のメニューのボタンで、ゲームの説明と遊び方を盤に重ねて見られる
  */
 import { expect, test } from "@playwright/test";
-import { collectErrors, createRoom, expectFitsWidth, openSelectedGame, startButton } from "./helpers";
+import { collectErrors, enterRoom, expectFitsWidth, openSelectedGame, startButton } from "./helpers";
 
 test("ゲーム中に「遊び方」を開いて閉じる", async ({ page }) => {
   const errors = collectErrors(page);
-  await createRoom(page);
+  await enterRoom(page);
   await openSelectedGame(page);
   await startButton(page).click();
 

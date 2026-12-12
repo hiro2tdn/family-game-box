@@ -93,30 +93,12 @@ export class Room {
 
   async fetch(request: Request): Promise<Response> {
     const url = new URL(request.url);
-    if (url.pathname === "/create" && request.method === "POST") return this.create(request);
     if (url.pathname.endsWith("/ws")) return this.connect(request, url);
     if (url.pathname.endsWith("/leave") && request.method === "POST") return this.leaveByToken(request);
     return new Response("Not found", { status: 404 });
   }
 
-  // ---- 部屋を作る（使われていない部屋コードなら、作った人を番号0にする） ----
-  private async create(request: Request): Promise<Response> {
-    const existing = await this.load();
-    if (existing && (this.anyOnline() || (existing.members.some((t) => t) && Date.now() - existing.lastActive < RELEASE_MS))) {
-      return new Response("in use", { status: 409 });
-    }
-    const body = (await request.json()) as { code: string };
-    const room = emptyRoom(body.code);
-    const token = crypto.randomUUID();
-    room.members = [token];
-    room.leftAt = [Date.now()];
-    room.hub = 0;
-    await this.ctx.storage.deleteAll();
-    await this.save(room);
-    return Response.json({ code: room.code, token }, { status: 201 });
-  }
-
-  // ---- 合言葉で部屋を出る（別の部屋を作った・別の部屋に入ったときに、前の部屋から抜ける） ----
+  // ---- 再接続用の合言葉で部屋を出る（別の部屋に入ったときに、前の部屋から抜ける） ----
   private async leaveByToken(request: Request): Promise<Response> {
     const { token } = (await request.json().catch(() => ({}))) as { token?: unknown };
     const room = await this.load();

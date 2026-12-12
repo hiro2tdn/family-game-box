@@ -3,7 +3,7 @@
  * ブラウザを分けるので、localStorage の入れかえはいらない
  */
 import { expect, test } from "@playwright/test";
-import { backToSelect, collectErrors, createRoom, expectFitsWidth, openSelectedGame, readyButton } from "./helpers";
+import { backToSelect, collectErrors, enterRoom, expectFitsWidth, openSelectedGame, readyButton } from "./helpers";
 
 test("2人で同じ部屋に入り、一緒に始めて、そろってゲーム選択に戻れる", async ({ browser }) => {
   const a = await (await browser.newContext()).newPage();
@@ -11,11 +11,9 @@ test("2人で同じ部屋に入り、一緒に始めて、そろってゲーム�
   const errorsA = collectErrors(a);
   const errorsB = collectErrors(b);
 
-  const code = await createRoom(a);
-  // あとから入る人は、トップの「遊んでいる部屋」から選ぶ
-  await b.goto("/");
-  await b.getByRole("button", { name: new RegExp(`部屋 ${code}`) }).click();
-  await expect(b.getByRole("button", { name: "次へ", exact: true })).toBeVisible({ timeout: 30_000 });
+  const code = await enterRoom(a);
+  // あとから入る人も、同じ部屋に入る（いつもは家族の部屋1つだけ）
+  await enterRoom(b, code);
 
   // 名前を入れると、相手の画面にも出る
   await b.getByLabel("名前", { exact: true }).fill("はなこ");
@@ -67,10 +65,8 @@ test("2人で遊んで降参すると、盤の下に結果が出て、そろっ�
   const errorsA = collectErrors(a);
   const errorsB = collectErrors(b);
 
-  const code = await createRoom(a);
-  await b.goto("/");
-  await b.getByRole("button", { name: new RegExp(`部屋 ${code}`) }).click();
-  await expect(b.getByRole("button", { name: "次へ", exact: true })).toBeVisible({ timeout: 30_000 });
+  const code = await enterRoom(a);
+  await enterRoom(b, code);
   await b.getByLabel("名前", { exact: true }).fill("はなこ");
   await b.getByLabel("名前", { exact: true }).press("Enter");
   await expect(a.getByText("はなこ")).toBeVisible({ timeout: 30_000 });

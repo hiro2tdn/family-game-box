@@ -6,6 +6,9 @@ import { shard } from "./e2e/shard";
  * 先に npm run build（または vite build）で dist を作っておくこと
  */
 const PORT = 8787;
+// 回ごとの印（テストごとの部屋コードを、前の回と重ならないようにする。e2e/helpers.ts の newRoomCode）。
+// 設定はテストを動かす各プロセスでも読まれるので、最初に決めた値を引き継ぐ
+process.env.E2E_RUN ??= String(Date.now());
 
 export default defineConfig({
   testDir: "e2e",

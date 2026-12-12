@@ -21,7 +21,7 @@
 
 # Code map
 
-- `src/App.tsx`: top screen (list of rooms being played (room code and head count) / create a room) and storage. The room screen `OnlinePlay` loads later (`src/platform/lazy.ts`). Name and color are not entered on the top screen but in game select after entering a room (`OnlinePlay.tsx`; stored by `src/platform/name.ts`). While in a room the address carries the room code (`/?room=1234`)
+- `src/App.tsx`: top screen (name and family passphrase; also where "Leave room" goes) and storage. There is one room only, the family room; opening the site enters it right away once the phone knows the passphrase (`docs/spec/online.md` 2.9; `src/shared/family.ts`, browser side `src/platform/family.ts`: every `/api/*` call goes through `apiFetch`, which adds the passphrase). The room screen `OnlinePlay` loads later (`src/platform/lazy.ts`). Name and color are chosen in game select after entering a room (`OnlinePlay.tsx`; stored by `src/platform/name.ts`); only the first time on a phone, the name is entered with the passphrase on the top screen. No room code on screen or in the address (only the e2e build accepts `/?room=1234`, so each screen test has its own room)
 - `src/platform/`: game-independent platform
   - `types.ts`: the game module contract `GameModule` (every new game satisfies it)
   - `registry.ts`: game list `GAMES` (add one line per new game)
@@ -34,7 +34,7 @@
   - `online/OnlinePlay.tsx`: screens after entering a room (game select ⇄ in game). There are 3 screens "Top", "Game select", "In game", moving only one step at a time; game select is split into "Game list" and "Game page" (description, settings, start) — `docs/spec/screens.md` 2.7. The result (shown in the game info frame under the board via `ui/resultSlot.ts`), stamps and "Play again" (starts when everyone presses it) also live here, shared by all games
   - `online/link.ts`: WebSocket to the room and WebRTC (DataChannel). Star topology: everyone connects to the relay (hub; chosen by the room server and handed over when it leaves). Rooms hold up to 4. The hub is only a behind-the-scenes relay; everyone in the room sees and can do the same things
   - `online/sync.ts`: message types and sync rules (pure functions, tested)
-- `src/worker/`: Cloudflare Worker (`/api/rooms` (GET lists rooms; `room-index.ts`), `/api/rooms/:code/ws`, `/api/ice`, `/api/stats` (いいね)) and the room Durable Object (`room.ts`). The room server knows nothing about games
+- `src/worker/`: Cloudflare Worker (every `/api/*` needs the family passphrase, Worker secret `FAMILY_PASSWORD`; unset = no passphrase. `/api/auth`, `/api/rooms` (GET lists rooms; `room-index.ts`), `/api/rooms/:code/ws`, `/api/ice`, `/api/stats` (いいね)) and the room Durable Object (`room.ts`). The room server knows nothing about games
 - いいね (`docs/spec/screens.md` 2.8): stored by Durable Object `src/worker/stats.ts`, types and rules in `src/shared/stats.ts`, reported from the browser by `src/platform/stats.ts`. Play counts are not counted; game select lists each category in `GAMES` order
 - `src/shared/room-protocol.ts`: types shared by Worker and browser
 - `src/characters/`: original pictures of the family characters (Mugio, Shiba, Munchkin). Any game uses them via `CHARACTER_ICONS`
@@ -71,7 +71,7 @@ Common rules: rules must be deterministic (randomness from the seed). CPU joins 
 - `npm run dev` (Vite) doesn't serve `/api/*`, so check online play on the preview URL
 - Before making a PR run `npm test`, `npm run lint`, `npm run typecheck`, `npm run e2e` (e2e too when looks or behavior change). Package versions are pinned by `package-lock.json` (install with `npm ci`; use `npm install` only when adding/upgrading a package, and commit `package-lock.json` with it). This environment has Playwright's browser installed (don't run `npx playwright install`; upgrading `@playwright/test` breaks the match with the installed browser)
 - Screens can first be checked locally with `npm run e2e` (the room server runs too). Still check on the PR preview URL as before
-- Multiplayer can be tried in several tabs of one browser. Tabs share localStorage, so in each joining tab first open `/api/ice`, run `localStorage.removeItem('kazoku-game-box:play')`, then open the invite link (`/?room=1234`) (every time, per joining tab). Otherwise it re-enters as the creator or another participant
+- Multiplayer can be tried in several tabs of one browser. Tabs share localStorage, so in each joining tab first open `/api/ice`, run `localStorage.removeItem('kazoku-game-box:play')`, then open the site (`/`) (every time, per joining tab). Otherwise it re-enters as another participant. Previews and production need the family passphrase (ask the user; never write it anywhere)
 - When a connection with the same role comes from another tab, the old one stops with "Opened on another screen" (as specified)
 - Right after a deploy, cached old HTML can make JS 404. If the room screen file is missing the page reloads once automatically; if that still fails, reopen with `?v=<commit>` on the URL
 - Workers Builds occasionally fails transiently (e.g. a package version just published to npm can't be downloaded yet). If it doesn't look like a code problem, retry with an empty commit. Don't retry repeatedly while the cause persists; retry after it's resolved (e.g. once npm serves it)
@@ -81,3 +81,4 @@ Common rules: rules must be deterministic (randomness from the seed). CPU joins 
 - Deleting GitHub branches, changing repository settings (Rulesets etc.)
 - Anything in the Cloudflare dashboard (needs login). Build logs are only visible there
 - Setting TURN keys (Worker secrets `TURN_KEY_ID`, `TURN_KEY_API_TOKEN`; without them only STUN is used)
+- Setting or changing the family passphrase (Worker secret `FAMILY_PASSWORD`; without it anyone with the address can enter)

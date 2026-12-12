@@ -31,15 +31,28 @@ import {
 } from "../src/platform/online/sync";
 import { makeSession } from "../src/platform/session";
 import type { Session } from "../src/platform/session";
-import { isRoomCode, randomRoomCode } from "../src/shared/room-protocol";
+import { decodeKey, FAMILY_ROOM, keyMatches } from "../src/shared/family";
+import { isRoomCode } from "../src/shared/room-protocol";
 import { test } from "vitest";
 
-test("部屋コードは4桁の数字（先頭の0も残す）", () => {
-  assert.equal(randomRoomCode(() => 0), "0000");
-  assert.equal(randomRoomCode(() => 0.0421), "0421");
-  assert.equal(randomRoomCode(() => 0.99999), "9999");
-  for (let i = 0; i < 200; i++) assert.ok(isRoomCode(randomRoomCode()));
+test("部屋コードは4桁の数字（家族の部屋も）", () => {
+  assert.ok(isRoomCode(FAMILY_ROOM));
   assert.ok(!isRoomCode("123") && !isRoomCode("12345") && !isRoomCode("12a4"));
+});
+
+test("家族の合言葉：設定していなければ誰でも、設定していれば合っている人だけ", async () => {
+  assert.equal(await keyMatches("", undefined), true);
+  assert.equal(await keyMatches("なんでも", ""), true);
+  assert.equal(await keyMatches("むぎお大好き", "むぎお大好き"), true);
+  assert.equal(await keyMatches("", "むぎお大好き"), false);
+  assert.equal(await keyMatches("むぎお", "むぎお大好き"), false);
+  assert.equal(await keyMatches(undefined, "むぎお大好き"), false);
+  // 前後の空白・全角と半角・大文字と小文字の違いは同じとみなす
+  assert.equal(await keyMatches(" Ｍｕｇｉｏ１ ", "mugio1"), true);
+  // ヘッダーで送るときは encodeURIComponent したもの
+  assert.equal(decodeKey(encodeURIComponent("むぎお大好き")), "むぎお大好き");
+  assert.equal(decodeKey("%E3%81"), "");
+  assert.equal(decodeKey(null), "");
 });
 
 test("再接続：同じゲームなら履歴が長い側だけが全体を送り直す", () => {

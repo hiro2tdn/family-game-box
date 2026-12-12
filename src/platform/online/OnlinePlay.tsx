@@ -16,6 +16,7 @@ import { SeatNamesContext } from "../ui/seatNames";
 import { STAMP_ICONS } from "../ui/stamps";
 import type { MemberId } from "../../shared/room-protocol";
 import { useBrowserBack } from "../back";
+import { roomUrl } from "../family";
 import { loadColor, loadName, storeColor, storeName } from "../name";
 import { categoriesInUse, categoryOf, findGame, GAMES, gamesOf } from "../registry";
 import { mixSeed } from "../random";
@@ -162,7 +163,7 @@ export function OnlinePlay(props: Props) {
   const [memberColors, setMemberColors] = useState<number[]>([]);
   /** スマホやブラウザの「戻る」で行うこと。下のメニューの「‹」の戻るボタンと同じ（画面ごとに下で決める） */
   const backRef = useRef<() => void>(() => {});
-  useBrowserBack(`${location.pathname}?room=${props.code}`, () => backRef.current());
+  useBrowserBack(roomUrl(props.code), () => backRef.current());
 
   /** スタンプ（ゲームの前・あと。新しいものが後ろ。ゲームが変わったら消す） */
   const [stamps, setStamps] = useState<{ by: MemberId; stamp: number; key: number }[]>([]);
@@ -719,7 +720,7 @@ export function OnlinePlay(props: Props) {
   if (hub === null) {
     return (
       <section className="online-center">
-        <p className="online-text">部屋 {props.code} につないでいます…</p>
+        <p className="online-text">部屋につないでいます…</p>
         <button className="btn btn-quiet" onClick={props.onExit}>トップに戻る</button>
       </section>
     );
@@ -962,7 +963,7 @@ export function OnlinePlay(props: Props) {
         })}
       </div>
     );
-    // 上の枠（ゲームの一覧だけ。ゲームのページには出さない）：自分の名前と色、その下に「部屋 1234 にいる人」（自分も含めてみんな。見出しの右に招待のボタン）
+    // 上の枠（ゲームの一覧だけ。ゲームのページには出さない）：自分の名前と色、その下に「部屋にいる人」（自分も含めてみんな。見出しの右に招待のボタン）
     const members = (
       <div className="lobby-members">
         {online && (
@@ -989,12 +990,12 @@ export function OnlinePlay(props: Props) {
           </div>
         )}
         <div className="lobby-section lobby-who">
-          {/* 見出しの行：左に部屋コードを入れた「部屋 1234 にいる人」、右に招待のボタン */}
+          {/* 見出しの行：左に「部屋にいる人」、右に招待のボタン */}
           <div className="lobby-who-head">
             <p className="lobby-label">
-              部屋 {props.code} にいる人{online ? `（${roster.length}人）` : ""}
+              部屋にいる人{online ? `（${roster.length}人）` : ""}
             </p>
-            <InviteButtons code={props.code} />
+            <InviteButtons />
           </div>
           {online ? (
             <ul className="member-list member-chips" aria-label="部屋にいる人">
@@ -1409,10 +1410,10 @@ function seatColorStyle(colors: number[] | undefined): CSSProperties | undefined
   return style as CSSProperties;
 }
 
-/** 招待リンクを送る（共有メニュー／コピー） */
-function InviteButtons({ code }: { code: string }) {
-  const url = `${location.origin}/?room=${code}`;
-  const text = `ファミリーゲームボックスで遊ぼう！部屋コード ${code}`;
+/** 招待リンク（サイトのアドレス。合言葉は付けない）を送る（共有メニュー／コピー） */
+function InviteButtons() {
+  const url = `${location.origin}/`;
+  const text = "ファミリーゲームボックスで遊ぼう！";
   const canShare = typeof navigator.share === "function";
 
   // 共有メニューのないブラウザ（パソコンなど）では、LINE の送る画面を開く

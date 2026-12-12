@@ -1,15 +1,18 @@
 /**
  * Worker の入口。/api/* だけここで処理し、それ以外は静的ファイル（ゲーム画面）を返す。
  *
- * - GET  /api/rooms            今遊んでいる部屋の一覧（トップに出す）
- * - POST /api/rooms            部屋を作る（4桁コードを発行。ゲームは部屋の中で決める）
- * - GET  /api/rooms/:code/ws   部屋に WebSocket で入る（Durable Object へ転送）
+ * - GET  /api/auth             合言葉が合っているか（合っていれば 204、違えば 401）
+ * - GET  /api/rooms            今遊んでいる部屋の一覧（トップに、家族の部屋にいる人を出す）
+ * - GET  /api/rooms/:code/ws   部屋に WebSocket で入る（Durable Object へ転送。部屋がなければ作る）
  * - POST /api/rooms/:code/leave 合言葉の人を部屋から出す（別の部屋へ移るとき、前の部屋から抜ける）
  * - GET  /api/ice              WebRTC で使う STUN / TURN サーバーの情報
  * - POST /api/stats/like  いいねを知らせる
  * - GET  /api/stats       ゲームごとのいいね
+ *
+ * /api/* はどれも、家族の合言葉（FAMILY_PASSWORD）を知っている人だけが使える（src/shared/family.ts）
  */
-import { isRoomCode, randomRoomCode } from "../shared/room-protocol";
+import { decodeKey, KEY_HEADER, KEY_PARAM, keyMatches } from "../shared/family";
+import { isRoomCode, type RoomToClient } from "../shared/room-protocol";
 
 import { indexStub } from "./room-index";
 import { statsStub } from "./stats";
@@ -26,6 +29,8 @@ interface Env {
   /** Cloudflare TURN の鍵（任意。設定すると直結できない環境でも中継で遊べる） */
   TURN_KEY_ID?: string;
   TURN_KEY_API_TOKEN?: string;
+  /** 家族の合言葉（秘密の設定。設定していなければ合言葉なしで使える） */
+  FAMILY_PASSWORD?: string;
 }
 
 const roomStub = (env: Env, code: string) => env.ROOMS.get(env.ROOMS.idFromName(code));
@@ -35,7 +40,12 @@ export default {
     const url = new URL(request.url);
     const path = url.pathname;
 
-    if (path === "/api/rooms" && request.method === "POST") return createRoom(request, env);
+    if (path.startsWith("/api/")) {
+      const given = decodeKey(request.headers.get(KEY_HEADER) ?? url.searchParams.get(KEY_PARAM));
+      if (!(await keyMatches(given, env.FAMILY_PASSWORD))) return unauthorized(request);
+    }
+    if (path === "/api/auth") return new Response(null, { status: 204, headers: { "cache-control": "no-store" } });
+
     if (path === "/api/rooms" && request.method === "GET") return indexStub(env.ROOM_INDEX).fetch("https://index/list");
 
     const ws = path.match(/^\/api\/rooms\/(\d{4})\/ws$/);
@@ -52,17 +62,21 @@ export default {
   },
 } satisfies ExportedHandler<Env>;
 
-async function createRoom(_request: Request, env: Env): Promise<Response> {
-  // 使われていないコードが見つかるまで何度か試す
-  for (let i = 0; i < 30; i++) {
-    const code = randomRoomCode();
-    const res = await roomStub(env, code).fetch("https://room/create", {
-      method: "POST",
-      body: JSON.stringify({ code }),
-    });
-    if (res.status === 201) return new Response(res.body, { status: 201, headers: { "content-type": "application/json" } });
+const WRONG_KEY = "合言葉が変わりました。トップに戻って、新しい合言葉を入れてください";
+
+/**
+ * 合言葉が違うとき。WebSocket は、つないでから理由を送って閉じる
+ * （つなぐ前に断ると、ブラウザには理由がわからず、つなぎ直しを続けてしまう）
+ */
+function unauthorized(request: Request): Response {
+  if (request.headers.get("Upgrade") === "websocket") {
+    const [client, server] = Object.values(new WebSocketPair());
+    server.accept();
+    server.send(JSON.stringify({ type: "error", reason: "auth", message: WRONG_KEY } satisfies RoomToClient));
+    server.close(4000, "auth");
+    return new Response(null, { status: 101, webSocket: client });
   }
-  return Response.json({ error: "部屋がいっぱいです。少し待ってからもう一度試してください" }, { status: 503 });
+  return Response.json({ error: "wrong key" }, { status: 401, headers: { "cache-control": "no-store" } });
 }
 
 async function stats(request: Request, env: Env, path: string): Promise<Response> {

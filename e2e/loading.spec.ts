@@ -3,14 +3,14 @@
  * 新しい版が出てファイルが見つからないときは1回だけ読み込み直す・ファイルのキャッシュ
  */
 import { expect, test } from "@playwright/test";
-import { collectErrors, createRoom, openSelectedGame, startButton } from "./helpers";
+import { collectErrors, enterRoom, openSelectedGame, startButton } from "./helpers";
 
 const backButton = (page: import("@playwright/test").Page) =>
   page.locator(".play-menu").getByRole("button", { name: "ゲーム選択に戻る" });
 
 test("ゲーム中に読み込み直しても、同じゲームの続きに戻れる", async ({ page }) => {
   const errors = collectErrors(page);
-  await createRoom(page);
+  await enterRoom(page);
   await openSelectedGame(page);
   await startButton(page).click();
   await expect(backButton(page)).toBeVisible();
@@ -22,7 +22,7 @@ test("ゲーム中に読み込み直しても、同じゲームの続きに戻�
 
 test("部屋の画面のファイルが見つからないときは、1回だけ読み込み直して入れる", async ({ page }) => {
   const errors = collectErrors(page);
-  const code = await createRoom(page);
+  const code = await enterRoom(page);
   // 前の版の画面を開いたまま新しい版が出た、ということにする（最初の1回だけ部屋の画面のファイルが見つからない）
   let requests = 0;
   await page.route(/\/assets\/OnlinePlay-[^/]+\.js$/, (route) =>
