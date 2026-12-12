@@ -4,6 +4,8 @@ import { GameFrame } from "../../platform/ui/GameFrame";
 import { phaseOf, TALK_SECONDS, wordOf, type WolfAction, type WolfState } from "./rules";
 import "./style.css";
 
+const HIDDEN = { visibility: "hidden" } as const;
+
 /** 話し合いの残り時間（この画面を開いてから数える。目安だけ） */
 function useTalkLeft(running: boolean): number {
   const [left, setLeft] = useState(TALK_SECONDS);
@@ -22,7 +24,8 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
   const voted = me >= 0 && s.votes[me] >= 0;
   const votedCount = s.votes.filter((v) => v >= 0).length;
   const left = useTalkLeft(phase === "talk");
-  const iAmWolf = me === s.wolf;
+  // 人狼が、みんなのお題を当てるところ
+  const guessing = phase === "guess" && me === s.wolf && !disabled;
   const notes = s.votes.map((v, i) => (phase === "talk" ? (v >= 0 ? "選んだ" : "考え中") : i === s.wolf && phase === "guess" ? "お題を考え中" : undefined));
   const mm = Math.floor(left / 60);
   const ss = String(left % 60).padStart(2, "0");
@@ -46,45 +49,42 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
       <p className="ww-timer" aria-label="話し合いの目安の残り時間">
         {phase === "talk" ? (left > 0 ? `話し合い 残り ${mm}:${ss}` : "そろそろ投票しよう") : ""}
       </p>
-      {phase === "talk" && (
-        <div className="kit-panel kit-center">
-          {/* 投票したあとも、ボタンの場所は空けたまま隠す（枠の大きさが変わらないように） */}
-          <p className="kit-lead">{voted || disabled ? `ほかの人を待っています（${votedCount}/${s.players}）` : "人狼はだれ？"}</p>
-          <div className="kit-row" style={voted || disabled ? { visibility: "hidden" } : undefined}>
-            {Array.from({ length: s.players }, (_, i) => i)
-              .filter((i) => i !== me)
-              .map((i) => (
-                <button
-                  key={i}
-                  type="button"
-                  className={`kit-btn seat-btn seat-c${i}`}
-                  disabled={voted || disabled}
-                  onClick={() => onAction({ type: "vote", seat: i })}
-                >
-                  {playerLabels[i]}
-                </button>
-              ))}
+      {phase !== "over" && (
+        // 投票・人狼の答え・ほかの人への知らせを同じ場所に重ねて、使わないものは隠す（枠の大きさが変わらないように）
+        <div className="kit-panel kit-center ww-stack">
+          <div className="ww-layer" style={phase === "talk" ? undefined : HIDDEN}>
+            <p className="kit-lead">{voted || disabled ? `ほかの人を待っています（${votedCount}/${s.players}）` : "人狼はだれ？"}</p>
+            <div className="kit-row" style={voted || disabled ? HIDDEN : undefined}>
+              {Array.from({ length: s.players }, (_, i) => i)
+                .filter((i) => i !== me)
+                .map((i) => (
+                  <button
+                    key={i}
+                    type="button"
+                    className={`kit-btn seat-btn seat-c${i}`}
+                    disabled={phase !== "talk" || voted || disabled}
+                    onClick={() => onAction({ type: "vote", seat: i })}
+                  >
+                    {playerLabels[i]}
+                  </button>
+                ))}
+            </div>
           </div>
-        </div>
-      )}
-      {phase === "guess" && (
-        <div className="kit-panel kit-center">
-          {iAmWolf && !disabled ? (
-            <>
-              <p className="kit-lead">{playerLabels[me]}が人狼！ でもみんなのお題を当てれば逆転だ。みんなのお題はどれ？</p>
-              <div className="ww-guess">
-                {s.choices
-                  .filter((w) => w !== s.wolfWord)
-                  .map((w) => (
-                    <button key={w} type="button" className="kit-btn" onClick={() => onAction({ type: "guess", word: w })}>
-                      {w}
-                    </button>
-                  ))}
-              </div>
-            </>
-          ) : (
+          <div className="ww-layer" style={phase === "guess" && guessing ? undefined : HIDDEN}>
+            <p className="kit-lead">{playerLabels[s.wolf]}が人狼！ でもみんなのお題を当てれば逆転だ。みんなのお題はどれ？</p>
+            <div className="ww-guess">
+              {s.choices
+                .filter((w) => w !== s.wolfWord)
+                .map((w) => (
+                  <button key={w} type="button" className="kit-btn" disabled={!guessing} onClick={() => onAction({ type: "guess", word: w })}>
+                    {w}
+                  </button>
+                ))}
+            </div>
+          </div>
+          <div className="ww-layer" style={phase === "guess" && !guessing ? undefined : HIDDEN}>
             <p className="kit-lead">人狼は{playerLabels[s.wolf]}！ お題を当てられたら逆転されちゃう…</p>
-          )}
+          </div>
         </div>
       )}
     </GameFrame>

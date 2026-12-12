@@ -9,3 +9,6 @@
 .ww-timer { margin: 0; height: 1.5em; font-weight: 700; font-variant-numeric: tabular-nums; }
 .ww-guess { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 100%; }
 .ww-guess .kit-btn { padding: 8px 6px; font-size: 0.95rem; }
+/* 投票・答え・知らせを同じ場所に重ねる（一番大きいものに合わせた大きさのまま） */
+.kit-panel.ww-stack { display: grid; }
+.ww-layer { grid-area: 1 / 1; display: flex; flex-direction: column; align-items: center; gap: inherit; width: 100%; }
