@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useClock, type ChallengePlayProps } from "../../platform/ui/ChallengeBoard";
+import { useGhosts } from "../../platform/live";
 import { obstaclesOf, TIME } from "./rules";
 
 const W = 120;
@@ -27,6 +28,9 @@ export function Play({ seed, onDone }: ChallengePlayProps) {
       setTimeout(() => onDone(v), 1000);
     }
   }, [hit, t, onDone]);
+  // ゴースト：ほかの人のいぬ（{ j: 最後に跳んだ時刻, o: ぶつかった時刻（まだなら null） }）。
+  // 時計はみんなほぼ同じなので、自分の時計で跳ぶ高さを出す。ぶつかった人は、その場所に残って後ろへ流れていく
+  const ghosts = useGhosts<{ j: number; o: number | null }>({ j: Math.round(jumpAt.current * 100) / 100, o: over });
   const jump = () => {
     if (over === null && t - jumpAt.current >= JUMP) jumpAt.current = t;
   };
@@ -39,6 +43,21 @@ export function Play({ seed, onDone }: ChallengePlayProps) {
           const x = DOG_X + (o.at - t) * speed;
           if (x < -10 || x > W + 10) return null;
           return <rect key={k} x={x - 4} y={H - 8 - (o.tall ? 16 : 9)} width="8" height={o.tall ? 16 : 9} rx="2" fill="#a0662e" stroke="#26324f" strokeWidth="0.8" />;
+        })}
+        {Object.entries(ghosts).map(([seat, g]) => {
+          if (!g || typeof g.j !== "number") return null;
+          const o = typeof g.o === "number" ? g.o : null;
+          const gt = o ?? t;
+          const gj = gt - g.j;
+          const gy = gj >= 0 && gj < JUMP ? Math.sin((gj / JUMP) * Math.PI) * 28 : 0;
+          const gx = DOG_X + (gt - t) * speed;
+          if (gx < -12) return null;
+          return (
+            <g key={seat} className={`ch-ghost seat-c${seat}`} transform={`translate(${gx} ${H - 8 - gy})`}>
+              <ellipse cx="0" cy="-6" rx="8" ry="5.5" fill="var(--seat)" stroke="#26324f" strokeWidth="0.8" />
+              <circle cx="7" cy="-11" r="4.5" fill="var(--seat)" stroke="#26324f" strokeWidth="0.8" />
+            </g>
+          );
         })}
         <g transform={`translate(${DOG_X} ${H - 8 - dogY})`}>
           <ellipse cx="0" cy="-6" rx="8" ry="5.5" fill="#e6b27a" stroke="#26324f" strokeWidth="0.8" />

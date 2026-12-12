@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useClock, type ChallengePlayProps } from "../../platform/ui/ChallengeBoard";
+import { useClock, type ChallengePlayProps, type ChallengeShotProps } from "../../platform/ui/ChallengeBoard";
 import { BALL_R, FRAMES, knock, PIN_R, PINS } from "./rules";
 
 const W = 100;
@@ -18,6 +18,8 @@ export function Play({ onDone }: ChallengePlayProps) {
   const t = useClock(phase === "aim" || phase === "power" || phase === "roll");
   const phaseAt = useRef(0);
   const sent = useRef(false);
+  /** 結果の絵：回ごとの [1投めでたおれたピン, 2投めでたおれたピン]（ピンの番号のビット） */
+  const shot = useRef<[number, number][]>([]);
   const swing = Math.sin((t - phaseAt.current) * 2.2);
   const gauge = (Math.sin((t - phaseAt.current) * 3.1 - Math.PI / 2) + 1) / 2;
   const rollT = Math.min(1, (t - phaseAt.current) / 0.9);
@@ -26,6 +28,10 @@ export function Play({ onDone }: ChallengePlayProps) {
       const after = knock(standing, aim, power);
       const fell = standing.filter(Boolean).length - after.filter(Boolean).length;
       const allDown = after.every((s) => !s);
+      const mask = standing.reduce((m, st, i) => (st && !after[i] ? m | (1 << i) : m), 0);
+      const rec = shot.current;
+      if (throwNo === 0) rec[frame] = [mask, 0];
+      else rec[frame] = [rec[frame]?.[0] ?? 0, mask];
       const bonus = allDown ? (throwNo === 0 ? 5 : 2) : 0;
       setTotal((x) => x + fell + bonus);
       setStanding(after);
@@ -41,7 +47,7 @@ export function Play({ onDone }: ChallengePlayProps) {
         if (frame + 1 >= FRAMES) {
           if (!sent.current) {
             sent.current = true;
-            onDone(total);
+            onDone(total, shot.current);
           }
           return;
         }
@@ -112,3 +118,51 @@ export function Play({ onDone }: ChallengePlayProps) {
     </>
   );
 }
+
+/** 結果の絵の回（[1投め, 2投め] のビット）。ちがう形なら空 */
+function framesOf(shot: unknown): [number, number][] {
+  if (!Array.isArray(shot)) return [];
+  return shot.slice(0, FRAMES).map((f) => (Array.isArray(f) && f.length === 2 && f.every((v) => Number.isInteger(v)) ? (f as [number, number]) : [0, 0]));
+}
+
+/** ラウンドの結果の絵：回ごとのピン（色が濃いのは1投めでたおしたピン、薄いのは2投め、白は残ったピン） */
+export function Shot({ shot }: ChallengeShotProps) {
+  const frames = framesOf(shot);
+  return (
+    <svg viewBox="0 0 102 60" aria-label="たおしたピン">
+      {Array.from({ length: FRAMES }, (_, f) => {
+        const [a, b] = frames[f] ?? [0, 0];
+        const ox = 4 + f * 33;
+        const mark = a === ALL ? "ストライク" : (a | b) === ALL ? "スペア" : "";
+        return (
+          <g key={f}>
+            {PINS.map(([x, y], i) => {
+              const first = (a >> i) & 1;
+              const second = (b >> i) & 1;
+              return (
+                <circle
+                  key={i}
+                  cx={ox + (x - 32) * 0.72}
+                  cy={6 + (y - 16) * 1.25}
+                  r="3"
+                  fill={first ? "var(--seat)" : second ? "color-mix(in srgb, var(--seat) 40%, #fff)" : "#fff"}
+                  stroke="#26324f"
+                  strokeWidth="0.6"
+                />
+              );
+            })}
+            <text x={ox + 13} y="46" textAnchor="middle" fontSize="7" fill="#6b6f80">
+              {f + 1}回め
+            </text>
+            <text x={ox + 13} y="56" textAnchor="middle" fontSize="7" fontWeight="bold" fill="#d4463c">
+              {mark}
+            </text>
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
+/** 全部のピン（ビット） */
+const ALL = (1 << PINS.length) - 1;

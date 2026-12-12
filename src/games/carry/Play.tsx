@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from "react";
 import { useTilt } from "../../platform/sensor";
 import { TimeBar, useFrame, type ChallengePlayProps } from "../../platform/ui/ChallengeBoard";
+import { useGhosts } from "../../platform/live";
 import { blocksAt, gustsOf, MAX_BLOCKS, pushOf, stepTower, TIME, windAt, type Tower } from "./rules";
 import "./style.css";
 
@@ -36,6 +37,8 @@ export function Play({ seed, onDone }: ChallengePlayProps) {
   }, result === null);
 
   const blocks = blocksAt(view.t);
+  // ゴースト：ほかの人のタワーのかたむき（[かたむき, 倒れたら 1]）。下のメーターに席の色で出す
+  const ghosts = useGhosts<[number, number]>([Math.round(view.x * 50) / 50, result?.fell ? 1 : 0]);
   // お盆の傾き（絵）とタワーのかたむき（倒れたら横に）
   const trayDeg = Math.max(-20, Math.min(20, view.gamma));
   const lean = result?.fell ? Math.sign(view.x) * 80 : view.x * 32;
@@ -72,6 +75,11 @@ export function Play({ seed, onDone }: ChallengePlayProps) {
         </svg>
       </div>
       <div className="cr-meter" aria-hidden>
+        {Object.entries(ghosts).map(([seat, g]) =>
+          Array.isArray(g) && Number.isFinite(g[0]) ? (
+            <span key={seat} className={`cr-meter-mark ch-ghost seat-c${seat}` + (g[1] ? " is-fell" : "")} style={{ left: `${50 + Math.max(-1, Math.min(1, g[0])) * 50}%` }} />
+          ) : null,
+        )}
         <span className="cr-meter-mark" style={{ left: `${50 + view.x * 50}%` }} />
       </div>
       <p className="kit-msg">

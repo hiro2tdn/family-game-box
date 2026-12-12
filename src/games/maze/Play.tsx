@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { TimeBar, useTimeLimit, type ChallengePlayProps } from "../../platform/ui/ChallengeBoard";
+import { useGhosts } from "../../platform/live";
 import { DIRS4, idxOf, rcOf } from "../../platform/kit/grid";
 import { mazesOf, SIZES, TIME } from "./rules";
 
@@ -19,6 +20,8 @@ export function Play({ seed, onDone }: ChallengePlayProps) {
   const [at, setAt] = useState(0);
   const sent = useRef(false);
   const maze = mazes[Math.min(m, mazes.length - 1)];
+  // ゴースト：ほかの人の今の場所（{ m: 何個目の迷路, at: マス }）。同じ迷路にいる人だけ描く
+  const ghosts = useGhosts({ m, at });
   const goal = maze.cols * maze.rows - 1;
   // とちゅうの分：ゴールまでの近さ（0〜0.9）
   const partial = () => {
@@ -74,6 +77,11 @@ export function Play({ seed, onDone }: ChallengePlayProps) {
               {!o[3] && <line x1={x + S} y1={y} x2={x + S} y2={y + S} stroke="#26324f" strokeWidth="1.2" strokeLinecap="round" />}
             </g>
           );
+        })}
+        {Object.entries(ghosts).map(([seat, g]) => {
+          if (!g || g.m !== m || !Number.isInteger(g.at) || g.at < 0 || g.at >= maze.open.length) return null;
+          const p = rcOf(maze, g.at);
+          return <circle key={seat} className={`ch-ghost seat-c${seat}`} cx={p.c * S + S / 2} cy={p.r * S + S / 2} r={S * 0.32} fill="var(--seat)" stroke="#26324f" strokeWidth="0.6" />;
         })}
         <circle cx={me.c * S + S / 2} cy={me.r * S + S / 2} r={S * 0.32} fill="#d4463c" style={{ pointerEvents: "none" }} />
         <circle cx={me.c * S + S / 2} cy={me.r * S + S / 2} r={S * 0.32} fill="url(#g-ball)" style={{ pointerEvents: "none" }} />
