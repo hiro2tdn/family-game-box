@@ -157,12 +157,14 @@ test("最後まで打つと必ず終局し、石の数は合う", () => {
 });
 
 test("CPU：いつも置けるマスを選び、CPU どうしで最後まで打てる。同じシードなら同じ手", () => {
-  for (let game = 0; game < 3; game++) {
+  // 強い CPU は1手ごとに深く読むので重い。強い CPU は1局だけ、ほかは強さ0・1で打つ。
+  // 同じ手かどうか（2回目の計算）は、強い CPU では最初の数手だけ確かめる
+  for (const [game, level] of [[0, 2], [1, 1], [2, 0]] as const) {
     let s = createInitialState();
     let n = 0;
     while (!s.result) {
-      const a = cpuAction(s, s.turn, game * 1000 + n);
-      assert.deepEqual(a, cpuAction(s, s.turn, game * 1000 + n));
+      const a = cpuAction(s, s.turn, game * 1000 + n, level);
+      if (level < 2 || n < 6) assert.deepEqual(a, cpuAction(s, s.turn, game * 1000 + n, level));
       const r = applyAction(s, a, s.turn);
       if (!r.ok) throw new Error(r.reason);
       s = r.state;

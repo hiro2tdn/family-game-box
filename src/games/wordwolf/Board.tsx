@@ -48,24 +48,23 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
       </p>
       {phase === "talk" && (
         <div className="kit-panel kit-center">
-          {voted || disabled ? (
-            <p className="kit-lead">
-              ほかの人を待っています（{votedCount}/{s.players}）
-            </p>
-          ) : (
-            <>
-              <p className="kit-lead">人狼はだれ？</p>
-              <div className="kit-row">
-                {Array.from({ length: s.players }, (_, i) => i)
-                  .filter((i) => i !== me)
-                  .map((i) => (
-                    <button key={i} type="button" className={`kit-btn seat-btn seat-c${i}`} onClick={() => onAction({ type: "vote", seat: i })}>
-                      {playerLabels[i]}
-                    </button>
-                  ))}
-              </div>
-            </>
-          )}
+          {/* 投票したあとも、ボタンの場所は空けたまま隠す（枠の大きさが変わらないように） */}
+          <p className="kit-lead">{voted || disabled ? `ほかの人を待っています（${votedCount}/${s.players}）` : "人狼はだれ？"}</p>
+          <div className="kit-row" style={voted || disabled ? { visibility: "hidden" } : undefined}>
+            {Array.from({ length: s.players }, (_, i) => i)
+              .filter((i) => i !== me)
+              .map((i) => (
+                <button
+                  key={i}
+                  type="button"
+                  className={`kit-btn seat-btn seat-c${i}`}
+                  disabled={voted || disabled}
+                  onClick={() => onAction({ type: "vote", seat: i })}
+                >
+                  {playerLabels[i]}
+                </button>
+              ))}
+          </div>
         </div>
       )}
       {phase === "guess" && (

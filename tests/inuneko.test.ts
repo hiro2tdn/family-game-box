@@ -204,12 +204,14 @@ test("状態はJSONで往復できる（再接続での全状態送信に使え�
 });
 
 test("CPU：いつも合法手を選び、CPU どうしで決着がつく。同じシードなら同じ手", () => {
-  for (let game = 0; game < 3; game++) {
+  // 強い CPU は1手ごとに深く読むので重い。強い CPU は1局だけ、ほかは強さ0・1で指す。
+  // 同じ手かどうか（2回目の計算）は、強い CPU では最初の数手だけ確かめる
+  for (const [game, level] of [[0, 2], [1, 1], [2, 0]] as const) {
     let s = createInitialState(game % 2 === 0 ? 0 : 1);
     let n = 0;
     while (!s.result && n < 300) {
-      const a = cpuAction(s, s.turn, game * 1000 + n);
-      assert.deepEqual(a, cpuAction(s, s.turn, game * 1000 + n));
+      const a = cpuAction(s, s.turn, game * 1000 + n, level);
+      if (level < 2 || n < 6) assert.deepEqual(a, cpuAction(s, s.turn, game * 1000 + n, level));
       const r = applyAction(s, a, s.turn);
       if (!r.ok) throw new Error(r.reason);
       s = r.state;
