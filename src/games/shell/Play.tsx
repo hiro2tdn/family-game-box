@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ChallengePlayProps } from "../../platform/ui/ChallengeBoard";
-import { CUPS, finalSpot, GAMES, gamesOf } from "./rules";
+import { PICTURES } from "../../platform/ui/Pictures";
+import { CARDS, GAMES, gamesOf } from "./rules";
+import "./style.css";
 
 type Phase = "show" | "mix" | "pick" | "open";
 
@@ -8,29 +10,37 @@ export function Play({ seed, onDone }: ChallengePlayProps) {
   const games = useMemo(() => gamesOf(seed), [seed]);
   const [g, setG] = useState(0);
   const [phase, setPhase] = useState<Phase>("show");
-  /** カップごとの場所（カップ k は、いま spot[k] にある） */
-  const [spot, setSpot] = useState(() => Array.from({ length: CUPS }, (_, k) => k));
+  /** カードごとの場所（カード k は、いま spot[k] にある） */
+  const [spot, setSpot] = useState(() => Array.from({ length: CARDS }, (_, k) => k));
   const [picked, setPicked] = useState<number | null>(null);
   const hits = useRef(0);
   const game = games[Math.min(g, GAMES - 1)];
   useEffect(() => {
     if (phase === "show") {
-      setSpot(Array.from({ length: CUPS }, (_, k) => k));
-      const t = setTimeout(() => setPhase("mix"), 1300);
+      setSpot(Array.from({ length: CARDS }, (_, k) => k));
+      const t = setTimeout(() => setPhase("mix"), 1800);
       return () => clearTimeout(t);
     }
     if (phase === "mix") {
       let k = 0;
-      const id = setInterval(() => {
-        if (k >= game.swaps.length) {
-          clearInterval(id);
-          setPhase("pick");
-          return;
-        }
-        const [a, b] = game.swaps[k++];
-        setSpot((s) => s.map((x) => (x === a ? b : x === b ? a : x)));
-      }, game.ms);
-      return () => clearInterval(id);
+      // 裏返るのを見せてから、まぜ始める
+      const start = setTimeout(() => {
+        const id = setInterval(() => {
+          if (k >= game.swaps.length) {
+            clearInterval(id);
+            setPhase("pick");
+            return;
+          }
+          const [a, b] = game.swaps[k++];
+          setSpot((s) => s.map((x) => (x === a ? b : x === b ? a : x)));
+        }, game.ms);
+        cleanup.current = () => clearInterval(id);
+      }, 500);
+      const cleanup = { current: () => {} };
+      return () => {
+        clearTimeout(start);
+        cleanup.current();
+      };
     }
     if (phase === "open") {
       const t = setTimeout(() => {
@@ -40,41 +50,50 @@ export function Play({ seed, onDone }: ChallengePlayProps) {
           setPicked(null);
           setPhase("show");
         }
-      }, 1400);
+      }, 1600);
       return () => clearTimeout(t);
     }
   }, [phase]); // eslint-disable-line react-hooks/exhaustive-deps
-  const ballSpot = finalSpot(game);
-  const ballCup = phase === "show" ? game.ball : spot.indexOf(ballSpot);
-  const pick = (cup: number) => {
+  const targetName = PICTURES[game.pics[game.target]].name;
+  const correct = picked !== null && picked === game.target;
+  const pick = (card: number) => {
     if (phase !== "pick") return;
-    setPicked(cup);
-    if (spot[cup] === ballSpot) hits.current++;
+    setPicked(card);
+    if (card === game.target) hits.current++;
     setPhase("open");
   };
   const W = 100;
   const x = (s: number) => 18 + s * 32;
+  const faceUp = () => phase === "show" || phase === "open";
+  // 答えのあとの印：当てるカードは緑、まちがって選んだカードは赤
+  const mark = (k: number) => (phase !== "open" ? null : k === game.target ? "#3a9a5c" : k === picked ? "#d4463c" : null);
   return (
     <>
       <p className="kit-sub">
         {g + 1} / {GAMES} 回め　当たり {hits.current}
       </p>
-      <p className="kit-lead">{phase === "show" ? "ボールはここ！" : phase === "mix" ? "まぜています…" : phase === "pick" ? "どのカップ？" : picked !== null && spot[picked] === ballSpot ? "当たり！" : "ざんねん"}</p>
+      <p className="kit-lead sh-ask">
+        {phase === "show" ? "絵を覚えてね" : phase === "mix" ? "まぜています…" : phase === "pick" ? <><strong>{targetName}</strong>はどれ？</> : correct ? "当たり！" : `ざんねん（${targetName}は緑のカード）`}
+      </p>
       <svg viewBox={`0 0 ${W} 60`} style={{ width: "92cqw", maxHeight: "50cqh" }}>
-        <rect x="0" y="48" width={W} height="6" rx="3" fill="#c99a55" />
-        {(phase === "show" || phase === "open") && <circle cx={x(phase === "show" ? game.ball : ballSpot)} cy="44" r="4" fill="#d4463c" />}
-        {Array.from({ length: CUPS }, (_, k) => {
-          const lifted = (phase === "show" && k === ballCup) || (phase === "open" && (k === picked || spot[k] === ballSpot));
+        {Array.from({ length: CARDS }, (_, k) => {
+          const pic = PICTURES[game.pics[k]];
+          const m = mark(k);
           return (
             <g
               key={k}
-              style={{ transform: `translate(${x(spot[k])}px, ${lifted ? -14 : 0}px)`, transition: `transform ${phase === "mix" ? game.ms * 0.9 : 300}ms ease-in-out`, cursor: phase === "pick" ? "pointer" : undefined }}
+              className="sh-card"
+              style={{ transform: `translate(${x(spot[k])}px, ${phase === "open" && m ? -3 : 0}px)`, transition: `transform ${phase === "mix" ? game.ms * 0.9 : 300}ms ease-in-out`, cursor: phase === "pick" ? "pointer" : undefined }}
               onClick={() => pick(k)}
               role="button"
-              aria-label={`カップ ${spot[k] + 1}`}
+              aria-label={faceUp() ? pic.name : `カード ${spot[k] + 1}`}
             >
-              <path d="M-11 48 L-8 22 Q0 18 8 22 L11 48z" fill={k === picked ? "#ec9a22" : "#3f7fc8"} stroke="#26324f" strokeWidth="1.2" />
-              <ellipse cx="0" cy="22" rx="8" ry="2" fill="#2b5e99" />
+              <rect x="-13" y="8" width="26" height="40" rx="3" fill={faceUp() ? "#fffdf6" : "#3f7fc8"} stroke={m ?? "#26324f"} strokeWidth={m ? 2.2 : 1.2} />
+              {faceUp() ? (
+                <g transform="translate(-11 17) scale(0.22)">{pic.art}</g>
+              ) : (
+                <path d="M-9 13 h18 v30 h-18z M0 20 L6 28 L0 36 L-6 28z" fill="none" stroke="#cfe2f7" strokeWidth="1.2" />
+              )}
             </g>
           );
         })}

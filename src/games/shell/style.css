@@ -1,0 +1,3 @@
+/* ---- どのカード？ ---- */
+.ch-shell .sh-ask { height: 2.6em; display: flex; align-items: center; justify-content: center; text-align: center; }
+.ch-shell .sh-ask strong { font-size: 1.3em; margin-right: 2px; }
