@@ -266,7 +266,7 @@ test("playersNote：CPU も含めた遊ぶ人数と、CPU が入るかを、ゲ�
   const eq = (a: string, b: string) => {
     if (a !== b) throw new Error(`${a} != ${b}`);
   };
-  eq(playersNote({ minPlayers: 1, maxPlayers: 2, seats: 2 }), "2人用（人が足りない分は CPU）");
+  eq(playersNote({ minPlayers: 1, maxPlayers: 2, seats: 2 }), "2人用（1人なら CPU と対戦）");
   eq(playersNote({ minPlayers: 1, maxPlayers: 4, seats: { min: 2, max: 4 } }), "2〜4人（人が足りない分は CPU）");
   eq(playersNote({ minPlayers: 1, maxPlayers: 4, seats: { min: 3, max: 4 } }), "3〜4人（人が足りない分は CPU）");
   eq(playersNote({ minPlayers: 1, maxPlayers: 4 }), "1〜4人");

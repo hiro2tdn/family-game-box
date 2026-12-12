@@ -110,7 +110,7 @@ Each game's rules, pieces and screen are specified in its own spec. Most 2–4 p
 Game code lives in `src/games/<id>/`. Shared tools for 2–4 player games: [../spec/module.md](../spec/module.md) 2.1.1.
 
 - `src/games/inuneko/`: Dog & Cat Shogi (rules `engine.ts`, pieces `pieces.json`, screen `Board.tsx`)
-- `src/games/reversi/`: Reversi (a missing person is CPU with 3 strengths; CPU in `cpu.ts`, same for `inuneko`)
+- `src/games/reversi/`: Reversi (alone, you play against the CPU, with 3 strengths; CPU in `cpu.ts`, same for `inuneko`)
 - `src/games/tilt/`: Rolling Race (roll a ball with the phone's tilt sensor, 3 laps of a loop road in a forest. Has gimmicks and "?" box items (dash, poop, lightning). Grass beside the road slows you; the forest beyond is impassable. 1–4 play at once. Laps in `lapStep`, ball motion in `stepBall` of `engine.ts`)
 - `src/games/boxes/`: Boxes (2–4 take turns drawing lines to claim boxes. Played by the 2–4 people in the room; `cpu.ts` is the automatic player for the tests)
 - 2–4 player turn-based games (all `minPlayers: 2`, `maxPlayers: 4`, `usesNames`, `PlayerPanel`; no CPU (`cpu.ts` is for the tests); portrait board):

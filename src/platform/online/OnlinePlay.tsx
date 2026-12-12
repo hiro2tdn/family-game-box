@@ -1080,7 +1080,7 @@ export function OnlinePlay(props: Props) {
               )}
             </div>
           )}
-          {fits && count < seatCount && cpuList.length === 0 && <p className="online-text">空いている席には CPU が入ります</p>}
+          {fits && count < seatCount && cpuList.length === 0 && <p className="online-text">CPU と対戦します</p>}
           {fits && seatCount > 2 && (
             <p className="online-text">{lobbyGame.seatLabel ?? "席"}は、始めるときにランダムで決まります</p>
           )}
