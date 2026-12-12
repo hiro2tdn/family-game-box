@@ -39,7 +39,7 @@ import { pushout } from "../games/pushout";
 import { battleship } from "../games/battleship";
 import { walls } from "../games/walls";
 import { dicewar } from "../games/dicewar";
-import { hayaoshi } from "../games/hayaoshi";
+import { rensa } from "../games/rensa";
 import { darts } from "../games/darts";
 import { daruma } from "../games/daruma";
 import { fruit } from "../games/fruit";
@@ -108,7 +108,7 @@ export const GAMES: AnyGameModule[] = [inuneko, reversi, tilt, boxes, pairs, pai
   renda, stopwatch, mole, order, calc, stroop, simon, yubisuma, cave, bomb, rpscards, nim, pig, mancala,
   gofish, tricks, sevens, climb, cardgolf, sumcapture, cheat,
   snake, surround, mines, neighbors, halma, pushout, gems, battleship, walls, dicewar,
-  hayaoshi, darts, daruma, fruit, runner, breakout, karuta, shell, maze, lights,
+  rensa, darts, daruma, fruit, runner, breakout, karuta, shell, maze, lights,
   quarto, ice, artillery, vector, domino,
   trust, bingo, code, anagram, wordsearch, hangman, fukuwarai,
   tower, slide, rhythm, kingyo, balance, trio,
