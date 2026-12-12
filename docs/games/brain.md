@@ -47,6 +47,7 @@ ranked by the total over a fixed number of rounds. Played only by the people in 
 - Move from the top left to the goal at the bottom right with arrow buttons or by tapping an adjacent cell. Walls block
 - Reaching the goal brings the next maze (gradually larger; 6 total). Mazes finished in 60 seconds are the score; an unfinished maze gives 0–0.9 by closeness to the goal
 - Mazes are generated from the seed, the same for everyone (every cell reachable, with dead ends)
+- Ghosts: the other players' balls are shown faintly in their colors when they are in the same maze
 - Auto-player (tests only): 1.0–3.5 per round
 
 <a id="lights"></a>

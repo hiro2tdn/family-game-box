@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from "react";
 import { useTilt } from "../../platform/sensor";
 import { TimeBar, useFrame, type ChallengePlayProps } from "../../platform/ui/ChallengeBoard";
+import { useGhosts } from "../../platform/live";
 import { DOT, FIELD, HALF_WIDTH, nearest, outOf, pathOf, SPEED, speedOf, STUN, TIME, type Point } from "./rules";
 import "./style.css";
 
@@ -48,6 +49,8 @@ export function Play({ seed, round, onDone }: ChallengePlayProps) {
     setView({ t: s.t, p: s.p, stunned: s.t < s.stunUntil, check: s.check });
   }, result === null);
 
+  // ゴースト：ほかの人の玉の場所（[x, y]）
+  const ghosts = useGhosts<[number, number]>([Math.round(view.p.x), Math.round(view.p.y)]);
   const d = path.map((q, i) => `${i ? "L" : "M"}${q.x} ${q.y}`).join(" ");
   const goal = path[path.length - 1];
   return (
@@ -72,6 +75,11 @@ export function Play({ seed, round, onDone }: ChallengePlayProps) {
               <rect x="4" y="4" width="4" height="4" fill="#222" />
             </pattern>
           </defs>
+          {Object.entries(ghosts).map(([seat, g]) =>
+            Array.isArray(g) && Number.isFinite(g[0]) && Number.isFinite(g[1]) ? (
+              <circle key={seat} className={`ch-ghost seat-c${seat}`} cx={g[0]} cy={g[1]} r={DOT} fill="var(--seat)" stroke="#fff" strokeWidth="2" />
+            ) : null,
+          )}
           <circle cx={view.p.x} cy={view.p.y} r={DOT} fill={view.stunned ? "#f4c93c" : "var(--alert)"} stroke="#fff" strokeWidth="2" />
         </svg>
       </div>

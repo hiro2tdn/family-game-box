@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { ChallengePlayProps } from "../../platform/ui/ChallengeBoard";
+import type { ChallengePlayProps, ChallengeShotProps } from "../../platform/ui/ChallengeBoard";
 import { PARTS, scoreOf, targetsOf } from "./rules";
 
 const ink = "#26324f";
@@ -36,7 +36,7 @@ export function Play({ seed, onDone }: ChallengePlayProps) {
     setPlaced(next);
     if (next.length === PARTS.length) {
       setPhase("show");
-      setTimeout(() => onDone(scoreOf(targets, next)), 2200);
+      setTimeout(() => onDone(scoreOf(targets, next), next), 2200);
     }
   };
   const showFace = phase !== "place";
@@ -51,5 +51,27 @@ export function Play({ seed, onDone }: ChallengePlayProps) {
       </svg>
       <p className="kit-sub">{phase === "show" ? "緑の点が正しい場所" : `${placed.length} / ${PARTS.length}`}</p>
     </>
+  );
+}
+
+/** 置いたパーツ（[x, y] が PARTS の順に並ぶ）。ちがう形なら null */
+function placedOf(shot: unknown): [number, number][] | null {
+  if (!Array.isArray(shot) || shot.length !== PARTS.length) return null;
+  const ok = shot.every((p) => Array.isArray(p) && p.length === 2 && p.every((v) => typeof v === "number" && Number.isFinite(v)));
+  return ok ? (shot as [number, number][]) : null;
+}
+
+/** ラウンドの結果の絵：その人が作った顔（緑の点が正しい場所） */
+export function Shot({ shot, seed }: ChallengeShotProps) {
+  const targets = useMemo(() => targetsOf(seed), [seed]);
+  const placed = placedOf(shot);
+  return (
+    <svg viewBox="0 0 100 120" aria-label="作った顔">
+      <ellipse cx="50" cy="66" rx="40" ry="48" fill="#f6d7b8" stroke={ink} strokeWidth="2" />
+      {targets.map(([x, y], k) => (
+        <circle key={`t${k}`} cx={x} cy={y} r="2" fill="#3a9a5c" opacity="0.8" />
+      ))}
+      {placed?.map(([x, y], k) => <Part key={k} k={k} x={x} y={y} />)}
+    </svg>
   );
 }

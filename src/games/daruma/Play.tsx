@@ -1,8 +1,12 @@
 import { useMemo, useRef, useState } from "react";
 import { useTilt, type Tilt } from "../../platform/sensor";
 import { TimeBar, useFrame, type ChallengePlayProps } from "../../platform/ui/ChallengeBoard";
+import { useGhosts } from "../../platform/live";
 import { GOAL, GRACE, scheduleOf, SPEED, STILL_DEG, TIME, walkOf, WARN } from "./rules";
 import "./style.css";
+
+/** ゴースト（ほかの人）を描く横の位置（席ごと。自分は真ん中の 50） */
+const GHOST_X = [26, 74, 38, 62, 14, 86];
 
 /** センサーの小さなゆれをならす時間（秒） */
 const SMOOTH = 0.08;
@@ -66,6 +70,8 @@ export function Play({ seed, onDone }: ChallengePlayProps) {
     }
   });
 
+  // ゴースト：ほかの人の進み具合（0〜GOAL）。自分の左右に並べて描く（見つかったらスタートへ戻るのも見える）
+  const ghosts = useGhosts(Math.round(view.pos));
   const t = view.t;
   const looking = looks.some((l) => t >= l.from && t < l.to);
   const warning = !looking && looks.some((l) => t >= l.from - WARN && t < l.from);
@@ -88,6 +94,12 @@ export function Play({ seed, onDone }: ChallengePlayProps) {
             <rect x="-8" y="18" width="16" height="12" rx="4" fill="#d4463c" stroke="#26324f" strokeWidth="1.5" />
           </g>
           <line x1="10" x2="90" y1="40" y2="40" stroke="#3a9a5c" strokeWidth="1" strokeDasharray="2 2" />
+          {/* ほかの人（ゴースト）：自分の左右に */}
+          {Object.entries(ghosts).map(([seat, g]) =>
+            typeof g === "number" && Number.isFinite(g) ? (
+              <circle key={seat} className={`ch-ghost seat-c${seat}`} cx={GHOST_X[Number(seat) % GHOST_X.length]} cy={64 - (Math.max(0, Math.min(GOAL, g)) / GOAL) * 24} r="4" fill="var(--seat)" stroke="#26324f" strokeWidth="1.5" />
+            ) : null,
+          )}
           {/* 自分：下から上へ */}
           <circle cx="50" cy={64 - (view.pos / GOAL) * 24} r="4" fill="#ec9a22" stroke="#26324f" strokeWidth="1.5" />
         </svg>

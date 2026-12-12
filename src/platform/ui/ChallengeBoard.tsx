@@ -1,22 +1,40 @@
-import { useEffect, useRef, useState, type ComponentType } from "react";
+import { useContext, useEffect, useMemo, useRef, useState, type ComponentType } from "react";
 import { useCountdown } from "./Countdown";
-import { challengeRules, roundSeed, totalsOf, type ChallengeAction, type ChallengeSpec, type ChallengeState } from "../kit/challenge";
+import { challengeRules, roundSeed, shotOf, totalsOf, type ChallengeAction, type ChallengeSpec, type ChallengeState } from "../kit/challenge";
+import { LiveContext, type LiveChannel } from "../live";
 import { defineGame, type BoardProps } from "../types";
 import { GameFrame } from "./GameFrame";
 
-/** チャレンジの中身（ゲームごとに作る）。seed で課題を決め、終わったら onDone(点) を1回だけ呼ぶ */
+/**
+ * チャレンジの中身（ゲームごとに作る）。seed で課題を決め、終わったら onDone(点) を1回だけ呼ぶ。
+ * shot は終わったときの様子（任意。ゲームの Shot 部品が、ラウンドの結果でみんなの分を並べて絵にする）
+ */
 export interface ChallengePlayProps {
   seed: number;
   round: number;
-  onDone: (score: number) => void;
+  onDone: (score: number, shot?: unknown) => void;
 }
+
+/**
+ * ラウンドの結果の絵（任意。ゲームごとに作る）。shot はその人が送った様子（送らなかった人や CPU は null なので、何も描かないか空の絵）。
+ * seed・round はそのラウンドの課題。決まった大きさの枠（.ch-shot）の中にちょうど収まるように描く
+ */
+export interface ChallengeShotProps {
+  shot: unknown;
+  seed: number;
+  round: number;
+  seat: number;
+}
+
+/** ラウンドが終わったあと、みんなの結果の絵を並べて見せる時間（そのあと次のラウンドの 3・2・1） */
+export const LINEUP_MS = 4500;
 
 /**
  * 「みんなで同時にチャレンジ」型のゲームの共通の画面。
  * ラウンドの始め → 共通の 3・2・1（Countdown.tsx。ボタンは押さない。ゲームの前にみんな「準備OK」を押しているので）→ 中身（Play）→ 点を送る → みんなを待つ、をくり返す。
  * それまでのラウンドの点は表で見られる（今のラウンドの点は、みんなが終わるまで見せない）
  */
-export function makeChallengeBoard(spec: ChallengeSpec, Play: ComponentType<ChallengePlayProps>) {
+export function makeChallengeBoard(spec: ChallengeSpec, Play: ComponentType<ChallengePlayProps>, Shot?: ComponentType<ChallengeShotProps>) {
   const fmt = spec.format ?? ((v: number) => String(v));
   return function ChallengeBoard({ state, myPlayer, onAction, disabled, playerLabels, onResign }: BoardProps<ChallengeState, ChallengeAction>) {
     const over = state.round >= state.rounds;
@@ -24,10 +42,28 @@ export function makeChallengeBoard(spec: ChallengeSpec, Play: ComponentType<Chal
     const actors = row ? row.map((x, p) => (x === null ? p : -1)).filter((p) => p >= 0) : [];
     const mine = myPlayer !== null && row ? row[myPlayer] : null;
     const canPlay = !disabled && myPlayer !== null && row !== null && mine === null;
+    // 結果の絵があるゲームは、ラウンドが終わったら少しの間みんなの絵を並べる（この画面で見ていたときだけ。開き直した画面では出さない）
+    const [lineup, setLineup] = useState<number | null>(null);
+    const seenRound = useRef(state.round);
+    useEffect(() => {
+      const prev = seenRound.current;
+      seenRound.current = state.round;
+      if (!Shot || state.round <= prev) return;
+      setLineup(state.round - 1);
+      if (state.round >= state.rounds) return;
+      const id = window.setTimeout(() => setLineup(null), LINEUP_MS);
+      return () => window.clearTimeout(id);
+    }, [state.round, state.rounds]);
+    const showLineup = lineup !== null && !over;
     // ラウンドの始めは共通の 3・2・1（ラウンドが変わるたびに。数え終わるまで中身は出さない。中身の時計は出たときから動く）
     const [goRound, setGoRound] = useState(-1);
-    const count = useCountdown(state.round, canPlay, () => setGoRound(state.round));
-    const playing = canPlay && goRound === state.round && count === 0;
+    const count = useCountdown(state.round, canPlay && !showLineup, () => setGoRound(state.round));
+    const playing = canPlay && !showLineup && goRound === state.round && count === 0;
+    // ゴースト用の道は、ラウンドごとに分ける（前のラウンドの様子が混ざらないように）
+    const parentLive = useContext(LiveContext);
+    const live = useMemo(() => roundLive(parentLive, state.round), [parentLive, state.round]);
+    /** 最後に終わったラウンド（ゲームの終わりにも、その絵を並べる） */
+    const lastRound = over ? state.rounds - 1 : lineup;
 
     // 点は、みんなが終わったラウンドの分だけ（今のラウンドの点は、みんなが終わるまで見せない）
     const totals = totalsOf({ ...state, scores: state.scores.slice(0, state.round) });
@@ -55,9 +91,24 @@ export function makeChallengeBoard(spec: ChallengeSpec, Play: ComponentType<Chal
         onResign={() => myPlayer !== null && onResign(myPlayer)}
       >
         {playing ? (
-          <Play key={state.round} seed={roundSeed(state)} round={state.round} onDone={(v) => onAction({ type: "score", value: v })} />
+          <LiveContext.Provider value={live}>
+            <Play
+              key={state.round}
+              seed={roundSeed(state)}
+              round={state.round}
+              onDone={(v, shot) => onAction(shot === undefined ? { type: "score", value: v } : { type: "score", value: v, shot })}
+            />
+          </LiveContext.Provider>
+        ) : showLineup && Shot ? (
+          <div className="kit-panel kit-center">
+            <p className="kit-lead">ラウンド {lineup + 1} の結果</p>
+            <Lineup state={state} round={lineup} labels={playerLabels} fmt={fmt} unit={spec.unit} Shot={Shot} />
+          </div>
         ) : canPlay ? null : (
           <div className="kit-panel kit-center">
+            {over && Shot && lastRound !== null && (
+              <Lineup state={state} round={lastRound} labels={playerLabels} fmt={fmt} unit={spec.unit} Shot={Shot} />
+            )}
             {!over && mine !== null && (
               <p className="kit-lead">
                 {playerLabels[myPlayer!]}は <strong>{fmt(mine)}{spec.unit}</strong>。ほかの人が終わるのを待っています…
@@ -69,6 +120,59 @@ export function makeChallengeBoard(spec: ChallengeSpec, Play: ComponentType<Chal
       </GameFrame>
     );
   };
+}
+
+/** ゴースト用の道を、ラウンドごとに分ける（送るときにラウンドをつけ、受け取るときは同じラウンドのものだけ） */
+function roundLive(parent: LiveChannel | null, round: number): LiveChannel | null {
+  if (!parent) return null;
+  return {
+    send: (d) => parent.send({ r: round, d }),
+    subscribe: (fn) =>
+      parent.subscribe((seat, data) => {
+        const m = data as { r?: unknown; d?: unknown } | null;
+        if (m && typeof m === "object" && m.r === round) fn(seat, m.d);
+      }),
+  };
+}
+
+/** あるラウンドの、みんなの結果の絵（名前・点・絵）を並べる */
+function Lineup({
+  state,
+  round,
+  labels,
+  fmt,
+  unit,
+  Shot,
+}: {
+  state: ChallengeState;
+  round: number;
+  labels: string[];
+  fmt: (v: number) => string;
+  unit: string;
+  Shot: ComponentType<ChallengeShotProps>;
+}) {
+  const seed = roundSeed(state, round);
+  return (
+    <ul className={"ch-lineup" + (labels.length > 2 ? " is-many" : "")} aria-label={`ラウンド ${round + 1} のみんなの結果`}>
+      {labels.map((l, p) => {
+        const v = state.scores[round]?.[p];
+        return (
+          <li key={p} className={`ch-card seat-c${p}`}>
+            <span className="ch-card-name">
+              <span className="seat-dot" aria-hidden /> {l}
+            </span>
+            <span className="ch-shot">
+              <Shot shot={shotOf(state, round, p)} seed={seed} round={round} seat={p} />
+            </span>
+            <span className="ch-card-score">
+              {v === null || v === undefined ? "－" : fmt(v)}
+              <small>{unit}</small>
+            </span>
+          </li>
+        );
+      })}
+    </ul>
+  );
 }
 
 function ScoreTable({ state, labels, fmt, unit }: { state: ChallengeState; labels: string[]; fmt: (v: number) => string; unit: string }) {
@@ -110,8 +214,12 @@ function ScoreTable({ state, labels, fmt, unit }: { state: ChallengeState; label
 }
 
 /** チャレンジ型のゲームのモジュール（rules.ts の challengeRules と、中身の Play を合わせる） */
-export function challengeGame(rules: ReturnType<typeof challengeRules>, Play: ComponentType<ChallengePlayProps>) {
-  return defineGame({ ...rules, Board: makeChallengeBoard(rules.spec, Play) });
+export function challengeGame(
+  rules: ReturnType<typeof challengeRules>,
+  Play: ComponentType<ChallengePlayProps>,
+  Shot?: ComponentType<ChallengeShotProps>,
+) {
+  return defineGame({ ...rules, Board: makeChallengeBoard(rules.spec, Play, Shot) });
 }
 
 /** 経過時間（秒）。running の間だけ進む（画面の書きかえごとに増える） */

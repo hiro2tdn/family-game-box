@@ -1,6 +1,6 @@
 import { useId, useMemo, useRef, useState } from "react";
 import { useTilt } from "../../platform/sensor";
-import { TimeBar, useFrame, type ChallengePlayProps } from "../../platform/ui/ChallengeBoard";
+import { TimeBar, useFrame, type ChallengePlayProps, type ChallengeShotProps } from "../../platform/ui/ChallengeBoard";
 import { FruitArt } from "./art";
 import {
   CUPS,
@@ -84,7 +84,9 @@ export function Play({ seed, round, onDone }: ChallengePlayProps) {
       s.done = [...s.done, EMPTY];
     }
     const total = s.scores.reduce((a, b) => a + b, 0);
-    setTimeout(() => onDone(total), SETTLE * 1000);
+    // 結果の絵：杯ごとの [ジュースの高さ（％）, あふれたら 1, 点]
+    const shot = cups.map((c, i) => [r1(Math.min(100, heightOf(c, s.done[i].volume))), s.spilled[i] ? 1 : 0, r1(s.scores[i])]);
+    setTimeout(() => onDone(total, shot), SETTLE * 1000);
   };
   /** 今の杯を終える（点をつけて、次の杯へ。最後の杯か時間切れなら終わり） */
   const endCup = (s: Sim) => {
@@ -420,3 +422,39 @@ function CupView({ id, cup, x: cx, p, t, color, light, fill, rating, good }: Cup
 
 /** ピッチャーの形（注ぎ口は SPOUT） */
 const PITCHER = "M66 62 L104 62 Q110 58 116 54 Q113 63 106 68 L105 122 Q104 130 96 130 L75 130 Q67 130 67 122 Z";
+
+const r1 = (v: number) => Math.round(v * 10) / 10;
+
+/** 結果の絵の杯（[高さ, あふれ, 点]）。ちがう形なら null */
+function shotCups(shot: unknown): [number, number, number][] | null {
+  if (!Array.isArray(shot) || shot.length !== CUPS) return null;
+  const ok = shot.every((c) => Array.isArray(c) && c.length === 3 && c.every((v) => typeof v === "number" && Number.isFinite(v)));
+  return ok ? (shot as [number, number, number][]) : null;
+}
+
+/** ラウンドの結果の絵：注いだ3杯（赤い線がねらう高さ。下の数字がずれ） */
+export function Shot({ shot, seed, round }: ChallengeShotProps) {
+  const cups = useMemo(() => cupsOf(seed, round), [seed, round]);
+  const juice = JUICES[cups[0].juice];
+  const got = shotCups(shot);
+  return (
+    <svg viewBox="0 0 102 80" aria-label="注いだ3杯">
+      {cups.map((c, i) => {
+        const x = 17 + i * 34;
+        const [h, spilled, score] = got?.[i] ?? [0, 0, NaN];
+        const y = (v: number) => 8 + 52 * (1 - v / 100);
+        return (
+          <g key={i}>
+            {spilled ? <rect x={x - 13} y={4} width="26" height="56" fill={juice.light} opacity="0.5" /> : null}
+            <rect x={x - 12} y={y(h)} width="24" height={(52 * h) / 100} fill={juice.color} />
+            <line x1={x - 15} x2={x + 15} y1={y(c.target)} y2={y(c.target)} stroke="var(--alert)" strokeWidth="1.8" />
+            <path d={`M${x - 12} 6 V60 H${x + 12} V6`} fill="none" stroke="var(--ink)" strokeWidth="1.6" strokeLinejoin="round" />
+            <text x={x} y="74" textAnchor="middle" fontSize="10" fontWeight="bold" fill={spilled ? "var(--alert)" : "var(--ink)"}>
+              {got ? (spilled ? "あふれ" : score.toFixed(1)) : ""}
+            </text>
+          </g>
+        );
+      })}
+    </svg>
+  );
+}

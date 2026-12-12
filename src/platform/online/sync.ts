@@ -76,7 +76,12 @@ export type PeerMessage =
   /** 「もう一度」を押した（seed はどのゲームのあとか）。みんながそろったら中継役が始める */
   | { t: "again"; by: MemberId; seed: number }
   /** ゲームのいいね（ゲームごとに1つ。liked はつけた・外した） */
-  | { t: "like"; by: MemberId; game: string; liked: boolean };
+  | { t: "like"; by: MemberId; game: string; liked: boolean }
+  /**
+   * ゲーム中の、今の様子の知らせ（ゴーストなど。src/platform/live.ts）。履歴には入れず、中継役がほかの人へ配るだけ。
+   * seed はどのゲームか、data はゲームごとの形（JSON で LIVE_MAX 文字まで）。by は送った人（中継役が中継するときにつける）
+   */
+  | { t: "live"; by: MemberId; seed: number; data: unknown };
 
 export interface Progress {
   len: number;
@@ -317,6 +322,20 @@ export function stampsFor(when: "start" | "end"): number[] {
 /** 受け取ったスタンプの番号を確かめる（だめなら null） */
 export function cleanStamp(v: unknown): number | null {
   return typeof v === "number" && Number.isInteger(v) && v >= 0 && v < STAMPS.length ? v : null;
+}
+
+/** live の data の大きさの上限（JSON の文字数） */
+export const LIVE_MAX = 400;
+
+/** 受け取った live の data を確かめる（JSON にできて、大きすぎなければそのまま。ほかは undefined） */
+export function cleanLive(v: unknown): unknown {
+  if (v === undefined) return undefined;
+  try {
+    const json = JSON.stringify(v);
+    return json !== undefined && json.length <= LIVE_MAX ? v : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 /**

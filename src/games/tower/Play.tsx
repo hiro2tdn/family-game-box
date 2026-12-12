@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useClock, type ChallengePlayProps } from "../../platform/ui/ChallengeBoard";
+import { useClock, type ChallengePlayProps, type ChallengeShotProps } from "../../platform/ui/ChallengeBoard";
 import { MAX_FLOORS, speedOf, START_W } from "./rules";
 
 const W = 100;
@@ -22,7 +22,9 @@ export function Play({ onDone }: ChallengePlayProps) {
     if (sent.current) return;
     sent.current = true;
     setOver(true);
-    setTimeout(() => onDone(n), 1000);
+    // 結果の絵：積んだつみき（[左, 幅]。小数1けた）
+    const shot = stack.map((b) => [r1(b.x), r1(b.w)]);
+    setTimeout(() => onDone(n, shot), 1000);
   };
   useEffect(() => {
     if (floor >= MAX_FLOORS) finish(MAX_FLOORS);
@@ -65,5 +67,29 @@ export function Play({ onDone }: ChallengePlayProps) {
         落とす
       </button>
     </>
+  );
+}
+
+const r1 = (v: number) => Math.round(v * 10) / 10;
+
+/** 積んだつみき（[左, 幅] の並び）。ちがう形なら空 */
+function stackOf(shot: unknown): [number, number][] {
+  if (!Array.isArray(shot)) return [];
+  return shot.filter((b): b is [number, number] => Array.isArray(b) && b.length === 2 && b.every((v) => typeof v === "number" && Number.isFinite(v)));
+}
+
+/** ラウンドの結果の絵：その人が積んだタワー全体（高さに合わせて縮める） */
+export function Shot({ shot }: ChallengeShotProps) {
+  const stack = stackOf(shot);
+  const floors = Math.max(12, stack.length);
+  const H = floors * BH + 4;
+  return (
+    <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax meet" aria-label={`${Math.max(0, stack.length - 1)}段のタワー`}>
+      <rect width={W} height={H} fill="#dcedf8" />
+      <rect y={H - 4} width={W} height="4" fill="#8bc46a" />
+      {stack.map(([x, w], k) => (
+        <rect key={k} x={x} y={H - 4 - (k + 1) * BH} width={w} height={BH - 0.6} rx="1" fill={COLORS[k % COLORS.length]} stroke="#26324f" strokeWidth="0.4" />
+      ))}
+    </svg>
   );
 }

@@ -11,6 +11,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { ResultSlotContext } from "../ui/resultSlot";
+import { LiveContext, type LiveChannel } from "../live";
 import { SeatNamesContext } from "../ui/seatNames";
 import { STAMP_ICONS } from "../ui/stamps";
 import type { MemberId } from "../../shared/room-protocol";
@@ -62,6 +63,7 @@ import {
   seatColorsFor,
   STAMPS,
   stampsFor,
+  cleanLive,
 } from "./sync";
 
 /** 盤の動きが終わってから結果を出すまでの間（ミリ秒） */
@@ -181,6 +183,8 @@ export function OnlinePlay(props: Props) {
     setVotes((v) => (v.seed !== seed ? { seed, members: [by] } : v.members.includes(by) ? v : { seed, members: [...v.members, by] }));
   }, []);
 
+  /** ゲーム中の様子（live）を受け取る部品（src/platform/live.ts） */
+  const liveListeners = useRef(new Set<(seat: number, data: unknown) => void>());
   const linkRef = useRef<OnlineLink | null>(null);
   const matchRef = useRef<Match | null>(initialMatch);
   const lobbyRef = useRef<Lobby>(lobby);
@@ -238,6 +242,26 @@ export function OnlinePlay(props: Props) {
       for (const m of link.links()) if (m !== except) link.send(msg, m);
     } else if (hubRef.current !== null) link.send(msg, hubRef.current);
   }, []);
+
+  /** ゲーム中の様子（ゴースト）を送り合う道。ゲームの画面に LiveContext で渡す */
+  const liveChannel = useMemo<LiveChannel>(
+    () => ({
+      send: (data) => {
+        const cur = matchRef.current;
+        const me = meRef.current;
+        const clean = cleanLive(data);
+        if (!cur || me === null || clean === undefined) return;
+        share({ t: "live", by: me, seed: cur.session.seed, data: clean });
+      },
+      subscribe: (fn) => {
+        liveListeners.current.add(fn);
+        return () => {
+          liveListeners.current.delete(fn);
+        };
+      },
+    }),
+    [share],
+  );
 
   /** 中継役：部屋にいる人の一覧と名前を、みんなに知らせる */
   const sendRoster = useCallback(() => {
@@ -394,6 +418,17 @@ export function OnlinePlay(props: Props) {
           if (typeof msg.game !== "string" || !findGame(msg.game) || typeof by !== "number" || typeof msg.liked !== "boolean") return;
           setGameLiked(msg.game, msg.liked);
           if (host) share({ t: "like", by, game: msg.game, liked: msg.liked }, from);
+          break;
+        }
+        case "live": {
+          // ゲーム中の様子：今のゲームのものだけを、その人の席で配る（中継役はほかの人へも配る）
+          const by = host ? from : msg.by;
+          const data = cleanLive(msg.data);
+          if (!cur || msg.seed !== cur.session.seed || typeof by !== "number" || data === undefined) return;
+          const seat = cur.seats[by];
+          if (typeof seat !== "number" || seat < 0) return;
+          for (const fn of liveListeners.current) fn(seat, data);
+          if (host) share({ t: "live", by, seed: msg.seed, data }, from);
           break;
         }
         case "ready": {
@@ -1297,6 +1332,7 @@ export function OnlinePlay(props: Props) {
       <div className="play-board" style={seatColorStyle(match.colors)}>
         <SeatNamesContext.Provider value={boardLabels}>
         <ResultSlotContext.Provider value={{ node: resultPanel, register: registerResultSlot }}>
+        <LiveContext.Provider value={liveChannel}>
         <Board
           key={match.session.seed /* 新しいゲーム（「もう一度」も）では画面を作り直し、ゲームの画面が持つ途中の状態を残さない */}
           state={replayed.state}
@@ -1311,6 +1347,7 @@ export function OnlinePlay(props: Props) {
           playerLabels={boardLabels}
           onBusyChange={setBoardBusy}
         />
+        </LiveContext.Provider>
         </ResultSlotContext.Provider>
         </SeatNamesContext.Provider>
 

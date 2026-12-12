@@ -7,3 +7,6 @@
   background: linear-gradient(90deg, var(--alert), #f4c93c 25%, #5cc98a 42%, #5cc98a 58%, #f4c93c 75%, var(--alert));
 }
 .cr-meter-mark { position: absolute; top: -6px; width: 6px; height: 24px; margin-left: -3px; border-radius: 3px; background: var(--ink); }
+/* ゴースト（ほかの人のかたむき） */
+.cr-meter-mark.ch-ghost { background: var(--seat); top: -3px; height: 18px; }
+.cr-meter-mark.ch-ghost.is-fell { opacity: 0.2; }

@@ -1,5 +1,5 @@
 import { challengeGame } from "../../platform/ui/ChallengeBoard";
-import { Play } from "./Play";
+import { Play, Shot } from "./Play";
 import { rules } from "./rules";
 
-export const fukuwarai = challengeGame(rules, Play);
+export const fukuwarai = challengeGame(rules, Play, Shot);

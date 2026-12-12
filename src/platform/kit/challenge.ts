@@ -17,9 +17,32 @@ export interface ChallengeState extends PartyBase {
   round: number;
   /** scores[ラウンド][席]（まだなら null） */
   scores: (number | null)[][];
+  /**
+   * shots[ラウンド][席]：終わったときの様子（任意。ゲームの Shot 部品で、ラウンドの結果の絵にする。送らなかったら null）。
+   * 前の版の状態にはない
+   */
+  shots?: unknown[][];
 }
 
-export type ChallengeAction = { type: "score"; value: number };
+/** shot は終わったときの様子（任意。ゲームごとの形。JSON で SHOT_MAX 文字まで） */
+export type ChallengeAction = { type: "score"; value: number; shot?: unknown };
+
+/** shot の大きさの上限（JSON の文字数）。こえたら捨てる */
+export const SHOT_MAX = 2000;
+
+/** 送られた shot を確かめる（JSON にできて、大きすぎなければそのまま。ほかは null） */
+export function cleanShot(shot: unknown): unknown {
+  if (shot === undefined || shot === null) return null;
+  try {
+    const json = JSON.stringify(shot);
+    return json !== undefined && json.length <= SHOT_MAX ? JSON.parse(json) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** そのラウンドのその席の shot（なければ null） */
+export const shotOf = (s: ChallengeState, round: number, seat: number): unknown => s.shots?.[round]?.[seat] ?? null;
 
 export interface ChallengeSpec {
   id: string;
@@ -71,7 +94,13 @@ export function challengeRules(spec: ChallengeSpec): GameRules<ChallengeState, C
       if (s.scores[s.round][player] !== null) return { ok: false, reason: "このラウンドはもう送りました" };
       const scores = s.scores.map((row, r) => (r === s.round ? row.map((x, p) => (p === player ? clamp(a.value, spec) : x)) : row));
       const done = scores[s.round].every((x) => x !== null);
-      return { ok: true, state: { ...s, scores, round: done ? s.round + 1 : s.round } };
+      const shot = cleanShot(a.shot);
+      const next = { ...s, scores, round: done ? s.round + 1 : s.round };
+      if (shot !== null || s.shots) {
+        const shots = s.shots ?? s.scores.map((row) => row.map(() => null));
+        next.shots = shots.map((row, r) => (r === s.round ? row.map((x, p) => (p === player ? shot : x)) : row));
+      }
+      return { ok: true, state: next };
     },
     getTurn: () => -1,
     getActors: (s) => (challengeOver(s) ? [] : s.scores[s.round].map((x, p) => (x === null ? p : -1)).filter((p) => p >= 0)),

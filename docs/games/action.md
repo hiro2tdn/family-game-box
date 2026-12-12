@@ -20,6 +20,7 @@ ranked by the total over a fixed number of rounds. Played only by the people in 
 
 - After starting, the clock runs and after 3 seconds the digits become "??.??". Press "Stop" when you think exactly 10 seconds have passed
 - The difference from 10 seconds (2 decimals) is the score; lowest total over 3 rounds wins. Not pressing by 20 seconds stops there
+- After each round everyone's stopped time is shown side by side, on a scale from early to late around 10 seconds
 - Auto-player (tests only): off by about 0–0.7 seconds
 
 <a id="mole"></a>
@@ -48,6 +49,7 @@ ranked by the total over a fixed number of rounds. Played only by the people in 
 - When "it" turns around is seeded, the same for everyone. "…fell down!" appears just before it turns
 - Tilt input: `useTilt` (`src/platform/sensor.ts`), iPhone permission on "Ready"/"Start" (`prepare: askSensor`). Without a sensor, dragging a finger up on the picture counts as leaning forward (releasing = upright)
 - Distance after 20 seconds is the score. Reaching the goal scores 100 + time left × 5. Highest total over 2 rounds wins
+- Ghosts: the other players are shown faintly in their colors left and right of yours, at their progress (being caught and sent back to the start is visible)
 - Auto-player (tests only): 55–125 points per round
 
 <a id="runner"></a>
@@ -55,6 +57,7 @@ ranked by the total over a fixed number of rounds. Played only by the people in 
 
 - Obstacles (low and high) come at a running dog. Tap the screen or "Jump" to jump over them. Hitting one ends the run
 - Time survived (seconds, max 30) is the score. Obstacle timing is seeded, the same for everyone. Gradually faster
+- Ghosts: the other players' dogs run faintly in their colors at the same place (using each one's jump times). A dog that crashed stays where it crashed and scrolls away behind
 - Auto-player (tests only): 6–28 seconds per round
 
 <a id="breakout"></a>
@@ -77,6 +80,7 @@ ranked by the total over a fixed number of rounds. Played only by the people in 
 
 - Tap (or "Drop") to drop a block swinging left and right onto the block below. The overhanging part is trimmed, so blocks get smaller
 - Missing ends the round. Levels stacked are the score (max 30). Faster with each level. Highest total over 2 rounds wins
+- After each round everyone's whole tower is shown side by side (scaled to fit)
 - Auto-player (tests only): 6–16 levels per round
 
 <a id="rhythm"></a>
@@ -99,6 +103,7 @@ ranked by the total over a fixed number of rounds. Played only by the people in 
 - Tap to stop a swinging arrow to set the direction, then stop a moving gauge to set the power, and the ball is thrown
 - Pins on the ball's path fall, and fallen pins knock over the pin diagonally behind on the outer side (from the ball's view). Each further step of the chain needs more power (0.3, 0.55, 0.8)
 - 2 throws per frame, 3 frames; pins knocked down are the score. All pins on the first throw +5, all within two throws +2. Highest total over 2 rounds wins
+- After each round everyone's pins are shown side by side for each frame (dark: knocked down by the 1st throw, light: by the 2nd, white: left standing; "ストライク"/"スペア" marks)
 - Auto-player (tests only): 14–32 pins per round
 
 <a id="juice"></a>
@@ -110,6 +115,7 @@ ranked by the total over a fixed number of rounds. Played only by the people in 
 - The cup changes by round: 1st straight cups; 2nd glasses wider at the top (bottom width 0.5 of the top, so the level rises fast low down and slowly near the top); 3rd soda (straight cups): pouring raises foam (+32 %/s at full pour, fading with a 0.9 s time constant), so a fast pour builds a tall head. Juice plus foam over the rim counts as overflowing; the score uses the juice under the foam
 - Looks: a kitchen wall and table, a glass pitcher (fruit mark of the juice; its juice stays level and goes down as it pours) tilting around its spout, a stream with splashes, a wavy surface, rising bubbles in soda, spills down the glass and a puddle when it overflows. After each cup a stamp on it shows the result (under 1 "Perfect!" ぴったり！, under 3 "So close!" おしい！, under 8 "Not bad" まあまあ, else "Off…" ずれた…; "Overflow!" あふれた！) and the line under the picture shows line → level and the points (after the 3rd cup: the total)
 - Lowest total over 3 rounds wins. Tilt input (shared, `src/platform/sensor.ts`): `useTilt` reads the phone's tilt sensor (`deviceorientation` beta/gamma, in degrees; flat on a table is 0/0). iPhone asks permission when "Ready"/"Start" is pressed in game select (the module's `prepare` = `askSensor`). Without a sensor (PC etc.) dragging a finger on the play area counts as tilting in that direction (drag right = pour)
+- After each round everyone's 3 cups are shown side by side (juice height, target line, offset or "あふれ" for each cup)
 - Auto-player (tests only): 0–6 points per cup, sometimes 30 (more often in later rounds), summed over 3 cups
 
 <a id="carry"></a>
@@ -118,6 +124,7 @@ ranked by the total over a fixed number of rounds. Played only by the people in 
 - A tower of blocks stands on a tray (side view). Lowering the phone's right side makes the tower lean right, the left side left (full at 18°); once leaning, it leans further by itself, so keep correcting. Gusts of wind (arrows; seeded, getting stronger) push it. A block is added every 6 seconds (3 → 7), making it fall more easily. A meter under the tray shows the lean
 - The tower falls when the lean reaches the end of the meter. Seconds before falling (max 30) is the score. Highest total over 2 rounds wins
 - Tilt input (shared, `src/platform/sensor.ts`): `useTilt` reads the phone's tilt sensor (`deviceorientation` beta/gamma, in degrees; flat on a table is 0/0). iPhone asks permission when "Ready"/"Start" is pressed in game select (the module's `prepare` = `askSensor`). Without a sensor (PC etc.) dragging a finger on the play area counts as tilting in that direction
+- Ghosts: the other players' tilt is shown as marks in their colors on the balance meter (faded once their tower fell)
 - Auto-player (tests only): 8–30 seconds per round
 
 <a id="angle"></a>
@@ -134,6 +141,7 @@ ranked by the total over a fixed number of rounds. Played only by the people in 
 - Tilt the phone to move a dot along a winding path (seeded, 7 corners) from the start at the bottom to the goal at the top. The dot moves in the tilt direction at a speed set by the tilt (no momentum; still under 2°, full at 15°)
 - Leaving the path ("Zap!") sends the dot back to the last corner passed and freezes it for 0.6 s. The path narrows each round. Seconds to the goal is the score (40 when timed out). Lowest total over 3 rounds wins
 - Tilt input (shared, `src/platform/sensor.ts`): `useTilt` reads the phone's tilt sensor (`deviceorientation` beta/gamma, in degrees; flat on a table is 0/0). iPhone asks permission when "Ready"/"Start" is pressed in game select (the module's `prepare` = `askSensor`). Without a sensor (PC etc.) dragging a finger on the play area counts as tilting in that direction
+- Ghosts: the other players' balls are shown faintly in their colors on the same path
 - Auto-player (tests only): 9–25 seconds per round
 
 <a id="twister"></a>
