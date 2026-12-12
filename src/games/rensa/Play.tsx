@@ -192,7 +192,7 @@ export function Play({ seed, onDone }: ChallengePlayProps) {
         {/* 右の欄：点・次・その次・一番の連鎖 */}
         <g transform={`translate(${BW + 3} 0)`}>
           <text x={SIDE / 2 - 1.5} y="7" textAnchor="middle" className="rs-label">点</text>
-          <text x={SIDE / 2 - 1.5} y="16" textAnchor="middle" className="rs-num">{s.score}</text>
+          <text x={SIDE / 2 - 1.5} y="16" textAnchor="middle" className="rs-num" style={s.score >= 10000 ? { fontSize: "5.5px" } : undefined}>{s.score}</text>
           <text x={SIDE / 2 - 1.5} y="30" textAnchor="middle" className="rs-label">次</text>
           <rect x="3" y="33" width={SIDE - 9} height={S * 2.6 + 4} rx="2" fill="#eef2f8" />
           <Drop x={0} y={0} color={upcoming[0]} ox={SIDE / 2 - 1.5 - S / 2} oy={35} />
