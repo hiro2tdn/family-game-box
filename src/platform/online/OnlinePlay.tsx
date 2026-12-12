@@ -9,40 +9,38 @@
  * 部屋にいる人が席の数より少ないゲーム（一人で遊ぶときなど）は、空いた席を CPU が受け持つ。
  * CPU の手は中継役の端末が決めて、人の手と同じく履歴に足して送る。
  */
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ResultSlotContext } from "../ui/resultSlot";
 import { LiveContext, type LiveChannel } from "../live";
 import { SeatNamesContext } from "../ui/seatNames";
-import { STAMP_ICONS } from "../ui/stamps";
 import type { MemberId } from "../../shared/room-protocol";
 import { useBrowserBack } from "../back";
-import { familyKey, roomUrl } from "../family";
+import { roomUrl } from "../family";
 import { loadColor, loadName, storeColor, storeName } from "../name";
 import { categoriesInUse, categoryOf, findGame, GAMES, gamesOf } from "../registry";
 import { mixSeed } from "../random";
 import { makeSession, playerCount, replay, tryAppend, type LogEntry } from "../session";
 import { sound } from "../sound";
-import { cleanCpuLevel, CPU_LEVEL_NAMES, CPU_LEVELS, type AnyGameModule, type CpuLevel, type GameCategory } from "../types";
-import { ChoiceGroup } from "../ui/ChoiceGroup";
+import { cleanCpuLevel, type AnyGameModule, type CpuLevel, type GameCategory } from "../types";
 import { GameGuide } from "../ui/GameGuide";
+import { GameList, GameSettings, MembersBox, MemberStates } from "./GameSelect";
+import { useReconnectWait, useResultTiming, useToast } from "./hooks";
 import { OnlineLink, type LinkPhase } from "./link";
+import { MenuBar, seatColorStyle, StampBadge, StampPicker, type Confirm, type StampEntry } from "./parts";
+import { ResultPanel, ResultTitle } from "./ResultPanel";
 import { reportLike, useGameStats } from "../stats";
-import { LikeMark } from "../ui/Like";
 import {
   assignSeats,
   classifyEntry,
   cleanName,
-  DEFAULT_NAMES,
   displayName,
-  NAME_MAX,
   cpuChoices,
   cpuSeatsOf,
   fitsPlayers,
-  playersNote,
-  playersRange,
   normalizeMatch,
   playersOf,
-  RECONNECT_LIMIT_MS,
+  playersNote,
+  playersRange,
   seatCountFor,
   seatLabels,
   seatNames,
@@ -62,13 +60,8 @@ import {
   isColor,
   resolveColor,
   seatColorsFor,
-  STAMPS,
-  stampsFor,
   cleanLive,
 } from "./sync";
-
-/** 盤の動きが終わってから結果を出すまでの間（ミリ秒） */
-const RESULT_DELAY_MS = 700;
 
 export interface OnlineSave {
   code: string;
@@ -102,9 +95,6 @@ export function validMatch(m: unknown): Match | null {
 
 /** CPU が手を指すまでの間（すぐ指すと、何が起きたか追いにくいため。考えている時間を含む） */
 const CPU_DELAY_MS = 700;
-
-/** 選ばれている種類のタブが、横にスクロールしても見えるようにする */
-const scrollTabIntoView = (el: HTMLButtonElement | null) => el?.scrollIntoView({ block: "nearest", inline: "nearest" });
 
 const sameMembers = (a: MemberId[], b: MemberId[]) => a.length === b.length && a.every((x, i) => x === b[i]);
 
@@ -144,14 +134,12 @@ export function OnlinePlay(props: Props) {
   }, [lobby.gameId]);
   /** ゲーム選択で見ている画面（自分の画面だけ）：ゲームの一覧／選んだゲームの説明と設定 */
   const [pickView, setPickView] = useState<"list" | "detail">("list");
-  /** 短いお知らせ。info は普通のお知らせ（紺色）、そうでなければできない操作のエラー（赤） */
-  const [message, setMessage] = useState<{ text: string; info?: boolean } | null>(null);
+  /** 短いお知らせ */
+  const { message, toast } = useToast();
   /** 下のメニューで確かめている操作（部屋を出る／ゲームの途中でゲーム選択に戻る） */
-  const [confirm, setConfirm] = useState<"exit" | "quit" | "restart" | null>(null);
+  const [confirm, setConfirm] = useState<Confirm>(null);
   /** ゲーム中に「遊び方」を開いているゲーム（シード）。別のゲームになったら閉じる */
   const [guideSeed, setGuideSeed] = useState<number | null>(null);
-  const [lostAt, setLostAt] = useState<number | null>(null);
-  const [now, setNow] = useState(Date.now());
   const [everConnected, setEverConnected] = useState(false);
   /** 自分の名前（ゲーム選択で入れる。入力中のまま。送るときに整える） */
   const [myName, setMyName] = useState(loadName);
@@ -166,7 +154,7 @@ export function OnlinePlay(props: Props) {
   useBrowserBack(roomUrl(props.code), () => backRef.current());
 
   /** スタンプ（ゲームの前・あと。新しいものが後ろ。ゲームが変わったら消す） */
-  const [stamps, setStamps] = useState<{ by: MemberId; stamp: number; key: number }[]>([]);
+  const [stamps, setStamps] = useState<StampEntry[]>([]);
   /** 「もう一度」を押した人（seed のゲームのあと） */
   const [votes, setVotes] = useState<{ seed: number; members: MemberId[] }>({ seed: -1, members: [] });
   const addStamp = useCallback((by: MemberId, stamp: number) => {
@@ -225,14 +213,6 @@ export function OnlinePlay(props: Props) {
   const setLobby = useCallback((l: Lobby) => {
     lobbyRef.current = l;
     setLobbyState(l);
-  }, []);
-
-  const toastTimer = useRef(0);
-  const toast = useCallback((text: string, info?: boolean) => {
-    setMessage({ text, info });
-    // 前のお知らせを消す時計は止める（あとから出したお知らせが、すぐ消えないように）
-    window.clearTimeout(toastTimer.current);
-    toastTimer.current = window.setTimeout(() => setMessage(null), 2200);
   }, []);
 
   /** 中継役なら全員（except を除く）へ、そうでなければ中継役へ送る */
@@ -545,27 +525,8 @@ export function OnlinePlay(props: Props) {
   const game = useMemo(() => (match ? findGame(match.session.gameId) : undefined), [match]);
   const replayed = useMemo(() => (game && match ? replay(game, match.session) : null), [game, match]);
   const result = replayed?.result ?? null;
-  // 結果は、盤の動きが終わって少ししてから、盤の下の遊ぶ人の欄の位置に重ねて出す（盤の大きさは変えない）
-  const [boardBusy, setBoardBusy] = useState(false);
-  const [resultReady, setResultReady] = useState(false);
-  // 結果の欄を開いているか（閉じると1行になって、盤が全部見える。盤の大きさは変えない）
-  const [resultOpen, setResultOpen] = useState(true);
-  // 結果を出す枠（PlayerInfo）がゲームの画面にいくつあるか。ない画面では、盤の下に基盤が自分で出す
-  const [resultSlots, setResultSlots] = useState(0);
-  const registerResultSlot = useCallback(() => {
-    setResultSlots((n) => n + 1);
-    return () => setResultSlots((n) => n - 1);
-  }, []);
   const resultKey = result ? `${match?.session.seed}:${match?.session.log.length}` : "";
-  useEffect(() => {
-    setResultOpen(true);
-    if (!resultKey || boardBusy) {
-      setResultReady(false);
-      return;
-    }
-    const id = window.setTimeout(() => setResultReady(true), RESULT_DELAY_MS);
-    return () => window.clearTimeout(id);
-  }, [resultKey, boardBusy]);
+  const resultTiming = useResultTiming(resultKey);
 
   /** 自分が中継役か（通信のためだけに使う。画面やできることは変えない） */
   const isHub = hub !== null && hub === me;
@@ -613,16 +574,7 @@ export function OnlinePlay(props: Props) {
   const goneInMatch = match && !result ? players.find((m) => gone.includes(m) && m !== me) : undefined;
   const missing = match ? players.filter((m) => m !== me && !roster.includes(m)) : [];
   const lost = match !== null && missing.length > 0 && !result && goneInMatch === undefined && !error;
-  useEffect(() => {
-    if (!lost) {
-      setLostAt(null);
-      return;
-    }
-    setLostAt((t) => t ?? Date.now());
-    const id = window.setInterval(() => setNow(Date.now()), 500);
-    return () => window.clearInterval(id);
-  }, [lost]);
-  const remainMs = lostAt ? RECONNECT_LIMIT_MS - (now - lostAt) : RECONNECT_LIMIT_MS;
+  const remainMs = useReconnectWait(lost);
   const timedOut = lost && remainMs <= 0;
 
   // ---- ゲームのあと：スタンプと「もう一度」 ----
@@ -811,47 +763,18 @@ export function OnlinePlay(props: Props) {
    * ゲームのあとの「もう一度」）。ゲーム中は真ん中に「？」（遊び方。「やり直す」と押し間違えないよう離す）
    */
   const menuBar = (forward?: ReactNode) => (
-    <div className="play-menu">
-      {confirm === "exit" && !canQuit ? (
-        <>
-          <span>部屋を出る？</span>
-          <button className="btn btn-danger btn-small" onClick={leave}>はい</button>
-          <button className="btn btn-quiet btn-small" onClick={() => setConfirm(null)}>いいえ</button>
-        </>
-      ) : confirm === "quit" && canQuit ? (
-        <>
-          <span>ゲームをやめる？</span>
-          <button className="btn btn-danger btn-small" onClick={() => backToSetup(true)} disabled={!online}>はい</button>
-          <button className="btn btn-quiet btn-small" onClick={() => setConfirm(null)}>いいえ</button>
-        </>
-      ) : confirm === "restart" && canQuit ? (
-        <>
-          <span>最初からやり直す？</span>
-          <button className="btn btn-danger btn-small" onClick={restartMatch} disabled={!online}>はい</button>
-          <button className="btn btn-quiet btn-small" onClick={() => setConfirm(null)}>いいえ</button>
-        </>
-      ) : (
-        <>
-          <button className="btn-text menu-back" onClick={back.run} disabled={back.disabled}>
-            <span aria-hidden="true">‹ </span>
-            {back.label}
-          </button>
-          {match && game && mySeat !== null && (
-            <button
-              type="button"
-              className="btn-text menu-guide"
-              aria-label="遊び方"
-              title="遊び方"
-              aria-expanded={guideOpen}
-              onClick={() => setGuideSeed(guideOpen ? null : match.session.seed)}
-            >
-              ？
-            </button>
-          )}
-          {forward}
-        </>
-      )}
-    </div>
+    <MenuBar
+      confirm={confirm}
+      canQuit={canQuit}
+      online={online}
+      onCancel={() => setConfirm(null)}
+      onLeave={leave}
+      onQuit={() => backToSetup(true)}
+      onRestart={restartMatch}
+      back={back}
+      guide={match && game && mySeat !== null ? { open: guideOpen, onToggle: () => setGuideSeed(guideOpen ? null : match.session.seed) } : undefined}
+      forward={forward}
+    />
   );
   const menu = menuBar();
 
@@ -861,38 +784,18 @@ export function OnlinePlay(props: Props) {
     addStamp(me, stamp);
     share({ t: "stamp", by: me, stamp });
   };
-  /** スタンプのボタン（ゲームのページは "start"、結果は "end" のスタンプ。3つずつ2段） */
-  const stampPicker = (when: "start" | "end") => (
-    <div className="stamp-picker" aria-label="スタンプ">
-      {stampsFor(when).map((i) => {
-        const st = STAMPS[i];
-        return (
-          <button key={i} className="stamp-btn" onClick={() => sendStamp(i)} disabled={!online} aria-label={st.text} title={st.text}>
-            <img src={STAMP_ICONS[st.icon]} alt="" />
-            <span className="stamp-text">{st.text}</span>
-          </button>
-        );
-      })}
-    </div>
-  );
-  /** その人の最後のスタンプ */
-  const lastStamp = (m: MemberId) => [...stamps].reverse().find((x) => x.by === m);
-  /** その人の最後のスタンプ（絵と言葉。届いたときにぽんと出る） */
+  /** スタンプのボタン（ゲームのページは "start"、結果は "end" のスタンプ） */
+  const stampPicker = (when: "start" | "end") => <StampPicker when={when} online={online} onSend={sendStamp} />;
+  /** その人の最後のスタンプ（届いたときにぽんと出る） */
   const stampBadge = (m: MemberId) => {
-    const st = lastStamp(m);
-    return st ? (
-      <span key={st.key} className="again-stamp" title={STAMPS[st.stamp].text}>
-        <img src={STAMP_ICONS[STAMPS[st.stamp].icon]} alt="" />
-        {STAMPS[st.stamp].text}
-      </span>
-    ) : null;
+    const st = [...stamps].reverse().find((x) => x.by === m);
+    return st ? <StampBadge key={st.key} entry={st} /> : null;
   };
 
   // ---- 画面：ゲーム選択（ゲーム・席・開始オプション） ----
   if (!match) {
     const lobbyGame = findGame(lobby.gameId) ?? GAMES[0];
     const labels = props.labelsOf(lobbyGame);
-    const Editor = lobbyGame.OptionsEditor;
     const count = roster.length;
     const fits = fitsPlayers(lobbyGame, count);
     const cpuList = fits ? cpuChoices(lobbyGame, count) : [];
@@ -909,7 +812,6 @@ export function OnlinePlay(props: Props) {
     const pickMySeat = (mySeat: number | "random"): HostSeatChoice =>
       mySeat === "random" ? "random" : ((iAmFirst ? mySeat : 1 - mySeat) as 0 | 1);
     const mySeatChoice = lobby.hostSeat === "random" ? "random" : iAmFirst ? lobby.hostSeat : 1 - lobby.hostSeat;
-    const range = playersRange;
 
     // 「準備OK」：みんなが押したら中継役が始める（一人のときは押すとすぐ始まる）
     const key = lobbyKey(lobby);
@@ -939,82 +841,23 @@ export function OnlinePlay(props: Props) {
     const shownGames = gamesOf(category);
     const tabs = categoriesInUse();
 
-    // 自分の色を選ぶ段（押して開く必要はない。ほかの人が使っている色は、その人の名前の1文字目を出して選べなくする）
-    const colorChoices = (
-      <div className="color-choices" role="group" aria-label="自分の色">
-        {COLOR_NAMES.map((name, c) => {
-          // 部屋のほかの人が使っている色（中継役が変わってつなぎ直している間も、選べないままにする）
-          const owner = memberColors.findIndex((x, m) => m !== me && x === c);
-          const by = owner >= 0 ? owner : undefined;
-          return (
-            <button
-              key={c}
-              type="button"
-              className={"color-choice" + (c === myColor ? " is-selected" : "")}
-              style={dotStyle(c)}
-              disabled={by !== undefined}
-              aria-pressed={c === myColor}
-              aria-label={by !== undefined ? `${name}（${nameOfMember(by)}）` : name}
-              onClick={() => updateMe(myName, c)}
-            >
-              {by !== undefined ? [...nameOfMember(by)][0] : ""}
-            </button>
-          );
-        })}
-      </div>
-    );
-    // 上の枠（ゲームの一覧だけ。ゲームのページには出さない）：自分の名前と色、その下に「部屋にいる人」（自分も含めてみんな。見出しの右に招待のボタン）
+    // 上の枠（ゲームの一覧だけ）：自分の名前と色、その下に「部屋にいる人」
     const members = (
-      <div className="lobby-members">
-        {online && (
-          <div className="lobby-section lobby-me">
-            <div className="lobby-me-row">
-              <span className="lobby-label">名前と色</span>
-              <input
-                className="name-input"
-                type="text"
-                aria-label="名前"
-                value={myName}
-                maxLength={NAME_MAX * 2}
-                placeholder={DEFAULT_NAMES[me % DEFAULT_NAMES.length]}
-                onChange={(e) => updateMe(e.target.value, myColor)}
-                onBlur={() => setMyName(cleanName(myName))}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") e.currentTarget.blur();
-                }}
-                enterKeyHint="done"
-                autoComplete="nickname"
-              />
-            </div>
-            {colorChoices}
-          </div>
-        )}
-        <div className="lobby-section lobby-who">
-          <div className="lobby-who-head">
-            <p className="lobby-label">
-              部屋にいる人{online ? `（${roster.length}人）` : ""}
-            </p>
-            <InviteButton />
-          </div>
-          {online ? (
-            <ul className="member-list member-chips" aria-label="部屋にいる人">
-              {roster.map((m) => (
-                <li key={m} className={"member-chip" + (m === me ? " is-me" : "")} title={isReady(m) ? "準備OK" : undefined}>
-                  <span className={"member-dot" + (isReady(m) ? " is-ready" : "")} style={dotStyle(colorOfMember(m))} aria-hidden>
-                    <svg viewBox="0 0 12 12">
-                      <path d="M2.5 6.3 L5 8.6 L9.6 3.6" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                  </span>
-                  <span className="member-chip-name">{nameOfMember(m)}</span>
-                  {m === me && <small>自分</small>}
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="online-text">{everConnected && reconnecting ? reconnecting : "部屋の人とつないでいます…"}</p>
-          )}
-        </div>
-      </div>
+      <MembersBox
+        online={online}
+        me={me}
+        myName={myName}
+        myColor={myColor}
+        roster={roster}
+        memberColors={memberColors}
+        nameOf={nameOfMember}
+        colorOf={colorOfMember}
+        isReady={isReady}
+        onName={(name) => updateMe(name, myColor)}
+        onNameDone={() => setMyName(cleanName(myName))}
+        onColor={(c) => updateMe(myName, c)}
+        offlineText={everConnected && reconnecting ? reconnecting : "部屋の人とつないでいます…"}
+      />
     );
 
     // ゲーム選択その1：ゲームの一覧（種類のタブで切りかえる。ゲームを押すとえらび、下に名前と説明。「次へ」でそのゲームの画面へ）
@@ -1022,46 +865,7 @@ export function OnlinePlay(props: Props) {
       return (
         <section className="play lobby">
           {members}
-          <div className="cat-tabs" role="group" aria-label="ゲームの種類">
-            {tabs.map((c) => (
-              <button
-                key={c.id}
-                type="button"
-                className={"cat-tab" + (category === c.id ? " is-selected" : "")}
-                aria-pressed={category === c.id}
-                ref={category === c.id ? scrollTabIntoView : undefined}
-                onClick={() => setCategory(c.id)}
-              >
-                {c.name}
-              </button>
-            ))}
-          </div>
-          <div className="lobby-body lobby-games" key={category}>
-            <div className="game-tiles" role="group" aria-label="ゲーム">
-              {shownGames.map((g) => (
-                <button
-                  key={g.id}
-                  type="button"
-                  className={"game-tile" + (g.id === lobby.gameId ? " is-selected" : "")}
-                  aria-pressed={g.id === lobby.gameId}
-                  onClick={() => pick(g)}
-                >
-                  <span className="game-tile-name">{g.name}</span>
-                  <span className="game-tile-note">{range(g)}</span>
-                  {/* いいねは右下の決まった位置（出ても出なくても人数の文字は動かない） */}
-                  <LikeMark liked={likedOf(g.id)} />
-                </button>
-              ))}
-            </div>
-          </div>
-          {/* 選んでいるゲーム：名前と人数を1行に、その下に説明 */}
-          <div className="lobby-dock">
-            <p className="lobby-dock-label">
-              <strong>{lobbyGame.name}</strong>
-              <small>{playersNote(lobbyGame)}</small>
-            </p>
-            <p className="lobby-dock-desc">{lobbyGame.description}</p>
-          </div>
+          <GameList tabs={tabs} category={category} onCategory={setCategory} games={shownGames} selected={lobbyGame} onPick={pick} likedOf={likedOf} />
           {/* 進むボタンは、ゲームの画面の「始める」と同じく、下のメニューの右 */}
           {menuBar(
             <button type="button" className="btn btn-primary menu-forward" onClick={() => setPickView("detail")}>
@@ -1075,48 +879,21 @@ export function OnlinePlay(props: Props) {
     // ゲーム選択その2：選んだゲームの説明と設定。一番下に「始める」
     // CPU が入るとき（人が席の数より少ないとき）は、CPU の強さを選べる
     const hasCpu = fits && !!lobbyGame.cpuAction && count < seatCount;
-    const hasSettings = canPickSeat || cpuList.length > 0 || hasCpu || (!!Editor && fits);
     return (
       <section className="play lobby">
         <div className="lobby-body">
           <GameGuide key={lobbyGame.id} game={lobbyGame} note={playersNote(lobbyGame)} like={likeOf(lobbyGame.id)} />
-          {hasSettings && (
-            <div className="lobby-settings">
-              <h2 className="setup-heading">このゲームの設定</h2>
-              {canPickSeat && (
-                <ChoiceGroup<number | "random">
-                  legend={`${nameOfMember(me)}の${lobbyGame.seatLabel ?? "チーム"}`}
-                  choices={([0, 1, "random"] as const).map((s) => ({ value: s, label: s === "random" ? "ランダム" : labels[s] }))}
-                  value={mySeatChoice}
-                  onChange={(s) => change({ ...lobby, hostSeat: pickMySeat(s) })}
-                />
-              )}
-              {cpuList.length > 0 && (
-                <ChoiceGroup<number>
-                  legend="CPU"
-                  choices={cpuList.map((n) => ({ value: n, label: n === 0 ? "なし" : `${n}人` }))}
-                  value={seatCount - count}
-                  onChange={(n) => change({ ...lobby, cpus: n })}
-                />
-              )}
-              {hasCpu && (
-                <ChoiceGroup<CpuLevel>
-                  legend="CPU の強さ"
-                  choices={CPU_LEVELS.map((v) => ({ value: v, label: CPU_LEVEL_NAMES[v] }))}
-                  value={cleanCpuLevel(lobby.cpuLevel)}
-                  onChange={(v) => change({ ...lobby, cpuLevel: v })}
-                />
-              )}
-              {Editor && fits && (
-                <Editor
-                  options={lobby.options}
-                  onChange={(o) => change({ ...lobby, options: o })}
-                  playerLabels={labels}
-                  players={count}
-                />
-              )}
-            </div>
-          )}
+          <GameSettings
+            game={lobbyGame}
+            labels={labels}
+            myName={nameOfMember(me)}
+            seat={canPickSeat ? { value: mySeatChoice, onChange: (s) => change({ ...lobby, hostSeat: pickMySeat(s) }) } : undefined}
+            cpuList={cpuList}
+            cpus={seatCount - count}
+            onCpus={(n) => change({ ...lobby, cpus: n })}
+            cpuLevel={hasCpu ? { value: lobby.cpuLevel, onChange: (v) => change({ ...lobby, cpuLevel: v }) } : undefined}
+            options={fits ? { value: lobby.options, onChange: (o) => change({ ...lobby, options: o }), players: count } : undefined}
+          />
           {fits && count < seatCount && cpuList.length === 0 && <p className="online-text">CPU と対戦します</p>}
           {fits && seatCount > 2 && (
             <p className="online-text">{lobbyGame.seatLabel ?? "席"}は、始めるときにランダムで決まります</p>
@@ -1125,16 +902,7 @@ export function OnlinePlay(props: Props) {
         {/* 2人以上：「準備OK」を押した人（1人1行。届いたスタンプも）と、スタンプのボタン。結果の欄と同じ形 */}
         {online && count >= 2 && fits && (
           <div className="lobby-ready" role="region" aria-label="準備">
-            <ul className="again-list" aria-label="準備OKの人">
-              {roster.map((m) => (
-                <li key={m} className={isReady(m) ? "is-yes" : ""}>
-                  <span className="member-dot" style={dotStyle(colorOfMember(m))} aria-hidden />
-                  <span className="again-name">{nameOfMember(m)}</span>
-                  <span className="again-state">{isReady(m) ? "準備OK" : "まだ"}</span>
-                  {stampBadge(m)}
-                </li>
-              ))}
-            </ul>
+            <MemberStates label="準備OKの人" members={roster} yes={isReady} yesText="準備OK" nameOf={nameOfMember} colorOf={colorOfMember} badge={stampBadge} />
             <p className="again-note">みんなが「準備OK」を押すと始まります</p>
             {stampPicker("start")}
           </div>
@@ -1143,7 +911,7 @@ export function OnlinePlay(props: Props) {
           <div className="lobby-start-bar">
             {!fits && (
               <p className="setup-error">
-                {lobbyGame.name}は{range(lobbyGame)}のゲームです（今は{count}人）
+                {lobbyGame.name}は{playersRange(lobbyGame)}のゲームです（今は{count}人）
               </p>
             )}
             {everConnected && reconnecting && <p className="online-text">{reconnecting}</p>}
@@ -1247,21 +1015,6 @@ export function OnlinePlay(props: Props) {
       やり直す
     </button>
   );
-  const won = result ? (result.winners ? result.winners.includes(seat) : result.winner === seat) : false;
-  /** 結果の見出しの色（2席のゲームだけ席の色。3席以上は席の色が2つにおさまらないので付けない） */
-  const resultColor = (s: number | null) => (s === null || playerCount(match.session) !== 2 ? "" : ` result-p${s}`);
-
-  /** 結果（勝ち負け・もう一度したい人・スタンプ）。盤の下の遊ぶ人の欄と同じ枠に出す */
-  /** 結果の見出し（「（自分の名前）の勝ち」など） */
-  const resultTitle = result ? (
-    result.winners ? (
-      <p className={"result-title" + (won ? resultColor(seat) : "")}>{`${boardLabels[seat]}の${won ? "勝ち" : "負け"}`}</p>
-    ) : (
-      <p className={"result-title" + resultColor(result.winner)}>
-        {result.winner === null ? "引き分け" : `${boardLabels[result.winner]}の勝ち`}
-      </p>
-    )
-  ) : null;
   /** 「もう一度」は、ゲーム選択の「次へ」「始める」と同じく、下のメニューの右（左の「‹ ゲーム選択に戻る」と並べて、続けるかやめるかを選ぶ） */
   const againButton = (
     <button type="button" className="btn btn-primary menu-forward menu-again" onClick={rematch} disabled={!canRematch || iWantAgain}>
@@ -1273,65 +1026,44 @@ export function OnlinePlay(props: Props) {
    * 閉じると欄と同じ高さの1行（見出しだけ）になって、盤が全部見える。「もう一度」は下のメニューの右
    */
   const resultPanel =
-    result && !ended && resultReady ? (
-      resultOpen ? (
-        <div className="result-panel" role="region" aria-label="結果">
-          <button type="button" className="result-toggle" onClick={() => setResultOpen(false)} aria-label="結果を閉じる" title="閉じる">
-            <svg className="result-toggle-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden>
-              <path d="M6 9.5 L12 15.5 L18 9.5" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </button>
-          {resultTitle}
-          <p className="result-reason">{result.reason}</p>
-          {result.details && result.details.length > 0 && (
-            <ul className="result-details">
-              {result.details.map((d, i) => (
-                <li key={i}>{d}</li>
-              ))}
-            </ul>
-          )}
-          {againTotal > 1 && (
-            <ul className="again-list" aria-label="もう一度したい人">
-              {againPlayers.map((m) => {
-                const yes = voted(m);
-                return (
-                  <li key={m} className={yes ? "is-yes" : ""}>
-                    <span className="member-dot" style={dotStyle(colorOfMember(m))} aria-hidden />
-                    <span className="again-name">{nameOf(m)}</span>
-                    <span className="again-state">{yes ? "もう一度！" : "まだ"}</span>
-                    {stampBadge(m)}
+    result && !ended && resultTiming.ready ? (
+      <ResultPanel
+        result={result}
+        title={<ResultTitle result={result} seat={seat} labels={boardLabels} twoSeats={playerCount(match.session) === 2} />}
+        open={resultTiming.open}
+        onOpen={resultTiming.setOpen}
+        again={
+          againTotal > 1 && (
+            <>
+              <MemberStates
+                label="もう一度したい人"
+                members={againPlayers}
+                yes={voted}
+                yesText="もう一度！"
+                nameOf={nameOf}
+                colorOf={colorOfMember}
+                badge={stampBadge}
+                extra={againCpus.map((seat) => (
+                  <li key={`cpu${seat}`} className="is-yes">
+                    <span className="member-dot" style={{ background: `var(--seat${seat})` }} aria-hidden />
+                    <span className="again-name">{labels[seat]}</span>
+                    <span className="again-state">もう一度！</span>
                   </li>
-                );
-              })}
-              {againCpus.map((seat) => (
-                <li key={`cpu${seat}`} className="is-yes">
-                  <span className="member-dot" style={{ background: `var(--seat${seat})` }} aria-hidden />
-                  <span className="again-name">{labels[seat]}</span>
-                  <span className="again-state">もう一度！</span>
-                </li>
-              ))}
-            </ul>
-          )}
-          {againTotal > 1 && <p className="again-note">みんなが「もう一度」を押すと始まります</p>}
-          {againTotal > 1 && stampPicker("end")}
-        </div>
-      ) : (
-        <div className="result-panel is-closed" role="region" aria-label="結果">
-          {resultTitle}
-          <button type="button" className="result-toggle is-up" onClick={() => setResultOpen(true)} aria-label="結果を開く" title="開く">
-            <svg className="result-toggle-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden>
-              <path d="M6 9.5 L12 15.5 L18 9.5" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </button>
-        </div>
-      )
+                ))}
+              />
+              <p className="again-note">みんなが「もう一度」を押すと始まります</p>
+              {stampPicker("end")}
+            </>
+          )
+        }
+      />
     ) : null;
 
   return (
     <section className="play">
       <div className="play-board" style={seatColorStyle(match.colors)}>
         <SeatNamesContext.Provider value={boardLabels}>
-        <ResultSlotContext.Provider value={{ node: resultPanel, register: registerResultSlot }}>
+        <ResultSlotContext.Provider value={{ node: resultPanel, register: resultTiming.registerSlot }}>
         <LiveContext.Provider value={liveChannel}>
         <Board
           key={match.session.seed /* 新しいゲーム（「もう一度」も）では画面を作り直し、ゲームの画面が持つ途中の状態を残さない */}
@@ -1345,13 +1077,13 @@ export function OnlinePlay(props: Props) {
           }}
           disabled={!!result || !online || ended}
           playerLabels={boardLabels}
-          onBusyChange={setBoardBusy}
+          onBusyChange={resultTiming.setBoardBusy}
         />
         </LiveContext.Provider>
         </ResultSlotContext.Provider>
         </SeatNamesContext.Provider>
 
-        {resultPanel && resultSlots === 0 && <div className="result-dock result-fallback">{resultPanel}</div>}
+        {resultPanel && resultTiming.slots === 0 && <div className="result-dock result-fallback">{resultPanel}</div>}
 
         {ended && (
           <div className="result" role="dialog" aria-label="ゲーム終了">
@@ -1393,41 +1125,5 @@ export function OnlinePlay(props: Props) {
       </div>
       {menuBar(resultPanel ? againButton : canQuit ? restartButton : undefined)}
     </section>
-  );
-}
-
-/** 色の丸（選べる色 --color0〜7） */
-const dotStyle = (c: number): CSSProperties => (isColor(c) ? { background: `var(--color${c})` } : {});
-
-/** ゲーム中の席の色：席 i の色（--seat{i}）を、その席の人が選んだ色にする。ゲームは席の色を使うだけでよい */
-function seatColorStyle(colors: number[] | undefined): CSSProperties | undefined {
-  if (!colors) return undefined;
-  const style: Record<string, string> = {};
-  colors.forEach((c, i) => {
-    if (isColor(c)) style[`--seat${i}`] = `var(--color${c})`;
-  });
-  return style as CSSProperties;
-}
-
-/**
- * 招待：サイトのアドレスと、この部屋の合言葉を送る（受け取った人が同じ合言葉を入れれば同じ部屋に入れる）。
- * 共有メニュー、ないブラウザ（パソコンなど）では LINE の送る画面。文・合言葉・アドレスを1つの文にして送る。合言葉は文に書くだけで、アドレスには付けない
- */
-function InviteButton() {
-  function send() {
-    const url = `${location.origin}/`;
-    const key = familyKey()?.trim();
-    // 文とアドレスは1つの文にまとめて渡す（url を別に渡すと、アプリによっては文が落ちて合言葉が届かない）
-    const text = "ファミリーゲームボックスで遊ぼう！" + (key ? `\n合言葉は「${key}」` : "") + `\n${url}`;
-    if (typeof navigator.share === "function") {
-      navigator.share({ title: "ファミリーゲームボックス", text }).catch(() => undefined);
-    } else {
-      window.open(`https://line.me/R/msg/text/?${encodeURIComponent(text)}`, "_blank", "noopener");
-    }
-  }
-  return (
-    <button className="btn btn-primary btn-small invite-send" onClick={send}>
-      送る
-    </button>
   );
 }
