@@ -2,7 +2,7 @@ import type { BoardProps } from "../../platform/types";
 import { GameFrame, turnFrame } from "../../platform/ui/GameFrame";
 import { GridBoard } from "../../platform/ui/GridBoard";
 import { usePieceMove } from "../../platform/ui/usePieceMove";
-import { countOf, movesOf, N, type CheckersAction, type CheckersState } from "./rules";
+import { countOf, isCapture, movesOf, N, type CheckersAction, type CheckersState } from "./rules";
 import "./style.css";
 import { facingMe } from "../../platform/kit/grid";
 
@@ -20,7 +20,7 @@ export function Board(props: BoardProps<CheckersState, CheckersAction>) {
     // 続けて取るときは、そのコマを選んだままにする
     fixed: s.chain >= 0 ? s.chain : null,
   });
-  const mustJump = moves.length > 0 && Math.abs(Math.floor(moves[0].to / N) - Math.floor(moves[0].from / N)) === 2;
+  const mustJump = moves.length > 0 && isCapture(s, moves[0]);
   return (
     <GameFrame
       className="checkers"

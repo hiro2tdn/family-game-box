@@ -32,7 +32,7 @@ import { mines } from "../games/mines";
 import { neighbors } from "../games/neighbors";
 import { gems } from "../games/gems";
 import { halma } from "../games/halma";
-import { pushout } from "../games/pushout";
+import { stacks } from "../games/stacks";
 import { battleship } from "../games/battleship";
 import { walls } from "../games/walls";
 import { dicewar } from "../games/dicewar";
@@ -107,7 +107,7 @@ const ALL: AnyGameModule[] = [inuneko, reversi, boxes, pairs, paint, connect, ya
   // 2〜4人で遊ぶゲーム（種類ごとに分けて出る）
   renda, stopwatch, mole, order, calc, stroop, simon, yubisuma, cave, rpscards, nim, pig, mancala,
   gofish, tricks, sevens, climb, cardgolf, sumcapture, cheat,
-  snake, surround, mines, neighbors, halma, pushout, gems, battleship, walls, dicewar,
+  snake, surround, mines, neighbors, halma, stacks, gems, battleship, walls, dicewar,
   rensa, daruma, runner, breakout, karuta, shell, maze, lights,
   quarto, ice, artillery, vector, domino,
   trust, bingo, code, anagram, wordsearch, hangman, fukuwarai,

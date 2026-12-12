@@ -34,8 +34,9 @@ Spec for 2-player games (category "2-player"). Dog & Cat Shogi and Reversi are i
 - Only the dark squares of an 8×8 board. 12 pieces each on the nearest 3 rows
 - Pieces move one step diagonally forward. Jump over a diagonally adjacent opponent piece to the empty square beyond to capture. Capturing is mandatory (trying to move when a capture exists shows "You must capture when you can")
 - If the same piece can capture again, it continues (the turn doesn't pass; other pieces can't move)
-- A piece reaching the far row becomes a king (★) and can also move backward (becoming a king ends the turn)
-- Capture all opponent pieces or leave them unable to move to win. Undecided after 160 moves: more pieces (kings count 2) wins
+- A piece reaching the far row becomes a king (★) (becoming a king ends the turn). A king is a "flying king": it moves any distance diagonally, forward or backward, and captures a distant opponent piece along a diagonal (empty squares before it), landing on any empty square beyond it
+- Capture all opponent pieces or leave them unable to move to win. If 30 moves in a row (both sides counted) have no capture, the game ends: more pieces (kings count 2) wins, equal is a draw. Also ends at 160 moves the same way
+- Why: with one-step kings, endgames became endless king chases and about 80% of games (strong CPUs too) ran to the 160-move limit. With flying kings and the 30-move rule every game ends, in about 70–85 moves
 - CPU: 1 / 4 / 6 plies. Looks at piece count and advancement
 
 <a id="mill"></a>

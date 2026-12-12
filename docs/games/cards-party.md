@@ -68,11 +68,13 @@ Spec for the 2–4 player "cards" category (Card Shedding: [cards.md](cards.md))
 <a id="cheat"></a>
 ## Cheat (`cheat`)
 
-- Cards: 4 suits × 1–10. Deal all. The called number starts at 1 and rises by 1 each play (after 10 comes 1)
-- The current player plays 1–4 cards face down as that number (they may be other numbers). The next player says "Liar!" or "Believe"
+- Cards: 4 suits × 1–7. Deal all. The called number starts at 1; after each play it is the number after the one just claimed (after 7 comes 1)
+- The current player chooses to claim the called number, one less or one more (1's "one less" is 7), and plays 1–4 cards face down as that number (they may be other numbers). The next player says "Liar!" or "Believe"
+- Why the choice and the 1–7 deck: with a fixed number and 1–10, a hand rarely ran out (the last card has to match exactly, and it is always doubted), so about 85% of games ended at the play limit. With them, about 90% (3 players) to 98% (4 players) end by someone emptying their hand
 - On "Liar!" the cards are revealed: if even one differs, the player takes the whole pile; if all are true, the caller takes it. On "Believe" the pile stays
 - The decider plays next. Whoever plays out their hand without being caught wins. If not over after 15 plays each, fewest cards wins (ranked by hand size)
-- Auto-player (tests only): plays all true cards if it has them, otherwise one card far from the upcoming numbers (a lie). Calls "Liar!" when its own cards plus the claim make 5 or more, or on a last card (80%); otherwise sometimes depending on count
+- Screen: three buttons choose the number to claim (the called one is preselected), then "Play n as「x」"
+- Auto-player (tests only): claims the allowed number it holds most of and plays all those true cards; with none, one card far from the upcoming numbers as the called number (a lie). Calls "Liar!" when its own cards plus the claim make 5 or more, or on a last card (80%); otherwise sometimes depending on count
 
 <a id="draft"></a>
 ## Pass and Pick (`draft`)

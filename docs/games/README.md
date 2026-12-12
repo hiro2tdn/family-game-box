@@ -47,7 +47,7 @@ Each game's rules, pieces and screen are specified in its own spec. Most 2–4 p
 | Ghost Hunt | `mines` | [games/board.md#mines](board.md#mines) |
 | Neighbor Capture | `neighbors` | [games/board.md#neighbors](board.md#neighbors) |
 | Hop Moving | `halma` | [games/board.md#halma](board.md#halma) |
-| Push-out Sumo | `pushout` | [games/board.md#pushout](board.md#pushout) |
+| Stack Capture | `stacks` | [games/board.md#stacks](board.md#stacks) |
 | Gem Dash | `gems` | [games/board.md#gems](board.md#gems) |
 | Battleship | `battleship` | [games/board.md#battleship](board.md#battleship) |
 | Wall Race | `walls` | [games/board.md#walls](board.md#walls) |
@@ -122,7 +122,7 @@ Game code lives in `src/games/<id>/`. Shared tools for 2–4 player games: [../s
   - Speed/action ([action.md](action.md)): `renda`, `stopwatch`, `mole`, `rensa`, `runner`, `breakout`, `karuta`, `tower`, `rhythm`, `kingyo`, `bowling`, and the phone-only ones `daruma`, `juice`, `carry`, `angle`, `iraira` (tilt sensor via `useTilt` in `src/platform/sensor.ts`, `prepare: askSensor` in `index.ts`) and `twister` (multi-touch)
   - Brain/memory ([brain.md](brain.md)): `order`, `calc`, `stroop`, `simon`, `shell`, `maze`, `lights`, `code`, `slide`, `balance`, `robot`, `trio`, `safe` (dial turned by a two-finger twist)
   - Mind games ([mind.md](mind.md)): `yubisuma`, `cave`, `rpscards`, `trust`, `bingo`, `silent` (cooperative), `amida`
-  - Board/territory ([board.md](board.md)): `nim`, `mancala`, `snake`, `surround`, `mines`, `neighbors`, `halma`, `pushout`, `gems`, `battleship`, `walls`, `quarto`, `ice`, `artillery`, `vector`, `domino`, `chain`, `corners`, `garden`, `thief` (3–4; one hidden thief against the police)
+  - Board/territory ([board.md](board.md)): `nim`, `mancala`, `snake`, `surround`, `mines`, `neighbors`, `halma`, `stacks`, `gems`, `battleship`, `walls`, `quarto`, `ice`, `artillery`, `vector`, `domino`, `chain`, `corners`, `garden`, `thief` (3–4; one hidden thief against the police)
   - Dice/luck ([dice.md](dice.md)): `pig`, `dicewar`, `stock`, `kuzushi`, `usodice`, `dicegrid`
   - Words/drawing ([words.md](words.md); words in `src/platform/kit/words.ts`): `anagram`, `wordsearch`, `hangman`, `fukuwarai`, `fakeartist` (a fake-artist-style drawing game; 3–4), `shiritori`, `wordwolf` (3–4)
   - Cards ([cards-party.md](cards-party.md)): `gofish`, `tricks`, `sevens`, `climb`, `cardgolf`, `sumcapture`, `cheat`, `draft`, `auction`, `colors`, `rummy`, `cakecut`
