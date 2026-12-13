@@ -1,51 +1,56 @@
-import { useState } from "react";
 import type { BoardProps } from "../../platform/types";
-import { GameFrame, turnFrame } from "../../platform/ui/GameFrame";
+import { GameFrame } from "../../platform/ui/GameFrame";
 import { useCardPicks } from "../../platform/ui/useCardPicks";
 import { CardRow, PlayingCard } from "../../platform/ui/PlayingCard";
-import { card, claimsOf, judgeOf, rankOf, type CheatAction, type CheatState } from "./rules";
+import { actorsOf, card, rankOf, type CheatAction, type CheatState } from "./rules";
 
 export function Board({ state, myPlayer, onAction, onResign, disabled, playerLabels }: BoardProps<CheatState, CheatAction>) {
-  const { myTurn, frame } = turnFrame({ myPlayer, disabled, playerLabels, onResign }, state.winner >= 0 ? -1 : state.claim ? judgeOf(state) : state.turn);
+  const over = state.winner >= 0;
+  const actors = actorsOf(state);
+  const canAct = !disabled && myPlayer !== null && actors.includes(myPlayer);
   const last = state.last;
+  const claim = state.claim;
   const mine = myPlayer !== null ? [...state.hands[myPlayer]].sort((a, b) => rankOf(a) - rankOf(b)) : [];
-  const { picked: sel, toggle } = useCardPicks({ among: mine, resetOn: [state.claim, state.last], max: 4 });
-  // 言う数（決まった数・1つ下・1つ上）。番が変わったら決まった数にもどす
-  const [said, setSaid] = useState<{ key: number; rank: number } | null>(null);
-  const rank = said?.key === state.plays && claimsOf(state.want).includes(said.rank) ? said.rank : state.want;
+  const { picked: sel, toggle } = useCardPicks({ among: mine, resetOn: [claim, state.last], max: 4 });
+  const answered = (i: number) => (claim && i !== claim.seat ? (claim.calls[i] === null ? "考え中" : "答えた") : undefined);
   return (
     <GameFrame
       className="cheat"
-      {...frame}
-      notes={state.hands.map((h) => `手札 ${h.length}枚`)}
-      hint={state.claim ? "うそ？ しんじる？" : "数を選んで1〜4枚出してね"}
+      labels={playerLabels}
+      myPlayer={myPlayer}
+      turn={over || claim ? -1 : state.turn}
+      actors={claim ? actors : undefined}
+      notes={state.hands.map((h, i) => answered(i) ?? `手札 ${h.length}枚`)}
+      hint={claim ? (canAct ? "ダウト？ パス？" : "みんなの答えを待っています") : `「${state.want}」として1〜4枚出してね`}
+      canResign={!disabled && !over}
+      onResign={() => myPlayer !== null && onResign(myPlayer)}
     >
       <p className="kit-msg" aria-live="polite">
         {last
-          ? last.doubt
-            ? `${playerLabels[last.judge]}「うそ！」→ ${last.lie ? "うそだった！" : "本当だった！"} ${playerLabels[last.taker]}が引き取り`
-            : `${playerLabels[last.judge]}はしんじた`
-          : "決まった数か、その1つ下・1つ上を言って出す"}
+          ? last.caller >= 0
+            ? `${playerLabels[last.caller]}「ダウト！」→ ${last.lie ? "うそだった！" : "本当だった！"} ${playerLabels[last.taker]}が引き取り`
+            : "ダウトなし"
+          : "1から順に、その数だと言って出す"}
       </p>
       <div className="kit-table-area" style={{ minHeight: 150 }}>
         <p className="kit-sub">場 {state.pile.length}枚</p>
-        {state.claim ? (
+        {claim ? (
           <>
             <p className="kit-lead">
-              {playerLabels[state.claim.seat]}「{state.claim.rank} を {state.claim.ids.length}枚」
+              {playerLabels[claim.seat]}「{claim.rank} を {claim.ids.length}枚」
             </p>
             <div className="kit-row">
-              {state.claim.ids.map((id) => (
+              {claim.ids.map((id) => (
                 <PlayingCard key={id} card={null} small />
               ))}
             </div>
           </>
         ) : (
           <p className="kit-lead">
-            次に出す数：<strong style={{ fontSize: "1.6rem" }}>{state.want}</strong>（{claimsOf(state.want)[0]}・{claimsOf(state.want)[2]} も可）
+            次に出す数：<strong style={{ fontSize: "1.6rem" }}>{state.want}</strong>
           </p>
         )}
-        {last?.doubt && !state.claim && (
+        {last && last.caller >= 0 && !claim && (
           <div className="kit-row">
             {last.ids.map((id) => (
               <PlayingCard key={id} card={card(id)} small />
@@ -53,35 +58,26 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
           </div>
         )}
       </div>
-      {myTurn && state.claim && (
+      {canAct && claim && (
         <div className="kit-row">
           <button type="button" className="kit-btn is-primary is-big" onClick={() => onAction({ type: "doubt" })}>
-            うそ！
+            ダウト！
           </button>
-          <button type="button" className="kit-btn is-big" onClick={() => onAction({ type: "trust" })}>
-            しんじる
+          <button type="button" className="kit-btn is-big" onClick={() => onAction({ type: "pass" })}>
+            パス
           </button>
         </div>
       )}
-      {myTurn && !state.claim && (
-        <>
-          <div className="kit-row" role="group" aria-label="言う数">
-            {claimsOf(state.want).map((r) => (
-              <button key={r} type="button" className={"kit-btn" + (r === rank ? " is-selected" : "")} style={{ minWidth: 56 }} aria-pressed={r === rank} onClick={() => setSaid({ key: state.plays, rank: r })}>
-                {r}
-              </button>
-            ))}
-          </div>
-          <button type="button" className="kit-btn is-primary" style={{ minWidth: 215 }} disabled={sel.length < 1 || sel.length > 4} onClick={() => onAction({ type: "play", ids: sel, rank })}>
-            「{rank}」として {sel.length}枚出す
-          </button>
-        </>
+      {canAct && !claim && (
+        <button type="button" className="kit-btn is-primary" style={{ minWidth: 215 }} disabled={sel.length < 1 || sel.length > 4} onClick={() => onAction({ type: "play", ids: sel })}>
+          「{state.want}」として {sel.length}枚出す
+        </button>
       )}
       <CardRow
         small // 場のカードを引き取ると手札がとても増えるので、はじめから小さいカード
         ids={mine}
         cardOf={card}
-        can={() => myTurn && !state.claim}
+        can={() => canAct && !claim}
         picked={sel}
         onPick={toggle}
       />

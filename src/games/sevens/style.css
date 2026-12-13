@@ -1,4 +1,4 @@
-/* ---- ならべてカード：マークごとに 1〜13 の行 ---- */
+/* ---- 七並べ：マークごとに 1〜13 の行 ---- */
 .sv-rows { width: 100%; display: grid; gap: 3px; padding: 6px; border-radius: 14px; background: #2f7a55; }
 .sv-row { display: grid; grid-template-columns: 1.2fr repeat(13, 1fr); gap: 2px; align-items: center; }
 .sv-mark { color: #fff; text-align: center; font-size: 0.9rem; }

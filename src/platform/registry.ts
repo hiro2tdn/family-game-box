@@ -104,13 +104,13 @@ import { CATEGORIES, type AnyGameModule, type GameCategory } from "./types";
 const ALL: AnyGameModule[] = [
   // 定番（昔からある遊びを、ふつうの名前とルールのまま。ゲーム選択の一番左。最初に開くのもここ）
   reversi, chess, checkers, hasami, mill, jungle, hex, wolf,
-  boxes, connect, yacht, usodice, gofish, cardgolf, yubisuma, daruma, fukuwarai,
+  boxes, connect, yacht, usodice, climb, cheat, sevens, gofish, cardgolf, yubisuma, daruma, fukuwarai,
   // 2人で対戦するゲーム
   inuneko, kabuse, ultimate, flags, whoisit,
   // 2〜4人で遊ぶゲーム（種類ごとに分けて出る）
   pairs, paint,
   renda, stopwatch, mole, order, calc, stroop, simon, cave, rpscards, nim, pig, mancala,
-  tricks, sevens, climb, sumcapture, cheat,
+  tricks, sumcapture,
   snake, surround, mines, neighbors, halma, stacks, gems, battleship, walls, dicewar,
   rensa, runner, breakout, karuta, shell, maze, lights,
   quarto, ice, artillery, vector, domino,
