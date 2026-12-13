@@ -3,7 +3,7 @@ import { expect, test } from "vitest";
 import { angleOf, targetAt, taskOf, SWING } from "../src/games/angle/rules";
 import { blocksAt, gustsOf, stepTower, windAt, TIME as CARRY_TIME, MAX_BLOCKS } from "../src/games/carry/rules";
 import { FIELD as IR_FIELD, nearest, outOf, pathOf, speedOf } from "../src/games/iraira/rules";
-import { cupOf, MIN, pourOf, rules as juice, stepFlow } from "../src/games/juice/rules";
+import { cupOf, FULL_ML, pourOf, rules as juice, stepFlow } from "../src/games/juice/rules";
 import { cluesOf, DIAL, DIGITS, numberAt } from "../src/games/safe/rules";
 import { FIELD as TW_FIELD, GAP, RADIUS, SPOTS, spotsOf } from "../src/games/twister/rules";
 
@@ -25,26 +25,25 @@ test("ぴったり角度：お題は 15〜75°（動くお題もこの中）。�
   expect(angleOf(120)).toBe(90);
 });
 
-test("ジュースつぎ：コップはふちを超えても少し耐える。あふれさせた人にこぼしが1つで、次のコップは次の人から", () => {
+test("ジュースつぎ：コップはふちを超えても少し耐える。あふれさせたら負けで、あふれさせずに一番多く入れた人の勝ち", () => {
   for (let seed = 1; seed < 40; seed++) {
-    const c = cupOf(seed, 0);
-    expect(c.limit).toBeGreaterThan(100);
-    expect(c.limit).toBeLessThanOrEqual(110);
-    expect(c.start).toBeLessThan(60);
+    const c = cupOf(seed);
+    expect(c.limit).toBeGreaterThan(FULL_ML);
+    expect(c.limit).toBeLessThanOrEqual(FULL_ML + 15);
   }
   expect(pourOf(3)).toBe(0);
   expect(pourOf(18)).toBeLessThan(pourOf(28));
-  const s = juice.createInitialState({}, 5, 3, ["", "", ""]);
-  const lim = cupOf(5, 0).limit;
-  const r1 = juice.applyAction(s, { type: "pour", amount: lim - s.level - 0.5 }, 0);
-  if (!r1.ok) throw new Error(r1.reason);
-  expect(r1.state.cup).toBe(0);
-  expect(juice.applyAction(r1.state, { type: "pour", amount: MIN - 1 }, 1).ok).toBe(false);
-  const r2 = juice.applyAction(r1.state, { type: "pour", amount: MIN }, 1);
-  if (!r2.ok) throw new Error(r2.reason);
-  expect(r2.state.spills).toEqual([0, 1, 0]);
-  expect(r2.state.cup).toBe(1);
-  expect(r2.state.turn).toBe(1);
+  const lim = cupOf(5).limit;
+  let s = juice.createInitialState({}, 5, 3, ["", "", ""]);
+  for (const [p, amount] of [[0, lim - 1], [1, lim + 0.5], [2, lim - 3]] as const) {
+    const r = juice.applyAction(s, { type: "done", amount }, p);
+    if (!r.ok) throw new Error(r.reason);
+    s = r.state;
+    expect(juice.applyAction(s, { type: "done", amount: 10 }, p).ok).toBe(false);
+  }
+  const res = juice.getResult(s);
+  expect(res?.winner).toBe(0);
+  expect(res?.details?.at(-1)).toContain("あふれた");
 });
 
 test("ジュースつぎ：「おしまい」のあとも流れは少し続き、細くなったら止まる", () => {
