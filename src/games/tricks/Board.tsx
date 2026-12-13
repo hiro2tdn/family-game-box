@@ -32,7 +32,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
       scores={state.score.map((x, i) => x + state.taken[i])}
       unit="点"
       notes={state.passing ? state.picks.map((p) => (p ? "渡すカードを選んだ" : "選んでいる")) : undefined}
-      hint={state.passing ? `渡すカードを${PASS}枚選んでね` : state.table.length ? "同じマークがあれば、それを出してね" : "カードを出してね（最初）"}
+      hint={state.passing ? `${PASS}枚選んで渡してね` : state.table.length ? "同じマークがあれば、それを出してね" : "カードを出してね（最初）"}
       canResign={!disabled && !state.over}
       onResign={() => myPlayer !== null && onResign(myPlayer)}
     >

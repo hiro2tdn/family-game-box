@@ -1,6 +1,6 @@
 # 2-player games spec
 
-Spec for 2-player games. Dog & Cat Shogi, Gobble Tic-Tac-Toe, Ultimate Tic-Tac-Toe, Capture the Flag and Who Is It? are in the category "2-player"; the traditional ones (Hasami Shogi, Checkers, Nine Men's Morris, Dou Shou Qi, Hex, Chess, Wolf and Sheep, and Reversi) are in "Classic" (定番). Rules of the ones with their own spec (rules: [inuneko.md](inuneko.md), [reversi.md](reversi.md)). Rooms, connection and screen flow: [../spec.md](../spec.md); shared tools for building games: [../spec/module.md](../spec/module.md) 2.1.1. All rules are checked automatically by `tests/games.test.ts` (two CPUs play each to the end).
+Spec for 2-player games. Dog & Cat Shogi, Gobble Tic-Tac-Toe, Ultimate Tic-Tac-Toe, Capture the Flag and Who Is It? are in the category "2-player"; the traditional ones (Hasami Shogi, Checkers, Nine Men's Morris, Dou Shou Qi, Hex, Chess, Wolf and Sheep, Nim, Kalah, and Reversi) are in "Classic" (定番). Rules of the ones with their own spec (rules: [inuneko.md](inuneko.md), [reversi.md](reversi.md)). Rooms, connection and screen flow: [../spec.md](../spec.md); shared tools for building games: [../spec/module.md](../spec/module.md) 2.1.1. All rules are checked automatically by `tests/games.test.ts` (two CPUs play each to the end).
 
 - Shared settings: `duoRules()` in `src/platform/kit/duo.ts`: 1–2 people in the room, 2 seats (alone, you play against the CPU; its strength is chosen in game select: weak / normal / strong). Names are used as seat names; which seat you get (who moves first) is randomized at the start
 - Seat colors are the colors chosen by each seat's person ([../spec/flow.md](../spec/flow.md) 2.4). Pieces and stones use seat colors
@@ -117,3 +117,23 @@ Spec for 2-player games. Dog & Cat Shogi, Gobble Tic-Tac-Toe, Ultimate Tic-Tac-T
 - Screen: your character (small picture + description) on top, the last question and answer, the 5×4 characters (greyed out when ruled out; tap one to select it for a guess), the 12 question buttons (asked ones disabled with ○ / ✕), and "This one!". Chips show how many candidates each player has left
 - Result details show both characters
 - CPU: chooses at random; asks the question that splits its remaining candidates most evenly (normal with a little randomness, strong always the best split, weak any question that splits at all); guesses when one is left, when the opponent has already guessed right, or when two are left and the opponent has two or fewer (strong also gambles with three left when the opponent has one)
+
+<a id="nim"></a>
+## Nim (`nim`)
+
+- Nim. 4 piles of 1–7 candies (seeded). Half of the games start from a position where the first player can force a win, half from one where the second can (nim-sum ≠ 0 / = 0), so neither seat is favored
+- On your turn pick one pile and take any number (1 or more) from it. Taking the very last candy wins
+- Screen: piles are candy stacked vertically; tapping a candy takes from the top down to it
+- Data: state is count per pile, turn, winner, last move. Action `{ type: "take", pile, n }`
+- CPU: plays the winning move (making the nim-sum 0) with probability 25% / 60% / 100%; otherwise takes 1–2 from some pile
+
+<a id="mancala"></a>
+## Kalah (`mancala`)
+
+- Kalah (6 pits per side, 4 seeds each, a store at each end)
+- On your turn pick one of your pits, take all its seeds and sow one per pit counterclockwise, including your own store and skipping the opponent's store
+- If the last seed lands in your store, go again. If it lands in an empty pit of your own and the opposite pit has seeds, both go to your store
+- Ends when either side's pits are all empty; the remaining seeds go to the store of their side's owner. More seeds in store wins (equal is a draw)
+- Screen: your pits are the bottom row (left to right) with your store at the right end; the opponent's pits are the top row (right to left) with their store at the left end. The last sown pit and the ending pit are marked
+- Data: `cells` (seat × 7: 6 pits then the store), turn, last move. Action `{ type: "sow", pit }`
+- CPU: 1 / 3 / 6 plies, maximizing own store − opponent's store

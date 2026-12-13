@@ -67,12 +67,12 @@ ranked by the total over a fixed number of rounds. Played only by the people in 
 - Auto-player (tests only): 4–8 per round
 
 <a id="slide"></a>
-## Slide Puzzle (`slide`)
+## 15 Puzzle (`slide`)
 
-- 3×3 with tiles 1–8 and one gap. Tapping a tile next to the gap slides it. Done when ordered 1–8
-- Puzzles are made by moving the gap 40 times from the solved state (always solvable; seeded, the same for everyone)
-- Time taken (seconds) is the score; lowest total over 2 rounds wins. Not done in 90 seconds counts as 120
-- Auto-player (tests only): 25–80 seconds per round
+- The 15 puzzle: 4×4 with tiles 1–15 and one gap (category "Classic"). Tapping a tile in the same row or column as the gap slides it toward the gap, together with the tiles between. Done when ordered 1–15 with the gap at the bottom right
+- Puzzles are made by moving the gap 30 times from the solved state (always solvable; seeded, the same for everyone)
+- Time taken (seconds) is the score; lowest total over 2 rounds wins. Not done in 120 seconds counts as 150
+- Auto-player (tests only): 40–120 seconds per round
 
 <a id="balance"></a>
 ## Balance Puzzle (`balance`)
