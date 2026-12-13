@@ -1,0 +1,16 @@
+/* ---- 洞くつ探検 ---- */
+.cv-line { display: flex; flex-direction: column; align-items: center; min-height: 3.2em; text-align: center; }
+.cv-main { font-family: var(--display); font-size: 1.25rem; }
+.cv-sub { font-size: 0.8rem; color: var(--ink-dim); }
+.cv-line.is-bad .cv-main { color: #c0392b; }
+.cv-path { width: 100%; display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; padding: 8px; border-radius: 14px; background: linear-gradient(#5a4636, #3e3027); box-shadow: inset 0 0 0 3px rgba(0, 0, 0, 0.2); }
+.cv-card { display: block; aspect-ratio: 38 / 34; border-radius: 6px; background: #f6ead2; border: 2px solid #26324f; }
+.cv-card svg { display: block; width: 100%; height: 100%; }
+.cv-card.is-empty { background: rgba(255, 255, 255, 0.08); border: 2px dashed rgba(255, 255, 255, 0.25); }
+.cv-card.is-trap { background: #f3d6cf; }
+.cv-card.is-hot { box-shadow: 0 0 0 3px #fff4b8; }
+.cv-card.is-trap.is-hot { box-shadow: 0 0 0 3px #ff8a7a; }
+.cv-num { font-family: var(--display); font-size: 13px; fill: #26324f; }
+.cv-floor { margin: 0; text-align: center; font-size: 0.9rem; }
+.cv-btns { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.cv-btns .kit-btn.is-picked:disabled { opacity: 1; outline: 3px solid #f2a33a; }

@@ -1,0 +1,13 @@
+/* ---- 回転ずし ---- */
+.su-area { width: 100%; display: grid; gap: 6px; }
+.su-area > .kit-sub { text-align: center; margin: 0; }
+.su-plates { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; }
+.su-plates li { display: grid; grid-template-columns: 4.2em 1fr; align-items: center; gap: 4px; font-size: 12px; }
+.su-plates li.is-me .su-name { font-weight: 800; }
+.su-name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; border-left: 4px solid var(--seat); padding-left: 4px; }
+.su-row { display: grid; gap: 2px; }
+.su-slot { display: flex; align-items: center; justify-content: center; height: 22px; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 1.5px #d7dde8; }
+.su-hand { display: flex; justify-content: center; gap: 3px; padding: 4px; border-radius: 12px; background: #c9a46a; box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.12); }
+.su-slot.is-hand { width: 30px; height: 28px; border-radius: 6px; background: rgba(255, 255, 255, 0.35); box-shadow: none; }
+.su-pick { display: inline-flex; align-items: center; gap: 3px; font-size: 0.8rem; white-space: nowrap; }
+.rd-sushi .rd-choices .kit-btn { padding-left: 2px; padding-right: 2px; }

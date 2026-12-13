@@ -5,12 +5,6 @@ Spec for the 2–4 player "brain/memory" category. Rooms, connection and screen 
 All games here use the "everyone takes a challenge at once" style (`challengeRules`): everyone tackles the same task (seeded) on their own screen,
 ranked by the total over a fixed number of rounds. Played only by the people in the room, 2–4 (no CPU). A game's "Auto-player (tests only)" line describes the `cpuAction` used only by the automated tests.
 
-<a id="order"></a>
-## Tap in Order (`order`)
-
-- Tap 1–16, scattered on a 4×4 grid, in order from 1. Time taken (seconds) is the score; lowest total over 2 rounds wins
-- Tapping a wrong number does nothing (it just gets a red frame). Tapped numbers disappear
-- Auto-player (tests only): 10–19 seconds
 
 <a id="calc"></a>
 ## Math Battle (`calc`)
@@ -31,30 +25,8 @@ ranked by the total over a fixed number of rounds. Played only by the people in 
 - A wrong press or running out of time (6 s + 1.2 s per item) is a miss; the sequence stays and goes on to the next player. 2 misses and you are out. The last one left wins (if it reaches 30, everyone left wins)
 - Auto-player (tests only): more likely to slip as the sequence grows (less for stronger)
 
-<a id="shell"></a>
-## Which Card? (`shell`)
 
-- 3 face-up cards with different pictures (from the shared `PICTURES`) are shown for a moment, turned face down and shuffled
-- After shuffling, "Where is <picture>?" asks for one of the 3 cards (which one is not known until the end, so you must follow all of them). Tap that card; then all cards turn face up (the asked card framed green, a wrong pick red)
-- 5 tries per round; correct guesses are the score. Shuffle count (4, 6, 8…) and speed increase each try. Pictures, shuffles and the asked card are seeded, the same for everyone. Highest total over 2 rounds wins
-- Auto-player (tests only): 1–4 per round
 
-<a id="maze"></a>
-## Maze Race (`maze`)
-
-- Move from the top left to the goal at the bottom right with arrow buttons or by tapping an adjacent cell. Walls block
-- Reaching the goal brings the next maze (gradually larger; 6 total). Mazes finished in 60 seconds are the score; an unfinished maze gives 0–0.9 by closeness to the goal
-- Mazes are generated from the seed, the same for everyone (every cell reachable, with dead ends)
-- Ghosts: the other players' balls are shown faintly in their colors when they are in the same maze
-- Auto-player (tests only): 1.0–3.5 per round
-
-<a id="lights"></a>
-## Lights Out (`lights`)
-
-- 4×4 lights. Pressing a cell toggles it and its orthogonal neighbors. Turning all off scores 1 and moves to the next puzzle
-- Puzzles are made by pressing cells from the all-off state, so they're always solvable (gradually harder). "Start over" resets the puzzle
-- Puzzles solved in 60 seconds are the score. Same puzzles for everyone
-- Auto-player (tests only): 2–5 per round
 
 <a id="slide"></a>
 ## 15 Puzzle (`slide`)

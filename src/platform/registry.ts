@@ -8,7 +8,7 @@ import { yacht } from "../games/yacht";
 import { takenoko } from "../games/takenoko";
 import { stopwatch } from "../games/stopwatch";
 import { mole } from "../games/mole";
-import { order } from "../games/order";
+import { auction } from "../games/auction";
 import { calc } from "../games/calc";
 import { stroop } from "../games/stroop";
 import { simon } from "../games/simon";
@@ -42,9 +42,9 @@ import { isutori } from "../games/isutori";
 import { tataite } from "../games/tataite";
 import { karuta } from "../games/karuta";
 import { wordwolf } from "../games/wordwolf";
-import { shell } from "../games/shell";
-import { maze } from "../games/maze";
-import { lights } from "../games/lights";
+import { rowcards } from "../games/rowcards";
+import { cave } from "../games/cave";
+import { sushi } from "../games/sushi";
 import { quarto } from "../games/quarto";
 import { ice } from "../games/ice";
 import { artillery } from "../games/artillery";
@@ -112,9 +112,9 @@ const ALL: AnyGameModule[] = [
   inuneko, kabuse, ultimate, whoisit,
   // 2〜4人で遊ぶゲーム（種類ごとに分けて出る）
   pairs, paint,
-  takenoko, stopwatch, mole, order, calc, stroop, simon, rpscards, pig,
+  takenoko, stopwatch, mole, auction, calc, stroop, simon, rpscards, pig,
   snake, surround, mines, neighbors, halma, stacks, gems, battleship, walls,
-  rensa, isutori, tataite, karuta, shell, maze, lights,
+  rensa, isutori, tataite, karuta, rowcards, cave, sushi,
   quarto, ice, artillery, vector,
   trust, bingo, anagram, wordsearch, hangman,
   tower, tsunahiki, kingyo, balance,
