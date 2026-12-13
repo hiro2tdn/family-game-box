@@ -5,15 +5,13 @@ Spec for the 2–4 player "speed/action" category. Rooms, connection and screen 
 All games here use the "everyone takes a challenge at once" style (`challengeRules`): everyone tackles the same task (seeded) on their own screen,
 ranked by the total over a fixed number of rounds. Played only by the people in the room, 2–4 (no CPU). A game's "Auto-player (tests only)" line describes the `cpuAction` used only by the automated tests.
 
-<a id="renda"></a>
-## Balloon Pump (`renda`)
+<a id="takenoko"></a>
+## Takenoko Nyokki (`takenoko`)
 
-- Press "Pump" repeatedly to inflate a balloon, and press "Stop" before it pops. Its size is the score; a popped balloon scores 0
-- 5 balloons per round, 20 seconds. Each balloon pops the instant it reaches its limit size. The limit depends on its color: red 10–24, yellow 16–34, blue 24–48 (color and exact limit are seeded, the same for everyone)
-- After a pop or stop the next balloon appears after a short pause. When time runs out, the balloon being inflated scores its current size
-- Highest total over 2 rounds wins. Taps count the instant a finger touches (any number of fingers)
-- Screen: 5 result slots and the round total on top, the balloon in the middle (grows inside a fixed frame), "Stop" and the big "Pump" button at the bottom
-- Auto-player (tests only): 45–95 per round
+- After the chant "たけのこたけのこ ニョッキッキ！" (1.8 s), everyone may press "ニョッキ！" once, any time. Presses count up in order: 1 nyokki, 2 nyokki…
+- Two presses within 0.4 s of each other (neighbors in time order) both lose; whoever is left as the only one not pressed is "last" and loses too (the round ends as soon as all but one have pressed). Not pressing within 10 s also counts as last. Each loss counts 1
+- Times are measured on each phone from the start signal (`{ type: "nyokki", ms }`), so network delay doesn't matter. 5 rounds with 2 players, otherwise 6. Fewest losses wins
+- Screen: one field per player where a bamboo shoot (original SVG) pops up with its number; the round's result is shown for 2.6 s before the next chant
 
 <a id="stopwatch"></a>
 ## Exactly 10 Seconds (`stopwatch`)
@@ -49,20 +47,19 @@ ranked by the total over a fixed number of rounds. Played only by the people in 
 - The first runner to reach the it gets 3 points and the round ends. Highest total after everyone was it wins
 - Auto-player (tests only): the it sometimes turns; runners step when not seen
 
-<a id="runner"></a>
-## Jump and Dodge (`runner`)
+<a id="isutori"></a>
+## Musical Chairs (`isutori`)
 
-- Obstacles (low and high) come at a running dog (the Mugio picture). Tap the screen or "Jump" to jump over them. Hitting one ends the run
-- Time survived (seconds, max 30) is the score. Obstacle timing is seeded, the same for everyone. Gradually faster
-- Ghosts: the other players' dogs (Mugio with a body in their color) run faintly at the same place (using each one's jump times). A dog that crashed stays where it crashed and scrolls away behind
-- Auto-player (tests only): 6–28 seconds per round
+- 3–4 players around a ring of chairs, one fewer chair than players still in. While the "music" plays (seeded 3–8 s, the same for everyone) the players circle and the chairs can't be taken
+- When it stops, tap a chair within 3 s (`{ type: "sit", chair, ms }`, ms measured on each phone from the stop). Once everyone still in has answered, they sit in time order: a chair already taken, or no tap, means out
+- Last one left wins; the others rank by the round they went out. The seating is shown for 2.8 s before the next round
 
-<a id="breakout"></a>
-## Breakout (`breakout`)
+<a id="tataite"></a>
+## Hit, Cover, Rock-Paper-Scissors (`tataite`)
 
-- Slide a finger to move the paddle and bounce the ball to break 7×5 blocks. Hitting with the paddle's edge sends the ball at an angle
-- Losing the ball brings a new one after 2.5 seconds. Blocks broken in 40 seconds are the score. Breaking all adds the remaining seconds as a bonus and ends the round
-- Auto-player (tests only): 9–24 per round
+- Bouts of two: everyone against everyone once (2 players: 5 bouts). The others watch
+- Both pick rock, scissors or paper. A draw repeats. Then the winner must press "たたく" (hit, toy hammer) and the loser "かぶる" (cover, helmet), as fast as possible (times measured on each phone from the reveal, 2.5 s limit)
+- The winner scores 1 if they hit before the loser covers (or the loser didn't cover). Covering first is "safe": back to rock-paper-scissors. The loser pressing "hit" is a foul: 1 point to the winner. After 6 tries without a point the bout is a draw. Most points wins
 
 <a id="karuta"></a>
 ## Picture Karuta (`karuta`)
@@ -84,12 +81,12 @@ ranked by the total over a fixed number of rounds. Played only by the people in 
 - The swinging block of the player whose turn it is is shown live on everyone's screen (`useGhosts`)
 - Auto-player (tests only): aims at the spot with the most margin, off by up to 12 / 6 / 2.5 by strength
 
-<a id="rhythm"></a>
-## Rhythm Tap (`rhythm`)
+<a id="tsunahiki"></a>
+## Tug of War (`tsunahiki`)
 
-- Tap when a falling note (40 total) reaches the line at the bottom. Within 0.09s: 2 points; within 0.2s: 1; missed: 0
-- Notes fall on beats (0.5s). The pattern is seeded, the same for everyone (denser in the second half). Highest total over 2 rounds wins
-- Auto-player (tests only): 35–70 points per round
+- Mash "引っぱる！" to pull the rope. Each screen counts taps and sends them every 0.25 s (`{ type: "pull", match, n }`, at most 8). The rope mark moves by the sum in history order; reaching your side's line (±30) wins the match
+- 2 players: 1 vs 1 three times (sides swap). 3 players: 1 vs 1 round robin (one watches). 4 players: 2 vs 2 three times with all partner combinations. Each win is 1 point for every member of the winning team; most points wins
+- Between matches the winner is shown for 2.4 s, then "よーい…" (1.3 s), then pulling starts
 
 <a id="kingyo"></a>
 ## Goldfish Scooping (`kingyo`)

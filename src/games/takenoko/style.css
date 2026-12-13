@@ -1,0 +1,12 @@
+/* ---- たけのこニョッキ：みんなの畑（1人1列）と、大きな「ニョッキ！」 ---- */
+.tk-line { display: grid; justify-items: center; min-height: 3.2em; align-content: center; }
+.tk-main { font-family: var(--display); font-size: 1.2rem; font-weight: 700; }
+.tk-sub { font-size: 0.85rem; color: var(--ink-dim); }
+.tk-field { display: grid; gap: 6px; width: min(94cqw, 380px); }
+.tk-lane { display: grid; justify-items: center; border-bottom: 4px solid var(--seat); padding-bottom: 2px; min-width: 0; }
+.tk-lane svg { width: 100%; height: 30cqh; overflow: hidden; background: #e9f4e0; border-radius: 10px 10px 0 0; }
+.tk-shoot { transition: transform 0.25s ease-out; }
+.tk-late { font-size: 11px; font-weight: 700; fill: #e0473d; }
+.tk-num { font-weight: 700; font-size: 0.85rem; line-height: 1.3em; }
+.tk-name { font-size: 0.8rem; font-weight: 700; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tk-btn { width: min(80cqw, 300px); min-height: clamp(64px, 14cqh, 100px); font-size: 1.8rem; touch-action: manipulation; }

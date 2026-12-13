@@ -1,0 +1,99 @@
+import { labelOf, partyBase, partyRules, PARTY_HOWTO, type PartyBase } from "../../platform/kit/party";
+import { mixSeed, seededRandom } from "../../platform/random";
+import { rankResult } from "../../platform/ranking";
+import { defineRules } from "../../platform/types";
+
+/**
+ * たけのこニョッキ：合図のあと、好きなときに「ニョッキ！」を押す（1回だけ）。押した順に 1ニョッキ、2ニョッキ…
+ * ほかの人と同時（GAP_MS 以内）に押した人たちと、最後まで押さなかった人が負け（1回の負けが1つ）。
+ * 早さは、それぞれのスマホで「合図から押すまでの時間」（ms）で比べる（通信の遅れで不公平にならない）
+ */
+export const GAP_MS = 400;
+/** 1回の時間（ms）。押さないまま過ぎたら「押さなかった」 */
+export const ROUND_MS = 10000;
+export const roundsOf = (players: number) => (players === 2 ? 5 : 6);
+
+export interface TakenokoState extends PartyBase {
+  seed: number;
+  round: number;
+  rounds: number;
+  /** 席ごとの今の回の操作（まだなら undefined、押さなかったら null） */
+  presses: (number | null | undefined)[];
+  losses: number[];
+  last: { round: number; order: { seat: number; ms: number }[]; together: number[]; late: number[] } | null;
+}
+export type TakenokoAction = { type: "nyokki"; ms: number | null };
+
+export const isOver = (s: TakenokoState) => s.round >= s.rounds;
+
+/** 押した順（ms の小さい順。同じならシードで） */
+export function orderOf(presses: readonly (number | null | undefined)[], seed: number): { seat: number; ms: number }[] {
+  const tie = seededRandom(seed);
+  const keys = presses.map(() => tie());
+  return presses
+    .flatMap((ms, seat) => (typeof ms === "number" ? [{ seat, ms }] : []))
+    .sort((a, b) => a.ms - b.ms || keys[a.seat] - keys[b.seat]);
+}
+
+/** 同時に押した人たち（となりあう順で GAP_MS 以内） */
+export function togetherOf(order: readonly { seat: number; ms: number }[]): number[] {
+  const out = new Set<number>();
+  for (let i = 1; i < order.length; i++)
+    if (order[i].ms - order[i - 1].ms < GAP_MS) {
+      out.add(order[i].seat);
+      out.add(order[i - 1].seat);
+    }
+  return [...out].sort((a, b) => a - b);
+}
+
+export const rules = defineRules<TakenokoState, TakenokoAction, Record<string, never>>({
+  id: "takenoko",
+  name: "たけのこニョッキ",
+  category: "action",
+  description: "好きなときに「ニョッキ！」。ほかの人と同時に押すか、最後まで残ったら負け",
+  howToPlay: [
+    "「たけのこたけのこニョッキッキ！」の合図のあと、好きなときに「ニョッキ！」を1回押します。押した順に 1ニョッキ、2ニョッキ…と伸びます。",
+    `ほかの人と同時に押したら（${GAP_MS / 1000}秒以内）、その人たちの負け。最後まで押さずに残った人も負けです。`,
+    "負けた回数が少ない人の勝ち。早さは、それぞれのスマホで「合図から押すまでの時間」で比べます。",
+    PARTY_HOWTO,
+  ],
+  ...partyRules(),
+  defaultOptions: {},
+  createInitialState: (_o, seed, players, names) => {
+    const base = partyBase(players, names);
+    return { ...base, seed, round: 0, rounds: roundsOf(base.players), presses: Array(base.players).fill(undefined), losses: Array(base.players).fill(0), last: null };
+  },
+  applyAction: (s, a, player) => {
+    if (isOver(s)) return { ok: false, reason: "ゲームはもう終わっています" };
+    if (s.presses[player] !== undefined) return { ok: false, reason: "この回はもう押しました" };
+    if (a?.type !== "nyokki" || !(a.ms === null || (typeof a.ms === "number" && Number.isFinite(a.ms)))) return { ok: false, reason: "その操作はできません" };
+    const ms = a.ms === null ? null : Math.round(Math.max(0, Math.min(ROUND_MS, a.ms)));
+    let presses = s.presses.map((v, p) => (p === player ? ms : v));
+    // 残りが1人になったら、その人は「最後まで残った」
+    const waiting = presses.flatMap((v, p) => (v === undefined ? [p] : []));
+    const pressed = presses.filter((v) => typeof v === "number").length;
+    if (waiting.length === 1 && pressed === s.players - 1) presses = presses.map((v) => (v === undefined ? null : v));
+    if (presses.some((v) => v === undefined)) return { ok: true, state: { ...s, presses } };
+    const order = orderOf(presses, mixSeed(s.seed, 300 + s.round));
+    const together = togetherOf(order);
+    const late = presses.flatMap((v, p) => (v === null ? [p] : []));
+    return {
+      ok: true,
+      state: {
+        ...s,
+        round: s.round + 1,
+        presses: Array(s.players).fill(undefined),
+        losses: s.losses.map((n, p) => n + (together.includes(p) || late.includes(p) ? 1 : 0)),
+        last: { round: s.round, order, together, late },
+      },
+    };
+  },
+  getTurn: () => -1,
+  getActors: (s) => (isOver(s) ? [] : s.presses.flatMap((v, p) => (v === undefined ? [p] : []))),
+  getResult: (s) => (isOver(s) ? rankResult(s.losses, (i) => labelOf(s.names, i), "回", "負けた回数が少ない", true) : null),
+  // CPU（テスト用）：ばらばらの時間に押す（ときどき押さない）
+  cpuAction: (_s, _p, seed) => {
+    const rand = seededRandom(seed);
+    return { type: "nyokki", ms: rand() < 0.1 ? null : Math.round(300 + rand() * 7000) };
+  },
+});

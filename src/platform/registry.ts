@@ -5,7 +5,7 @@ import { pairs } from "../games/pairs";
 import { paint } from "../games/paint";
 import { reversi } from "../games/reversi";
 import { yacht } from "../games/yacht";
-import { renda } from "../games/renda";
+import { takenoko } from "../games/takenoko";
 import { stopwatch } from "../games/stopwatch";
 import { mole } from "../games/mole";
 import { order } from "../games/order";
@@ -38,8 +38,8 @@ import { walls } from "../games/walls";
 import { ludo } from "../games/ludo";
 import { rensa } from "../games/rensa";
 import { daruma } from "../games/daruma";
-import { runner } from "../games/runner";
-import { breakout } from "../games/breakout";
+import { isutori } from "../games/isutori";
+import { tataite } from "../games/tataite";
 import { karuta } from "../games/karuta";
 import { wordwolf } from "../games/wordwolf";
 import { shell } from "../games/shell";
@@ -59,7 +59,7 @@ import { hangman } from "../games/hangman";
 import { fukuwarai } from "../games/fukuwarai";
 import { tower } from "../games/tower";
 import { slide } from "../games/slide";
-import { rhythm } from "../games/rhythm";
+import { tsunahiki } from "../games/tsunahiki";
 import { kingyo } from "../games/kingyo";
 import { balance } from "../games/balance";
 import { babanuki } from "../games/babanuki";
@@ -112,12 +112,12 @@ const ALL: AnyGameModule[] = [
   inuneko, kabuse, ultimate, whoisit,
   // 2〜4人で遊ぶゲーム（種類ごとに分けて出る）
   pairs, paint,
-  renda, stopwatch, mole, order, calc, stroop, simon, rpscards, pig,
+  takenoko, stopwatch, mole, order, calc, stroop, simon, rpscards, pig,
   snake, surround, mines, neighbors, halma, stacks, gems, battleship, walls,
-  rensa, runner, breakout, karuta, shell, maze, lights,
+  rensa, isutori, tataite, karuta, shell, maze, lights,
   quarto, ice, artillery, vector,
   trust, bingo, anagram, wordsearch, hangman,
-  tower, rhythm, kingyo, balance,
+  tower, tsunahiki, kingyo, balance,
   stock, silent,
   chain, amida,
   curling, robot, garden,
