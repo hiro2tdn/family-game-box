@@ -5,8 +5,8 @@ import { applyAction, createInitialState, getResult, getTurn, LINE, SEAT_NAMES, 
 /** connect のルール（画面を除く。テストからも読む） */
 export const rules = defineRules<ConnectState, ConnectAction, ConnectOptions>({
   id: "connect",
-  name: "つなげて4",
-  category: "board",
+  name: "四目並べ",
+  category: "classic",
   description: "上からコマを落として積んでいき、縦・横・斜めに4つ並べた人の勝ち",
   minPlayers: 2,
   maxPlayers: 4,

@@ -101,22 +101,26 @@ import { safe } from "../games/safe";
 import { CATEGORIES, type AnyGameModule, type GameCategory } from "./types";
 
 /** ゲーム一覧。新しいゲームはここに1行足すだけで追加できる。 */
-const ALL: AnyGameModule[] = [inuneko, reversi, boxes, pairs, paint, connect, yacht,
+const ALL: AnyGameModule[] = [
+  // 定番（昔からある遊びを、ふつうの名前とルールのまま。ゲーム選択の一番左。最初に開くのもここ）
+  reversi, chess, checkers, hasami, mill, jungle, hex, wolf,
+  boxes, connect, yacht, usodice, gofish, cardgolf, yubisuma, daruma, fukuwarai,
   // 2人で対戦するゲーム
-  kabuse, hasami, checkers, mill, jungle, hex, chess, wolf, ultimate, flags, whoisit,
+  inuneko, kabuse, ultimate, flags, whoisit,
   // 2〜4人で遊ぶゲーム（種類ごとに分けて出る）
-  renda, stopwatch, mole, order, calc, stroop, simon, yubisuma, cave, rpscards, nim, pig, mancala,
-  gofish, tricks, sevens, climb, cardgolf, sumcapture, cheat,
+  pairs, paint,
+  renda, stopwatch, mole, order, calc, stroop, simon, cave, rpscards, nim, pig, mancala,
+  tricks, sevens, climb, sumcapture, cheat,
   snake, surround, mines, neighbors, halma, stacks, gems, battleship, walls, dicewar,
-  rensa, daruma, runner, breakout, karuta, shell, maze, lights,
+  rensa, runner, breakout, karuta, shell, maze, lights,
   quarto, ice, artillery, vector, domino,
-  trust, bingo, code, anagram, wordsearch, hangman, fukuwarai,
+  trust, bingo, code, anagram, wordsearch, hangman,
   tower, slide, rhythm, kingyo, balance, trio,
   draft, stock, silent, auction,
   chain, corners, colors, amida,
   bowling, robot, rummy, garden,
   fakeartist, wordwolf,
-  kuzushi, usodice, dicegrid, cakecut, thief, shiritori,
+  kuzushi, dicegrid, cakecut, thief, shiritori,
   // スマホならではの操作（傾ける・何本もの指）
   juice, carry, angle, iraira, twister, safe,
 ];

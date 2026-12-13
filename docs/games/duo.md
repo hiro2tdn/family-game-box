@@ -1,10 +1,10 @@
 # 2-player games spec
 
-Spec for 2-player games (category "2-player"). Dog & Cat Shogi and Reversi are in the same category (rules: [inuneko.md](inuneko.md), [reversi.md](reversi.md)). Rooms, connection and screen flow: [../spec.md](../spec.md); shared tools for building games: [../spec/module.md](../spec/module.md) 2.1.1. All rules are checked automatically by `tests/games.test.ts` (two CPUs play each to the end).
+Spec for 2-player games. Dog & Cat Shogi, Gobble Tic-Tac-Toe, Ultimate Tic-Tac-Toe, Capture the Flag and Who Is It? are in the category "2-player"; the traditional ones (Hasami Shogi, Checkers, Nine Men's Morris, Dou Shou Qi, Hex, Chess, Wolf and Sheep, and Reversi) are in "Classic" (定番). Rules of the ones with their own spec (rules: [inuneko.md](inuneko.md), [reversi.md](reversi.md)). Rooms, connection and screen flow: [../spec.md](../spec.md); shared tools for building games: [../spec/module.md](../spec/module.md) 2.1.1. All rules are checked automatically by `tests/games.test.ts` (two CPUs play each to the end).
 
 - Shared settings: `duoRules()` in `src/platform/kit/duo.ts`: 1–2 people in the room, 2 seats (alone, you play against the CPU; its strength is chosen in game select: weak / normal / strong). Names are used as seat names; which seat you get (who moves first) is randomized at the start
 - Seat colors are the colors chosen by each seat's person ([../spec/flow.md](../spec/flow.md) 2.4). Pieces and stones use seat colors
-- Games whose board has an orientation (Hasami Shogi, Checkers, Jungle, Chess) rotate the board 180° for seat 1 so your own pieces are nearest (bottom)
+- Games whose board has an orientation (Hasami Shogi, Checkers, Dou Shou Qi, Chess) rotate the board 180° for seat 1 so your own pieces are nearest (bottom)
 - The screen is the shared `GameFrame` (opponent's chip above the board, your area below it). Pieces are moved by "select, then tap the destination". Reachable cells show a dot; the last move has a red frame
 - CPU uses `levelSearch` (`searchBest`: minimax with alpha-beta; searches a few plies and picks the move with the highest state score, ties by seed), with plies per strength written below as weak / normal / strong. Weak also plays a random move 35% of the time (`slips`). Capture the Flag looks only one move ahead. Number Guess Battle picks among numbers consistent with the answers so far; Who Is It? asks the question that splits its candidates most evenly
 - Games that can drag on without a result end at a move limit (decided by score at that point; equal is a draw)
@@ -40,7 +40,7 @@ Spec for 2-player games (category "2-player"). Dog & Cat Shogi and Reversi are i
 - CPU: 1 / 4 / 6 plies. Looks at piece count and advancement
 
 <a id="mill"></a>
-## Mill (`mill`)
+## Nine Men's Morris (`mill`)
 
 - Nine Men's Morris. 24 points on three nested squares joined by lines. 9 pieces each (in hand)
 - While you have pieces in hand, place one per turn on an empty point. Then move your piece along a line to an adjacent empty point. With only 3 pieces left you may fly to any empty point
@@ -49,7 +49,7 @@ Spec for 2-player games (category "2-player"). Dog & Cat Shogi and Reversi are i
 - CPU: 1 / 2 / 3 plies. Looks at piece count and lines one piece from complete
 
 <a id="jungle"></a>
-## Jungle (`jungle`)
+## Dou Shou Qi (`jungle`)
 
 - Dou Shou Qi. 7×9 board. 8 animals (strength: rat 1, cat 2, dog 3, wolf 4, leopard 5, tiger 6, lion 7, elephant 8). Pieces show strength and name
 - Two rivers in the middle (3×2 cells each). The center of your near edge is your den (★); the 3 cells around it are traps

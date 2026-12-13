@@ -1,4 +1,4 @@
-/* ---- つなげて4：紺の板に丸い穴。こまは置いた人の席の色 ---- */
+/* ---- 四目並べ：紺の板に丸い穴。こまは置いた人の席の色 ---- */
 .connect { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
 .cn-board {
   /* 7列×8段：残りの幅と高さに収まる大きさ */

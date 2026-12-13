@@ -6,13 +6,18 @@ import { backToList, backToSelect, categoryTab, choiceGroup, collectErrors, ente
 
 test("種類の中はゲーム一覧の順で、遊ばれた回数は出ず、そこからゲームを選んで始められる", async ({ page, request }) => {
   const errors = collectErrors(page);
-  // いいねがついても並びは変わらない（ゲーム一覧で2番目のリバーシは2番目のまま）
-  expect((await request.post("/api/stats/like", { data: { game: "reversi", liked: true } })).ok()).toBe(true);
+  // いいねがついても並びは変わらない（定番で2番目のチェスは2番目のまま）
+  expect((await request.post("/api/stats/like", { data: { game: "chess", liked: true } })).ok()).toBe(true);
   await enterRoom(page);
   await expect(categoryTab(page, "人気")).toHaveCount(0);
+  // 種類は「定番」が一番左で、はじめはそこが開いている
+  await expect(page.locator(".cat-tab").first()).toHaveText("定番");
+  await expect(categoryTab(page, "定番")).toHaveAttribute("aria-pressed", "true");
+  await expect(gameTiles(page).nth(0)).toContainText("リバーシ");
+  await expect(gameTiles(page).nth(1)).toContainText("チェス");
   await categoryTab(page, "2人で対戦").click();
   await expect(gameTiles(page).nth(0)).toContainText("いぬねこ将棋");
-  await expect(gameTiles(page).nth(1)).toContainText("リバーシ");
+  await categoryTab(page, "定番").click();
   await expect(page.locator(".game-tile-plays")).toHaveCount(0);
   await gameTiles(page).filter({ hasText: "リバーシ" }).click();
   // 選んだら、一覧のまま下にゲームの名前と説明が出る
@@ -35,7 +40,7 @@ test("種類の中はゲーム一覧の順で、遊ばれた回数は出ず、�
   await backToSelect(page);
   // ゲームの一覧に戻ると、選んだゲームの種類のまま
   await backToList(page);
-  await expect(categoryTab(page, "2人で対戦")).toHaveAttribute("aria-pressed", "true");
+  await expect(categoryTab(page, "定番")).toHaveAttribute("aria-pressed", "true");
   await expect(gameTiles(page).filter({ hasText: "リバーシ" })).toHaveAttribute("aria-pressed", "true");
   expect(errors).toEqual([]);
 });
@@ -57,7 +62,7 @@ test("いいねはゲームごとに1つ（数えずに置きかえ）で、ゲ�
 
   // ゲームの一覧のボタンに出る（表示だけ）
   await enterRoom(page);
-  await categoryTab(page, "2人で対戦").click();
+  await categoryTab(page, "定番").click();
   const tile = gameTiles(page).filter({ hasText: "リバーシ" });
   await expect(tile.getByRole("img", { name: "いいね" })).toBeVisible();
   // いいねがあってもなくても、ボタンの中の行の高さは同じ（文字がずれない）

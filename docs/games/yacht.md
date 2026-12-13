@@ -1,4 +1,4 @@
-# Dice Combos spec
+# Yacht spec
 
 Make combinations with 5 dice and compete on points (2–4 players). Shared spec: [../spec.md](../spec.md).
 

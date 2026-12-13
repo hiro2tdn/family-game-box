@@ -112,6 +112,7 @@ export const rules = defineRules<HasamiState, HasamiAction, Record<string, never
   id: "hasami",
   name: "はさみ将棋",
   ...duoRules(),
+  category: "classic",
   description: "コマを縦・横に動かして、相手のコマをはさんで取る。先に5個取った人の勝ち",
   howToPlay: [
     "自分のコマは手前の1列に9個。自分の番に、コマを1つ、縦かよこにまっすぐ動かします。何マスでも進めますが、ほかのコマはとびこえられません。",

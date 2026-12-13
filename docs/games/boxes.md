@@ -1,4 +1,4 @@
-# Boxes spec
+# Dots and Boxes spec
 
 Family Game Box's fourth game. 2–4 players take turns. Shared spec (rooms, connection, screen flow): [../spec.md](../spec.md).
 

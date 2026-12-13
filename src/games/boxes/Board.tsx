@@ -54,7 +54,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
           className="bx-board"
           viewBox={`0 0 ${width} ${height}`}
           // 縦長の盤を、残りの幅と高さに収まる一番大きな大きさで出す
-          style={{ width: `min(100cqw, 100cqh * ${width / height})`, aspectRatio: `${width} / ${height}` }} role="group" aria-label="箱取りの盤">
+          style={{ width: `min(100cqw, 100cqh * ${width / height})`, aspectRatio: `${width} / ${height}` }} role="group" aria-label="ドット＆ボックスの盤">
           {/* 取ったはこ */}
           {boxes.map((owner, b) => {
             if (owner < 0) return null;

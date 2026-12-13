@@ -6,8 +6,8 @@ import type { BoxesAction, BoxesOptions, BoxesState } from "./types";
 /** boxes のルール（画面を除く。テストからも読む） */
 export const rules = defineRules<BoxesState, BoxesAction, BoxesOptions>({
   id: "boxes",
-  name: "箱取り",
-  category: "board",
+  name: "ドット＆ボックス",
+  category: "classic",
   description: "点と点の間に順番に線を引き、四角いはこを閉じたら自分のもの。箱を一番多く取った人の勝ち",
   minPlayers: 2,
   maxPlayers: 4,
