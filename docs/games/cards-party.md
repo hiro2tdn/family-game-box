@@ -151,3 +151,42 @@ Spec for the 2–4 player "cards" category; Go Fish, Old Maid, Page One, Blackja
 - Egg 1, salmon 2, tuna 3; shrimp 5 per pair; salmon roe 10 per three. Rolls: most roll icons on the plate 6 (ties split, rounded down), second 3 (3+ players, only without a tie for first). Pudding is kept to the end: after dish 3 the most gets +6, and with 3+ players the fewest gets −6 (not when everyone has the same)
 - Screen: everyone's plate this dish (fixed slots), your own hand on a wooden tray; the buttons are the kinds in your hand. Pictures are original SVG (`src/games/sushi/art.tsx`)
 - Auto-player (tests only): favors high points and completing sets
+
+<a id="poker"></a>
+## Poker (`poker`, ポーカー, "Classic")
+
+- Five-card draw with chips, 2–4 players. Everyone starts with 20 chips; 6 hands. Each hand: ante 1, deal 5 (seeded), first betting round, everyone exchanges 0–5 cards at once, second betting round, showdown
+- Betting goes round the table (the first bettor moves one seat each hand): check, bet 2, call, raise +2 (at most 2 raises per round) or fold. A round ends when everyone still in has acted since the last bet/raise and put in the same amount
+- No side pots: bets in a hand never go above what the shortest stack still in the hand can pay
+- Showdown: the best hand among those still in takes the pot (ties split, the odd chip to the first winner); if everyone else folds, the last one takes it without showing. Everyone presses "次へ" to deal the next hand. Players without chips sit out
+- Hands (low to high): high card, one pair, two pair, three of a kind, straight (A-2-3-4-5 counts), flush, full house, four of a kind, straight flush. 1 (A) is the highest rank
+- Ends after 6 hands or when only one player has chips; most chips wins
+- Screen: the pot and the other players' 5 cards (face down until the showdown, then their hand name), your hand with its name, and the buttons for the current step
+- Auto-player (tests only): bets and raises by hand strength (with some noise), keeps pairs and better when exchanging
+
+<a id="quickshed"></a>
+## Quick Shed (`quickshed`, 早出し)
+
+- Real-time, 2–4 players, no turns. Two piles in the middle; each player has 4 face-up cards and their own stock (52 cards: 12 set aside for the piles and the spare stack, the rest split evenly)
+- Play one of your face-up cards onto a pile whose top is one higher or lower (13 and 1 connect); then your empty slot refills from your stock. The action names the pile top it was aimed at (`{ type: "play", card, pile, top }`), so if someone else changed that pile first the play is rejected (first come wins)
+- Whenever nobody can play, two new pile cards are turned from the spare stack (automatically, as part of the rules). If the spare stack runs out, the game ends
+- First to play out all their cards wins; otherwise fewest cards left
+- Screen: the others' face-up cards small at the top, the two big piles, your 4 cards below. Tap a card: if it fits only one pile it goes there, otherwise tap the pile
+- Auto-player (tests only): plays a random playable card
+
+<a id="onecard"></a>
+## Secret Card (`onecard`, ひみつの1枚)
+
+- 2–4 players. A 16-card deck: 1 detective ×5, 2 spyglass ×2, 3 compare ×2, 4 charm ×2, 5 whirlwind ×2, 6 swap ×1, 7 wand ×1, 8 treasure chest ×1 (original names and pictures in `src/games/onecard/art.tsx`)
+- Each round: one card is set aside face down (with 2 players also 3 face up), everyone gets 1 card. On your turn draw 1 and play 1 of your 2:
+  - 1: pick another player and guess their card (2–8); if right, they are out
+  - 2: look at another player's card (only you see the number)
+  - 3: compare cards with another player (only the two of you see them); the lower is out
+  - 4: you are protected until your next turn (can't be picked)
+  - 5: pick anyone (yourself too): they discard their card and draw a new one (the set-aside card if the deck is empty); discarding the 8 puts them out
+  - 6: swap cards with another player
+  - 7: no effect, but must be played if your other card is 5 or 6
+  - 8: playing or discarding it puts you out
+- If every other player is protected the card is played without effect. The round ends when one player is left, or when the deck is empty (highest card wins; a tie goes to the higher discard total, still tied both win). The winner starts the next round; everyone presses "次へ" between rounds
+- First to 3 round wins (4 players: 2) wins the game
+- Auto-player (tests only): plays the lower card more often, never the 8 by choice, guesses among cards not yet seen

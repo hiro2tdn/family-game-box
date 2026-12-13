@@ -3,7 +3,6 @@ import { test } from "vitest";
 import { rules as dominoes, TILES } from "../src/games/dominoes/rules";
 import { fiveAt, N, rules as gomoku } from "../src/games/gomoku/rules";
 import { battle, campOf, hqOf, K, rules as gunjin, SET, targetsOf, type GunjinState } from "../src/games/gunjin/rules";
-import { canMove, move, solved, startTowers } from "../src/games/hanoi/rules";
 import { judge } from "../src/games/hitblow/rules";
 import { rules as hoi } from "../src/games/hoi/rules";
 import { capturesOf, cellOf, GOAL, movesOf as ludoMoves, rules as ludo } from "../src/games/ludo/rules";
@@ -99,23 +98,6 @@ test("ドミノ：はしと同じ目だけつなげる。つなげた牌の向�
   if (r.ok) assert.deepEqual(r.state.line[1].pips, [5, 2]);
 });
 
-test("ハノイの塔：小さい円盤の上に大きい円盤は置けない", () => {
-  let t = startTowers();
-  assert.ok(canMove(t, 0, 1));
-  t = move(t, 0, 1);
-  assert.equal(canMove(t, 0, 1), false);
-  const moves: [number, number][] = [];
-  const solve = (n: number, a: number, b: number, c: number) => {
-    if (!n) return;
-    solve(n - 1, a, c, b);
-    moves.push([a, c]);
-    solve(n - 1, b, a, c);
-  };
-  let u = startTowers();
-  solve(u[0].length, 0, 1, 2);
-  for (const [a, b] of moves) u = move(u, a, b);
-  assert.ok(solved(u));
-});
 
 test("ヒット＆ブロー：ヒットとブローの数", () => {
   assert.deepEqual(judge([1, 2, 3], [1, 3, 9]), { hit: 1, blow: 1 });

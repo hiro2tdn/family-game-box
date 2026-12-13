@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { test } from "vitest";
 import { rules as mancala, pitOf, sow, storeOf, storesOf, SEEDS, PITS } from "../src/games/mancala/rules";
 import { rules as nim } from "../src/games/nim/rules";
-import { puzzleOf, slideTo, solved } from "../src/games/slide/rules";
 
 const kalah = () => mancala.createInitialState({}, 1, 2, ["a", "b"]);
 
@@ -60,18 +59,3 @@ test("ニム：最後の1個を取った人の勝ち", () => {
   if (r.ok) assert.equal(nim.getResult(r.state)?.winner, s.turn);
 });
 
-test("15パズル：同じ行・列の札をまとめてすべらせる", () => {
-  const done = Array.from({ length: 16 }, (_, i) => (i + 1) % 16); // あきは右下（15番）
-  assert.ok(solved(done));
-  assert.equal(slideTo(done, 15), null);
-  assert.equal(slideTo(done, 10), null, "ななめは動かない");
-  const row = slideTo(done, 12)!;
-  assert.deepEqual(row.slice(12), [0, 13, 14, 15]);
-  const col = slideTo(done, 3)!;
-  assert.deepEqual([col[3], col[7], col[11], col[15]], [0, 4, 8, 12]);
-  for (let seed = 1; seed < 30; seed++) {
-    const b = puzzleOf(seed);
-    assert.equal(b.length, 16);
-    assert.ok(!solved(b));
-  }
-});

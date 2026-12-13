@@ -28,13 +28,6 @@ ranked by the total over a fixed number of rounds. Played only by the people in 
 
 
 
-<a id="slide"></a>
-## 15 Puzzle (`slide`)
-
-- The 15 puzzle: 4×4 with tiles 1–15 and one gap (category "Classic"). Tapping a tile in the same row or column as the gap slides it toward the gap, together with the tiles between. Done when ordered 1–15 with the gap at the bottom right
-- Puzzles are made by moving the gap 30 times from the solved state (always solvable; seeded, the same for everyone)
-- Time taken (seconds) is the score; lowest total over 2 rounds wins. Not done in 120 seconds counts as 150
-- Auto-player (tests only): 40–120 seconds per round
 
 <a id="balance"></a>
 ## Balance Scale (`balance`)
@@ -54,20 +47,7 @@ ranked by the total over a fixed number of rounds. Played only by the people in 
 - 3 puzzles; stars collected are the score. Puzzles are seeded, the same for everyone (stars are placed on a model path, so all can always be collected)
 - Auto-player (tests only): 3–8 per round
 
-<a id="safe"></a>
-## Safe Cracker (`safe`)
 
-- A safe dial (0–39). Three arithmetic clues (seeded; round 1: one + − or × step, round 2: two steps) give three numbers in order. Turn the dial so the answer is under the mark at the top and hold it there 0.8 s ("click") to move on; all three open the safe
-- Turn the dial by twisting two fingers on it (the angle of the line between them), or with one finger circling around its center
-- Seconds to open is the score (45 when timed out). Lowest total over 2 rounds wins
-- Auto-player (tests only): 12–28 seconds per round
-
-<a id="hanoi"></a>
-## Tower of Hanoi (`hanoi`)
-
-- Classic puzzle (category "Classic"). 4 disks start on the left peg; move them all to the right peg. Tap a peg to lift its top disk, tap another peg to put it there; a disk can't go on a smaller one
-- Time taken (seconds) is the score; lowest total over 2 rounds wins. Not done in 90 seconds counts as 120. The move count and the minimum (15) are shown
-- Auto-player (tests only): 25–80 seconds per round
 
 <a id="hitblow"></a>
 ## Hit and Blow (`hitblow`)
@@ -77,4 +57,3 @@ ranked by the total over a fixed number of rounds. Played only by the people in 
 - The first to guess it wins. To keep the turn order fair, when someone guesses it the lap still goes on to its last player; everyone who guessed it in that lap wins together. Nobody in 10 laps: a draw (the answer is shown)
 - The guess log has a fixed height (scrolls inside, newest at the bottom); the digit input keeps its space on others' turns
 - Auto-player (tests only): picks a number that fits every result so far (weaker ones sometimes pick at random)
-
