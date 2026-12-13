@@ -99,8 +99,6 @@ export function OnlinePlay(props: Props) {
     const g = findGame(lobby.gameId);
     if (g) setCategory(categoryOf(g));
   }, [lobby.gameId]);
-  /** ゲーム選択で見ている画面（自分の画面だけ）：ゲームの一覧／選んだゲームの説明と設定 */
-  const [pickView, setPickView] = useState<"list" | "detail">("list");
   /** 短いお知らせ */
   const { message, toast } = useToast();
   /** 下のメニューで確かめている操作（部屋を出る／ゲームの途中でゲーム選択に戻る） */
@@ -190,6 +188,17 @@ export function OnlinePlay(props: Props) {
       for (const m of link.links()) if (m !== except) link.send(msg, m);
     } else if (hubRef.current !== null) link.send(msg, hubRef.current);
   }, []);
+
+  /** ゲーム選択を変えて、みんなに知らせる */
+  const changeLobby = (l: Lobby) => {
+    setLobby(l);
+    share({ t: "lobby", lobby: l });
+  };
+  /** ゲーム選択で見ている画面（みんな同じ）：ゲームの一覧／選んだゲームの説明と設定 */
+  const pickView: "list" | "detail" = lobby.page ? "detail" : "list";
+  const setPickView = (v: "list" | "detail") => {
+    if (v !== pickView) changeLobby({ ...lobby, page: v === "detail" || undefined });
+  };
 
   /** ゲーム中の様子（ゴースト）を送り合う道。ゲームの画面に LiveContext で渡す */
   const liveChannel = useMemo<LiveChannel>(
@@ -573,10 +582,7 @@ export function OnlinePlay(props: Props) {
     return (
       <LobbyScreen
         lobby={lobby}
-        onChange={(l) => {
-          setLobby(l);
-          share({ t: "lobby", lobby: l });
-        }}
+        onChange={changeLobby}
         labelsOf={props.labelsOf}
         roster={roster}
         me={me}
