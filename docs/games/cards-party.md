@@ -1,9 +1,9 @@
 # Card games spec
 
-Spec for the 2–4 player "cards" category; Go Fish, Card Golf, Sevens, Daifugo, Doubt, Hearts, Scopa and Seven Bridge are in the "Classic" category (Card Shedding: [cards.md](cards.md)). Rooms, connection and screen flow: [../spec.md](../spec.md); shared tools for building games: [../spec/module.md](../spec/module.md) 2.1.1. All rules are checked automatically by `tests/games.test.ts`.
+Spec for the 2–4 player "cards" category; Go Fish, Old Maid, Page One, Blackjack, Card Golf, Sevens, Daifugo, Doubt, Hearts, Scopa and Seven Bridge are in the "Classic" category (Card Shedding: [cards.md](cards.md)). Rooms, connection and screen flow: [../spec.md](../spec.md); shared tools for building games: [../spec/module.md](../spec/module.md) 2.1.1. All rules are checked automatically by `tests/games.test.ts`.
 
 - Played only by the people in the room, 2–4 (no CPU). A game's "Auto-player (tests only)" line describes the `cpuAction` used only by the automated tests. Turn order is randomized at the start
-- Doubt, Daifugo, Hearts, Auction, Color Collecting and Pass and Pick are for 3–4 people since with 2 there's no interplay (`partyRules(3)`; pick-at-once games `minSeats: 3`)
+- Doubt, Daifugo and Hearts are for 3–4 people since with 2 there's no interplay (`partyRules(3)`; pick-at-once games `minSeats: 3`)
 - Cards come from the shared tools (`src/platform/kit/cards.ts`): 4 suits (star, drop, flower, leaf, each with its color) × numbers. Decks are shuffled by seed
 - Card pictures are the shared `PlayingCard`/`CardRow` (a hand is sized to the screen width: up to 5 cards in one row, 6+ in two rows, each card as wide as one row allows up to a maximum; 17+ shown small and slightly overlapped). Only your own hand is shown face up
 - The screen uses the shared `GameFrame`. Other players' chips show notes like hand size
@@ -83,31 +83,35 @@ Spec for the 2–4 player "cards" category; Go Fish, Card Golf, Sevens, Daifugo,
 - Screen: the number to play, "Play n as「x」". While answering, chips show who is still thinking
 - Auto-player (tests only): plays all its true cards of the number; with none, one card far from the upcoming numbers (a lie). Says ダウト when its own cards plus the claim make 5 or more, or on a last card (80%); otherwise sometimes depending on count
 
-<a id="draft"></a>
-## Pass and Pick (`draft`)
+<a id="babanuki"></a>
+## Old Maid (`babanuki`)
 
-- Everyone picks at once. Each player holds 6 cards (apple, star, cake, flower pictures; seeded). Each round take one and pass the rest to the neighbor (next seat number)
-- Points: 2 apples 5 / 1 star 2 / 3 cakes 10 / flowers: 6 to whoever has the most (3 each on a tie). Counted as soon as collected (the increase is that round's points)
-- 6 rounds; most points wins
-- Auto-player (tests only): the card that raises its score most; slightly favors sets in progress
+- ババ抜き. 52 cards + 1 joker, all dealt (seeded). Pairs of the same number are discarded automatically, at the deal and whenever one forms
+- On your turn draw one card face down from the previous active player (the one before you in turn order). Then the turn goes to the next active player (who draws from you)
+- Hands are kept in random order (a drawn card is inserted at a seeded random place), so the face-down row shows nothing. A hand never holds more than 14 cards (one per number plus the joker)
+- Empty hand = out; finishing order is the ranking. Whoever holds the joker last loses (last place)
+- Screen: the hand you draw from is a fixed area of face-down small cards (2 rows of 7); your hand face up, sorted by number. The message tells the drawer which card they got and the drawn-from player which card they lost
+- Auto-player (tests only): a random card
 
-<a id="auction"></a>
-## Auction (`auction`)
+<a id="pageone"></a>
+## Page One (`pageone`)
 
-- Everyone picks at once. Each player has 15 coins. Treasures (8 of them: 1–7 and 9 points; order by seed) appear one at a time, and everyone simultaneously picks how many coins to bid (0–8, up to what they have)
-- The highest bidder gets the treasure and pays. If two or more tie for highest (or all bid 0), nobody gets it or pays
-- At the end, every 2 remaining coins are worth 1 point. Highest total wins
-- Auto-player (tests only): about 80% of the treasure's value (with some spread)
+- ページワン, the Japanese trick-style shedding game. 52 cards, 7 each; the rest is the stock (seeded)
+- The lead plays any card. The others in turn play one card of the lead's suit; without one, draw one at a time from the stock until you can ("Draw" is only allowed then). If the stock is empty the played cards are shuffled into a new stock (seeded); if there is nothing to draw at all, any card may be played (it can't win)
+- When everyone has played once, the highest card of the lead's suit (2 < 3 < … < 13 < 1) wins and leads next. The played cards are discarded
+- A play that leaves you with 1 card must be made with the "Page One!" button; with the plain "Play" button you draw 5 penalty cards. Both buttons are always shown
+- First to empty their hand wins at once; the others are ranked by fewest cards
+- Auto-player (tests only): leads low, follows high half the time, says "Page One!" 90 % of the time
 
-<a id="colors"></a>
-## Color Collecting (`colors`)
+<a id="blackjack"></a>
+## Blackjack (`blackjack`)
 
-- The deck has 8 cards each of 5 colors plus 5 ★ (seeded shuffle). The table has one row per player (up to 3 cards per row)
-- On your turn "Flip" or "Take a row". A flipped card goes onto any untaken row. Taking a row gives you its cards and you sit out the rest of that round
-- When everyone has taken a row, the next round starts (rows empty; the last taker starts). If you can't flip and no row can be taken, remaining players take an empty row
-- Points: your 2 most collected colors score 1, 3, 6, 10, 15, 21 by count (up to 6 cards). Other colors −1 per card. ★ 2 each. Ends in the round the deck runs out
-- Screen: your collected cards are shown as a count per color (one small card and "×n" for each of the 5 colors and ★), so the panel never grows
-- Auto-player (tests only): takes a row (2+ cards) that raises its score well. Places flipped cards on rows that raise its score
+- Everyone plays at once against the dealer (the computer). 5 hands; a fresh 52-card deck each hand (seeded), shared by everyone
+- Two cards each; the dealer shows one of two. 11–13 count 10, 1 counts 11 unless that busts. "Hit" draws, "Stand" stops; reaching 21 or busting stops automatically
+- When everyone has stopped, the dealer draws to 17 or more (not if everyone busted). Win +2, blackjack (21 with the first two) +3, push 0, lose −2. Dealer blackjack beats everything but a player blackjack
+- After each hand everyone presses "Next" (results stay on screen until then). Highest total after 5 hands wins
+- Screen: dealer's cards on the table, your cards below, chips show each player's total and state. Cards are small and overlap, so rows keep their size
+- Auto-player (tests only): hits below 17 (below 12 when the dealer shows 2–6)
 
 <a id="rummy"></a>
 ## Seven Bridge (`rummy`, セブンブリッジ, "Classic")

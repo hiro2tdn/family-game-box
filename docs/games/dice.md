@@ -1,6 +1,6 @@
 # Dice/luck games spec
 
-Spec for the 2–4 player "dice/luck" category (Yacht has its own spec; Yacht and Liar's Dice are in the "Classic" category). Rooms, connection and screen flow: [../spec.md](../spec.md); shared tools for building games: [../spec/module.md](../spec/module.md) 2.1.1. All rules are checked automatically by `tests/games.test.ts`.
+Spec for the 2–4 player "dice/luck" category (Yacht has its own spec; Yacht, Liar's Dice and Chinchirorin are in the "Classic" category). Rooms, connection and screen flow: [../spec.md](../spec.md); shared tools for building games: [../spec/module.md](../spec/module.md) 2.1.1. All rules are checked automatically by `tests/games.test.ts`.
 
 All are turn-based. Played only by the people in the room, 2–4 (no CPU). A game's "Auto-player (tests only)" line describes the `cpuAction` used only by the automated tests. Turn order is randomized at the start.
 Die values are decided by the seed and the roll index (the same on every screen).
@@ -31,16 +31,15 @@ Die values are decided by the seed and the roll index (the same on every screen)
 - Score is the increase in "money + share value". 8 rounds; most points wins
 - Auto-player (tests only): buys cheap shares, sells at 9 or more (and in the last round)
 
-<a id="kuzushi"></a>
-## Dice Crush (`kuzushi`)
+<a id="chinchiro"></a>
+## Chinchirorin (`chinchiro`)
 
-- Each player has their own board of 3 columns, up to 3 dice per column
-- On your turn a die is rolled (seeded); place it in one of your columns with space
-- Any dice of the same value in the same column of the next player (the one after you) are crushed and removed
-- A column scores the sum of its dice, but k dice of the same value score value × k × k (2 the same: ×4, 3 the same: ×9)
-- The game ends as soon as someone's board is full (or after 20 turns each). Most points wins
-- Screen: the other players' boards small on top (the next player's marked "can crush"), the rolled die in the middle, your board large at the bottom (tap a column)
-- Auto-player (tests only): the column with the best "own gain + 0.8 × points crushed from the next player"
+- チンチロリン with points. Each round one player is the dealer (rotating by seat); the game ends after everyone has been dealer twice. Everyone starts with 20 points
+- Roll 3 dice, up to 3 times until a hand appears. Hands from strong to weak: ピンゾロ (1-1-1) > ゾロ目 (triples, 6 highest) > シゴロ (4-5-6) > 目 (a pair; the odd die is the value, 6 highest) > 目なし (no hand after 3 rolls) > ヒフミ (1-2-3)
+- The dealer rolls first. シゴロ or better: the dealer wins against everyone at once. ヒフミ or 目なし: the dealer loses to everyone at once. Otherwise each other player rolls in turn and is compared with the dealer
+- The winner gets points by their hand: 目 1, シゴロ 2, ゾロ目 3, ピンゾロ 5 (×2 when the loser has ヒフミ); the loser pays the same. Equal strength: no change
+- Screen: three dice in a bowl, "Roll" button. Chips show dealer/player and this round's hands; after a round the point changes are shown
+- Auto-player (tests only): just rolls
 
 <a id="usodice"></a>
 ## Liar's Dice (`usodice`)
