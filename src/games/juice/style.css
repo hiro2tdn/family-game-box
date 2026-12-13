@@ -1,9 +1,9 @@
 /* ---- ジュースつぎ：上にほかの人のコップ（小さく）、まん中に自分のコップとピッチャー、下に時間と「おしまい」 ---- */
 .jc-others { display: flex; gap: 10px; justify-content: center; height: 17cqh; }
 .jc-other { display: grid; grid-template-rows: 1fr auto auto; justify-items: center; height: 100%; min-width: 0; border-bottom: 3px solid var(--seat); }
-.jc-other svg { height: 100%; min-height: 0; aspect-ratio: 130 / 250; background: #f6f1e6; border-radius: 6px; }
+.jc-other svg { height: 100%; min-height: 0; aspect-ratio: 130 / 200; background: #f6f1e6; border-radius: 6px; }
 .jc-stage { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-.jc-stage svg { display: block; width: min(84cqw, calc(42cqh * 160 / 250)); height: auto; aspect-ratio: 160 / 250; border-radius: 14px; box-shadow: var(--lift); background: #fdf6e8; }
+.jc-stage svg { display: block; width: min(84cqw, calc(42cqh * 160 / 200)); height: auto; aspect-ratio: 160 / 200; border-radius: 14px; box-shadow: var(--lift); background: #fdf6e8; }
 .jc-name-label, .jc-name-note { font-size: 0.8rem; font-weight: 700; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.25em; }
 .jc-name-note { color: var(--ink-dim); }
 .jc-end { width: min(70cqw, 260px); }
