@@ -75,8 +75,6 @@ export type PeerMessage =
   | { t: "ready"; key: string; members?: MemberId[] }
   /** 「もう一度」を押した（seed はどのゲームのあとか）。みんながそろったら中継役が始める */
   | { t: "again"; by: MemberId; seed: number }
-  /** ゲームのいいね（ゲームごとに1つ。liked はつけた・外した） */
-  | { t: "like"; by: MemberId; game: string; liked: boolean }
   /**
    * ゲーム中の、今の様子の知らせ（ゴーストなど。src/platform/live.ts）。履歴には入れず、中継役がほかの人へ配るだけ。
    * seed はどのゲームか、data はゲームごとの形（JSON で LIVE_MAX 文字まで）。by は送った人（中継役が中継するときにつける）

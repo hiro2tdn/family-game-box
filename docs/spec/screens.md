@@ -1,4 +1,4 @@
-# Family Game Box spec: shared screens and likes
+# Family Game Box spec: shared screens
 
 Spec index: [../spec.md](../spec.md). Section numbers match the index.
 
@@ -25,7 +25,7 @@ Back/forward controls have the same form on every screen:
 - Game select: the first screen after entering. Same for everyone. Bottom menu has "‹ Leave room" (confirms with "Leave room? Yes / No", then goes to the top)
   - Game select is split into "Game list" and "Game page" (per person; on entering, the game list first). Only the game list shows a top panel (the game page has none; who is ready is in its Ready panel): first "Name and color" with your name input and a color row below it (no button needed to open it; colors used by others can't be chosen). Below that "In room (N)" with everyone's name (including yourself) as chips with color marks (your own chip has a thicker border and "Me" (自分)). Invite buttons to the right of that heading
   - Game list: a small "Send" button to the right of the "In room" heading in the top panel (shares the site's address and the passphrase; 2.9 in `docs/spec/online.md`), category tabs (in a row, scrolling sideways when many), and that category's game buttons (2 columns, with head count). Only the game buttons area scrolls. As games increase, you find them by switching category tabs
-    - Within each category, games are listed in the order of the game list (`GAMES` in `src/platform/registry.ts`); いいね (2.8) doesn't change the order. Play counts are not counted or shown. There is no separate "Popular" tab
+    - Within each category, games are listed in the order of the game list (`GAMES` in `src/platform/registry.ts`). Play counts are not counted or shown. There is no separate "Popular" tab
     - When someone selects a game of another category, switch to that category's tab
     - The leftmost tab is "Classic" (定番). The first game of the game list (Reversi) is selected when a room starts, so game select first opens on that tab
     - Pressing a game button selects it (shared with everyone in the room; stays on the list). The bottom area shows the selected game's (including one chosen by someone else) name, head count (one line) and description. The bottom menu's right has "Next" (to that game's screen; the same big button as "Start")
@@ -48,12 +48,7 @@ Back/forward controls have the same form on every screen:
 - Room code, reconnection passphrase and the game (start options, seed, head count, names, history, seats, seat colors) are saved in the browser (localStorage) so a reload continues play. Cleared on leaving the room (own name and color are kept, and so is the passphrase)
 - Loading: to show the top fast, the screens after entering a room (including all games) are a separate file loaded in idle time after the top is shown (`src/platform/lazy.ts`). If a new version was published and the old version's file is missing, the page reloads once. Hashed files (`/assets/*`) are cached long in the browser (`public/_headers`)
 
-## 2.8 Likes
+## 2.8 Removed features
 
-How many times games are played is not counted (play counts and the most-played-first order were removed; counts stored earlier are deleted).
-
-- Failing to report a いいね doesn't hinder play, so failures show nothing on screen
-- Preview (per PR) いいね are separate from production
-- いいね (likes): a heart button at the right of the game's name on the game page (game select's description, settings and start) and in the in-game "?" guide. Not counted: each game has just one いいね for everyone (not per person, not per play), and the last press wins. Pressing it again removes it. Anyone in the room can press; everyone in the room sees the change at once (relayed by the hub as a `like` message with the game id). The heart button keeps its size whether filled or empty. It marks the games the family likes
-  - The browser of whoever pressed reports it via `POST /api/stats/like` (game, liked true / false); the server keeps one いいね per game, replacing it on each report. Games that had a 高評価 rating before were carried over as liked
-  - `GET /api/stats` returns the liked games (`liked: true`), read every time you enter a room. Game select shows it (display only) as a pink heart on each game button in the game list (at a fixed spot in its bottom-right corner, so the length of the head count text doesn't move it, and the button's size stays the same). Changes made in the room show at once
+- いいね (likes: a heart per game on the game page and in the game list) were removed, together with their server storage (`/api/stats` and Durable Object `Stats`)
+- How many times games are played is not counted (play counts and the most-played-first order were removed earlier)

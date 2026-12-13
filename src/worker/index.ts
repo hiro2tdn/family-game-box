@@ -4,25 +4,19 @@
  * - GET  /api/rooms/:code/ws   部屋に WebSocket で入る（Durable Object へ転送。部屋がなければ作る）
  * - POST /api/rooms/:code/leave 合言葉の人を部屋から出す（別の部屋へ移るとき、前の部屋から抜ける）
  * - GET  /api/ice              WebRTC で使う STUN / TURN サーバーの情報
- * - POST /api/stats/like  いいねを知らせる
- * - GET  /api/stats       ゲームごとのいいね
  *
  * 部屋は合言葉ごとに別（同じ合言葉の人どうしが同じ部屋。src/shared/family.ts の groupOf）
  */
 import { decodeKey, groupOf, KEY_HEADER, KEY_PARAM } from "../shared/family";
 import { isRoomCode } from "../shared/room-protocol";
 
-import { statsStub } from "./stats";
-
 export { Room } from "./room";
 export { RoomIndex } from "./room-index";
-export { Stats } from "./stats";
 
 interface Env {
   ASSETS: Fetcher;
   ROOMS: DurableObjectNamespace;
   ROOM_INDEX: DurableObjectNamespace;
-  STATS: DurableObjectNamespace;
   /** Cloudflare TURN の鍵（任意。設定すると直結できない環境でも中継で遊べる） */
   TURN_KEY_ID?: string;
   TURN_KEY_API_TOKEN?: string;
@@ -47,24 +41,10 @@ export default {
 
     if (path === "/api/ice") return iceServers(env);
 
-    if (path.startsWith("/api/stats")) return stats(request, env, path);
-
     if (path.startsWith("/api/")) return Response.json({ error: "not found" }, { status: 404 });
     return env.ASSETS.fetch(request);
   },
 } satisfies ExportedHandler<Env>;
-
-async function stats(request: Request, env: Env, path: string): Promise<Response> {
-  const stub = statsStub(env.STATS);
-  if (path === "/api/stats/like" && request.method === "POST") {
-    return stub.fetch("https://stats/like", { method: "POST", body: await request.text() });
-  }
-  if (path === "/api/stats" && request.method === "GET") {
-    const res = await stub.fetch("https://stats/summary");
-    return new Response(res.body, { status: res.status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
-  }
-  return Response.json({ error: "not found" }, { status: 404 });
-}
 
 async function iceServers(env: Env): Promise<Response> {
   const stun = [{ urls: ["stun:stun.cloudflare.com:3478"] }];

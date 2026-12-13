@@ -560,19 +560,4 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 .result .button-row { flex-wrap: nowrap; gap: 8px; }
 .result .button-row .btn { padding: 0 14px; white-space: nowrap; }
 
-/* ゲームのいいね（ハート）：ゲームの画面の名前の右のボタン（大きさは変わらない） */
-.game-guide-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
-.like-btn {
-  flex: none; display: inline-grid; place-items: center; width: 40px; height: 40px; margin: -4px -6px 0 0; padding: 0;
-  border: none; border-radius: 999px; background: transparent; color: var(--ink-dim);
-  transition: color 0.15s, background-color 0.15s;
-}
-.like-btn:active { transform: scale(0.9); }
-.like-btn.is-on { color: #e0457b; }
-.like-btn:disabled { opacity: 0.5; }
-/* ゲーム選択：いいね（表示だけ） */
-.like-mark { display: inline-flex; align-items: center; vertical-align: middle; color: #e0457b; }
-/* いいねはボタンの右下の決まった位置に重ねる（文字の長さで動かず、ボタンや行の高さも変えない） */
-.game-tile { position: relative; }
-.game-tile > .like-mark { position: absolute; right: 9px; bottom: 7px; }
 /* 遊ばれた回数はボタンの左下の決まった位置に重ねる（人数の文字の位置を動かさない） */

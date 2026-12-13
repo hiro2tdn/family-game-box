@@ -35,8 +35,8 @@
   - `online/GameSelect.tsx` (game select parts: name and color, members, game list, settings, ready list), `online/ResultPanel.tsx` (the result), `online/parts.tsx` (bottom menu, stamps, invite button), `online/hooks.ts` (toast, result timing, reconnect wait): screen parts of `OnlinePlay.tsx`, which keeps the room logic and connection
   - `online/link.ts`: WebSocket to the room and WebRTC (DataChannel). Star topology: everyone connects to the relay (hub; chosen by the room server and handed over when it leaves). Rooms hold up to 4. The hub is only a behind-the-scenes relay; everyone in the room sees and can do the same things
   - `online/sync.ts`: message types and sync rules (pure functions, tested)
-- `src/worker/`: Cloudflare Worker (rooms are split by the passphrase sent with each call. `/api/rooms/:code/ws`, `/api/ice`, `/api/stats` (いいね)) and the room Durable Object (`room.ts`). The room server knows nothing about games
-- いいね (`docs/spec/screens.md` 2.8): stored by Durable Object `src/worker/stats.ts`, types and rules in `src/shared/stats.ts`, reported from the browser by `src/platform/stats.ts`. Play counts are not counted; game select lists each category in `GAMES` order
+- `src/worker/`: Cloudflare Worker (rooms are split by the passphrase sent with each call. `/api/rooms/:code/ws`, `/api/ice`) and the room Durable Object (`room.ts`). The room server knows nothing about games
+- Likes and play counts were removed (`docs/spec/screens.md` 2.8); game select lists each category in `GAMES` order
 - `src/shared/room-protocol.ts`: types shared by Worker and browser
 - `src/characters/`: original pictures of the family characters (Mugio, Shiba, Munchkin). Any game uses them via `CHARACTER_ICONS`
 - All pictures are original SVG (no emoji). Pictures used by one game only go in `src/games/<id>/art/`, gathered in `src/games/<id>/art.ts`. One drawing style for all games: navy `#26324f` outlines, theme palette colors, and any dog/cat is a family character, but neither character names (むぎお) nor breed names (マルプー, 豆柴…) ever appear on screen — just いぬ／ねこ (`docs/spec/module.md` 2.1.1)

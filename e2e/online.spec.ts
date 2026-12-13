@@ -73,14 +73,6 @@ test("2人で遊んで降参すると、盤の下に結果が出て、そろっ�
 
   await openSelectedGame(a);
   await openSelectedGame(b);
-  // いいねはゲームごとに1つ：b がハートを押すと a にもついた状態で出る。a が押すと二人とも外れる
-  const heart = (p: typeof a) => p.locator(".game-guide").getByRole("button", { name: "いいね" });
-  if ((await heart(b).getAttribute("aria-pressed")) === "true") await heart(b).click();
-  await expect(heart(a)).toHaveAttribute("aria-pressed", "false", { timeout: 30_000 });
-  await heart(b).click();
-  await expect(heart(a)).toHaveAttribute("aria-pressed", "true", { timeout: 30_000 });
-  await heart(a).click();
-  for (const p of [a, b]) await expect(heart(p)).toHaveAttribute("aria-pressed", "false", { timeout: 30_000 });
   await readyButton(a).click();
   await readyButton(b).click();
   for (const p of [a, b]) await expect(p.locator(".play-menu").getByText("ゲーム選択に戻る")).toBeVisible({ timeout: 30_000 });
