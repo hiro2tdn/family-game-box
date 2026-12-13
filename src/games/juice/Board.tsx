@@ -9,9 +9,9 @@ import { cupOf, FULL_ML, isOver, mlText, RATE, spilledOf, stepFlow, TIME, type J
 import "./style.css";
 
 /** 1人分の絵（幅 FRAME_W × 高さ FRAME_H）の中の、コップ：真ん中・口の幅・底・高さ */
-const FRAME_W = 100;
+const FRAME_W = 84;
 const FRAME_H = 170;
-const CX = 50;
+const CX = 42;
 const CUP_W = 58;
 const BOTTOM = 152;
 const HEIGHT = 96;
@@ -110,11 +110,10 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
   const t = performance.now() / 1000;
   const stage = useRef<HTMLDivElement>(null);
   const drinks = useSeatColorIndex(stage, state.players);
-  // 4人は2段（2人ずつ）、ほかは1段に並べる
-  const cols = state.players === 4 ? 2 : state.players;
-  const seats = Array.from({ length: state.players }, (_, p) => p);
-  const rows = seats.length > cols ? [seats.slice(0, cols), seats.slice(cols)] : [seats];
-  const stageH = rows.length > 1 ? 54 : 44;
+  // みんな1列に並べる
+  const cols = state.players;
+  const rows = [Array.from({ length: state.players }, (_, p) => p)];
+  const stageH = 46;
   return (
     <GameFrame
       className="juice"
