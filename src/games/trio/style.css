@@ -1,7 +1,0 @@
-/* ---- そろいカード ---- */
-.tr-score { width: 100%; display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; }
-.tr-msg { text-align: left; font-weight: 700; }
-.tr-board { width: min(100%, 42cqh); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.tr-card { aspect-ratio: 3 / 4; padding: 6px; border: 2px solid var(--ink); border-radius: 12px; background: #fff; box-shadow: 0 3px 0 var(--ink); cursor: pointer; }
-.tr-card:disabled { cursor: default; }
-.tr-card.is-selected { background: #ffe08a; box-shadow: 0 3px 0 var(--ink), inset 0 0 0 3px var(--alert); }

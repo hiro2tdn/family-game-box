@@ -13,7 +13,7 @@ import { calc } from "../games/calc";
 import { stroop } from "../games/stroop";
 import { simon } from "../games/simon";
 import { yubisuma } from "../games/yubisuma";
-import { cave } from "../games/cave";
+import { hoi } from "../games/hoi";
 import { whoisit } from "../games/whoisit";
 import { rpscards } from "../games/rpscards";
 import { nim } from "../games/nim";
@@ -35,7 +35,7 @@ import { halma } from "../games/halma";
 import { stacks } from "../games/stacks";
 import { battleship } from "../games/battleship";
 import { walls } from "../games/walls";
-import { dicewar } from "../games/dicewar";
+import { ludo } from "../games/ludo";
 import { rensa } from "../games/rensa";
 import { daruma } from "../games/daruma";
 import { runner } from "../games/runner";
@@ -49,10 +49,10 @@ import { quarto } from "../games/quarto";
 import { ice } from "../games/ice";
 import { artillery } from "../games/artillery";
 import { vector } from "../games/vector";
-import { domino } from "../games/domino";
+import { dominoes } from "../games/dominoes";
 import { trust } from "../games/trust";
 import { bingo } from "../games/bingo";
-import { code } from "../games/code";
+import { hitblow } from "../games/hitblow";
 import { anagram } from "../games/anagram";
 import { wordsearch } from "../games/wordsearch";
 import { hangman } from "../games/hangman";
@@ -65,10 +65,10 @@ import { balance } from "../games/balance";
 import { babanuki } from "../games/babanuki";
 import { stock } from "../games/stock";
 import { silent } from "../games/silent";
-import { trio } from "../games/trio";
+import { hanoi } from "../games/hanoi";
 import { blackjack } from "../games/blackjack";
 import { chain } from "../games/chain";
-import { corners } from "../games/corners";
+import { gomoku } from "../games/gomoku";
 import { pageone } from "../games/pageone";
 import { amida } from "../games/amida";
 import { bowling } from "../games/bowling";
@@ -84,7 +84,7 @@ import { hex } from "../games/hex";
 import { chess } from "../games/chess";
 import { wolf } from "../games/wolf";
 import { ultimate } from "../games/ultimate";
-import { flags } from "../games/flags";
+import { gunjin } from "../games/gunjin";
 import { fakeartist } from "../games/fakeartist";
 import { chinchiro } from "../games/chinchiro";
 import { usodice } from "../games/usodice";
@@ -103,20 +103,20 @@ import { CATEGORIES, type AnyGameModule, type GameCategory } from "./types";
 /** ゲーム一覧。新しいゲームはここに1行足すだけで追加できる。 */
 const ALL: AnyGameModule[] = [
   // 定番（昔からある遊びを、ふつうの名前とルールのまま。ゲーム選択の一番左。最初に開くのもここ）
-  reversi, chess, checkers, hasami, mill, jungle, hex, wolf, nim, mancala,
-  boxes, connect, yacht, usodice, slide, climb, cheat, sevens, rummy, tricks, sumcapture, gofish, babanuki, pageone, blackjack, chinchiro, cardgolf, yubisuma, daruma, fukuwarai,
+  reversi, chess, checkers, hasami, mill, jungle, hex, wolf, nim, mancala, gomoku, gunjin,
+  boxes, connect, yacht, usodice, slide, climb, cheat, sevens, rummy, tricks, sumcapture, gofish, babanuki, pageone, blackjack, chinchiro, dominoes, ludo, hanoi, hitblow, hoi, cardgolf, yubisuma, daruma, fukuwarai,
   // 2人で対戦するゲーム
-  inuneko, kabuse, ultimate, flags, whoisit,
+  inuneko, kabuse, ultimate, whoisit,
   // 2〜4人で遊ぶゲーム（種類ごとに分けて出る）
   pairs, paint,
-  renda, stopwatch, mole, order, calc, stroop, simon, cave, rpscards, pig,
-  snake, surround, mines, neighbors, halma, stacks, gems, battleship, walls, dicewar,
+  renda, stopwatch, mole, order, calc, stroop, simon, rpscards, pig,
+  snake, surround, mines, neighbors, halma, stacks, gems, battleship, walls,
   rensa, runner, breakout, karuta, shell, maze, lights,
-  quarto, ice, artillery, vector, domino,
-  trust, bingo, code, anagram, wordsearch, hangman,
-  tower, rhythm, kingyo, balance, trio,
+  quarto, ice, artillery, vector,
+  trust, bingo, anagram, wordsearch, hangman,
+  tower, rhythm, kingyo, balance,
   stock, silent,
-  chain, corners, amida,
+  chain, amida,
   bowling, robot, garden,
   fakeartist, wordwolf,
   dicegrid, cakecut, thief, shiritori,

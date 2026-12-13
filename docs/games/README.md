@@ -20,7 +20,7 @@ Each game's rules, pieces and screen are specified in its own spec. Most 2–4 p
 | Chess | `chess` | [games/duo.md#chess](duo.md#chess) |
 | Wolf and Sheep | `wolf` | [games/duo.md#wolf](duo.md#wolf) |
 | Ultimate Tic-Tac-Toe | `ultimate` | [games/duo.md#ultimate](duo.md#ultimate) |
-| Capture the Flag | `flags` | [games/duo.md#flags](duo.md#flags) |
+| Gunjin Shogi (軍人将棋) | `gunjin` | [games/duo.md#gunjin](duo.md#gunjin) |
 | Who Is It? | `whoisit` | [games/duo.md#whoisit](duo.md#whoisit) |
 | Balloon Pump | `renda` | [games/action.md#renda](action.md#renda) |
 | Exactly 10 Seconds | `stopwatch` | [games/action.md#stopwatch](action.md#stopwatch) |
@@ -30,7 +30,7 @@ Each game's rules, pieces and screen are specified in its own spec. Most 2–4 p
 | Color Words | `stroop` | [games/brain.md#stroop](brain.md#stroop) |
 | Remember the Order | `simon` | [games/brain.md#simon](brain.md#simon) |
 | Thumbs Up Call | `yubisuma` | [games/mind.md#yubisuma](mind.md#yubisuma) |
-| Treasure Cave | `cave` | [games/mind.md#cave](mind.md#cave) |
+| Look That Way (あっち向いてホイ) | `hoi` | [games/mind.md#hoi](mind.md#hoi) |
 | Rock-Paper-Scissors Cards | `rpscards` | [games/mind.md#rpscards](mind.md#rpscards) |
 | Nim (ニム) | `nim` | [games/duo.md#nim](duo.md#nim) |
 | Keep Rolling | `pig` | [games/dice.md#pig](dice.md#pig) |
@@ -51,7 +51,7 @@ Each game's rules, pieces and screen are specified in its own spec. Most 2–4 p
 | Gem Dash | `gems` | [games/board.md#gems](board.md#gems) |
 | Battleship | `battleship` | [games/board.md#battleship](board.md#battleship) |
 | Wall Race | `walls` | [games/board.md#walls](board.md#walls) |
-| Dice War | `dicewar` | [games/dice.md#dicewar](dice.md#dicewar) |
+| Ludo (ルドー) | `ludo` | [games/dice.md#ludo](dice.md#ludo) |
 | Chain Drop | `rensa` | [games/action.md#rensa](action.md#rensa) |
 | Red Light, Green Light | `daruma` | [games/action.md#daruma](action.md#daruma) |
 | Jump and Dodge | `runner` | [games/action.md#runner](action.md#runner) |
@@ -64,10 +64,10 @@ Each game's rules, pieces and screen are specified in its own spec. Most 2–4 p
 | Ice Breaking | `ice` | [games/board.md#ice](board.md#ice) |
 | Snowball Fight | `artillery` | [games/board.md#artillery](board.md#artillery) |
 | Momentum Race | `vector` | [games/board.md#vector](board.md#vector) |
-| Blockade | `domino` | [games/board.md#domino](board.md#domino) |
+| Dominoes (ドミノ) | `dominoes` | [games/board.md#dominoes](board.md#dominoes) |
 | Share or Steal? | `trust` | [games/mind.md#trust](mind.md#trust) |
 | Pick Bingo | `bingo` | [games/mind.md#bingo](mind.md#bingo) |
-| Color Code | `code` | [games/brain.md#code](brain.md#code) |
+| Hit and Blow (ヒット＆ブロー) | `hitblow` | [games/brain.md#hitblow](brain.md#hitblow) |
 | Anagram | `anagram` | [games/words.md#anagram](words.md#anagram) |
 | Word Search | `wordsearch` | [games/words.md#wordsearch](words.md#wordsearch) |
 | Guess the Word | `hangman` | [games/words.md#hangman](words.md#hangman) |
@@ -77,13 +77,13 @@ Each game's rules, pieces and screen are specified in its own spec. Most 2–4 p
 | Rhythm Tap | `rhythm` | [games/action.md#rhythm](action.md#rhythm) |
 | Goldfish Scooping | `kingyo` | [games/action.md#kingyo](action.md#kingyo) |
 | Balance Puzzle | `balance` | [games/brain.md#balance](brain.md#balance) |
-| Trio Cards | `trio` | [games/brain.md#trio](brain.md#trio) |
+| Tower of Hanoi (ハノイの塔) | `hanoi` | [games/brain.md#hanoi](brain.md#hanoi) |
 | Old Maid (ババ抜き) | `babanuki` | [games/cards-party.md#babanuki](cards-party.md#babanuki) |
 | Stock Market | `stock` | [games/dice.md#stock](dice.md#stock) |
 | Silent Line-up | `silent` | [games/mind.md#silent](mind.md#silent) |
 | Blackjack (ブラックジャック) | `blackjack` | [games/cards-party.md#blackjack](cards-party.md#blackjack) |
 | Chain Reaction | `chain` | [games/board.md#chain](board.md#chain) |
-| Corner Link | `corners` | [games/board.md#corners](board.md#corners) |
+| Gomoku (五目並べ) | `gomoku` | [games/duo.md#gomoku](duo.md#gomoku) |
 | Page One (ページワン) | `pageone` | [games/cards-party.md#pageone](cards-party.md#pageone) |
 | Ladder Lottery | `amida` | [games/mind.md#amida](mind.md#amida) |
 | Bowling | `bowling` | [games/action.md#bowling](action.md#bowling) |
@@ -111,19 +111,19 @@ Game code lives in `src/games/<id>/`. Shared tools for 2–4 player games: [../s
 
 - `src/games/inuneko/`: Dog & Cat Shogi (rules `engine.ts`, pieces `pieces.json`, screen `Board.tsx`)
 - `src/games/reversi/`: Reversi (alone, you play against the CPU, with 3 strengths; CPU in `cpu.ts`, same for `inuneko`)
-- Classic ("定番", category `classic`, the leftmost tab in game select): well-known traditional games under their usual name and with their usual rules. 2-player with CPU (`...duoRules()` then `category: "classic"`): `reversi`, `chess`, `checkers`, `hasami`, `mill`, `jungle`, `hex`, `wolf`, `nim`, `mancala`. 2–4 players: `boxes`, `connect`, `yacht`, `usodice`, `slide`, `climb`, `cheat`, `sevens`, `rummy`, `tricks`, `sumcapture`, `gofish`, `babanuki`, `pageone`, `blackjack`, `chinchiro`, `cardgolf`, `yubisuma`, `daruma`, `fukuwarai`. Their specs stay in the files listed below
+- Classic ("定番", category `classic`, the leftmost tab in game select): well-known traditional games under their usual name and with their usual rules. 2-player with CPU (`...duoRules()` then `category: "classic"`): `reversi`, `chess`, `checkers`, `hasami`, `mill`, `jungle`, `hex`, `wolf`, `nim`, `mancala`, `gomoku`, `gunjin`. 2–4 players: `boxes`, `connect`, `yacht`, `usodice`, `slide`, `climb`, `cheat`, `sevens`, `rummy`, `tricks`, `sumcapture`, `gofish`, `babanuki`, `pageone`, `blackjack`, `chinchiro`, `dominoes`, `ludo`, `hanoi`, `hitblow`, `hoi`, `cardgolf`, `yubisuma`, `daruma`, `fukuwarai`. Their specs stay in the files listed below
 - `src/games/boxes/`: Dots and Boxes (2–4 take turns drawing lines to claim boxes. Played by the 2–4 people in the room; `cpu.ts` is the automatic player for the tests)
 - 2–4 player turn-based games (all `minPlayers: 2`, `maxPlayers: 4`, `usesNames`, `PlayerPanel`; no CPU (`cpu.ts` is for the tests); portrait board):
   - `pairs`: flip 2 cards to match pictures (pictures in `art/`)
   - `paint`: pick colors to expand territory
   - `connect`: drop pieces to line up 4
   - `yacht`: make combinations with 5 dice for points
-- 2-player games ([duo.md](duo.md); category "2-player" holds `inuneko`, `kabuse`, `ultimate`, `flags`, `whoisit`; the others are "Classic". `seats: 2`, `usesNames`, CPU with 3 strengths (weak / normal / strong). Shared settings `duoRules()` and CPU search `searchBest`/`levelSearch` in `src/platform/kit/duo.ts`. If the board has an orientation, seat 1 sees it rotated 180°): `kabuse`, `hasami`, `checkers`, `mill`, `jungle`, `hex`, `chess`, `wolf`, `nim`, `mancala`, `ultimate`, `flags`, `whoisit`
+- 2-player games ([duo.md](duo.md); category "2-player" holds `inuneko`, `kabuse`, `ultimate`, `whoisit`; the others are "Classic". `seats: 2`, `usesNames`, CPU with 3 strengths (weak / normal / strong). Shared settings `duoRules()` and CPU search `searchBest`/`levelSearch` in `src/platform/kit/duo.ts`. If the board has an orientation, seat 1 sees it rotated 180°): `kabuse`, `hasami`, `checkers`, `mill`, `jungle`, `hex`, `chess`, `wolf`, `nim`, `mancala`, `gomoku`, `gunjin`, `ultimate`, `whoisit`
 - 2–4 player games by category (spec in `docs/games/<category>.md`. Played only by the people in the room (no CPU; `cpuAction` is the automatic player for the tests). Games that don't work with 2 are for 3–4: `partyRules(3)`, `partyBase(…, 3)`; pick-at-once games `minSeats: 3`):
   - Speed/action ([action.md](action.md)): `renda`, `stopwatch`, `mole`, `rensa`, `runner`, `breakout`, `karuta`, `tower`, `rhythm`, `kingyo`, `bowling`, and the phone-only ones `daruma`, `juice`, `carry`, `angle`, `iraira` (tilt sensor via `useTilt` in `src/platform/sensor.ts`, `prepare: askSensor` in `index.ts`) and `twister` (multi-touch)
-  - Brain/memory ([brain.md](brain.md)): `order`, `calc`, `stroop`, `simon`, `shell`, `maze`, `lights`, `code`, `slide` (Classic), `balance`, `robot`, `trio`, `safe` (dial turned by a two-finger twist)
-  - Mind games ([mind.md](mind.md)): `yubisuma`, `cave`, `rpscards`, `trust`, `bingo`, `silent` (cooperative), `amida`
-  - Board/territory ([board.md](board.md)): `snake`, `surround`, `mines`, `neighbors`, `halma`, `stacks`, `gems`, `battleship`, `walls`, `quarto`, `ice`, `artillery`, `vector`, `domino`, `chain`, `corners`, `garden`, `thief` (3–4; one hidden thief against the police)
-  - Dice/luck ([dice.md](dice.md)): `pig`, `dicewar`, `stock`, `usodice`, `chinchiro`, `dicegrid`
+  - Brain/memory ([brain.md](brain.md)): `order`, `calc`, `stroop`, `simon`, `shell`, `maze`, `lights`, `slide`, `hanoi`, `hitblow` (the last three Classic), `balance`, `robot`, `safe` (dial turned by a two-finger twist)
+  - Mind games ([mind.md](mind.md)): `yubisuma`, `hoi` (Classic), `rpscards`, `trust`, `bingo`, `silent` (cooperative), `amida`
+  - Board/territory ([board.md](board.md)): `snake`, `surround`, `mines`, `neighbors`, `halma`, `stacks`, `gems`, `battleship`, `walls`, `quarto`, `ice`, `artillery`, `vector`, `dominoes` (Classic), `chain`, `garden`, `thief` (3–4; one hidden thief against the police)
+  - Dice/luck ([dice.md](dice.md)): `pig`, `ludo` (Classic), `stock`, `usodice`, `chinchiro`, `dicegrid`
   - Words/drawing ([words.md](words.md); words in `src/platform/kit/words.ts`): `anagram`, `wordsearch`, `hangman`, `fukuwarai`, `fakeartist` (a fake-artist-style drawing game; 3–4), `shiritori`, `wordwolf` (3–4)
   - Cards ([cards-party.md](cards-party.md)): `gofish`, `tricks`, `sevens`, `climb`, `cardgolf`, `sumcapture`, `cheat`, `babanuki`, `pageone`, `blackjack`, `rummy`, `cakecut`
