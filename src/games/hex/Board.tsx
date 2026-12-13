@@ -46,7 +46,7 @@ export function Board(props: BoardProps<HexState, HexAction>) {
         const d = distance(s.board, p);
         return d === Infinity ? "×" : `あと${d}`;
       })}
-      hint={myTurn && canSwap(s) ? "置くか、「入れかえる」を選んでね" : "空いているマスをタップ"}
+      hint={myTurn && canSwap(s) ? "置くか「入れかえる」" : "空いているマスをタップ"}
     >
       <p className="kit-sub">{me === 0 ? "右上と左下" : "左上と右下"}の、{props.playerLabels[me]}の色の辺どうしをつなごう。「あと」の数は、つながるまでにいる石の数</p>
       <svg className="hx-board" viewBox={`${minX} ${minY} ${w} ${h}`} role="img" aria-label="盤">
@@ -67,7 +67,7 @@ export function Board(props: BoardProps<HexState, HexAction>) {
       </svg>
       <div className="kit-row" style={{ visibility: myTurn && canSwap(s) ? "visible" : "hidden" }}>
         <button type="button" className="kit-btn" onClick={() => props.onAction({ type: "swap" })}>
-          入れかえる（最初の石を自分の石にする）
+          入れかえる
         </button>
       </div>
     </GameFrame>

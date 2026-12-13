@@ -72,7 +72,7 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
       <div className={"ud-pad" + (myTurn ? "" : " is-off")} aria-hidden={!myTurn}>
         <div className="kit-row">
           {[1, 2, 3, 4, 5, 6].map((f) => (
-            <button key={f} type="button" className={"kit-btn ud-face" + (pick.face === f ? " is-selected" : "")} disabled={!myTurn} onClick={() => setPick({ face: f, count: Math.min(totalDice(s), Math.max(pick.count, minCount(f, s.bid))) })}>
+            <button key={f} type="button" className={"kit-btn ud-face" + (pick.face === f ? " is-selected" : "")} disabled={!myTurn || (f === 1 && !s.bid)} onClick={() => setPick({ face: f, count: Math.min(totalDice(s), Math.max(pick.count, minCount(f, s.bid))) })}>
               <Die value={f} size={30} />
             </button>
           ))}
