@@ -1,24 +1,19 @@
-import { pickBest } from "../../platform/kit/cpu";
-import { labelOf, nextSeat, partyBase, partyRules, PARTY_HOWTO, type PartyBase } from "../../platform/kit/party";
-import { seededRandom } from "../../platform/random";
-import { rankResult } from "../../platform/ranking";
+import { DUO_HOWTO, duoBase, duoRules, levelSearch, type DuoBase } from "../../platform/kit/duo";
+import { labelOf } from "../../platform/kit/party";
 import { defineRules } from "../../platform/types";
 import { turnRules } from "../../platform/kit/turns";
 
 /**
- * 種まきリング：みんなの穴が輪になってならぶ。自分の穴のたねを全部とって、次の穴から1つずつまく。
- * 席ごとに 穴4つ＋自分の倉 が順に並び、輪になっている（ほかの人の倉は飛ばす）
+ * カラハ：穴6つずつと倉1つずつ。自分の穴のたねを全部取って、左回りに1つずつまく（相手の倉は飛ばす）。
+ * 最後のたねが自分の倉に入ったらもう1回。自分の空っぽの穴に入って、向かいの相手の穴にたねがあれば、両方とも自分の倉へ。
+ * どちらかの穴が全部空になったら終わり（残りはそれぞれの倉へ）。倉のたねが多い人の勝ち
  */
-export const PITS = 4;
+export const PITS = 6;
 export const SEEDS = 4;
-/** 長くなりすぎないよう、この手数で終わり */
-export const MAX_MOVES = 160;
 const SPAN = PITS + 1;
-/** 先の番の人ほど、最初から倉に入っているたね（人数ごと、番の順に）。まいたたねは後の人の穴へ行くので、後の番の人が有利にならないように */
-export const HEAD_START: Record<number, number[]> = { 2: [2, 0], 3: [5, 3, 0], 4: [7, 7, 2, 0] };
 
-export interface MancalaState extends PartyBase {
-  /** cells[席*5 + 0〜3] が穴、cells[席*5 + 4] が倉 */
+export interface MancalaState extends DuoBase {
+  /** cells[席*7 + 0〜5] が穴、cells[席*7 + 6] が倉 */
   cells: number[];
   turn: number;
   moves: number;
@@ -27,14 +22,18 @@ export interface MancalaState extends PartyBase {
 }
 export type MancalaAction = { type: "sow"; pit: number };
 
-export const ownerOf = (cell: number) => Math.floor(cell / SPAN);
-export const isStore = (cell: number) => cell % SPAN === PITS;
 export const storeOf = (seat: number) => seat * SPAN + PITS;
-const pitsOf = (s: MancalaState, seat: number) => Array.from({ length: PITS }, (_, i) => s.cells[seat * SPAN + i]);
+export const pitOf = (seat: number, i: number) => seat * SPAN + i;
+const isStore = (cell: number) => cell % SPAN === PITS;
+const ownerOf = (cell: number) => Math.floor(cell / SPAN);
+const sideEmpty = (cells: number[], seat: number) => Array.from({ length: PITS }, (_, i) => cells[pitOf(seat, i)]).every((n) => n === 0);
+export const storesOf = (s: MancalaState) => [s.cells[storeOf(0)], s.cells[storeOf(1)]];
+export const movesOf = (s: MancalaState, seat: number): MancalaAction[] =>
+  Array.from({ length: PITS }, (_, pit) => pit).filter((pit) => s.cells[pitOf(seat, pit)] > 0).map((pit) => ({ type: "sow", pit }));
 
-function sow(s: MancalaState, seat: number, pit: number): MancalaState {
+export function sow(s: MancalaState, seat: number, pit: number): MancalaState {
   const cells = [...s.cells];
-  const from = seat * SPAN + pit;
+  const from = pitOf(seat, pit);
   let hand = cells[from];
   cells[from] = 0;
   let pos = from;
@@ -44,69 +43,69 @@ function sow(s: MancalaState, seat: number, pit: number): MancalaState {
     cells[pos]++;
     hand--;
   }
-  let captured = 0;
   const again = pos === storeOf(seat);
-  // ほかの人の穴が 2 か 3 になったら取る（前の穴も、2 か 3 ならつづけて取る）
-  if (!again) {
-    let p = pos;
-    while (!isStore(p) && ownerOf(p) !== seat && (cells[p] === 2 || cells[p] === 3)) {
-      captured += cells[p];
-      cells[p] = 0;
-      p = (p - 1 + cells.length) % cells.length;
+  let captured = 0;
+  // 自分の空っぽだった穴に入ったら、向かいの穴のたねと一緒に倉へ
+  if (!again && !isStore(pos) && ownerOf(pos) === seat && cells[pos] === 1) {
+    const opposite = pitOf(1 - seat, PITS - 1 - (pos % SPAN));
+    if (cells[opposite] > 0) {
+      captured = cells[opposite] + 1;
+      cells[storeOf(seat)] += captured;
+      cells[opposite] = 0;
+      cells[pos] = 0;
     }
-    cells[storeOf(seat)] += captured;
   }
-  let next: MancalaState = { ...s, cells, moves: s.moves + 1, turn: again ? seat : nextSeat(s, seat), last: { seat, from, end: pos, captured, again } };
-  // 次の人の穴が空っぽか、手数の上限ならおわり。穴に残ったたねは、それぞれの倉へ
-  if (pitsOf(next, next.turn).every((n) => n === 0) || next.moves >= MAX_MOVES) {
-    const fin = [...cells];
-    for (let p = 0; p < s.players; p++) {
+  let over = false;
+  if (sideEmpty(cells, 0) || sideEmpty(cells, 1)) {
+    over = true;
+    for (const p of [0, 1])
       for (let i = 0; i < PITS; i++) {
-        fin[storeOf(p)] += fin[p * SPAN + i];
-        fin[p * SPAN + i] = 0;
+        cells[storeOf(p)] += cells[pitOf(p, i)];
+        cells[pitOf(p, i)] = 0;
       }
-    }
-    next = { ...next, cells: fin, over: true };
   }
-  return next;
+  return { ...s, cells, moves: s.moves + 1, turn: over ? -1 : again ? seat : 1 - seat, over, last: { seat, from, end: pos, captured, again } };
 }
-
-export const storesOf = (s: MancalaState) => Array.from({ length: s.players }, (_, p) => s.cells[storeOf(p)]);
 
 export const rules = defineRules<MancalaState, MancalaAction, Record<string, never>>({
   id: "mancala",
-  name: "種まきリング",
-  category: "board",
-  description: "自分の穴のたねを1つずつまいていく、輪になったたねまき。倉にたくさんためた人の勝ち",
+  name: "カラハ",
+  ...duoRules(),
+  category: "classic",
+  description: "穴のたねを全部取って、1つずつまいていく。倉に入ればもう1回。倉のたねが多い人の勝ち",
   howToPlay: [
-    `みんなの穴（1人${PITS}つ）と倉が、輪になってならんでいます。たねは上の行から下の行へ、一番下の次は一番上へと進みます。`,
-    "自分の番に、自分の穴を1つ選ぶと、たねを全部とって、次の穴から1つずつまきます。自分の倉には入れますが、ほかの人の倉は飛ばします。",
-    "最後のたねが自分の倉に入ったら、もう1回できます。",
-    "最後のたねで、ほかの人の穴が 2つか3つ になったら、その穴のたねをもらえます（その前の穴も 2つか3つ なら、続けてもらえます）。",
-    "番の人の穴がからっぽになったらおわり。穴に残ったたねは持ち主の倉へ。倉のたねが一番多い人の勝ちです。",
-    "まいたたねは後の番の人の穴へ行くので、先の番の人ほど、最初から倉にたねが入っています。",
-    PARTY_HOWTO,
+    `自分の側（下の行）に穴が${PITS}つと、右はしに自分の倉があります。どの穴にも、はじめはたねが${SEEDS}個。`,
+    "自分の穴を1つ選ぶと、そのたねを全部取って、右どなりの穴から左回りに1つずつまきます（自分の倉には入れ、相手の倉は飛ばします）。",
+    "最後のたねが自分の倉に入ったら、もう1回。",
+    "最後のたねが自分の空っぽの穴に入り、向かいの相手の穴にたねがあれば、その両方を自分の倉に入れます。",
+    "どちらかの穴が全部空になったら終わり。残ったたねは、それぞれの側の人の倉へ。倉のたねが多い人の勝ちです。",
+    DUO_HOWTO,
   ],
-  ...partyRules(),
   defaultOptions: {},
-  createInitialState: (_o, _seed, players, names) => {
-    const base = partyBase(players, names);
-    const cells = Array.from({ length: base.players * SPAN }, (_, i) => (isStore(i) ? HEAD_START[base.players][ownerOf(i)] : SEEDS));
-    return { ...base, cells, turn: 0, moves: 0, last: null, over: false };
+  createInitialState: (_o, _seed, _players, names) => {
+    const cells = Array.from({ length: SPAN * 2 }, (_, c) => (isStore(c) ? 0 : SEEDS));
+    return { ...duoBase(names), cells, turn: 0, moves: 0, last: null, over: false };
   },
   ...turnRules((s) => s.over, (s, a, player) => {
-    if (a?.type !== "sow" || !Number.isInteger(a.pit) || a.pit < 0 || a.pit >= PITS) return { ok: false, reason: "その操作はできません" };
-    if (s.cells[player * SPAN + a.pit] === 0) return { ok: false, reason: "からっぽの穴は選べません" };
+    if (a?.type !== "sow" || !Number.isInteger(a.pit) || a.pit < 0 || a.pit >= PITS || s.cells[pitOf(player, a.pit)] <= 0) return { ok: false, reason: "たねのある自分の穴を選んでね" };
     return { ok: true, state: sow(s, player, a.pit) };
   }),
-  getResult: (s) => (s.over ? rankResult(storesOf(s), (i) => labelOf(s.names, i), "個", "倉のたねの数") : null),
-  // CPU：倉に増える数＋もう1回を重く見る
-  cpuAction: (s, p, seed) => {
-    const moves = Array.from({ length: PITS }, (_, pit) => pit).filter((pit) => s.cells[p * SPAN + pit] > 0);
-    const pit = pickBest(moves, (pit) => {
-      const n = sow(s, p, pit);
-      return n.cells[storeOf(p)] - s.cells[storeOf(p)] + (n.last?.again ? 3 : 0);
-    }, seededRandom(seed));
-    return { type: "sow", pit };
+  getResult: (s) => {
+    if (!s.over) return null;
+    const [a, b] = storesOf(s);
+    const details = [0, 1].map((p) => `${labelOf(s.names, p)}　${storesOf(s)[p]}個`);
+    return { winner: a === b ? null : a > b ? 0 : 1, reason: "倉のたねの数", details };
   },
+  cpuAction: (s, p, seed, level = 1) =>
+    levelSearch(s, p, level, seed, {
+      moves: (st) => movesOf(st, st.turn),
+      play: (st, m) => sow(st, st.turn, m.pit),
+      turn: (st) => (st.over ? -1 : st.turn),
+      evaluate: (st, me) => {
+        const [a, b] = storesOf(st);
+        const d = me === 0 ? a - b : b - a;
+        return st.over ? d * 100 : d;
+      },
+      depth: [1, 3, 6],
+    }),
 });

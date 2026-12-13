@@ -6,7 +6,6 @@ import { test } from "vitest";
 import { applyAction as connectApply, createInitialState as connectInit } from "../src/games/connect/engine";
 import { rules as dicewar, LATE_BONUS } from "../src/games/dicewar/rules";
 import { rules as hex, N as HEX_N } from "../src/games/hex/rules";
-import { rules as mancala, storesOf, HEAD_START as MANCALA_HEAD } from "../src/games/mancala/rules";
 import { rules as neighbors, choicesOf, HEAD_START as NEIGHBORS_HEAD } from "../src/games/neighbors/rules";
 import { scoresOf } from "../src/games/paint/engine";
 import { rules as paint } from "../src/games/paint/rules";
@@ -42,7 +41,6 @@ test("後の番の人ほど持ち点・サイコロ・壁が多い", () => {
   for (const n of [2, 3, 4]) {
     assert.deepEqual(pig.createInitialState({}, 1, n, []).totals, Array.from({ length: n }, (_, i) => i * PIG_HEAD));
     assert.deepEqual(neighbors.createInitialState({}, 1, n, []).scores, NEIGHBORS_HEAD[n]);
-    assert.deepEqual(storesOf(mancala.createInitialState({}, 1, n, [])), MANCALA_HEAD[n]);
     const d = dicewar.createInitialState({}, 1, n, []);
     const total = (p: number) => d.dice.reduce((x, k, i) => x + (d.owner[i] === p ? k : 0), 0);
     for (let p = 1; p < n; p++) assert.ok(total(p) >= total(0) + LATE_BONUS[n][p] - 2, `dicewar ${n}人 席${p}`);

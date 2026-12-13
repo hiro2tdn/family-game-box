@@ -1,67 +1,80 @@
-import { pickBest, randInt } from "../../platform/kit/cpu";
-import { labelOf, nextSeat, partyBase, partyRules, PARTY_HOWTO, type PartyBase } from "../../platform/kit/party";
+import { pick } from "../../platform/kit/cpu";
+import { DUO_HOWTO, duoBase, duoRules, type DuoBase } from "../../platform/kit/duo";
+import { labelOf } from "../../platform/kit/party";
 import { seededRandom } from "../../platform/random";
-import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
 import { turnRules } from "../../platform/kit/turns";
 
-/** お菓子の山取り：山から1〜3個ずつ取る。山の最後の1個を取った人が、その山の星をもらう */
-export const MAX_TAKE = 3;
-export interface NimState extends PartyBase {
+/**
+ * ニム：4つの山から、順番にどれか1つの山を選んで好きな数（1個以上）だけ取る。最後の1個を取った人の勝ち。
+ * 山の数は毎回ちがう（シード）。先の人と後の人のどちらが有利な並びかも半分ずつになるようにする
+ */
+export const PILES = 4;
+export const MAX = 7;
+export interface NimState extends DuoBase {
   piles: number[];
-  stars: number[];
   turn: number;
-  last: { seat: number; pile: number; take: number; star: boolean } | null;
+  winner: number | null;
+  last: { seat: number; pile: number; take: number } | null;
 }
 export type NimAction = { type: "take"; pile: number; n: number };
 
-export const isOver = (s: NimState) => s.piles.every((p) => p === 0);
+export const isOver = (s: NimState) => s.winner !== null;
+export const nimSum = (piles: readonly number[]) => piles.reduce((a, b) => a ^ b, 0);
 
-function take(s: NimState, a: NimAction, player: number) {
-  const piles = s.piles.map((p, i) => (i === a.pile ? p - a.n : p));
-  const star = piles[a.pile] === 0;
-  return {
-    ...s,
-    piles,
-    stars: s.stars.map((x, i) => (i === player && star ? x + 1 : x)),
-    turn: nextSeat(s, s.turn),
-    last: { seat: player, pile: a.pile, take: a.n, star },
-  };
+/** 必勝の手（なければ null）：取ったあと、山の数の XOR が 0 になる取り方 */
+export function bestMove(piles: readonly number[]): NimAction | null {
+  const x = nimSum(piles);
+  if (!x) return null;
+  for (let pile = 0; pile < piles.length; pile++) {
+    const to = piles[pile] ^ x;
+    if (to < piles[pile]) return { type: "take", pile, n: piles[pile] - to };
+  }
+  return null;
 }
+
+export const movesOf = (piles: readonly number[]): NimAction[] =>
+  piles.flatMap((n, pile) => Array.from({ length: n }, (_, k) => ({ type: "take" as const, pile, n: k + 1 })));
+
+/** 強い CPU がまちがえない割合（弱い・普通・強い） */
+const SURE = [0.25, 0.6, 1];
 
 export const rules = defineRules<NimState, NimAction, Record<string, never>>({
   id: "nim",
-  name: "お菓子の山取り",
-  category: "board",
-  description: "おかしの山から順番に1〜3個ずつ取る。山の最後の1個を取ると星がもらえる。星の多い人の勝ち",
+  name: "ニム",
+  ...duoRules(),
+  category: "classic",
+  description: "4つの山から、順番に1つの山を選んで好きな数だけ取る。最後の1個を取った人の勝ち",
   howToPlay: [
-    `自分の番に、どれか1つの山から1〜${MAX_TAKE}個のおかしを取ります。取りたい数のところのおかしをタップしてね（上から数えて、そこまで取ります）。`,
-    "山の最後の1個を取った人は、その山の星をもらえます。",
-    "山が全部なくなったら終わり。星の多い人の勝ちです。残り4個にすると、次の人は最後を取れません。",
-    PARTY_HOWTO,
+    `山が${PILES}つあります（それぞれ1〜${MAX}個）。`,
+    "自分の番に、どれか1つの山を選んで、1個以上、好きな数だけ取ります（取りたいところのおかしをタップすると、上からそこまで取ります）。",
+    "最後の1個を取った人の勝ちです。",
+    DUO_HOWTO,
   ],
-  ...partyRules(),
   defaultOptions: {},
-  createInitialState: (_o, seed, players, names) => {
-    const base = partyBase(players, names);
+  createInitialState: (_o, seed, _players, names) => {
     const rand = seededRandom(seed);
-    return { ...base, piles: Array.from({ length: base.players + 2 }, () => randInt(rand, 4, 10)), stars: Array(base.players).fill(0), turn: 0, last: null };
+    // 半分の回は先の人に、半分の回は後の人に必勝の並び（XOR が 0 なら後の人の必勝）
+    const zero = rand() < 0.5;
+    const deal = () => Array.from({ length: PILES }, () => 1 + Math.floor(rand() * MAX));
+    let piles = deal();
+    while ((nimSum(piles) === 0) !== zero) piles = deal();
+    return { ...duoBase(names), piles, turn: 0, winner: null, last: null };
   },
   ...turnRules(isOver, (s, a, player) => {
     if (a?.type !== "take" || !Number.isInteger(a.pile) || !Number.isInteger(a.n)) return { ok: false, reason: "その操作はできません" };
-    if (a.n < 1 || a.n > MAX_TAKE || !(s.piles[a.pile] >= a.n)) return { ok: false, reason: "その数は取れません" };
-    return { ok: true, state: take(s, a, player) };
+    if (a.n < 1 || !(s.piles[a.pile] >= a.n)) return { ok: false, reason: "その数は取れません" };
+    const piles = s.piles.map((p, i) => (i === a.pile ? p - a.n : p));
+    const done = piles.every((p) => p === 0);
+    return { ok: true, state: { ...s, piles, turn: 1 - player, winner: done ? player : null, last: { seat: player, pile: a.pile, take: a.n } } };
   }),
-  getResult: (s) => (isOver(s) ? rankResult(s.stars, (i) => labelOf(s.names, i), "個", "もらった星の数") : null),
-  // CPU：最後を取れるなら取る。次の人に最後を取らせる数（1〜3個）はなるべくのこさない
-  cpuAction: (s, _p, seed) => {
-    const moves: NimAction[] = [];
-    s.piles.forEach((n, pile) => {
-      for (let k = 1; k <= Math.min(MAX_TAKE, n); k++) moves.push({ type: "take", pile, n: k });
-    });
-    return pickBest(moves, (m) => {
-      const left = s.piles[m.pile] - m.n;
-      return left === 0 ? 10 : left <= MAX_TAKE ? -5 : left % (MAX_TAKE + 1) === 0 ? 2 : 0;
-    }, seededRandom(seed));
+  getResult: (s) => (s.winner === null ? null : { winner: s.winner, reason: `${labelOf(s.names, s.winner)}が最後の1個を取りました` }),
+  // CPU：強さに合わせた割合で必勝の手。それ以外（必勝の手がないときも）は、少しだけ取る
+  cpuAction: (s, _p, seed, level = 1) => {
+    const rand = seededRandom(seed);
+    const best = bestMove(s.piles);
+    if (best && rand() < SURE[level]) return best;
+    const small = movesOf(s.piles).filter((m) => m.n <= 2);
+    return pick(small.length ? small : movesOf(s.piles), rand);
   },
 });

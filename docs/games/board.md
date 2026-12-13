@@ -5,28 +5,6 @@ Spec for the 2–4 player "board/territory" category (Dots and Boxes, Paint Terr
 All are turn-based. Played only by the people in the room, 2–4 (no CPU). A game's "Auto-player (tests only)" line describes the `cpuAction` used only by the automated tests. Turn order is randomized at the start.
 The screen is the shared `GameFrame` (others' chips above the board, your area and resign button below it).
 
-<a id="nim"></a>
-## Candy Piles (`nim`)
-
-- There are "players + 2" candy piles (4–10 each; seeded)
-- On your turn take 1–3 from one pile. Taking a pile's last candy earns a star
-- Ends when all piles are gone. Most stars wins
-- Screen: piles are candy stacked vertically. Up to the top 3 light up; tapping takes down to that one (counting from the top)
-- Data: state is count per pile, stars, turn, last move. Action `{ type: "take", pile, n }`
-- Auto-player (tests only): takes the last one if it can. Avoids leaving 1–3 so the next player can take the last
-
-<a id="mancala"></a>
-## Seed Ring (`mancala`)
-
-- Each seat has "4 pits + a store" in sequence, forming a ring of everyone's (4 seeds per pit at the start)
-- Sown seeds flow to later seats' pits, so earlier seats start with seeds in their store (2 players: 2, 0; 3: 5, 3, 0; 4: 7, 7, 2, 0)
-- On your turn pick one of your pits, take all its seeds and sow one per pit from the next. Your own store gets seeds; others' stores are skipped
-- If the last seed lands in your store, go again
-- If the last seed makes another player's pit 2 or 3, capture it into your store. If the pit before it (also another player's) is 2 or 3, capture it too, and so on
-- Ends when the current player's pits are all empty, or after 160 moves. Seeds left in pits go to their owner's store. Most seeds in store wins
-- Screen: one row per seat (name, 4 pits, store). Seeds go from upper rows to lower, and from the bottom row back to the top. The last sown pit and the ending pit are marked
-- Auto-player (tests only): the move adding the most to its store (go-again moves rated slightly higher)
-
 Grid boards use the shared `GridBoard` (`src/platform/ui/GridBoard.tsx`; square cells fitting the remaining width and height).
 
 <a id="snake"></a>
