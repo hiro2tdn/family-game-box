@@ -12,7 +12,7 @@ import "./style.css";
 /** 1人分の絵（幅 FRAME_W × 高さ FRAME_H）の中の、コップ：真ん中・口の幅・底・高さ */
 const FRAME_W = 130;
 const FRAME_H = 250;
-const CX = 104;
+const CX = 100;
 const CUP_W = 52;
 const BOTTOM = 222;
 const HEIGHT = 92;
@@ -25,7 +25,7 @@ const DOME_PX = 2.4;
 /** ピッチャー（コップより大きく、注ぎ口がコップの真上） */
 const PIT_SCALE = 1.15;
 /** 注ぎ口（絵の中。ここを軸に傾く）と、ピッチャーの形の中での注ぎ口 */
-const SPOUT = { x: 92, y: 100 };
+const SPOUT = { x: 84, y: 100 };
 const SPOUT_LOCAL = { x: 116, y: 54 };
 const PIT_T = `translate(${SPOUT.x - SPOUT_LOCAL.x * PIT_SCALE} ${SPOUT.y - SPOUT_LOCAL.y * PIT_SCALE}) scale(${PIT_SCALE})`;
 const PITCHER = "M66 62 L104 62 Q110 58 116 54 Q113 63 106 68 L105 122 Q104 130 96 130 L75 130 Q67 130 67 122 Z";
