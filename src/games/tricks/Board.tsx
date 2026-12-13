@@ -3,7 +3,7 @@ import type { BoardProps } from "../../platform/types";
 import { GameFrame } from "../../platform/ui/GameFrame";
 import { CardRow, PlayingCard } from "../../platform/ui/PlayingCard";
 import { useCardPicks } from "../../platform/ui/useCardPicks";
-import { actorsOf, card, HANDS, PASS, passWord, playable, type TricksAction, type TricksState } from "./rules";
+import { actorsOf, card, END_SCORE, PASS, passWord, playable, type TricksAction, type TricksState } from "./rules";
 
 export function Board({ state, myPlayer, onAction, onResign, disabled, playerLabels }: BoardProps<TricksState, TricksAction>) {
   const actors = actorsOf(state);
@@ -37,7 +37,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
       onResign={() => myPlayer !== null && onResign(myPlayer)}
     >
       <p className="kit-sub">
-        {Math.min(state.hand + 1, HANDS)} / {HANDS} 回目の配り　{state.hearts ? "ハートが出ました" : "ハートはまだ出ていません"}
+        {state.hand + 1}回目の配り（{END_SCORE}点で終わり）　{state.hearts ? "ハートが出ました" : "ハートはまだ出ていません"}
       </p>
       <div className="kit-table-area" style={{ minHeight: 146 }}>
         <p className="kit-sub">{sub}</p>

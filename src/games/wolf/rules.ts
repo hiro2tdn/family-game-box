@@ -51,8 +51,8 @@ function play(s: WolfState, a: WolfAction, seat: number): WolfState {
       : { ...s, sheep: s.sheep.map((x) => (x === a.from ? a.to : x)), turn: WOLF, moves: s.moves + 1, last: { from: a.from, to: a.to } };
   let winner: number | null = null;
   if (rc(next.wolf)[0] === N - 1) winner = WOLF;
-  else if (movesOf(next, WOLF).length === 0) winner = SHEEP;
-  else if (movesOf(next, SHEEP).length === 0) winner = WOLF;
+  // 動けないかは、次に動く側だけを見る（自分の番に動けなくなった側の負け。相手の番のうちは、相手が動いて道があくこともある）
+  else if (movesOf(next, next.turn).length === 0) winner = seat;
   return { ...next, winner };
 }
 

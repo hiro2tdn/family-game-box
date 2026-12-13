@@ -34,9 +34,8 @@ Spec for 2-player games. Dog & Cat Shogi, Gobble Tic-Tac-Toe, Ultimate Tic-Tac-T
 - Only the dark squares of an 8×8 board. 12 pieces each on the nearest 3 rows
 - Pieces move one step diagonally forward. Jump over a diagonally adjacent opponent piece to the empty square beyond to capture. Capturing is mandatory (trying to move when a capture exists shows "You must capture when you can")
 - If the same piece can capture again, it continues (the turn doesn't pass; other pieces can't move)
-- A piece reaching the far row becomes a king (★) (becoming a king ends the turn). A king is a "flying king": it moves any distance diagonally, forward or backward, and captures a distant opponent piece along a diagonal (empty squares before it), landing on any empty square beyond it
-- Capture all opponent pieces or leave them unable to move to win. If 30 moves in a row (both sides counted) have no capture, the game ends: more pieces (kings count 2) wins, equal is a draw. Also ends at 160 moves the same way
-- Why: with one-step kings, endgames became endless king chases and about 80% of games (strong CPUs too) ran to the 160-move limit. With flying kings and the 30-move rule every game ends, in about 70–85 moves
+- A piece reaching the far row becomes a king (★) (becoming a king ends the turn). A king moves and captures one step diagonally, forward or backward (the usual checkers rules)
+- Capture all opponent pieces or leave them unable to move to win. Draw by the 40-move rule: 40 moves each (80 in all) with no capture and no move of an uncrowned piece
 - CPU: 1 / 4 / 6 plies. Looks at piece count and advancement
 
 <a id="mill"></a>
@@ -63,7 +62,8 @@ Spec for 2-player games. Dog & Cat Shogi, Gobble Tic-Tac-Toe, Ultimate Tic-Tac-T
 ## Hex (`hex`)
 
 - Hex. Hexagonal cells in a 7×7 rhombus (displayed upright)
-- On your turn place one stone on an empty cell. The very first stone of the game must go on an outer (rim) cell, to offset the first player's advantage (only those cells are tappable then)
+- On your turn place one stone on an empty cell
+- Swap rule (the usual way to offset the first player's advantage): right after the first stone, the second player may press "Swap" (入れかえる) instead of placing. The first stone becomes theirs, moved to its mirror cell across the long diagonal (so it serves their edges the same way), and the first player moves next. The button keeps its space when hidden
 - Seat 0 owns the top-right and bottom-left edges, seat 1 the top-left and bottom-right (edge lines in seat colors). Connecting your two edges with adjacent stones wins. No draws. The connecting stones change color
 - Chips and your area show how many more stones are needed to connect (opponent stones count as impassable)
 - CPU: 1 / 2 / 3 plies, maximizing "opponent's stones needed − own stones needed"
@@ -72,18 +72,18 @@ Spec for 2-player games. Dog & Cat Shogi, Gobble Tic-Tac-Toe, Ultimate Tic-Tac-T
 ## Chess (`chess`)
 
 - 8×8 board. King, queen, rook, bishop, knight, pawn in the standard setup. Original piece pictures (seat colors). Seat 0 (board bottom) moves first
-- Standard moves, including castling (king and rook unmoved, squares between empty, king not in check and not passing through attacked squares) and en passant. A pawn reaching the far rank becomes a queen (no other choice)
+- Standard moves, including castling (king and rook unmoved, squares between empty, king not in check and not passing through attacked squares) and en passant. A pawn reaching the far rank becomes a queen, rook, bishop or knight of the player's choice (the 4 choices appear stacked in that file from the far rank; tapping any other square cancels)
 - Moves leaving your king attacked are illegal (trying shows "You can't move: your king would be attacked"). In check, the king's square turns red and "Check!" appears
-- Checkmate wins. Stalemate (no legal move while not in check) and insufficient material (king alone, or king with one bishop or knight) are draws. Undecided after 300 moves (both sides combined): higher remaining material (queen 9, rook 5, bishop/knight 3, pawn 1) wins (equal is a draw)
+- Checkmate wins. Draws: stalemate (no legal move while not in check), insufficient material (kings alone, a king with one bishop or knight, or only bishops all on one square color), the 50-move rule (50 moves each with no pawn move and no capture) and threefold repetition (the same position with the same side to move, castling rights and en passant square for the 3rd time)
 - Chips and your area show remaining material. Reachable squares show a dot; capturable opponent pieces a round frame
-- CPU: 1 / 3 / 4 plies. Looks at material, center control and pawn advancement
+- CPU: 1 / 3 / 4 plies. Looks at material, center control and pawn advancement (when promoting it considers only queen and knight)
 
 <a id="wolf"></a>
 ## Wolf and Sheep (`wolf`)
 
 - Only the dark squares of an 8×8 board. Seat 0 is the sheep (4, bottom row), seat 1 the wolf (1, top row). Which you get is random. The wolf moves first
 - Sheep move one step diagonally forward (up) only; the wolf one step diagonally in any direction. No capturing or jumping. Sheep and wolf are original pictures (on seat-color circles)
-- The wolf wins by reaching the bottom row. The sheep win if the wolf can't move. The wolf wins if the sheep can't move
+- The wolf wins by reaching the bottom row. The sheep win if the wolf can't move on its turn. The wolf wins if the sheep can't move on their turn (being stuck during the other side's turn doesn't count: that side's move may open a way)
 - The board isn't rotated (sheep at the bottom). The wolf player just taps the destination without selecting
 - CPU: sheep 2 / 6 / 7 plies, wolf 2 / 5 / 6. Looks at how close the wolf is to the bottom and its number of moves
 
@@ -131,7 +131,7 @@ Spec for 2-player games. Dog & Cat Shogi, Gobble Tic-Tac-Toe, Ultimate Tic-Tac-T
 <a id="gomoku"></a>
 ## Gomoku (`gomoku`)
 
-- 五目並べ on a 13×13 board (smaller than 15×15 so cells stay tappable on a phone). Stones go inside the cells
+- 五目並べ on a 15×15 board (the usual size). Stones go inside the cells
 - Take turns placing one stone on an empty cell. Five or more in a row (vertical, horizontal, diagonal) wins; a full board is a draw. No forbidden moves (the first player has the usual advantage; who goes first is random)
 - CPU: scores each empty cell within 2 cells of a stone by the lines it makes for itself and blocks for the opponent (weak: blocks less and plays randomly 35 % of the time; normal blocks most; strong fully)
 
@@ -141,7 +141,8 @@ Spec for 2-player games. Dog & Cat Shogi, Gobble Tic-Tac-Toe, Ultimate Tic-Tac-T
 - 軍人将棋, with the game as referee. 6×8 board, each side's camp is its 4 rows; the HQ (司令部) is 2 cells used as one (the right cell is blocked) in the middle of the back row
 - 23 pieces each: 大将, 中将, 少将, 大佐, 中佐, 少佐, 大尉×2, 中尉×2, 少尉×2, 飛行機×2, タンク×2, 騎兵, 工兵×2, スパイ, 地雷×2, 軍旗. Only your own pieces are shown (all are revealed at the end)
 - Setup: pieces start in a seeded arrangement (軍旗 in the back 2 rows); tapping two of your pieces swaps them. When both press "Done arranging" (並べ終わった) the game starts
+- A river runs between the two camps. It can be crossed only at the 2 gates (突入口, bridges on the 2nd and 5th columns); the 飛行機 flies over it anywhere
 - Moves: 1 cell orthogonally. タンク and 騎兵 up to 2 forward; 工兵 any distance in a straight line (not jumping); 飛行機 any distance vertically, flying over pieces. 地雷 and 軍旗 never move
-- Moving onto an opponent piece is a battle: 大将 > 中将 > 少将 > 大佐 > 中佐 > 少佐 > 飛行機 > 大尉 > タンク > 中尉 > 少尉 > 騎兵 > 工兵 > スパイ; equal pieces both go. スパイ beats 大将 only when attacking. 地雷 beats any attacker except 飛行機 and 工兵. 軍旗 fights with the strength of the friendly piece right behind it (none: it loses). The message says only win / lose / both, naming your own piece
+- Moving onto an opponent piece is a battle (the common battle table): 大将 > 中将 > 少将 > 大佐 > 中佐 > 少佐 > 大尉 > 中尉 > 少尉 > 騎兵 > 工兵 > スパイ. 飛行機 loses only to the generals (大将, 中将, 少将). タンク loses to the generals, 飛行機 and 工兵 and beats everything else. Equal pieces both go. スパイ beats 大将 only when attacking. 地雷 beats any attacker except 飛行機 and 工兵. 軍旗 fights with the strength of the friendly piece right behind it (none: it loses). The message says only win / lose / both, naming your own piece
 - Win by moving 大将–少佐 into the enemy HQ, or when the opponent has no movable piece. 300 moves: draw
 - CPU: weak moves randomly 35 % of the time; normal heads for the enemy HQ and attacks with mid pieces; strong also knows the battle outcome before attacking (it peeks)

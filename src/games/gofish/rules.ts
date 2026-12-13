@@ -8,9 +8,9 @@ import { turnRules } from "../../platform/kit/turns";
 
 /**
  * ゴーフィッシュ：ほかの人に「○の数ある？」と聞いて、同じ数を4枚あつめる。
- * カードは 4マーク × 1〜10。4枚そろったら1組。組の多い人の勝ち
+ * カードは 4マーク × 1〜13（52枚）。4枚そろったら1組。組の多い人の勝ち
  */
-export const RANKS = 10;
+export const RANKS = 13;
 export const rankOf = (id: number) => cardOf(id, RANKS).rank;
 
 export interface GoFishState extends PartyBase {

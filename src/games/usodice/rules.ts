@@ -6,9 +6,10 @@ import { defineRules, type GameResult } from "../../platform/types";
 /**
  * ライアーズダイス：みんな自分のサイコロをふる（自分の目は自分にしか見えない）。
  * 順番に「全員の中に 4 が 3個以上ある」のように、前の人より大きく宣言していく。
+ * 1 の目は、ほかのどの目としても数える（1 の宣言のときは 1 だけ）。
  * 信じられなければ「うそ！」。はずれた人のサイコロが1個へる。最後までサイコロが残った人の勝ち
  */
-export const START_DICE = 4;
+export const START_DICE = 5;
 
 export interface Bid {
   count: number;
@@ -43,8 +44,26 @@ export function nextAlive(s: { players: number; counts: number[] }, seat: number
   while (s.counts[p] === 0) p = nextSeat(s, p);
   return p;
 }
-/** a が b より大きい宣言か（数が多い、または同じ数で目が大きい） */
-export const higher = (a: Bid, b: Bid | null) => !b || a.count > b.count || (a.count === b.count && a.face > b.face);
+/**
+ * a が b より大きい宣言か。2〜6 どうしは、数が多いか、同じ数で目が大きい。
+ * 1 は2倍の重み：1 の宣言にかえるときは前の数の半分（切り上げ）以上、1 から2〜6 にもどすときは前の数の2倍＋1 以上。
+ * 勝負の最初の宣言は 1 にできない
+ */
+export function higher(a: Bid, b: Bid | null): boolean {
+  if (!b) return a.face !== 1;
+  if (a.face === 1 && b.face === 1) return a.count > b.count;
+  if (a.face === 1) return a.count >= Math.ceil(b.count / 2);
+  if (b.face === 1) return a.count >= b.count * 2 + 1;
+  return a.count > b.count || (a.count === b.count && a.face > b.face);
+}
+/** face の目で宣言するとき、前の宣言 b より大きくなる一番小さい数 */
+export function minCount(face: number, b: Bid | null): number {
+  let n = 1;
+  while (!higher({ count: n, face }, b) && n < 1000) n++;
+  return n;
+}
+/** 宣言の目が全員のサイコロにいくつあるか（1 はどの目にも数える） */
+export const countFace = (dice: readonly number[], face: number) => dice.filter((v) => v === face || (face !== 1 && v === 1)).length;
 export const isOver = (s: UsoState) => alive(s).length <= 1;
 
 export const rules = defineRules<UsoState, UsoAction, Record<string, never>>({
@@ -55,6 +74,7 @@ export const rules = defineRules<UsoState, UsoAction, Record<string, never>>({
   howToPlay: [
     `みんなサイコロを${START_DICE}個ずつ持っています。勝負のたびに全員ふります。自分の目だけが見えます。`,
     "順番に「全員の中に 4 が 3個以上ある」のように宣言します。前の人より数を多くするか、同じ数で目を大きくします。",
+    "1 の目は、ほかのどの目としても数えます（4 の宣言なら、4 と 1 を数える）。1 そのものの宣言は2倍の重み：1 にかえるときは前の数の半分（切り上げ）以上、1 から ほかの目にもどすときは2倍＋1 以上。勝負の最初の宣言は 1 にできません。",
     "前の宣言が信じられなければ「うそ！」。全員の目を見せて数えます。",
     "本当に宣言の数以上あれば「うそ！」と言った人の、足りなければ宣言した人のサイコロが1個へります。へった人から次の勝負です。",
     "サイコロがなくなった人はおしまい。最後までサイコロが残った人の勝ち。",
@@ -78,7 +98,7 @@ export const rules = defineRules<UsoState, UsoAction, Record<string, never>>({
     }
     if (a?.type === "call") {
       if (!s.bid) return { ok: false, reason: "まだ宣言がありません" };
-      const actual = s.dice.flat().filter((v) => v === s.bid!.face).length;
+      const actual = countFace(s.dice.flat(), s.bid.face);
       const loser = actual >= s.bid.count ? player : s.bid.seat;
       const counts = s.counts.map((n, p) => (p === loser ? n - 1 : n));
       const outOrder = counts[loser] === 0 ? [...s.outOrder, loser] : s.outOrder;
@@ -110,13 +130,13 @@ export const rules = defineRules<UsoState, UsoAction, Record<string, never>>({
     const rand = seededRandom(seed);
     const mine = s.dice[p];
     const others = totalDice(s) - mine.length;
-    /** その目がいくつあると見こめるか */
-    const expect = (face: number) => mine.filter((v) => v === face).length + others / 6;
+    /** その目がいくつあると見こめるか（1 はどの目にも数える） */
+    const expect = (face: number) => countFace(mine, face) + (others * (face === 1 ? 1 : 2)) / 6;
     if (s.bid && s.bid.count > expect(s.bid.face) + 0.6 + rand() * 0.8) return { type: "call" };
     // 自分の多い目で、前より大きい一番小さい宣言（ときどき1つ多めに）
-    const faces = [1, 2, 3, 4, 5, 6].sort((a, b) => expect(b) - expect(a) || b - a);
+    const faces = [1, 2, 3, 4, 5, 6].filter((f) => s.bid || f !== 1).sort((a, b) => expect(b) - expect(a) || b - a);
     for (const face of faces) {
-      let count = s.bid ? (face > s.bid.face ? s.bid.count : s.bid.count + 1) : Math.max(1, Math.floor(expect(face)));
+      let count = s.bid ? minCount(face, s.bid) : Math.max(1, Math.floor(expect(face)));
       if (rand() < 0.2) count++;
       if (count <= totalDice(s) && count <= expect(face) + 1.2) return { type: "bid", count, face };
     }

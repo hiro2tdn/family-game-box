@@ -2,11 +2,11 @@ import { useEffect, useState } from "react";
 import type { BoardProps } from "../../platform/types";
 import { Die } from "../../platform/ui/Die";
 import { GameFrame, turnFrame } from "../../platform/ui/GameFrame";
-import { higher, isOver, START_DICE, totalDice, type Bid, type UsoAction, type UsoState } from "./rules";
+import { higher, isOver, minCount, START_DICE, totalDice, type Bid, type UsoAction, type UsoState } from "./rules";
 import "./style.css";
 
-/** 前の宣言より大きい、一番小さい宣言 */
-const minBid = (b: Bid | null): Bid => (!b ? { count: 1, face: 1 } : b.face < 6 ? { count: b.count, face: b.face + 1 } : { count: b.count + 1, face: 1 });
+/** 前の宣言より大きい、一番小さい宣言（2〜6 で） */
+const minBid = (b: Bid | null): Bid => (!b ? { count: 1, face: 2 } : b.face > 1 && b.face < 6 ? { count: b.count, face: b.face + 1 } : { count: minCount(2, b), face: 2 });
 
 export function Board({ state: s, myPlayer, onAction, onResign, disabled, playerLabels }: BoardProps<UsoState, UsoAction>) {
   const { myTurn, frame } = turnFrame({ myPlayer, disabled, playerLabels, onResign }, isOver(s) ? -1 : s.turn);
@@ -27,14 +27,14 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
         {last ? (
           <>
             <p className="kit-msg">
-              {playerLabels[last.caller]}「うそ！」→ {last.bid.face} は {last.actual}個（宣言 {last.bid.count}個）。{playerLabels[last.loser]}のサイコロが1個へった
+              {playerLabels[last.caller]}「うそ！」→ {last.bid.face} は {last.actual}個{last.bid.face !== 1 ? "（1 もふくむ）" : ""}（宣言 {last.bid.count}個）。{playerLabels[last.loser]}のサイコロが1個へった
             </p>
             <div className="ud-all">
               {last.dice.map((d, p) => (
                 <span key={p} className={`ud-hand seat-c${p}`}>
                   {Array.from({ length: START_DICE }, (_, i) => (
                     <span key={i} className="ud-mini">
-                      {d[i] ? <Die value={d[i]} size={18} held={d[i] === last.bid.face} /> : null}
+                      {d[i] ? <Die value={d[i]} size={14} held={d[i] === last.bid.face || (last.bid.face !== 1 && d[i] === 1)} /> : null}
                     </span>
                   ))}
                 </span>
@@ -72,7 +72,7 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
       <div className={"ud-pad" + (myTurn ? "" : " is-off")} aria-hidden={!myTurn}>
         <div className="kit-row">
           {[1, 2, 3, 4, 5, 6].map((f) => (
-            <button key={f} type="button" className={"kit-btn ud-face" + (pick.face === f ? " is-selected" : "")} disabled={!myTurn} onClick={() => setPick({ ...pick, face: f })}>
+            <button key={f} type="button" className={"kit-btn ud-face" + (pick.face === f ? " is-selected" : "")} disabled={!myTurn} onClick={() => setPick({ face: f, count: Math.min(totalDice(s), Math.max(pick.count, minCount(f, s.bid))) })}>
               <Die value={f} size={30} />
             </button>
           ))}

@@ -37,17 +37,28 @@ test("ハーツ：最初は★の2から。ハートが出るまでハートか�
 });
 
 test("ハーツ：点はハート1点・♣の12が13点。1人で全部取るとムーン", () => {
-  // 最後の1回だけ残した状態で、0 がハート12枚と♣の12（25点）を取っている。最後の回でハートを取ると26点で、ムーン
+  // 最後の1回だけ残した状態で、0 がハート12枚と♣の12（25点）を取っている。最後の回でハートを取ると26点で、ムーン。
+  // ほかの人が100点をこえるので、そこで終わり
   const base: TricksState = { ...hearts.createInitialState({}, 1, 3, []), passing: false, first: false, hearts: true };
-  let s: TricksState = { ...base, hands: [[h(0, 1)], [h(2, 5)], [h(0, 6)]], turn: 0, taken: [25, 0, 0], hand: 2, score: [3, 4, 5] };
+  let s: TricksState = { ...base, hands: [[h(0, 1)], [h(2, 5)], [h(0, 6)]], turn: 0, taken: [25, 0, 0], hand: 5, score: [3, 74, 80] };
   s = ok(hearts, s, 0, { type: "play", id: h(0, 1) });
   s = ok(hearts, s, 1, { type: "play", id: h(2, 5) });
   s = ok(hearts, s, 2, { type: "play", id: h(0, 6) });
   assert.ok(s.over);
   assert.deepEqual(s.lastHand, { points: [0, 26, 26], moon: 0 });
-  assert.deepEqual(s.score, [3, 30, 31]);
+  assert.deepEqual(s.score, [3, 100, 106]);
   assert.equal(hearts.getResult(s)?.winner, 0);
   assert.equal(QUEEN % 13, 11);
+});
+
+test("ハーツ：だれも100点にならなければ次の配りへ。渡す相手は 左・右・向かい・なし", () => {
+  const base: TricksState = { ...hearts.createInitialState({}, 1, 4, []), passing: false, first: false, hearts: true };
+  let s: TricksState = { ...base, hands: [[h(0, 1)], [h(2, 5)], [h(0, 6)], [h(0, 7)]], turn: 0, taken: [0, 0, 0, 0], hand: 0, score: [3, 4, 5, 6] };
+  for (const p of [0, 1, 2, 3]) s = ok(hearts, s, p, { type: "play", id: s.hands[p][0] });
+  assert.ok(!s.over);
+  assert.equal(s.hand, 1);
+  assert.deepEqual([0, 1, 2, 3, 4].map((k) => passShift(4, k)), [1, 3, 2, 0, 1]);
+  assert.deepEqual([0, 1, 2, 3].map((k) => passShift(3, k)), [1, 2, 0, 1]);
 });
 
 // ---- スコパ：カード番号 = マーク × 10 + (数 - 1)

@@ -6,7 +6,8 @@ import { gridOf } from "../../platform/kit/grid";
 
 /**
  * ヘックス：ひし形の六角形のマスに、順番に石を置く。
- * 席0 は右上と左下、席1 は左上と右下の、自分の色の辺どうしを石でつないだら勝ち。引き分けはない（画面ではひし形を縦に置く）
+ * 席0 は右上と左下、席1 は左上と右下の、自分の色の辺どうしを石でつないだら勝ち。引き分けはない（画面ではひし形を縦に置く）。
+ * 入れかえルール：後の人は1手目のかわりに、先の人の最初の石を自分の石にできる（辺の向きに合わせて、斜めの線で折り返した場所へ）
  */
 export const N = 7;
 const NB: [number, number][] = [[-1, 0], [-1, 1], [0, -1], [0, 1], [1, -1], [1, 0]];
@@ -19,8 +20,10 @@ export interface HexState extends DuoBase {
   winner: number | null;
   /** 勝ったときの、つないだ石 */
   path: number[];
+  /** 後の人が入れかえたか */
+  swapped: boolean;
 }
-export type HexAction = { type: "put"; at: number };
+export type HexAction = { type: "put"; at: number } | { type: "swap" };
 
 const { rc } = gridOf(N);
 export const neighbors = (i: number) => {
@@ -89,19 +92,27 @@ function pathOf(board: number[], seat: number): number[] {
 }
 
 function play(s: HexState, a: HexAction, seat: number): HexState {
+  if (a.type === "swap") {
+    // 先の人の石を、斜めの線で折り返した場所に、後の人の石として置きなおす
+    const first = s.last as number;
+    const [r, c] = rc(first);
+    const board = Array(N * N).fill(-1);
+    const at = c * N + r;
+    board[at] = seat;
+    return { ...s, board, turn: other(seat), moves: s.moves + 1, last: at, swapped: true };
+  }
   const board = [...s.board];
   board[a.at] = seat;
   const path = pathOf(board, seat);
   return { ...s, board, turn: other(seat), moves: s.moves + 1, last: a.at, winner: path.length ? seat : null, path };
 }
 
-/** 一番最初の石は、外側のまわりの1列（辺のマス）にしか置けない（先の人が有利になりすぎないように） */
-export const firstOk = (s: HexState, at: number) => {
-  if (s.moves > 0) return true;
-  const [r, c] = rc(at);
-  return r === 0 || c === 0 || r === N - 1 || c === N - 1;
-};
-export const movesOf = (s: HexState): HexAction[] => s.board.flatMap((p, at) => (p < 0 && firstOk(s, at) ? [{ type: "put" as const, at }] : []));
+/** 入れかえられるか（先の人が1つ目の石を置いた直後の、後の人の番だけ） */
+export const canSwap = (s: HexState) => s.moves === 1 && s.winner === null;
+export const movesOf = (s: HexState): HexAction[] => [
+  ...(canSwap(s) ? [{ type: "swap" as const }] : []),
+  ...s.board.flatMap((p, at) => (p < 0 ? [{ type: "put" as const, at }] : [])),
+];
 
 function evaluate(s: HexState, me: number): number {
   if (s.winner === me) return 10000 - s.moves;
@@ -116,17 +127,21 @@ export const rules = defineRules<HexState, HexAction, Record<string, never>>({
   category: "world",
   description: "六角形のマスに石を置いて、自分の色の辺どうしをつなげる。相手の道をふさぎながら、先につないだ人の勝ち",
   howToPlay: [
-    "自分の番に、空いているマスに石を1つおきます。先の人が有利になりすぎないように、一番最初の石だけは外側のマス（盤のふち）にしか置けません。",
+    "自分の番に、空いているマスに石を1つおきます。",
+    "入れかえルール：先の人が最初の石を置いたら、後の人は石を置くかわりに「入れかえる」を選べます。その石が後の人の石になり（自分の辺の向きに合わせた場所へ動きます）、次は先の人の番です。だから先の人は、強すぎず弱すぎない場所に最初の石を置きます。",
     "1人は右上と左下の辺、もう1人は左上と右下の辺の担当です（辺の色が自分の色）。",
     "自分の石をつなげて、担当の2つの辺の間に橋をかけたら勝ち。必ずどちらかが勝ちます（引き分けはありません）。",
     "隣あう六角形どうしがつながっています。相手の道をふさぐのも大事です。",
     DUO_HOWTO,
   ],
   defaultOptions: {},
-  createInitialState: (_o, _seed, _players, names) => ({ ...duoBase(names), board: Array(N * N).fill(-1), turn: 0, moves: 0, last: null, winner: null, path: [] }),
+  createInitialState: (_o, _seed, _players, names) => ({ ...duoBase(names), board: Array(N * N).fill(-1), turn: 0, moves: 0, last: null, winner: null, path: [], swapped: false }),
   ...turnRules((s) => s.winner !== null, (s, a, player) => {
+    if (a?.type === "swap") {
+      if (!canSwap(s)) return { ok: false, reason: "入れかえられるのは、最初の石が置かれた直後だけです" };
+      return { ok: true, state: play(s, { type: "swap" }, player) };
+    }
     if (a?.type !== "put" || !Number.isInteger(a.at) || !(s.board[a.at] < 0)) return { ok: false, reason: "そこには置けません" };
-    if (!firstOk(s, a.at)) return { ok: false, reason: "最初の石は、外側のマスにしか置けません" };
     return { ok: true, state: play(s, { type: "put", at: a.at }, player) };
   }),
   getResult: (s) => (s.winner === null ? null : { winner: s.winner, reason: `${labelOf(s.names, s.winner)}が辺と辺をつないだ` }),

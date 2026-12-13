@@ -6,12 +6,12 @@ import { gridOf } from "../../platform/kit/grid";
 
 /**
  * チェッカー：8×8の黒いマスだけを使う。コマは斜め前に1マス進む。相手のコマをとびこえて取る（取れるときは必ず取る）。
- * 続けてとびこえられるときは、同じこまで続ける。一番奥まで行ったコマは「キング」になり、後ろにも進める
+ * 続けてとびこえられるときは、同じこまで続ける。一番奥まで行ったコマは「キング」になり、後ろにも1マス進める。
+ * おたがい40手ずつ、取ることもキングでないコマを進めることもなかったら引き分け（40手ルール）
  */
 export const N = 8;
-export const MAX_MOVES = 160;
-/** この手数のあいだ、だれも取らなかったら終わり（残ったコマの多い人の勝ち） */
-export const QUIET_MOVES = 30;
+/** この手数（2人合わせて）のあいだ、取ることもキングでないコマを動かすこともなかったら引き分け */
+export const QUIET_MOVES = 80;
 
 /** コマ：席と、キングか */
 export type Piece = { seat: number; king: boolean } | null;
@@ -21,7 +21,7 @@ export interface CheckersState extends DuoBase {
   /** とびこえを続けているこま（なければ -1） */
   chain: number;
   moves: number;
-  /** 最後に取ってからの手数 */
+  /** 最後に取るか、キングでないコマを動かしてからの手数 */
   quiet: number;
   last: { from: number; to: number; jumped: number | null } | null;
   winner: number | null;
@@ -36,25 +36,9 @@ function dirsOf(p: NonNullable<Piece>): number[] {
   return p.king ? [-1, 1] : [forward(p.seat)];
 }
 
-/** キングの取る手：斜めにまっすぐ、空いたマスを進んで相手のコマ1つをとびこえ、そのむこうの空いたマスのどこかへ */
-function kingJumps(s: CheckersState, from: number, seat: number): CheckersAction[] {
-  const [r, c] = rc(from);
-  const list: CheckersAction[] = [];
-  for (const dr of [-1, 1])
-    for (const dc of [-1, 1]) {
-      let k = 1;
-      while (inside(r + dr * k, c + dc * k) && !s.board[at(r + dr * k, c + dc * k)]) k++;
-      const mid = inside(r + dr * k, c + dc * k) ? s.board[at(r + dr * k, c + dc * k)] : null;
-      if (!mid || mid.seat === seat) continue;
-      for (let j = k + 1; inside(r + dr * j, c + dc * j) && !s.board[at(r + dr * j, c + dc * j)]; j++) list.push({ type: "move", from, to: at(r + dr * j, c + dc * j) });
-    }
-  return list;
-}
-
 function jumpsFrom(s: CheckersState, from: number): CheckersAction[] {
   const p = s.board[from];
   if (!p) return [];
-  if (p.king) return kingJumps(s, from, p.seat);
   const [r, c] = rc(from);
   const list: CheckersAction[] = [];
   for (const dr of dirsOf(p))
@@ -76,10 +60,7 @@ function stepsFrom(s: CheckersState, from: number): CheckersAction[] {
   const [r, c] = rc(from);
   const list: CheckersAction[] = [];
   for (const dr of dirsOf(p))
-    for (const dc of [-1, 1])
-      // キングは斜めにまっすぐ何マスでも
-      for (let k = 1; k <= (p.king ? N : 1) && inside(r + dr * k, c + dc * k) && !s.board[at(r + dr * k, c + dc * k)]; k++)
-        list.push({ type: "move", from, to: at(r + dr * k, c + dc * k) });
+    for (const dc of [-1, 1]) if (inside(r + dr, c + dc) && !s.board[at(r + dr, c + dc)]) list.push({ type: "move", from, to: at(r + dr, c + dc) });
   return list;
 }
 
@@ -116,17 +97,14 @@ function play(s: CheckersState, a: CheckersAction, seat: number): CheckersState 
   board[a.from] = null;
   const crowned = !p.king && tr === (seat === 0 ? 0 : N - 1);
   board[a.to] = { seat, king: p.king || crowned };
-  let next: CheckersState = { ...s, board, chain: -1, moves: s.moves + 1, quiet: jump ? 0 : s.quiet + 1, last: { from: a.from, to: a.to, jumped } };
+  let next: CheckersState = { ...s, board, chain: -1, moves: s.moves + 1, quiet: jump || !p.king ? 0 : s.quiet + 1, last: { from: a.from, to: a.to, jumped } };
   // 続けてとびこえられるなら、番はそのまま（キングになったところで止まる）
   if (jump && !crowned && jumpsFrom(next, a.to).length > 0) return { ...next, chain: a.to };
   next = { ...next, turn: other(seat) };
   const foe = other(seat);
   let winner: number | null = null;
   if (movesOf(next, foe).length === 0) winner = seat;
-  else if (next.moves >= MAX_MOVES || next.quiet >= QUIET_MOVES) {
-    const v = score(next, 0) - score(next, 1);
-    winner = v === 0 ? -1 : v > 0 ? 0 : 1;
-  }
+  else if (next.quiet >= QUIET_MOVES) winner = -1;
   return { ...next, winner };
 }
 
@@ -159,8 +137,8 @@ export const rules = defineRules<CheckersState, CheckersAction, Record<string, n
     "コマは黒いマスだけを、斜め前に1マスずつ進みます。",
     "斜めの隣に相手のコマがいて、そのむこうが空いていたら、とびこえて取れます。取れるときは、必ず取ります。",
     "取ったあと、同じこまでまた取れるときは、続けてとびこえます。",
-    "一番奥の列まで行ったコマは「キング」（★）になります。キングは斜めにまっすぐ何マスでも進めて、後ろにも進めます。離れた相手のコマも、間が空いていればとびこえて取れます（とびこえた先は、空いているマスならどこでも）。",
-    `相手のコマを全部取るか、動けなくした人の勝ち。おたがい${QUIET_MOVES}手（1人${QUIET_MOVES / 2}手ずつ）取らなかったら、そこで終わり。残ったコマ（キングは2個分）の多い人の勝ちです（${MAX_MOVES}手でも終わり）。`,
+    "一番奥の列まで行ったコマは「キング」（★）になります。キングは斜め後ろにも1マス進めて、後ろ向きにも取れます。",
+    `相手のコマを全部取るか、動けなくした人の勝ち。おたがい${QUIET_MOVES / 2}手ずつ、だれも取らず、キングでないコマも動かさなかったら引き分けです。`,
     DUO_HOWTO,
   ],
   defaultOptions: {},
@@ -191,8 +169,8 @@ export const rules = defineRules<CheckersState, CheckersAction, Record<string, n
     s.winner === null
       ? null
       : s.winner === -1
-        ? { winner: null, reason: s.quiet >= QUIET_MOVES ? `${QUIET_MOVES}手取り合いがなく、コマの数が同じ` : `${MAX_MOVES}手で、コマの数が同じ` }
-        : { winner: s.winner, reason: s.quiet >= QUIET_MOVES ? `${QUIET_MOVES}手取り合いがなく、残ったコマが多い` : s.moves >= MAX_MOVES ? "残ったコマが多い" : countOf(s, other(s.winner)) === 0 ? `${labelOf(s.names, s.winner)}がコマを全部取った` : "相手が動けなくなった" },
+        ? { winner: null, reason: `おたがい${QUIET_MOVES / 2}手、取り合いもキングでないコマの動きもなかった` }
+        : { winner: s.winner, reason: countOf(s, other(s.winner)) === 0 ? `${labelOf(s.names, s.winner)}がコマを全部取った` : "相手が動けなくなった" },
   cpuAction: (s, p, seed, level) =>
     levelSearch(s, p, level, seed, {
       moves: (st) => movesOf(st, st.turn),

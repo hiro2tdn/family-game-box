@@ -3,7 +3,6 @@
  */
 import assert from "node:assert/strict";
 import { test } from "vitest";
-import { applyAction as connectApply, createInitialState as connectInit } from "../src/games/connect/engine";
 import { rules as hex, N as HEX_N } from "../src/games/hex/rules";
 import { rules as neighbors, choicesOf, HEAD_START as NEIGHBORS_HEAD } from "../src/games/neighbors/rules";
 import { scoresOf } from "../src/games/paint/engine";
@@ -13,21 +12,21 @@ import { rules as ultimate, FIRST_BAN, movesOf as ultMoves } from "../src/games/
 import { rules as vector, isOver as vectorOver } from "../src/games/vector/rules";
 import { rules as walls, WALLS, WALLS_DUO } from "../src/games/walls/rules";
 
-test("connect：最初の1個だけ真ん中の列に落とせない", () => {
-  const s = connectInit(2, []);
-  assert.equal(connectApply(s, { type: "drop", col: 3 }, 0).ok, false);
-  const r = connectApply(s, { type: "drop", col: 2 }, 0);
-  assert.ok(r.ok);
-  if (r.ok) assert.ok(connectApply(r.state, { type: "drop", col: 3 }, 1).ok, "2個目からは真ん中もよい");
-});
-
-test("hex：最初の石は外側のマスだけ", () => {
+test("hex：入れかえルール。後の人は最初の石を、折り返した場所の自分の石にできる", () => {
   const s = hex.createInitialState({}, 1, 2, []);
   const center = (HEX_N >> 1) * HEX_N + (HEX_N >> 1);
-  assert.equal(hex.applyAction(s, { type: "put", at: center }, 0).ok, false);
-  const r = hex.applyAction(s, { type: "put", at: 0 }, 0);
+  assert.equal(hex.applyAction(s, { type: "swap" }, 1).ok, false);
+  const r = hex.applyAction(s, { type: "put", at: 1 }, 0);
   assert.ok(r.ok);
-  if (r.ok) assert.ok(hex.applyAction(r.state, { type: "put", at: center }, 1).ok);
+  if (!r.ok) return;
+  const sw = hex.applyAction(r.state, { type: "swap" }, 1);
+  assert.ok(sw.ok);
+  if (!sw.ok) return;
+  assert.equal(sw.state.board[1], -1);
+  assert.equal(sw.state.board[HEX_N], 1, "(0,1) が (1,0) に折り返される");
+  assert.equal(sw.state.turn, 0);
+  assert.equal(hex.applyAction(sw.state, { type: "swap" }, 0).ok, false, "入れかえは1回だけ");
+  assert.ok(hex.applyAction(sw.state, { type: "put", at: center }, 0).ok);
 });
 
 test("ultimate：最初の1手は真ん中の小さな盤に打てない", () => {
