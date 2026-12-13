@@ -13,8 +13,16 @@ test("種類の中はゲーム一覧の順で、遊ばれた回数は出ず、�
   await expect(categoryTab(page, "定番")).toHaveAttribute("aria-pressed", "true");
   await expect(gameTiles(page).nth(0)).toContainText("リバーシ");
   await expect(gameTiles(page).nth(1)).toContainText("チェス");
-  await categoryTab(page, "2人で対戦").click();
+  // 上の列はグループ（定番・世界の遊び・オリジナル）。オリジナルの中だけ、下の列で種類を選ぶ
+  await expect(page.locator(".group-tab")).toHaveText(["定番", "世界の遊び", "オリジナル"]);
+  await expect(page.locator(".cat-tabs")).toHaveCount(0);
+  await categoryTab(page, "世界の遊び").click();
+  await expect(gameTiles(page).nth(0)).toContainText("ナインメンズモリス");
+  await categoryTab(page, "オリジナル").click();
+  await expect(categoryTab(page, "2人で対戦")).toHaveAttribute("aria-pressed", "true");
   await expect(gameTiles(page).nth(0)).toContainText("いぬねこ将棋");
+  await categoryTab(page, "カード").click();
+  await expect(categoryTab(page, "オリジナル")).toHaveAttribute("aria-pressed", "true");
   await categoryTab(page, "定番").click();
   await expect(page.locator(".game-tile-plays")).toHaveCount(0);
   await gameTiles(page).filter({ hasText: "リバーシ" }).click();

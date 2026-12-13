@@ -87,7 +87,7 @@ export const rules = defineRules<WolfState, WolfAction, Record<string, never>>({
   id: "wolf",
   name: "おおかみとひつじ",
   ...duoRules(),
-  category: "classic",
+  category: "world",
   playerNames: ["ひつじ", "おおかみ"],
   description: "4匹のひつじと、1匹のおおかみ。ひつじはおおかみをかこんで動けなくしたら勝ち、おおかみはすりぬけたら勝ち",
   howToPlay: [

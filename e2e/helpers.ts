@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { CATEGORIES, GROUPS } from "../src/platform/types";
 
 /** 見出し（legend）がちょうど name の、選ぶボタンの列 */
 export const choiceGroup = (page: Page, name: string) =>
@@ -9,9 +10,17 @@ export const startButton = (page: Page) => page.getByRole("button", { name: "始
 /** 2人以上のときの、ゲームのページの「準備OK」（みんなが押すと始まる） */
 export const readyButton = (page: Page) => page.locator(".play-menu").getByRole("button", { name: /準備OK|待っています/ });
 
-/** ゲーム選択の、ゲームの種類のタブ */
+/** ゲーム選択の、ゲームのグループ（定番・世界の遊び・オリジナル）か種類（オリジナルの中）のタブ */
 export const categoryTab = (page: Page, name: string) =>
   page.getByRole("group", { name: "ゲームの種類", exact: true }).getByRole("button", { name, exact: true });
+
+/** ゲーム選択で、その種類のゲームの一覧を開く（オリジナルの中の種類なら、先に「オリジナル」を押す） */
+export async function openCategory(page: Page, category: (typeof CATEGORIES)[number]) {
+  const group = GROUPS.find((g) => g.id === category.group)!;
+  await categoryTab(page, group.name).click();
+  if (CATEGORIES.filter((c) => c.group === group.id).length > 1) await categoryTab(page, category.name).click();
+  await expect(categoryTab(page, category.name)).toHaveAttribute("aria-pressed", "true");
+}
 
 /** ゲーム選択の、ゲームの一覧のボタン */
 export const gameTiles = (page: Page) => page.getByRole("group", { name: "ゲーム", exact: true }).getByRole("button");

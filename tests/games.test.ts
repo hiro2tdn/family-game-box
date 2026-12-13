@@ -64,11 +64,12 @@ for (const id of ids) {
       throw new Error(`説明文に人数や CPU のことが書いてある：${g.description}`);
   });
   test(`${id}: CPU が入るのは2人用のゲームだけ。ほかのゲームは部屋にいる人だけで遊ぶ（2人で成り立たないゲームは3人から）`, () => {
-    // 「2人で対戦」は全部2人用。2人用のゲーム（CPU が入る）は「2人で対戦」か「定番」にある
+    // 「2人で対戦」は全部2人用。2人用のゲーム（CPU が入る）は「2人で対戦」か「定番」か「世界の遊び」にある
     if (g.category === "duo" && g.seats !== 2) throw new Error("2人用のゲームは seats: 2");
     if (g.seats !== undefined) {
       if (g.seats !== 2) throw new Error("CPU の入る席（seats）があるのは2人用のゲームだけ（seats: 2）");
-      if (g.category !== "duo" && g.category !== "classic") throw new Error(`2人用のゲームの種類が「2人で対戦」でも「定番」でもない：${g.category}`);
+      if (g.category !== "duo" && g.category !== "classic" && g.category !== "world")
+        throw new Error(`2人用のゲームの種類が「2人で対戦」「定番」「世界の遊び」のどれでもない：${g.category}`);
     } else if (g.minPlayers < 2) {
       throw new Error(`一人では遊べないので minPlayers は2以上：${g.minPlayers}`);
     }

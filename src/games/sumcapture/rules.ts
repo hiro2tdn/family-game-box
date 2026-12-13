@@ -106,7 +106,7 @@ function deal(s: Omit<SumState, "pile" | "hands" | "table" | "turn">): SumState 
 export const rules = defineRules<SumState, SumAction, Record<string, never>>({
   id: "sumcapture",
   name: "スコパ",
-  category: "classic",
+  category: "world",
   description: "手札を1枚出して、場の同じ数か、たして同じ数になるカードを取る。場を空にしたらスコパ。11点を先に取った人の勝ち",
   howToPlay: [
     `カードは4マーク × 1〜${RANKS} の40枚。場に4枚並べ、1人${HAND}枚ずつ配ります。手札がなくなったら、山がなくなるまで${HAND}枚ずつ配ります。`,

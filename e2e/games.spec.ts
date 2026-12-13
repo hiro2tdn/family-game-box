@@ -8,13 +8,13 @@
  */
 import { expect, test } from "@playwright/test";
 import { CATEGORIES } from "../src/platform/types";
-import { backToList, backToSelect, categoryTab, collectErrors, enterRoom, expectFitsWidth, gameTiles, openSelectedGame, startButton } from "./helpers";
+import { backToList, backToSelect, openCategory, collectErrors, enterRoom, expectFitsWidth, gameTiles, openSelectedGame, startButton } from "./helpers";
 
 for (const category of CATEGORIES) {
   test(`${category.name}のゲームを、一人で始められる`, async ({ page }) => {
     const errors = collectErrors(page);
     await enterRoom(page);
-    await categoryTab(page, category.name).click();
+    await openCategory(page, category);
     await expectFitsWidth(page, `${category.name}のゲームの一覧`);
     const games = gameTiles(page);
     const count = await games.count();
