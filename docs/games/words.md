@@ -75,6 +75,6 @@ Everyone draws one picture together and looks for the "fake" who doesn't know th
 - Each round has a word (from 60 drawable words in `src/games/drawquiz/rules.ts`, order seeded) and 6 choices (the word and 5 others, seeded). Only the drawer sees the word
 - The drawer draws on a square paper; each finished line is an action (`{ type: "stroke", points }`, up to 60 lines). The line being drawn is shown to the others live via `useGhosts`
 - The others pick one of the 6 choices (`{ type: "answer", choice, ms }`); `ms` is measured on each phone from the round's start there, so network delay doesn't matter. A wrong pick ends your answering for the round; after 60 s an empty answer is sent for you
-- When everyone has answered: correct answers by speed get 3, 2, 1 points; the drawer gets 1 point per correct answer. The word and who got it are shown for 3.2 s, then the next round starts
+- When everyone has answered: correct answers by speed get 3, 2, 1 points; the drawer gets 1 point per correct answer. The word, the finished picture and who got it are shown for 3.2 s, then the next round starts
 - Most points wins
 - Auto-player (tests only): the drawer draws short lines; guessers are right about 60% of the time

@@ -33,7 +33,7 @@ export interface QuizState extends PartyBase {
   /** 席ごとの答え（まだなら undefined、時間切れ null） */
   answers: ({ choice: number; ms: number } | null | undefined)[];
   scores: number[];
-  last: { round: number; drawer: number; word: string; got: number[]; points: number[] } | null;
+  last: { round: number; drawer: number; word: string; got: number[]; points: number[]; strokes: Stroke[] } | null;
 }
 export type QuizAction = { type: "stroke"; points: number[] } | { type: "answer"; choice: number | null; ms: number };
 
@@ -70,7 +70,7 @@ function finishRound(s: QuizState): QuizState {
     strokes: [],
     answers: Array(s.players).fill(undefined),
     scores: s.scores.map((v, i) => v + points[i]),
-    last: { round: s.round, drawer: drawerOf(s), word: q.word, got: right.map((r) => r.seat), points },
+    last: { round: s.round, drawer: drawerOf(s), word: q.word, got: right.map((r) => r.seat), points, strokes: s.strokes },
   };
 }
 

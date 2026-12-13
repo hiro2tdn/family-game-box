@@ -112,7 +112,8 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
             ? "当たり！"
             : "はずれ…"
         : " ";
-  const shownStrokes = revealing ? [] : s.strokes;
+  const shownStrokes = revealing && s.last ? s.last.strokes : s.strokes;
+  const strokeSeat = revealing && s.last ? s.last.drawer : drawer;
 
   return (
     <GameFrame
@@ -148,7 +149,7 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
         aria-label="絵"
       >
         {shownStrokes.map((p, k) => (
-          <path key={k} className={`dq-line-path seat-c${drawer}`} d={toPath(p)} />
+          <path key={k} className={`dq-line-path seat-c${strokeSeat}`} d={toPath(p)} />
         ))}
         {pending && <path className={`dq-line-path seat-c${drawer}`} d={toPath(pending)} />}
         {ghostPts && <path className={`dq-line-path is-ghost seat-c${drawer}`} d={toPath(ghostPts)} />}
