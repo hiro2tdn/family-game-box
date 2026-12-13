@@ -67,6 +67,11 @@ A new 2-player game uses the same form (`rules.ts` + `Board`) with `...duoRules(
 
 Common rules: rules must be deterministic (randomness from the seed). CPU joins only 2-player games (`cpuAction(state, player, seed, level)`, strength 0 weak / 1 normal / 2 strong, chosen in game select). Other games are played only by the people in the room (2–4; 3–4 if the game doesn't work with 2); their `cpuAction` is used only by tests (and by the `vite build --mode e2e` build of the screen tests, which lets one browser fill seats with CPUs). Don't make similar games. The game count is kept at 100 (to add one, replace a similar or boring one). A game whose turn-order balance can't be fixed is removed and replaced by a new game, keeping 100. Screens fit a portrait phone (375px). Parts never change size during play (placing a piece or a text/number change must not resize cells, cards, buttons or panels: reserve space, hide instead of remove, fixed widths)
 
+# Claude Code setup
+
+- Skills in `.claude/skills/`: `/add-game` (add or replace a game, all steps) and `/ship` (checks → PR → wait for every check → preview → merge, with the `gh api` commands)
+- `.claude/settings.json` allows the test, lint, type check, e2e and read-only git commands without asking
+
 # Checking tips
 
 - `npm run dev` (Vite) doesn't serve `/api/*`, so check online play on the preview URL

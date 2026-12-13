@@ -1,0 +1,50 @@
+---
+name: add-game
+description: Add a new game to Family Game Box, or replace an existing one (the game count stays at 100). Use when asked to make, add or swap in a game.
+---
+
+# Add a game
+
+Follow every step; the details live in `CLAUDE.md` ("Adding a game") and `docs/spec/module.md` 2.1.1–2.1.2.
+
+## 0. Before writing code
+
+- Read `docs/games/README.md` (game list, "Code conventions by category") and the category spec the game will join (`docs/games/<category>.md`).
+- Check it is not similar to an existing game. The count is kept at 100: decide which similar or boring game it replaces, and tell the user which one before removing it.
+- Decide the seat count (2-player duo game with CPU, or 2–4 / 3–4 party game without CPU) and the play style:
+  - take turns (`turnRules`) → `defineGame({ ...rules, Board })`, `Board` built with `GameFrame` / `turnFrame`
+  - everyone picks at once (`roundsRules`) → `roundsGame(rules, { label })`
+  - everyone takes a challenge at once (`challengeRules`) → `challengeGame(rules, Play)`
+- Pick one of the shared start styles (`docs/spec/module.md` 2.1.2). Never build a game's own start, result screen, stamps or "Play again".
+
+## 1. Rules — `src/games/<id>/rules.ts`
+
+- `export const rules = { ...partyRules() /* or ...duoRules() */, category, ... }`. No React or CSS imports.
+- Deterministic: all randomness from the seed (`src/platform/random.ts`). Actions never mutate the old state.
+- `cpuAction(state, player, seed, level)`: duo games use `levelSearch` (3 strengths); party games need one too (used by tests and the e2e build).
+- Use the kit (`src/platform/kit/`) instead of writing your own turn order, grid, cards or ranking (`rankResult`).
+
+## 2. Screen — `src/games/<id>/index.ts(x)`, `Board.tsx` / `Play.tsx`, `style.css`
+
+- Use the shared UI (`src/platform/ui/`: `GameFrame`, `GridBoard`, `PlayerChips`/`MyBar`, `kit.css`, `PlayingCard`, `Die`, `PICTURES`).
+- Seat colors only through `--seat0`–`--seat5`.
+- Pictures: original SVG only (no emoji) in `src/games/<id>/art/`, gathered in `art.ts`. Navy `#26324f` outlines; any dog/cat is a family character from `src/characters/`; on screen only いぬ／ねこ.
+- Fits a 375px portrait phone. Parts never change size during play (reserve space, hide instead of remove, fixed widths).
+- On-screen text: Japanese with normal kanji (see CLAUDE.md), and the shared words: ゲーム, 降参, 画面を見る, 操作, 状態／並び.
+
+## 3. Register
+
+- Add one line to `GAMES` in `src/platform/registry.ts` (and remove the replaced game's line, folder, tests and docs).
+
+## 4. Docs
+
+- Add a `## <Name> {#<id>}`-style section to `docs/games/<category>.md` like the others there.
+- Add the row to the table and the id to the category list in `docs/games/README.md`.
+
+## 5. Check
+
+- `npm test` (`tests/games.test.ts` plays it to the end automatically; add a dedicated test in `tests/` for subtle mechanics).
+- `npm run lint`, `npm run typecheck`.
+- `npm run e2e`. e2e tests are grouped by category (the on-screen category name, e.g. カード), so to try only the new game's category first: `npx vite build --mode e2e && npx playwright test --grep "<category name>のゲーム"`. Run the full `npm run e2e` before the PR.
+
+Then finish with the `ship` skill.
