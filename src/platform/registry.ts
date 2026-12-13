@@ -62,14 +62,14 @@ import { slide } from "../games/slide";
 import { rhythm } from "../games/rhythm";
 import { kingyo } from "../games/kingyo";
 import { balance } from "../games/balance";
-import { draft } from "../games/draft";
+import { babanuki } from "../games/babanuki";
 import { stock } from "../games/stock";
 import { silent } from "../games/silent";
 import { trio } from "../games/trio";
-import { auction } from "../games/auction";
+import { blackjack } from "../games/blackjack";
 import { chain } from "../games/chain";
 import { corners } from "../games/corners";
-import { colors } from "../games/colors";
+import { pageone } from "../games/pageone";
 import { amida } from "../games/amida";
 import { bowling } from "../games/bowling";
 import { robot } from "../games/robot";
@@ -86,7 +86,7 @@ import { wolf } from "../games/wolf";
 import { ultimate } from "../games/ultimate";
 import { flags } from "../games/flags";
 import { fakeartist } from "../games/fakeartist";
-import { kuzushi } from "../games/kuzushi";
+import { chinchiro } from "../games/chinchiro";
 import { usodice } from "../games/usodice";
 import { dicegrid } from "../games/dicegrid";
 import { cakecut } from "../games/cakecut";
@@ -104,7 +104,7 @@ import { CATEGORIES, type AnyGameModule, type GameCategory } from "./types";
 const ALL: AnyGameModule[] = [
   // 定番（昔からある遊びを、ふつうの名前とルールのまま。ゲーム選択の一番左。最初に開くのもここ）
   reversi, chess, checkers, hasami, mill, jungle, hex, wolf, nim, mancala,
-  boxes, connect, yacht, usodice, slide, climb, cheat, sevens, rummy, tricks, sumcapture, gofish, cardgolf, yubisuma, daruma, fukuwarai,
+  boxes, connect, yacht, usodice, slide, climb, cheat, sevens, rummy, tricks, sumcapture, gofish, babanuki, pageone, blackjack, chinchiro, cardgolf, yubisuma, daruma, fukuwarai,
   // 2人で対戦するゲーム
   inuneko, kabuse, ultimate, flags, whoisit,
   // 2〜4人で遊ぶゲーム（種類ごとに分けて出る）
@@ -115,11 +115,11 @@ const ALL: AnyGameModule[] = [
   quarto, ice, artillery, vector, domino,
   trust, bingo, code, anagram, wordsearch, hangman,
   tower, rhythm, kingyo, balance, trio,
-  draft, stock, silent, auction,
-  chain, corners, colors, amida,
+  stock, silent,
+  chain, corners, amida,
   bowling, robot, garden,
   fakeartist, wordwolf,
-  kuzushi, dicegrid, cakecut, thief, shiritori,
+  dicegrid, cakecut, thief, shiritori,
   // スマホならではの操作（傾ける・何本もの指）
   juice, carry, angle, iraira, twister, safe,
 ];
