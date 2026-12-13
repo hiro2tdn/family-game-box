@@ -1,55 +1,119 @@
-import { challengeRules } from "../../platform/kit/challenge";
-import { randInt } from "../../platform/kit/cpu";
+import { labelOf, partyBase, partyRules, PARTY_HOWTO, type PartyBase } from "../../platform/kit/party";
 import { seededRandom } from "../../platform/random";
+import { rankResult } from "../../platform/ranking";
+import { defineRules } from "../../platform/types";
 
 /**
- * だるまさんがころんだ：スマホを前に傾けている（奥の端を下げている）間だけ進む。深く傾けるほど速い。
- * 傾きは、始めたときの持ち方からの差で見る（どんな角度で持っていてもよい）。
- * おにがふりむいている間は、スマホをぴたっと止める：ふりむいて GRACE 秒たったときに前へ傾けたままか、
- * そこから STILL_DEG 度より動いたら、スタートへ戻される。20秒でゴールまで（100）。ゴールしたら、残り時間×5 がボーナス
+ * だるまさんがころんだ：1人がおに、ほかの人は下から近づく。おには交代（全員が1回ずつ）。
+ * - 近づく人：「進む」を押している間だけ進む（画面が少しずつ step を送る）
+ * - おに：「だるまさんがころんだ！」を押すとふりむきはじめ（turning）、少しして見る（look）。見ている間に届いた step の人は
+ *   動いたので見つかり、スタートに戻る（おにに1点）。おには「前を向く」で後ろを向く（away）
+ * - おにに一番に届いた人に GOAL_POINTS 点。そこでその回はおしまい
+ * ふりむきはじめから見るまでの少しの間（turning）は、まだ進んでも見つからない（通信の遅れの分の猶予）
  */
-export const TIME = 20;
 export const GOAL = 100;
-export const SPEED = 14;
-/** おにが後ろを向いている時間と、ふりむいている時間を交互に（シードで決まる） */
-export function scheduleOf(seed: number): { from: number; to: number }[] {
-  const rand = seededRandom(seed);
-  const looks: { from: number; to: number }[] = [];
-  let t = 1.5 + rand() * 2;
-  while (t < TIME) {
-    const len = 1.1 + rand() * 1.2;
-    looks.push({ from: t, to: t + len });
-    t += len + 0.9 + rand() * 2.6;
-  }
-  return looks;
-}
-/** ふりむく少し前に「ころんだ」の合図が出る */
-export const WARN = 0.55;
-/** 前へこれだけ（度）傾けると歩き出し、FULL_DEG で一番速い */
-export const WALK_DEG = 5;
-export const FULL_DEG = 20;
-/** ふりむいてから止まるまでの猶予（秒）と、そのあと動いてよい傾きの幅（度） */
-export const GRACE = 0.3;
-export const STILL_DEG = 4;
+/** 1回の step で進める一番多い量 */
+export const STEP_MAX = 5;
+/** 届いた人の点 */
+export const GOAL_POINTS = 3;
+/** ふりむきはじめてから、見るまで（ミリ秒。おにの画面が look を送る） */
+export const TURNING_MS = 600;
+/** 見ている時間の上限（ミリ秒。過ぎたら、おにの画面が前を向く） */
+export const LOOK_MAX_MS = 3000;
+/** 前を向いてから、次にふりむけるまで（ミリ秒） */
+export const AWAY_MIN_MS = 1200;
 
-/** 前への傾き（度。始めの持ち方から奥の端が下がった分）から、進む速さ（0〜1） */
-export function walkOf(lean: number): number {
-  return Math.max(0, Math.min(1, (lean - WALK_DEG) / (FULL_DEG - WALK_DEG)));
+export type Face = "away" | "turning" | "look";
+export interface DarumaState extends PartyBase {
+  /** 今の回（0 から）。おには round の席 */
+  round: number;
+  face: Face;
+  /** 席ごとの進んだところ（おにの席は使わない） */
+  pos: number[];
+  points: number[];
+  /** 今見ている間に見つかった席（同じ人は1回だけ数える） */
+  caught: number[];
+  /** 直前のできごと */
+  last: { kind: "caught" | "goal"; seat: number } | null;
 }
-export const rules = challengeRules({
+export type DarumaAction = { type: "step"; to: number } | { type: "stay" } | { type: "turn" } | { type: "look" } | { type: "back" };
+
+export const roundCount = (players: number) => players;
+export const isOver = (s: DarumaState) => s.round >= roundCount(s.players);
+export const oniOf = (s: DarumaState) => s.round % s.players;
+
+export const rules = defineRules<DarumaState, DarumaAction, Record<string, never>>({
   id: "daruma",
   name: "だるまさんがころんだ",
-  description: "スマホを前に傾けて進み、おにがふりむいたらぴたっと止まる。動いたらスタートへ。早くゴールした人の勝ち",
+  description: "1人がおに。ほかの人はおにが後ろを向いている間に近づき、ふりむいたらぴたっと止まる。おには交代",
   category: "classic",
   howToPlay: [
-    "スマホを持って、奥の端を下げる（前に傾ける）と進みます。深く傾けるほど速いよ。始めたときの持ち方がまっすぐです。",
-    "おにがふりむいている間（目が見えている間）は、スマホをまっすぐに戻して、ぴたっと止めてね。前に傾けたままだったり、少しでも動いたりしたら、スタートに戻されます。「…ころんだ！」が出たら、すぐ戻そう。",
-    `${TIME}秒で進んだところが点。ゴールしたら、残り時間のボーナスがつきます。`,
-    "傾きセンサーが使えないときは、画面を指で上に引っぱると前に傾けたことになります。",
+    "1人がおにで、ほかの人は下から近づきます。おには1回ずつ交代します。",
+    "近づく人：「進む」を押している間だけ進みます。「ころんだ！」が出たら、すぐ指をはなしてね。おにが見ているときに進んだら、見つかってスタートに戻ります。",
+    "おに：好きなときに「だるまさんがころんだ！」を押すと、ふりむきます。見つけた人の数だけ点。「前を向く」でまた後ろを向きます。",
+    `一番におにに届いた人に${GOAL_POINTS}点。そこでその回はおしまい。全員がおにをやって、点が多い人の勝ち。`,
+    PARTY_HOWTO,
   ],
-  rounds: 2,
-  min: 0,
-  max: GOAL + TIME * 5,
-  unit: "点",
-  cpuScore: (rand) => randInt(rand, 55, 125),
+  ...partyRules(),
+  defaultOptions: {},
+  createInitialState: (_o, _seed, players, names) => {
+    const base = partyBase(players, names);
+    return { ...base, round: 0, face: "away", pos: Array(base.players).fill(0), points: Array(base.players).fill(0), caught: [], last: null };
+  },
+  applyAction: (s, a, player) => {
+    if (isOver(s)) return { ok: false, reason: "ゲームはもう終わっています" };
+    const oni = oniOf(s);
+    if (a?.type === "stay") return { ok: true, state: s };
+    if (player === oni) {
+      if (a?.type === "turn" && s.face === "away") return { ok: true, state: { ...s, face: "turning", last: null } };
+      if (a?.type === "look" && s.face === "turning") return { ok: true, state: { ...s, face: "look" } };
+      if (a?.type === "back" && s.face === "look") return { ok: true, state: { ...s, face: "away", caught: [] } };
+      return { ok: false, reason: "その操作はできません" };
+    }
+    if (a?.type !== "step" || typeof a.to !== "number" || !Number.isFinite(a.to)) return { ok: false, reason: "その操作はできません" };
+    if (s.face === "look") {
+      // 見ているときに動いた：見つかってスタートへ。おにに1点（同じ見ている間は1回だけ）
+      if (s.caught.includes(player)) return { ok: true, state: s };
+      return {
+        ok: true,
+        state: {
+          ...s,
+          pos: s.pos.map((p, i) => (i === player ? 0 : p)),
+          points: s.points.map((v, i) => (i === oni ? v + 1 : v)),
+          caught: [...s.caught, player],
+          last: { kind: "caught", seat: player },
+        },
+      };
+    }
+    const to = Math.max(s.pos[player], Math.min(GOAL, s.pos[player] + STEP_MAX, Math.round(a.to * 10) / 10));
+    if (to < GOAL) return { ok: true, state: { ...s, pos: s.pos.map((p, i) => (i === player ? to : p)) } };
+    // 届いた：点をもらって、次の回へ（次の人がおに）
+    return {
+      ok: true,
+      state: {
+        ...s,
+        round: s.round + 1,
+        face: "away",
+        pos: Array(s.players).fill(0),
+        caught: [],
+        points: s.points.map((v, i) => (i === player ? v + GOAL_POINTS : v)),
+        last: { kind: "goal", seat: player },
+      },
+    };
+  },
+  getTurn: () => -1,
+  getActors: (s) => (isOver(s) ? [] : Array.from({ length: s.players }, (_, i) => i)),
+  quietAction: (a) => a?.type === "step" || a?.type === "stay",
+  getResult: (s) => (isOver(s) ? rankResult(s.points, (i) => labelOf(s.names, i), "点", "点の合計") : null),
+  // CPU（テスト用）：おには、ときどきふりむく。近づく人は、見られていないときに進む
+  cpuAction: (s, p, seed) => {
+    const rand = seededRandom(seed);
+    if (p === oniOf(s)) {
+      if (s.face === "away") return rand() < 0.2 ? { type: "turn" } : { type: "stay" };
+      if (s.face === "turning") return { type: "look" };
+      return rand() < 0.5 ? { type: "back" } : { type: "stay" };
+    }
+    if (s.face === "look") return rand() < 0.1 ? { type: "step", to: s.pos[p] + 1 } : { type: "stay" };
+    return { type: "step", to: s.pos[p] + STEP_MAX };
+  },
 });

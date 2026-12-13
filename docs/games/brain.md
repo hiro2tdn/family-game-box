@@ -29,9 +29,10 @@ ranked by the total over a fixed number of rounds. Played only by the people in 
 <a id="simon"></a>
 ## Remember the Order (`simon`)
 
-- 4 colored buttons light up in sequence. Afterwards, press them in the same order. Success adds one more (starts at 1)
-- On a mistake, the length completed so far is the score. Highest total over 2 rounds wins (max 30)
-- Auto-player (tests only): 4–9 per round
+- Turn-based (`turnRules`), 2–4 players. Everyone builds one shared sequence of 4 colored buttons
+- On your turn press the whole sequence so far, then add one button of your choice. Others see each press light up live (`useGhosts`), and the added color is announced
+- A wrong press or running out of time (6 s + 1.2 s per item) is a miss; the sequence stays and goes on to the next player. 2 misses and you are out. The last one left wins (if it reaches 30, everyone left wins)
+- Auto-player (tests only): more likely to slip as the sequence grows (less for stronger)
 
 <a id="shell"></a>
 ## Which Card? (`shell`)

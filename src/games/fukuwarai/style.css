@@ -1,0 +1,9 @@
+/* ---- 福笑い ---- */
+.fw-board { display: block; height: 44cqh; max-width: 88cqw; aspect-ratio: 100 / 120; touch-action: none; background: #fff8ec; border-radius: 16px; border: 2px dashed #d8d2bd; }
+.fw-board.is-blind { background: #3b3f52; border-color: #26324f; }
+.fw-hints { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; width: min(92cqw, 330px); }
+.fw-hints .kit-btn { min-width: 0; padding: 10px 0; font-size: 1rem; }
+.fw-call { font-size: 1.5rem; color: var(--alert); min-height: 1.3em; }
+.fw-call.is-pop { animation: fw-pop 0.35s cubic-bezier(0.3, 1.6, 0.6, 1) both; }
+@keyframes fw-pop { from { transform: scale(0.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.fw-ctl { display: grid; justify-items: center; gap: 6px; min-height: 52px; }
