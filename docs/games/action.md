@@ -112,7 +112,7 @@ ranked by the total over a fixed number of rounds. Played only by the people in 
 ## Juice Pour (`juice`)
 
 - The "surface tension" game. 2–4 players pour at the same time, each into their own empty cup (the same cup for everyone: rim = 200 mL)
-- Hold the phone level and lower its right side to pour from the pitcher (nothing below 6°, full at 30°: 50 mL per second). Then press "Done" (おしまい): the flow lags 0.3 s behind the tilt, so juice already flowing keeps pouring in until it stops. After 20 s "Done" is pressed for you. Starts with the shared 3, 2, 1
+- Hold the phone level and lower its right side to pour from the pitcher (nothing below 6°, full at 30°: 200 mL per second, so a full-power pour fills the cup in about 1 s). The pitcher is bigger than the cup and pours straight down into it. Then press "Done" (おしまい): the flow lags 0.12 s behind the tilt, so juice already flowing keeps pouring in until it stops. After 10 s "Done" is pressed for you. Starts with the shared 3, 2, 1
 - Over the rim the juice bulges up in a dome instead of spilling. How far it holds is hidden (seeded, 204–215 mL, the same for everyone); near the limit the dome trembles. Going over spills, and that player loses
 - Only the final amount is part of the history (`{ type: "done", amount }`). Whoever poured the most without spilling wins; spilled cups rank last ("あふれた")
 - The others' cups are shown small at the top while they pour (`useGhosts`: level, flow, spilled), then with their amount once everyone is done. Tilt input: `useTilt` (`src/platform/sensor.ts`); without a sensor, dragging right on the picture counts as tilting. iPhone asks permission when "Ready" is pressed (`prepare: askSensor`)

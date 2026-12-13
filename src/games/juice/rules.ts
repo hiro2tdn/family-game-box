@@ -15,14 +15,14 @@ export const FULL_ML = 200;
 /** 記録できる一番多い量（mL。これより多くは弾く） */
 export const MAX = 300;
 /** 一番勢いよく出たときに、1秒でたまる量（mL） */
-export const RATE = 50;
+export const RATE = 200;
 /** これより浅い傾き（度）では出ない／この傾きで一番勢いよく出る */
 export const START_DEG = 6;
 export const FULL_DEG = 30;
 /** 流れが傾きに追いつくまでの時間（秒）：戻しても少し流れつづける */
-export const LAG = 0.3;
+export const LAG = 0.12;
 /** 注げる時間（秒）。過ぎたら「おしまい」を押したことにする */
-export const TIME = 20;
+export const TIME = 10;
 
 export interface JuiceCup {
   /** ここをこえたらあふれる（mL。200 がふち。見えない） */
