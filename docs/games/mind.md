@@ -67,3 +67,21 @@ Played only by the people in the room, 2–4 (no CPU). A game's "Auto-player (te
 - The pointer picks up / down / left / right; everyone else picks a direction to face. The pointer scores 1 for each player facing the same way
 - Highest total wins
 - Auto-player (tests only): a random direction
+
+<a id="auction"></a>
+## Number Auction (`auction`, 3–4 players)
+
+- Pick-at-once (`roundsRules`, `minSeats: 3`). Everyone holds number cards 1–15. 15 point cards (−5…−1, 1…10) are shuffled by the seed; one is shown each round
+- Everyone plays one number card at once. Numbers played by more than one person cancel out. Among the rest, the highest number takes a plus card and the lowest takes a minus card. If nobody is left, the card carries over and is added to the next one (a carry on the last round is lost)
+- Played cards are gone; everyone's remaining numbers are shown. Highest point total after 15 rounds wins
+- Auto-player (tests only): plays a number close to the prize size
+
+<a id="cave"></a>
+## Cave Explore (`cave`, 3–4 players)
+
+- Own rules (`defineRules`, simultaneous via `getActors`). 5 expeditions. Each expedition shuffles a cave deck (seeded): 15 gem cards (1, 2, 3, 4, 5, 5, 7, 7, 9, 11, 11, 13, 14, 15, 17) and 5 kinds of trap × 3 (rockfall, snake, fireball, spider, flood)
+- A card is turned over; gem cards are split evenly between the people still inside, the remainder stays on the path. Then everyone inside picks "Go on" (進む) or "Go back" (戻る) at once (`{ type: "choose", go, expedition, step }`)
+- Those who go back bank what they carry, and split the gems left on the path evenly (the remainder stays). When nobody is left inside the expedition ends; otherwise the next card is turned
+- The second trap of the same kind ends the expedition: everyone still inside loses what they carry, and one card of that trap leaves the deck for the rest of the game. If the deck runs out, everyone inside banks what they carry
+- Most banked gems after 5 expeditions wins. Screen: the path (last 16 cards), gems left on the path, each seat's note ("inside, carrying n" or "back"); when an expedition ends its path and reason are shown for 2.8 s
+- Auto-player (tests only): goes back more often the more traps are out and the more it carries

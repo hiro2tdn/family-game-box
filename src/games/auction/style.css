@@ -1,0 +1,12 @@
+.au-area { display: grid; gap: 8px; }
+.au-prize { min-height: 0; padding: 6px; gap: 2px; text-align: center; }
+.au-prize .kit-big { color: #fff4b8; font-size: 2rem; }
+.au-prize.is-minus .kit-big { color: #ffb3a8; }
+.au-hands { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; }
+.au-hands li { display: grid; grid-template-columns: 4.2em 1fr; align-items: center; gap: 4px; font-size: 12px; }
+.au-hands li.is-me .au-name { font-weight: 800; }
+.au-name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; border-left: 4px solid var(--seat); padding-left: 4px; }
+.au-nums { display: grid; grid-template-columns: repeat(15, 1fr); gap: 1px; }
+.au-nums span { text-align: center; border-radius: 3px; background: #fff; color: #26324f; font-variant-numeric: tabular-nums; }
+.au-nums span.is-used { background: transparent; color: #b8bfcc; text-decoration: line-through; }
+.rd-auction .rd-choices .kit-btn { padding-left: 0; padding-right: 0; font-variant-numeric: tabular-nums; }

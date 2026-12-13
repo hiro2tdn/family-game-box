@@ -1,0 +1,16 @@
+/* ---- 列カード ---- */
+.rw-rows { width: 100%; display: grid; gap: 4px; padding: 6px; border-radius: 14px; background: #2f7a55; box-shadow: inset 0 0 0 3px rgba(0, 0, 0, 0.15); }
+.rw-row { display: grid; grid-template-columns: repeat(5, 1fr) 1.4em 1.8em; gap: 3px; align-items: center; }
+.rw-out { color: #ffb3a8; font-weight: 800; text-align: center; }
+.rw-sum { color: #e8f3ea; font-size: 0.75rem; text-align: right; font-variant-numeric: tabular-nums; }
+.rw-card { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 40px; border-radius: 6px; background: #fffdf6; border: 2px solid #26324f; color: #26324f; line-height: 1; }
+.rw-card.is-empty { background: rgba(255, 255, 255, 0.12); border: 2px dashed rgba(255, 255, 255, 0.35); }
+.rw-card.is-new { box-shadow: 0 0 0 3px #fff4b8; }
+.rw-num { font-family: var(--display); font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+.rw-pips { font-size: 0.45rem; letter-spacing: -0.5px; color: #c0392b; height: 0.6rem; overflow: hidden; }
+.rw-card.p2 { background: #eef6ff; }
+.rw-card.p3 { background: #fff1d6; }
+.rw-card.p5 { background: #ffe1dc; }
+.rd-rowcards .rd-choices .kit-btn { padding: 2px; min-height: 0; }
+.rd-rowcards .rd-choices .rw-card { height: 44px; width: 100%; border: 0; background: transparent; }
+.rd-rowcards .rd-pick .rw-card, .rd-rowcards .kit-lead .rw-card { display: inline-flex; width: 2.6em; height: 30px; vertical-align: middle; }

@@ -133,3 +133,21 @@ Spec for the 2–4 player "cards" category; Go Fish, Old Maid, Page One, Blackja
 - Score = sum of the numbers taken, plus +8 for each suit to the player with the most cards of it (no bonus on a tie)
 - Screen: when cutting, tap a card and then a pile to put it there, then "Cut like this". When choosing, tap a pile. Chips show each player's count per suit
 - Auto-player (tests only): cuts so the piles are as equal as possible by its own value; takes the pile worth most to it (bonus counted a little lighter)
+
+<a id="rowcards"></a>
+## Row Cards (`rowcards`)
+
+- Pick-at-once (`roundsRules`). Number cards 1–60, shuffled by the seed: 4 start the 4 rows, 8 go to each player
+- Everyone plays one card at once. Cards are placed from lowest to highest: each goes after the row whose last card is the highest one below it. The 6th card in a row takes the 5 cards (penalty) and starts the row anew. A card lower than every row's end takes the row with the fewest penalty points (first such row on a tie)
+- Penalty per card: 1; multiples of 5: 2; multiples of 10: 3; 11, 22, 33, 44: 5; 55: 7. Lowest penalty total after 8 rounds wins
+- Screen: the 4 rows with 5 slots each (cards just placed are outlined); cards show their number and penalty dots
+- Auto-player (tests only): plays the card that takes the least penalty and follows a row closely
+
+<a id="sushi"></a>
+## Conveyor Sushi (`sushi`)
+
+- Pick-at-once (`roundsRules`). A deck of 88 cards (egg 8, salmon 10, tuna 6, shrimp 14, salmon roe 14, rolls ×1 6 / ×2 12 / ×3 8, pudding 10), shuffled by the seed. 3 dishes; each dish deals a new hand (2 players 10, 3 players 9, 4 players 7 cards)
+- Everyone takes one card from their hand onto their plate at once, then the rest of every hand passes to the next seat. When hands run out the dish is scored
+- Egg 1, salmon 2, tuna 3; shrimp 5 per pair; salmon roe 10 per three. Rolls: most roll icons on the plate 6 (ties split, rounded down), second 3 (3+ players, only without a tie for first). Pudding is kept to the end: after dish 3 the most gets +6, and with 3+ players the fewest gets −6 (not when everyone has the same)
+- Screen: everyone's plate this dish (fixed slots), your own hand on a wooden tray; the buttons are the kinds in your hand. Pictures are original SVG (`src/games/sushi/art.tsx`)
+- Auto-player (tests only): favors high points and completing sets
