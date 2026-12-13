@@ -3,7 +3,7 @@
  * ブラウザを分けるので、localStorage の入れかえはいらない
  */
 import { expect, test } from "@playwright/test";
-import { backToSelect, collectErrors, enterRoom, expectFitsWidth, openSelectedGame, readyButton } from "./helpers";
+import { backToList, backToSelect, collectErrors, enterRoom, expectFitsWidth, openSelectedGame, readyButton } from "./helpers";
 
 test("2人で同じ部屋に入り、一緒に始めて、そろってゲーム選択に戻れる", async ({ browser }) => {
   const a = await (await browser.newContext()).newPage();
@@ -20,18 +20,23 @@ test("2人で同じ部屋に入り、一緒に始めて、そろってゲーム�
   await b.getByLabel("名前", { exact: true }).press("Enter");
   await expect(a.getByText("はなこ")).toBeVisible({ timeout: 30_000 });
 
+  // だれかが「次へ」を押すと、みんなそのゲームのページに進む。「ゲーム一覧に戻る」もそろって戻る
+  await openSelectedGame(a);
+  await expect(readyButton(b)).toBeVisible({ timeout: 30_000 });
+  await backToList(b);
+  await expect(a.getByRole("group", { name: "ゲームの種類", exact: true })).toBeVisible({ timeout: 30_000 });
+
   // 2人以上のときは「始める」ではなく「準備OK」。1人が押しただけでは始まらず、待っている数が出る
   await openSelectedGame(a);
+  await expect(readyButton(b)).toBeVisible({ timeout: 30_000 });
   await readyButton(a).click();
   await expect(readyButton(a)).toHaveAccessibleName("待っています 1/2");
   await expect(readyButton(a)).toBeDisabled();
   await expectFitsWidth(a, "準備OKを押した後");
-  // ゲームのページでもスタンプを送れる。相手がゲームのページを開くと、準備OKの人とスタンプが見える
+  // ゲームのページでもスタンプを送れる。相手のゲームのページにも、準備OKの人とスタンプが見える
   await a.getByRole("region", { name: "準備" }).getByRole("button", { name: "よろしく！" }).click();
-  await expect(b.locator(".member-dot.is-ready")).toHaveCount(1, { timeout: 30_000 });
-  await openSelectedGame(b);
   const readyList = b.getByRole("list", { name: "準備OKの人" });
-  await expect(readyList.locator("li.is-yes")).toHaveCount(1);
+  await expect(readyList.locator("li.is-yes")).toHaveCount(1, { timeout: 30_000 });
   await expect(readyList).toContainText("よろしく！");
   await expectFitsWidth(b, "準備の欄");
   if (process.env.SHOT) await b.screenshot({ path: process.env.SHOT + "/ready.png" });
@@ -51,7 +56,7 @@ test("2人で同じ部屋に入り、一緒に始めて、そろってゲーム�
   for (const p of [a, b]) await expect(p.locator(".play-menu").getByRole("button", { name: "やり直す" })).toBeVisible();
 
   // 「ゲーム選択に戻る」で、2人ともゲーム選択に戻る
-  // （2人ともゲームのページを開いていたので、ゲームのページに戻る。「準備OK」はまた押す前の状態）
+  // （ゲームのページを開いていたので、ゲームのページに戻る。「準備OK」はまた押す前の状態）
   await backToSelect(a);
   await expect(readyButton(b)).toHaveAccessibleName("準備OK", { timeout: 30_000 });
   await expect(readyButton(b)).toBeEnabled();
@@ -72,7 +77,7 @@ test("2人で遊んで降参すると、盤の下に結果が出て、そろっ�
   await expect(a.getByText("はなこ")).toBeVisible({ timeout: 30_000 });
 
   await openSelectedGame(a);
-  await openSelectedGame(b);
+  await expect(readyButton(b)).toBeVisible({ timeout: 30_000 });
   await readyButton(a).click();
   await readyButton(b).click();
   for (const p of [a, b]) await expect(p.locator(".play-menu").getByText("ゲーム選択に戻る")).toBeVisible({ timeout: 30_000 });
