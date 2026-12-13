@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { BoardProps } from "../../platform/types";
 import { useCountdown } from "../../platform/ui/Countdown";
 import { GameFrame } from "../../platform/ui/GameFrame";
-import { GOAL, isOver, MAX_N, PULL_MS, sideOf, teamsOf, type TsunaAction, type TsunaState } from "./rules";
+import { GOAL, goalOf, isOver, MAX_N, PULL_MS, sideOf, teamsOf, type TsunaAction, type TsunaState } from "./rules";
 import "./style.css";
 
 /** 前の回の結果を見せる時間と、「よーい」の時間（ms） */
@@ -12,7 +12,7 @@ const READY_MS = 1300;
 export function Board({ state: s, myPlayer, onAction, onResign, disabled, playerLabels }: BoardProps<TsunaState, TsunaAction>) {
   const over = isOver(s);
   const me = disabled ? null : myPlayer;
-  const fresh = s.match === 0 && s.pos === 0 && s.last === null;
+  const fresh = s.match === 0 && s.pulled === 0 && s.last === null;
   const [go, setGo] = useState(!fresh);
   const count = useCountdown("start", fresh && !go && me !== null, () => setGo(true));
   const ready = go || !fresh;
@@ -57,7 +57,8 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
 
   const teams = teamsOf(s);
   const revealing = !live && s.last !== null && (over || phase.match !== s.match || phase.kind === "reveal");
-  const shownPos = revealing && s.last ? (s.last.winner === 0 ? -GOAL : GOAL) : s.pos;
+  const shownGoal = revealing && s.last ? s.last.goal : goalOf(s);
+  const shownPos = revealing && s.last ? (s.last.winner === 0 ? -shownGoal : shownGoal) : s.pos;
   const shownTeams = revealing && s.last ? (teamsOf({ ...s, match: s.last.match })) : teams;
   const names = (t: number[]) => t.map((p) => playerLabels[p]).join("・");
 
@@ -68,10 +69,11 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
   else if (live) line = mySide >= 0 ? "引っぱれ！" : "見る番です";
   else line = " ";
 
-  // 絵：綱と印。印は -GOAL〜GOAL を左右の線に合わせる
+  // 絵：綱と印。-GOAL〜GOAL を左右 LINE に合わせ、線は今の位置（shownGoal）に描く
   const W = 300;
   const LINE = 100;
-  const x = W / 2 + (Math.max(-GOAL, Math.min(GOAL, shownPos)) / GOAL) * LINE;
+  const x = W / 2 + (Math.max(-shownGoal, Math.min(shownGoal, shownPos)) / GOAL) * LINE;
+  const gx = (shownGoal / GOAL) * LINE;
   const shake = live ? Math.sin(performance.now() / 40) * 1.2 : 0;
   return (
     <GameFrame
@@ -106,8 +108,8 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
       </div>
       <svg className="ts-rope" viewBox={`0 0 ${W} 90`} aria-label="綱">
         <rect width={W} height="90" fill="#eaf3e0" rx="10" />
-        <line x1={W / 2 - LINE} x2={W / 2 - LINE} y1="10" y2="80" stroke="#26324f" strokeWidth="3" strokeDasharray="5 4" />
-        <line x1={W / 2 + LINE} x2={W / 2 + LINE} y1="10" y2="80" stroke="#26324f" strokeWidth="3" strokeDasharray="5 4" />
+        <line x1={W / 2 - gx} x2={W / 2 - gx} y1="10" y2="80" stroke="#26324f" strokeWidth="3" strokeDasharray="5 4" />
+        <line x1={W / 2 + gx} x2={W / 2 + gx} y1="10" y2="80" stroke="#26324f" strokeWidth="3" strokeDasharray="5 4" />
         <line x1={W / 2} x2={W / 2} y1="20" y2="70" stroke="#b9c4a8" strokeWidth="2" />
         <g transform={`translate(${x - W / 2} ${shake})`}>
           <path d={`M-40 45 Q${W / 4} ${43 + shake} ${W / 2} 45 T${W + 40} 45`} fill="none" stroke="#c8a064" strokeWidth="9" strokeLinecap="round" />

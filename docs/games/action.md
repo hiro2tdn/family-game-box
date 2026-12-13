@@ -84,7 +84,7 @@ ranked by the total over a fixed number of rounds. Played only by the people in 
 <a id="tsunahiki"></a>
 ## Tug of War (`tsunahiki`)
 
-- Mash "引っぱる！" to pull the rope. Each screen counts taps and sends them every 0.25 s (`{ type: "pull", match, n }`, at most 8). The rope mark moves by the sum in history order; reaching your side's line (±30) wins the match
+- Mash "引っぱる！" to pull the rope. Each screen counts taps and sends them every 0.25 s (`{ type: "pull", match, n }`, at most 8). The rope mark moves by the sum in history order; reaching your side's line wins the match. The lines start at ±30 and move one step toward the middle for every 12 pulls in the match (both teams together, down to ±8), so even an even tug always ends
 - 2 players: 1 vs 1 three times (sides swap). 3 players: 1 vs 1 round robin (one watches). 4 players: 2 vs 2 three times with all partner combinations. Each win is 1 point for every member of the winning team; most points wins
 - Between matches the winner is shown for 2.4 s, then "よーい…" (1.3 s), then pulling starts
 
