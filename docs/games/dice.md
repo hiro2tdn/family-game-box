@@ -1,6 +1,6 @@
 # Dice/luck games spec
 
-Spec for the 2–4 player "dice/luck" category (Yacht has its own spec; Yacht, Liar's Dice and Chinchirorin are in the "Classic" category). Rooms, connection and screen flow: [../spec.md](../spec.md); shared tools for building games: [../spec/module.md](../spec/module.md) 2.1.1. All rules are checked automatically by `tests/games.test.ts`.
+Spec for the 2–4 player "dice/luck" category (Yacht has its own spec; Yacht, Liar's Dice, Chinchirorin and Ludo are in the "Classic" category). Rooms, connection and screen flow: [../spec.md](../spec.md); shared tools for building games: [../spec/module.md](../spec/module.md) 2.1.1. All rules are checked automatically by `tests/games.test.ts`.
 
 All are turn-based. Played only by the people in the room, 2–4 (no CPU). A game's "Auto-player (tests only)" line describes the `cpuAction` used only by the automated tests. Turn order is randomized at the start.
 Die values are decided by the seed and the roll index (the same on every screen).
@@ -13,15 +13,6 @@ Die values are decided by the seed and the roll index (the same on every screen)
 - Win immediately when your score plus this turn's points reach 50
 - To offset the first player's advantage, later players start with points: the second 2, the third 4, the fourth 6
 - Auto-player (tests only): stops at 15 (up to 22 when more than 20 behind the leader)
-
-<a id="dicewar"></a>
-## Dice War (`dicewar`)
-
-- 5×6 board. Cells are dealt to players in turn, along with dice (1–4 per cell) (seeded). To offset the first player's advantage of attacking first, later players get extra starting dice (2 players: +8 for the second; 3: +2, +5; 4: +2, +3, +4)
-- On your turn you may attack from your cell with 2+ dice into an adjacent (vertical/horizontal) opponent cell, any number of times. Both sides roll all their dice; if the attacker's total is higher, it wins: one die stays and the rest move in. If it loses, the attacking cell drops to 1 die
-- Ending your turn with "End" adds dice to your cells equal to the size of your largest connected territory (random placement; max 8 per cell)
-- Whoever takes all other cells wins. If not finished after 25 turns each, most cells wins
-- Auto-player (tests only): attacks only where it has more dice than the defender, largest difference first; otherwise ends
 
 <a id="stock"></a>
 ## Stock Market (`stock`)
@@ -61,3 +52,12 @@ Die values are decided by the seed and the roll index (the same on every screen)
 - If no cell can be taken, press "Next" (pass)
 - Making 4 of your own cells in a row (vertical, horizontal or diagonal) wins at once. If no one has after 15 rounds, most cells wins
 - Auto-player (tests only): the cell that lengthens its own line most, breaking others' lines also counts; locks when nothing is better
+
+<a id="ludo"></a>
+## Ludo (`ludo`)
+
+- Ludo on the classic 15×15 cross board (52-cell track, a 5-cell home column per color, goal in the center). 2 pieces each so a game stays short. With 2 players the colors sit opposite
+- Roll; a 6 brings a piece out to your start cell and gives another roll. Move a piece out by the roll; after one lap it enters your home column and reaches the goal only with the exact roll. If no piece can move the turn passes automatically
+- Landing on an opponent's piece sends it back home, except on start cells and ★ cells (safe)
+- First to bring both pieces to the goal wins; the rest are ranked by progress
+- Auto-player (tests only): capture > reach the goal > bring a piece out > move the rear piece

@@ -1,0 +1,9 @@
+/* ---- ハノイの塔：棒3本。円盤は下から積む ---- */
+.hn-stage { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: 100%; max-width: 360px; }
+.hn-peg { position: relative; display: flex; flex-direction: column-reverse; align-items: center; justify-content: flex-start; gap: 3px; height: 200px; padding: 14px 4px 14px; border: 0; border-radius: 12px; background: #f3efe2; box-shadow: inset 0 -10px 0 #a0662e; cursor: pointer; }
+.hn-peg.is-goal { background: #e6f3e8; }
+.hn-peg.can { box-shadow: inset 0 -10px 0 #a0662e, inset 0 0 0 3px #f1c40f; }
+.hn-peg.is-held { box-shadow: inset 0 -10px 0 #a0662e, inset 0 0 0 3px var(--alert); }
+.hn-pole { position: absolute; left: 50%; bottom: 10px; width: 8px; height: 170px; margin-left: -4px; border-radius: 4px 4px 0 0; background: #a0662e; }
+.hn-disk { position: relative; height: 26px; border-radius: 8px; border: 2px solid #26324f; box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.2); }
+.hn-disk.is-up { transform: translateY(-16px); }

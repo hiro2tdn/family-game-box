@@ -58,14 +58,6 @@ ranked by the total over a fixed number of rounds. Played only by the people in 
 - Puzzles solved in 60 seconds are the score. Same puzzles for everyone
 - Auto-player (tests only): 2–5 per round
 
-<a id="code"></a>
-## Color Code (`code`)
-
-- 4 of 6 colors are hidden in a fixed order (no repeats; seeded, the same for everyone)
-- Choose 4 colors and press "This!" to see ● (right color and place) and ○ (right color only) counts
-- Guesses until solved are the score (lower is better). Not solved in 10 counts as 12. Lowest total over 2 rounds wins
-- Auto-player (tests only): 4–8 per round
-
 <a id="slide"></a>
 ## 15 Puzzle (`slide`)
 
@@ -89,15 +81,6 @@ ranked by the total over a fixed number of rounds. Played only by the people in 
 - 3 puzzles; stars collected are the score. Puzzles are seeded, the same for everyone (stars are placed on a model path, so all can always be collected)
 - Auto-player (tests only): 3–8 per round
 
-<a id="trio"></a>
-## Trio Cards (`trio`)
-
-- 27 cards: every combination of shape (circle, triangle, square), color (red, blue, green) and count (1–3), drawn as original pictures
-- 9 cards are shown. Pick 3 where shape, color and count are each "all the same" or "all different". A right trio +1 and the next 9 cards appear; a wrong one −1 (selection clears, same cards stay). 60 seconds. Highest total over 2 rounds wins
-- Each set of 9 is seeded (the same for everyone) and has 1–2 trios
-- Screen: time bar, score and a short result word ("そろった！" / "ざんねん"; space always kept), the 3×3 cards (selected ones yellow), and a one-line reminder of the rule
-- Auto-player (tests only): 3–9 per round
-
 <a id="safe"></a>
 ## Safe Cracker (`safe`)
 
@@ -105,3 +88,18 @@ ranked by the total over a fixed number of rounds. Played only by the people in 
 - Turn the dial by twisting two fingers on it (the angle of the line between them), or with one finger circling around its center
 - Seconds to open is the score (45 when timed out). Lowest total over 2 rounds wins
 - Auto-player (tests only): 12–28 seconds per round
+
+<a id="hanoi"></a>
+## Tower of Hanoi (`hanoi`)
+
+- Classic puzzle (category "Classic"). 4 disks start on the left peg; move them all to the right peg. Tap a peg to lift its top disk, tap another peg to put it there; a disk can't go on a smaller one
+- Time taken (seconds) is the score; lowest total over 2 rounds wins. Not done in 90 seconds counts as 120. The move count and the minimum (15) are shown
+- Auto-player (tests only): 25–80 seconds per round
+
+<a id="hitblow"></a>
+## Hit and Blow (`hitblow`)
+
+- The number-guessing classic (category "Classic"). A 3-digit number with different digits 0–9 is hidden (seeded, the same for everyone)
+- Pick 3 digits and press "This!" to see hits (right digit, right place) and blows (right digit only)
+- Guesses until solved are the score (lower is better). Not solved in 10 counts as 12. Lowest total over 2 rounds wins
+- Auto-player (tests only): 4–8 per round
