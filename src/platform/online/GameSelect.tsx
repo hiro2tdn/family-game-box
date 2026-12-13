@@ -7,7 +7,6 @@ import type { MemberId } from "../../shared/room-protocol";
 import type { CATEGORIES } from "../types";
 import { cleanCpuLevel, CPU_LEVEL_NAMES, CPU_LEVELS, type AnyGameModule, type CpuLevel, type GameCategory } from "../types";
 import { ChoiceGroup } from "../ui/ChoiceGroup";
-import { LikeMark } from "../ui/Like";
 import { dotStyle, InviteButton } from "./parts";
 import { COLOR_NAMES, DEFAULT_NAMES, NAME_MAX, playersNote, playersRange } from "./sync";
 
@@ -121,7 +120,6 @@ export function GameList(p: {
   games: readonly AnyGameModule[];
   selected: AnyGameModule;
   onPick: (g: AnyGameModule) => void;
-  likedOf: (gameId: string) => boolean;
 }) {
   return (
     <>
@@ -151,8 +149,6 @@ export function GameList(p: {
             >
               <span className="game-tile-name">{g.name}</span>
               <span className="game-tile-note">{playersRange(g)}</span>
-              {/* いいねは右下の決まった位置（出ても出なくても人数の文字は動かない） */}
-              <LikeMark liked={p.likedOf(g.id)} />
             </button>
           ))}
         </div>

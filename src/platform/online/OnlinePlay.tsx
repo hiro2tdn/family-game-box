@@ -28,7 +28,6 @@ import { useReconnectWait, useResultTiming, useToast } from "./hooks";
 import { OnlineLink, type LinkPhase } from "./link";
 import { MenuBar, seatColorStyle, StampBadge, StampPicker, type Confirm, type StampEntry } from "./parts";
 import { ResultPanel, ResultTitle } from "./ResultPanel";
-import { reportLike, useGameStats } from "../stats";
 import {
   assignSeats,
   classifyEntry,
@@ -117,15 +116,6 @@ export function OnlinePlay(props: Props) {
       ? { gameId: initialMatch.session.gameId, options: initialMatch.session.options, hostSeat: "random", cpuLevel: initialMatch.session.cpuLevel }
       : defaultLobby(),
   );
-  /** いいね（docs/spec/screens.md の 2.8） */
-  const stats = useGameStats();
-  /** この部屋で変えたいいね（ゲーム → いいね）。部屋に入ったときに読んだいいねより優先する */
-  const [likeChanges, setLikeChanges] = useState<ReadonlyMap<string, boolean>>(new Map());
-  const setGameLiked = useCallback((game: string, value: boolean) => {
-    setLikeChanges((m) => new Map(m).set(game, value));
-  }, []);
-  /** ゲームのいいね（ゲームごとに1つ。家族みんなで1つ） */
-  const likedOf = (game: string): boolean => likeChanges.get(game) ?? stats?.get(game)?.liked ?? false;
   // ゲーム選択で見ている種類（自分の画面だけ）。だれかが別の種類のゲームを選んだら、その種類に合わせる
   const [category, setCategory] = useState<GameCategory>(() => categoryOf(findGame(lobby.gameId) ?? GAMES[0]));
   useEffect(() => {
@@ -394,13 +384,6 @@ export function OnlinePlay(props: Props) {
           if (host) share({ t: "stamp", by, stamp: st }, from);
           break;
         }
-        case "like": {
-          const by = host ? from : msg.by;
-          if (typeof msg.game !== "string" || !findGame(msg.game) || typeof by !== "number" || typeof msg.liked !== "boolean") return;
-          setGameLiked(msg.game, msg.liked);
-          if (host) share({ t: "like", by, game: msg.game, liked: msg.liked }, from);
-          break;
-        }
         case "live": {
           // ゲーム中の様子：今のゲームのものだけを、その人の席で配る（中継役はほかの人へも配る）
           const by = host ? from : msg.by;
@@ -538,19 +521,6 @@ export function OnlinePlay(props: Props) {
       : [];
   /** みんなとやりとりできる（中継役なら自分自身、そうでなければ中継役とつながっている） */
   const online = isHub || (hub !== null && links.includes(hub));
-  /** いいねのボタン（ゲームの画面の名前の右）。押すと部屋のみんなに伝え、サーバーにも知らせる。もう一度押すと外す */
-  const likeOf = (gameId: string) => ({
-    liked: likedOf(gameId),
-    disabled: !online,
-    onToggle: () => {
-      if (!online) return;
-      const liked = !likedOf(gameId);
-      setGameLiked(gameId, liked);
-      share({ t: "like", by: me, game: gameId, liked });
-      reportLike({ game: gameId, liked });
-    },
-  });
-
   // 部屋を出た人の番号は、後から入った人が使うことがある。部屋に戻ってきたら「出た人」から外す
   const rosterKey = roster.join(",");
   useEffect(() => {
@@ -865,7 +835,7 @@ export function OnlinePlay(props: Props) {
       return (
         <section className="play lobby">
           {members}
-          <GameList tabs={tabs} category={category} onCategory={setCategory} games={shownGames} selected={lobbyGame} onPick={pick} likedOf={likedOf} />
+          <GameList tabs={tabs} category={category} onCategory={setCategory} games={shownGames} selected={lobbyGame} onPick={pick} />
           {/* 進むボタンは、ゲームの画面の「始める」と同じく、下のメニューの右 */}
           {menuBar(
             <button type="button" className="btn btn-primary menu-forward" onClick={() => setPickView("detail")}>
@@ -882,7 +852,7 @@ export function OnlinePlay(props: Props) {
     return (
       <section className="play lobby">
         <div className="lobby-body">
-          <GameGuide key={lobbyGame.id} game={lobbyGame} note={playersNote(lobbyGame)} like={likeOf(lobbyGame.id)} />
+          <GameGuide key={lobbyGame.id} game={lobbyGame} note={playersNote(lobbyGame)} />
           <GameSettings
             game={lobbyGame}
             labels={labels}
@@ -1101,7 +1071,7 @@ export function OnlinePlay(props: Props) {
 
         {guideOpen && (
           <div className="result guide-sheet" role="dialog" aria-label="遊び方">
-            <GameGuide key={game.id} game={game} open like={likeOf(game.id)} />
+            <GameGuide key={game.id} game={game} open />
             <div className="button-row">
               <button className="btn btn-primary" onClick={() => setGuideSeed(null)}>閉じる</button>
             </div>
