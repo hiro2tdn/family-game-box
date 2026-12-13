@@ -102,7 +102,7 @@ Each game's rules, pieces and screen are specified in its own spec. Most 2–4 p
 | Good Kid, Bad Kid | `goodbad` | [games/duo.md#goodbad](duo.md#goodbad) |
 | Block Territory | `blocks` | [games/board.md#blocks](board.md#blocks) |
 | Backgammon (バックギャモン) | `backgammon` | [games/duo.md#backgammon](duo.md#backgammon) |
-| Finger Tangle | `twister` | [games/action.md#twister](action.md#twister) |
+| Koi-Koi (花札こいこい) | `koikoi` | [games/duo.md#koikoi](duo.md#koikoi) |
 | Secret Card | `onecard` | [games/cards-party.md#onecard](cards-party.md#onecard) |
 
 ## Code conventions by category
@@ -111,7 +111,7 @@ Game code lives in `src/games/<id>/`. Shared tools for 2–4 player games: [../s
 
 - `src/games/inuneko/`: Dog & Cat Shogi (rules `engine.ts`, pieces `pieces.json`, screen `Board.tsx`)
 - `src/games/reversi/`: Reversi (alone, you play against the CPU, with 3 strengths; CPU in `cpu.ts`, same for `inuneko`)
-- Classic ("定番", category `classic`, the leftmost tab in game select): well-known traditional games under their usual name and with their usual rules. Only games most families in Japan know. 2-player with CPU (`...duoRules()` then `category: "classic"`): `reversi`, `chess`, `checkers`, `hasami`, `gomoku`, `gunjin`. 2–4 players: `boxes`, `connect`, `yacht`, `poker`, `climb`, `cheat`, `sevens`, `rummy`, `tricks`, `gofish`, `babanuki`, `pageone`, `blackjack`, `chinchiro`, `hitblow`, `hoi`, `yubisuma`, `daruma`, `fukuwarai`. Their specs stay in the files listed below
+- Classic ("定番", category `classic`, the leftmost tab in game select): well-known traditional games under their usual name and with their usual rules. Only games most families in Japan know. 2-player with CPU (`...duoRules()` then `category: "classic"`): `reversi`, `chess`, `checkers`, `hasami`, `gomoku`, `gunjin`, `koikoi`. 2–4 players: `boxes`, `connect`, `yacht`, `poker`, `climb`, `cheat`, `sevens`, `rummy`, `tricks`, `gofish`, `babanuki`, `pageone`, `blackjack`, `chinchiro`, `hitblow`, `hoi`, `yubisuma`, `daruma`, `fukuwarai`. Their specs stay in the files listed below
 - World Games ("世界の遊び", category `world`, the tab right after Classic): traditional games known mainly abroad, under their usual name and with their usual rules. 2-player with CPU (`...duoRules()` then `category: "world"`): `mill`, `jungle`, `hex`, `wolf`, `nim`, `mancala`, `backgammon`. 2–4 players: `usodice`, `sumcapture`, `cardgolf`, `dominoes`, `ludo`. Their specs stay in the files listed below
 - `src/games/boxes/`: Dots and Boxes (2–4 take turns drawing lines to claim boxes. Played by the 2–4 people in the room; `cpu.ts` is the automatic player for the tests)
 - 2–4 player turn-based games (all `minPlayers: 2`, `maxPlayers: 4`, `usesNames`, `PlayerPanel`; no CPU (`cpu.ts` is for the tests); portrait board):
@@ -119,9 +119,9 @@ Game code lives in `src/games/<id>/`. Shared tools for 2–4 player games: [../s
   - `paint`: pick colors to expand territory
   - `connect`: drop pieces to line up 4
   - `yacht`: make combinations with 5 dice for points
-- 2-player games ([duo.md](duo.md); category "2-player" holds `inuneko`, `kabuse`, `ultimate`, `whoisit`, `goodbad`; the others are "Classic" (`reversi`, `hasami`, `checkers`, `chess`, `gomoku`, `gunjin`) or "World Games" (`mill`, `jungle`, `hex`, `wolf`, `nim`, `mancala`, `backgammon`). `seats: 2`, `usesNames`, CPU with 3 strengths (weak / normal / strong). Shared settings `duoRules()` and CPU search `searchBest`/`levelSearch` in `src/platform/kit/duo.ts`. If the board has an orientation, seat 1 sees it rotated 180°): `kabuse`, `hasami`, `checkers`, `mill`, `jungle`, `hex`, `chess`, `wolf`, `nim`, `mancala`, `gomoku`, `gunjin`, `ultimate`, `whoisit`, `goodbad`, `backgammon`
+- 2-player games ([duo.md](duo.md); category "2-player" holds `inuneko`, `kabuse`, `ultimate`, `whoisit`, `goodbad`; the others are "Classic" (`reversi`, `hasami`, `checkers`, `chess`, `gomoku`, `gunjin`, `koikoi`) or "World Games" (`mill`, `jungle`, `hex`, `wolf`, `nim`, `mancala`, `backgammon`). `seats: 2`, `usesNames`, CPU with 3 strengths (weak / normal / strong). Shared settings `duoRules()` and CPU search `searchBest`/`levelSearch` in `src/platform/kit/duo.ts`. If the board has an orientation, seat 1 sees it rotated 180°): `kabuse`, `hasami`, `checkers`, `mill`, `jungle`, `hex`, `chess`, `wolf`, `nim`, `mancala`, `gomoku`, `gunjin`, `ultimate`, `whoisit`, `goodbad`, `backgammon`, `koikoi`
 - 2–4 player games by category (spec in `docs/games/<category>.md`. Played only by the people in the room (no CPU; `cpuAction` is the automatic player for the tests). Games that don't work with 2 are for 3–4: `partyRules(3)`, `partyBase(…, 3)`; pick-at-once games `minSeats: 3`):
-  - Speed/action ([action.md](action.md)): `takenoko`, `stopwatch`, `mole`, `rensa`, `isutori`, `tataite`, `karuta`, `tower`, `tsunahiki`, `kingyo`, `curling`, `daruma` (Classic), and the phone-only ones `juice` (tilt sensor via `useTilt` in `src/platform/sensor.ts`, `prepare: askSensor` in `index.ts`) and `twister` (multi-touch)
+  - Speed/action ([action.md](action.md)): `takenoko`, `stopwatch`, `mole`, `rensa`, `isutori`, `tataite`, `karuta`, `tower`, `tsunahiki`, `kingyo`, `curling`, `daruma` (Classic), and the phone-only ones `juice` (tilt sensor via `useTilt` in `src/platform/sensor.ts`, `prepare: askSensor` in `index.ts`)
   - Brain/memory ([brain.md](brain.md)): `calc`, `stroop`, `simon`, `hitblow` (Classic), `balance`
   - Mind games ([mind.md](mind.md)): `yubisuma`, `hoi` (Classic), `rpscards`, `trust`, `bingo`, `silent` (cooperative), `amida`, `auction` (3–4), `cave` (3–4)
   - Board/territory ([board.md](board.md)): `snake`, `surround`, `mines`, `neighbors`, `halma`, `stacks`, `gems`, `battleship`, `walls`, `quarto`, `ice`, `artillery`, `vector`, `dominoes` (World Games), `chain`, `garden`, `thief` (3–4; one hidden thief against the police), `blocks`

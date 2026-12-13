@@ -32,7 +32,7 @@ New games (checked as not similar to the remaining games):
 - [x] Musical Chairs: when the music stops grab a free chair; one fewer each time (3–4)
 - [x] Tug of War: two sides mash to pull the rope (2–4)
 - [x] Poker: bet chips, folding is a tactic (2–4)
-- [ ] Koi-Koi (hanafuda): take cards to make combinations; "koi-koi" to go on or stop (2, CPU)
+- [x] Koi-Koi (hanafuda): take cards to make combinations; "koi-koi" to go on or stop (2, CPU)
 - [x] Backgammon: move by dice, hit the other side's pieces (2, CPU)
 - [x] Good Kid, Bad Kid: identical-looking good and bad pieces, identities hidden (2, CPU)
 - [x] Number Auction: everyone plays a number card at once; highest takes the prize card, ties cancel (3–4)
