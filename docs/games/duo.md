@@ -146,3 +146,25 @@ Spec for 2-player games. Dog & Cat Shogi, Gobble Tic-Tac-Toe, Ultimate Tic-Tac-T
 - Moving onto an opponent piece is a battle (the common battle table): 大将 > 中将 > 少将 > 大佐 > 中佐 > 少佐 > 大尉 > 中尉 > 少尉 > 騎兵 > 工兵 > スパイ. 飛行機 loses only to the generals (大将, 中将, 少将). タンク loses to the generals, 飛行機 and 工兵 and beats everything else. Equal pieces both go. スパイ beats 大将 only when attacking. 地雷 beats any attacker except 飛行機 and 工兵. 軍旗 fights with the strength of the friendly piece right behind it (none: it loses). The message says only win / lose / both, naming your own piece
 - Win by moving 大将–少佐 into the enemy HQ, or when the opponent has no movable piece. 300 moves: draw
 - CPU: weak moves randomly 35 % of the time; normal heads for the enemy HQ and attacks with mid pieces; strong also knows the battle outcome before attacking (it peeks)
+
+<a id="goodbad"></a>
+## Good Kid, Bad Kid (`goodbad`, いい子わるい子)
+
+- 6×6 board. Each side has 4 "good" and 4 "bad" pieces that look the same to the opponent; each player sees only their own. They start in the middle 4 columns of the 2 back rows, arranged by the seed
+- On your turn move one piece one cell up, down, left or right. Moving onto an opponent's piece takes it; taken pieces are shown with what they were
+- Win by taking all 4 of the opponent's good pieces, by having all 4 of your bad pieces taken, or by moving a good piece off the board from one of the opponent's two back corners (a good piece on such a corner can use its move to go off; the "いい子を外へ出す" button)
+- After 200 moves without a result, more good pieces taken wins (equal is a draw)
+- Screen: the board faces you (seat 1 sees it turned 180°); your pieces show a halo (good) or horns (bad), the opponent's show a plain face until the game ends. Corners you can leave from are green, the opponent's are red. Taken pieces in a row above (taken by the opponent) and below (taken by you)
+- Data: `board` (seat and good/bad per cell), `taken` per seat, turn, last move. Action `{ type: "move", from, to }` (`to = -1` leaves the board)
+- CPU: does not look at the opponent's hidden pieces (it only knows how many of each are left). Leaves when it can, takes a piece standing on its own exit corner, moves good pieces toward the exits and keeps them away from the opponent, sends bad pieces toward the opponent; more random when weaker
+
+<a id="backgammon"></a>
+## Backgammon (`backgammon`, バックギャモン, "World Games")
+
+- Standard backgammon without the doubling cube: 15 checkers each in the usual start (seat 0 moves from point 24 to 1, seat 1 the other way). The first player is the one with the higher die in an opening roll (re-rolled while equal), and that roll is their first move
+- Each turn's two dice come from the seed and the turn number; doubles give 4 moves. Checkers can't land on a point with 2+ opponent checkers; landing on a single opponent checker sends it to the bar, and a checker on the bar must enter in the opponent's home first
+- Once all your checkers are home you bear off: an exact die, or a higher die from your farthest point. You must use as many dice as possible (if only one can be used, the higher one). A turn with no legal move is skipped automatically (shown as a message)
+- First to bear off all 15 wins; the result names a gammon (the loser bore off none) or backgammon (and still has a checker on the bar or in the winner's home)
+- Screen: one SVG board that faces you (your home is bottom right), the bar in the middle, your borne-off checkers at the right edge. Tap a point (or the bar) with a checker that can move, then a highlighted point or the goal. The rolled dice are shown below, used ones faded
+- Action `{ type: "move", from, die }` (`from = 24` is the bar). Data: `points` (+ seat 0, − seat 1), `bar`, `off`, `dice`, `turnNo`
+- CPU: tries every move sequence for the roll and scores the result by pip count, opponent checkers on the bar, made points and exposed single checkers; more random when weaker

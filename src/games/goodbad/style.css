@@ -1,0 +1,15 @@
+/* ---- いい子わるい子 ---- */
+.gb-board { gap: 2px; background: #6b5a8e; }
+.gb-board .kit-cell { background: #e9e3f4; border-radius: 4px; }
+.gb-board .kit-cell.gb-exit-mine { background: #d8f0c8; }
+.gb-board .kit-cell.gb-exit-theirs { background: #f6d9d4; }
+.gb-board .kit-cell.can { box-shadow: inset 0 0 0 3px #f1c40f; }
+.gb-board .kit-cell.is-selected { box-shadow: inset 0 0 0 3px var(--ink); background: #fff; }
+.gb-board .kit-cell.is-last { outline: 2px dashed rgba(38, 50, 79, 0.45); outline-offset: -4px; }
+.gb-kid { width: 88%; height: 88%; display: block; }
+.gb-tray { display: grid; grid-template-columns: 6.5em repeat(7, 1fr); gap: 2px; align-items: center; width: min(100%, 62cqh); }
+.gb-tray-label { font-size: 0.7rem; color: var(--ink-dim); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.gb-slot { aspect-ratio: 1; border-radius: 6px; background: rgba(38, 50, 79, 0.06); display: grid; place-items: center; }
+.gb-slot .gb-kid { width: 92%; height: 92%; }
+.gb-out { min-width: 12em; }
+.gb-out.is-hidden { visibility: hidden; }

@@ -93,9 +93,9 @@ import { cakecut } from "../games/cakecut";
 import { thief } from "../games/thief";
 import { shiritori } from "../games/shiritori";
 import { juice } from "../games/juice";
-import { carry } from "../games/carry";
-import { angle } from "../games/angle";
-import { iraira } from "../games/iraira";
+import { goodbad } from "../games/goodbad";
+import { blocks } from "../games/blocks";
+import { backgammon } from "../games/backgammon";
 import { twister } from "../games/twister";
 import { safe } from "../games/safe";
 import { CATEGORIES, type AnyGameModule, type GameCategory } from "./types";
@@ -124,7 +124,7 @@ const ALL: AnyGameModule[] = [
   fakeartist, wordwolf,
   dicegrid, cakecut, thief, shiritori,
   // スマホならではの操作（傾ける・何本もの指）
-  juice, carry, angle, iraira, twister, safe,
+  juice, goodbad, blocks, backgammon, twister, safe,
 ];
 
 /**
