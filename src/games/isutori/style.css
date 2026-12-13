@@ -1,0 +1,9 @@
+/* ---- 椅子取りゲーム：まん中に椅子、まわりにみんな ---- */
+.is-line { font-family: var(--display); font-size: 1.15rem; font-weight: 700; min-height: 1.6em; margin: 0; text-align: center; }
+.is-line.is-stop { color: #e0473d; }
+.is-field { width: min(92cqw, 56cqh); height: auto; touch-action: manipulation; user-select: none; }
+.is-chair.is-can { cursor: pointer; }
+.is-notes { animation: is-bob 0.5s ease-in-out infinite alternate; }
+@keyframes is-bob { from { transform: translateY(0); } to { transform: translateY(-4px); } }
+.is-names { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; min-height: 1.8em; }
+.is-name { font-size: 0.8rem; font-weight: 700; padding: 1px 8px; border-radius: 999px; border: 2px solid var(--seat); }

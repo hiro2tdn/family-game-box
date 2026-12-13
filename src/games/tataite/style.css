@@ -1,0 +1,15 @@
+/* ---- たたいてかぶってジャンケンポン：2人の絵と、下のボタン ---- */
+.tt-line { display: grid; justify-items: center; min-height: 3em; align-content: center; }
+.tt-main { font-family: var(--display); font-size: 1.25rem; font-weight: 700; }
+.tt-sub { font-size: 0.85rem; color: var(--ink-dim); }
+.tt-stage { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: min(94cqw, 380px); }
+.tt-side { display: grid; justify-items: center; border-bottom: 4px solid var(--seat); min-width: 0; }
+.tt-side svg { width: 100%; height: 26cqh; }
+.tt-hand { font-family: var(--display); font-weight: 700; font-size: 1.1rem; line-height: 1.4em; }
+.tt-name { font-size: 0.85rem; font-weight: 700; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tt-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: min(94cqw, 380px); }
+.tt-btn { min-height: clamp(64px, 13cqh, 96px); font-size: 1.3rem; touch-action: manipulation; user-select: none; }
+.tt-pad .tt-hit, .tt-pad .tt-cover { grid-column: span 1; }
+.tt-pad:has(.tt-hit) { grid-template-columns: 1fr 1fr; }
+.tt-spacer { display: none; }
+.tt-btn.is-picked { outline: 3px solid var(--ink); }

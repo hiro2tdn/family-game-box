@@ -27,10 +27,10 @@ Removed: `renda` (balloon), `rhythm`, `angle`, `runner`, `iraira`, `carry`, `twi
 
 New games (checked as not similar to the remaining games):
 
-- [ ] Takenoko Nyokki: press "1 nyokki", "2 nyokki"… any time; pressing at the same time as someone, or being last, loses (2–4)
-- [ ] Hit, Cover, Rock-Paper-Scissors (たたいてかぶってジャンケンポン): win RPS → hit, lose → cover; faster one wins (2–4, round robin)
-- [ ] Musical Chairs: when the music stops grab a free chair; one fewer each time (3–4)
-- [ ] Tug of War: two sides mash to pull the rope (2–4)
+- [x] Takenoko Nyokki: press "1 nyokki", "2 nyokki"… any time; pressing at the same time as someone, or being last, loses (2–4)
+- [x] Hit, Cover, Rock-Paper-Scissors (たたいてかぶってジャンケンポン): win RPS → hit, lose → cover; faster one wins (2–4, round robin)
+- [x] Musical Chairs: when the music stops grab a free chair; one fewer each time (3–4)
+- [x] Tug of War: two sides mash to pull the rope (2–4)
 - [ ] Poker: bet chips, folding is a tactic (2–4)
 - [ ] Koi-Koi (hanafuda): take cards to make combinations; "koi-koi" to go on or stop (2, CPU)
 - [ ] Backgammon: move by dice, hit the other side's pieces (2, CPU)
