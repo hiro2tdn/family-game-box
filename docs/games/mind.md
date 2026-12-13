@@ -16,17 +16,6 @@ Played only by the people in the room, 2–4 (no CPU). A game's "Auto-player (te
 - Screen: the previous round's thumbs for each seat (hand pictures; lowered hands dashed), the caller marked; below, the thumb count buttons, the call buttons (shown only to the caller; space always kept) and "Isse-no!"
 - Auto-player (tests only): random thumbs; as caller, calls its own thumbs plus about half of the others' hands
 
-<a id="cave"></a>
-## Treasure Cave (`cave`)
-
-- Not `roundsRules`: only players still in the cave decide (own rules with `getActors`; hidden until all have decided)
-- Deck: gem cards 1–13 and 3 kinds of danger (snake, rockfall, bats) × 3, shuffled per expedition (seeded). 4 expeditions
-- Each step a card is turned. Gems are split evenly among players in the cave; the remainder stays on the path. A danger is harmless the first time; when the same danger appears a second time, everyone in the cave drops all gems they carry and the expedition ends
-- After each card, everyone in the cave chooses at once "Go on" or "Go home". Those going home bank what they carry plus the path gems split evenly among them (remainder stays). When everyone has gone home (or the deck runs out, banking everything) the expedition ends
-- Most banked gems after 4 expeditions wins
-- Screen: an event line, the turned cards as a fixed 8-column path (empty slots for cards not yet turned), players in the cave / gems on the path / gems you carry, then "Go on" and "Go home"
-- Auto-player (tests only): goes home more often the more it carries and the more cards of an already-seen danger remain
-
 <a id="rpscards"></a>
 ## Rock-Paper-Scissors Cards (`rpscards`)
 
@@ -70,3 +59,11 @@ Played only by the people in the room, 2–4 (no CPU). A game's "Auto-player (te
 - Take turns adding one horizontal rung each (3 per player). A rung can't connect to an adjacent rung on the same level
 - Current paths are always shown. After all rungs are added, the reward you reach is your score. Most points wins
 - Auto-player (tests only): the rung maximizing "own score − average of others' scores" after adding it
+
+<a id="hoi"></a>
+## Look That Way (`hoi`)
+
+- あっち向いてホイ, everyone at once (category "Classic", pick-at-once). Each round one player is the pointer, in seat order; everyone is the pointer 3 times (rounds = players × 3)
+- The pointer picks up / down / left / right; everyone else picks a direction to face. The pointer scores 1 for each player facing the same way
+- Highest total wins
+- Auto-player (tests only): a random direction

@@ -1,6 +1,6 @@
 # Board/territory games spec
 
-Spec for the 2–4 player "board/territory" category (Dots and Boxes, Paint Territory and Four in a Row have their own specs; Dots and Boxes and Four in a Row are in the "Classic" category). Rooms, connection and screen flow: [../spec.md](../spec.md); shared tools for building games: [../spec/module.md](../spec/module.md) 2.1.1. All rules are checked automatically by `tests/games.test.ts`.
+Spec for the 2–4 player "board/territory" category (Dots and Boxes, Paint Territory and Four in a Row have their own specs; Dots and Boxes and Four in a Row are in the "Classic" category, Dominoes in "World Games"). Rooms, connection and screen flow: [../spec.md](../spec.md); shared tools for building games: [../spec/module.md](../spec/module.md) 2.1.1. All rules are checked automatically by `tests/games.test.ts`.
 
 All are turn-based. Played only by the people in the room, 2–4 (no CPU). A game's "Auto-player (tests only)" line describes the `cpuAction` used only by the automated tests. Turn order is randomized at the start.
 The screen is the shared `GameFrame` (others' chips above the board, your area and resign button below it).
@@ -126,14 +126,6 @@ Grid boards use the shared `GridBoard` (`src/platform/ui/GridBoard.tsx`; square 
 - Reaching the goal row wins. When someone reaches it, the round still continues to the last seat (so moving first is no advantage). If several reach it in that round, the faster one (momentum) wins; equal speed is a shared win. If it ends after 30 rounds, closest to the goal wins
 - Auto-player (tests only): looks 2 moves ahead for moves approaching the goal without crashing
 
-<a id="domino"></a>
-## Blockade (`domino`)
-
-- On a 5×6 grid (2–3 cells blocked from the start; seeded), players take turns placing a tile covering 2 adjacent cells
-- If you can't place a tile on your turn, you lose; the last player to place wins
-- On screen, choose the first cell, then the adjacent second cell
-- Auto-player (tests only): picks a move leaving the next player no placement if any. Avoids moves leaving 1–2 spots
-
 <a id="chain"></a>
 ## Chain Reaction (`chain`)
 
@@ -141,15 +133,6 @@ Grid boards use the shared `GridBoard` (`src/platform/ui/GridBoard.tsx`; square 
 - When a cell's orbs reach its neighbor count (corner 2, edge 3, middle 4), it explodes, sending one orb to each neighbor and turning them your color. Full neighbors explode in turn (chain). Stops once every cell is your color
 - A player with no cells left after having placed at least once is out (turns skipped). The last one remaining wins. If it ends at 120 moves, most cells wins
 - Auto-player (tests only): the placement leaving it the most cells. Avoids cells next to another player's cell one orb from exploding
-
-<a id="corners"></a>
-## Corner Link (`corners`)
-
-- Players take turns placing 9 blocks each (shapes of 1–4 cells) on an 8×8 board. Blocks may be rotated and flipped
-- The first block must cover your corner (bottom left, top right, top left, bottom right). Later blocks must touch your own blocks at a corner (not along an edge with your own; touching others' is fine)
-- Players who can't place are skipped. Ends when nobody can place; most cells covered wins
-- On screen, choose a block, "Rotate" to change orientation, and tap a cell twice to place (the first tap previews; invalid spots are red)
-- Auto-player (tests only): its largest block, as close to the center as possible
 
 <a id="garden"></a>
 ## Garden Building (`garden`)
@@ -169,3 +152,12 @@ Grid boards use the shared `GridBoard` (`src/platform/ui/GridBoard.tsx`; square 
 - Police screens light up the cells where the thief could be (worked out from the last sighting and the moves since)
 - A police officer entering the thief's cell catches it: the police win. The thief wins after 14 moves (2 police) or 10 moves (3 police)
 - Auto-player (tests only): thief moves away from the nearest police (prefers cells with more ways out); police move toward the cells where the thief could be, keeping a little apart
+
+<a id="dominoes"></a>
+## Dominoes (`dominoes`)
+
+- The double-six set (28 tiles). 7 tiles each with 2 players, 6 with 3, 5 with 4; the rest is the stock (seeded)
+- The first player places any tile. Then play a tile matching the left or right end of the line onto that end (the tile is turned to match). Without a playable tile draw from the stock until you can; with no stock, pass
+- First to empty their hand wins; if everyone passes in a row the game is blocked. Either way the ranking is by the pip total left in hand (fewest wins)
+- Screen: the line wraps in a fixed area of small tiles (the two end tiles highlighted, with the end numbers above); your tiles below. Pick a tile, then "← left" or "right →"
+- Auto-player (tests only): plays the heaviest playable tile

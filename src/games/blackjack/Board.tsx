@@ -40,7 +40,7 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
       scores={s.points}
       unit="点"
       notes={s.hands.map((_, i) => status(i))}
-      hint={s.shown ? "「次へ」を押してね" : "引くか止めるか選んでね"}
+      hint={s.shown ? "「次へ」を押してね" : "引く？止める？"}
       canResign={!disabled && !s.over}
       onResign={() => myPlayer !== null && onResign(myPlayer)}
     >

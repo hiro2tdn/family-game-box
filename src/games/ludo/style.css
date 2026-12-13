@@ -1,0 +1,13 @@
+/* ---- ルドー：15×15 のマス目の盤 ---- */
+.ld-board { width: min(100%, 52cqh); aspect-ratio: 1; border-radius: 8px; box-shadow: 0 0 0 2px #26324f; }
+.ld-cell { fill: none; stroke: #26324f; stroke-width: 0.04; }
+.ld-base { fill: color-mix(in srgb, var(--seat) 55%, #fff); stroke: #26324f; stroke-width: 0.06; }
+.is-off .ld-base { fill: #e6e2d4; }
+.ld-home, .ld-start { fill: color-mix(in srgb, var(--seat) 70%, #fff); }
+.is-off .ld-home, .is-off .ld-start { fill: #fffaf0; }
+.ld-star { font-size: 0.7px; text-anchor: middle; fill: #a0662e; }
+.ld-piece { fill: var(--seat); stroke: #26324f; stroke-width: 0.08; }
+.ld-glow { fill: #f1c40f; opacity: 0.9; }
+.ld-can { cursor: pointer; }
+.ld-dice { display: flex; align-items: center; gap: 12px; }
+.ld-die { display: grid; place-items: center; width: 48px; height: 48px; }

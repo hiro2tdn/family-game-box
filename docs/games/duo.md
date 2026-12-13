@@ -1,12 +1,12 @@
 # 2-player games spec
 
-Spec for 2-player games. Dog & Cat Shogi, Gobble Tic-Tac-Toe, Ultimate Tic-Tac-Toe, Capture the Flag and Who Is It? are in the category "2-player"; the traditional ones are in "Classic" (定番: Hasami Shogi, Checkers, Chess and Reversi) or "World Games" (世界の遊び: Nine Men's Morris, Dou Shou Qi, Hex, Wolf and Sheep, Nim and Kalah). Rules of the ones with their own spec (rules: [inuneko.md](inuneko.md), [reversi.md](reversi.md)). Rooms, connection and screen flow: [../spec.md](../spec.md); shared tools for building games: [../spec/module.md](../spec/module.md) 2.1.1. All rules are checked automatically by `tests/games.test.ts` (two CPUs play each to the end).
+Spec for 2-player games. Dog & Cat Shogi, Gobble Tic-Tac-Toe, Ultimate Tic-Tac-Toe and Who Is It? are in the category "2-player"; the traditional ones are in "Classic" (定番: Hasami Shogi, Checkers, Chess, Gomoku, Gunjin Shogi and Reversi) or "World Games" (世界の遊び: Nine Men's Morris, Dou Shou Qi, Hex, Wolf and Sheep, Nim and Kalah). Rules of the ones with their own spec (rules: [inuneko.md](inuneko.md), [reversi.md](reversi.md)). Rooms, connection and screen flow: [../spec.md](../spec.md); shared tools for building games: [../spec/module.md](../spec/module.md) 2.1.1. All rules are checked automatically by `tests/games.test.ts` (two CPUs play each to the end).
 
 - Shared settings: `duoRules()` in `src/platform/kit/duo.ts`: 1–2 people in the room, 2 seats (alone, you play against the CPU; its strength is chosen in game select: weak / normal / strong). Names are used as seat names; which seat you get (who moves first) is randomized at the start
 - Seat colors are the colors chosen by each seat's person ([../spec/flow.md](../spec/flow.md) 2.4). Pieces and stones use seat colors
 - Games whose board has an orientation (Hasami Shogi, Checkers, Dou Shou Qi, Chess) rotate the board 180° for seat 1 so your own pieces are nearest (bottom)
 - The screen is the shared `GameFrame` (opponent's chip above the board, your area below it). Pieces are moved by "select, then tap the destination". Reachable cells show a dot; the last move has a red frame
-- CPU uses `levelSearch` (`searchBest`: minimax with alpha-beta; searches a few plies and picks the move with the highest state score, ties by seed), with plies per strength written below as weak / normal / strong. Weak also plays a random move 35% of the time (`slips`). Capture the Flag looks only one move ahead. Number Guess Battle picks among numbers consistent with the answers so far; Who Is It? asks the question that splits its candidates most evenly
+- CPU uses `levelSearch` (`searchBest`: minimax with alpha-beta; searches a few plies and picks the move with the highest state score, ties by seed), with plies per strength written below as weak / normal / strong. Weak also plays a random move 35% of the time (`slips`). Gomoku and Gunjin Shogi use their own one-move heuristics (below). Number Guess Battle picks among numbers consistent with the answers so far; Who Is It? asks the question that splits its candidates most evenly
 - Games that can drag on without a result end at a move limit (decided by score at that point; equal is a draw)
 
 <a id="kabuse"></a>
@@ -97,16 +97,6 @@ Spec for 2-player games. Dog & Cat Shogi, Gobble Tic-Tac-Toe, Ultimate Tic-Tac-T
 - Three in a row on the big board wins. If all are decided without a line, more cells wins (equal is a draw)
 - CPU: 1 / 2–3 / 4–5 plies (fewer when the next move may go anywhere). Looks at potential lines on big and small boards; avoids moves that let the opponent play anywhere
 
-<a id="flags"></a>
-## Capture the Flag (`flags`)
-
-- A Battle Line–style card game. 40 cards: 4 suits × 1–10 (deck shuffled by seed). Hands of 6. 5 flags in a row
-- On your turn play one card on your side (up to 3) of an untaken flag and draw one. Pass if you can't play
-- When both sides of a flag have 3 cards, the stronger formation takes it. Strongest first: "straight flush", "three of a kind", "flush", "straight", "high". Equal formations compare sums; if those are equal too, the flag is drawn and nobody takes it
-- First to take 3 flags wins (if all 5 are decided (taken or drawn) or neither can play, more flags wins, equal is a draw)
-- Screen: per flag, opponent's cards on top, the flag in the middle (taker's color; a drawn flag is faded with "引き分け"), your cards below. Completing 3 cards shows the formation name. Your hand at the bottom. Select a card, then tap the flag
-- CPU: looks one move ahead. Scores likely formations (same suit, close numbers, same number) and the comparison with the opponent. Weak sometimes plays at random; strong also avoids flags it can no longer win (checking the cards still unseen) and prefers completing flags it can no longer lose
-
 <a id="whoisit"></a>
 ## Who Is It? (`whoisit`)
 
@@ -137,3 +127,21 @@ Spec for 2-player games. Dog & Cat Shogi, Gobble Tic-Tac-Toe, Ultimate Tic-Tac-T
 - Screen: your pits are the bottom row (left to right) with your store at the right end; the opponent's pits are the top row (right to left) with their store at the left end. The last sown pit and the ending pit are marked
 - Data: `cells` (seat × 7: 6 pits then the store), turn, last move. Action `{ type: "sow", pit }`
 - CPU: 1 / 3 / 6 plies, maximizing own store − opponent's store
+
+<a id="gomoku"></a>
+## Gomoku (`gomoku`)
+
+- 五目並べ on a 13×13 board (smaller than 15×15 so cells stay tappable on a phone). Stones go inside the cells
+- Take turns placing one stone on an empty cell. Five or more in a row (vertical, horizontal, diagonal) wins; a full board is a draw. No forbidden moves (the first player has the usual advantage; who goes first is random)
+- CPU: scores each empty cell within 2 cells of a stone by the lines it makes for itself and blocks for the opponent (weak: blocks less and plays randomly 35 % of the time; normal blocks most; strong fully)
+
+<a id="gunjin"></a>
+## Gunjin Shogi (`gunjin`)
+
+- 軍人将棋, with the game as referee. 6×8 board, each side's camp is its 4 rows; the HQ (司令部) is 2 cells used as one (the right cell is blocked) in the middle of the back row
+- 23 pieces each: 大将, 中将, 少将, 大佐, 中佐, 少佐, 大尉×2, 中尉×2, 少尉×2, 飛行機×2, タンク×2, 騎兵, 工兵×2, スパイ, 地雷×2, 軍旗. Only your own pieces are shown (all are revealed at the end)
+- Setup: pieces start in a seeded arrangement (軍旗 in the back 2 rows); tapping two of your pieces swaps them. When both press "Done arranging" (並べ終わった) the game starts
+- Moves: 1 cell orthogonally. タンク and 騎兵 up to 2 forward; 工兵 any distance in a straight line (not jumping); 飛行機 any distance vertically, flying over pieces. 地雷 and 軍旗 never move
+- Moving onto an opponent piece is a battle: 大将 > 中将 > 少将 > 大佐 > 中佐 > 少佐 > 飛行機 > 大尉 > タンク > 中尉 > 少尉 > 騎兵 > 工兵 > スパイ; equal pieces both go. スパイ beats 大将 only when attacking. 地雷 beats any attacker except 飛行機 and 工兵. 軍旗 fights with the strength of the friendly piece right behind it (none: it loses). The message says only win / lose / both, naming your own piece
+- Win by moving 大将–少佐 into the enemy HQ, or when the opponent has no movable piece. 300 moves: draw
+- CPU: weak moves randomly 35 % of the time; normal heads for the enemy HQ and attacks with mid pieces; strong also knows the battle outcome before attacking (it peeks)

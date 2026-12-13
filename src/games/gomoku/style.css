@@ -1,0 +1,7 @@
+/* ---- 五目並べ：木の盤に線、石は交点ではなくマスの中（押しやすさのため） ---- */
+.gm-board { gap: 0; padding: 4px; border-radius: 8px; background: #e2b878; box-shadow: inset 0 0 0 2px #26324f; }
+.gm-board .kit-cell, .gm-board .kit-cell.can, .gm-board .kit-cell.is-last { border-radius: 0; background-color: transparent; background: linear-gradient(#8b6a3e, #8b6a3e) center / 1px 100% no-repeat, linear-gradient(#8b6a3e, #8b6a3e) center / 100% 1px no-repeat; border: 0; box-shadow: none; }
+.gm-board .kit-cell.can:active { background-color: rgba(241, 196, 15, 0.5); }
+.gm-stone { display: block; width: 86%; height: 86%; border-radius: 50%; background: var(--seat); box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.25), 0 0 0 1.5px #26324f; }
+.gm-board .is-last .gm-stone { box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.25), 0 0 0 2.5px var(--alert); }
+.gm-board .is-line .gm-stone { box-shadow: 0 0 0 2.5px #fff, 0 0 0 4px #26324f; }
