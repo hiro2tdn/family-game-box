@@ -10,20 +10,22 @@ import { cupOf, FULL_ML, isOver, mlText, pourOf, RATE, spilledOf, stepFlow, TIME
 import "./style.css";
 
 /** 1人分の絵（幅 FRAME_W × 高さ FRAME_H）の中の、コップ：真ん中・口の幅・底・高さ */
-const FRAME_W = 130;
+const FRAME_W = 150;
 const FRAME_H = 250;
-const CX = 98;
+const CX = 118;
 const CUP_W = 52;
 const BOTTOM = 222;
 const HEIGHT = 92;
 const TABLE = 230;
 const RIM = BOTTOM - HEIGHT;
+/** 絵の見せる上の端（ピッチャーはコップのすぐ上なので、その上は見せない） */
+const VIEW_TOP = 50;
 /** ふちを超えた分（％）の、盛り上がりの高さ（絵の px） */
 const DOME_PX = 2.4;
 /** ピッチャー（コップより大きく、注ぎ口がコップの真上） */
-const PIT_SCALE = 1.15;
+const PIT_SCALE = 1.2;
 /** 注ぎ口（絵の中。ここを軸に傾く）と、ピッチャーの形の中での注ぎ口 */
-const SPOUT = { x: 90, y: 48 };
+const SPOUT = { x: 88, y: 100 };
 const SPOUT_LOCAL = { x: 116, y: 54 };
 const PIT_T = `translate(${SPOUT.x - SPOUT_LOCAL.x * PIT_SCALE} ${SPOUT.y - SPOUT_LOCAL.y * PIT_SCALE}) scale(${PIT_SCALE})`;
 const PITCHER = "M66 62 L104 62 Q110 58 116 54 Q113 63 106 68 L105 122 Q104 130 96 130 L75 130 Q67 130 67 122 Z";
@@ -132,7 +134,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
           const a = state.amounts[p];
           return (
             <div key={p} className={`jc-other seat-c${p}`}>
-              <svg viewBox={`0 0 ${FRAME_W} ${FRAME_H}`} aria-label={`${playerLabels[p]}のコップ`}>
+              <svg viewBox={`0 ${VIEW_TOP} ${FRAME_W} ${FRAME_H - VIEW_TOP}`} aria-label={`${playerLabels[p]}のコップ`}>
                 <CupFrame {...cupView(p)} limitPct={limitPct} t={t + p} mine={false} drink={drinks[p]} />
               </svg>
               <span className="jc-name-label">{playerLabels[p]}</span>
@@ -143,7 +145,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
       </div>
       {/* 自分のコップ（大きく。ここを右に引っぱっても傾けたことになる） */}
       <div className={"jc-stage" + (me !== null ? ` seat-c${me}` : "")} {...(playing ? tilt.drag : {})} style={me === null ? { visibility: "hidden" } : undefined}>
-        <svg viewBox={`-15 0 ${FRAME_W + 30} ${FRAME_H}`} aria-label="自分のコップ">
+        <svg viewBox={`-15 ${VIEW_TOP} ${FRAME_W + 30} ${FRAME_H - VIEW_TOP}`} aria-label="自分のコップ">
           {me !== null && <CupFrame {...cupView(me)} limitPct={limitPct} t={t} mine drink={drinks[me]} />}
         </svg>
       </div>
@@ -190,7 +192,8 @@ function CupFrame({ level, flow, spilled, lean: leanDeg, limitPct, t, mine, drin
     liquid = `M${x0} ${BOTTOM} L${x0} ${RIM} C${x0 + 8} ${RIM - bulge * 1.25 + shake} ${x1 - 8} ${RIM - bulge * 1.25 - shake} ${x1} ${RIM} L${x1} ${BOTTOM} Z`;
   }
   const topY = level <= 100 ? yAt(level) : RIM - bulge * 0.95;
-  const landX = SPOUT.x + 2;
+  // 注ぎ口はコップの左（重ならない）。ジュースは弧をえがいてコップの中へ
+  const landX = x0 + 12;
   const sw = 2 + flow * 7;
   const wob = Math.sin(t * 22) * 1.2;
   // 絵の傾きは 40° まで（となりのコップにかからないように）
@@ -222,8 +225,8 @@ function CupFrame({ level, flow, spilled, lean: leanDeg, limitPct, t, mine, drin
 
       {flow > 0 && (
         <>
-          <path d={`M${SPOUT.x} ${SPOUT.y} Q ${SPOUT.x + 4 + flow * 6 + wob} ${SPOUT.y + 8} ${landX} ${topY}`} style={JUICE_LINE} strokeWidth={sw} fill="none" strokeLinecap="round" />
-          <path d={`M${SPOUT.x + 1} ${SPOUT.y} Q ${SPOUT.x + 3 + flow * 6 + wob} ${SPOUT.y + 8} ${landX - sw * 0.2} ${topY}`} style={JUICE_LIGHT} strokeWidth={sw * 0.3} fill="none" strokeLinecap="round" opacity="0.8" />
+          <path d={`M${SPOUT.x} ${SPOUT.y} Q ${SPOUT.x + 12 + flow * 8 + wob} ${SPOUT.y + 2} ${landX} ${topY}`} style={JUICE_LINE} strokeWidth={sw} fill="none" strokeLinecap="round" />
+          <path d={`M${SPOUT.x + 1} ${SPOUT.y} Q ${SPOUT.x + 11 + flow * 8 + wob} ${SPOUT.y + 2} ${landX - sw * 0.2} ${topY}`} style={JUICE_LIGHT} strokeWidth={sw * 0.3} fill="none" strokeLinecap="round" opacity="0.8" />
         </>
       )}
 
