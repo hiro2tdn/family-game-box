@@ -5,7 +5,7 @@ import { turnRules } from "../../platform/kit/turns";
 import { gridOf } from "../../platform/kit/grid";
 
 /**
- * 動物大将（闘獣棋）：7×9の盤。動物には強さ（1〜8）があり、同じか弱い相手を取れる。
+ * 闘獣棋：7×9の盤。動物には強さ（1〜8）があり、同じか弱い相手を取れる。
  * 一番弱いねずみだけが、一番強いぞうを取れる。川に入れるのはねずみだけ。ライオンととらは川をとびこえる。
  * 相手のすあなに入った人の勝ち
  */
@@ -128,8 +128,9 @@ const START: [number, number, number][] = [
 
 export const rules = defineRules<JungleState, JungleAction, Record<string, never>>({
   id: "jungle",
-  name: "動物大将",
+  name: "闘獣棋",
   ...duoRules(),
+  category: "classic",
   description: "強さの違う8匹の動物で、相手のすあなをめざす。ねずみはぞうに勝てる！ 川やわなもある",
   howToPlay: [
     "動物は、縦・横に1マスずつ進みます。数字が強さ（ねずみ1・ねこ2・いぬ3・おおかみ4・ひょう5・とら6・ライオン7・ぞう8）。",

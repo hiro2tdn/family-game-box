@@ -1,4 +1,4 @@
-/* ---- うそつきサイコロ ---- */
+/* ---- ライアーズダイス ---- */
 .ud-reveal { width: 100%; min-height: 64px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .ud-all { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
 .ud-hand { display: flex; gap: 2px; padding: 3px; border-radius: 6px; background: var(--seat); }

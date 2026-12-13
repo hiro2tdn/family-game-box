@@ -4,11 +4,11 @@
 import { expect, test } from "@playwright/test";
 import { categoryTab, collectErrors, enterRoom, gameTiles, openSelectedGame, startButton } from "./helpers";
 
-test("箱取りは、線を1回タップすると引ける", async ({ page }) => {
+test("ドット＆ボックスは、線を1回タップすると引ける", async ({ page }) => {
   const errors = collectErrors(page);
   await enterRoom(page);
-  await categoryTab(page, "盤・陣取り").click();
-  await gameTiles(page).filter({ hasText: "箱取り" }).click();
+  await categoryTab(page, "定番").click();
+  await gameTiles(page).filter({ hasText: "ドット＆ボックス" }).click();
   await openSelectedGame(page);
   await startButton(page).click();
 

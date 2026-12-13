@@ -130,8 +130,9 @@ export interface GameModule<S = unknown, A = unknown, O = unknown> {
   prepare?(): void | Promise<unknown>;
 }
 
-/** ゲームの種類（ゲーム選択の分け方）。並びはこの順 */
+/** ゲームの種類（ゲーム選択の分け方）。並びはこの順。「定番」は昔からある遊びを、ふつうの名前とルールのまま入れたもの（2人用もそれ以外も） */
 export const CATEGORIES = [
+  { id: "classic", name: "定番" },
   { id: "duo", name: "2人で対戦" },
   { id: "board", name: "盤・陣取り" },
   { id: "cards", name: "カード" },

@@ -1,6 +1,6 @@
 # Dice/luck games spec
 
-Spec for the 2–4 player "dice/luck" category (Dice Combos has its own spec). Rooms, connection and screen flow: [../spec.md](../spec.md); shared tools for building games: [../spec/module.md](../spec/module.md) 2.1.1. All rules are checked automatically by `tests/games.test.ts`.
+Spec for the 2–4 player "dice/luck" category (Yacht has its own spec; Yacht and Liar's Dice are in the "Classic" category). Rooms, connection and screen flow: [../spec.md](../spec.md); shared tools for building games: [../spec/module.md](../spec/module.md) 2.1.1. All rules are checked automatically by `tests/games.test.ts`.
 
 All are turn-based. Played only by the people in the room, 2–4 (no CPU). A game's "Auto-player (tests only)" line describes the `cpuAction` used only by the automated tests. Turn order is randomized at the start.
 Die values are decided by the seed and the roll index (the same on every screen).
@@ -43,7 +43,7 @@ Die values are decided by the seed and the roll index (the same on every screen)
 - Auto-player (tests only): the column with the best "own gain + 0.8 × points crushed from the next player"
 
 <a id="usodice"></a>
-## Liar Dice (`usodice`)
+## Liar's Dice (`usodice`)
 
 - Everyone has 4 dice. Each round everyone's dice are rolled (seeded); only your own dice are shown on your screen
 - In turn, bid "there are at least N of face F among all dice". Each bid must be higher: more dice, or the same count with a higher face

@@ -256,6 +256,7 @@ export const rules = defineRules<ChessState, ChessAction, Record<string, never>>
   id: "chess",
   name: "チェス",
   ...duoRules(),
+  category: "classic",
   description: "6種類のコマで、相手のキングを追いつめる。逃げられなくしたら勝ち",
   howToPlay: [
     "コマの動き：キングは周りに1マス。クイーンは縦・横・斜めにどこまでも。ルークは縦・横に、ビショップは斜めにどこまでも。ナイトは「前に2つ・横に1つ」の形でとびこえて進みます。",

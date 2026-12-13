@@ -7,7 +7,7 @@ import { defineRules } from "../../platform/types";
 import { turnRules } from "../../platform/kit/turns";
 
 /**
- * 集めてカード：ほかの人に「○の数ある？」と聞いて、同じ数を4枚あつめる。
+ * ゴーフィッシュ：ほかの人に「○の数ある？」と聞いて、同じ数を4枚あつめる。
  * カードは 4マーク × 1〜10。4枚そろったら1組。組の多い人の勝ち
  */
 export const RANKS = 10;
@@ -55,8 +55,8 @@ export const canAsk = (s: GoFishState, p: number) => s.hands.some((h, q) => q !=
 
 export const rules = defineRules<GoFishState, GoFishAction, Record<string, never>>({
   id: "gofish",
-  name: "集めてカード",
-  category: "cards",
+  name: "ゴーフィッシュ",
+  category: "classic",
   description: "ほかの人に「この数ある？」と聞いてカードをもらい、同じ数を4枚あつめる。そろえた組の多い人の勝ち",
   howToPlay: [
     `カードは4マーク × 1〜${RANKS}。最初に5枚ずつ配ります（2人なら7枚）。`,

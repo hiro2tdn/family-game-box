@@ -31,7 +31,7 @@ export const scoreOf = (targets: [number, number][], placed: [number, number][])
 export const rules = challengeRules({
   id: "fukuwarai",
   name: "福笑い",
-  category: "words",
+  category: "classic",
   description: "顔を覚えて、目・まゆ・はな・くちを、見えない顔の上に置く。正しい場所に近いほど高い点",
   howToPlay: ["最初に顔が少しだけ見えます。よく覚えてね。", "顔がきえたら、上に出たパーツ（目・まゆ・はな・くち）を、あったと思うところにタッチしておきます。", "全部おいたら答え合わせ。ずれが小さいほど高い点（100点まん点）。顔はみんな同じ。"],
   rounds: 2,

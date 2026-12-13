@@ -1,4 +1,4 @@
-# Connect 4 spec
+# Four in a Row spec
 
 Drop pieces from the top and line up 4 (2–4 players). Shared spec: [../spec.md](../spec.md).
 

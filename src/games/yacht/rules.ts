@@ -5,8 +5,8 @@ import { applyAction, BONUS, BONUS_AT, createInitialState, getResult, getTurn, S
 /** yacht のルール（画面を除く。テストからも読む） */
 export const rules = defineRules<YachtState, YachtAction, Record<string, never>>({
   id: "yacht",
-  name: "サイコロ役作り",
-  category: "dice",
+  name: "ヨット",
+  category: "classic",
   description: "5つのサイコロを1回の番に3回まで振って役を作り、表に点をつけていく。合計点が一番高い人の勝ち",
   minPlayers: 2,
   maxPlayers: 4,

@@ -4,7 +4,7 @@ import { dieRoll, mixSeed, seededRandom } from "../../platform/random";
 import { defineRules, type GameResult } from "../../platform/types";
 
 /**
- * うそつきサイコロ：みんな自分のサイコロをふる（自分の目は自分にしか見えない）。
+ * ライアーズダイス：みんな自分のサイコロをふる（自分の目は自分にしか見えない）。
  * 順番に「全員の中に 4 が 3個以上ある」のように、前の人より大きく宣言していく。
  * 信じられなければ「うそ！」。はずれた人のサイコロが1個へる。最後までサイコロが残った人の勝ち
  */
@@ -49,8 +49,8 @@ export const isOver = (s: UsoState) => alive(s).length <= 1;
 
 export const rules = defineRules<UsoState, UsoAction, Record<string, never>>({
   id: "usodice",
-  name: "うそつきサイコロ",
-  category: "dice",
+  name: "ライアーズダイス",
+  category: "classic",
   description: "自分の目は自分にしか見えない。全員のサイコロに何がいくつあるか、うそもまぜて宣言しあう。最後までサイコロが残った人の勝ち",
   howToPlay: [
     `みんなサイコロを${START_DICE}個ずつ持っています。勝負のたびに全員ふります。自分の目だけが見えます。`,

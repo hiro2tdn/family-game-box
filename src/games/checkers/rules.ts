@@ -153,6 +153,7 @@ export const rules = defineRules<CheckersState, CheckersAction, Record<string, n
   id: "checkers",
   name: "チェッカー",
   ...duoRules(),
+  category: "classic",
   description: "斜めに進んで、相手のコマをとびこえて取る。相手のコマを全部取るか、動けなくした人の勝ち",
   howToPlay: [
     "コマは黒いマスだけを、斜め前に1マスずつ進みます。",

@@ -5,7 +5,7 @@ import { turnRules } from "../../platform/kit/turns";
 import { gridOf } from "../../platform/kit/grid";
 
 /**
- * つなぎ橋（ヘックス）：ひし形の六角形のマスに、順番に石を置く。
+ * ヘックス：ひし形の六角形のマスに、順番に石を置く。
  * 席0 は右上と左下、席1 は左上と右下の、自分の色の辺どうしを石でつないだら勝ち。引き分けはない（画面ではひし形を縦に置く）
  */
 export const N = 7;
@@ -111,8 +111,9 @@ function evaluate(s: HexState, me: number): number {
 
 export const rules = defineRules<HexState, HexAction, Record<string, never>>({
   id: "hex",
-  name: "つなぎ橋",
+  name: "ヘックス",
   ...duoRules(),
+  category: "classic",
   description: "六角形のマスに石を置いて、自分の色の辺どうしをつなげる。相手の道をふさぎながら、先につないだ人の勝ち",
   howToPlay: [
     "自分の番に、空いているマスに石を1つおきます。先の人が有利になりすぎないように、一番最初の石だけは外側のマス（盤のふち）にしか置けません。",

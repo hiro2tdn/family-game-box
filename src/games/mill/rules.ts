@@ -4,7 +4,7 @@ import { defineRules } from "../../platform/types";
 import { turnRules } from "../../platform/kit/turns";
 
 /**
- * 並べて取る（ナイン・メンズ・モリス）：線でつながった24の点に、コマを9個ずつ置いていく。
+ * ナインメンズモリス：線でつながった24の点に、コマを9個ずつ置いていく。
  * 線の上に自分のコマを3つ並べたら、相手のコマを1つ取れる。おき終わったら、隣の点へ動かす。
  * 相手のコマを2個にするか、動けなくした人の勝ち
  */
@@ -115,8 +115,9 @@ function evaluate(s: MillState, me: number): number {
 
 export const rules = defineRules<MillState, MillAction, Record<string, never>>({
   id: "mill",
-  name: "並べて取る",
+  name: "ナインメンズモリス",
   ...duoRules(),
+  category: "classic",
   description: "コマを点に置いて、線の上に3つ並べたら相手のコマを1つ取る。相手のコマを2個にした人の勝ち",
   howToPlay: [
     `最初は手持ちのコマ${HAND}個を、1個ずつ空いている点におきます。`,

@@ -6,16 +6,16 @@ Each game's rules, pieces and screen are specified in its own spec. Most 2–4 p
 |---|---|---|
 | Dog & Cat Shogi | `inuneko` | [games/inuneko.md](inuneko.md) |
 | Reversi | `reversi` | [games/reversi.md](reversi.md) |
-| Boxes | `boxes` | [games/boxes.md](boxes.md) |
+| Dots and Boxes | `boxes` | [games/boxes.md](boxes.md) |
 | Pair Hunt | `pairs` | [games/pairs.md](pairs.md) |
 | Paint Territory | `paint` | [games/paint.md](paint.md) |
-| Connect 4 | `connect` | [games/connect.md](connect.md) |
-| Dice Combos | `yacht` | [games/yacht.md](yacht.md) |
+| Four in a Row | `connect` | [games/connect.md](connect.md) |
+| Yacht | `yacht` | [games/yacht.md](yacht.md) |
 | Gobble Tic-Tac-Toe | `kabuse` | [games/duo.md#kabuse](duo.md#kabuse) |
 | Hasami Shogi | `hasami` | [games/duo.md#hasami](duo.md#hasami) |
 | Checkers | `checkers` | [games/duo.md#checkers](duo.md#checkers) |
-| Mill | `mill` | [games/duo.md#mill](duo.md#mill) |
-| Jungle | `jungle` | [games/duo.md#jungle](duo.md#jungle) |
+| Nine Men's Morris | `mill` | [games/duo.md#mill](duo.md#mill) |
+| Dou Shou Qi | `jungle` | [games/duo.md#jungle](duo.md#jungle) |
 | Hex | `hex` | [games/duo.md#hex](duo.md#hex) |
 | Chess | `chess` | [games/duo.md#chess](duo.md#chess) |
 | Wolf and Sheep | `wolf` | [games/duo.md#wolf](duo.md#wolf) |
@@ -93,7 +93,7 @@ Each game's rules, pieces and screen are specified in its own spec. Most 2–4 p
 | Fake Artist | `fakeartist` | [games/words.md#fakeartist](words.md#fakeartist) |
 | Word Werewolf | `wordwolf` | [games/words.md#wordwolf](words.md#wordwolf) |
 | Dice Crush | `kuzushi` | [games/dice.md#kuzushi](dice.md#kuzushi) |
-| Liar Dice | `usodice` | [games/dice.md#usodice](dice.md#usodice) |
+| Liar's Dice | `usodice` | [games/dice.md#usodice](dice.md#usodice) |
 | Dice Territory | `dicegrid` | [games/dice.md#dicegrid](dice.md#dicegrid) |
 | Cake Split | `cakecut` | [games/cards-party.md#cakecut](cards-party.md#cakecut) |
 | Catch the Thief | `thief` | [games/board.md#thief](board.md#thief) |
@@ -111,13 +111,14 @@ Game code lives in `src/games/<id>/`. Shared tools for 2–4 player games: [../s
 
 - `src/games/inuneko/`: Dog & Cat Shogi (rules `engine.ts`, pieces `pieces.json`, screen `Board.tsx`)
 - `src/games/reversi/`: Reversi (alone, you play against the CPU, with 3 strengths; CPU in `cpu.ts`, same for `inuneko`)
-- `src/games/boxes/`: Boxes (2–4 take turns drawing lines to claim boxes. Played by the 2–4 people in the room; `cpu.ts` is the automatic player for the tests)
+- Classic ("定番", category `classic`, the leftmost tab in game select): well-known traditional games under their usual name and with their usual rules. 2-player with CPU (`...duoRules()` then `category: "classic"`): `reversi`, `chess`, `checkers`, `hasami`, `mill`, `jungle`, `hex`, `wolf`. 2–4 players: `boxes`, `connect`, `yacht`, `usodice`, `gofish`, `cardgolf`, `yubisuma`, `daruma`, `fukuwarai`. Their specs stay in the files listed below
+- `src/games/boxes/`: Dots and Boxes (2–4 take turns drawing lines to claim boxes. Played by the 2–4 people in the room; `cpu.ts` is the automatic player for the tests)
 - 2–4 player turn-based games (all `minPlayers: 2`, `maxPlayers: 4`, `usesNames`, `PlayerPanel`; no CPU (`cpu.ts` is for the tests); portrait board):
   - `pairs`: flip 2 cards to match pictures (pictures in `art/`)
   - `paint`: pick colors to expand territory
   - `connect`: drop pieces to line up 4
   - `yacht`: make combinations with 5 dice for points
-- 2-player games ([duo.md](duo.md); category "2-player", which also holds `inuneko` and `reversi`. `seats: 2`, `usesNames`, CPU with 3 strengths (weak / normal / strong). Shared settings `duoRules()` and CPU search `searchBest`/`levelSearch` in `src/platform/kit/duo.ts`. If the board has an orientation, seat 1 sees it rotated 180°): `kabuse`, `hasami`, `checkers`, `mill`, `jungle`, `hex`, `chess`, `wolf`, `ultimate`, `flags`, `whoisit`
+- 2-player games ([duo.md](duo.md); category "2-player" holds `inuneko`, `kabuse`, `ultimate`, `flags`, `whoisit`; the others are "Classic". `seats: 2`, `usesNames`, CPU with 3 strengths (weak / normal / strong). Shared settings `duoRules()` and CPU search `searchBest`/`levelSearch` in `src/platform/kit/duo.ts`. If the board has an orientation, seat 1 sees it rotated 180°): `kabuse`, `hasami`, `checkers`, `mill`, `jungle`, `hex`, `chess`, `wolf`, `ultimate`, `flags`, `whoisit`
 - 2–4 player games by category (spec in `docs/games/<category>.md`. Played only by the people in the room (no CPU; `cpuAction` is the automatic player for the tests). Games that don't work with 2 are for 3–4: `partyRules(3)`, `partyBase(…, 3)`; pick-at-once games `minSeats: 3`):
   - Speed/action ([action.md](action.md)): `renda`, `stopwatch`, `mole`, `rensa`, `runner`, `breakout`, `karuta`, `tower`, `rhythm`, `kingyo`, `bowling`, and the phone-only ones `daruma`, `juice`, `carry`, `angle`, `iraira` (tilt sensor via `useTilt` in `src/platform/sensor.ts`, `prepare: askSensor` in `index.ts`) and `twister` (multi-touch)
   - Brain/memory ([brain.md](brain.md)): `order`, `calc`, `stroop`, `simon`, `shell`, `maze`, `lights`, `code`, `slide`, `balance`, `robot`, `trio`, `safe` (dial turned by a two-finger twist)

@@ -65,7 +65,7 @@ function endTurn(s: GolfState, p: number, text: string): GolfState {
 export const rules = defineRules<GolfState, GolfAction, Record<string, never>>({
   id: "cardgolf",
   name: "カードゴルフ",
-  category: "cards",
+  category: "classic",
   description: "裏向きの6枚を、引いたカードと入れかえて点を小さくしていく。点の合計が少ない人の勝ち",
   howToPlay: [
     "1人6枚（2段×3れつ）を裏向きに並べ、2枚だけ表にしてはじめます。カードの数が点で、13は0点です。",
