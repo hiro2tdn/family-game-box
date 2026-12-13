@@ -10,16 +10,20 @@ import { cupOf, FULL_ML, isOver, JUICES, mlText, pourOf, RATE, spilledOf, stepFl
 import "./style.css";
 
 /** コップ（絵の中）：真ん中・口の幅・底・高さ */
-const CX = 174;
-const CUP_W = 84;
+const CX = 172;
+const CUP_W = 64;
 const BOTTOM = 232;
-const HEIGHT = 120;
+const HEIGHT = 92;
 const TABLE = 240;
 const RIM = BOTTOM - HEIGHT;
 /** ふちを超えた分（％）の、盛り上がりの高さ（絵の px） */
-const DOME_PX = 3.2;
-/** ピッチャーの注ぎ口（ここを軸に傾く） */
-const SPOUT = { x: 116, y: 54 };
+const DOME_PX = 2.4;
+/** ピッチャー（コップより大きく、注ぎ口がコップの真上） */
+const PIT_SCALE = 1.7;
+/** 注ぎ口（絵の中。ここを軸に傾く）と、ピッチャーの形の中での注ぎ口 */
+const SPOUT = { x: 152, y: 58 };
+const SPOUT_LOCAL = { x: 116, y: 54 };
+const PIT_T = `translate(${SPOUT.x - SPOUT_LOCAL.x * PIT_SCALE} ${SPOUT.y - SPOUT_LOCAL.y * PIT_SCALE}) scale(${PIT_SCALE})`;
 const PITCHER = "M66 62 L104 62 Q110 58 116 54 Q113 63 106 68 L105 122 Q104 130 96 130 L75 130 Q67 130 67 122 Z";
 /** あふれてから、結果を送るまで（秒） */
 const SPILL_SHOW = 1.2;
@@ -205,7 +209,7 @@ function BigCup({ level, flow, spilled, lean: leanDeg, limitPct, juiceIdx, t }: 
     liquid = `M${x0} ${BOTTOM} L${x0} ${RIM} C${x0 + 8} ${RIM - bulge * 1.25 + shake} ${x1 - 8} ${RIM - bulge * 1.25 - shake} ${x1} ${RIM} L${x1} ${BOTTOM} Z`;
   }
   const topY = level <= 100 ? yAt(level) : RIM - bulge * 0.95;
-  const landX = CX - half * 0.4;
+  const landX = SPOUT.x + 2;
   const sw = 2 + flow * 7;
   const wob = Math.sin(t * 22) * 1.2;
   const lean = Math.max(-6, Math.min(52, leanDeg * 1.5));
@@ -236,13 +240,13 @@ function BigCup({ level, flow, spilled, lean: leanDeg, limitPct, juiceIdx, t }: 
 
       {flow > 0 && (
         <>
-          <path d={`M${SPOUT.x} ${SPOUT.y} Q ${SPOUT.x + 16 + flow * 18 + wob} ${SPOUT.y + 2} ${landX} ${topY}`} stroke={juice.color} strokeWidth={sw} fill="none" strokeLinecap="round" />
-          <path d={`M${SPOUT.x + 1} ${SPOUT.y} Q ${SPOUT.x + 14 + flow * 18 + wob} ${SPOUT.y + 2} ${landX - sw * 0.2} ${topY}`} stroke={juice.light} strokeWidth={sw * 0.3} fill="none" strokeLinecap="round" opacity="0.8" />
+          <path d={`M${SPOUT.x} ${SPOUT.y} Q ${SPOUT.x + 4 + flow * 6 + wob} ${SPOUT.y + 8} ${landX} ${topY}`} stroke={juice.color} strokeWidth={sw} fill="none" strokeLinecap="round" />
+          <path d={`M${SPOUT.x + 1} ${SPOUT.y} Q ${SPOUT.x + 3 + flow * 6 + wob} ${SPOUT.y + 8} ${landX - sw * 0.2} ${topY}`} stroke={juice.light} strokeWidth={sw * 0.3} fill="none" strokeLinecap="round" opacity="0.8" />
         </>
       )}
 
-      {/* ピッチャー（左上。注ぎ口を軸に傾く。中のジュースはいつも水平） */}
-      <g transform={`rotate(${lean} ${SPOUT.x} ${SPOUT.y})`}>
+      {/* ピッチャー（左上。コップより大きい。注ぎ口を軸に傾く。中のジュースはいつも水平） */}
+      <g transform={`rotate(${lean} ${SPOUT.x} ${SPOUT.y}) ${PIT_T}`}>
         <path d="M66 74 C44 72 44 116 66 114" stroke="var(--ink)" strokeWidth="6" fill="none" strokeLinecap="round" />
         <path d={PITCHER} fill="#eef7ff" />
         <g clipPath={`url(#${uid}pit)`}>

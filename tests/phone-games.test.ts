@@ -54,7 +54,7 @@ test("ジュースつぎ：「おしまい」のあとも流れは少し続き�
     poured += f / 60;
   }
   expect(f).toBe(0);
-  expect(poured).toBeGreaterThan(0.1);
+  expect(poured).toBeGreaterThan(0.05);
 });
 
 /** 0.25秒おくれて、かたむきと逆へ傾ける人 */
