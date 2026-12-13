@@ -1,6 +1,11 @@
-/* ---- ジュースつぎ ---- */
+/* ---- ジュースつぎ：上にほかの人のコップ、まん中に自分のコップ、下に時間と「おしまい」 ---- */
+.jc-others { display: flex; gap: 10px; justify-content: center; height: 14cqh; }
+.jc-other { display: grid; grid-template-rows: 1fr auto auto; justify-items: center; height: 100%; }
+.jc-other svg { height: 100%; min-height: 0; aspect-ratio: 60 / 64; }
+.jc-other-name, .jc-other-note { font-size: 0.7rem; font-weight: 700; max-width: 6em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.2em; }
+.jc-other-note { color: var(--ink-dim); }
 .jc-stage { touch-action: none; user-select: none; -webkit-user-select: none; }
-.jc-stage svg { display: block; width: min(88cqw, 50cqh); height: auto; aspect-ratio: 260 / 250; border-radius: 14px; box-shadow: var(--lift); }
+.jc-stage svg { display: block; width: min(88cqw, 44cqh); height: auto; aspect-ratio: 260 / 250; border-radius: 14px; box-shadow: var(--lift); }
 .jc-end { width: min(70cqw, 260px); }
 .jc-controls { display: grid; justify-items: center; gap: 6px; width: min(88cqw, 300px); }
 .jc-controls .kit-timebar { width: 100%; }

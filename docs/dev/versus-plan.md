@@ -5,7 +5,7 @@ Decided with the user (2026-12). Games where everyone plays alone and only the s
 ## A. Remake as a match (16)
 
 - [x] `hitblow` Hit and Blow: one shared answer, everyone guesses in turn and sees all results; first to hit wins (as in Switch "Clubhouse Games")
-- [x] `juice` Juice Pour: one shared cup, pour in turn by tilting; surface tension lets it bulge over the rim; whoever spills loses
+- [x] `juice` Juice Pour: one cup each, everyone pours at once and sees the others' cups; surface tension lets it bulge over the rim; most poured without spilling wins (changed after a user request)
 - [x] `tower` Stacking Tower: one shared tower, stack in turn; whoever makes it fall loses
 - [x] `balance` Balance Scale: one shared scale, place weights in turn; whoever tips it loses
 - [x] `stopwatch` Exactly 10 Seconds: kept as is, but everyone's past results are shown while playing
