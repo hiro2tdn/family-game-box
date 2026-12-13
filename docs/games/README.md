@@ -36,11 +36,11 @@ Each game's rules, pieces and screen are specified in its own spec. Most 2–4 p
 | Keep Rolling | `pig` | [games/dice.md#pig](dice.md#pig) |
 | Seed Ring | `mancala` | [games/board.md#mancala](board.md#mancala) |
 | Go Fish | `gofish` | [games/cards-party.md#gofish](cards-party.md#gofish) |
-| Trick Taking | `tricks` | [games/cards-party.md#tricks](cards-party.md#tricks) |
+| Hearts (ハーツ) | `tricks` | [games/cards-party.md#tricks](cards-party.md#tricks) |
 | Sevens (七並べ) | `sevens` | [games/cards-party.md#sevens](cards-party.md#sevens) |
 | Daifugo (大富豪) | `climb` | [games/cards-party.md#climb](cards-party.md#climb) |
 | Card Golf | `cardgolf` | [games/cards-party.md#cardgolf](cards-party.md#cardgolf) |
-| Sum Capture | `sumcapture` | [games/cards-party.md#sumcapture](cards-party.md#sumcapture) |
+| Scopa (スコパ) | `sumcapture` | [games/cards-party.md#sumcapture](cards-party.md#sumcapture) |
 | Doubt (ダウト) | `cheat` | [games/cards-party.md#cheat](cards-party.md#cheat) |
 | Snake Territory | `snake` | [games/board.md#snake](board.md#snake) |
 | Surround | `surround` | [games/board.md#surround](board.md#surround) |
@@ -88,7 +88,7 @@ Each game's rules, pieces and screen are specified in its own spec. Most 2–4 p
 | Ladder Lottery | `amida` | [games/mind.md#amida](mind.md#amida) |
 | Bowling | `bowling` | [games/action.md#bowling](action.md#bowling) |
 | Program the Robot | `robot` | [games/brain.md#robot](brain.md#robot) |
-| Rummy | `rummy` | [games/cards-party.md#rummy](cards-party.md#rummy) |
+| Seven Bridge (セブンブリッジ) | `rummy` | [games/cards-party.md#rummy](cards-party.md#rummy) |
 | Garden Building | `garden` | [games/board.md#garden](board.md#garden) |
 | Fake Artist | `fakeartist` | [games/words.md#fakeartist](words.md#fakeartist) |
 | Word Werewolf | `wordwolf` | [games/words.md#wordwolf](words.md#wordwolf) |
@@ -111,7 +111,7 @@ Game code lives in `src/games/<id>/`. Shared tools for 2–4 player games: [../s
 
 - `src/games/inuneko/`: Dog & Cat Shogi (rules `engine.ts`, pieces `pieces.json`, screen `Board.tsx`)
 - `src/games/reversi/`: Reversi (alone, you play against the CPU, with 3 strengths; CPU in `cpu.ts`, same for `inuneko`)
-- Classic ("定番", category `classic`, the leftmost tab in game select): well-known traditional games under their usual name and with their usual rules. 2-player with CPU (`...duoRules()` then `category: "classic"`): `reversi`, `chess`, `checkers`, `hasami`, `mill`, `jungle`, `hex`, `wolf`. 2–4 players: `boxes`, `connect`, `yacht`, `usodice`, `climb`, `cheat`, `sevens`, `gofish`, `cardgolf`, `yubisuma`, `daruma`, `fukuwarai`. Their specs stay in the files listed below
+- Classic ("定番", category `classic`, the leftmost tab in game select): well-known traditional games under their usual name and with their usual rules. 2-player with CPU (`...duoRules()` then `category: "classic"`): `reversi`, `chess`, `checkers`, `hasami`, `mill`, `jungle`, `hex`, `wolf`. 2–4 players: `boxes`, `connect`, `yacht`, `usodice`, `climb`, `cheat`, `sevens`, `rummy`, `tricks`, `sumcapture`, `gofish`, `cardgolf`, `yubisuma`, `daruma`, `fukuwarai`. Their specs stay in the files listed below
 - `src/games/boxes/`: Dots and Boxes (2–4 take turns drawing lines to claim boxes. Played by the 2–4 people in the room; `cpu.ts` is the automatic player for the tests)
 - 2–4 player turn-based games (all `minPlayers: 2`, `maxPlayers: 4`, `usesNames`, `PlayerPanel`; no CPU (`cpu.ts` is for the tests); portrait board):
   - `pairs`: flip 2 cards to match pictures (pictures in `art/`)
