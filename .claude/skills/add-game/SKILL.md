@@ -5,7 +5,7 @@ description: Add a new game to Family Game Box, or replace an existing one (the 
 
 # Add a game
 
-Follow every step; the details live in `CLAUDE.md` ("Adding a game") and `docs/spec/module.md` 2.1.1–2.1.2.
+Follow every step; background in `docs/spec/module.md` 2.1.1–2.1.2 and `docs/dev/code-map.md`.
 
 ## 0. Before writing code
 
@@ -23,6 +23,9 @@ Follow every step; the details live in `CLAUDE.md` ("Adding a game") and `docs/s
 - Deterministic: all randomness from the seed (`src/platform/random.ts`). Actions never mutate the old state.
 - `cpuAction(state, player, seed, level)`: duo games use `levelSearch` (3 strengths); party games need one too (used by tests and the e2e build).
 - Use the kit (`src/platform/kit/`) instead of writing your own turn order, grid, cards or ranking (`rankResult`).
+- Only 2-player games get a CPU opponent in play (strength 0 weak / 1 normal / 2 strong, chosen in game select). Other games' `cpuAction` is used only by tests and the `vite build --mode e2e` build (one browser fills seats with CPUs).
+- `inuneko` and `reversi` implement `GameModule` directly (not via the kit): their `Board` orients itself to `myPlayer` and puts the turn display and `ResignButton` on the player's own side. Start options can use `ChoiceGroup`.
+- If the turn order can't be made fair, don't ship it: replace the game with a different one.
 
 ## 2. Screen — `src/games/<id>/index.ts(x)`, `Board.tsx` / `Play.tsx`, `style.css`
 

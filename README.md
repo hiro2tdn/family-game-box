@@ -4,7 +4,7 @@ A collection of online multiplayer mini-games played only within the family. Eve
 
 - Production: https://family-game-box.hiro2tdn.workers.dev/
 - Specs: overall [docs/spec.md](docs/spec.md), per game [docs/games/](docs/games/) (list: [docs/games/README.md](docs/games/README.md))
-- Development rules and code map: [CLAUDE.md](CLAUDE.md)
+- Development rules: [CLAUDE.md](CLAUDE.md); code map [docs/dev/code-map.md](docs/dev/code-map.md); checking tips [docs/dev/checking.md](docs/dev/checking.md)
 
 ## Usage
 
