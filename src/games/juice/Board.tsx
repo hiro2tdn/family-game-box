@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from "react";
+import { Fragment, useId, useRef, useState } from "react";
 import { DrinkArt, useSeatColorIndex } from "./art";
 import { useGhosts } from "../../platform/live";
 import { useTilt } from "../../platform/sensor";
@@ -111,6 +111,11 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
 
   const t = performance.now() / 1000;
   const stage = useRef<HTMLDivElement>(null);
+  // 4人は2段（2人ずつ）、ほかは1段に並べる
+  const cols = state.players === 4 ? 2 : state.players;
+  const seats = Array.from({ length: state.players }, (_, p) => p);
+  const rows = seats.length > cols ? [seats.slice(0, cols), seats.slice(cols)] : [seats];
+  const stageH = rows.length > 1 ? 56 : 46;
   const drinks = useSeatColorIndex(stage, state.players);
   return (
     <GameFrame
@@ -125,26 +130,27 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
       canResign={!disabled && !over}
       onResign={() => myPlayer !== null && onResign(myPlayer)}
     >
-      <div className="jc-stage" ref={stage} style={{ width: `min(94cqw, ${(46 * FRAME_W * state.players) / FRAME_H}cqh)`, gridTemplateColumns: `repeat(${state.players}, 1fr)` }} {...(playing ? tilt.drag : {})}>
-        <svg viewBox={`0 0 ${FRAME_W * state.players} ${FRAME_H}`} aria-label="みんなのコップ">
-          {Array.from({ length: state.players }, (_, p) => {
-            const v = cupView(p);
-            return (
-              <g key={p} className={`seat-c${p}`} transform={`translate(${p * FRAME_W} 0)`}>
-                <CupFrame {...v} limitPct={limitPct} t={t + p} mine={p === me} drink={drinks[p]} />
-              </g>
-            );
-          })}
-        </svg>
-        {Array.from({ length: state.players }, (_, p) => {
-            const a = state.amounts[p];
-            return (
-              <div key={p} className={`jc-name seat-c${p}` + (p === me ? " is-me" : "")}>
-                <span className="jc-name-label">{playerLabels[p]}</span>
-                <span className="jc-name-note">{a === null ? "\u00a0" : over ? (spilledOf(state, a) ? "あふれた" : mlText(a)) : "おしまい"}</span>
-              </div>
-            );
-          })}
+      <div className="jc-stage" ref={stage} style={{ width: `min(94cqw, ${(stageH * FRAME_W * cols) / (FRAME_H * rows.length)}cqh)`, gridTemplateColumns: `repeat(${cols}, 1fr)` }} {...(playing ? tilt.drag : {})}>
+        {rows.map((row, r) => (
+          <Fragment key={r}>
+            <svg viewBox={`0 0 ${FRAME_W * cols} ${FRAME_H}`} aria-label={r === 0 ? "みんなのコップ" : undefined}>
+              {row.map((p, k) => (
+                <g key={p} className={`seat-c${p}`} transform={`translate(${k * FRAME_W} 0)`}>
+                  <CupFrame {...cupView(p)} limitPct={limitPct} t={t + p} mine={p === me} drink={drinks[p]} />
+                </g>
+              ))}
+            </svg>
+            {row.map((p) => {
+              const a = state.amounts[p];
+              return (
+                <div key={p} className={`jc-name seat-c${p}` + (p === me ? " is-me" : "")}>
+                  <span className="jc-name-label">{playerLabels[p]}</span>
+                  <span className="jc-name-note">{a === null ? "\u00a0" : over ? (spilledOf(state, a) ? "あふれた" : mlText(a)) : "おしまい"}</span>
+                </div>
+              );
+            })}
+          </Fragment>
+        ))}
       </div>
       <p className="kit-msg" aria-live="polite">
         {msg}
