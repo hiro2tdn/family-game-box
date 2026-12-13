@@ -1,10 +1,13 @@
-import { challengeRules } from "../../platform/kit/challenge";
-import { randInt } from "../../platform/kit/cpu";
+import { eventSeed, raceRules } from "../../platform/kit/race";
 import { wordsOfLength } from "../../platform/kit/words";
 import { seededRandom, shuffled } from "../../platform/random";
 
-/** 並べかえ言葉：ばらばらになったひらがなを、正しいじゅんにタッチして言葉にする */
-export const TIME = 45;
+/**
+ * 並べかえ言葉（早い者勝ち）：みんなの画面に同じばらばらのひらがなが出る。先に正しく並べた人に1点。
+ * 間違えたらその言葉の最初からやりなおし（点はへらない）
+ */
+export const EVENTS = 10;
+export const TIME_MS = 20000;
 export interface AnagramQ {
   word: string;
   kind: string;
@@ -23,15 +26,21 @@ export function questionsOf(seed: number, count = 30): AnagramQ[] {
     return { word: w.word, kind: w.kind, letters };
   });
 }
-export const rules = challengeRules({
+/** 回ごとの問題（3回目までは3文字） */
+export const questionOf = (seed: number, event: number) => questionsOf(eventSeed(seed, event), 30)[event < 3 ? 0 : 3 + (event % 2)];
+export const rules = raceRules({
   id: "anagram",
   name: "並べかえ言葉",
   category: "words",
-  description: "ばらばらのひらがなを並べかえて、言葉を作る。たくさん作れた人の勝ち",
-  howToPlay: [`ばらばらになった文字を、言葉になるじゅんにタッチしてね。ヒントに仲間（食べもの・動物など）が出ます。`, `できたら1点で次の言葉へ。間違えたら、その言葉の最初からやりなおし。時間は${TIME}秒。問題はみんな同じ。`],
-  rounds: 2,
-  min: 0,
-  max: 30,
-  unit: "個",
-  cpuScore: (rand) => randInt(rand, 4, 10),
+  description: "みんなに同じばらばらのひらがなが出る。先に言葉に並べた人の勝ち",
+  howToPlay: [
+    "ばらばらになった文字を、言葉になるじゅんにタッチしてね。ヒントに仲間（食べもの・動物など）が出ます。",
+    `先に正しく並べた人に1点。間違えたら、その言葉の最初からやりなおし（点はへりません）。${TIME_MS / 1000}秒でだれもできなければ次へ。`,
+  ],
+  events: EVENTS,
+  timeoutMs: TIME_MS,
+  penalty: 0,
+  answers: 1,
+  judge: () => true,
+  cpuAnswer: (_s, _e, rand) => (rand() < 0.8 ? 0 : null),
 });

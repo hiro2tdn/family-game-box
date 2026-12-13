@@ -1,43 +1,43 @@
-import { challengeRules } from "../../platform/kit/challenge";
-import { randInt } from "../../platform/kit/cpu";
+import { eventSeed, raceRules } from "../../platform/kit/race";
 import { seededRandom } from "../../platform/random";
 
-/** もぐらたたき：20秒の間、出てきたもぐらをたたく。ねこはたたかない */
-export const TIME = 20;
+/**
+ * もぐらたたき（取り合い）：みんなの画面の同じあなから、同じもぐらが出てくる。一番早くたたいた人に1点。
+ * いっしょにねこが出ることもある（ねこだけのことも）。ねこをたたいたら1点へる
+ */
 export const HOLES = 9;
-/** 何秒ごとに出てくるか・出ている時間 */
-export const STEP = 0.62;
-export const SHOW = 1.05;
-
+export const EVENTS = 15;
 export interface Pop {
-  at: number;
-  hole: number;
-  cat: boolean;
+  /** もぐらのあな（-1 ならもぐらはいない） */
+  mole: number;
+  /** ねこのあな（-1 ならねこはいない） */
+  cat: number;
+}
+export function popOf(seed: number, event: number): Pop {
+  const rand = seededRandom(eventSeed(seed, event));
+  const a = Math.floor(rand() * HOLES);
+  const b = (a + 1 + Math.floor(rand() * (HOLES - 1))) % HOLES;
+  const r = rand();
+  if (r < 0.15) return { mole: -1, cat: a };
+  if (r < 0.6) return { mole: a, cat: b };
+  return { mole: a, cat: -1 };
 }
 
-/** 出てくる順番（シードで決まる。みんな同じ） */
-export function popsOf(seed: number): Pop[] {
-  const rand = seededRandom(seed);
-  const pops: Pop[] = [];
-  let last = -1;
-  for (let at = 0.3; at < TIME - 0.5; at += STEP * (0.7 + rand() * 0.6)) {
-    let hole = Math.floor(rand() * HOLES);
-    if (hole === last) hole = (hole + 1 + Math.floor(rand() * (HOLES - 1))) % HOLES;
-    last = hole;
-    pops.push({ at, hole, cat: rand() < 0.18 });
-  }
-  return pops;
-}
-
-export const rules = challengeRules({
+export const rules = raceRules({
   id: "mole",
   name: "もぐらたたき",
-  description: "あなから出てくるもぐらを、20秒の間にたくさんたたく。ねこをたたくとへるよ",
+  description: "みんなの画面に同じもぐらが出る。一番早くたたいた人に1点。ねこをたたくと1点へる",
   category: "action",
-  howToPlay: ["あなから出てきたもぐらをタップしてたたくと1点。ねこをたたくと1点へります。", `時間は${TIME}秒。出てくる場所と順番は、みんな同じです。`],
-  rounds: 2,
-  min: -50,
-  max: 100,
-  unit: "点",
-  cpuScore: (rand) => randInt(rand, 14, 24),
+  howToPlay: ["あなからもぐらが出たら、すばやくタップ！ 一番早くたたいた人に1点。", "ねこが出ることもあります。ねこをたたくと1点へります。"],
+  events: EVENTS,
+  timeoutMs: 1500,
+  answers: HOLES,
+  judge: (seed, event, answer) => popOf(seed, event).mole === answer,
+  cpuAnswer: (seed, event, rand) => {
+    const p = popOf(seed, event);
+    const r = rand();
+    if (p.mole >= 0 && r < 0.75) return p.mole;
+    if (p.cat >= 0 && r > 0.92) return p.cat;
+    return null;
+  },
 });

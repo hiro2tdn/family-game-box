@@ -1,5 +1,5 @@
-import { challengeGame } from "../../platform/ui/ChallengeBoard";
-import { Play } from "./Play";
+import { defineGame } from "../../platform/types";
+import { Board } from "./Board";
 import { rules } from "./rules";
 
-export const rensa = challengeGame(rules, Play);
+export const rensa = defineGame({ ...rules, Board });

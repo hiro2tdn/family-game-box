@@ -54,3 +54,10 @@ test("色の順番はシードで決まる", () => {
   expect(colorsOf(5)).toEqual(colorsOf(5));
   expect(colorsOf(5).slice(0, 4).every((c) => c < 3)).toBe(true);
 });
+
+test("じゃまドロップは自分では消えず、となりの色が消えるといっしょに消える", () => {
+  const g = gridOf(["4......", "000...."]);
+  expect(groupsToPop(g).length).toBe(1);
+  expect(resolveAll(g).grid.filter((c) => c >= 0).length).toBe(0);
+  expect(groupsToPop(gridOf(["444...."])).length).toBe(0);
+});
