@@ -40,6 +40,6 @@ New games (checked as not similar to the remaining games):
 - [x] Row Cards: everyone plays a card at once, placed into rows in order; the 6th card takes the row (2–4)
 - [x] Cave Explore: go deeper card by card, decide "go back / go on" at once; leavers split the treasure; a second trap loses everything (3–4)
 - [x] Quick Shed: everyone races to play matching cards on shared piles; first with an empty hand wins (2–4)
-- [ ] Drawing Quiz: one draws, the others race to pick the answer from choices (draws rotate) (3–4)
+- [x] Drawing Quiz: one draws, the others race to pick the answer from choices (draws rotate) (3–4)
 - [x] Block Territory: place shaped blocks touching your own only at corners; most placed wins (2–4)
 - [x] One-Card Guess: hand of one card; draw one, play one; card effects (guess a hand, peek, compare…); last one standing wins (2–4)
