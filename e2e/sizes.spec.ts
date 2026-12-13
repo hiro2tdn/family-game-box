@@ -11,7 +11,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { CATEGORIES } from "../src/platform/types";
 import { runsSizesTest } from "./shard";
-import { backToList, backToSelect, categoryTab, collectErrors, enterRoom, gameTiles, openSelectedGame, startButton } from "./helpers";
+import { backToList, backToSelect, openCategory, collectErrors, enterRoom, gameTiles, openSelectedGame, startButton } from "./helpers";
 
 /** 押す回数（ゲームごと） */
 const STEPS = Number(process.env.SIZES_STEPS ?? 16);
@@ -125,7 +125,7 @@ CATEGORIES.forEach((category, c) => {
     test(`${category.name}のゲームで、操作しても部品の大きさが変わらない（${part + 1}/${PARTS}）`, async ({ page }) => {
       const errors = collectErrors(page);
       await enterRoom(page);
-      await categoryTab(page, category.name).click();
+      await openCategory(page, category);
       const games = gameTiles(page);
       const count = await games.count();
       const problems: string[] = [];

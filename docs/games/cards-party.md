@@ -1,6 +1,6 @@
 # Card games spec
 
-Spec for the 2–4 player "cards" category; Go Fish, Old Maid, Page One, Blackjack, Card Golf, Sevens, Daifugo, Doubt, Hearts, Scopa and Seven Bridge are in the "Classic" category (Card Shedding: [cards.md](cards.md)). Rooms, connection and screen flow: [../spec.md](../spec.md); shared tools for building games: [../spec/module.md](../spec/module.md) 2.1.1. All rules are checked automatically by `tests/games.test.ts`.
+Spec for the 2–4 player "cards" category; Go Fish, Old Maid, Page One, Blackjack, Sevens, Daifugo, Doubt, Hearts and Seven Bridge are in the "Classic" category and Card Golf and Scopa in "World Games" (Card Shedding: [cards.md](cards.md)). Rooms, connection and screen flow: [../spec.md](../spec.md); shared tools for building games: [../spec/module.md](../spec/module.md) 2.1.1. All rules are checked automatically by `tests/games.test.ts`.
 
 - Played only by the people in the room, 2–4 (no CPU). A game's "Auto-player (tests only)" line describes the `cpuAction` used only by the automated tests. Turn order is randomized at the start
 - Doubt, Daifugo and Hearts are for 3–4 people since with 2 there's no interplay (`partyRules(3)`; pick-at-once games `minSeats: 3`)
@@ -62,7 +62,7 @@ Spec for the 2–4 player "cards" category; Go Fish, Old Maid, Page One, Blackja
 - Auto-player (tests only): counts face-down cards as 6 and swaps where the resulting points are lowest. Draws from the discard pile if it improves by 3 or more
 
 <a id="sumcapture"></a>
-## Scopa (`sumcapture`, スコパ, "Classic")
+## Scopa (`sumcapture`, スコパ, "World Games")
 
 - 40 cards: 4 suits × 1–10. 4 on the table, 3 in each hand; when all hands are empty, 3 more each until the deck is used
 - The current player plays a card. If the table has a card of the same number, it must take one of those (not a sum). Otherwise it may take a group summing to the number. A card that can take must take; otherwise it stays on the table

@@ -117,7 +117,7 @@ export const rules = defineRules<MillState, MillAction, Record<string, never>>({
   id: "mill",
   name: "ナインメンズモリス",
   ...duoRules(),
-  category: "classic",
+  category: "world",
   description: "コマを点に置いて、線の上に3つ並べたら相手のコマを1つ取る。相手のコマを2個にした人の勝ち",
   howToPlay: [
     `最初は手持ちのコマ${HAND}個を、1個ずつ空いている点におきます。`,

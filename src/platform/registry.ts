@@ -102,9 +102,12 @@ import { CATEGORIES, type AnyGameModule, type GameCategory } from "./types";
 
 /** ゲーム一覧。新しいゲームはここに1行足すだけで追加できる。 */
 const ALL: AnyGameModule[] = [
-  // 定番（昔からある遊びを、ふつうの名前とルールのまま。ゲーム選択の一番左。最初に開くのもここ）
-  reversi, chess, checkers, hasami, mill, jungle, hex, wolf, nim, mancala, gomoku, gunjin,
-  boxes, connect, yacht, usodice, slide, climb, cheat, sevens, rummy, tricks, sumcapture, gofish, babanuki, pageone, blackjack, chinchiro, dominoes, ludo, hanoi, hitblow, hoi, cardgolf, yubisuma, daruma, fukuwarai,
+  // 定番（日本でよく知られた昔からある遊びを、ふつうの名前とルールのまま。ゲーム選択の一番左。最初に開くのもここ）
+  reversi, chess, checkers, hasami, gomoku, gunjin,
+  boxes, connect, yacht, slide, climb, cheat, sevens, rummy, tricks, gofish, babanuki, pageone, blackjack, chinchiro, hanoi, hitblow, hoi, yubisuma, daruma, fukuwarai,
+  // 世界の遊び（海外で昔から遊ばれている遊びを、ふつうの名前とルールのまま）
+  mill, jungle, hex, wolf, nim, mancala,
+  usodice, sumcapture, cardgolf, dominoes, ludo,
   // 2人で対戦するゲーム
   inuneko, kabuse, ultimate, whoisit,
   // 2〜4人で遊ぶゲーム（種類ごとに分けて出る）

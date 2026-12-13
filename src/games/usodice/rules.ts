@@ -50,7 +50,7 @@ export const isOver = (s: UsoState) => alive(s).length <= 1;
 export const rules = defineRules<UsoState, UsoAction, Record<string, never>>({
   id: "usodice",
   name: "ライアーズダイス",
-  category: "classic",
+  category: "world",
   description: "自分の目は自分にしか見えない。全員のサイコロに何がいくつあるか、うそもまぜて宣言しあう。最後までサイコロが残った人の勝ち",
   howToPlay: [
     `みんなサイコロを${START_DICE}個ずつ持っています。勝負のたびに全員ふります。自分の目だけが見えます。`,

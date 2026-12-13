@@ -130,18 +130,30 @@ export interface GameModule<S = unknown, A = unknown, O = unknown> {
   prepare?(): void | Promise<unknown>;
 }
 
-/** ゲームの種類（ゲーム選択の分け方）。並びはこの順。「定番」は昔からある遊びを、ふつうの名前とルールのまま入れたもの（2人用もそれ以外も） */
-export const CATEGORIES = [
+/**
+ * ゲーム選択の大きな分け方（グループ）。並びはこの順。「定番」は日本でよく知られた昔からある遊び、「世界の遊び」は海外で昔から
+ * 遊ばれている遊びを、どちらもふつうの名前とルールのまま入れたもの。「オリジナル」はこのサイトで作った遊びで、中をさらに種類で分ける
+ */
+export const GROUPS = [
   { id: "classic", name: "定番" },
-  { id: "duo", name: "2人で対戦" },
-  { id: "board", name: "盤・陣取り" },
-  { id: "cards", name: "カード" },
-  { id: "dice", name: "サイコロ・運" },
-  { id: "mind", name: "かけひき" },
-  { id: "words", name: "言葉・お絵かき" },
-  { id: "action", name: "速さ・アクション" },
-  { id: "brain", name: "頭・記憶" },
+  { id: "world", name: "世界の遊び" },
+  { id: "original", name: "オリジナル" },
 ] as const;
+export type GameGroup = (typeof GROUPS)[number]["id"];
+
+/** ゲームの種類（ゲーム選択の分け方）。並びはこの順。どれも1つのグループに入る（定番と世界の遊びは、グループと種類が同じ） */
+export const CATEGORIES = [
+  { id: "classic", name: "定番", group: "classic" },
+  { id: "world", name: "世界の遊び", group: "world" },
+  { id: "duo", name: "2人で対戦", group: "original" },
+  { id: "board", name: "盤・陣取り", group: "original" },
+  { id: "cards", name: "カード", group: "original" },
+  { id: "dice", name: "サイコロ・運", group: "original" },
+  { id: "mind", name: "かけひき", group: "original" },
+  { id: "words", name: "言葉・お絵かき", group: "original" },
+  { id: "action", name: "速さ・アクション", group: "original" },
+  { id: "brain", name: "頭・記憶", group: "original" },
+] as const satisfies readonly { id: string; name: string; group: GameGroup }[];
 export type GameCategory = (typeof CATEGORIES)[number]["id"];
 
 /**

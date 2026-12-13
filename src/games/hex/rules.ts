@@ -113,7 +113,7 @@ export const rules = defineRules<HexState, HexAction, Record<string, never>>({
   id: "hex",
   name: "ヘックス",
   ...duoRules(),
-  category: "classic",
+  category: "world",
   description: "六角形のマスに石を置いて、自分の色の辺どうしをつなげる。相手の道をふさぎながら、先につないだ人の勝ち",
   howToPlay: [
     "自分の番に、空いているマスに石を1つおきます。先の人が有利になりすぎないように、一番最初の石だけは外側のマス（盤のふち）にしか置けません。",

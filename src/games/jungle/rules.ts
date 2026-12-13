@@ -130,7 +130,7 @@ export const rules = defineRules<JungleState, JungleAction, Record<string, never
   id: "jungle",
   name: "闘獣棋",
   ...duoRules(),
-  category: "classic",
+  category: "world",
   description: "強さの違う8匹の動物で、相手のすあなをめざす。ねずみはぞうに勝てる！ 川やわなもある",
   howToPlay: [
     "動物は、縦・横に1マスずつ進みます。数字が強さ（ねずみ1・ねこ2・いぬ3・おおかみ4・ひょう5・とら6・ライオン7・ぞう8）。",

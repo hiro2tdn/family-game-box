@@ -45,7 +45,7 @@ export const playableOf = (s: DominoesState, seat: number) => s.hands[seat].filt
 export const rules = defineRules<DominoesState, DominoesAction, Record<string, never>>({
   id: "dominoes",
   name: "ドミノ",
-  category: "classic",
+  category: "world",
   description: "場の列のはしと同じ目の牌をつないでいく。最初に手の牌がなくなった人の勝ち",
   howToPlay: [
     "0〜6 の目の牌が28枚。2人なら7枚、3人なら6枚、4人なら5枚ずつ配り、残りは山にします。",
