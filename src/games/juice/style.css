@@ -1,5 +1,5 @@
 /* ---- ジュースつぎ：みんなのコップを横に並べる（下に名前と量）。その下に時間と「おしまい」 ---- */
-.jc-stage { display: grid; touch-action: none; user-select: none; -webkit-user-select: none; }
+.jc-stage { display: grid; touch-action: none; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
 .jc-stage svg { grid-column: 1 / -1; display: block; width: 100%; height: auto; border-radius: 14px; box-shadow: var(--lift); }
 .jc-name { display: grid; justify-items: center; padding-top: 4px; border-top: 4px solid var(--seat); margin: 4px 3px 0; min-width: 0; }
 .jc-name.is-me .jc-name-label { text-decoration: underline; text-decoration-color: var(--seat); text-decoration-thickness: 3px; }
@@ -8,3 +8,4 @@
 .jc-end { width: min(70cqw, 260px); }
 .jc-controls { display: grid; justify-items: center; gap: 6px; width: min(88cqw, 300px); }
 .jc-controls .kit-timebar { width: 100%; }
+.juice .jc-mine { cursor: pointer; }

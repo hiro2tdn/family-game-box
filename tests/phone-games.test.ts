@@ -3,7 +3,7 @@ import { expect, test } from "vitest";
 import { angleOf, targetAt, taskOf, SWING } from "../src/games/angle/rules";
 import { blocksAt, gustsOf, stepTower, windAt, TIME as CARRY_TIME, MAX_BLOCKS } from "../src/games/carry/rules";
 import { FIELD as IR_FIELD, nearest, outOf, pathOf, speedOf } from "../src/games/iraira/rules";
-import { cupOf, FULL_ML, pourOf, rules as juice, stepFlow } from "../src/games/juice/rules";
+import { cupOf, FULL_ML, rules as juice, stepFlow } from "../src/games/juice/rules";
 import { cluesOf, DIAL, DIGITS, numberAt } from "../src/games/safe/rules";
 import { FIELD as TW_FIELD, GAP, RADIUS, SPOTS, spotsOf } from "../src/games/twister/rules";
 
@@ -31,8 +31,9 @@ test("ジュースつぎ：コップはふちを超えても少し耐える。�
     expect(c.limit).toBeGreaterThan(FULL_ML);
     expect(c.limit).toBeLessThanOrEqual(FULL_ML + 15);
   }
-  expect(pourOf(3)).toBe(0);
-  expect(pourOf(18)).toBeLessThan(pourOf(28));
+  // 押しているあいだは少しずつ強くなる
+  expect(stepFlow(0, true, 0.1)).toBeLessThan(stepFlow(0, true, 0.3));
+  expect(stepFlow(0.9, true, 0.5)).toBe(1);
   const lim = cupOf(5).limit;
   let s = juice.createInitialState({}, 5, 3, ["", "", ""]);
   for (const [p, amount] of [[0, lim - 1], [1, lim + 0.5], [2, lim - 3]] as const) {
@@ -46,15 +47,15 @@ test("ジュースつぎ：コップはふちを超えても少し耐える。�
   expect(res?.details?.at(-1)).toContain("あふれた");
 });
 
-test("ジュースつぎ：「おしまい」のあとも流れは少し続き、細くなったら止まる", () => {
+test("ジュースつぎ：指をはなしても流れはほんの少し続き、細くなったら止まる", () => {
   let f = 1;
   let poured = 0;
   for (let i = 0; i < 100 && f > 0; i++) {
-    f = stepFlow(f, 0, 1 / 60);
+    f = stepFlow(f, false, 1 / 60);
     poured += f / 60;
   }
   expect(f).toBe(0);
-  expect(poured).toBeGreaterThan(0.05);
+  expect(poured).toBeGreaterThan(0.02);
 });
 
 /** 0.25秒おくれて、かたむきと逆へ傾ける人 */
