@@ -39,15 +39,6 @@ ranked by the total over a fixed number of rounds. Played only by the people in 
 - Strategy: leave no safe peg for the next player's weight. The beam tilts with the difference; after a fall the fallen scale stays shown until the next weight is placed
 - Auto-player (tests only): a safe peg that leaves the next weight the fewest safe pegs (weaker ones pick more at random)
 
-<a id="robot"></a>
-## Program the Robot (`robot`)
-
-- A 5×5 grid with a robot (bottom row, facing up), 3 stars and walls. Line up to 12 commands "forward", "right", "left" and press "Run"
-- The robot executes commands one at a time and stops if it hits a wall or the edge. It collects stars it passes. One run per puzzle
-- 3 puzzles; stars collected are the score. Puzzles are seeded, the same for everyone (stars are placed on a model path, so all can always be collected)
-- Auto-player (tests only): 3–8 per round
-
-
 
 <a id="hitblow"></a>
 ## Hit and Blow (`hitblow`)

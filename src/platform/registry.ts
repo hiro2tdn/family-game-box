@@ -72,7 +72,7 @@ import { gomoku } from "../games/gomoku";
 import { pageone } from "../games/pageone";
 import { amida } from "../games/amida";
 import { curling } from "../games/curling";
-import { robot } from "../games/robot";
+import { drawquiz } from "../games/drawquiz";
 import { rummy } from "../games/rummy";
 import { garden } from "../games/garden";
 import { kabuse } from "../games/kabuse";
@@ -120,7 +120,7 @@ const ALL: AnyGameModule[] = [
   tower, tsunahiki, kingyo, balance,
   stock, silent,
   chain, amida,
-  curling, robot, garden,
+  curling, drawquiz, garden,
   fakeartist, wordwolf,
   dicegrid, cakecut, thief, shiritori,
   // スマホならではの操作（傾ける・何本もの指）
