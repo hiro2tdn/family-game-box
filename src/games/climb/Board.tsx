@@ -2,25 +2,48 @@ import type { BoardProps } from "../../platform/types";
 import { GameFrame, turnFrame } from "../../platform/ui/GameFrame";
 import { useCardPicks } from "../../platform/ui/useCardPicks";
 import { CardRow, PlayingCard } from "../../platform/ui/PlayingCard";
-import { canPlay, card, rankOf, type ClimbAction, type ClimbState } from "./rules";
-import { sortHand } from "../../platform/kit/cards";
+import { canPlay, card, isJoker, powerOf, rankOf, ROUNDS, titlesOf, type ClimbAction, type ClimbState } from "./rules";
+
+/** 手札の並び：弱い順（ジョーカーは最後） */
+const byPower = (hand: readonly number[]) => [...hand].sort((a, b) => powerOf(rankOf(a)) - powerOf(rankOf(b)) || a - b);
 
 export function Board({ state, myPlayer, onAction, onResign, disabled, playerLabels }: BoardProps<ClimbState, ClimbAction>) {
-  const { myTurn, frame } = turnFrame({ myPlayer, disabled, playerLabels, onResign }, state.winner >= 0 ? -1 : state.turn);
-  const hand = myPlayer !== null ? sortHand(state.hands[myPlayer], card, "rank") : [];
-  // 同じ数のカードだけいっしょに選べる（ほかの数をタップすると選び直す）
-  const { picked: sel, toggle } = useCardPicks({ among: hand, resetOn: [state.last], fits: (picked, id) => !picked.length || rankOf(picked[0]) === rankOf(id) });
+  const { myTurn, frame } = turnFrame({ myPlayer, disabled, playerLabels, onResign }, state.over ? -1 : state.turn);
+  const hand = myPlayer !== null ? byPower(state.hands[myPlayer]) : [];
+  // 同じ数のカード（とジョーカー）だけいっしょに選べる（ほかの数をタップすると選び直す）
+  const { picked: sel, toggle } = useCardPicks({
+    among: hand,
+    resetOn: [state.last, state.round],
+    fits: (picked, id) => isJoker(id) || picked.every((x) => isJoker(x) || rankOf(x) === rankOf(id)),
+  });
   const ok = myPlayer !== null && myTurn && canPlay(state, myPlayer, sel);
+  const titles = titlesOf(state.players);
   const last = state.last;
+  const mySwap = myPlayer !== null ? state.swaps.find((w) => w.to === myPlayer) : undefined;
+  const message = state.swaps.length
+    ? mySwap
+      ? `交換でもらったカード：${mySwap.ids.map((id) => (isJoker(id) ? "ジョーカー" : rankOf(id))).join("・")}`
+      : "大富豪と大貧民がカードを交換しました"
+    : last
+      ? last.ids
+        ? `${playerLabels[last.seat]}が出しました${last.revolution ? "。革命！" : ""}${last.cleared === "eight" ? "。8切り！" : ""}`
+        : last.cleared
+          ? `${playerLabels[last.seat]}はパス。場が流れました`
+          : `${playerLabels[last.seat]}はパス`
+      : "★の3を持つ人から始めます";
+  const placeOf = (seat: number) => state.finished.indexOf(seat);
   return (
     <GameFrame
       className="climb"
       {...frame}
-      notes={state.hands.map((h) => `手札 ${h.length}枚`)}
-      hint={state.top ? `${state.top.ids.length}枚で、${rankOf(state.top.ids[0]) + 1}以上を出すかパス` : "同じ数のカードを好きなだけ出せます"}
+      notes={state.hands.map((h, i) => (placeOf(i) >= 0 ? `${titles[placeOf(i)]}・${state.points[i]}点` : `手札 ${h.length}枚・${state.points[i]}点`))}
+      hint={state.top ? `${state.top.ids.length}枚で、もっと強い数を出すかパス` : "同じ数のカードを好きなだけ出せます"}
     >
       <p className="kit-msg" aria-live="polite">
-        {last ? (last.ids ? `${playerLabels[last.seat]}が出しました` : last.cleared ? `${playerLabels[last.seat]}はパス。場が流れました` : `${playerLabels[last.seat]}はパス`) : "数が大きいほど強いよ"}
+        {message}
+      </p>
+      <p className="kit-sub">
+        {Math.min(state.round + 1, ROUNDS)}回目 / {ROUNDS}回{state.revolution ? "　革命中（弱い数ほど強い）" : ""}
       </p>
       <div className="kit-table-area" style={{ minHeight: 124 }}>
         {state.top ? (
@@ -28,7 +51,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
             <p className="kit-sub">{playerLabels[state.top.seat]}が出したカード</p>
             <div className="kit-row">
               {state.top.ids.map((id) => (
-                <PlayingCard key={id} card={card(id)} />
+                <PlayingCard key={id} card={isJoker(id) ? null : card(id)} joker={isJoker(id)} />
               ))}
             </div>
           </>
@@ -46,7 +69,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
           </button>
         </div>
       )}
-      <CardRow ids={hand} cardOf={card} can={() => myTurn} picked={sel} onPick={toggle} />
+      <CardRow ids={hand} cardOf={card} isJoker={isJoker} can={() => myTurn} picked={sel} onPick={toggle} />
     </GameFrame>
   );
 }

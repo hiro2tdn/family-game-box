@@ -1,9 +1,9 @@
 # Card games spec
 
-Spec for the 2–4 player "cards" category; Go Fish and Card Golf are in the "Classic" category (Card Shedding: [cards.md](cards.md)). Rooms, connection and screen flow: [../spec.md](../spec.md); shared tools for building games: [../spec/module.md](../spec/module.md) 2.1.1. All rules are checked automatically by `tests/games.test.ts`.
+Spec for the 2–4 player "cards" category; Go Fish, Card Golf, Sevens, Daifugo and Doubt are in the "Classic" category (Card Shedding: [cards.md](cards.md)). Rooms, connection and screen flow: [../spec.md](../spec.md); shared tools for building games: [../spec/module.md](../spec/module.md) 2.1.1. All rules are checked automatically by `tests/games.test.ts`.
 
 - Played only by the people in the room, 2–4 (no CPU). A game's "Auto-player (tests only)" line describes the `cpuAction` used only by the automated tests. Turn order is randomized at the start
-- Cheat, Climbing, Auction, Color Collecting and Pass and Pick are for 3–4 people since with 2 there's no interplay (`partyRules(3)`; pick-at-once games `minSeats: 3`)
+- Doubt, Daifugo, Auction, Color Collecting and Pass and Pick are for 3–4 people since with 2 there's no interplay (`partyRules(3)`; pick-at-once games `minSeats: 3`)
 - Cards come from the shared tools (`src/platform/kit/cards.ts`): 4 suits (star, drop, flower, leaf, each with its color) × numbers. Decks are shuffled by seed
 - Card pictures are the shared `PlayingCard`/`CardRow` (a hand is sized to the screen width: up to 5 cards in one row, 6+ in two rows, each card as wide as one row allows up to a maximum; 17+ shown small and slightly overlapped). Only your own hand is shown face up
 - The screen uses the shared `GameFrame`. Other players' chips show notes like hand size
@@ -27,23 +27,26 @@ Spec for the 2–4 player "cards" category; Go Fish and Card Golf are in the "Cl
 - Auto-player (tests only): when leading, a high non-trump card. Otherwise the weakest card that wins, or the weakest card if it can't win
 
 <a id="sevens"></a>
-## Sevens (`sevens`)
+## Sevens (`sevens`, 七並べ, "Classic")
 
 - Cards: 4 suits × 1–13. The 7s start on the table; the rest are dealt
-- The current player plays one card extending a row on the table (the adjacent number). Pass if none. Passing while able to play is allowed up to 3 times per player
-- First to empty their hand wins; others ranked by cards left
-- Screen: a row of 1–13 per suit; played cards are marked
-- Auto-player (tests only): plays toward directions where it holds the next cards first. If playing doesn't help it, passes 30% of the time (if passes remain)
+- The current player plays one card next to a card of the same suit on the table (one number below or above). Each player may pass 3 times in all, whether or not they could play (holding back cards others need)
+- A player who can't play and has no passes left is out: their whole hand is laid on the table in place (cards may then be played next to those cards too)
+- Players who empty their hand finish in order. Ends when at most one player is left. Ranking: finish order, then the player still in, then those out (the later out ranks higher)
+- Screen: a row of 1–13 per suit; played cards are marked. The pass button shows the passes left ("Pass (n left)" / "No more passes" / "Out (lay down your hand)"), fixed width
+- Auto-player (tests only): plays toward directions where it holds the next cards first. If playing doesn't help it, passes 30% of the time (while 2+ passes remain)
 
 <a id="climb"></a>
-## Climbing (`climb`)
+## Daifugo (`climb`, 大富豪, "Classic")
 
-- Cards: 4 suits × 1–13 (higher is stronger). Deal 10 each
-- On an empty table, play 1–4 cards of the same number. Otherwise play the same count of a higher number, or pass
-- When everyone but the last player passes, the table clears and that player leads freely
-- First to empty their hand wins; others ranked by cards left
-- Screen: tap cards to select (selecting a different number restarts the selection), "Play", "Pass"
-- Auto-player (tests only): on an empty table plays all of its lowest number. Otherwise the lowest number it can play without breaking a group (may break groups at 11+). Else pass
+- 3–4 players. 52 cards (4 suits × 1–13) and 1 joker, all dealt. Strength: 3 < 4 < … < 13 < 1 < 2 < joker
+- On an empty table, play any number of cards of the same number (the joker stands in for any number). Otherwise play the same count of a stronger number, or pass. When everyone else still in has passed, the table clears and the last player to play leads (if they have finished, the next player still in)
+- 8-cut: playing 8s clears the table at once and the same player leads again
+- Revolution: playing 4 cards (the joker may be one of them) reverses the strength of numbers until the next revolution. A single joker is always strongest
+- Players finish in order: 大富豪, 富豪, 貧民, 大貧民 (3 players: 大富豪, 平民, 大貧民). A round ends when one player is left. Points per round: 3 / 2 / 1 / 0 (3 players: 2 / 1 / 0)
+- 3 rounds. Round 1 starts with whoever holds the ★3. From round 2 the cards are exchanged automatically before play: 大貧民 gives their 2 strongest cards to 大富豪, 大富豪 gives their 2 weakest to 大貧民 (4 players: 貧民 and 富豪 swap 1 the same way). 大貧民 leads. Highest total wins
+- Screen: round and a "revolution" note (space always kept), the cards on the table, "Play" / "Pass", your hand sorted weakest first. After an exchange the message shows the cards you received. Chips show hand size and points (finished players show their title)
+- Auto-player (tests only): on an empty table plays its weakest number (whole group, keeping the joker). Otherwise the weakest playable number without breaking a group (may break strong ones). Else pass
 
 <a id="cardgolf"></a>
 ## Card Golf (`cardgolf`)
@@ -66,15 +69,15 @@ Spec for the 2–4 player "cards" category; Go Fish and Card Golf are in the "Cl
 - Auto-player (tests only): the move taking the most cards (sweeps valued highly). Otherwise places its lowest card
 
 <a id="cheat"></a>
-## Cheat (`cheat`)
+## Doubt (`cheat`, ダウト, "Classic")
 
-- Cards: 4 suits × 1–7. Deal all. The called number starts at 1; after each play it is the number after the one just claimed (after 7 comes 1)
-- The current player chooses to claim the called number, one less or one more (1's "one less" is 7), and plays 1–4 cards face down as that number (they may be other numbers). The next player says "Liar!" or "Believe"
-- Why the choice and the 1–7 deck: with a fixed number and 1–10, a hand rarely ran out (the last card has to match exactly, and it is always doubted), so about 85% of games ended at the play limit. With them, about 90% (3 players) to 98% (4 players) end by someone emptying their hand
-- On "Liar!" the cards are revealed: if even one differs, the player takes the whole pile; if all are true, the caller takes it. On "Believe" the pile stays
-- The decider plays next. Whoever plays out their hand without being caught wins. If not over after 15 plays each, fewest cards wins (ranked by hand size)
-- Screen: three buttons choose the number to claim (the called one is preselected), then "Play n as「x」"
-- Auto-player (tests only): claims the allowed number it holds most of and plays all those true cards; with none, one card far from the upcoming numbers as the called number (a lie). Calls "Liar!" when its own cards plus the claim make 5 or more, or on a last card (80%); otherwise sometimes depending on count
+- 3–4 players. 52 cards (4 suits × 1–13), all dealt. The number to play goes 1, 2, … 13, 1, …
+- The current player plays 1–4 cards face down as the current number (they may be other numbers)
+- Everyone else answers at once (`getActors`), "ダウト!" or "Pass". If anyone said ダウト, the cards are revealed: if even one differs, the player takes the whole pile; if all are true, the caller takes it (with several callers, the one nearest after the player in seat order). If all pass, the pile stays
+- Next is the seat after the player. Whoever plays out their hand without being caught wins. If not over after 20 plays each, fewest cards wins (ranked by hand size)
+- With these classic rules the automatic players in the tests often reach the play limit (the last card has to be the exact number and is usually doubted); the limit keeps a game from running too long
+- Screen: the number to play, "Play n as「x」". While answering, chips show who is still thinking
+- Auto-player (tests only): plays all its true cards of the number; with none, one card far from the upcoming numbers (a lie). Says ダウト when its own cards plus the claim make 5 or more, or on a last card (80%); otherwise sometimes depending on count
 
 <a id="draft"></a>
 ## Pass and Pick (`draft`)

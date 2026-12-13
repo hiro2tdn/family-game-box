@@ -2,38 +2,38 @@ import { SUITS, sortHand } from "../../platform/kit/cards";
 import type { BoardProps } from "../../platform/types";
 import { GameFrame, turnFrame } from "../../platform/ui/GameFrame";
 import { CardRow } from "../../platform/ui/PlayingCard";
-import { card, playableOf, RANKS, type SevensAction, type SevensState } from "./rules";
+import { card, idOf, isActive, playableOf, RANKS, type SevensAction, type SevensState } from "./rules";
 import "./style.css";
 
 export function Board({ state, myPlayer, onAction, onResign, disabled, playerLabels }: BoardProps<SevensState, SevensAction>) {
-  const { myTurn, frame } = turnFrame({ myPlayer, disabled, playerLabels, onResign }, state.winner >= 0 ? -1 : state.turn);
+  const { myTurn, frame } = turnFrame({ myPlayer, disabled, playerLabels, onResign }, state.over ? -1 : state.turn);
   const options = myPlayer !== null ? playableOf(state, myPlayer) : [];
   const last = state.last;
   return (
     <GameFrame
       className="sevens"
       {...frame}
-      notes={state.hands.map((h, i) => `手札${h.length}・パス${state.passes[i]}`)}
-      hint={options.length ? "光っているカードを出せます" : "出せるカードがないので、パス"}
+      notes={state.hands.map((h, i) => (state.done.includes(i) ? "上がり" : state.out.includes(i) ? "失格" : `手札${h.length}・パス${state.passes[i]}`))}
+      hint={options.length ? "光っているカードを出せます" : myPlayer !== null && state.passes[myPlayer] > 0 ? "出せるカードがないので、パス" : "出せるカードもパスもないので、失格"}
     >
       <p className="kit-msg" aria-live="polite">
-        {last ? (last.id === null ? `${playerLabels[last.seat]}はパス` : `${playerLabels[last.seat]}が ${SUITS[card(last.id).suit].name}の${card(last.id).rank} を出しました`) : "7の隣から、並べていこう"}
+        {last ? (last.id === null ? (last.out ? `${playerLabels[last.seat]}は失格。手札を並べました` : `${playerLabels[last.seat]}はパス`) : `${playerLabels[last.seat]}が ${SUITS[card(last.id).suit].name}の${card(last.id).rank} を出しました`) : "7の隣から、並べていこう"}
       </p>
       <div className="sv-rows">
-        {state.rows.map(([lo, hi], suit) => (
+        {[0, 1, 2, 3].map((suit) => (
           <div key={suit} className="sv-row" style={{ "--suit": SUITS[suit].color } as React.CSSProperties}>
             <span className="sv-mark">{SUITS[suit].mark}</span>
             {Array.from({ length: RANKS }, (_, k) => k + 1).map((r) => (
-              <span key={r} className={"sv-cell" + (r >= lo && r <= hi ? " is-on" : "") + (last?.id === suit * RANKS + r - 1 ? " is-last" : "")}>
-                {r >= lo && r <= hi ? r : ""}
+              <span key={r} className={"sv-cell" + (state.table[idOf(suit, r)] ? " is-on" : "") + (last?.id === idOf(suit, r) ? " is-last" : "")}>
+                {state.table[idOf(suit, r)] ? r : ""}
               </span>
             ))}
           </div>
         ))}
       </div>
-      {myTurn && (
-        <button type="button" className="kit-btn" disabled={options.length > 0 && myPlayer !== null && state.passes[myPlayer] <= 0} onClick={() => onAction({ type: "pass" })}>
-          パス{options.length && myPlayer !== null ? `（残り${state.passes[myPlayer]}回）` : ""}
+      {myTurn && myPlayer !== null && isActive(state, myPlayer) && (
+        <button type="button" className="kit-btn" style={{ minWidth: 200 }} disabled={options.length > 0 && state.passes[myPlayer] <= 0} onClick={() => onAction({ type: "pass" })}>
+          {state.passes[myPlayer] > 0 ? `パス（残り${state.passes[myPlayer]}回）` : options.length ? "パスはもうできません" : "失格（手札を並べる）"}
         </button>
       )}
       <CardRow

@@ -6,13 +6,14 @@ import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
 
 /**
- * うそっこ出し：決まった数（か、その1つ上・1つ下）を言って、カードを裏向きで出す（うそでもよい）。次の人は「うそ！」か「しんじる」。
- * うそがばれたら出した人が場のカードを全部ひきとり、本当だったら「うそ！」と言った人がひきとる。手札を先になくした人の勝ち
+ * ダウト：トランプ52枚を全部配る。1、2、3 … 13、1 … の順に、その数だと言ってカードを裏向きで出す（うそでもよい）。
+ * ほかのみんなは「ダウト！」か「パス」を同時に選ぶ。ダウトが当たれば出した人が、外れればダウトと言った人が、場のカードを全部引き取る。
+ * 手札を先になくした人の勝ち
  */
-export const RANKS = 7;
+export const RANKS = 13;
 export const card = (id: number) => cardOf(id, RANKS);
 /** 長くなりすぎないよう、1人この回数出したらおわり（手札の少ない人の勝ち） */
-export const MAX_PLAYS = 15;
+export const MAX_PLAYS = 20;
 export const rankOf = (id: number) => card(id).rank;
 
 export interface CheatState extends PartyBase {
@@ -21,29 +22,33 @@ export interface CheatState extends PartyBase {
   /** 今出す数 */
   want: number;
   turn: number;
-  /** 裏向きで出たカードと、言った数（次の人が決めるのを待っている） */
-  claim: { seat: number; ids: number[]; rank: number } | null;
+  /** 裏向きで出たカードと、言った数。ほかの人の答え（null はまだ、true はダウト、false はパス） */
+  claim: { seat: number; ids: number[]; rank: number; calls: (boolean | null)[] } | null;
   winner: number;
   plays: number;
-  last: { seat: number; judge: number; doubt: boolean; lie: boolean; ids: number[]; rank: number; taker: number } | null;
+  last: { seat: number; caller: number; lie: boolean; ids: number[]; rank: number; taker: number } | null;
 }
-export type CheatAction = { type: "play"; ids: number[]; rank: number } | { type: "doubt" } | { type: "trust" };
+export type CheatAction = { type: "play"; ids: number[] } | { type: "doubt" } | { type: "pass" };
 
 const wrap = (n: number) => ((((n - 1) % RANKS) + RANKS) % RANKS) + 1;
-/** 言える数：決まった数と、その1つ下・1つ上（1の下は RANKS） */
-export const claimsOf = (want: number) => [wrap(want - 1), want, wrap(want + 1)];
-export const judgeOf = (s: CheatState) => (s.claim ? nextSeat(s, s.claim.seat) : -1);
+/** 答える人（出した人のほか、まだ答えていない人） */
+export const actorsOf = (s: CheatState): number[] => {
+  if (s.winner >= 0) return [];
+  if (!s.claim) return [s.turn];
+  return s.claim.calls.map((c, i) => (c === null && i !== s.claim!.seat ? i : -1)).filter((i) => i >= 0);
+};
 
 export const rules = defineRules<CheatState, CheatAction, Record<string, never>>({
   id: "cheat",
-  name: "うそっこ出し",
-  category: "cards",
-  description: "決まった数のカードを、裏向きで出す。うそでもいいけど、ばれたら場のカードを全部引き取り。手札を先になくした人の勝ち",
+  name: "ダウト",
+  category: "classic",
+  description: "1から順に数を言って、カードを裏向きで出す。うそでもいいけど、ダウトされたら場のカードを全部引き取り。手札を先になくした人の勝ち",
   howToPlay: [
-    `カードは4マーク × 1〜${RANKS}。全部配ります。出す数は 1 から始まり、前の人が言った数の次の数になります（${RANKS}の次は1）。`,
-    "自分の番に、その数か、1つ下・1つ上の数を選んで言い、そのカードを1〜4枚、裏向きで出します。次の人は、言った数の次の数からです。持っていなければ、違う数を出してもかまいません（うそ）。",
-    "次の人は「うそ！」か「しんじる」を選びます。「うそ！」なら表にして、1枚でも違う数があれば出した人が、全部本当なら「うそ！」と言った人が、場のカードを全部ひきとります。",
-    "手札を先になくした人の勝ち（最後のカードがうそとばれたら、引き取って続きます）。",
+    "トランプ52枚を全部配ります。",
+    `自分の番に、言う数のカードを1〜4枚、裏向きで出します。言う数は 1、2、3 … ${RANKS}、1 … の順に決まっています。持っていなければ、違う数を出してもかまいません（うそ）。`,
+    "ほかのみんなは「ダウト！」か「パス」を同時に選びます。",
+    "ダウトがあれば表にして、1枚でも違う数があれば出した人が、全部本当ならダウトと言った人が、場のカードを全部引き取ります（何人もダウトと言ったら、出した人の次の席に近い人）。",
+    "次は、出した人の次の席の人の番です。手札を先に全部出した人の勝ち（最後のカードがうそとばれたら、引き取って続きます）。",
     `1人${MAX_PLAYS}回ずつ出しても終わらないときは、手札の少ない人の勝ちです。`,
     PARTY_HOWTO,
   ],
@@ -59,19 +64,23 @@ export const rules = defineRules<CheatState, CheatAction, Record<string, never>>
     if (s.winner >= 0) return { ok: false, reason: "ゲームはもう終わっています" };
     if (!s.claim) {
       if (player !== s.turn) return { ok: false, reason: "まだ番ではありません" };
-      if (a?.type !== "play" || !claimsOf(s.want).includes(a.rank) || !Array.isArray(a.ids) || a.ids.length < 1 || a.ids.length > 4 || new Set(a.ids).size !== a.ids.length || !a.ids.every((id) => s.hands[player].includes(id))) {
-        return { ok: false, reason: "1〜4枚えらんでね" };
+      if (a?.type !== "play" || !Array.isArray(a.ids) || a.ids.length < 1 || a.ids.length > 4 || new Set(a.ids).size !== a.ids.length || !a.ids.every((id) => s.hands[player].includes(id))) {
+        return { ok: false, reason: "1〜4枚選んでね" };
       }
       const hands = s.hands.map((h, i) => (i === player ? h.filter((x) => !a.ids.includes(x)) : h));
-      return { ok: true, state: { ...s, hands, pile: [...s.pile, ...a.ids], claim: { seat: player, ids: a.ids, rank: a.rank } } };
+      const calls = Array.from({ length: s.players }, () => null);
+      return { ok: true, state: { ...s, hands, pile: [...s.pile, ...a.ids], claim: { seat: player, ids: a.ids, rank: s.want, calls } } };
     }
-    const judge = judgeOf(s);
-    if (player !== judge) return { ok: false, reason: "まだ番ではありません" };
-    if (a?.type !== "doubt" && a?.type !== "trust") return { ok: false, reason: "その操作はできません" };
-    const c = s.claim;
+    if (!actorsOf(s).includes(player)) return { ok: false, reason: "まだ番ではありません" };
+    if (a?.type !== "doubt" && a?.type !== "pass") return { ok: false, reason: "その操作はできません" };
+    const c = { ...s.claim, calls: s.claim.calls.map((x, i) => (i === player ? a.type === "doubt" : x)) };
+    // まだ答えていない人がいれば待つ
+    if (c.calls.some((x, i) => x === null && i !== c.seat)) return { ok: true, state: { ...s, claim: c } };
+    // ダウトと言った人のうち、出した人の次の席に一番近い人
+    let caller = -1;
+    for (let k = 1; k < s.players && caller < 0; k++) if (c.calls[(c.seat + k) % s.players]) caller = (c.seat + k) % s.players;
     const lie = c.ids.some((id) => rankOf(id) !== c.rank);
-    const doubt = a.type === "doubt";
-    const taker = doubt ? (lie ? c.seat : judge) : -1;
+    const taker = caller >= 0 ? (lie ? c.seat : caller) : -1;
     const hands = s.hands.map((h, i) => (i === taker ? [...h, ...s.pile] : h));
     const pile = taker >= 0 ? [] : s.pile;
     const plays = s.plays + 1;
@@ -80,11 +89,15 @@ export const rules = defineRules<CheatState, CheatAction, Record<string, never>>
     const winner = hands[c.seat].length === 0 ? c.seat : plays >= MAX_PLAYS * s.players ? fewest : -1;
     return {
       ok: true,
-      state: { ...s, hands, pile, claim: null, want: wrap(c.rank + 1), turn: judge, winner, plays, last: { seat: c.seat, judge, doubt, lie, ids: c.ids, rank: c.rank, taker } },
+      state: { ...s, hands, pile, claim: null, want: wrap(c.rank + 1), turn: nextSeat(s, c.seat), winner, plays, last: { seat: c.seat, caller, lie, ids: c.ids, rank: c.rank, taker } },
     };
   },
-  getTurn: (s) => (s.winner >= 0 ? -1 : s.claim ? judgeOf(s) : s.turn),
-  getResult: (s) => (s.winner >= 0 ? rankResult(s.hands.map((h) => h.length), (i) => labelOf(s.names, i), "枚", s.hands.some((h) => h.length === 0) ? "手札がなくなりました" : "時間切れ。残った手札の数", true) : null),
+  getTurn: (s) => (s.winner >= 0 ? -1 : s.claim ? -1 : s.turn),
+  getActors: actorsOf,
+  getResult: (s) =>
+    s.winner >= 0
+      ? rankResult(s.hands.map((h) => h.length), (i) => labelOf(s.names, i), "枚", s.hands.some((h) => h.length === 0) ? "手札がなくなりました" : "時間切れ。残った手札の数", true)
+      : null,
   cpuAction: (s, p, seed) => {
     const rand = seededRandom(seed);
     if (s.claim) {
@@ -92,14 +105,12 @@ export const rules = defineRules<CheatState, CheatAction, Record<string, never>>
       const mine = s.hands[p].filter((id) => rankOf(id) === s.claim!.rank).length;
       const sure = mine + s.claim.ids.length > 4;
       const finishing = s.hands[s.claim.seat].length === 0;
-      return sure || (finishing && rand() < 0.8) || rand() < 0.15 + 0.08 * s.claim.ids.length ? { type: "doubt" } : { type: "trust" };
+      return sure || (finishing && rand() < 0.8) || rand() < 0.08 + 0.05 * s.claim.ids.length ? { type: "doubt" } : { type: "pass" };
     }
-    // 本当のカードが一番多い数を言う
-    const rank = pickBest(claimsOf(s.want), (r) => s.hands[p].filter((id) => rankOf(id) === r).length, rand);
-    const real = s.hands[p].filter((id) => rankOf(id) === rank);
-    if (real.length) return { type: "play", ids: real, rank };
+    const real = s.hands[p].filter((id) => rankOf(id) === s.want);
+    if (real.length) return { type: "play", ids: real };
     // うそ：次に出す数から遠いカードを1枚
     const far = (id: number) => (rankOf(id) - s.want + RANKS) % RANKS;
-    return { type: "play", ids: [pickBest(s.hands[p], (id) => far(id), rand)], rank: s.want };
+    return { type: "play", ids: [pickBest(s.hands[p], (id) => far(id), rand)] };
   },
 });
