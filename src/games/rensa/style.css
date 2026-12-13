@@ -1,5 +1,10 @@
-/* ---- 連鎖ドロップ：盤と右の欄、下に3つのボタン ---- */
-.rs-board { width: min(92cqw, 68cqh * 92 / 100); aspect-ratio: 92 / 100; touch-action: none; user-select: none; }
+/* ---- 連鎖ドロップ：上にほかの人の小さな盤、まん中に自分の盤と右の欄、下に3つのボタン ---- */
+.rs-others { display: flex; gap: 8px; justify-content: center; height: 15cqh; }
+.rs-other { display: flex; flex-direction: column; align-items: center; height: 100%; border-bottom: 3px solid var(--seat); }
+.rs-other svg { height: calc(100% - 1.2em); aspect-ratio: 70 / 100; }
+.rs-other.is-out svg, .rs-board.is-out { opacity: 0.45; }
+.rs-other-name { font-size: 0.7rem; font-weight: 700; max-width: 5.5em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.2em; }
+.rs-board { width: min(92cqw, 50cqh * 92 / 100); aspect-ratio: 92 / 100; touch-action: none; user-select: none; }
 .rs-label { font-size: 5px; font-weight: 700; fill: var(--ink-dim); }
 .rs-num { font-family: var(--display); font-size: 7.5px; font-weight: 700; fill: var(--ink); }
 .rs-chain { font-family: var(--display); font-size: 11px; font-weight: 700; fill: #fff; stroke: #26324f; stroke-width: 2.2px; paint-order: stroke; }

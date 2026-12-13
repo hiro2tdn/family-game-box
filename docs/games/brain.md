@@ -15,16 +15,13 @@ ranked by the total over a fixed number of rounds. Played only by the people in 
 <a id="calc"></a>
 ## Math Battle (`calc`)
 
-- For 30 seconds, pick the answer to arithmetic (addition, subtraction, multiplication; the first 8 are addition or subtraction) from 3 choices. Correct +1, wrong −1. Highest total over 2 rounds wins
+- First-come race (race kit): 12 arithmetic questions (addition, subtraction; multiplication from the 4th), the same for everyone, each with 3 choices. The fastest correct answer gets 1 point; a wrong answer loses 1. 7 seconds per question
 - All answers are 0 or more. Wrong choices are slightly off from the answer
-- Auto-player (tests only): 9–17 points per round
 
 <a id="stroop"></a>
 ## Color Words (`stroop`)
 
-- The words "red", "blue", "yellow", "green" appear in a different text color (about 20% the same color). Press the button for the text color, not the word
-- 30 seconds. Correct +1, wrong −1. Highest total over 2 rounds wins
-- Auto-player (tests only): 11–22 points per round
+- Slap race (race kit): 16 cards flip one by one, the same for everyone. Each shows "red", "blue", "yellow" or "green" in some text color (about 40% the same). When the word and its color match, the first to slap gets 1 point; slapping when they don't match loses 1. 1.8 seconds per card
 
 <a id="simon"></a>
 ## Remember the Order (`simon`)

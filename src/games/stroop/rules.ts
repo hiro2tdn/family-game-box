@@ -1,9 +1,10 @@
-import { challengeRules } from "../../platform/kit/challenge";
-import { randInt } from "../../platform/kit/cpu";
+import { eventSeed, raceRules } from "../../platform/kit/race";
 import { seededRandom } from "../../platform/random";
 
-/** 色言葉：文字の「色」を選ぶ（書いてある言葉にだまされない） */
-export const TIME = 30;
+/**
+ * 色言葉（たたき合い）：カードが1枚ずつめくられる。「赤」「青」などの言葉が、いろいろな色で書いてある。
+ * 言葉と文字の色が同じなら、一番早く「たたく！」を押した人に1点。違うのにたたいたら1点へる（そのときは、みんな押さないのが正解）
+ */
 export const COLORS = [
   { name: "赤", css: "#d4463c" },
   { name: "青", css: "#3f7fc8" },
@@ -14,24 +15,28 @@ export interface Card {
   word: number;
   ink: number;
 }
-export function cardsOf(seed: number, count = 80): Card[] {
-  const rand = seededRandom(seed);
-  return Array.from({ length: count }, () => {
-    const word = Math.floor(rand() * 4);
-    // ほとんどは、言葉と色が違う
-    const ink = rand() < 0.2 ? word : (word + 1 + Math.floor(rand() * 3)) % 4;
-    return { word, ink };
-  });
+export const EVENTS = 16;
+/** できごと k のカード（4割くらいが、言葉と色が同じ） */
+export function cardOf(seed: number, event: number): Card {
+  const rand = seededRandom(eventSeed(seed, event));
+  const word = Math.floor(rand() * 4);
+  const ink = rand() < 0.4 ? word : (word + 1 + Math.floor(rand() * 3)) % 4;
+  return { word, ink };
 }
-export const rules = challengeRules({
+export const isMatch = (c: Card) => c.word === c.ink;
+
+export const rules = raceRules({
   id: "stroop",
   name: "色言葉",
-  description: "「赤」「青」などの言葉が、違う色で書いてある。言葉ではなく、文字の色を選ぶ",
+  description: "めくられたカードの言葉と文字の色が同じなら、一番早くたたいた人に1点。違うのにたたいたら1点へる",
   category: "brain",
-  howToPlay: [`書いてある言葉ではなく、文字の「色」のボタンを押してね。正解は1点、間違いは1点へります。時間は${TIME}秒。`],
-  rounds: 2,
-  min: -80,
-  max: 80,
-  unit: "点",
-  cpuScore: (rand) => randInt(rand, 11, 22),
+  howToPlay: [
+    "カードが1枚ずつめくられます。「赤」「青」などの言葉が、いろいろな色で書いてあります。",
+    "言葉と文字の色が同じなら「たたく！」。一番早くたたいた人に1点。違うのにたたいたら1点へります（違うときは、だれもたたかないのが正解）。",
+  ],
+  events: EVENTS,
+  timeoutMs: 1800,
+  answers: 1,
+  judge: (seed, event) => isMatch(cardOf(seed, event)),
+  cpuAnswer: (seed, event, rand) => (isMatch(cardOf(seed, event)) ? (rand() < 0.8 ? 0 : null) : rand() < 0.12 ? 0 : null),
 });

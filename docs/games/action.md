@@ -27,20 +27,18 @@ ranked by the total over a fixed number of rounds. Played only by the people in 
 <a id="mole"></a>
 ## Whack-a-Mole (`mole`)
 
-- Moles and cats pop out of 3×3 holes. Whacking a mole +1, a cat −1. 20 seconds. Highest total over 2 rounds wins
-- Positions, order and timing are seeded, the same for everyone (one every 0.4–0.7s; visible about 1s; about 20% cats)
-- Each mole can be whacked only once
-- Auto-player (tests only): 14–24 points per round
+- First-come race (race kit, `docs/spec/module.md`): 15 times something pops out of the 3×3 holes, the same on every screen (seeded): a mole alone, a mole and a cat (about 45%), or a cat alone (about 15%). The first to whack the mole gets 1 point; whacking a cat loses 1 point. When only a cat shows, not whacking is right
+- Each pop shows for 1.5 seconds
 
 <a id="rensa"></a>
 ## Chain Drop (`rensa`)
 
-- A falling-drop matching game (original drops: rounded squares; 7 columns × 10 rows). Single drops (4 colors, each with its own white mark) fall one at a time from the middle column. "◀" / "▶" move, "▼" drops at once (no rotating). Arrow keys work on a computer. A faint mark shows where the drop will land
-- Drops fall one row every 0.6s, gradually faster (down to 0.25s). After landing, floating drops fall
-- 3 or more of the same color connected vertically/horizontally pop: popped count × 10 × chain number. When drops fall after a pop and form another group, it's a chain: 1 chain ×1, 2 chains ×2, 3 ×3 (×n). "N chains!" is shown for 2+
-- 120 seconds. If the spawn cell (top of the middle column) is filled when the next drop should appear, the round ends there. When time runs out mid-chain, the rest of the chain is counted. Color order is seeded, the same for everyone (the first 4 drops use only 3 colors)
-- Screen: time bar, the board with score, the next 3 drops and best chain on the right (all inside the board picture), 3 buttons below. Highest total over 2 rounds wins
-- Auto-player (tests only): 300–1600 points per round
+- A falling-drop matching battle (original drops: rounded squares; 7 columns × 10 rows). Everyone plays on their own board at the same time; the others' boards are shown small at the top
+- Single drops (4 colors, each with its own white mark) fall one at a time from the middle column. "◀" / "▶" move, "▼" drops at once (no rotating). Arrow keys work on a computer. A faint mark shows where the drop will land. Drops fall one row every 0.6s, a little faster with each drop (down to 0.25s). Only the column each drop lands in is part of the history (the falling is shown on each screen)
+- 3 or more of the same color connected vertically/horizontally pop; floating drops fall and may pop again (a chain). Points = popped count × 10 × chain number; points ÷ 30 junk drops (gray, with an ×) are sent to every other player still in. Junk you were sent is cancelled first by what you send
+- Junk never pops by itself; it disappears when a drop next to it pops. Junk waiting for you (shown on the right as "じゃま") falls after your next drop that pops nothing, at most one row (7) at a time, in seeded columns
+- When the spawn cell (top of the middle column) is filled, that player is out. The last player left wins; the rest are ranked by the order they went out. After 60 drops, each of your drops also adds 1 junk to your own board, so the game always ends (and it stops after 200 drops each, ranking those left by free cells)
+- Color order is seeded, the same for everyone (the first 4 drops use only 3 colors)
 
 <a id="daruma"></a>
 ## Red Light, Green Light (`daruma`)
@@ -96,9 +94,9 @@ ranked by the total over a fixed number of rounds. Played only by the people in 
 <a id="kingyo"></a>
 ## Goldfish Scooping (`kingyo`)
 
-- Goldfish (7 red, 2 black) swim in a round pond; movement is seeded, the same for everyone. Tapping near a goldfish scoops it (red 1 point, black 3)
-- Scooped goldfish reappear after 2 seconds. The paper scoop tears after 12 uses (misses count too), ending the round. 30 seconds
-- Auto-player (tests only): 6–16 points per round
+- Everyone scoops from the same pond at the same time. 14 goldfish (10 red, 3 black, 1 fast gold) swim on seeded paths; the movement follows each screen's own clock from the start
+- Tapping near a goldfish scoops it: the first scoop in the history takes it (red 1 point, black 3, gold 5) and it disappears from every screen. Each paper scoop tears after 10 uses (misses, and goldfish already taken by someone else, count too)
+- Ends after 40 seconds (each screen then sends "stop"), when every scoop has torn, or when no goldfish are left. Most points wins
 
 <a id="curling"></a>
 ## Curling (`curling`)

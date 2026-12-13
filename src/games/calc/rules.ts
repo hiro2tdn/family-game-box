@@ -1,9 +1,8 @@
-import { challengeRules } from "../../platform/kit/challenge";
 import { randInt } from "../../platform/kit/cpu";
+import { eventSeed, raceRules } from "../../platform/kit/race";
 import { seededRandom, shuffled } from "../../platform/random";
 
-/** 計算バトル：30秒の間に、たし算・ひき算・かけ算の答えを選ぶ */
-export const TIME = 30;
+/** 計算バトル：みんなに同じ問題が出て、3つの答えから一番早く正しいものを押した人に1点（早押し） */
 export interface Quiz {
   text: string;
   answer: number;
@@ -11,10 +10,10 @@ export interface Quiz {
 }
 
 /** 問題（シードで決まる。みんな同じ）。正解したら次、間違えても次 */
-export function quizzesOf(seed: number, count = 60): Quiz[] {
+export function quizzesOf(seed: number, count = 60, from = 0): Quiz[] {
   const rand = seededRandom(seed);
   return Array.from({ length: count }, (_, i) => {
-    const kind = i < 8 ? Math.floor(rand() * 2) : Math.floor(rand() * 3);
+    const kind = i + from < 3 ? Math.floor(rand() * 2) : Math.floor(rand() * 3);
     let a: number, b: number, text: string, answer: number;
     if (kind === 0) {
       a = randInt(rand, 2, 30);
@@ -41,15 +40,28 @@ export function quizzesOf(seed: number, count = 60): Quiz[] {
   });
 }
 
-export const rules = challengeRules({
+/** できごと（問題）k の問題 */
+export const quizOf = (seed: number, event: number): Quiz => quizzesOf(eventSeed(seed, event), 1, event)[0];
+export const EVENTS = 12;
+
+export const rules = raceRules({
   id: "calc",
   name: "計算バトル",
-  description: "30秒の間に、計算の答えをどんどんえらぶ。正解の多い人の勝ち",
+  description: "みんなに同じ計算の問題が出る。3つの答えから、一番早く正しい答えを押した人に1点。早押しバトル",
   category: "brain",
-  howToPlay: [`出てきた計算の答えを、3つの中から選んでね。正解は1点、間違いは1点へります。時間は${TIME}秒。`, "問題はみんな同じです。"],
-  rounds: 2,
-  min: -60,
-  max: 60,
-  unit: "点",
-  cpuScore: (rand) => randInt(rand, 9, 17),
+  howToPlay: ["計算の問題が出たら、3つの答えから正しいものをすばやく押してね。一番早く正しく押した人に1点。間違えたら1点へります。"],
+  events: EVENTS,
+  timeoutMs: 7000,
+  answers: 3,
+  judge: (seed, event, answer) => {
+    const q = quizOf(seed, event);
+    return q.choices[answer] === q.answer;
+  },
+  cpuAnswer: (seed, event, rand) => {
+    const q = quizOf(seed, event);
+    const r = rand();
+    if (r < 0.7) return q.choices.indexOf(q.answer);
+    if (r < 0.85) return (q.choices.indexOf(q.answer) + 1) % 3;
+    return null;
+  },
 });

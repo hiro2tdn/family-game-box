@@ -6,18 +6,15 @@ Played only by the people in the room, 2–4 (no CPU). A game's "Auto-player (te
 <a id="anagram"></a>
 ## Anagram (`anagram`)
 
-- Everyone takes the challenge at once. Tap the scrambled hiragana in the order that makes a word. The category is shown as a hint
-- 1 point per word, then the next. A mistake restarts that word. 45 seconds. Highest total over 2 rounds wins
-- The first 3 words have 3 characters; then 3-character and 4–5-character words alternate. Questions are seeded, the same for everyone
-- Auto-player (tests only): 4–10 per round
+- First-come race (race kit): 10 times the same scrambled hiragana appear on every screen. Tap them in the order that makes the word; the category is shown as a hint. The first to finish the word gets 1 point. A mistake restarts that word (no penalty). 20 seconds per word
+- The first 3 words have 3 characters; then 4–5-character words
 
 <a id="wordsearch"></a>
 ## Word Search (`wordsearch`)
 
-- Everyone takes the challenge at once. 5 words hide in a 6×6 grid of hiragana (horizontal left to right, vertical top to bottom; may overlap)
-- Tapping a word's first and last characters finds it. Words found = points
-- Finding all within 60 seconds ends the round with a bonus for time left (1 point per 10s). Same grid for everyone
-- Auto-player (tests only): 2–6 points per round
+- Everyone searches the same grid at the same time. 7 words hide in a 7×7 grid of hiragana (horizontal left to right, vertical top to bottom; may overlap); the list is shown above
+- Tapping a word's first and last characters finds it. The first to find a word takes it (its cells and the word in the list turn that player's color); points = the word's length
+- Ends when every word is found or after 90 seconds (each screen sends "stop"). Most points wins
 
 <a id="hangman"></a>
 ## Guess the Word (`hangman`)

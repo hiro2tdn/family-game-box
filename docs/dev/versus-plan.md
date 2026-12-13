@@ -13,13 +13,13 @@ Decided with the user (2026-12). Games where everyone plays alone and only the s
 - [x] `simon` Remember the Order: add one step each turn; whoever gets it wrong is out
 - [x] `daruma` Red Light, Green Light: one player is the "it" who turns around, the others creep closer (it rotates)
 - [x] `fukuwarai` Fukuwarai: one player places parts blind, the others guide with up/down/left/right buttons (rotates)
-- [ ] `mole` Whack-a-Mole: the same moles on every screen; first to whack takes it
-- [ ] `kingyo` Goldfish Scooping: everyone scoops from the same pond
-- [ ] `calc` Math Battle: same question for all, first correct answer gets the point
-- [ ] `stroop` Color Words: cards flip one by one; slap first when the word and its color match (wrong slap loses a point)
-- [ ] `wordsearch` Word Search: same grid; first to find a word takes it
-- [ ] `anagram` Anagram: same letters; first to make a word takes it
-- [ ] `rensa` Chain Drop: chains drop junk blocks on the other players' boards
+- [x] `mole` Whack-a-Mole: the same moles on every screen; first to whack takes it
+- [x] `kingyo` Goldfish Scooping: everyone scoops from the same pond
+- [x] `calc` Math Battle: same question for all, first correct answer gets the point
+- [x] `stroop` Color Words: cards flip one by one; slap first when the word and its color match (wrong slap loses a point)
+- [x] `wordsearch` Word Search: same grid; first to find a word takes it
+- [x] `anagram` Anagram: same letters; first to make a word takes it
+- [x] `rensa` Chain Drop: chains drop junk blocks on the other players' boards
 
 ## B. Remove and replace (16)
 

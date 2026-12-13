@@ -1,0 +1,107 @@
+/**
+ * 「早い者勝ち」型のゲームの共通のルール（絵合わせかるたと同じしくみ）。
+ * みんなの画面に同じ「できごと」（問題・もぐら・めくったカードなど。seed と番号で決まる）が出て、
+ * それぞれのスマホで「出てから答えるまでの時間」（ms）をはかって送る。通信の遅れは勝ち負けに入らない。
+ * 一番早く正しく答えた人に1点。間違えた人は penalty 点へる。答えない（パス）は0点。
+ * みんなが答えるかパスすると、次のできごとへ。時間切れや、もう勝てない（だれかがもっと早く正しく答えた）ときは画面がパスを送る。
+ * 正しい答えがないできごと（たたいてはいけないカードなど）もある：そのときはみんなパスが正解
+ */
+import { mixSeed, seededRandom } from "../random";
+import { rankResult } from "../ranking";
+import type { GameCategory, GameRules } from "../types";
+import { labelOf, partyBase, partyRules, PARTY_HOWTO, type PartyBase } from "./party";
+
+export interface RaceTap {
+  /** 答え（ゲームごとの番号。null はパス） */
+  answer: number | null;
+  ms: number;
+}
+export interface RaceState extends PartyBase {
+  seed: number;
+  /** 今のできごと（0 から。events で終わり） */
+  event: number;
+  events: number;
+  taps: (RaceTap | null)[];
+  points: number[];
+  /** 前のできごとの結果（画面で見せる） */
+  last: { event: number; winner: number | null; ms: number | null; wrong: number[]; answers: (number | null)[] } | null;
+}
+export type RaceAction = { type: "tap"; answer: number | null; ms: number };
+
+export interface RaceSpec {
+  id: string;
+  name: string;
+  description: string;
+  category: GameCategory;
+  howToPlay: string[];
+  events: number;
+  /** 1回の時間（ms）。これをすぎたらパス */
+  timeoutMs: number;
+  /** 間違えたときにへる点（はじめは 1） */
+  penalty?: number;
+  /** 答えの番号の範囲（0〜answers−1） */
+  answers: number;
+  /** 正しい答えか（seed と できごとの番号で決まる） */
+  judge(seed: number, event: number, answer: number): boolean;
+  /** 自動で遊ぶときの答え（テスト用） */
+  cpuAnswer(seed: number, event: number, rand: () => number): number | null;
+}
+
+export const eventSeed = (seed: number, event: number) => mixSeed(seed, 2000 + event);
+export const raceOver = (s: RaceState) => s.event >= s.events;
+
+export function raceRules(spec: RaceSpec): GameRules<RaceState, RaceAction, Record<string, never>> & { spec: RaceSpec } {
+  const penalty = spec.penalty ?? 1;
+  return {
+    spec,
+    id: spec.id,
+    name: spec.name,
+    description: spec.description,
+    category: spec.category,
+    howToPlay: [
+      ...spec.howToPlay,
+      `${spec.events}回やって、点の多い人の勝ち。早さは、それぞれのスマホで「出てから押すまでの時間」で比べます（通信の速さで不公平になりません）。`,
+      PARTY_HOWTO,
+    ],
+    ...partyRules(),
+    defaultOptions: {},
+    createInitialState: (_o, seed, players, names) => {
+      const base = partyBase(players, names);
+      return { ...base, seed, event: 0, events: spec.events, taps: Array(base.players).fill(null), points: Array(base.players).fill(0), last: null };
+    },
+    applyAction: (s, a, player) => {
+      if (raceOver(s)) return { ok: false, reason: "ゲームはもう終わっています" };
+      if (a?.type !== "tap" || typeof a.ms !== "number" || !Number.isFinite(a.ms)) return { ok: false, reason: "その操作はできません" };
+      if (a.answer !== null && !(Number.isInteger(a.answer) && a.answer >= 0 && a.answer < spec.answers)) return { ok: false, reason: "その答えはありません" };
+      if (s.taps[player] !== null) return { ok: false, reason: "この回はもう答えました" };
+      const tap: RaceTap = { answer: a.answer, ms: Math.round(Math.max(0, Math.min(spec.timeoutMs, a.ms))) };
+      const taps = s.taps.map((t, p) => (p === player ? tap : t));
+      if (taps.some((t) => t === null)) return { ok: true, state: { ...s, taps } };
+      return { ok: true, state: resolve(s, taps as RaceTap[]) };
+    },
+    getTurn: () => -1,
+    getActors: (s) => (raceOver(s) ? [] : s.taps.flatMap((t, p) => (t === null ? [p] : []))),
+    cpuAction: (s, _p, seed) => {
+      const rand = seededRandom(seed);
+      const answer = spec.cpuAnswer(s.seed, s.event, rand);
+      return { type: "tap", answer, ms: answer === null ? spec.timeoutMs : Math.round(Math.min(spec.timeoutMs, 350 + rand() * spec.timeoutMs * 0.6)) };
+    },
+    getResult: (s) => (raceOver(s) ? rankResult(s.points, (i) => labelOf(s.names, i), "点", `${spec.events}回の合計`) : null),
+  };
+
+  /** みんなが答えた：一番早く正しく答えた人に1点（同じ時間ならシードで決める）。間違えた人は penalty 点へる */
+  function resolve(s: RaceState, taps: RaceTap[]): RaceState {
+    const right = taps.flatMap((t, p) => (t.answer !== null && spec.judge(s.seed, s.event, t.answer) ? [{ p, ms: t.ms }] : []));
+    const best = right.length ? Math.min(...right.map((x) => x.ms)) : null;
+    const tied = right.filter((x) => x.ms === best);
+    const winner = tied.length ? tied[Math.floor(seededRandom(mixSeed(s.seed, 900 + s.event))() * tied.length)].p : null;
+    const wrong = taps.flatMap((t, p) => (t.answer !== null && !spec.judge(s.seed, s.event, t.answer) ? [p] : []));
+    return {
+      ...s,
+      event: s.event + 1,
+      taps: Array(s.players).fill(null),
+      points: s.points.map((v, p) => v + (p === winner ? 1 : 0) - (wrong.includes(p) ? penalty : 0)),
+      last: { event: s.event, winner, ms: winner === null ? null : best, wrong, answers: taps.map((t) => t.answer) },
+    };
+  }
+}
