@@ -5,9 +5,9 @@ import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
 
 /**
- * ジュースつぎ（表面張力ゲーム）：ひとり1つずつ、同じコップにジュースを注ぐ（みんな同時）。スマホの右の端を下げるとピッチャーから出る。
+ * ジュースつぎ（表面張力ゲーム）：ひとり1つずつ、同じコップにジュースを注ぐ（みんな同時）。自分のコップを押しているあいだ注がれる。
  * ふちを超えても、水面がぷくっと盛り上がって少しのあいだはあふれない（表面張力）。どこまで耐えるかは見えない（みんな同じ）。
- * 「おしまい」を押しても、出ているジュースは少しのあいだ流れつづける。あふれさせたら負け。あふれさせずに一番多く入れた人の勝ち。
+ * 指をはなしても、ほんの少しだけ流れつづける。あふれさせたら負け。あふれさせずに一番多く入れた人の勝ち。
  * 注いでいるあいだは、みんなのコップが見える（記録に残るのは、最後に入った量だけ）
  */
 /** ふちまでの量（mL） */
@@ -16,44 +16,30 @@ export const FULL_ML = 200;
 export const MAX = 300;
 /** 一番勢いよく出たときに、1秒でたまる量（mL） */
 export const RATE = 200;
-/** これより浅い傾き（度）では出ない／この傾きで一番勢いよく出る */
-export const START_DEG = 6;
-export const FULL_DEG = 30;
-/** 流れが傾きに追いつくまでの時間（秒）：戻しても少し流れつづける */
-export const LAG = 0.12;
+/** 押しはじめてから、一番勢いよく出るまでの時間（秒）。少しずつ強くなるので、ちょんと押すと少しだけ出る */
+export const RAMP = 0.6;
+/** はなしてから流れが弱まる速さ（秒）：はなしても少しだけ流れつづける */
+export const DECAY = 0.06;
 /** 注げる時間（秒）。過ぎたら「おしまい」を押したことにする */
 export const TIME = 10;
 
 export interface JuiceCup {
   /** ここをこえたらあふれる（mL。200 がふち。見えない） */
   limit: number;
-  /** ジュースの種類（色） */
-  juice: number;
 }
 
-export const JUICES = [
-  { name: "オレンジ", color: "#f59a23", light: "#ffc56b" },
-  { name: "ぶどう", color: "#8a4fc4", light: "#b98ae6" },
-  { name: "りんご", color: "#e8b923", light: "#f8dc78" },
-  { name: "いちご", color: "#ec5a7a", light: "#f79bb0" },
-];
 
 /** このゲームのコップ（seed で決まる。みんな同じ） */
 export function cupOf(seed: number): JuiceCup {
   const rand = seededRandom(mixSeed(seed, 100));
-  return { limit: FULL_ML + randInt(rand, 8, 30) / 2, juice: randInt(rand, 0, JUICES.length - 1) };
+  return { limit: FULL_ML + randInt(rand, 8, 30) / 2 };
 }
 
-/** 傾き（右の端が下がると正の度）から、出る勢い（0〜1） */
-export function pourOf(gamma: number): number {
-  const f = (gamma - START_DEG) / (FULL_DEG - START_DEG);
-  return Math.max(0, Math.min(1, f)) ** 1.5;
-}
-
-/** 流れを dt 秒すすめる（want は出したい勢い 0〜1）。弱まっていく流れは細くなったら止まる */
-export function stepFlow(flow: number, want: number, dt: number): number {
-  const f = flow + (want - flow) * Math.min(1, dt / LAG);
-  return want < f && f < 0.03 ? 0 : f;
+/** 流れ（勢い 0〜1）を dt 秒すすめる：押しているあいだは少しずつ強く、はなすとすぐ弱まり、細くなったら止まる */
+export function stepFlow(flow: number, pressed: boolean, dt: number): number {
+  if (pressed) return Math.min(1, flow + dt / RAMP);
+  const f = flow * Math.exp(-dt / DECAY);
+  return f < 0.03 ? 0 : f;
 }
 
 export interface JuiceState extends PartyBase {
@@ -75,11 +61,10 @@ export const rules = defineRules<JuiceState, JuiceAction, Record<string, never>>
   description: "ひとり1つのコップに、あふれる寸前まで注ぐ。表面張力でぷくっと耐える。あふれさせずに一番多く入れた人の勝ち",
   category: "action",
   howToPlay: [
-    "みんな同時に、自分のコップにジュースを注ぎます。スマホを水平に持って、右の端を下げるとジュースが出ます（深く傾けるほど勢いよく）。",
-    `注いだら「おしまい」。押しても、出ているジュースは少しのあいだ流れて入ります。${TIME}秒たつと「おしまい」を押したことになります。`,
+    "みんな同時に、自分のコップにジュースを注ぎます。自分のコップを押しているあいだジュースが出ます（長く押すほど勢いよく。ちょんと押すと少しだけ）。",
+    `注いだら「おしまい」。指をはなしても、ほんの少しだけ流れて入ります。${TIME}秒たつと「おしまい」を押したことになります。`,
     "ふちを超えても、水面がぷくっと盛り上がって少しは耐えます（表面張力）。どこまで耐えるかは分かりません（みんな同じコップ）。ふるえだしたら危ない！",
     "あふれさせたら負け。あふれさせずに一番多く入れた人の勝ちです。注いでいるあいだ、ほかの人のコップも見えます。",
-    "傾きセンサーが使えないときは、コップのところを指で右に引っぱると傾けたことになります。画面の自動回転はオフにしておくと遊びやすいです。",
     PARTY_HOWTO,
   ],
   ...partyRules(),
