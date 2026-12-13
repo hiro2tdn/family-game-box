@@ -9,10 +9,10 @@ Decided with the user (2026-12). Games where everyone plays alone and only the s
 - [x] `tower` Stacking Tower: one shared tower, stack in turn; whoever makes it fall loses
 - [x] `balance` Balance Scale: one shared scale, place weights in turn; whoever tips it loses
 - [x] `stopwatch` Exactly 10 Seconds: kept as is, but everyone's past results are shown while playing
-- [ ] `bowling` → Curling: slide stones in turn; stones can knock others out
-- [ ] `simon` Remember the Order: add one step each turn; whoever gets it wrong is out
-- [ ] `daruma` Red Light, Green Light: one player is the "it" who turns around, the others creep closer (it rotates)
-- [ ] `fukuwarai` Fukuwarai: one player places parts blind, the others guide with up/down/left/right buttons (rotates)
+- [x] `bowling` → Curling: slide stones in turn; stones can knock others out
+- [x] `simon` Remember the Order: add one step each turn; whoever gets it wrong is out
+- [x] `daruma` Red Light, Green Light: one player is the "it" who turns around, the others creep closer (it rotates)
+- [x] `fukuwarai` Fukuwarai: one player places parts blind, the others guide with up/down/left/right buttons (rotates)
 - [ ] `mole` Whack-a-Mole: the same moles on every screen; first to whack takes it
 - [ ] `kingyo` Goldfish Scooping: everyone scoops from the same pond
 - [ ] `calc` Math Battle: same question for all, first correct answer gets the point

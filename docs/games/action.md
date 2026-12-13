@@ -45,13 +45,11 @@ ranked by the total over a fixed number of rounds. Played only by the people in 
 <a id="daruma"></a>
 ## Red Light, Green Light (`daruma`)
 
-- Tilt the phone forward (lower its far edge) to move forward (goal at 100): from 5° you start walking, at 20° you go fastest (14 per second). The tilt is measured from how the phone was held when the round started (any holding angle is fine)
-- While the "it" player is looking, freeze: 0.3 s after it turns, still leaning forward (walking) sends you back to the start, and after that moving more than 4° from that pose (front-back or sideways; lightly smoothed) does too. A meter shows the walking speed, and while "it" looks, how far you moved (full = out)
-- When "it" turns around is seeded, the same for everyone. "…fell down!" appears just before it turns
-- Tilt input: `useTilt` (`src/platform/sensor.ts`), iPhone permission on "Ready"/"Start" (`prepare: askSensor`). Without a sensor, dragging a finger up on the picture counts as leaning forward (releasing = upright)
-- Distance after 20 seconds is the score. Reaching the goal scores 100 + time left × 5. Highest total over 2 rounds wins
-- Ghosts: the other players are shown faintly in their colors left and right of yours, at their progress (being caught and sent back to the start is visible)
-- Auto-player (tests only): 55–125 points per round
+- Category "Classic". Everyone acts at once (`getActors`: all), 2–4 players. One player is the "it" (oni); the it changes every round (round k: seat k), everyone is it once
+- Runners hold "Go" (押して進む): while held the screen sends small steps (every 0.15 s, at most 5 per step; 100 to reach the it)
+- The it presses "Daruma-san-ga-koronda!" any time (at least 1.2 s after facing away): the it starts turning ("ころんだ！", 0.6 s grace for network delay), then looks ("見てる！"). A step that arrives while the it looks means that runner moved: caught, back to the start, and the it gets 1 point (once per runner per look). The it faces away again after 3 s
+- The first runner to reach the it gets 3 points and the round ends. Highest total after everyone was it wins
+- Auto-player (tests only): the it sometimes turns; runners step when not seen
 
 <a id="runner"></a>
 ## Jump and Dodge (`runner`)
@@ -102,14 +100,15 @@ ranked by the total over a fixed number of rounds. Played only by the people in 
 - Scooped goldfish reappear after 2 seconds. The paper scoop tears after 12 uses (misses count too), ending the round. 30 seconds
 - Auto-player (tests only): 6–16 points per round
 
-<a id="bowling"></a>
-## Bowling (`bowling`)
+<a id="curling"></a>
+## Curling (`curling`)
 
-- Tap to stop a swinging arrow to set the direction, then stop a moving gauge to set the power, and the ball is thrown
-- Pins on the ball's path fall, and fallen pins knock over the pin diagonally behind on the outer side (from the ball's view). Each further step of the chain needs more power (0.3, 0.55, 0.8)
-- 2 throws per frame, 3 frames; pins knocked down are the score. All pins on the first throw +5, all within two throws +2. Highest total over 2 rounds wins
-- After each round everyone's pins are shown side by side for each frame (dark: knocked down by the 1st throw, light: by the 2nd, white: left standing; "ストライク"/"スペア" marks)
-- Auto-player (tests only): 14–32 pins per round
+- Turn-based (`turnRules`), 2–4 players (replaced the solo Bowling). Top view of a sheet; the house (rings of radius 30, 20, 10, 4) is at the far end, the hog line (red) before it
+- On your turn tap to stop a swinging arrow (direction), then tap to stop a moving gauge (power), and the stone slides. Stones slow down evenly and stop; they hit each other (equal mass, slightly less bouncy) and can knock others out. Stones over the side or back edge, and stones that stop before the hog line, are removed
+- The motion is a fixed-step simulation using only + − × ÷ and square root (no trig), so every screen gets the same result; positions are rounded to 0.01 after each throw. Everyone's screen replays the last throw's motion
+- An end is over when everyone has thrown (2 players: 3 stones each; 3–4 players: 2 each). The player with the stone closest to the center scores one point for each of their stones closer than every other player's closest (stones in the house only). The first thrower changes every end
+- 2 ends with 2 players, otherwise as many ends as players. Highest total wins. Others see the aiming arrow and gauge live (`useGhosts`)
+- Auto-player (tests only): tries a grid of throws and picks the best, with error by strength
 
 <a id="juice"></a>
 ## Juice Pour (`juice`)

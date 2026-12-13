@@ -30,11 +30,11 @@ Played only by the people in the room, 2–4 (no CPU). A game's "Auto-player (te
 <a id="fukuwarai"></a>
 ## Fukuwarai Face (`fukuwarai`)
 
-- Everyone takes the challenge at once. A face is shown for 3 seconds to memorize. When it disappears, tap where each part shown at the top (right eyebrow, left eyebrow, right eye, left eye, nose, mouth) was, in order
-- After placing all, answers are shown (correct positions as green dots). Score = 100 − 3 × average offset (face height = 120), minimum 0. Highest total over 2 rounds wins
-- Part positions vary slightly by seed, the same for everyone
-- After each round everyone's face is shown side by side (the parts each person placed, with the correct positions as green dots)
-- Auto-player (tests only): 45–85 points per round
+- Category "Classic". Everyone acts at once (`getActors`: all), 2–4 players. One player is blindfolded (the blind role changes every round; everyone once). Each round has its own face (seeded part positions)
+- The blind player sees a dark empty board and only the current part under their finger; they trace to choose a spot and press "Put it here" (ここに置く), 6 parts in order (eyebrows, eyes, nose, mouth)
+- The others see the face, the spot for the current part (dashed circle), the parts placed so far, and the blind player's finger live (`useGhosts`). They guide with buttons ↑ Up / ↓ Down / ← Left / → Right / "There!" (そこ！); the latest guide shows big on every screen
+- After the 6th part the face is scored for the blind player (100 minus 3 × the average distance, at least 0) and shown to everyone for 3.5 s with the correct spots. Highest score wins
+- Auto-player (tests only): places near the right spot; guides press random buttons
 
 <a id="fakeartist"></a>
 ## Fake Artist (`fakeartist`)
