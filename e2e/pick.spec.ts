@@ -2,7 +2,7 @@
  * ゲーム選択：種類の中はゲーム一覧の順に並び、そこから選んで遊べる（docs/spec/screens.md の 2.7）
  */
 import { expect, test } from "@playwright/test";
-import { backToList, backToSelect, categoryTab, choiceGroup, collectErrors, enterRoom, gameTiles, openSelectedGame, startButton } from "./helpers";
+import { backToSelect, categoryTab, choiceGroup, collectErrors, enterRoom, gameTiles, openSelectedGame, startButton } from "./helpers";
 
 test("種類の中はゲーム一覧の順で、遊ばれた回数は出ず、そこからゲームを選んで始められる", async ({ page }) => {
   const errors = collectErrors(page);
@@ -43,9 +43,8 @@ test("種類の中はゲーム一覧の順で、遊ばれた回数は出ず、�
 
   await startButton(page).click();
   await expect(page.locator(".play-menu").getByRole("button", { name: "ゲーム選択に戻る" })).toBeVisible();
+  // ゲーム選択（ゲームの一覧）に戻ると、選んだゲームの種類のまま
   await backToSelect(page);
-  // ゲームの一覧に戻ると、選んだゲームの種類のまま
-  await backToList(page);
   await expect(categoryTab(page, "定番")).toHaveAttribute("aria-pressed", "true");
   await expect(gameTiles(page).filter({ hasText: "リバーシ" })).toHaveAttribute("aria-pressed", "true");
   expect(errors).toEqual([]);

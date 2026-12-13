@@ -33,7 +33,7 @@ export async function openSelectedGame(page: Page) {
 
 /** ゲームの画面から、ゲームの一覧へ戻る */
 export async function backToList(page: Page) {
-  await page.getByRole("button", { name: "ゲーム一覧に戻る", exact: true }).click();
+  await page.getByRole("button", { name: "ゲーム選択に戻る", exact: true }).click();
   await expect(page.getByRole("group", { name: "ゲームの種類", exact: true })).toBeVisible();
 }
 
@@ -67,15 +67,15 @@ export async function expectFitsWidth(page: Page, what: string) {
   expect(scroll, `${what}：画面の幅 ${width}px に収まっていない（${scroll}px）`).toBeLessThanOrEqual(width);
 }
 
-/** ゲーム中から「ゲーム選択に戻る」（ゲームの途中なら「はい」で確かめる） */
+/** ゲーム中から「ゲーム選択に戻る」（ゲームの途中なら「はい」で確かめる）。ゲームの一覧に戻る */
 export async function backToSelect(page: Page) {
   await page.locator(".play-menu").getByRole("button", { name: "ゲーム選択に戻る" }).click();
   const yes = page.locator(".play-menu").getByRole("button", { name: "はい" });
   // ゲームの途中なら「はい」が出る（出るまで少しかかることがあるので、どちらかが出るまで待つ）
-  const forward = startButton(page).or(readyButton(page));
-  await expect(forward.or(yes)).toBeVisible();
+  const list = page.getByRole("group", { name: "ゲームの種類", exact: true });
+  await expect(list.or(yes)).toBeVisible();
   if (await yes.isVisible()) await yes.click();
-  await expect(forward).toBeVisible();
+  await expect(list).toBeVisible();
 }
 
 /** ページで起きたエラー（例外）を集める */
