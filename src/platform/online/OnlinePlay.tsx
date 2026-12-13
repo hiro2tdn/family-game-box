@@ -10,49 +10,37 @@
  * CPU の手は中継役の端末が決めて、人の手と同じく履歴に足して送る。
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { ResultSlotContext } from "../ui/resultSlot";
-import { LiveContext, type LiveChannel } from "../live";
-import { SeatNamesContext } from "../ui/seatNames";
+import type { LiveChannel } from "../live";
 import type { MemberId } from "../../shared/room-protocol";
 import { useBrowserBack } from "../back";
 import { roomUrl } from "../family";
 import { loadColor, loadName, storeColor, storeName } from "../name";
-import { categoriesInUse, categoryOf, findGame, GAMES, gamesOf } from "../registry";
-import { mixSeed } from "../random";
+import { categoryOf, findGame, GAMES } from "../registry";
 import { makeSession, playerCount, replay, tryAppend, type LogEntry } from "../session";
 import { sound } from "../sound";
 import { cleanCpuLevel, type AnyGameModule, type CpuLevel, type GameCategory } from "../types";
-import { GameGuide } from "../ui/GameGuide";
-import { GameList, GameSettings, MembersBox, MemberStates } from "./GameSelect";
+import { useCpuTurn } from "./cpuTurn";
 import { useReconnectWait, useResultTiming, useToast } from "./hooks";
 import { OnlineLink, type LinkPhase } from "./link";
-import { MenuBar, seatColorStyle, StampBadge, StampPicker, type Confirm, type StampEntry } from "./parts";
-import { ResultPanel, ResultTitle } from "./ResultPanel";
+import { LobbyScreen } from "./LobbyScreen";
+import { MatchScreen } from "./MatchScreen";
+import { MenuBar, StampBadge, StampPicker, type Confirm, type StampEntry } from "./parts";
+import { createPeerHandler, entrySound, progressOf, validMatch, type ReadyState } from "./peer";
 import {
   assignSeats,
-  classifyEntry,
   cleanName,
   displayName,
-  cpuChoices,
   cpuSeatsOf,
   fitsPlayers,
-  normalizeMatch,
   playersOf,
-  playersNote,
-  playersRange,
   seatCountFor,
   seatLabels,
   seatNames,
   seatOfMember,
-  shouldSendSync,
-  hostHelloReply,
-  type HostSeatChoice,
   type Lobby,
   type Match,
   type PeerMessage,
   againReady,
-  cleanMembers,
-  cleanStamp,
   lobbyKey,
   readyAll,
   COLOR_NAMES,
@@ -83,17 +71,6 @@ interface Props {
 
 const defaultLobby = (): Lobby => ({ gameId: GAMES[0].id, options: GAMES[0].defaultOptions, hostSeat: "random" });
 
-/** 受け取った（保存してあった）ゲームが、この端末で再現できるなら、そのゲーム */
-export function validMatch(m: unknown): Match | null {
-  const match = normalizeMatch(m);
-  if (!match) return null;
-  const g = findGame(match.session.gameId);
-  if (!g || !Array.isArray(match.session.log) || replay(g, match.session).error) return null;
-  return match;
-}
-
-/** CPU が手を指すまでの間（すぐ指すと、何が起きたか追いにくいため。考えている時間を含む） */
-const CPU_DELAY_MS = 700;
 
 const sameMembers = (a: MemberId[], b: MemberId[]) => a.length === b.length && a.every((x, i) => x === b[i]);
 
@@ -152,9 +129,9 @@ export function OnlinePlay(props: Props) {
     sound.move();
   }, []);
   /** ゲームのページで「準備OK」を押した人（key のゲーム選択に対して。選び直されたら、だれも押していないことになる） */
-  const [ready, setReadyState] = useState<{ key: string; members: MemberId[] }>({ key: "", members: [] });
+  const [ready, setReadyState] = useState<ReadyState>({ key: "", members: [] });
   const readyRef = useRef(ready);
-  const setReady = useCallback((r: { key: string; members: MemberId[] }) => {
+  const setReady = useCallback((r: ReadyState) => {
     readyRef.current = r;
     setReadyState(r);
   }, []);
@@ -285,174 +262,31 @@ export function OnlinePlay(props: Props) {
 
   // ---- 接続 ----
   useEffect(() => {
-    const progressOf = (m: Match | null) => (m ? { len: m.session.log.length, seed: m.session.seed } : null);
-
-    const onPeerMessage = (msg: PeerMessage, from: MemberId) => {
-      const link = linkRef.current;
-      if (!link) return;
-      const host = amHub();
-      // 中継役でなければ、中継役からのメッセージだけを受け取る
-      if (!host && from !== hubRef.current) return;
-      const cur = matchRef.current;
-      switch (msg.t) {
-        case "hello": {
-          if (!host) {
-            if (shouldSendSync(progressOf(cur), msg.progress, false)) link.send({ t: "sync", match: cur! }, from);
-            break;
-          }
-          const reply = hostHelloReply(progressOf(cur), msg.progress, leftSeedsRef.current);
-          if (reply === "sync") link.send({ t: "sync", match: cur! }, from);
-          else if (reply === "setup") link.send({ t: "setup" }, from);
-          else if (reply === "lobby") {
-            link.send({ t: "lobby", lobby: lobbyRef.current }, from);
-            // 「準備OK」を押している人がいれば、それも伝える
-            const r = readyRef.current;
-            if (r.members.length > 0 && r.key === lobbyKey(lobbyRef.current)) link.send({ t: "ready", key: r.key, members: r.members }, from);
-          }
-          break;
-        }
-        case "roster":
-          if (!host && Array.isArray(msg.members)) setHubRoster([...msg.members].sort((a, b) => a - b));
-          if (!host && Array.isArray(msg.names)) {
-            namesRef.current = msg.names.map(cleanName);
-            setMemberNames(namesRef.current);
-          }
-          if (!host && Array.isArray(msg.colors)) {
-            colorsRef.current = msg.colors.map((c) => (isColor(c) ? c : -1));
-            setMemberColors(colorsRef.current);
-            adoptMyColor(colorsRef.current[meRef.current!]);
-          }
-          break;
-        case "name":
-          if (host) setProfileOf(from, cleanName(msg.name), isColor(msg.color) ? msg.color : -1);
-          break;
-        case "lobby":
-          if (findGame(msg.lobby?.gameId)) {
-            setLobby(msg.lobby);
-            if (host) share(msg, from);
-          }
-          break;
-        case "start": {
-          const m = validMatch(msg.match);
-          if (!m) return;
-          const restart = typeof msg.restartOf === "number" && msg.restartOf === cur?.session.seed;
-          if (
-            host &&
-            cur &&
-            !restart &&
-            !replay(findGame(cur.session.gameId)!, cur.session).result &&
-            cur.session.seed !== m.session.seed
-          ) {
-            // 中継役がすでに別のゲームを始めていたら、中継役のゲームにそろえる
-            link.send({ t: "sync", match: cur }, from);
-            return;
-          }
-          // 画面がゲーム中に切り替わるので、お知らせは出さない。ゲームの途中のやり直しだけは、誰がやり直したかを伝える
-          const by = host ? from : msg.by;
-          if (restart && typeof by === "number") toast(`${displayName(namesRef.current, by)}がゲームをやり直しました`, true);
-          setMatch(m);
-          if (host) share(restart ? { t: "start", match: m, restartOf: msg.restartOf, by } : { t: "start", match: m }, from);
-          break;
-        }
-        case "setup": {
-          // 誰かが「ゲーム選択に戻る」を押した。画面がゲーム選択に切り替わるので、お知らせは出さない
-          setMatch(null);
-          if (host) share(msg, from);
-          break;
-        }
-        case "sync": {
-          const m = validMatch(msg.match);
-          if (!m) return;
-          if (host && leftSeedsRef.current.includes(m.session.seed) && cur?.session.seed !== m.session.seed) {
-            // 中継役がもう抜けたゲーム（切れている間に、みんなでゲーム選択に戻った）：引き戻さず、今の画面にそろえてもらう
-            link.send(cur ? { t: "sync", match: cur } : { t: "setup" }, from);
-            return;
-          }
-          setMatch(m);
-          if (host) share({ t: "sync", match: m }, from);
-          break;
-        }
-        case "need-sync":
-          if (cur) link.send({ t: "sync", match: cur }, from);
-          break;
-        case "stamp": {
-          const st = cleanStamp(msg.stamp);
-          // 中継役は送ってきた人を、ほかの人は中継役が書いた人を使う
-          const by = host ? from : msg.by;
-          if (st === null || typeof by !== "number") return;
-          addStamp(by, st);
-          if (host) share({ t: "stamp", by, stamp: st }, from);
-          break;
-        }
-        case "live": {
-          // ゲーム中の様子：今のゲームのものだけを、その人の席で配る（中継役はほかの人へも配る）
-          const by = host ? from : msg.by;
-          const data = cleanLive(msg.data);
-          if (!cur || msg.seed !== cur.session.seed || typeof by !== "number" || data === undefined) return;
-          const seat = cur.seats[by];
-          if (typeof seat !== "number" || seat < 0) return;
-          for (const fn of liveListeners.current) fn(seat, data);
-          if (host) share({ t: "live", by, seed: msg.seed, data }, from);
-          break;
-        }
-        case "ready": {
-          if (typeof msg.key !== "string") return;
-          if (!host) {
-            setReady({ key: msg.key, members: cleanMembers(msg.members) });
-            break;
-          }
-          // 中継役：今のゲーム選択に対する「準備OK」だけを数え、押した人の一覧をみんな（押した人も）に知らせる
-          if (cur || msg.key !== lobbyKey(lobbyRef.current)) return;
-          const prev = readyRef.current;
-          const members = cleanMembers([...(prev.key === msg.key ? prev.members : []), from]);
-          setReady({ key: msg.key, members });
-          share({ t: "ready", key: msg.key, members });
-          break;
-        }
-        case "again": {
-          const by = host ? from : msg.by;
-          if (typeof msg.seed !== "number" || typeof by !== "number") return;
-          addVote(msg.seed, by);
-          if (host) share({ t: "again", by, seed: msg.seed }, from);
-          break;
-        }
-        case "entry": {
-          if (!cur) {
-            link.send(host ? { t: "setup" } : { t: "need-sync" }, from);
-            return;
-          }
-          if (typeof msg.seed === "number" && msg.seed !== cur.session.seed) {
-            // 別のゲームの操作（切れている間にゲームが変わった）：中継役は今のゲームを送り、ほかの人は送ってもらう
-            link.send(host ? { t: "sync", match: cur } : { t: "need-sync" }, from);
-            return;
-          }
-          const g = findGame(cur.session.gameId)!;
-          const kind = classifyEntry(cur.session.log, msg.index, msg.entry);
-          if (kind === "duplicate") return;
-          if (kind === "conflict" && !host) {
-            // 中継役と順番が食い違った：中継役のゲームを送ってもらう
-            link.send({ t: "need-sync" }, from);
-            return;
-          }
-          const r = kind === "gap" ? null : tryAppend(g, cur.session, msg.entry);
-          if (!r || !r.ok) {
-            // 食い違い：中継役は正しいゲームを送り返し、ほかの人は送り直しを求める
-            link.send(host ? { t: "sync", match: cur } : { t: "need-sync" }, from);
-            return;
-          }
-          const next = { ...cur, session: r.session };
-          setMatch(next);
-          if (host) {
-            // 同時に送られた手（conflict）は後ろに足し、送った人には順番を直したゲーム全体を送り返す
-            share({ t: "entry", index: cur.session.log.length, entry: msg.entry, seed: cur.session.seed }, from);
-            if (kind === "conflict") link.send({ t: "sync", match: next }, from);
-          }
-          if (replay(g, r.session).result) sound.end();
-          else if (!g.quietAction?.(msg.entry.kind === "action" ? msg.entry.action : null)) sound.move();
-          break;
-        }
-      }
-    };
+    const onPeerMessage = createPeerHandler({
+      linkRef,
+      matchRef,
+      lobbyRef,
+      readyRef,
+      hubRef,
+      meRef,
+      namesRef,
+      colorsRef,
+      leftSeedsRef,
+      liveListeners,
+      amHub,
+      setHubRoster,
+      setMemberNames,
+      setMemberColors,
+      adoptMyColor,
+      setProfileOf,
+      setLobby,
+      setMatch,
+      setReady,
+      share,
+      toast,
+      addStamp,
+      addVote,
+    });
 
     /** 中継役が決まった・変わった */
     const applyHub = (h: MemberId) => {
@@ -569,36 +403,8 @@ export function OnlinePlay(props: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isHub, match, ready, lobby, rosterKey]);
 
-  // ---- CPU の番：中継役の端末が CPU の手を考え、少し間を置いてから指す ----
-  // みんなが同時に選ぶゲーム（getActors のあるゲーム）は、まだえらんでいない CPU の席を1つずつ受け持つ
-  useEffect(() => {
-    if (!isHub || !match || !game?.cpuAction || !replayed || replayed.result) return;
-    const cpus = cpuSeatsOf(match);
-    const turn = game.getActors
-      ? (game.getActors(replayed.state).find((s) => cpus.includes(s)) ?? -1)
-      : game.getTurn(replayed.state);
-    if (!cpus.includes(turn)) return;
-    let timer = 0;
-    // 人の手が画面に出てから考えはじめる。考えた時間も「間」に含める
-    timer = window.setTimeout(() => {
-      const begin = Date.now();
-      const base = mixSeed(match.session.seed, match.session.log.length);
-      const level = cleanCpuLevel(match.session.cpuLevel);
-      const action = game.cpuAction!(replayed.state, turn, game.getActors ? mixSeed(base, turn) : base, level);
-      timer = window.setTimeout(() => {
-        const cur = matchRef.current;
-        if (cur !== match) return;
-        const entry: LogEntry = { kind: "action", player: turn, action };
-        const r = tryAppend(game, cur.session, entry);
-        if (!r.ok) return;
-        setMatch({ ...cur, session: r.session });
-        share({ t: "entry", index: cur.session.log.length, entry, seed: cur.session.seed });
-        if (replay(game, r.session).result) sound.end();
-        else if (!game.quietAction?.(action)) sound.move();
-      }, Math.max(0, (game.getActors ? CPU_DELAY_MS / 2 : CPU_DELAY_MS) - (Date.now() - begin)));
-    }, 50);
-    return () => window.clearTimeout(timer);
-  }, [isHub, match, game, replayed, setMatch, share]);
+  // ---- CPU の番：中継役の端末が CPU の手を考え、少し間を置いてから指す（cpuTurn.ts） ----
+  useCpuTurn({ isHub, match, game, replayed, matchRef, setMatch, share });
 
   /** 部屋にいる人の呼び名（名前がない人は動物の名前） */
   const namesNow = [...memberNames];
@@ -764,146 +570,40 @@ export function OnlinePlay(props: Props) {
 
   // ---- 画面：ゲーム選択（ゲーム・席・開始オプション） ----
   if (!match) {
-    const lobbyGame = findGame(lobby.gameId) ?? GAMES[0];
-    const labels = props.labelsOf(lobbyGame);
-    const count = roster.length;
-    const fits = fitsPlayers(lobbyGame, count);
-    const cpuList = fits ? cpuChoices(lobbyGame, count) : [];
-    const seatCount = seatCountFor(lobbyGame, count, lobby.cpus);
-    // 自分の席を選べるのは、2席のゲームを2人（または1人と CPU）で遊ぶとき
-    // （名前を呼び名にするゲームは、席を選んでも呼び名が変わらないので選ばない）
-    const canPickSeat = fits && seatCount === 2 && count <= 2 && !lobbyGame.usesNames;
-    const change = (l: Lobby) => {
-      setLobby(l);
-      share({ t: "lobby", lobby: l });
-    };
-    // 「自分が○○」を、部屋にいる人のうち番号の小さい人を基準にした席に直す（2人までのときだけ使う。assignSeats と同じ基準）
-    const iAmFirst = roster.length === 0 || roster[0] === me;
-    const pickMySeat = (mySeat: number | "random"): HostSeatChoice =>
-      mySeat === "random" ? "random" : ((iAmFirst ? mySeat : 1 - mySeat) as 0 | 1);
-    const mySeatChoice = lobby.hostSeat === "random" ? "random" : iAmFirst ? lobby.hostSeat : 1 - lobby.hostSeat;
-
-    // 「準備OK」：みんなが押したら中継役が始める（一人のときは押すとすぐ始まる）
-    const key = lobbyKey(lobby);
-    const readyMembers = ready.key === key ? ready.members : [];
-    const isReady = (m: MemberId) => readyMembers.includes(m);
-    const iAmReady = isReady(me);
-    const readyCount = roster.filter(isReady).length;
-    const start = () => {
-      if (!fits || !online) return;
-      // ボタンを押したときにしかできない準備（センサーの許可など）。ゲームの画面では準備のボタンを押さない
-      void lobbyGame.prepare?.();
-      if (count <= 1) {
-        startMatch(lobbyGame, lobby.options, lobby.cpus, lobby.cpuLevel);
-        return;
-      }
-      if (iAmReady) return;
-      const members = cleanMembers([...readyMembers, me]);
-      setReady({ key, members });
-      share(isHub ? { t: "ready", key, members } : { t: "ready", key });
-    };
-    const myColor = colorOfMember(me);
-    const pick = (g: AnyGameModule) => {
-      if (g.id !== lobby.gameId)
-        change({ gameId: g.id, options: g.defaultOptions, hostSeat: lobby.hostSeat, ...(lobby.cpuLevel !== undefined && { cpuLevel: lobby.cpuLevel }) });
-    };
-    // 種類の中は、ゲーム一覧（registry.ts）の順
-    const shownGames = gamesOf(category);
-    const tabs = categoriesInUse();
-
-    // 上の枠（ゲームの一覧だけ）：自分の名前と色、その下に「部屋にいる人」
-    const members = (
-      <MembersBox
-        online={online}
-        me={me}
-        myName={myName}
-        myColor={myColor}
+    return (
+      <LobbyScreen
+        lobby={lobby}
+        onChange={(l) => {
+          setLobby(l);
+          share({ t: "lobby", lobby: l });
+        }}
+        labelsOf={props.labelsOf}
         roster={roster}
+        me={me}
+        online={online}
+        everConnected={everConnected}
+        reconnecting={reconnecting}
+        message={message}
+        ready={ready}
+        onReady={(key, members) => {
+          setReady({ key, members });
+          share(isHub ? { t: "ready", key, members } : { t: "ready", key });
+        }}
+        onStartAlone={(g) => startMatch(g, lobby.options, lobby.cpus, lobby.cpuLevel)}
+        category={category}
+        onCategory={setCategory}
+        pickView={pickView}
+        onPickView={setPickView}
+        myName={myName}
         memberColors={memberColors}
         nameOf={nameOfMember}
         colorOf={colorOfMember}
-        isReady={isReady}
-        onName={(name) => updateMe(name, myColor)}
+        onUpdateMe={updateMe}
         onNameDone={() => setMyName(cleanName(myName))}
-        onColor={(c) => updateMe(myName, c)}
-        offlineText={everConnected && reconnecting ? reconnecting : "部屋の人とつないでいます…"}
+        menuBar={menuBar}
+        stampPicker={stampPicker}
+        stampBadge={stampBadge}
       />
-    );
-
-    // ゲーム選択その1：ゲームの一覧（種類のタブで切りかえる。ゲームを押すとえらび、下に名前と説明。「次へ」でそのゲームの画面へ）
-    if (pickView === "list") {
-      return (
-        <section className="play lobby">
-          {members}
-          <GameList tabs={tabs} category={category} onCategory={setCategory} games={shownGames} selected={lobbyGame} onPick={pick} />
-          {/* 進むボタンは、ゲームの画面の「始める」と同じく、下のメニューの右 */}
-          {menuBar(
-            <button type="button" className="btn btn-primary menu-forward" onClick={() => setPickView("detail")}>
-              次へ
-            </button>,
-          )}
-        </section>
-      );
-    }
-
-    // ゲーム選択その2：選んだゲームの説明と設定。一番下に「始める」
-    // CPU が入るとき（人が席の数より少ないとき）は、CPU の強さを選べる
-    const hasCpu = fits && !!lobbyGame.cpuAction && count < seatCount;
-    return (
-      <section className="play lobby">
-        <div className="lobby-body">
-          <GameGuide key={lobbyGame.id} game={lobbyGame} note={playersNote(lobbyGame)} />
-          <GameSettings
-            game={lobbyGame}
-            labels={labels}
-            myName={nameOfMember(me)}
-            seat={canPickSeat ? { value: mySeatChoice, onChange: (s) => change({ ...lobby, hostSeat: pickMySeat(s) }) } : undefined}
-            cpuList={cpuList}
-            cpus={seatCount - count}
-            onCpus={(n) => change({ ...lobby, cpus: n })}
-            cpuLevel={hasCpu ? { value: lobby.cpuLevel, onChange: (v) => change({ ...lobby, cpuLevel: v }) } : undefined}
-            options={fits ? { value: lobby.options, onChange: (o) => change({ ...lobby, options: o }), players: count } : undefined}
-          />
-          {fits && count < seatCount && cpuList.length === 0 && <p className="online-text">CPU と対戦します</p>}
-          {fits && seatCount > 2 && (
-            <p className="online-text">{lobbyGame.seatLabel ?? "席"}は、始めるときにランダムで決まります</p>
-          )}
-        </div>
-        {/* 2人以上：「準備OK」を押した人（1人1行。届いたスタンプも）と、スタンプのボタン。結果の欄と同じ形 */}
-        {online && count >= 2 && fits && (
-          <div className="lobby-ready" role="region" aria-label="準備">
-            <MemberStates label="準備OKの人" members={roster} yes={isReady} yesText="準備OK" nameOf={nameOfMember} colorOf={colorOfMember} badge={stampBadge} />
-            <p className="again-note">みんなが「準備OK」を押すと始まります</p>
-            {stampPicker("start")}
-          </div>
-        )}
-        {(!fits || (everConnected && reconnecting) || message) && (
-          <div className="lobby-start-bar">
-            {!fits && (
-              <p className="setup-error">
-                {lobbyGame.name}は{playersRange(lobbyGame)}のゲームです（今は{count}人）
-              </p>
-            )}
-            {everConnected && reconnecting && <p className="online-text">{reconnecting}</p>}
-            {message && <p className="online-text">{message.text}</p>}
-          </div>
-        )}
-        {menuBar(
-          <button className="btn btn-primary menu-forward" onClick={start} disabled={!online || !fits || count < 1 || iAmReady}>
-            {!online || count < 1 ? (
-              "つないでいます…"
-            ) : count <= 1 ? (
-              "始める"
-            ) : (
-              /* 押す前と後の文字を重ねて置き、広い方の幅にそろえる（押してもボタンの大きさが変わらない） */
-              <span className="again-label">
-                <span className={iAmReady ? "is-off" : ""}>準備OK</span>
-                <span className={iAmReady ? "" : "is-off"}>{`待っています ${readyCount}/${count}`}</span>
-              </span>
-            )}
-          </button>,
-        )}
-      </section>
     );
   }
 
@@ -916,12 +616,6 @@ export function OnlinePlay(props: Props) {
       </section>
     );
   }
-
-  // CPU の席も「青」などの名前だけ（「（CPU）」は付けない。名前で分かる）
-  const labels = matchLabels;
-  const nameOf = nameOfMember;
-  // ゲームの画面では、自分の席は自分の名前で呼ぶ（「黒」「いぬ」など席の呼び名のゲームでも、自分だけは名前）
-  const boardLabels = labels.map((l, i) => (i === mySeat && !game.usesNames ? nameOfMember(me) : l));
 
   // ゲームの途中で入ってきた人：終わるまで待つ
   if (mySeat === null) {
@@ -937,7 +631,6 @@ export function OnlinePlay(props: Props) {
   }
 
   const seat = mySeat;
-  const Board = game.Board;
   const ended = goneInMatch !== undefined || timedOut;
 
   function append(entry: LogEntry): boolean {
@@ -951,149 +644,48 @@ export function OnlinePlay(props: Props) {
     }
     setMatch({ ...cur, session: r.session });
     share({ t: "entry", index: cur.session.log.length, entry, seed: cur.session.seed });
-    if (replay(game, r.session).result) sound.end();
-    else if (!game.quietAction?.(entry.kind === "action" ? entry.action : null)) sound.move();
+    entrySound(game, r.session, entry);
     return true;
   }
 
-  /** 再戦：同じゲーム・同じ設定で、今部屋にいる人ともう一度始める。ゲームに参加したみんなが「もう一度」を押したら、中継役が始める */
-  const canRematch = online && fitsPlayers(game, roster.length);
-  const iWantAgain = votes.seed === match.session.seed && votes.members.includes(me);
-  const rematch = () => {
-    if (!canRematch || iWantAgain) return;
-    addVote(match.session.seed, me);
-    share({ t: "again", by: me, seed: match.session.seed });
-  };
-  /** 「もう一度」を待つ人（参加していて、今部屋にいる人） */
-  const againPlayers = players.filter((m) => roster.includes(m));
-  /** CPU の席。結果の欄では、はじめから「もう一度！」の人として並べる（スタンプは押さない） */
-  const againCpus = cpuSeatsOf(match);
-  const againTotal = againPlayers.length + againCpus.length;
-  const againCount =
-    againPlayers.filter((m) => votes.seed === match.session.seed && votes.members.includes(m)).length + againCpus.length;
-  /** 「もう一度」のボタンの文字。押す前と後の文字を重ねて置き、広い方の幅にそろえる（押してもボタンの大きさが変わらず、周りがずれない） */
-  const againLabel = (
-    <span className="again-label">
-      <span className={iWantAgain ? "is-off" : ""}>もう一度</span>
-      <span className={iWantAgain ? "" : "is-off"}>{`待っています ${againCount}/${againTotal}`}</span>
-    </span>
-  );
-  const voted = (m: MemberId) => votes.seed === match.session.seed && votes.members.includes(m);
-  /** ゲームの途中の「やり直す」（同じゲームを最初から。押すと確かめる） */
-  const restartButton = (
-    <button type="button" className="btn btn-quiet menu-forward menu-again" onClick={() => setConfirm("restart")} disabled={!canRematch}>
-      やり直す
-    </button>
-  );
-  /** 「もう一度」は、ゲーム選択の「次へ」「始める」と同じく、下のメニューの右（左の「‹ ゲーム選択に戻る」と並べて、続けるかやめるかを選ぶ） */
-  const againButton = (
-    <button type="button" className="btn btn-primary menu-forward menu-again" onClick={rematch} disabled={!canRematch || iWantAgain}>
-      {againLabel}
-    </button>
-  );
-  /**
-   * 結果（勝ち負け・もう一度したい人・スタンプ）。盤の下の遊ぶ人の欄の位置から上に重ねて出す。
-   * 閉じると欄と同じ高さの1行（見出しだけ）になって、盤が全部見える。「もう一度」は下のメニューの右
-   */
-  const resultPanel =
-    result && !ended && resultTiming.ready ? (
-      <ResultPanel
-        result={result}
-        title={<ResultTitle result={result} seat={seat} labels={boardLabels} twoSeats={playerCount(match.session) === 2} />}
-        open={resultTiming.open}
-        onOpen={resultTiming.setOpen}
-        again={
-          againTotal > 1 && (
-            <>
-              <MemberStates
-                label="もう一度したい人"
-                members={againPlayers}
-                yes={voted}
-                yesText="もう一度！"
-                nameOf={nameOf}
-                colorOf={colorOfMember}
-                badge={stampBadge}
-                extra={againCpus.map((seat) => (
-                  <li key={`cpu${seat}`} className="is-yes">
-                    <span className="member-dot" style={{ background: `var(--seat${seat})` }} aria-hidden />
-                    <span className="again-name">{labels[seat]}</span>
-                    <span className="again-state">もう一度！</span>
-                  </li>
-                ))}
-              />
-              <p className="again-note">みんなが「もう一度」を押すと始まります</p>
-              {stampPicker("end")}
-            </>
-          )
-        }
-      />
-    ) : null;
-
   return (
-    <section className="play">
-      <div className="play-board" style={seatColorStyle(match.colors)}>
-        <SeatNamesContext.Provider value={boardLabels}>
-        <ResultSlotContext.Provider value={{ node: resultPanel, register: resultTiming.registerSlot }}>
-        <LiveContext.Provider value={liveChannel}>
-        <Board
-          key={match.session.seed /* 新しいゲーム（「もう一度」も）では画面を作り直し、ゲームの画面が持つ途中の状態を残さない */}
-          state={replayed.state}
-          myPlayer={seat}
-          onAction={(action) => {
-            append({ kind: "action", player: seat, action });
-          }}
-          onResign={(player) => {
-            if (player === seat) append({ kind: "resign", player });
-          }}
-          disabled={!!result || !online || ended}
-          playerLabels={boardLabels}
-          onBusyChange={resultTiming.setBoardBusy}
-        />
-        </LiveContext.Provider>
-        </ResultSlotContext.Provider>
-        </SeatNamesContext.Provider>
-
-        {resultPanel && resultTiming.slots === 0 && <div className="result-dock result-fallback">{resultPanel}</div>}
-
-        {ended && (
-          <div className="result" role="dialog" aria-label="ゲーム終了">
-            <p className="result-title">ゲーム終了</p>
-            <p className="result-reason">
-              {goneInMatch !== undefined
-                ? `${nameOf(goneInMatch)}が部屋を出ました`
-                : "接続が戻らなかったため、ゲームを終わりにしました"}
-            </p>
-            <div className="button-row">
-              <button className="btn btn-primary" onClick={backToSelect} disabled={!canGoBack}>ゲーム選択に戻る</button>
-            </div>
-          </div>
-        )}
-
-        {guideOpen && (
-          <div className="result guide-sheet" role="dialog" aria-label="遊び方">
-            <GameGuide key={game.id} game={game} open />
-            <div className="button-row">
-              <button className="btn btn-primary" onClick={() => setGuideSeed(null)}>閉じる</button>
-            </div>
-          </div>
-        )}
-
-        {lost && !ended && (
-          <div className="toast toast-info" role="status">
-            <p>
-              {!online && reconnecting ? reconnecting : `${missing.map(nameOf).join("・")}の再接続を待っています…`}
-            </p>
-            <p className="toast-sub">あと {Math.max(0, Math.ceil(remainMs / 1000))} 秒</p>
-          </div>
-        )}
-
-        {message && (
-          <div className={message.info ? "toast toast-info" : "toast"} role={message.info ? "status" : "alert"}>
-            <p>{message.text}</p>
-          </div>
-        )}
-      </div>
-      {menuBar(resultPanel ? againButton : canQuit ? restartButton : undefined)}
-    </section>
+    <MatchScreen
+      game={game}
+      match={match}
+      state={replayed.state}
+      result={result}
+      seat={seat}
+      labels={matchLabels}
+      me={me}
+      nameOf={nameOfMember}
+      colorOf={colorOfMember}
+      roster={roster}
+      players={players}
+      online={online}
+      ended={ended}
+      canQuit={canQuit}
+      goneInMatch={goneInMatch}
+      lost={lost}
+      missing={missing}
+      remainMs={remainMs}
+      reconnecting={reconnecting}
+      message={message}
+      votes={votes}
+      onAgain={() => {
+        addVote(match.session.seed, me);
+        share({ t: "again", by: me, seed: match.session.seed });
+      }}
+      onAppend={append}
+      resultTiming={resultTiming}
+      liveChannel={liveChannel}
+      guideOpen={guideOpen}
+      onCloseGuide={() => setGuideSeed(null)}
+      onAskRestart={() => setConfirm("restart")}
+      onBackToSelect={backToSelect}
+      canGoBack={canGoBack}
+      menuBar={menuBar}
+      stampPicker={stampPicker}
+      stampBadge={stampBadge}
+    />
   );
 }
