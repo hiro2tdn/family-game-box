@@ -1,0 +1,12 @@
+/* ---- バックギャモン ---- */
+.bg-board { display: block; width: min(100cqw, 62cqh * 336 / 258); height: auto; touch-action: manipulation; }
+.bg-chk { fill: var(--seat); stroke: #26324f; stroke-width: 1.6; }
+.bg-chk.is-sel { stroke: #f1c40f; stroke-width: 3; }
+.bg-more { font-size: 11px; font-weight: 800; fill: #fff; paint-order: stroke; stroke: #26324f; stroke-width: 2px; }
+.bg-point.can { cursor: pointer; }
+.bg-point.can > path { fill: #f8e27a; }
+.bg-off { font-size: 12px; font-weight: 800; fill: #fff; }
+.bg-dice { display: flex; justify-content: center; gap: 6px; min-height: 46px; }
+.bg-die { display: inline-block; transition: opacity 0.2s; }
+.bg-die.is-used { opacity: 0.3; }
+.bg-die.is-hidden { visibility: hidden; }

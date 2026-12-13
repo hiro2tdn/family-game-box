@@ -161,3 +161,13 @@ Grid boards use the shared `GridBoard` (`src/platform/ui/GridBoard.tsx`; square 
 - First to empty their hand wins; if everyone passes in a row the game is blocked. Either way the ranking is by the pip total left in hand (fewest wins)
 - Screen: the line wraps in a fixed area of small tiles (the two end tiles highlighted, with the end numbers above); your tiles below. Pick a tile, then "← left" or "right →"
 - Auto-player (tests only): plays the heaviest playable tile
+
+<a id="blocks"></a>
+## Block Territory (`blocks`)
+
+- Turn-based, 2–4 players. Board 12×12 (2 players), 13×13 (3) or 14×14 (4); each seat owns one corner. Everyone has the same 12 pieces (sizes 1, 2, 3, 3, 4, 4, 4, 4, 4, 5, 5, 5)
+- On your turn place one piece (rotated or flipped as you like). The first must cover your corner cell; later ones must touch one of your own pieces at a corner and never along an edge (touching other players' pieces is fine)
+- A player who can't place any piece is out (skipped automatically). When everyone is out, most cells covered wins
+- Screen: the board, then "回す" (rotate), "裏返す" (flip), "置く" (place), then your 12 pieces (used ones hidden). Pick a piece, tap a cell (the preview is yellow when it fits, red when not), adjust, then "置く"
+- Action `{ type: "place", piece, o, at }` (orientation 0–7, `at` = the cell under the piece's middle cell)
+- Auto-player (tests only): prefers big pieces placed toward the middle

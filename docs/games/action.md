@@ -114,32 +114,6 @@ ranked by the total over a fixed number of rounds. Played only by the people in 
 - Only the final amount is part of the history (`{ type: "done", amount }`). Whoever poured the most without spilling wins; spilled cups rank last ("あふれた")
 - Screen: the others' cups small at the top (the same picture, live while they pour via `useGhosts`: level, flow, pitcher tilt, spilled; their amount once everyone is done), your own cup and pitcher big in the middle. Each person's juice is their seat color, and the pitcher carries a matching drink mark (orange: orange juice, blue: soda, pink: strawberry milk, green: melon soda, purple: grape, teal: mint soda, red: apple, brown: cocoa), found by reading which `--color<n>` the seat uses. Tilt input: `useTilt` (`src/platform/sensor.ts`); without a sensor, dragging on your cup toward the cup's side counts as tilting. iPhone asks permission when "Ready" is pressed (`prepare: askSensor`)
 
-<a id="carry"></a>
-## Steady Carry (`carry`)
-
-- A tower of blocks stands on a tray (side view). Lowering the phone's right side makes the tower lean right, the left side left (full at 18°); once leaning, it leans further by itself, so keep correcting. Gusts of wind (arrows; seeded, getting stronger) push it. A block is added every 6 seconds (3 → 7), making it fall more easily. A meter under the tray shows the lean
-- The tower falls when the lean reaches the end of the meter. Seconds before falling (max 30) is the score. Highest total over 2 rounds wins
-- Tilt input (shared, `src/platform/sensor.ts`): `useTilt` reads the phone's tilt sensor (`deviceorientation` beta/gamma, in degrees; flat on a table is 0/0). iPhone asks permission when "Ready"/"Start" is pressed in game select (the module's `prepare` = `askSensor`). Without a sensor (PC etc.) dragging a finger on the play area counts as tilting in that direction
-- Ghosts: the other players' tilt is shown as marks in their colors on the balance meter (faded once their tower fell)
-- Auto-player (tests only): 8–30 seconds per round
-
-<a id="angle"></a>
-## Exact Angle (`angle`)
-
-- Raise the top edge of the phone to match the target angle: flat on a table is 0°, upright is 90° (only beta; raising the top edge does not rotate the screen). A protractor shows the target band (±3°, green) and the current angle (needle), with "Target" and "Now" numbers above
-- Staying inside the band for 1 second clears it. Seconds taken is the score (15 when timed out). Targets are 15–75° in steps of 5 (seeded); in the 3rd round the target swings ±12° around 30–60° (5 s period), so you follow it
-- Lowest total over 3 rounds wins. Tilt input (shared, `src/platform/sensor.ts`): `useTilt` reads the phone's tilt sensor (`deviceorientation` beta/gamma, in degrees; flat on a table is 0/0). iPhone asks permission when "Ready"/"Start" is pressed in game select (the module's `prepare` = `askSensor`). Without a sensor (PC etc.) dragging a finger on the play area counts as tilting in that direction (drag up = raise)
-- Auto-player (tests only): 1.5–5.5 seconds per round
-
-<a id="iraira"></a>
-## Careful Maze (`iraira`)
-
-- Tilt the phone to move a dot along a winding path (seeded, 7 corners) from the start at the bottom to the goal at the top. The dot moves in the tilt direction at a speed set by the tilt (no momentum; still under 2°, full at 15°)
-- Leaving the path ("Zap!") sends the dot back to the last corner passed and freezes it for 0.6 s. The path narrows each round. Seconds to the goal is the score (40 when timed out). Lowest total over 3 rounds wins
-- Tilt input (shared, `src/platform/sensor.ts`): `useTilt` reads the phone's tilt sensor (`deviceorientation` beta/gamma, in degrees; flat on a table is 0/0). iPhone asks permission when "Ready"/"Start" is pressed in game select (the module's `prepare` = `askSensor`). Without a sensor (PC etc.) dragging a finger on the play area counts as tilting in that direction
-- Ghosts: the other players' balls are shown faintly in their colors on the same path
-- Auto-player (tests only): 9–25 seconds per round
-
 <a id="twister"></a>
 ## Finger Tangle (`twister`)
 
