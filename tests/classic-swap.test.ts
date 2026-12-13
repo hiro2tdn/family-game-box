@@ -33,6 +33,30 @@ test("軍人将棋：駒は23枚、強さのくらべ方", () => {
   assert.equal(battle(3, 3, null), "both");
   assert.equal(battle(K.tank, K.flag, 2), "lose", "軍旗はうしろの駒の強さ");
   assert.equal(battle(K.tank, K.flag, null), "win");
+  assert.equal(battle(K.plane, 3, null), "win", "飛行機は将官にだけ負ける");
+  assert.equal(battle(K.plane, 2, null), "lose");
+  assert.equal(battle(K.tank, 3, null), "win", "タンクは佐官に勝つ");
+  assert.equal(battle(K.tank, 2, null), "lose");
+  assert.equal(battle(K.engineer, K.tank, null), "win", "工兵はタンクに勝つ");
+  assert.equal(battle(K.tank, K.plane, null), "lose");
+  assert.equal(battle(K.cavalry, K.engineer, null), "win");
+  assert.equal(battle(8, K.cavalry, null), "win");
+});
+
+test("軍人将棋：川は突入口からしか渡れない（飛行機はどこでも）", () => {
+  const s0 = gunjin.createInitialState({}, 3, 2, ["a", "b"]);
+  const cells: GunjinState["cells"] = Array(48).fill(null);
+  // 席0 の前の列（4行目）。0列目は突入口ではない、1列目は突入口
+  cells[4 * 6 + 0] = { seat: 0, kind: 3 };
+  cells[4 * 6 + 1] = { seat: 0, kind: 3 };
+  cells[4 * 6 + 2] = { seat: 0, kind: K.plane };
+  cells[5 * 6 + 3] = { seat: 0, kind: K.engineer };
+  cells[0] = { seat: 1, kind: 7 };
+  const s = { ...s0, cells, setup: false, turn: 0 };
+  assert.ok(!targetsOf(s, 4 * 6 + 0).includes(3 * 6 + 0));
+  assert.ok(targetsOf(s, 4 * 6 + 1).includes(3 * 6 + 1));
+  assert.ok(targetsOf(s, 4 * 6 + 2).includes(3 * 6 + 2));
+  assert.ok(!targetsOf(s, 5 * 6 + 3).includes(3 * 6 + 3), "工兵も突入口でない列は渡れない");
 });
 
 test("軍人将棋：少佐以上で相手の司令部に入ったら勝ち", () => {
@@ -52,17 +76,17 @@ test("軍人将棋：少佐以上で相手の司令部に入ったら勝ち", ()
 test("ルドー：6で駒を出せる。相手の駒に止まるとふり出しへ（安全なマスはのぞく）", () => {
   const s0 = ludo.createInitialState({}, 1, 2, ["a", "b"]);
   assert.deepEqual(ludoMoves(s0, 0, 5), []);
-  assert.deepEqual(ludoMoves(s0, 0, 6), [0, 1]);
+  assert.deepEqual(ludoMoves(s0, 0, 6), [0, 1, 2, 3]);
   // 席0 の駒が 3 にいて、席1 の駒が同じマスにいる
   const cell = cellOf(2, 0, 5);
   const theirPos = (cell - cellOf(2, 1, 0) + 52) % 52;
-  const s = { ...s0, pieces: [[3, -1], [theirPos, -1]], die: 2 };
+  const s = { ...s0, pieces: [[3, -1, -1, -1], [theirPos, -1, -1, -1]], die: 2 };
   assert.deepEqual(capturesOf(s, 0, 0, 2), [1]);
   const r = ludo.applyAction(s, { type: "move", piece: 0 }, 0);
   assert.ok(r.ok);
-  if (r.ok) assert.deepEqual(r.state.pieces[1], [-1, -1]);
+  if (r.ok) assert.deepEqual(r.state.pieces[1], [-1, -1, -1, -1]);
   // ゴールはちょうどの目で
-  assert.deepEqual(ludoMoves({ ...s0, pieces: [[GOAL - 2, GOAL], [-1, -1]] }, 0, 3), []);
+  assert.deepEqual(ludoMoves({ ...s0, pieces: [[GOAL - 2, GOAL, GOAL, GOAL], [-1, -1, -1, -1]] }, 0, 3), []);
 });
 
 test("ドミノ：はしと同じ目だけつなげる。つなげた牌の向きをそろえる", () => {

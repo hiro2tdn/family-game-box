@@ -8,10 +8,11 @@ import { defineRules } from "../../platform/types";
 /**
  * ハーツ：トランプで、順番に1枚ずつ出して、一番強いカードを出した人がその回（トリック）を取る。
  * 取ったカードのハート（このゲームでは ✿）は1枚1点、♣の12（スペードのクイーンの代わり）は13点。点の少ない人の勝ち。
- * 配るたびに、3枚を隣（左・右・向かい）に渡してから始める。HANDS 回配る
+ * 配るたびに、3枚を隣（左・右・向かい）に渡してから始める。だれかの合計が END_SCORE 点以上になったら終わり
  */
 export const RANKS = 13;
-export const HANDS = 3;
+/** だれかの合計点がこの点以上になったら、その配りで終わり */
+export const END_SCORE = 100;
 export const PASS = 3;
 /** 点になるマーク（ハート） */
 export const HEART = 2;
@@ -52,8 +53,8 @@ export interface TricksState extends PartyBase {
 }
 export type TricksAction = { type: "play"; id: number } | { type: "pass"; ids: number[] };
 
-/** 渡す先（何席先か。0 は渡さない）：4人は 左・右・向かい、3人は 左・右・なし */
-export const passShift = (players: number, hand: number) => (players === 4 ? [1, 3, 2][hand % 3] : [1, 2, 0][hand % 3]);
+/** 渡す先（何席先か。0 は渡さない）：4人は 左・右・向かい・なし、3人は 左・右・なし のくり返し */
+export const passShift = (players: number, hand: number) => (players === 4 ? [1, 3, 2, 0][hand % 4] : [1, 2, 0][hand % 3]);
 export const passWord = (players: number, hand: number) => ({ 0: "渡しなし", 1: "左の人へ", 2: players === 4 ? "向かいの人へ" : "右の人へ", 3: "右の人へ" })[passShift(players, hand)];
 
 function deal(s: Omit<TricksState, "hands" | "turn" | "picks" | "passing">): TricksState {
@@ -105,12 +106,12 @@ export const rules = defineRules<TricksState, TricksAction, Record<string, never
   description: "順番に1枚ずつ出して、強いカードを出した人がその回のカードを取る。ハートや♣の12を取らないようにして、点の少ない人の勝ち",
   howToPlay: [
     "トランプ52枚を全部配ります（3人のときは ●の2 を抜きます）。このゲームでは ✿ がハートです。",
-    `配ったら、みんな同時に好きなカードを${PASS}枚選んで渡します（1回目は左、2回目は右（4人なら向かい）、3回目は4人なら右、3人なら渡しなし）。`,
+    `配ったら、みんな同時に好きなカードを${PASS}枚選んで渡します（1回目は左、2回目は右、3回目は4人なら向かい・3人なら渡しなし、4人の4回目は渡しなし。これをくり返します）。`,
     "★の2を持っている人から始めます。1回ごとに、みんなが1枚ずつ出します。最初に出たマークがあれば、それを出します（なければ何でも）。",
     "最初に出たマークで一番強いカード（2 が一番弱く、13、そして 1 が一番強い）を出した人が、その回のカードを全部取り、次の最初に出します。",
     `取ったカードの点：ハート（✿）1枚1点、${SUITS[3].mark}の12 は13点。ハートは、ほかのマークを出せないときにハートが出るまで、最初には出せません。配った最初の回には、点のカードは出せません。`,
     `ムーン：1人で点のカード（${TOTAL}点分）を全部取ったら、その人は0点で、ほかのみんなが${TOTAL}点ずつ。`,
-    `${HANDS}回配って、合計点の一番少ない人の勝ち。`,
+    `だれかの合計が${END_SCORE}点以上になったら終わり。合計点の一番少ない人の勝ち。`,
     PARTY_HOWTO,
   ],
   ...partyRules(3),
@@ -150,7 +151,7 @@ export const rules = defineRules<TricksState, TricksAction, Record<string, never
     const points = moon >= 0 ? taken.map((_, i) => (i === moon ? 0 : TOTAL)) : taken;
     const score = s.score.map((x, i) => x + points[i]);
     const lastHand = { points, moon };
-    if (s.hand + 1 >= HANDS) return { ok: true, state: { ...next, score, lastHand, over: true } };
+    if (score.some((x) => x >= END_SCORE)) return { ok: true, state: { ...next, score, lastHand, over: true } };
     return {
       ok: true,
       state: deal({ ...next, hand: s.hand + 1, score, lastHand, taken: Array(s.players).fill(0), hearts: false, first: true, prev: null }),
@@ -158,7 +159,7 @@ export const rules = defineRules<TricksState, TricksAction, Record<string, never
   },
   getTurn: (s) => (s.over || s.passing ? -1 : s.turn),
   getActors: actorsOf,
-  getResult: (s) => (s.over ? rankResult(s.score, (i) => labelOf(s.names, i), "点", `${HANDS}回配った合計点（少ない人の勝ち）`, true) : null),
+  getResult: (s) => (s.over ? rankResult(s.score, (i) => labelOf(s.names, i), "点", `だれかが${END_SCORE}点になるまでの合計点（少ない人の勝ち）`, true) : null),
   // CPU：渡すのは点の高いカードと強いカード。出すときは、勝てないなら一番強いカード（点を押しつける）、勝つしかないなら一番弱いカード
   cpuAction: (s, p, seed) => {
     const rand = seededRandom(seed);

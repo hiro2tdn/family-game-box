@@ -56,7 +56,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
           ))}
       </div>
       <div className="kit-table-area">
-        <p className="kit-sub">{state.last ? `${playerLabels[state.last.seat]}：${state.last.text}` : "点は少ないほどよい・13は0点"}</p>
+        <p className="kit-sub">{state.last ? `${playerLabels[state.last.seat]}：${state.last.text}` : "点は少ないほどよい・11と12は10点・13は0点"}</p>
         <div className="kit-row">
           <PlayingCard card={null} can={myTurn && !drawn} onClick={() => onAction({ type: "draw", from: "pile" })} label={`山から引く（残り${state.pile.length}枚）`} />
           {top !== undefined ? (

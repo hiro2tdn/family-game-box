@@ -82,3 +82,26 @@ test("おたがいキングだけになったら引き分け", () => {
   assert.equal(s.end, "material");
   assert.equal(rules.getResult(s)?.winner, null);
 });
+
+test("一番奥に着いたポーンは、選んだコマになる（選ばなければクイーン）", () => {
+  const base = custom({ a7: [0, "P"], e1: [0, "K"], h8: [1, "K"], h6: [1, "P"] });
+  const r = rules.applyAction(base, { type: "move", from: sq("a7"), to: sq("a8"), promote: "N" }, 0);
+  assert.ok(r.ok);
+  if (r.ok) assert.equal(kindAt(r.state, "a8"), "N");
+  assert.equal(rules.applyAction(base, { type: "move", from: sq("a7"), to: sq("a8"), promote: "K" as never }, 0).ok, false);
+});
+
+test("50手ルール：おたがい50手ずつポーンが動かずコマも取られなければ引き分け", () => {
+  const s = { ...custom({ e1: [0, "K"], a1: [0, "R"], e8: [1, "K"], h8: [1, "R"] }), quiet: 99 };
+  const t = go(s, "a1a2");
+  assert.equal(t.end, "fifty");
+  assert.equal(rules.getResult(t)?.winner, null);
+});
+
+test("同じ並びが3回目になったら引き分け", () => {
+  let s = start();
+  s = go(s, "g1f3", "g8f6", "f3g1", "f6g8");
+  assert.equal(s.winner, null, "2回目はまだ");
+  s = go(s, "g1f3", "g8f6", "f3g1", "f6g8");
+  assert.equal(s.end, "repeat");
+});

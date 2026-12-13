@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { BoardProps } from "../../platform/types";
 import { GameFrame } from "../../platform/ui/GameFrame";
-import { campOf, COLS, hqOf, isBlocked, KINDS, ROWS, targetsOf, type GunjinAction, type GunjinState } from "./rules";
+import { campOf, COLS, GATES, hqOf, isBlocked, KINDS, ROWS, targetsOf, type GunjinAction, type GunjinState } from "./rules";
 import "./style.css";
 
 const WORD = { win: "勝ち", lose: "負け", both: "相打ち" } as const;
@@ -94,6 +94,11 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
             </button>
           );
         })}
+        <div className="gj-river" aria-hidden="true">
+          {Array.from({ length: COLS }, (_, c) => (
+            <span key={c} className={GATES.includes(c) ? "is-gate" : undefined} />
+          ))}
+        </div>
       </div>
       <div className="kit-row" style={{ visibility: arranging ? "visible" : "hidden" }}>
         <button type="button" className="kit-btn is-primary" style={{ minWidth: 200 }} onClick={() => onAction({ type: "ready" })}>

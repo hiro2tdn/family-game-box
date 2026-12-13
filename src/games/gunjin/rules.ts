@@ -15,8 +15,6 @@ export const KINDS = ["大将", "中将", "少将", "大佐", "中佐", "少佐"
 export const K = { taisho: 0, shosa: 5, plane: 9, tank: 10, cavalry: 11, engineer: 12, spy: 13, mine: 14, flag: 15 };
 /** はじめの23枚 */
 export const SET = [0, 1, 2, 3, 4, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 12, 12, 13, 14, 14, 15];
-/** 強さ（スパイ・地雷・軍旗はべつ） */
-const POWER = [14, 13, 12, 11, 10, 9, 8, 7, 6, 8.5, 7.5, 5, 4, 3];
 /** 引き分けにする手数 */
 export const MAX_MOVES = 300;
 
@@ -50,6 +48,35 @@ const at = (r: number, c: number) => (r < 0 || r >= ROWS || c < 0 || c >= COLS ?
 /** 司令部の右のマスは左のマスとして扱う */
 const norm = (i: number) => (isBlocked(i) ? i - 1 : i);
 const forward = (seat: number) => (seat === 0 ? -1 : 1);
+/** 突入口（2つの陣地のさかいの川を渡れる列）。飛行機のほかは、ここからしか川を渡れない */
+export const GATES = [1, COLS - 2];
+/** r 行から r2 行へ、c 列で川を渡れるか（渡らないなら true） */
+const crossable = (r: number, r2: number, c: number) => (r < ROWS / 2) === (r2 < ROWS / 2) || GATES.includes(c);
+
+/** 将官（大将・中将・少将） */
+const isGeneral = (k: number) => k <= 2;
+/** 佐官・尉官（大佐〜少尉） */
+const isOfficer = (k: number) => k <= 8;
+
+/**
+ * 種類のちがう駒 x が y に勝つか（地雷・軍旗・スパイが攻める場合はのぞく）。
+ * 大将〜少尉は上の位が勝つ。飛行機は将官にだけ負ける。タンクは佐官・尉官・騎兵・スパイに勝ち、将官・飛行機・工兵に負ける。
+ * 騎兵は工兵とスパイにだけ勝つ。工兵はタンクとスパイにだけ勝つ。スパイは（守るときは）だれにも負ける
+ */
+function beats(x: number, y: number): boolean {
+  if (y === K.spy) return true;
+  if (x === K.spy) return false;
+  if (isOfficer(x) && isOfficer(y)) return x < y;
+  if (x === K.plane) return !isGeneral(y);
+  if (y === K.plane) return isGeneral(x);
+  if (x === K.tank) return !isGeneral(y) && y !== K.engineer;
+  if (y === K.tank) return isGeneral(x) || x === K.engineer;
+  // ここからは 大将〜少尉・騎兵・工兵 のくらべ合い（騎兵は工兵に勝ち、少尉以上に負ける）
+  if (x === K.cavalry) return y === K.engineer;
+  if (y === K.cavalry) return x !== K.engineer;
+  if (x === K.engineer) return false;
+  return true;
+}
 
 /** 攻めた駒 a と守る駒 d の勝負（behind は軍旗のうしろの味方の駒） */
 export function battle(a: number, d: number, behind: number | null): "win" | "lose" | "both" {
@@ -57,8 +84,7 @@ export function battle(a: number, d: number, behind: number | null): "win" | "lo
   if (d === K.mine) return a === K.plane || a === K.engineer ? "win" : "lose";
   if (a === d) return "both";
   if (a === K.spy) return d === K.taisho ? "win" : "lose";
-  if (d === K.spy) return "win";
-  return POWER[a] > POWER[d] ? "win" : "lose";
+  return beats(a, d) ? "win" : "lose";
 }
 
 /** 軍旗のうしろ（自分の陣地の奥側）の味方の駒 */
@@ -81,6 +107,8 @@ export function targetsOf(s: GunjinState, from: number): number[] {
     for (let k = 1; k <= far; k++) {
       const j = at(r + dr * k, c + dc * k);
       if (j < 0) return;
+      // 川：飛行機のほかは、突入口の列でしか渡れない
+      if (!jump && !crossable(r + dr * (k - 1), r + dr * k, c)) return;
       const n = norm(j);
       if (n === from) continue;
       const q = s.cells[n];
@@ -129,9 +157,10 @@ export const rules = defineRules<GunjinState, GunjinAction, Record<string, never
   howToPlay: [
     "はじめに自分の駒を並べます（2つの駒を続けてタッチすると入れかわります）。両方が「並べ終わった」を押したら始まります。",
     "相手の駒は、何の駒か見えません。自分の番に駒を1つ動かします。相手の駒のマスに入るとぶつかり、審判が強さをくらべて負けた駒を取りのぞきます（同じ駒なら両方）。",
-    "強さ：大将＞中将＞少将＞大佐＞中佐＞少佐＞飛行機＞大尉＞タンク＞中尉＞少尉＞騎兵＞工兵＞スパイ。スパイは大将にだけ、自分から攻めれば勝てます。",
+    "強さ：大将＞中将＞少将＞大佐＞中佐＞少佐＞大尉＞中尉＞少尉＞騎兵＞工兵＞スパイ。飛行機は将官（大将・中将・少将）にだけ負けます。タンクは将官・飛行機・工兵に負け、ほかには勝ちます。スパイは大将にだけ、自分から攻めれば勝てます。",
     "地雷は動けず、ぶつかった駒が負けます（飛行機と工兵は地雷に勝ちます）。軍旗は動けず、すぐうしろの味方の駒と同じ強さになります。",
     "動きは前後左右に1マス。タンクと騎兵は前に2マスまで、工兵はまっすぐ何マスでも、飛行機は縦に何マスでも（駒を飛びこえて）進めます。",
+    "まん中の川は、橋のかかった2つの突入口からしか渡れません（飛行機はどこでも飛びこえられます）。",
     `大将〜少佐の駒で相手の司令部に入るか、相手の動かせる駒がなくなったら勝ち。${MAX_MOVES}手で決まらなければ引き分け。`,
     DUO_HOWTO,
   ],

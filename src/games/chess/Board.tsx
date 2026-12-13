@@ -1,9 +1,9 @@
-import type { ReactElement } from "react";
+import { useState, type ReactElement } from "react";
 import type { BoardProps } from "../../platform/types";
 import { GameFrame, turnFrame } from "../../platform/ui/GameFrame";
 import { GridBoard } from "../../platform/ui/GridBoard";
 import { usePieceMove } from "../../platform/ui/usePieceMove";
-import { KIND_NAMES, N, pointsOf, stepsFrom, type ChessAction, type ChessState, type Kind } from "./rules";
+import { isPromotion, KIND_NAMES, N, pointsOf, PROMOTE_KINDS, stepsFrom, type ChessAction, type ChessState, type Kind } from "./rules";
 import "./style.css";
 import { facingMe } from "../../platform/kit/grid";
 
@@ -63,12 +63,22 @@ export function Board(props: BoardProps<ChessState, ChessAction>) {
   const { myTurn, frame } = turnFrame(props, s.winner !== null ? -1 : s.turn);
   const me = props.myPlayer ?? 0;
   const real = facingMe(me, N * N);
+  // ポーンが一番奥に着く手：なるコマを、着くマスの列に縦にならべて選ぶ（そのほかのマスを押すとやめる）
+  const [promo, setPromo] = useState<{ from: number; to: number; moves: number } | null>(null);
+  const pending = promo && promo.moves === s.moves && myTurn ? promo : null;
   const { sel, targets: steps, canTap, tap } = usePieceMove({
     active: myTurn,
     resetKey: s.moves,
     targetsFrom: (i) => (s.board[i]?.seat === me ? stepsFrom(s, i) : []),
-    onMove: (from, to) => props.onAction({ type: "move", from, to }),
+    onMove: (from, to) => (isPromotion(s.board, from, to) ? setPromo({ from, to, moves: s.moves }) : props.onAction({ type: "move", from, to })),
   });
+  /** 見た目の位置 v に出す、なるコマの候補（なければ null） */
+  const choiceAt = (v: number): Kind | null => {
+    if (!pending) return null;
+    const vt = Array.from({ length: N * N }, (_, k) => k).find((k) => real(k) === pending.to) as number;
+    const row = Math.floor(v / N);
+    return v % N === vt % N && row < PROMOTE_KINDS.length ? PROMOTE_KINDS[row] : null;
+  };
   const checkedKing = s.check ? s.board.findIndex((p) => p?.seat === s.turn && p.kind === "K") : -1;
   const last = s.last;
   const msg = s.check
@@ -79,7 +89,7 @@ export function Board(props: BoardProps<ChessState, ChessAction>) {
       ? `${KIND_NAMES[last.took]}が取られた！`
       : "相手のキングを逃げられなくしたら勝ち";
   return (
-    <GameFrame className="chess" {...frame} scores={[pointsOf(s, 0), pointsOf(s, 1)]} unit="点" hint={sel !== null ? "進むマスをタップ" : "動かすコマをタップ"}>
+    <GameFrame className="chess" {...frame} scores={[pointsOf(s, 0), pointsOf(s, 1)]} unit="点" hint={pending ? "なるコマを選んでね" : sel !== null ? "進むマスをタップ" : "動かすコマをタップ"}>
       <p className={"kit-msg" + (s.check ? " ch-check" : "")}>{msg}</p>
       <GridBoard
         cols={N}
@@ -88,6 +98,14 @@ export function Board(props: BoardProps<ChessState, ChessAction>) {
         className="ch-board"
         cell={(v) => {
           const i = real(v);
+          const choice = choiceAt(v);
+          if (pending)
+            return {
+              can: true,
+              className: (choice ? "ch-promo" : "ch-dim") + ((Math.floor(i / N) + (i % N)) % 2 === 1 ? " ch-dark" : " ch-light"),
+              label: choice ? `${KIND_NAMES[choice]}になる` : undefined,
+              content: choice ? <PieceArt seat={me} kind={choice} /> : s.board[i] && <PieceArt seat={s.board[i]!.seat} kind={s.board[i]!.kind} />,
+            };
           const p = s.board[i];
           const dark = (Math.floor(i / N) + (i % N)) % 2 === 1;
           return {
@@ -106,7 +124,15 @@ export function Board(props: BoardProps<ChessState, ChessAction>) {
             ),
           };
         }}
-        onCell={(v) => tap(real(v))}
+        onCell={(v) => {
+          if (pending) {
+            const choice = choiceAt(v);
+            setPromo(null);
+            if (choice) props.onAction({ type: "move", from: pending.from, to: pending.to, promote: choice as (typeof PROMOTE_KINDS)[number] });
+            return;
+          }
+          tap(real(v));
+        }}
       />
     </GameFrame>
   );

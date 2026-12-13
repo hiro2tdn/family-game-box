@@ -6,20 +6,25 @@ import { gridOf } from "../../platform/kit/grid";
 
 /**
  * チェス：8×8 の盤。席0 が先（下から上へ）、席1 は上から下へ進む。
- * キャスリング・アンパッサンあり。一番奥に着いたポーンはクイーンになる。
- * 相手のキングをチェックメイトしたら勝ち。ステイルメイトとキングだけ（などで詰ませられない）は引き分け
+ * キャスリング・アンパッサンあり。一番奥に着いたポーンは、クイーン・ルーク・ビショップ・ナイトのどれかになる（選ぶ）。
+ * 相手のキングをチェックメイトしたら勝ち。ステイルメイト・詰ませられないコマだけ・50手ルール・同じ並びの3回目は引き分け
  */
 export const N = 8;
-/** この手数（2人合わせて）で決まらなければ、残ったコマの点で決める */
-export const MAX_MOVES = 300;
+/** 50手ルール：おたがい50手ずつ（2人合わせて100手）、ポーンが動かずコマも取られなかったら引き分け */
+export const QUIET_LIMIT = 100;
+/** 同じ並び（同じ人の番で）がこの回数になったら引き分け */
+export const REPEAT_LIMIT = 3;
+/** ポーンがなれるコマ */
+export const PROMOTE_KINDS = ["Q", "R", "B", "N"] as const;
+export type PromoteKind = (typeof PROMOTE_KINDS)[number];
 
 export type Kind = "K" | "Q" | "R" | "B" | "N" | "P";
 export type Piece = { seat: number; kind: Kind } | null;
 export const KIND_NAMES: Record<Kind, string> = { K: "キング", Q: "クイーン", R: "ルーク", B: "ビショップ", N: "ナイト", P: "ポーン" };
-/** コマの点（時間切れのときにくらべる点） */
+/** コマの点（画面で、残ったコマの多さとして見せる。CPU の考え方にも使う） */
 export const POINTS: Record<Kind, number> = { K: 0, Q: 9, R: 5, B: 3, N: 3, P: 1 };
 
-export type End = "mate" | "stalemate" | "material" | "limit";
+export type End = "mate" | "stalemate" | "material" | "fifty" | "repeat";
 export interface ChessState extends DuoBase {
   board: Piece[];
   turn: number;
@@ -28,13 +33,17 @@ export interface ChessState extends DuoBase {
   /** アンパッサンで取れるマス（なければ -1） */
   ep: number;
   moves: number;
+  /** 最後にポーンが動くかコマが取られてからの手数（50手ルール） */
+  quiet: number;
+  /** その間の並び（同じ並びの3回目を見つける） */
+  seen: string[];
   last: { from: number; to: number; took: Kind | null } | null;
   /** 今の番の人がチェックされているか */
   check: boolean;
   winner: number | null;
   end: End | null;
 }
-export type ChessAction = { type: "move"; from: number; to: number };
+export type ChessAction = { type: "move"; from: number; to: number; promote?: PromoteKind };
 
 const { rc, at, inside } = gridOf(N);
 const forward = (seat: number) => (seat === 0 ? -1 : 1);
@@ -143,11 +152,11 @@ function pseudoFrom(s: ChessState, from: number): number[] {
 }
 
 /** 盤だけを動かす（キャスリングのルーク・アンパッサン・成りも） */
-function moveOnBoard(board: Piece[], from: number, to: number, ep: number): { board: Piece[]; took: Kind | null } {
+function moveOnBoard(board: Piece[], from: number, to: number, ep: number, promote: PromoteKind = "Q"): { board: Piece[]; took: Kind | null } {
   const b = [...board];
   const p = b[from]!;
   const [fr, fc] = rc(from);
-  const [tr, tc] = rc(to);
+  const [, tc] = rc(to);
   let took = b[to]?.kind ?? null;
   if (p.kind === "P" && to === ep && fc !== tc && !b[to]) {
     took = "P";
@@ -159,8 +168,14 @@ function moveOnBoard(board: Piece[], from: number, to: number, ep: number): { bo
     b[rookFrom] = null;
   }
   b[from] = null;
-  b[to] = p.kind === "P" && tr === homeRow(other(p.seat)) ? { seat: p.seat, kind: "Q" } : p;
+  b[to] = isPromotion(board, from, to) ? { seat: p.seat, kind: promote } : p;
   return { board: b, took };
+}
+
+/** ポーンが一番奥に着く手か（なるコマを選ぶ） */
+export function isPromotion(board: Piece[], from: number, to: number): boolean {
+  const p = board[from];
+  return !!p && p.kind === "P" && rc(to)[0] === homeRow(other(p.seat));
 }
 
 /** マス from のコマが動けるマス */
@@ -170,11 +185,15 @@ export function stepsFrom(s: ChessState, from: number): number[] {
   return pseudoFrom(s, from).filter((to) => !inCheck(moveOnBoard(s.board, from, to, s.ep).board, p.seat));
 }
 
-/** 席 seat が動かせる手（取る手を先に。CPU が早く読めるように） */
+/** 席 seat が動かせる手（取る手を先に。CPU が早く読めるように。なる手は、クイーンとナイトだけを読む） */
 export function movesOf(s: ChessState, seat: number): ChessAction[] {
   const list: ChessAction[] = [];
   s.board.forEach((p, i) => {
-    if (p?.seat === seat) for (const to of stepsFrom(s, i)) list.push({ type: "move", from: i, to });
+    if (p?.seat === seat)
+      for (const to of stepsFrom(s, i)) {
+        if (isPromotion(s.board, i, to)) list.push({ type: "move", from: i, to, promote: "Q" }, { type: "move", from: i, to, promote: "N" });
+        else list.push({ type: "move", from: i, to });
+      }
   });
   const gain = (a: ChessAction) => (s.board[a.to] ? POINTS[s.board[a.to]!.kind] * 10 - POINTS[s.board[a.from]!.kind] : 0);
   return list.sort((a, b) => gain(b) - gain(a));
@@ -184,15 +203,21 @@ const hasMove = (s: ChessState, seat: number) => s.board.some((p, i) => p?.seat 
 
 export const pointsOf = (s: { board: Piece[] }, seat: number) => s.board.reduce((n, p) => n + (p?.seat === seat ? POINTS[p.kind] : 0), 0);
 
-/** どちらも詰ませられない（キングだけ、キングとビショップかナイト1つだけ） */
+/** どちらも詰ませられない（キングだけ、キングとビショップかナイト1つだけ、同じ色のマスのビショップだけ） */
 function cannotMate(board: Piece[]): boolean {
-  const rest = board.filter((p) => p && p.kind !== "K") as NonNullable<Piece>[];
-  return rest.length === 0 || (rest.length === 1 && (rest[0].kind === "B" || rest[0].kind === "N"));
+  const rest = board.flatMap((p, i) => (p && p.kind !== "K" ? [{ ...p, i }] : []));
+  if (rest.length === 0 || (rest.length === 1 && (rest[0].kind === "B" || rest[0].kind === "N"))) return true;
+  const color = (i: number) => (Math.floor(i / N) + (i % N)) % 2;
+  return rest.every((p) => p.kind === "B") && rest.every((p) => color(p.i) === color(rest[0].i));
 }
+
+/** 並びの印（コマ・番・キャスリング・アンパッサン） */
+const keyOf = (s: Pick<ChessState, "board" | "turn" | "castle" | "ep">) =>
+  s.board.map((p) => (p ? (p.seat ? p.kind.toLowerCase() : p.kind) : ".")).join("") + s.turn + s.castle.flat().map(Number).join("") + s.ep;
 
 function play(s: ChessState, a: ChessAction, seat: number): ChessState {
   const p = s.board[a.from]!;
-  const { board, took } = moveOnBoard(s.board, a.from, a.to, s.ep);
+  const { board, took } = moveOnBoard(s.board, a.from, a.to, s.ep, a.promote ?? "Q");
   const [fr, fc] = rc(a.from);
   const [tr] = rc(a.to);
   // キングやルークが動いたり、ルークが取られたりしたら、そちらのキャスリングはもうできない
@@ -204,6 +229,10 @@ function play(s: ChessState, a: ChessAction, seat: number): ChessState {
   });
   const ep = p.kind === "P" && Math.abs(tr - fr) === 2 ? at((fr + tr) / 2, fc) : -1;
   const foe = other(seat);
+  const reset = p.kind === "P" || took !== null;
+  const quiet = reset ? 0 : s.quiet + 1;
+  const key = keyOf({ board, turn: foe, castle, ep });
+  const seen = reset ? [key] : [...s.seen, key];
   const next: ChessState = {
     ...s,
     board,
@@ -211,6 +240,8 @@ function play(s: ChessState, a: ChessAction, seat: number): ChessState {
     ep,
     turn: foe,
     moves: s.moves + 1,
+    quiet,
+    seen,
     last: { from: a.from, to: a.to, took },
     check: inCheck(board, foe),
     winner: null,
@@ -218,10 +249,8 @@ function play(s: ChessState, a: ChessAction, seat: number): ChessState {
   };
   if (!hasMove(next, foe)) return next.check ? { ...next, winner: seat, end: "mate" } : { ...next, winner: -1, end: "stalemate" };
   if (cannotMate(board)) return { ...next, winner: -1, end: "material" };
-  if (next.moves >= MAX_MOVES) {
-    const v = pointsOf(next, 0) - pointsOf(next, 1);
-    return { ...next, winner: v === 0 ? -1 : v > 0 ? 0 : 1, end: "limit" };
-  }
+  if (quiet >= QUIET_LIMIT) return { ...next, winner: -1, end: "fifty" };
+  if (seen.filter((k) => k === key).length >= REPEAT_LIMIT) return { ...next, winner: -1, end: "repeat" };
   return next;
 }
 
@@ -260,51 +289,64 @@ export const rules = defineRules<ChessState, ChessAction, Record<string, never>>
   description: "6種類のコマで、相手のキングを追いつめる。逃げられなくしたら勝ち",
   howToPlay: [
     "コマの動き：キングは周りに1マス。クイーンは縦・横・斜めにどこまでも。ルークは縦・横に、ビショップは斜めにどこまでも。ナイトは「前に2つ・横に1つ」の形でとびこえて進みます。",
-    "ポーンは前に1マス（最初だけ2マスも）進み、斜め前の相手のコマを取ります。一番奥まで行くとクイーンになります。",
+    "ポーンは前に1マス（最初だけ2マスも）進み、斜め前の相手のコマを取ります。一番奥まで行くと、クイーン・ルーク・ビショップ・ナイトのどれかに（選んで）なります。",
     "相手のコマのいるマスに動くと、そのコマを取れます。",
     "キングがねらわれている（チェック）ときは、必ずよけます。どうやってもよけられなくしたら（チェックメイト）勝ち。",
     "特別な動き：キャスリング（動いていないキングとルークで、キングを2マス横に動かし、ルークを反対側に置く）・アンパッサン（2マス進んで横に来たポーンを、斜めに進んで取る）もできます。",
-    `動ける手がないのにチェックされていないときや、おたがいキングだけのときは引き分け。${MAX_MOVES}手で決まらなければ、残ったコマの点（クイーン9・ルーク5・ビショップとナイト3・ポーン1）の多い人の勝ちです。`,
+    "引き分け：動ける手がないのにチェックされていないとき（ステイルメイト）、どちらも詰ませられないコマしかないとき、おたがい50手ずつポーンが動かずコマも取られなかったとき、同じ並びが3回目になったとき。",
     DUO_HOWTO,
   ],
   defaultOptions: {},
-  createInitialState: (_o, _seed, _players, names) => ({
-    ...duoBase(names),
-    board: Array.from({ length: N * N }, (_, i): Piece => {
-      const [r, c] = rc(i);
-      if (r === 0) return { seat: 1, kind: BACK[c] };
-      if (r === 1) return { seat: 1, kind: "P" };
-      if (r === N - 2) return { seat: 0, kind: "P" };
-      if (r === N - 1) return { seat: 0, kind: BACK[c] };
-      return null;
-    }),
-    turn: 0,
-    castle: [
-      [true, true],
-      [true, true],
-    ],
-    ep: -1,
-    moves: 0,
-    last: null,
-    check: false,
-    winner: null,
-    end: null,
-  }),
+  createInitialState: (_o, _seed, _players, names) => {
+    const s: ChessState = {
+      ...duoBase(names),
+      board: Array.from({ length: N * N }, (_, i): Piece => {
+        const [r, c] = rc(i);
+        if (r === 0) return { seat: 1, kind: BACK[c] };
+        if (r === 1) return { seat: 1, kind: "P" };
+        if (r === N - 2) return { seat: 0, kind: "P" };
+        if (r === N - 1) return { seat: 0, kind: BACK[c] };
+        return null;
+      }),
+      turn: 0,
+      castle: [
+        [true, true],
+        [true, true],
+      ],
+      ep: -1,
+      moves: 0,
+      quiet: 0,
+      seen: [],
+      last: null,
+      check: false,
+      winner: null,
+      end: null,
+    };
+    return { ...s, seen: [keyOf(s)] };
+  },
   ...turnRules((s) => s.winner !== null, (s, a, player) => {
     if (a?.type !== "move" || !Number.isInteger(a.from) || !Number.isInteger(a.to)) return { ok: false, reason: "その操作はできません" };
+    if (a.promote !== undefined && !PROMOTE_KINDS.includes(a.promote)) return { ok: false, reason: "その操作はできません" };
     if (s.board[a.from]?.seat !== player) return { ok: false, reason: "自分のコマを動かします" };
     if (!stepsFrom(s, a.from).includes(a.to))
       return { ok: false, reason: pseudoFrom(s, a.from).includes(a.to) ? "キングがねらわれてしまうので、動けません" : "そこには動けません" };
-    return { ok: true, state: play(s, { type: "move", from: a.from, to: a.to }, player) };
+    return { ok: true, state: play(s, { type: "move", from: a.from, to: a.to, promote: a.promote }, player) };
   }),
   getResult: (s) => {
     if (s.winner === null) return null;
     if (s.winner === -1)
       return {
         winner: null,
-        reason: s.end === "stalemate" ? "動ける手がない（ステイルメイト）" : s.end === "material" ? "どちらも詰ませられない" : `${MAX_MOVES}手で、コマの点が同じ`,
+        reason:
+          s.end === "stalemate"
+            ? "動ける手がない（ステイルメイト）"
+            : s.end === "material"
+              ? "どちらも詰ませられない"
+              : s.end === "fifty"
+                ? "50手のあいだ、ポーンも動かずコマも取られなかった"
+                : "同じ並びが3回目になった",
       };
-    return { winner: s.winner, reason: s.end === "mate" ? `${labelOf(s.names, s.winner)}がチェックメイト` : "残ったコマの点が多い" };
+    return { winner: s.winner, reason: `${labelOf(s.names, s.winner)}がチェックメイト` };
   },
   cpuAction: (s, p, seed, level) =>
     levelSearch(s, p, level, seed, {

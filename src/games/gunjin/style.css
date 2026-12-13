@@ -1,7 +1,11 @@
 /* ---- 軍人将棋：6×8 の盤。司令部は2マスで1つ ---- */
-.gj-board { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); grid-template-rows: repeat(var(--rows), minmax(0, 1fr)); gap: 3px; width: min(100%, calc(48cqh * var(--cols) / var(--rows))); aspect-ratio: 6 / 8; padding: 4px; border-radius: 10px; background: #8fbf7a; box-shadow: inset 0 0 0 2px #26324f; }
+.gj-board { position: relative; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); grid-template-rows: repeat(var(--rows), minmax(0, 1fr)); gap: 3px; width: min(100%, calc(48cqh * var(--cols) / var(--rows))); aspect-ratio: 6 / 8; padding: 4px; border-radius: 10px; background: #8fbf7a; box-shadow: inset 0 0 0 2px #26324f; }
 .gj-cell { position: relative; display: grid; place-items: center; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 6px; background: #d9ecc9; font: inherit; color: #26324f; }
-.gj-cell.is-front { margin-bottom: 4px; }
+.gj-cell.is-front { margin-bottom: 8px; }
+/* まん中の川と、2つの突入口（橋） */
+.gj-river { position: absolute; left: 4px; right: 4px; top: calc(50% - 7px); height: 8px; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 3px; pointer-events: none; }
+.gj-river span { background: #5aa9e6; }
+.gj-river span.is-gate { background: #a0662e; margin: -2px 6px; border-radius: 2px; }
 .gj-cell.is-hq { background: #f3e6c4; }
 .gj-cell.can { cursor: pointer; }
 .gj-cell.is-target { box-shadow: inset 0 0 0 3px #f1c40f; background: #fff8d6; }

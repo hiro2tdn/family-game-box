@@ -5,8 +5,8 @@ import { turnRules } from "../../platform/kit/turns";
 import { seededRandom } from "../../platform/random";
 import { defineRules } from "../../platform/types";
 
-/** 五目並べ：13×13 の盤に順番に石を置き、縦・横・ななめに5つ（以上）並べたら勝ち */
-export const N = 13;
+/** 五目並べ：15×15 の盤に順番に石を置き、縦・横・ななめに5つ（以上）並べたら勝ち */
+export const N = 15;
 const DIRS: [number, number][] = [[0, 1], [1, 0], [1, 1], [1, -1]];
 
 export interface GomokuState extends DuoBase {

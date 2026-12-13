@@ -10,7 +10,7 @@ import { defineRules } from "../../platform/types";
  * 6が出たら駒を出せる・もう1回振れる。相手の駒のマスに止まったら、その駒をふり出しに戻す（安全なマスでは戻せない）。
  * 自分の駒を全部ゴールに入れた人の勝ち
  */
-export const PIECES = 2;
+export const PIECES = 4;
 export const TRACK = 52;
 /** 1周（0〜50）のあと、ゴールの列 51〜55、56 でゴール */
 export const GOAL = 56;
@@ -61,7 +61,7 @@ export const rules = defineRules<LudoState, LudoAction, Record<string, never>>({
   category: "world",
   description: "サイコロで駒を進めて盤を1周し、ゴールへ。相手の駒に止まるとふり出しに戻せる",
   howToPlay: [
-    `駒は${PIECES}つずつ（短く遊べるように）。はじめはみんなふり出しにいます。`,
+    `駒は${PIECES}つずつ。はじめはみんなふり出しにいます。`,
     "自分の番にサイコロを振ります。6が出たら、ふり出しの駒を自分のスタートのマスに出せます。",
     "出ている駒は、出た目の数だけ進みます。盤を1周したら自分の色の列に入り、ちょうどの目で真ん中のゴールへ。",
     "相手の駒がいるマスに止まったら、その駒はふり出しに戻ります（スタートと★のマスは安全で、戻せません）。",

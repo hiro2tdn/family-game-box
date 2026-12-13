@@ -8,12 +8,13 @@ import { turnRules } from "../../platform/kit/turns";
 
 /**
  * カードゴルフ：1人6枚（2段×3れつ）の裏向きのカードを、引いたカードと入れかえて点を小さくしていく。
- * 同じれつの上下が同じ数なら、そのれつは0点。13は0点。点の合計が少ない人の勝ち
+ * 同じれつの上下が同じ数なら、そのれつは0点。11と12は10点、13は0点。点の合計が少ない人の勝ち
  */
 export const RANKS = 13;
 export const SLOTS = 6;
 export const card = (id: number) => cardOf(id, RANKS);
-export const valueOf = (id: number) => (card(id).rank === 13 ? 0 : card(id).rank);
+/** カードの点：1〜10 はその数、11・12（絵札）は10、13（キング）は0 */
+export const valueOf = (id: number) => (card(id).rank === 13 ? 0 : Math.min(card(id).rank, 10));
 /** 長くなりすぎないよう、1人この回数の番で終わり */
 export const MAX_TURNS = 12;
 
@@ -68,7 +69,7 @@ export const rules = defineRules<GolfState, GolfAction, Record<string, never>>({
   category: "world",
   description: "裏向きの6枚を、引いたカードと入れかえて点を小さくしていく。点の合計が少ない人の勝ち",
   howToPlay: [
-    "1人6枚（2段×3れつ）を裏向きに並べ、2枚だけ表にしてはじめます。カードの数が点で、13は0点です。",
+    "1人6枚（2段×3れつ）を裏向きに並べ、2枚だけ表にしてはじめます。カードの数が点で、11と12は10点、13は0点です。",
     "自分の番に、山（うら）かすて札（表）から1枚ひきます。引いたカードは、自分のカード1枚と入れかえます（入れかえたカードは捨て札へ）。",
     "山から引いたカードがいらないときは、捨てて、自分の裏向きのカードを1枚表にします。",
     "同じれつの上と下が同じ数なら、そのれつは0点になります。",

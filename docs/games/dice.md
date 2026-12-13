@@ -35,13 +35,13 @@ Die values are decided by the seed and the roll index (the same on every screen)
 <a id="usodice"></a>
 ## Liar's Dice (`usodice`)
 
-- Everyone has 4 dice. Each round everyone's dice are rolled (seeded); only your own dice are shown on your screen
-- In turn, bid "there are at least N of face F among all dice". Each bid must be higher: more dice, or the same count with a higher face
+- Everyone has 5 dice. Each round everyone's dice are rolled (seeded); only your own dice are shown on your screen
+- In turn, bid "there are at least N of face F among all dice". 1s are wild: they count as any face (a bid on 1s counts only 1s). Among faces 2–6 each bid must be higher: more dice, or the same count with a higher face. Bids on 1s count double: switching to 1s needs at least half the previous count (rounded up), switching back from 1s needs at least twice the count plus one. The first bid of a round can't be on 1s
 - Instead of bidding, call "Liar!" on the previous bid. All dice are shown and counted: if there are at least N, the caller loses a die; otherwise the bidder loses a die. The loser starts the next round
 - A player with no dice is out. The last player with dice wins. Details list the order players went out
 - The first round starts from the last seat (with 2 players, bidding first was an advantage)
-- Screen: the last reveal (everyone's dice small, the bid face highlighted), the current bid, your dice, face buttons 1–6, count −/+, "Bid" and "Liar!"
-- Auto-player (tests only): expects "own dice of that face + other dice ÷ 6". Calls "Liar!" when the bid is well above that; otherwise bids its most likely face at the lowest legal count (sometimes one more)
+- Screen: the last reveal (everyone's dice small, the bid face and 1s highlighted), the current bid, your dice, face buttons 1–6, count −/+, "Bid" and "Liar!"
+- Auto-player (tests only): expects "own dice of that face (and 1s) + other dice ÷ 3" (÷ 6 for 1s). Calls "Liar!" when the bid is well above that; otherwise bids its most likely face at the lowest legal count (sometimes one more)
 
 <a id="dicegrid"></a>
 ## Dice Territory (`dicegrid`)
@@ -56,7 +56,7 @@ Die values are decided by the seed and the roll index (the same on every screen)
 <a id="ludo"></a>
 ## Ludo (`ludo`)
 
-- Ludo on the classic 15×15 cross board (52-cell track, a 5-cell home column per color, goal in the center). 2 pieces each so a game stays short. With 2 players the colors sit opposite
+- Ludo on the classic 15×15 cross board (52-cell track, a 5-cell home column per color, goal in the center). 4 pieces each (the usual number). With 2 players the colors sit opposite
 - Roll; a 6 brings a piece out to your start cell and gives another roll. Move a piece out by the roll; after one lap it enters your home column and reaches the goal only with the exact roll. If no piece can move the turn passes automatically
 - Landing on an opponent's piece sends it back home, except on start cells and ★ cells (safe)
 - First to bring both pieces to the goal wins; the rest are ranked by progress

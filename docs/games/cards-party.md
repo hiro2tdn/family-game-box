@@ -11,22 +11,22 @@ Spec for the 2–4 player "cards" category; Go Fish, Old Maid, Page One, Blackja
 <a id="gofish"></a>
 ## Go Fish (`gofish`)
 
-- Cards: 4 suits × 1–10. Deal 5 each (7 with 2 players)
+- Cards: 52 (4 suits × 1–13). Deal 5 each (7 with 2 players)
 - The current player picks someone to ask and a number in their own hand. If that player has any, you get all of them and go again. If not, draw one from the deck; if it's the asked number, go again
 - 4 of a number make a set (removed into your sets). A player with an empty hand draws one (skips if the deck is empty)
-- Ends when all 10 sets are made. Most sets wins
+- Ends when all 13 sets are made. Most sets wins
 - Auto-player (tests only): 75% of the time asks for a number another player asked for earlier (they hold it). Otherwise a number it holds most of, to a random player
 
 <a id="tricks"></a>
 ## Hearts (`tricks`, ハーツ, "Classic")
 
 - 3–4 players. 52 cards all dealt (3 players: the ●2 is removed, 17 each). ✿ is the heart suit; the ♣12 stands for the queen of spades
-- After each deal everyone picks 3 cards at once (`getActors`) and passes them: 1st deal to the next seat ("left"), 2nd to the seat before (4 players: across), 3rd 4 players to the right / 3 players no passing
+- After each deal everyone picks 3 cards at once (`getActors`) and passes them, in the usual cycle: 4 players left (the next seat), right, across, no passing; 3 players left, right, no passing
 - Whoever holds the ★2 leads it. Players must follow the led suit if they can. Highest card of the led suit wins the trick (2 lowest, then 3 … 13, 1 highest) and leads next
 - Hearts can't be led until a heart has been played (unless only hearts are left). On the first trick of a deal, point cards can't be played unless there is no other choice
 - Points: each heart 1, ♣12 13. Shooting the moon (all 26 in one deal): that player 0, everyone else 26
-- 3 deals. Lowest total wins. Chips show the total including the current deal; while passing they show who has chosen
-- Screen: deal number and whether hearts are broken, the current (or previous) trick, a "pass" button (space always kept), your hand
+- Deals continue until someone's total reaches 100 or more (checked after each deal). Lowest total wins. Chips show the total including the current deal; while passing they show who has chosen
+- Screen: deal number (with "ends at 100") and whether hearts are broken, the current (or previous) trick, a "pass" button (space always kept), your hand
 - Auto-player (tests only): passes its highest point/strong cards. Leads its weakest card. Follows with the strongest card that still loses (dumping points), else its weakest
 
 <a id="sevens"></a>
@@ -54,7 +54,7 @@ Spec for the 2–4 player "cards" category; Go Fish, Old Maid, Page One, Blackja
 <a id="cardgolf"></a>
 ## Card Golf (`cardgolf`)
 
-- Cards: 4 suits × 1–13. Each player lays 6 cards face down (2 rows × 3 columns) and starts with 2 face up. A card's number is its points, 13 is 0. A column whose top and bottom match scores 0
+- Cards: 4 suits × 1–13. Each player lays 6 cards face down (2 rows × 3 columns) and starts with 2 face up. A card's number is its points, except 11 and 12 (the face cards J and Q) score 10 and 13 (K) scores 0. A column whose top and bottom match scores 0
 - The current player draws from the deck or the discard pile, then swaps it with one of their cards (the swapped card goes face up to the discard pile). A card drawn from the deck may instead be discarded and one face-down card turned up
 - When someone's 6 cards are all face up, everyone else gets one more turn (also ends after 12 turns each). All cards are revealed; lowest total wins
 - When the deck runs out, the discard pile (except its top) becomes the deck
