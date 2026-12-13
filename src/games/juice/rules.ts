@@ -27,21 +27,13 @@ export const TIME = 10;
 export interface JuiceCup {
   /** ここをこえたらあふれる（mL。200 がふち。見えない） */
   limit: number;
-  /** ジュースの種類（色） */
-  juice: number;
 }
 
-export const JUICES = [
-  { name: "オレンジ", color: "#f59a23", light: "#ffc56b" },
-  { name: "ぶどう", color: "#8a4fc4", light: "#b98ae6" },
-  { name: "りんご", color: "#e8b923", light: "#f8dc78" },
-  { name: "いちご", color: "#ec5a7a", light: "#f79bb0" },
-];
 
 /** このゲームのコップ（seed で決まる。みんな同じ） */
 export function cupOf(seed: number): JuiceCup {
   const rand = seededRandom(mixSeed(seed, 100));
-  return { limit: FULL_ML + randInt(rand, 8, 30) / 2, juice: randInt(rand, 0, JUICES.length - 1) };
+  return { limit: FULL_ML + randInt(rand, 8, 30) / 2 };
 }
 
 /** 傾き（右の端が下がると正の度）から、出る勢い（0〜1） */
