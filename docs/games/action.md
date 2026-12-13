@@ -21,6 +21,7 @@ ranked by the total over a fixed number of rounds. Played only by the people in 
 - After starting, the clock runs and after 3 seconds the digits become "??.??". Press "Stop" when you think exactly 10 seconds have passed
 - The difference from 10 seconds (2 decimals) is the score; lowest total over 3 rounds wins. Not pressing by 20 seconds stops there
 - After each round everyone's stopped time is shown side by side, on a scale from early to late around 10 seconds
+- While playing, a small table above the clock shows everyone's results of the past rounds and the totals (`history: true`)
 - Auto-player (tests only): off by about 0–0.7 seconds
 
 <a id="mole"></a>
@@ -81,10 +82,11 @@ ranked by the total over a fixed number of rounds. Played only by the people in 
 <a id="tower"></a>
 ## Stacking Tower (`tower`)
 
-- Tap (or "Drop") to drop a block swinging left and right onto the block below. The overhanging part is trimmed, so blocks get smaller
-- Missing ends the round. Levels stacked are the score (max 30). Faster with each level. Highest total over 2 rounds wins
-- After each round everyone's whole tower is shown side by side (scaled to fit)
-- Auto-player (tests only): 6–16 levels per round
+- Turn-based (`turnRules`), 2–4 players. One shared tower on a base (width 44 of 100). On your turn a block (width 18–30, seeded) swings left and right above the tower (faster each level); tap (or "Drop") to drop it there. 10 seconds per turn, then it drops where it is
+- Blocks are not trimmed. Every level must hold the center of mass of everything above it (block width = weight): if any level doesn't, the tower falls. Offsetting a block on purpose makes it harder for the next player
+- The one who made it fall gets a "fall"; the fallen tower is shown tilting for 1.6 s, then a new tower starts with the next player (tower k starts with seat k). 4 towers with 2 players, otherwise as many as players. Fewest falls wins (ties share the win)
+- The swinging block of the player whose turn it is is shown live on everyone's screen (`useGhosts`)
+- Auto-player (tests only): aims at the spot with the most margin, off by up to 12 / 6 / 2.5 by strength
 
 <a id="rhythm"></a>
 ## Rhythm Tap (`rhythm`)
@@ -112,14 +114,11 @@ ranked by the total over a fixed number of rounds. Played only by the people in 
 <a id="juice"></a>
 ## Juice Pour (`juice`)
 
-- Hold the phone level; lowering its right side pours juice from a pitcher into a cup. The deeper the tilt, the faster it pours (nothing below 6°, full at 30°). Pours into 3 cups per round. The flow lags 0.3 s behind the tilt, so it keeps pouring briefly after straightening
-- Each round has 3 cups poured one after another (seeded; the same juice, each cup small / normal / big: fills at 60 / 46 / 36 % of its volume per second at full pour, with a line at 40–85 % of its height, at least 10 % away from the previous cup's line). Press "Done!" (できた！) at the line: the tilt then counts as straightened, so the juice already flowing keeps pouring in until the flow stops (a weakening flow stops once under 0.03) — ease off before the line. Then the cup slides out to the right and the next comes in from the left (0.7 s; the clock stops meanwhile)
-- Each cup scores its distance from the line (% of the cup height, at most 30). Overflowing (over 100 %) gives that cup 30 points at once and moves on. 15 seconds for the 3 cups; at time out the cup being poured scores what is in it and cups not reached score as empty (30). The round score is the sum of the 3 cups. No live percentage is shown: judge by eye. Small cups at the top right show each cup's level, line and points
-- The cup changes by round: 1st straight cups; 2nd glasses wider at the top (bottom width 0.5 of the top, so the level rises fast low down and slowly near the top); 3rd soda (straight cups): pouring raises foam (+32 %/s at full pour, fading with a 0.9 s time constant), so a fast pour builds a tall head. Juice plus foam over the rim counts as overflowing; the score uses the juice under the foam
-- Looks: a kitchen wall and table, a glass pitcher (fruit mark of the juice; its juice stays level and goes down as it pours) tilting around its spout, a stream with splashes, a wavy surface, rising bubbles in soda, spills down the glass and a puddle when it overflows. After each cup a stamp on it shows the result (under 1 "Perfect!" ぴったり！, under 3 "So close!" おしい！, under 8 "Not bad" まあまあ, else "Off…" ずれた…; "Overflow!" あふれた！) and the line under the picture shows line → level and the points (after the 3rd cup: the total)
-- Lowest total over 3 rounds wins. Tilt input (shared, `src/platform/sensor.ts`): `useTilt` reads the phone's tilt sensor (`deviceorientation` beta/gamma, in degrees; flat on a table is 0/0). iPhone asks permission when "Ready"/"Start" is pressed in game select (the module's `prepare` = `askSensor`). Without a sensor (PC etc.) dragging a finger on the play area counts as tilting in that direction (drag right = pour)
-- After each round everyone's 3 cups are shown side by side (juice height, target line, offset or "あふれ" for each cup)
-- Auto-player (tests only): 0–6 points per cup, sometimes 30 (more often in later rounds), summed over 3 cups
+- The "surface tension" game. Turn-based (`turnRules`), 2–4 players, one shared cup (starts 30–55 % full, seeded)
+- On your turn hold the phone level and lower its right side to pour from the pitcher (nothing below 6°, full at 30°: 30 % of the cup per second). Then press "Done" (おしまい): the flow lags 0.3 s behind the tilt, so juice already flowing keeps pouring in until it stops. You must pour at least 2 %. After 15 s "Done" is pressed for you
+- Over the rim the juice bulges up in a dome instead of spilling. How far it holds is hidden and differs per cup (100.3–110 %); near the limit the dome trembles. Going over spills: that player gets a "spill" and a new cup starts with the next player (cup k starts with seat k). 4 cups with 2 players, otherwise as many as players. Fewest spills wins (ties share the win)
+- Others watch the pour live (`useGhosts`: level, flow and pitcher tilt). Tilt input: `useTilt` (`src/platform/sensor.ts`); without a sensor, dragging right on the picture counts as tilting. iPhone asks permission when "Ready" is pressed (`prepare: askSensor`)
+- Auto-player (tests only): pours a lot below the rim, then small amounts
 
 <a id="carry"></a>
 ## Steady Carry (`carry`)

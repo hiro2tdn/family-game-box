@@ -90,6 +90,7 @@ export function makeChallengeBoard(spec: ChallengeSpec, Play: ComponentType<Chal
         canResign={!disabled && !over}
         onResign={() => myPlayer !== null && onResign(myPlayer)}
       >
+        {spec.history && canPlay && !showLineup && <ScoreTable state={state} labels={playerLabels} fmt={fmt} unit={spec.unit} compact />}
         {playing ? (
           <LiveContext.Provider value={live}>
             <Play
@@ -175,9 +176,9 @@ function Lineup({
   );
 }
 
-function ScoreTable({ state, labels, fmt, unit }: { state: ChallengeState; labels: string[]; fmt: (v: number) => string; unit: string }) {
+function ScoreTable({ state, labels, fmt, unit, compact }: { state: ChallengeState; labels: string[]; fmt: (v: number) => string; unit: string; compact?: boolean }) {
   return (
-    <table className="kit-table">
+    <table className={"kit-table" + (compact ? " is-compact" : "")} aria-label="これまでのみんなの結果">
       <thead>
         <tr>
           <th />
@@ -201,7 +202,8 @@ function ScoreTable({ state, labels, fmt, unit }: { state: ChallengeState; label
       <tfoot>
         <tr>
           <th>合計</th>
-          {totalsOf(state).map((t, p) => (
+          {/* 合計は、みんなが終わったラウンドの分だけ（今のラウンドの点は、みんなが終わるまで見せない） */}
+          {totalsOf({ ...state, scores: state.scores.slice(0, state.round) }).map((t, p) => (
             <td key={p}>
               {fmt(t)}
               <small>{unit}</small>

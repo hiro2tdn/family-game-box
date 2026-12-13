@@ -70,6 +70,8 @@
 .kit-table thead .seat-dot { display: inline-block; width: 9px; height: 9px; }
 .kit-table tfoot td { font-family: var(--display); font-size: 1rem; }
 .kit-table small { font-family: var(--body); font-size: 0.65rem; }
+.kit-table.is-compact th, .kit-table.is-compact td { padding: 3px 6px; }
+.kit-table.is-compact tfoot td { font-size: 0.85rem; }
 
 /* チャレンジ：ラウンドの結果の絵を並べる（どのカードも同じ大きさ。絵は決まった枠の中に収める） */
 .ch-lineup { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, 150px); gap: 8px; justify-content: center; }
