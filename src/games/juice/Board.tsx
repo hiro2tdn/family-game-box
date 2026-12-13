@@ -270,10 +270,10 @@ function CupFrame({ level, flow, spilled, lean: leanDeg, limitPct, t, mine, drin
           <rect x="0" y={pitcherSurf} width="200" height="200" style={JUICE} transform={`rotate(${-lean} 86 ${pitcherSurf})`} />
           <rect x="0" y={pitcherSurf} width="200" height="3" style={{ fill: "color-mix(in srgb, var(--seat) 45%, #fff)" }} transform={`rotate(${-lean} 86 ${pitcherSurf})`} />
         </g>
-        <path d="M73 70 L73 120" stroke="#fff" strokeWidth="4" strokeLinecap="round" opacity="0.75" />
+        <path d="M71 70 L71 122" stroke="#fff" strokeWidth="4" strokeLinecap="round" opacity="0.75" />
         <path d={PITCHER} fill="none" stroke="var(--ink)" strokeWidth="3" strokeLinejoin="round" />
-        <circle cx="90" cy="100" r="12" fill="#fff" stroke="var(--ink)" strokeWidth="2" />
-        <DrinkArt kind={drink} x={90} y={100} />
+        <circle cx="86" cy="96" r="12" fill="#fff" stroke="var(--ink)" strokeWidth="2" />
+        <DrinkArt kind={drink} x={86} y={96} />
       </g>
     </g>
   );
