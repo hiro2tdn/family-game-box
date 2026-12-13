@@ -12,21 +12,24 @@ const INK = "#26324f";
 export function Kid({ seat, good, show }: { seat: number; good?: boolean; show: boolean }) {
   return (
     <svg className={`gb-kid seat-c${seat}`} viewBox="0 0 40 40" aria-hidden>
-      {show && good && <ellipse cx="20" cy="6" rx="9" ry="3" fill="none" stroke="#f2c230" strokeWidth="2.6" />}
+      {show && good && <ellipse cx="20" cy="6.5" rx="8" ry="2.8" fill="none" stroke="#f2c230" strokeWidth="2.6" />}
       {show && good === false && (
-        <path d="M10 13 L8 4 L15 10 M30 13 L32 4 L25 10" fill="#d4463c" stroke={INK} strokeWidth="1.6" strokeLinejoin="round" />
+        <path d="M11 14 L9 5 L16 11 M29 14 L31 5 L24 11" fill="#d4463c" stroke={INK} strokeWidth="1.6" strokeLinejoin="round" />
       )}
-      <path d="M7 36 V20 A13 13 0 0 1 33 20 V36 L28 32 L24 36 L20 32 L16 36 L12 32 Z" fill="var(--seat)" stroke={INK} strokeWidth="2.2" strokeLinejoin="round" />
-      <circle cx="15" cy="20" r="2.6" fill={INK} />
-      <circle cx="25" cy="20" r="2.6" fill={INK} />
+      <ellipse cx="13" cy="35" rx="4.5" ry="2.6" fill="var(--seat)" stroke={INK} strokeWidth="1.8" />
+      <ellipse cx="27" cy="35" rx="4.5" ry="2.6" fill="var(--seat)" stroke={INK} strokeWidth="1.8" />
+      <circle cx="20" cy="22" r="12.5" fill="var(--seat)" stroke={INK} strokeWidth="2.2" />
+      <ellipse cx="14" cy="17" rx="3.5" ry="2" fill="#fff" opacity="0.35" />
+      <circle cx="15.5" cy="21" r="2.2" fill={INK} />
+      <circle cx="24.5" cy="21" r="2.2" fill={INK} />
       {show ? (
         good ? (
-          <path d="M15 26 Q20 30 25 26" fill="none" stroke={INK} strokeWidth="2" strokeLinecap="round" />
+          <path d="M16 26 Q20 29.5 24 26" fill="none" stroke={INK} strokeWidth="2" strokeLinecap="round" />
         ) : (
-          <path d="M14 27 L17 25 L20 27 L23 25 L26 27" fill="none" stroke={INK} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
+          <path d="M15 27 L17.5 25 L20 27 L22.5 25 L25 27" fill="none" stroke={INK} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
         )
       ) : (
-        <path d="M17 27 H23" stroke={INK} strokeWidth="2" strokeLinecap="round" />
+        <path d="M17.5 27 H22.5" stroke={INK} strokeWidth="2" strokeLinecap="round" />
       )}
     </svg>
   );
