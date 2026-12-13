@@ -114,7 +114,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
   const cols = state.players === 4 ? 2 : state.players;
   const seats = Array.from({ length: state.players }, (_, p) => p);
   const rows = seats.length > cols ? [seats.slice(0, cols), seats.slice(cols)] : [seats];
-  const stageH = rows.length > 1 ? 50 : 40;
+  const stageH = rows.length > 1 ? 54 : 44;
   return (
     <GameFrame
       className="juice"
