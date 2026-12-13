@@ -3,7 +3,8 @@ import { expect, test } from "vitest";
 import { angleOf, targetAt, taskOf, SWING } from "../src/games/angle/rules";
 import { blocksAt, gustsOf, stepTower, windAt, TIME as CARRY_TIME, MAX_BLOCKS } from "../src/games/carry/rules";
 import { FIELD as IR_FIELD, nearest, outOf, pathOf, speedOf } from "../src/games/iraira/rules";
-import { cupOf, FULL_ML, pourOf, rules as juice, stepFlow } from "../src/games/juice/rules";
+import { CUP_SHAPES, cupOf, FULL_ML, pourOf, rules as juice, stepFlow } from "../src/games/juice/rules";
+import { heightOf, SHAPES } from "../src/games/juice/shapes";
 import { cluesOf, DIAL, DIGITS, numberAt } from "../src/games/safe/rules";
 import { FIELD as TW_FIELD, GAP, RADIUS, SPOTS, spotsOf } from "../src/games/twister/rules";
 
@@ -135,3 +136,17 @@ test("金庫破り：計算の答えは 1〜39 で、書いてある計算と合
   expect(numberAt(-360 - 18)).toBe(2);
 });
 
+
+test("ジュースつぎ：どの形のコップも、量がふえると水面が上がり、ふちまでで高さ1", () => {
+  for (let shape = 0; shape < CUP_SHAPES; shape++) {
+    let prev = -1;
+    for (let level = 0; level <= 100; level += 5) {
+      const h = heightOf(shape, level);
+      expect(h).toBeGreaterThanOrEqual(prev);
+      prev = h;
+    }
+    expect(heightOf(shape, 100)).toBeCloseTo(1, 5);
+    expect(heightOf(shape, 0)).toBe(0);
+  }
+  expect(SHAPES.length).toBe(CUP_SHAPES);
+});

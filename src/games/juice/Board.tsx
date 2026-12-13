@@ -1,5 +1,6 @@
 import { useId, useRef, useState } from "react";
 import { DrinkArt, useSeatColorIndex } from "./art";
+import { heightOf, SHAPES } from "./shapes";
 import { useGhosts } from "../../platform/live";
 import { useTilt } from "../../platform/sensor";
 import type { BoardProps } from "../../platform/types";
@@ -9,23 +10,20 @@ import { GameFrame } from "../../platform/ui/GameFrame";
 import { cupOf, FULL_ML, isOver, mlText, pourOf, RATE, spilledOf, stepFlow, TIME, type JuiceAction, type JuiceState } from "./rules";
 import "./style.css";
 
-/** 1人分の絵（幅 FRAME_W × 高さ FRAME_H）の中の、コップ：真ん中・口の幅・底・高さ */
-const FRAME_W = 150;
+/** 1人分の絵（幅 FRAME_W × 高さ FRAME_H）。傾けたピッチャー（40°まで）も、取っ手つきのコップも、この中に収まる。コップの真ん中 */
+const FRAME_W = 194;
 const FRAME_H = 250;
-const CX = 118;
-const CUP_W = 52;
+const CX = 154;
 const BOTTOM = 222;
-const HEIGHT = 92;
 const TABLE = 230;
-const RIM = BOTTOM - HEIGHT;
 /** 絵の見せる上の端（ピッチャーはコップのすぐ上なので、その上は見せない） */
-const VIEW_TOP = 50;
+const VIEW_TOP = 52;
 /** ふちを超えた分（％）の、盛り上がりの高さ（絵の px） */
 const DOME_PX = 2.4;
 /** ピッチャー（コップより大きく、注ぎ口がコップの真上） */
 const PIT_SCALE = 1.2;
 /** 注ぎ口（絵の中。ここを軸に傾く）と、ピッチャーの形の中での注ぎ口 */
-const SPOUT = { x: 88, y: 100 };
+const SPOUT = { x: 120, y: 100 };
 const SPOUT_LOCAL = { x: 116, y: 54 };
 const PIT_T = `translate(${SPOUT.x - SPOUT_LOCAL.x * PIT_SCALE} ${SPOUT.y - SPOUT_LOCAL.y * PIT_SCALE}) scale(${PIT_SCALE})`;
 const PITCHER = "M66 62 L104 62 Q110 58 116 54 Q113 63 106 68 L105 122 Q104 130 96 130 L75 130 Q67 130 67 122 Z";
@@ -135,7 +133,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
           return (
             <div key={p} className={`jc-other seat-c${p}`}>
               <svg viewBox={`0 ${VIEW_TOP} ${FRAME_W} ${FRAME_H - VIEW_TOP}`} aria-label={`${playerLabels[p]}のコップ`}>
-                <CupFrame {...cupView(p)} limitPct={limitPct} t={t + p} mine={false} drink={drinks[p]} />
+                <CupFrame {...cupView(p)} limitPct={limitPct} t={t + p} mine={false} drink={drinks[p]} shape={cup.shape} />
               </svg>
               <span className="jc-name-label">{playerLabels[p]}</span>
               <span className="jc-name-note">{a === null ? "\u00a0" : over ? (spilledOf(state, a) ? "あふれた" : mlText(a)) : "おしまい"}</span>
@@ -145,8 +143,8 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
       </div>
       {/* 自分のコップ（大きく。ここを右に引っぱっても傾けたことになる） */}
       <div className={"jc-stage" + (me !== null ? ` seat-c${me}` : "")} {...(playing ? tilt.drag : {})} style={me === null ? { visibility: "hidden" } : undefined}>
-        <svg viewBox={`-15 ${VIEW_TOP} ${FRAME_W + 30} ${FRAME_H - VIEW_TOP}`} aria-label="自分のコップ">
-          {me !== null && <CupFrame {...cupView(me)} limitPct={limitPct} t={t} mine drink={drinks[me]} />}
+        <svg viewBox={`0 ${VIEW_TOP} ${FRAME_W} ${FRAME_H - VIEW_TOP}`} aria-label="自分のコップ">
+          {me !== null && <CupFrame {...cupView(me)} limitPct={limitPct} t={t} mine drink={drinks[me]} shape={cup.shape} />}
         </svg>
       </div>
       <p className="kit-msg" aria-live="polite">
@@ -171,29 +169,48 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
 }
 
 /** 1人分のコップとピッチャー（幅 FRAME_W の絵。自分のところはテーブルの色を少し変える） */
-function CupFrame({ level, flow, spilled, lean: leanDeg, limitPct, t, mine, drink }: Ghost & { limitPct: number; t: number; mine: boolean; drink: number }) {
+function CupFrame({ level, flow, spilled, lean: leanDeg, limitPct, t, mine, drink, shape }: Ghost & { limitPct: number; t: number; mine: boolean; drink: number; shape: number }) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
-  const half = CUP_W / 2;
-  const x0 = CX - half;
-  const x1 = CX + half;
-  const yAt = (h: number) => BOTTOM - (Math.min(100, h) / 100) * HEIGHT;
+  const sh = SHAPES[shape] ?? SHAPES[0];
+  // 形：底（足の上）から、ふちまで。高さ h（0〜1）での左右の x
+  const base = BOTTOM - sh.stem;
+  const rimY = base - sh.height;
+  const yOf = (h: number) => base - h * sh.height;
+  const xL = (h: number) => CX - (sh.width / 2) * sh.prof(h);
+  const xR = (h: number) => CX + (sh.width / 2) * sh.prof(h);
+  const wall = (side: (h: number) => number, from: number, to: number) => {
+    const pts: string[] = [];
+    const n = 16;
+    for (let k = 0; k <= n; k++) {
+      const h = from + ((to - from) * k) / n;
+      pts.push(`${side(h).toFixed(1)} ${yOf(h).toFixed(1)}`);
+    }
+    return pts;
+  };
+  const glass = `M${wall(xL, 0, 1).join(" L")} L${wall(xR, 1, 0).join(" L")} Z`;
+  const x0 = xL(1);
+  const x1 = xR(1);
+  const half = sh.width / 2;
   const near = !spilled && limitPct - level < 1.2 && level > 100;
   const amp = 0.6 + flow * 2.2;
   const shake = near ? Math.sin(t * 40) * 1.5 : 0;
   const bulge = Math.max(0, level - 100) * DOME_PX;
+  const hf = heightOf(sh === SHAPES[shape] ? shape : 0, level);
   let liquid: string;
   if (level <= 100) {
-    const y = yAt(level);
-    const pts: string[] = [];
-    for (let x = x0; x <= x1 + 0.1; x += 6) pts.push(`${x.toFixed(1)} ${(y + amp * Math.sin(x * 0.22 + t * 7)).toFixed(1)}`);
-    liquid = `M${x0} ${BOTTOM} L${pts.join(" L")} L${x1} ${BOTTOM} Z`;
+    const y = yOf(hf);
+    const a = xL(hf);
+    const b = xR(hf);
+    const surf: string[] = [];
+    for (let x = a; x <= b + 0.1; x += 5) surf.push(`${x.toFixed(1)} ${(y + amp * Math.sin(x * 0.22 + t * 7)).toFixed(1)}`);
+    liquid = `M${wall(xL, 0, hf).join(" L")} L${surf.join(" L")} L${wall(xR, hf, 0).join(" L")} Z`;
   } else {
     // ふちより上は、ぷくっとした山（ふちからはみ出さない。ふるえると少しゆれる）
-    liquid = `M${x0} ${BOTTOM} L${x0} ${RIM} C${x0 + 8} ${RIM - bulge * 1.25 + shake} ${x1 - 8} ${RIM - bulge * 1.25 - shake} ${x1} ${RIM} L${x1} ${BOTTOM} Z`;
+    liquid = `M${wall(xL, 0, 1).join(" L")} C${x0 + 8} ${rimY - bulge * 1.25 + shake} ${x1 - 8} ${rimY - bulge * 1.25 - shake} ${x1} ${rimY} L${wall(xR, 1, 0).join(" L")} Z`;
   }
-  const topY = level <= 100 ? yAt(level) : RIM - bulge * 0.95;
+  const topY = level <= 100 ? yOf(hf) : rimY - bulge * 0.95;
   // 注ぎ口はコップの左（重ならない）。ジュースは弧をえがいてコップの中へ
-  const landX = x0 + 12;
+  const landX = x0 + Math.min(12, half * 0.5);
   const sw = 2 + flow * 7;
   const wob = Math.sin(t * 22) * 1.2;
   // 絵の傾きは 40° まで（となりのコップにかからないように）
@@ -210,18 +227,27 @@ function CupFrame({ level, flow, spilled, lean: leanDeg, limitPct, t, mine, drin
           <path d={PITCHER} />
         </clipPath>
       </defs>
-      <rect width={FRAME_W} height={TABLE} fill={mine ? `url(#${uid}tile)` : "#f6f1e6"} />
-      <rect y={TABLE} width={FRAME_W} height={FRAME_H - TABLE} fill="#c98d55" />
-      <line x1="0" x2={FRAME_W} y1={TABLE} y2={TABLE} stroke="#9c6534" strokeWidth="2.5" />
+      {/* 壁と机（見える横幅いっぱい） */}
+      <rect x="-40" width={FRAME_W + 80} height={TABLE} fill={mine ? `url(#${uid}tile)` : "#f6f1e6"} />
+      <rect x="-40" y={TABLE} width={FRAME_W + 80} height={FRAME_H - TABLE} fill="#c98d55" />
+      <line x1="-40" x2={FRAME_W + 40} y1={TABLE} y2={TABLE} stroke="#9c6534" strokeWidth="2.5" />
 
       {spilled && <ellipse cx={CX} cy={TABLE + 2} rx={half + 26} ry="5" style={JUICE} opacity="0.9" />}
-      <rect x={x0} y={RIM} width={CUP_W} height={HEIGHT} fill="#e6f4ff" opacity="0.55" />
+      <path d={glass} fill="#e6f4ff" opacity="0.55" />
       {level > 0 && <path d={liquid} style={JUICE} />}
       {level > 0 && <path d={liquid} fill="none" style={JUICE_LIGHT} strokeWidth="2" opacity="0.8" />}
-      <rect x={x0 - 3} y={BOTTOM} width={CUP_W + 6} height={TABLE - BOTTOM} rx="2" fill="#d8ecfb" stroke="var(--ink)" strokeWidth="3" />
-      <path d={`M${x0} ${RIM - 2} V${BOTTOM} M${x1} ${BOTTOM} V${RIM - 2}`} stroke="var(--ink)" strokeWidth="3.5" strokeLinecap="round" fill="none" />
-      <path d={`M${x0 + 7} ${yAt(84)} V${yAt(18)}`} stroke="#fff" strokeWidth="4" strokeLinecap="round" opacity="0.7" />
-      {spilled && <path d={`M${x0 - 1} ${RIM - 2} L${x0 - 5} ${TABLE} M${x1 + 1} ${RIM - 2} L${x1 + 5} ${TABLE}`} style={JUICE_LINE} strokeWidth="5" strokeLinecap="round" fill="none" />}
+      {/* 足（足つきのグラス）と、底の板 */}
+      {sh.stem > 0 && <path d={`M${CX - 3} ${base} V${BOTTOM} M${CX + 3} ${base} V${BOTTOM}`} stroke="var(--ink)" strokeWidth="3" fill="none" />}
+      {sh.stem > 0 ? (
+        <ellipse cx={CX} cy={TABLE - 4} rx="22" ry="4" fill="#d8ecfb" stroke="var(--ink)" strokeWidth="3" />
+      ) : (
+        <rect x={xL(0) - 3} y={BOTTOM} width={xR(0) - xL(0) + 6} height={TABLE - BOTTOM} rx="2" fill="#d8ecfb" stroke="var(--ink)" strokeWidth="3" />
+      )}
+      {sh.handle && <path d={`M${x1} ${yOf(0.8)} C${x1 + 14} ${yOf(0.8)} ${x1 + 14} ${yOf(0.25)} ${x1} ${yOf(0.25)}`} stroke="var(--ink)" strokeWidth="5" fill="none" strokeLinecap="round" />}
+      <path d={`M${wall(xL, 0, 1).join(" L")} M${wall(xR, 0, 1).join(" L")}`} stroke="var(--ink)" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      {sh.stem > 0 && <path d={`M${xL(0)} ${base} H${xR(0)}`} stroke="var(--ink)" strokeWidth="3" strokeLinecap="round" />}
+      <path d={`M${wall((h) => xL(h) + 7, 0.25, 0.85).join(" L")}`} stroke="#fff" strokeWidth="4" strokeLinecap="round" fill="none" opacity="0.7" />
+      {spilled && <path d={`M${x0 - 1} ${rimY - 2} L${x0 - 5} ${TABLE} M${x1 + 1} ${rimY - 2} L${x1 + 5} ${TABLE}`} style={JUICE_LINE} strokeWidth="5" strokeLinecap="round" fill="none" />}
 
       {flow > 0 && (
         <>
