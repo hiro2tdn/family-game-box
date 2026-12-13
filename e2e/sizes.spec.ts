@@ -161,7 +161,6 @@ CATEGORIES.forEach((category, c) => {
           // 下のメニューのボタンが入れかわって「はい」のつもりが別のボタンを押してしまう）
           await page.waitForTimeout(1000);
           await backToSelect(page);
-          await backToList(page);
         });
       }
       expect(errors).toEqual([]);

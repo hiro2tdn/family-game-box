@@ -5,18 +5,19 @@
 import { expect, test } from "@playwright/test";
 import { collectErrors, enterRoom, openSelectedGame, startButton } from "./helpers";
 
-const backButton = (page: import("@playwright/test").Page) =>
-  page.locator(".play-menu").getByRole("button", { name: "ゲーム選択に戻る" });
+/** ゲーム中だけにある「やり直す」（「ゲーム選択に戻る」はゲームのページにもあるので、こちらで確かめる） */
+const restartButton = (page: import("@playwright/test").Page) =>
+  page.locator(".play-menu").getByRole("button", { name: "やり直す" });
 
 test("ゲーム中に読み込み直しても、同じゲームの続きに戻れる", async ({ page }) => {
   const errors = collectErrors(page);
   await enterRoom(page);
   await openSelectedGame(page);
   await startButton(page).click();
-  await expect(backButton(page)).toBeVisible();
+  await expect(restartButton(page)).toBeVisible();
 
   await page.reload();
-  await expect(backButton(page)).toBeVisible({ timeout: 30_000 });
+  await expect(restartButton(page)).toBeVisible({ timeout: 30_000 });
   expect(errors).toEqual([]);
 });
 

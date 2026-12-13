@@ -43,7 +43,6 @@ for (const category of CATEGORIES) {
         await expectFitsWidth(page, `${name}のゲーム中`);
         expect(errors, `${name}でエラーが起きた`).toEqual([]);
         await backToSelect(page);
-        await backToList(page);
       });
     }
     expect(errors).toEqual([]);

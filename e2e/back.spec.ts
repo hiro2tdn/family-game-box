@@ -16,7 +16,7 @@ test("ブラウザの「戻る」で、1つ前の画面に戻る", async ({ page
 
   // ゲームの画面 →「戻る」→ ゲームの一覧
   await openSelectedGame(page);
-  await expect(backButton(page)).toHaveText("‹ ゲーム一覧に戻る");
+  await expect(backButton(page)).toHaveText("‹ ゲーム選択に戻る");
   await page.goBack();
   await expect(list(page)).toBeVisible();
   await expect(page).toHaveURL(new RegExp(`\\?room=${code}$`));
@@ -29,14 +29,12 @@ test("ブラウザの「戻る」で、1つ前の画面に戻る", async ({ page
   await expect(menu(page)).toContainText("ゲームをやめる？");
   await page.goBack();
   await expect(backButton(page)).toHaveText("‹ ゲーム選択に戻る");
-  // 「戻る」→「はい」でゲーム選択へ
+  // 「戻る」→「はい」でゲーム選択（ゲームの一覧）へ
   await page.goBack();
   await menu(page).getByRole("button", { name: "はい", exact: true }).click();
-  await expect(startButton(page)).toBeVisible();
+  await expect(list(page)).toBeVisible();
 
   // ゲームの一覧 →「戻る」→「部屋を出る？」→「はい」でトップへ
-  await page.goBack();
-  await expect(list(page)).toBeVisible();
   await page.goBack();
   await expect(menu(page)).toContainText("部屋を出る？");
   await menu(page).getByRole("button", { name: "はい", exact: true }).click();

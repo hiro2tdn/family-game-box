@@ -20,7 +20,7 @@ test("2人で同じ部屋に入り、一緒に始めて、そろってゲーム�
   await b.getByLabel("名前", { exact: true }).press("Enter");
   await expect(a.getByText("はなこ")).toBeVisible({ timeout: 30_000 });
 
-  // だれかが「次へ」を押すと、みんなそのゲームのページに進む。「ゲーム一覧に戻る」もそろって戻る
+  // だれかが「次へ」を押すと、みんなそのゲームのページに進む。「ゲーム選択に戻る」でもそろって一覧に戻る
   await openSelectedGame(a);
   await expect(readyButton(b)).toBeVisible({ timeout: 30_000 });
   await backToList(b);
@@ -55,9 +55,11 @@ test("2人で同じ部屋に入り、一緒に始めて、そろってゲーム�
   await expect(a.locator(".toast-info")).toContainText("はなこがゲームをやり直しました", { timeout: 30_000 });
   for (const p of [a, b]) await expect(p.locator(".play-menu").getByRole("button", { name: "やり直す" })).toBeVisible();
 
-  // 「ゲーム選択に戻る」で、2人ともゲーム選択に戻る
-  // （ゲームのページを開いていたので、ゲームのページに戻る。「準備OK」はまた押す前の状態）
+  // 「ゲーム選択に戻る」で、2人ともゲームを選ぶ画面（ゲームの一覧）に戻る
   await backToSelect(a);
+  await expect(b.getByRole("group", { name: "ゲームの種類", exact: true })).toBeVisible({ timeout: 30_000 });
+  // 「次へ」でゲームのページを開くと、「準備OK」はまた押す前の状態
+  await openSelectedGame(a);
   await expect(readyButton(b)).toHaveAccessibleName("準備OK", { timeout: 30_000 });
   await expect(readyButton(b)).toBeEnabled();
 

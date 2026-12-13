@@ -471,12 +471,14 @@ export function OnlinePlay(props: Props) {
   /** ゲームした人は、下のメニューからゲーム選択に戻る（ゲームの画面からは部屋を出られない）。勝負がつく前は canQuit で確かめてから */
   const canBack = match !== null && mySeat !== null && !canQuit;
 
-  /** ゲーム選択に戻る（みんなそろって戻る）。ゲームの途中なら by で誰がやめたかを伝える */
+  /** ゲーム選択に戻る（みんなそろって、ゲームの一覧に戻る）。ゲームの途中なら by で誰がやめたかを伝える */
   const backToSetup = (quit = false) => {
     if (!online) return;
     share(quit ? { t: "setup", by: me } : { t: "setup" });
     setConfirm(null);
     setMatch(null);
+    // ゲームのページではなく、ゲームを選ぶ画面（ゲームの一覧）に戻る
+    setPickView("list");
   };
 
   /**
@@ -526,7 +528,7 @@ export function OnlinePlay(props: Props) {
     : canBack
       ? { label: "ゲーム選択に戻る", run: backToSelect, disabled: !canGoBack }
       : !match && pickView === "detail"
-        ? { label: "ゲーム一覧に戻る", run: () => setPickView("list"), disabled: false }
+        ? { label: "ゲーム選択に戻る", run: () => setPickView("list"), disabled: false }
         : { label: "部屋を出る", run: () => setConfirm("exit"), disabled: false };
   // スマホの「戻る」：開いている確かめや欄があれば閉じる。なければ「‹」の戻るボタンと同じ
   const guideOpen = match !== null && guideSeed === match.session.seed;
