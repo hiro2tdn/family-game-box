@@ -19,7 +19,7 @@ const TABLE = 230;
 /** 絵の見せる上の端（ピッチャーはコップのすぐ上なので、その上は見せない） */
 const VIEW_TOP = 52;
 /** ふちを超えた分（％）の、盛り上がりの高さ（絵の px） */
-const DOME_PX = 2.4;
+const DOME_PX = 1.4;
 /** ピッチャー（コップより大きく、注ぎ口がコップの真上） */
 const PIT_SCALE = 1.2;
 /** 注ぎ口（絵の中。ここを軸に傾く）と、ピッチャーの形の中での注ぎ口 */
@@ -81,7 +81,8 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
       return;
     }
     if (s.phase === "pour" && s.t >= TIME) s.phase = "stop";
-    const gamma = s.phase === "pour" ? tilt.read().gamma : 0;
+    // ピッチャーが右のコップでは、左の端を下げると注げる（向きをそろえて考える）
+    const gamma = s.phase === "pour" ? tilt.read().gamma * cup.dir : 0;
     s.flow = stepFlow(s.flow, pourOf(gamma), dt);
     s.poured += s.flow * RATE * dt;
     s.lean = s.phase === "pour" ? gamma : s.lean - s.lean * Math.min(1, dt / 0.25);
@@ -121,7 +122,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
       turn={-1}
       actors={state.amounts.flatMap((a, p) => (a === null ? [p] : []))}
       notes={state.amounts.map((a) => (a === null ? undefined : over ? (spilledOf(state, a) ? "あふれた" : mlText(a)) : "おしまい"))}
-      hint={playing ? "右に傾けて注ぐ" : "ほかの人を待っています"}
+      hint={playing ? (cup.dir > 0 ? "右に傾けて注ぐ" : "左に傾けて注ぐ") : "ほかの人を待っています"}
       countdown={{ count, note: "あふれる寸前まで注いだ人の勝ち" }}
       canResign={!disabled && !over}
       onResign={() => myPlayer !== null && onResign(myPlayer)}
@@ -133,7 +134,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
           return (
             <div key={p} className={`jc-other seat-c${p}`}>
               <svg viewBox={`0 ${VIEW_TOP} ${FRAME_W} ${FRAME_H - VIEW_TOP}`} aria-label={`${playerLabels[p]}のコップ`}>
-                <CupFrame {...cupView(p)} limitPct={limitPct} t={t + p} mine={false} drink={drinks[p]} shape={cup.shape} />
+                <CupFrame {...cupView(p)} limitPct={limitPct} t={t + p} mine={false} drink={drinks[p]} shape={cup.shape} dir={cup.dir} />
               </svg>
               <span className="jc-name-label">{playerLabels[p]}</span>
               <span className="jc-name-note">{a === null ? "\u00a0" : over ? (spilledOf(state, a) ? "あふれた" : mlText(a)) : "おしまい"}</span>
@@ -144,7 +145,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
       {/* 自分のコップ（大きく。ここを右に引っぱっても傾けたことになる） */}
       <div className={"jc-stage" + (me !== null ? ` seat-c${me}` : "")} {...(playing ? tilt.drag : {})} style={me === null ? { visibility: "hidden" } : undefined}>
         <svg viewBox={`0 ${VIEW_TOP} ${FRAME_W} ${FRAME_H - VIEW_TOP}`} aria-label="自分のコップ">
-          {me !== null && <CupFrame {...cupView(me)} limitPct={limitPct} t={t} mine drink={drinks[me]} shape={cup.shape} />}
+          {me !== null && <CupFrame {...cupView(me)} limitPct={limitPct} t={t} mine drink={drinks[me]} shape={cup.shape} dir={cup.dir} />}
         </svg>
       </div>
       <p className="kit-msg" aria-live="polite">
@@ -169,7 +170,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
 }
 
 /** 1人分のコップとピッチャー（幅 FRAME_W の絵。自分のところはテーブルの色を少し変える） */
-function CupFrame({ level, flow, spilled, lean: leanDeg, limitPct, t, mine, drink, shape }: Ghost & { limitPct: number; t: number; mine: boolean; drink: number; shape: number }) {
+function CupFrame({ level, flow, spilled, lean: leanDeg, limitPct, t, mine, drink, shape, dir }: Ghost & { limitPct: number; t: number; mine: boolean; drink: number; shape: number; dir: number }) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
   const sh = SHAPES[shape] ?? SHAPES[0];
   // 形：底（足の上）から、ふちまで。高さ h（0〜1）での左右の x
@@ -205,10 +206,14 @@ function CupFrame({ level, flow, spilled, lean: leanDeg, limitPct, t, mine, drin
     for (let x = a; x <= b + 0.1; x += 5) surf.push(`${x.toFixed(1)} ${(y + amp * Math.sin(x * 0.22 + t * 7)).toFixed(1)}`);
     liquid = `M${wall(xL, 0, hf).join(" L")} L${surf.join(" L")} L${wall(xR, hf, 0).join(" L")} Z`;
   } else {
-    // ふちより上は、ぷくっとした山（ふちからはみ出さない。ふるえると少しゆれる）
-    liquid = `M${wall(xL, 0, 1).join(" L")} C${x0 + 8} ${rimY - bulge * 1.25 + shake} ${x1 - 8} ${rimY - bulge * 1.25 - shake} ${x1} ${rimY} L${wall(xR, 1, 0).join(" L")} Z`;
+    // ふちより上は、表面張力でぷくっと盛り上がる：上は平ら、ふちのところは丸く、ふちから少しだけはみ出す。ふるえると左右がゆれる
+    const b = bulge;
+    const r = Math.min(9, half * 0.4);
+    liquid =
+      `M${wall(xL, 0, 1).join(" L")} C${x0 - 2.5} ${rimY - b * 0.55} ${x0 + 1} ${rimY - b + shake} ${x0 + r} ${rimY - b + shake}` +
+      ` L${x1 - r} ${rimY - b - shake} C${x1 - 1} ${rimY - b - shake} ${x1 + 2.5} ${rimY - b * 0.55} ${x1} ${rimY} L${wall(xR, 1, 0).join(" L")} Z`;
   }
-  const topY = level <= 100 ? yOf(hf) : rimY - bulge * 0.95;
+  const topY = level <= 100 ? yOf(hf) : rimY - bulge;
   // 注ぎ口はコップの左（重ならない）。ジュースは弧をえがいてコップの中へ
   const landX = x0 + Math.min(12, half * 0.5);
   const sw = 2 + flow * 7;
@@ -216,8 +221,9 @@ function CupFrame({ level, flow, spilled, lean: leanDeg, limitPct, t, mine, drin
   // 絵の傾きは 40° まで（となりのコップにかからないように）
   const lean = Math.max(-6, Math.min(40, leanDeg * 1.5));
   const pitcherSurf = 90;
+  // ピッチャーが右のコップは、絵を左右反対にする
   return (
-    <>
+    <g transform={dir < 0 ? `translate(${FRAME_W} 0) scale(-1 1)` : undefined}>
       <defs>
         <pattern id={`${uid}tile`} width="26" height="26" patternUnits="userSpaceOnUse">
           <rect width="26" height="26" fill="#fdf6e8" />
@@ -269,7 +275,7 @@ function CupFrame({ level, flow, spilled, lean: leanDeg, limitPct, t, mine, drin
         <circle cx="90" cy="100" r="12" fill="#fff" stroke="var(--ink)" strokeWidth="2" />
         <DrinkArt kind={drink} x={90} y={100} />
       </g>
-    </>
+    </g>
   );
 }
 
