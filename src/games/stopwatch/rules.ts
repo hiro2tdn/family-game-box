@@ -16,5 +16,6 @@ export const rules = challengeRules({
   lowerWins: true,
   unit: "秒",
   format: (v) => v.toFixed(2),
+  history: true,
   cpuScore: (rand) => Math.abs((rand() + rand() + rand() - 1.5) * 0.9),
 });

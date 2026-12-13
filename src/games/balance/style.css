@@ -1,0 +1,10 @@
+/* ---- てんびん ---- */
+.bl-scale { width: min(94cqw, 46cqh * 220 / 130); height: auto; aspect-ratio: 220 / 130; }
+.bl-beam { transition: transform 0.5s cubic-bezier(0.3, 1.4, 0.6, 1); }
+.bl-beam.is-fell { transition: transform 0.7s ease-in; }
+.bl-next { display: flex; gap: 14px; align-items: center; }
+.bl-weight { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 6px; border: 2px solid #26324f; background: #9aa3b5; color: #fff; font-family: var(--display); font-size: 1.2rem; font-weight: 700; }
+.bl-weight.is-small { width: 26px; height: 26px; font-size: 0.95rem; opacity: 0.8; }
+.bl-pegs { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; width: min(94cqw, 340px); }
+.bl-pegs .kit-btn { min-width: 0; padding: 8px 0; font-family: var(--display); }
+.bl-pegs .kit-btn:nth-child(5) { margin-right: 6px; }

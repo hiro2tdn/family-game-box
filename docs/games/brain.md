@@ -67,11 +67,14 @@ ranked by the total over a fixed number of rounds. Played only by the people in 
 - Auto-player (tests only): 40–120 seconds per round
 
 <a id="balance"></a>
-## Balance Puzzle (`balance`)
+## Balance Scale (`balance`)
 
-- Circle, triangle and square each weigh 1, 2 or 3 (seeded per question). Two balanced scales at the top are hints (two light = middle, light + middle = heavy)
-- Guess whether the bottom scale (1–3 items per side) is "left heavier", "balanced" or "right heavier". Correct +1, wrong −1. 45 seconds
-- Auto-player (tests only): 4–10 points per round
+- Turn-based (`turnRules`), 2–4 players. One shared scale with pegs 1–5 on each side of the middle (at most 2 weights per peg)
+- The weights come in a fixed seeded order (1–4). The current weight and the next player's weight are shown. On your turn put the current weight on a free peg
+- Turning force is weight × peg distance; when the left–right difference goes over 10 the scale falls. The one who made it fall gets a "fall". If every peg fills up, the scale ends with no fall
+- Then a new scale starts with the next player (scale k starts with seat k). 4 scales with 2 players, otherwise as many as players. Fewest falls wins (ties share the win)
+- Strategy: leave no safe peg for the next player's weight. The beam tilts with the difference; after a fall the fallen scale stays shown until the next weight is placed
+- Auto-player (tests only): a safe peg that leaves the next weight the fewest safe pegs (weaker ones pick more at random)
 
 <a id="robot"></a>
 ## Program the Robot (`robot`)
@@ -99,7 +102,9 @@ ranked by the total over a fixed number of rounds. Played only by the people in 
 <a id="hitblow"></a>
 ## Hit and Blow (`hitblow`)
 
-- The number-guessing classic (category "Classic"). A 3-digit number with different digits 0–9 is hidden (seeded, the same for everyone)
-- Pick 3 digits and press "This!" to see hits (right digit, right place) and blows (right digit only)
-- Guesses until solved are the score (lower is better). Not solved in 10 counts as 12. Lowest total over 2 rounds wins
-- Auto-player (tests only): 4–8 per round
+- The number-guessing classic (category "Classic"), played the way the Switch "Clubhouse Games" version plays it: one hidden 3-digit number with different digits 0–9 (seeded), the same answer for everyone. Turn-based (`turnRules`), 2–4 players
+- On your turn pick 3 digits and press "This!" (これ！). Everyone sees every guess and its hits (right digit, right place) and blows (right digit only), so others' results are hints too
+- The first to guess it wins. To keep the turn order fair, when someone guesses it the lap still goes on to its last player; everyone who guessed it in that lap wins together. Nobody in 10 laps: a draw (the answer is shown)
+- The guess log has a fixed height (scrolls inside, newest at the bottom); the digit input keeps its space on others' turns
+- Auto-player (tests only): picks a number that fits every result so far (weaker ones sometimes pick at random)
+

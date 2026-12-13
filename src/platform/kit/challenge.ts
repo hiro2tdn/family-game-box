@@ -62,6 +62,8 @@ export interface ChallengeSpec {
   cpuScore(rand: () => number, round: number): number;
   /** 点の見せ方（任意。たとえば時間を小数1けたで） */
   format?(value: number): string;
+  /** true なら、遊んでいる間も中身の上に、これまでのラウンドのみんなの点の表を出す（任意） */
+  history?: boolean;
 }
 
 /** ラウンドごとの課題のシード（どの画面でも同じ課題になる） */

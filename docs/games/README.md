@@ -76,7 +76,7 @@ Each game's rules, pieces and screen are specified in its own spec. Most 2–4 p
 | 15 Puzzle (15パズル) | `slide` | [games/brain.md#slide](brain.md#slide) |
 | Rhythm Tap | `rhythm` | [games/action.md#rhythm](action.md#rhythm) |
 | Goldfish Scooping | `kingyo` | [games/action.md#kingyo](action.md#kingyo) |
-| Balance Puzzle | `balance` | [games/brain.md#balance](brain.md#balance) |
+| Balance Scale | `balance` | [games/brain.md#balance](brain.md#balance) |
 | Tower of Hanoi (ハノイの塔) | `hanoi` | [games/brain.md#hanoi](brain.md#hanoi) |
 | Old Maid (ババ抜き) | `babanuki` | [games/cards-party.md#babanuki](cards-party.md#babanuki) |
 | Stock Market | `stock` | [games/dice.md#stock](dice.md#stock) |
