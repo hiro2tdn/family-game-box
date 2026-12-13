@@ -1,37 +1,52 @@
 import { pickBest } from "../../platform/kit/cpu";
 import { cardOf, shuffledIds } from "../../platform/kit/cards";
 import { labelOf, nextSeat, partyBase, partyRules, PARTY_HOWTO, type PartyBase } from "../../platform/kit/party";
-import { seededRandom } from "../../platform/random";
+import { mixSeed, seededRandom } from "../../platform/random";
 import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
 import { turnRules } from "../../platform/kit/turns";
 
 /**
- * 足し算取り：手札を1枚出し、場のカードの「同じ数」か「たして同じ数になる組」を取る。
- * 場を空にしたら「そうじ」でボーナス。取ったカードの数（＋ボーナス）が多い人の勝ち
+ * スコパ：40枚（4マーク × 1〜10）。手札を1枚出し、場の同じ数のカード1枚か（あればそれを取るしかない）、
+ * たして同じ数になる組を取る。場を空にしたら「スコパ」で1点。配り終わったら、カードの枚数・★の枚数・★の7・プリミエラで点。
+ * 11点に先に届いた人の勝ち（MAX_DEALS 回まで）
  */
 export const RANKS = 10;
 export const HAND = 3;
-export const SWEEP = 3;
+export const GOAL = 11;
+export const MAX_DEALS = 5;
+/** 金貨のマーク（★） */
+export const COINS = 0;
+/** セッテベッロ（★の7） */
+export const SETTEBELLO = COINS * RANKS + 6;
 export const card = (id: number) => cardOf(id, RANKS);
 export const rankOf = (id: number) => card(id).rank;
+/** プリミエラの点（7 が一番高い） */
+export const primeOf = (id: number) => [0, 16, 12, 13, 14, 15, 18, 21, 10, 10, 10][rankOf(id)];
 
 export interface SumState extends PartyBase {
+  seed: number;
+  deal: number;
   pile: number[];
   hands: number[][];
   table: number[];
-  taken: number[];
-  sweeps: number[];
+  /** この配りで取ったカード */
+  piles: number[][];
+  scopas: number[];
+  /** これまでの点 */
+  score: number[];
   turn: number;
-  /** 最後に取った人（終わりに場に残ったカードをもらう） */
+  /** 最後に取った人（配り終わりに場に残ったカードをもらう） */
   lastTaker: number;
   over: boolean;
-  last: { seat: number; id: number; took: number[]; sweep: boolean } | null;
+  last: { seat: number; id: number; took: number[]; scopa: boolean } | null;
+  /** 前の配りの点の内わけ */
+  lastDeal: { points: number[]; awards: { what: string; seat: number }[] } | null;
 }
 export type SumAction = { type: "play"; id: number; take: number[] };
 
 /** 場から、合計が n になる組（全部） */
-export function captures(table: number[], n: number): number[][] {
+export function combos(table: number[], n: number): number[][] {
   const out: number[][] = [];
   const walk = (i: number, left: number, cur: number[]) => {
     if (left === 0 && cur.length) out.push(cur);
@@ -41,65 +56,126 @@ export function captures(table: number[], n: number): number[][] {
   walk(0, n, []);
   return out;
 }
+/** 取れる組：同じ数のカードがあれば、その1枚だけ。なければ、たして同じ数になる組 */
+export function captures(table: number[], n: number): number[][] {
+  const same = table.filter((id) => rankOf(id) === n);
+  return same.length ? same.map((id) => [id]) : combos(table, n);
+}
 
-const sum = (ids: number[]) => ids.reduce((a, id) => a + rankOf(id), 0);
-export const pointsOf = (s: SumState) => s.taken.map((t, i) => t + s.sweeps[i] * SWEEP);
+/** プリミエラ：マークごとに一番高いカードの点の合計（取っていないマークがあれば 0） */
+export function primiera(ids: number[]): number {
+  let total = 0;
+  for (let suit = 0; suit < 4; suit++) {
+    const best = Math.max(0, ...ids.filter((id) => card(id).suit === suit).map(primeOf));
+    if (!best) return 0;
+    total += best;
+  }
+  return total;
+}
+
+/** 一番多い人が1人なら、その人に1点 */
+const mostGets = (values: number[]) => {
+  const best = Math.max(...values);
+  return values.filter((v) => v === best).length === 1 ? values.indexOf(best) : -1;
+};
+
+/** 配り終わりの点：枚数・★の枚数・★の7・プリミエラ 各1点と、スコパ */
+export function dealPoints(s: Pick<SumState, "piles" | "scopas">): NonNullable<SumState["lastDeal"]> {
+  const points = s.scopas.slice();
+  const awards: { what: string; seat: number }[] = [];
+  const give = (seat: number, what: string) => {
+    if (seat < 0) return;
+    points[seat]++;
+    awards.push({ what, seat });
+  };
+  give(mostGets(s.piles.map((p) => p.length)), "枚数");
+  give(mostGets(s.piles.map((p) => p.filter((id) => card(id).suit === COINS).length)), "★の枚数");
+  give(s.piles.findIndex((p) => p.includes(SETTEBELLO)), "★の7");
+  give(mostGets(s.piles.map(primiera)), "プリミエラ");
+  return { points, awards };
+}
+
+function deal(s: Omit<SumState, "pile" | "hands" | "table" | "turn">): SumState {
+  const pile = shuffledIds(RANKS * 4, seededRandom(mixSeed(s.seed, s.deal)));
+  const table = pile.splice(-4, 4);
+  const hands = Array.from({ length: s.players }, () => pile.splice(-HAND, HAND));
+  // 配りごとに、最初の人を1つずつずらす
+  return { ...s, pile, hands, table, turn: s.deal % s.players };
+}
 
 export const rules = defineRules<SumState, SumAction, Record<string, never>>({
   id: "sumcapture",
-  name: "足し算取り",
-  category: "cards",
-  description: "手札を1枚出して、場の同じ数か、たして同じ数になるカードをまとめて取る。たくさん取った人の勝ち",
+  name: "スコパ",
+  category: "classic",
+  description: "手札を1枚出して、場の同じ数か、たして同じ数になるカードを取る。場を空にしたらスコパ。11点を先に取った人の勝ち",
   howToPlay: [
-    `カードは4マーク × 1〜${RANKS}。場に4枚ならべ、1人${HAND}枚ずつ配ります。`,
-    "自分の番に手札を1枚出します。場に同じ数があれば取れます。場のカードを何枚かたして同じ数になるときも、まとめて取れます（例：7 で 3 と 4）。",
-    "取れないとき（取らないとき）は、出したカードを場に置きます。",
-    `取って場が空になったら「そうじ」で、ボーナス${SWEEP}点。`,
-    "手札がなくなったら、また配ります。山もなくなったらおわり（場に残ったカードは最後に取った人のもの）。取ったカードの数＋ボーナスが多い人の勝ちです。",
+    `カードは4マーク × 1〜${RANKS} の40枚。場に4枚並べ、1人${HAND}枚ずつ配ります。手札がなくなったら、山がなくなるまで${HAND}枚ずつ配ります。`,
+    "自分の番に手札を1枚出します。場に同じ数があれば、その1枚を取ります（同じ数があるときは、たし算では取れません）。なければ、場のカードを何枚かたして同じ数になる組を取れます（例：7 で 3 と 4）。",
+    "取れるときは必ず取ります。取れないときは、出したカードを場に置きます。",
+    "取って場が空になったら「スコパ」で1点（山も手札もなくなった最後の1枚は除く）。",
+    "山と手札がなくなったら、場に残ったカードは最後に取った人のもの。取ったカードで点：枚数が一番多い人、★の枚数が一番多い人、★の7を取った人、プリミエラ（マークごとの一番いいカード：7、6、1、5、4、3、2、8〜10 の順）が一番いい人に1点ずつ（同じなら点なし）。",
+    `配り直して続け、${GOAL}点以上で一番多い人の勝ち（${MAX_DEALS}回配ったら終わり）。`,
     PARTY_HOWTO,
   ],
   ...partyRules(),
   defaultOptions: {},
   createInitialState: (_o, seed, players, names) => {
     const base = partyBase(players, names);
-    const pile = shuffledIds(RANKS * 4, seededRandom(seed));
-    const table = pile.splice(-4, 4);
-    const hands = Array.from({ length: base.players }, () => pile.splice(-HAND, HAND));
-    return { ...base, pile, hands, table, taken: Array(base.players).fill(0), sweeps: Array(base.players).fill(0), turn: 0, lastTaker: -1, over: false, last: null };
+    const zeros = () => Array(base.players).fill(0);
+    return deal({ ...base, seed, deal: 0, piles: Array.from({ length: base.players }, () => []), scopas: zeros(), score: zeros(), lastTaker: -1, over: false, last: null, lastDeal: null });
   },
   ...turnRules((s) => s.over, (s, a, player) => {
     if (a?.type !== "play" || !s.hands[player].includes(a.id) || !Array.isArray(a.take)) return { ok: false, reason: "その操作はできません" };
     const take = a.take;
-    if (new Set(take).size !== take.length || !take.every((id) => s.table.includes(id))) return { ok: false, reason: "場のカードを選んでね" };
-    if (take.length && sum(take) !== rankOf(a.id)) return { ok: false, reason: "たして同じ数になるように選んでね" };
+    const options = captures(s.table, rankOf(a.id));
+    if (!take.length && options.length) return { ok: false, reason: "取れるときは取ってね" };
+    if (take.length && !options.some((o) => o.length === take.length && o.every((id) => take.includes(id)))) {
+      return { ok: false, reason: options.some((o) => o.length === 1) ? "同じ数のカードを1枚取ってね" : "たして同じ数になるように選んでね" };
+    }
     const hands = s.hands.map((h, i) => (i === player ? h.filter((x) => x !== a.id) : [...h]));
     let table = take.length ? s.table.filter((x) => !take.includes(x)) : [...s.table, a.id];
-    const sweep = take.length > 0 && table.length === 0;
-    let taken = s.taken.map((t, i) => (i === player && take.length ? t + take.length + 1 : t));
-    const sweeps = s.sweeps.map((t, i) => (i === player && sweep ? t + 1 : t));
+    const lastCard = !s.pile.length && hands.every((h) => h.length === 0);
+    const scopa = take.length > 0 && table.length === 0 && !lastCard;
+    let piles = s.piles.map((p, i) => (i === player && take.length ? [...p, ...take, a.id] : p));
+    const scopas = s.scopas.map((t, i) => (i === player && scopa ? t + 1 : t));
     const lastTaker = take.length ? player : s.lastTaker;
     const pile = [...s.pile];
-    let over = false;
-    // みんなの手札がなくなったら配る。山もなければおわり
-    if (hands.every((h) => h.length === 0)) {
-      if (pile.length) for (let p = 0; p < s.players; p++) hands[p] = pile.splice(-HAND, HAND);
-      else {
-        over = true;
-        if (lastTaker >= 0) taken = taken.map((t, i) => (i === lastTaker ? t + table.length : t));
-        table = [];
-      }
+    const last = { seat: player, id: a.id, took: take, scopa };
+    if (!hands.every((h) => h.length === 0)) {
+      let turn = nextSeat(s, player);
+      for (let k = 0; k < s.players && hands[turn].length === 0; k++) turn = nextSeat(s, turn);
+      return { ok: true, state: { ...s, hands, table, piles, scopas, lastTaker, turn, last } };
     }
-    let turn = nextSeat(s, player);
-    for (let k = 0; k < s.players && !over && hands[turn].length === 0; k++) turn = nextSeat(s, turn);
-    return { ok: true, state: { ...s, pile, hands, table, taken, sweeps, lastTaker, over, turn, last: { seat: player, id: a.id, took: take, sweep } } };
+    // みんなの手札がなくなったら配る
+    if (pile.length) {
+      for (let p = 0; p < s.players; p++) hands[p] = pile.splice(-HAND, HAND);
+      return { ok: true, state: { ...s, pile, hands, table, piles, scopas, lastTaker, turn: nextSeat(s, player), last } };
+    }
+    // 山もなくなったら、この配りの点を数える
+    if (lastTaker >= 0) piles = piles.map((p, i) => (i === lastTaker ? [...p, ...table] : p));
+    table = [];
+    const lastDeal = dealPoints({ piles, scopas });
+    const score = s.score.map((x, i) => x + lastDeal.points[i]);
+    const best = Math.max(...score);
+    const over = s.deal + 1 >= MAX_DEALS || (best >= GOAL && score.filter((x) => x === best).length === 1);
+    const done = { ...s, hands, table, piles, scopas, lastTaker, score, last, lastDeal };
+    if (over) return { ok: true, state: { ...done, pile, over: true } };
+    return {
+      ok: true,
+      state: deal({ ...done, deal: s.deal + 1, piles: Array.from({ length: s.players }, () => []), scopas: Array(s.players).fill(0), lastTaker: -1 }),
+    };
   }),
-  getResult: (s) => (s.over ? rankResult(pointsOf(s), (i) => labelOf(s.names, i), "点", `取ったカード＋そうじ（${SWEEP}点）`) : null),
-  // CPU：一番たくさん取れる手。取れなければ、一番小さいカードを置く
+  getResult: (s) => (s.over ? rankResult(s.score, (i) => labelOf(s.names, i), "点", `${GOAL}点先取（枚数・★の枚数・★の7・プリミエラ・スコパ）`) : null),
+  // CPU：スコパ、★の7、たくさん取れる手の順。取れなければ、一番小さいカードを置く
   cpuAction: (s, p, seed) => {
     const rand = seededRandom(seed);
     const moves: SumAction[] = [];
     for (const id of s.hands[p]) for (const c of captures(s.table, rankOf(id))) moves.push({ type: "play", id, take: c });
-    if (moves.length) return pickBest(moves, (m) => m.take.length + (m.take.length === s.table.length ? SWEEP + 1 : 0), rand);
-    return { type: "play", id: pickBest(s.hands[p], (id) => -rankOf(id), rand), take: [] };
+    if (moves.length) {
+      const value = (m: SumAction) =>
+        m.take.length + (m.take.length === s.table.length ? 10 : 0) + ([...m.take, m.id].includes(SETTEBELLO) ? 6 : 0) + [...m.take, m.id].filter((id) => card(id).suit === COINS).length;
+      return pickBest(moves, value, rand);
+    }
+    return { type: "play", id: pickBest(s.hands[p], (id) => -rankOf(id) - (id === SETTEBELLO ? 20 : 0), rand), take: [] };
   },
 });

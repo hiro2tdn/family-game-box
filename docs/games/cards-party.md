@@ -1,9 +1,9 @@
 # Card games spec
 
-Spec for the 2–4 player "cards" category; Go Fish, Card Golf, Sevens, Daifugo and Doubt are in the "Classic" category (Card Shedding: [cards.md](cards.md)). Rooms, connection and screen flow: [../spec.md](../spec.md); shared tools for building games: [../spec/module.md](../spec/module.md) 2.1.1. All rules are checked automatically by `tests/games.test.ts`.
+Spec for the 2–4 player "cards" category; Go Fish, Card Golf, Sevens, Daifugo, Doubt, Hearts, Scopa and Seven Bridge are in the "Classic" category (Card Shedding: [cards.md](cards.md)). Rooms, connection and screen flow: [../spec.md](../spec.md); shared tools for building games: [../spec/module.md](../spec/module.md) 2.1.1. All rules are checked automatically by `tests/games.test.ts`.
 
 - Played only by the people in the room, 2–4 (no CPU). A game's "Auto-player (tests only)" line describes the `cpuAction` used only by the automated tests. Turn order is randomized at the start
-- Doubt, Daifugo, Auction, Color Collecting and Pass and Pick are for 3–4 people since with 2 there's no interplay (`partyRules(3)`; pick-at-once games `minSeats: 3`)
+- Doubt, Daifugo, Hearts, Auction, Color Collecting and Pass and Pick are for 3–4 people since with 2 there's no interplay (`partyRules(3)`; pick-at-once games `minSeats: 3`)
 - Cards come from the shared tools (`src/platform/kit/cards.ts`): 4 suits (star, drop, flower, leaf, each with its color) × numbers. Decks are shuffled by seed
 - Card pictures are the shared `PlayingCard`/`CardRow` (a hand is sized to the screen width: up to 5 cards in one row, 6+ in two rows, each card as wide as one row allows up to a maximum; 17+ shown small and slightly overlapped). Only your own hand is shown face up
 - The screen uses the shared `GameFrame`. Other players' chips show notes like hand size
@@ -18,13 +18,16 @@ Spec for the 2–4 player "cards" category; Go Fish, Card Golf, Sevens, Daifugo 
 - Auto-player (tests only): 75% of the time asks for a number another player asked for earlier (they hold it). Otherwise a number it holds most of, to a random player
 
 <a id="tricks"></a>
-## Trick Taking (`tricks`)
+## Hearts (`tricks`, ハーツ, "Classic")
 
-- Cards: 4 suits × 1–10. Deal 8 each
-- Each trick, players play one card in turn order. The leader plays anything; others must follow the led suit if they can
-- Highest card of the led suit wins, but "star" is trump and beats every suit. The winner leads the next trick
-- 8 tricks. Most tricks wins. The screen shows cards in the current trick (or the previous trick and its winner)
-- Auto-player (tests only): when leading, a high non-trump card. Otherwise the weakest card that wins, or the weakest card if it can't win
+- 3–4 players. 52 cards all dealt (3 players: the ●2 is removed, 17 each). ✿ is the heart suit; the ♣12 stands for the queen of spades
+- After each deal everyone picks 3 cards at once (`getActors`) and passes them: 1st deal to the next seat ("left"), 2nd to the seat before (4 players: across), 3rd 4 players to the right / 3 players no passing
+- Whoever holds the ★2 leads it. Players must follow the led suit if they can. Highest card of the led suit wins the trick (2 lowest, then 3 … 13, 1 highest) and leads next
+- Hearts can't be led until a heart has been played (unless only hearts are left). On the first trick of a deal, point cards can't be played unless there is no other choice
+- Points: each heart 1, ♣12 13. Shooting the moon (all 26 in one deal): that player 0, everyone else 26
+- 3 deals. Lowest total wins. Chips show the total including the current deal; while passing they show who has chosen
+- Screen: deal number and whether hearts are broken, the current (or previous) trick, a "pass" button (space always kept), your hand
+- Auto-player (tests only): passes its highest point/strong cards. Leads its weakest card. Follows with the strongest card that still loses (dumping points), else its weakest
 
 <a id="sevens"></a>
 ## Sevens (`sevens`, 七並べ, "Classic")
@@ -59,14 +62,15 @@ Spec for the 2–4 player "cards" category; Go Fish, Card Golf, Sevens, Daifugo 
 - Auto-player (tests only): counts face-down cards as 6 and swaps where the resulting points are lowest. Draws from the discard pile if it improves by 3 or more
 
 <a id="sumcapture"></a>
-## Sum Capture (`sumcapture`)
+## Scopa (`sumcapture`, スコパ, "Classic")
 
-- Cards: 4 suits × 1–10. 4 on the table, 3 in each hand
-- The current player plays a card and takes table cards with the same number, or several summing to it (the played card is also theirs). If nothing is taken, it stays on the table
-- Taking leaves the table empty: a "sweep" worth 3 points
-- When all hands are empty, deal 3 each. Ends when the deck is also empty. Cards left on the table go to the last player to take
-- Score = cards taken + sweeps × 3. Highest wins
-- Auto-player (tests only): the move taking the most cards (sweeps valued highly). Otherwise places its lowest card
+- 40 cards: 4 suits × 1–10. 4 on the table, 3 in each hand; when all hands are empty, 3 more each until the deck is used
+- The current player plays a card. If the table has a card of the same number, it must take one of those (not a sum). Otherwise it may take a group summing to the number. A card that can take must take; otherwise it stays on the table
+- Taking leaves the table empty: a "scopa", 1 point (not on the very last card of a deal)
+- End of a deal: cards left on the table go to the last player to take. 1 point each for most cards, most ★ cards (★ are the coins), the ★7 (settebello) and best primiera (best card per suit: 7=21, 6=18, 1=16, 5=15, 4=14, 3=13, 2=12, 8–10=10; a missing suit gives 0); ties give no point. Plus scopas
+- Deal again (the first player moves one seat each deal) until someone has 11+ and the unique lead, or after 5 deals. Highest total wins
+- Screen: last move (right after a new deal, the points each player got), the table (fixed height), "Take" / "Put on table" (only the allowed one is enabled), your hand. Chips show cards taken and scopas
+- Auto-player (tests only): prefers a scopa, the ★7, then the most cards and ★ cards. Otherwise places its lowest card (never the ★7)
 
 <a id="cheat"></a>
 ## Doubt (`cheat`, ダウト, "Classic")
@@ -106,12 +110,15 @@ Spec for the 2–4 player "cards" category; Go Fish, Card Golf, Sevens, Daifugo 
 - Auto-player (tests only): takes a row (2+ cards) that raises its score well. Places flipped cards on rows that raise its score
 
 <a id="rummy"></a>
-## Rummy (`rummy`)
+## Seven Bridge (`rummy`, セブンブリッジ, "Classic")
 
-- 7-card hands. On your turn, draw one card from the deck or the discard pile (top)
-- If you have a meld (3+ of the same number, or 3+ consecutive numbers of the same suit), you may lay it down (any number of melds)
-- Discard one card to end the turn (you can't discard the card just drawn from the discard pile). First to empty their hand wins. If the deck runs out, fewest cards wins
-- Auto-player (tests only): draws from the discard pile if it completes a meld. Lays down melds it has. Discards the card least connected to others (higher on ties)
+- 52 cards, 7-card hands. On your turn, draw one card from the deck or the discard pile (top)
+- Melds: 3+ of the same number, 3+ consecutive numbers of the same suit (12-13-1 counts; 13-1-2 doesn't), or any number of 7s (even one). Lay down any number of melds
+- After laying down at least one meld, you may add single cards to anyone's melds (select a card, tap a meld). A meld of 7s also takes the 6 or 8 of the same suit (and then grows as a run)
+- Discard one card to end the turn (not the card just drawn from the discard pile)
+- Pon: after a discard, players holding 2 of that number answer at once (`getActors`) "Pon" or "No". The nearest after the discarder takes it, lays the three down, and continues with a meld/discard; play continues from them
+- First to empty their hand wins. If the deck runs out the game ends. Others rank by points left in hand (1–10 face value, 11–13 count 10)
+- Auto-player (tests only): always pons. Draws from the discard pile if it completes a meld. Lays down melds, then lays off cards. Discards the card least connected to others (higher on ties)
 
 <a id="cakecut"></a>
 ## Cake Split (`cakecut`)

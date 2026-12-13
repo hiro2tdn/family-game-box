@@ -1,38 +1,68 @@
-import { SUITS, sortHand } from "../../platform/kit/cards";
+import { sortHand } from "../../platform/kit/cards";
 import type { BoardProps } from "../../platform/types";
-import { GameFrame, turnFrame } from "../../platform/ui/GameFrame";
+import { GameFrame } from "../../platform/ui/GameFrame";
 import { CardRow, PlayingCard } from "../../platform/ui/PlayingCard";
-import { card, HAND, isOver, playable, TRUMP, type TricksAction, type TricksState } from "./rules";
+import { useCardPicks } from "../../platform/ui/useCardPicks";
+import { actorsOf, card, HANDS, PASS, passWord, playable, type TricksAction, type TricksState } from "./rules";
 
 export function Board({ state, myPlayer, onAction, onResign, disabled, playerLabels }: BoardProps<TricksState, TricksAction>) {
-  const { myTurn, frame } = turnFrame({ myPlayer, disabled, playerLabels, onResign }, isOver(state) ? -1 : state.turn);
-  const can = new Set(myTurn && myPlayer !== null ? playable(state, myPlayer) : []);
+  const actors = actorsOf(state);
+  const canAct = !disabled && myPlayer !== null && actors.includes(myPlayer);
+  const hand = myPlayer !== null ? sortHand(state.hands[myPlayer], card) : [];
+  const can = new Set(canAct && !state.passing && myPlayer !== null ? playable(state, myPlayer) : []);
+  const { picked, toggle } = useCardPicks({ among: hand, resetOn: [state.hand, state.passing], max: PASS });
   const shown = state.table.length ? state.table : (state.prev?.cards ?? []);
-  const played = state.won.reduce((a, b) => a + b, 0);
+  const lh = state.lastHand;
+  const sub = state.passing
+    ? `${PASS}枚を${passWord(state.players, state.hand)}渡します`
+    : state.table.length
+      ? "この回に出たカード"
+      : state.prev
+        ? `前の回は ${playerLabels[state.prev.winner]} が取りました`
+        : lh && lh.moon >= 0
+          ? `ムーン！ ${playerLabels[lh.moon]}がハートを全部取りました`
+          : "★の2を持つ人から始めます";
   return (
     <GameFrame
       className="tricks"
-      {...frame}
-      scores={state.won}
-      unit="回"
-      hint={state.table.length ? "同じマークがあれば、それを出してね" : "好きなカードを出してね（最初）"}
+      labels={playerLabels}
+      myPlayer={myPlayer}
+      turn={state.over || state.passing ? -1 : state.turn}
+      actors={state.passing ? actors : undefined}
+      scores={state.score.map((x, i) => x + state.taken[i])}
+      unit="点"
+      notes={state.passing ? state.picks.map((p) => (p ? "渡すカードを選んだ" : "選んでいる")) : undefined}
+      hint={state.passing ? `渡すカードを${PASS}枚選んでね` : state.table.length ? "同じマークがあれば、それを出してね" : "カードを出してね（最初）"}
+      canResign={!disabled && !state.over}
+      onResign={() => myPlayer !== null && onResign(myPlayer)}
     >
       <p className="kit-sub">
-        {Math.min(played + 1, HAND)} / {HAND} 回め　切り札：<span style={{ color: SUITS[TRUMP].color }}>{SUITS[TRUMP].mark}{SUITS[TRUMP].name}</span>
+        {Math.min(state.hand + 1, HANDS)} / {HANDS} 回目の配り　{state.hearts ? "ハートが出ました" : "ハートはまだ出ていません"}
       </p>
       <div className="kit-table-area" style={{ minHeight: 146 }}>
-        <p className="kit-sub">{state.table.length ? "この回に出たカード" : state.prev ? `前の回は ${playerLabels[state.prev.winner]} が取りました` : "最初の人がカードを出します"}</p>
+        <p className="kit-sub">{sub}</p>
         <div className="kit-row">
-          {shown.map((x) => (
-            <div key={x.id} className={`kit-played seat-c${x.seat}`}>
-              <PlayingCard card={card(x.id)} />
-              <span><span className="seat-dot" aria-hidden />{playerLabels[x.seat]}</span>
-            </div>
-          ))}
+          {!state.passing &&
+            shown.map((x) => (
+              <div key={x.id} className={`kit-played seat-c${x.seat}`}>
+                <PlayingCard card={card(x.id)} />
+                <span><span className="seat-dot" aria-hidden />{playerLabels[x.seat]}</span>
+              </div>
+            ))}
         </div>
       </div>
-      <p className="kit-sub">{myPlayer !== null ? playerLabels[myPlayer] : ""}の手札</p>
-      <CardRow ids={myPlayer !== null ? sortHand(state.hands[myPlayer], card) : []} cardOf={card} can={(id) => can.has(id)} onPick={(id) => can.has(id) && onAction({ type: "play", id })} />
+      <div className="kit-row" style={{ visibility: state.passing && canAct ? "visible" : "hidden" }}>
+        <button type="button" className="kit-btn is-primary" style={{ minWidth: 200 }} disabled={picked.length !== PASS} onClick={() => onAction({ type: "pass", ids: picked })}>
+          {picked.length}枚選んだ　渡す
+        </button>
+      </div>
+      <CardRow
+        ids={hand}
+        cardOf={card}
+        can={(id) => (state.passing ? canAct : can.has(id))}
+        picked={state.passing ? picked : undefined}
+        onPick={(id) => (state.passing ? canAct && toggle(id) : can.has(id) && onAction({ type: "play", id }))}
+      />
     </GameFrame>
   );
 }
