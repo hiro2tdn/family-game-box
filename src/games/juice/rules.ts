@@ -27,13 +27,19 @@ export const TIME = 10;
 export interface JuiceCup {
   /** ここをこえたらあふれる（mL。200 がふち。見えない） */
   limit: number;
+  /** コップの形（CUP_SHAPES の番号。みんな同じ） */
+  shape: number;
 }
+
+/** コップの形の数（形は Board の絵で決まる。どの形も、ふちまでがちょうど FULL_ML） */
+export const CUP_SHAPES = 5;
 
 
 /** このゲームのコップ（seed で決まる。みんな同じ） */
 export function cupOf(seed: number): JuiceCup {
   const rand = seededRandom(mixSeed(seed, 100));
-  return { limit: FULL_ML + randInt(rand, 8, 30) / 2 };
+  const limit = FULL_ML + randInt(rand, 8, 30) / 2;
+  return { limit, shape: randInt(rand, 0, CUP_SHAPES - 1) };
 }
 
 /** 傾き（右の端が下がると正の度）から、出る勢い（0〜1） */

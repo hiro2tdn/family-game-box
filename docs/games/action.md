@@ -111,7 +111,7 @@ ranked by the total over a fixed number of rounds. Played only by the people in 
 <a id="juice"></a>
 ## Juice Pour (`juice`)
 
-- The "surface tension" game. 2–4 players pour at the same time, each into their own empty cup (the same cup for everyone: rim = 200 mL)
+- The "surface tension" game. 2–4 players pour at the same time, each into their own empty cup (the same cup for everyone: rim = 200 mL). The cup shape is seeded from 5 (`src/games/juice/shapes.ts`: tumbler, flared glass, mug, round stemmed glass, narrowing glass); the level is drawn from the shape's width profile, so the juice rises at different speeds, but every shape holds 200 mL to the rim
 - Hold the phone level and lower its right side to pour from the pitcher (nothing below 6°, full at 30°: 200 mL per second, so a full-power pour fills the cup in about 1 s). The pitcher is bigger than the cup and pours straight down into it. Then press "Done" (おしまい): the flow lags 0.12 s behind the tilt, so juice already flowing keeps pouring in until it stops. After 10 s "Done" is pressed for you. Starts with the shared 3, 2, 1
 - Over the rim the juice bulges up in a dome instead of spilling. How far it holds is hidden (seeded, 204–215 mL, the same for everyone); near the limit the dome trembles. Going over spills, and that player loses
 - Only the final amount is part of the history (`{ type: "done", amount }`). Whoever poured the most without spilling wins; spilled cups rank last ("あふれた")
