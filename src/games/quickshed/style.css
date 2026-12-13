@@ -1,0 +1,21 @@
+/* ---- 早出し ---- */
+.qs-others { display: grid; gap: 3px; width: 100%; }
+.qs-other { display: grid; grid-template-columns: 4.5em 1fr 3.2em; align-items: center; gap: 6px; font-size: 0.8rem; }
+.qs-name { border-left: 4px solid var(--seat); padding-left: 4px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.qs-mini { display: flex; gap: 3px; }
+.qs-slot { display: inline-block; min-width: 1px; }
+.qs-slot.is-empty .pcard, .qs-slot.is-empty { visibility: hidden; }
+.qs-stock { text-align: right; color: var(--ink-dim); font-variant-numeric: tabular-nums; }
+.qs-table { flex-direction: row; justify-content: center; gap: 18px; position: relative; padding: 14px 10px 22px; }
+.qs-pile { padding: 4px; border: 0; border-radius: 12px; background: transparent; }
+.qs-pile.can { box-shadow: 0 0 0 3px #f1c40f; background: rgba(255, 255, 255, 0.15); }
+.qs-pile.is-last { box-shadow: 0 0 0 3px var(--seat); }
+.qs-pile.can.is-last { box-shadow: 0 0 0 3px #f1c40f; }
+.qs-pile .pcard { width: 68px; height: 96px; }
+.qs-pile .pcard-rank { font-size: 2rem; }
+.qs-spare { position: absolute; bottom: 4px; right: 10px; font-size: 0.7rem; color: #d9f0e2; }
+.qs-mine { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: 100%; }
+.qs-myslot { display: flex; justify-content: center; min-height: 1px; }
+.qs-myslot .pcard { width: 64px; height: 90px; }
+.qs-myslot .pcard-rank { font-size: 1.8rem; }
+.qs-left { margin: 0; text-align: center; font-size: 0.85rem; color: var(--ink-dim); }

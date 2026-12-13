@@ -1,0 +1,29 @@
+/* ---- ひみつの1枚 ---- */
+.oc-card { position: relative; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; width: 74px; height: 104px; border-radius: 10px; border: 2px solid #26324f; background: #fff; color: #26324f; box-shadow: 0 2px 0 rgba(0, 0, 0, 0.15); }
+.oc-card.is-back { background: repeating-linear-gradient(45deg, #8a5cc8 0 6px, #a27ad6 6px 12px); }
+.oc-card.is-small { width: 26px; height: 36px; border-radius: 5px; border-width: 1.5px; box-shadow: none; }
+.oc-num { position: absolute; top: 3px; left: 6px; font-family: var(--display); font-size: 1.2rem; }
+.oc-card.is-small .oc-num { top: 0; left: 3px; font-size: 0.7rem; }
+.oc-icon { width: 46px; height: 46px; }
+.oc-card.is-small .oc-icon { width: 18px; height: 18px; margin-top: 8px; }
+.oc-name { font-size: 0.7rem; font-weight: 700; margin-top: 4px; }
+.oc-msg { min-height: 2.6em; }
+.oc-faceup { display: flex; align-items: center; gap: 4px; font-size: 0.75rem; color: var(--ink-dim); }
+.oc-seats { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; width: 100%; }
+.oc-seats li { display: grid; grid-template-columns: 4.5em 1fr; align-items: center; gap: 6px; min-height: 38px; }
+.oc-seats li.is-out { opacity: 0.45; }
+.oc-seats .oc-name { margin: 0; font-size: 0.8rem; border-left: 4px solid var(--seat); padding-left: 4px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.oc-discards { display: flex; gap: 2px; overflow: hidden; }
+.oc-hand { display: flex; justify-content: center; gap: 14px; min-height: 112px; }
+.oc-slot { padding: 2px; border: 0; border-radius: 12px; background: transparent; min-width: 78px; }
+.oc-slot.can { box-shadow: 0 0 0 3px #f1c40f; }
+.oc-slot.is-picked { transform: translateY(-6px); box-shadow: 0 0 0 3px var(--alert); }
+.oc-help { margin: 0; min-height: 2.4em; font-size: 0.78rem; text-align: center; color: var(--ink-dim); }
+.oc-choose { display: grid; gap: 4px; width: 100%; }
+.oc-targets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.oc-target { min-height: 34px; padding: 2px; font-size: 0.8rem; border-left: 5px solid var(--seat); }
+.oc-guesses { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+.oc-guesses .kit-btn { min-height: 34px; padding: 0; }
+.oc-choose .is-hidden { visibility: hidden; }
+.oc-choose .kit-btn.is-picked { box-shadow: 0 0 0 3px var(--alert); }
+.oc-go { width: min(100%, 220px); }

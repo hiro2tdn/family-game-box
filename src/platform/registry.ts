@@ -58,14 +58,14 @@ import { wordsearch } from "../games/wordsearch";
 import { hangman } from "../games/hangman";
 import { fukuwarai } from "../games/fukuwarai";
 import { tower } from "../games/tower";
-import { slide } from "../games/slide";
+import { poker } from "../games/poker";
 import { tsunahiki } from "../games/tsunahiki";
 import { kingyo } from "../games/kingyo";
 import { balance } from "../games/balance";
 import { babanuki } from "../games/babanuki";
 import { stock } from "../games/stock";
 import { silent } from "../games/silent";
-import { hanoi } from "../games/hanoi";
+import { quickshed } from "../games/quickshed";
 import { blackjack } from "../games/blackjack";
 import { chain } from "../games/chain";
 import { gomoku } from "../games/gomoku";
@@ -97,14 +97,14 @@ import { goodbad } from "../games/goodbad";
 import { blocks } from "../games/blocks";
 import { backgammon } from "../games/backgammon";
 import { twister } from "../games/twister";
-import { safe } from "../games/safe";
+import { onecard } from "../games/onecard";
 import { CATEGORIES, type AnyGameModule, type GameCategory } from "./types";
 
 /** ゲーム一覧。新しいゲームはここに1行足すだけで追加できる。 */
 const ALL: AnyGameModule[] = [
   // 定番（日本でよく知られた昔からある遊びを、ふつうの名前とルールのまま。ゲーム選択の一番左。最初に開くのもここ）
   reversi, chess, checkers, hasami, gomoku, gunjin,
-  boxes, connect, yacht, slide, climb, cheat, sevens, rummy, tricks, gofish, babanuki, pageone, blackjack, chinchiro, hanoi, hitblow, hoi, yubisuma, daruma, fukuwarai,
+  boxes, connect, yacht, poker, climb, cheat, sevens, rummy, tricks, gofish, babanuki, pageone, blackjack, chinchiro, quickshed, hitblow, hoi, yubisuma, daruma, fukuwarai,
   // 世界の遊び（海外で昔から遊ばれている遊びを、ふつうの名前とルールのまま）
   mill, jungle, hex, wolf, nim, mancala,
   usodice, sumcapture, cardgolf, dominoes, ludo,
@@ -124,7 +124,7 @@ const ALL: AnyGameModule[] = [
   fakeartist, wordwolf,
   dicegrid, cakecut, thief, shiritori,
   // スマホならではの操作（傾ける・何本もの指）
-  juice, goodbad, blocks, backgammon, twister, safe,
+  juice, goodbad, blocks, backgammon, twister, onecard,
 ];
 
 /**

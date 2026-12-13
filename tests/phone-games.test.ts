@@ -2,7 +2,6 @@
 import { expect, test } from "vitest";
 import { CUP_SHAPES, cupOf, FULL_ML, pourOf, rules as juice, stepFlow } from "../src/games/juice/rules";
 import { heightOf, SHAPES } from "../src/games/juice/shapes";
-import { cluesOf, DIAL, DIGITS, numberAt } from "../src/games/safe/rules";
 import { FIELD as TW_FIELD, GAP, RADIUS, SPOTS, spotsOf } from "../src/games/twister/rules";
 
 const seeds = Array.from({ length: 200 }, (_, i) => i * 7919 + 1);
@@ -55,25 +54,6 @@ test("指からまり：丸は重ならず、遊ぶところからはみ出さ�
   expect(GAP).toBeGreaterThan(2 * RADIUS);
 });
 
-test("金庫破り：計算の答えは 1〜39 で、書いてある計算と合う。となりは違う数", () => {
-  const calc = (s: string) => Function(`return ${s.replace(/＋/g, "+").replace(/－/g, "-").replace(/×/g, "*")}`)() as number;
-  for (const seed of seeds) {
-    for (const round of [0, 1]) {
-      const clues = cluesOf(seed, round);
-      expect(clues).toHaveLength(DIGITS);
-      clues.forEach((c, i) => {
-        expect(calc(c.text)).toBe(c.answer);
-        expect(c.answer).toBeGreaterThanOrEqual(1);
-        expect(c.answer).toBeLessThan(DIAL);
-        if (i > 0) expect(c.answer).not.toBe(clues[i - 1].answer);
-      });
-    }
-  }
-  expect(numberAt(0)).toBe(0);
-  expect(numberAt(-9)).toBe(1);
-  expect(numberAt(9)).toBe(DIAL - 1);
-  expect(numberAt(-360 - 18)).toBe(2);
-});
 
 
 test("ジュースつぎ：どの形のコップも、量がふえると水面が上がり、ふちまでで高さ1", () => {
