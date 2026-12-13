@@ -2,9 +2,6 @@
 import { expect, test } from "vitest";
 import { CUP_SHAPES, cupOf, FULL_ML, pourOf, rules as juice, stepFlow } from "../src/games/juice/rules";
 import { heightOf, SHAPES } from "../src/games/juice/shapes";
-import { FIELD as TW_FIELD, GAP, RADIUS, SPOTS, spotsOf } from "../src/games/twister/rules";
-
-const seeds = Array.from({ length: 200 }, (_, i) => i * 7919 + 1);
 
 test("ジュースつぎ：コップはふちを超えても少し耐える。あふれさせたら負けで、あふれさせずに一番多く入れた人の勝ち", () => {
   for (let seed = 1; seed < 40; seed++) {
@@ -37,24 +34,6 @@ test("ジュースつぎ：「おしまい」のあとも流れは少し続き�
   expect(f).toBe(0);
   expect(poured).toBeGreaterThan(0.05);
 });
-
-test("指からまり：丸は重ならず、遊ぶところからはみ出さない", () => {
-  for (const seed of seeds) {
-    const spots = spotsOf(seed);
-    expect(spots).toHaveLength(SPOTS);
-    expect(spots).toEqual(spotsOf(seed));
-    spots.forEach((p, i) => {
-      expect(p.x - RADIUS).toBeGreaterThanOrEqual(0);
-      expect(p.x + RADIUS).toBeLessThanOrEqual(TW_FIELD.w);
-      expect(p.y - RADIUS).toBeGreaterThanOrEqual(0);
-      expect(p.y + RADIUS).toBeLessThanOrEqual(TW_FIELD.h);
-      for (const q of spots.slice(i + 1)) expect(Math.hypot(p.x - q.x, p.y - q.y)).toBeGreaterThanOrEqual(2 * RADIUS + 4);
-    });
-  }
-  expect(GAP).toBeGreaterThan(2 * RADIUS);
-});
-
-
 
 test("ジュースつぎ：どの形のコップも、量がふえると水面が上がり、ふちまでで高さ1", () => {
   for (let shape = 0; shape < CUP_SHAPES; shape++) {

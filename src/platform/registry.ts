@@ -96,7 +96,7 @@ import { juice } from "../games/juice";
 import { goodbad } from "../games/goodbad";
 import { blocks } from "../games/blocks";
 import { backgammon } from "../games/backgammon";
-import { twister } from "../games/twister";
+import { koikoi } from "../games/koikoi";
 import { onecard } from "../games/onecard";
 import { CATEGORIES, type AnyGameModule, type GameCategory } from "./types";
 
@@ -124,7 +124,7 @@ const ALL: AnyGameModule[] = [
   fakeartist, wordwolf,
   dicegrid, cakecut, thief, shiritori,
   // スマホならではの操作（傾ける・何本もの指）
-  juice, goodbad, blocks, backgammon, twister, onecard,
+  juice, goodbad, blocks, backgammon, koikoi, onecard,
 ];
 
 /**

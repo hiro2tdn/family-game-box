@@ -168,3 +168,15 @@ Spec for 2-player games. Dog & Cat Shogi, Gobble Tic-Tac-Toe, Ultimate Tic-Tac-T
 - Screen: one SVG board that faces you (your home is bottom right), the bar in the middle, your borne-off checkers at the right edge. Tap a point (or the bar) with a checker that can move, then a highlighted point or the goal. The rolled dice are shown below, used ones faded
 - Action `{ type: "move", from, die }` (`from = 24` is the bar). Data: `points` (+ seat 0, − seat 1), `bar`, `off`, `dice`, `turnNo`
 - CPU: tries every move sequence for the roll and scores the result by pip count, opponent checkers on the bar, made points and exposed single checkers; more random when weaker
+
+<a id="koikoi"></a>
+## Koi-Koi (`koikoi`, 花札こいこい, "Classic")
+
+- Hanafuda, 48 cards (12 months × 4: lights, animals "タネ", ribbons, plain "カス"). Each round deals 8 to each hand and 8 face up to the field; the rest is the draw pile. The dealer starts and the dealer alternates each round. 4 rounds; the higher total wins
+- On your turn play a hand card: if a field card has the same month, take both (if two match, you choose which; if three match, take all four); otherwise it stays on the field. Then the top draw card is turned and handled the same way (with two matches the more valuable card is taken)
+- Combinations (役): 五光 10, 四光 8, 雨四光 7, 三光 5 (without the rain man), 花見で一杯 5, 月見で一杯 5, 猪鹿蝶 5, 赤短 5, 青短 5, タネ 5 cards 1 / 短冊 5 cards 1 / カス 10 cards 1 (+1 per extra card)
+- When your points rise (a new or bigger combination), choose "あがり" (stop: score your points, the round ends) or "こいこい" (go on; you are asked again only when your points rise further). Stopping after the opponent called koi-koi doubles the points. If both hands run out with no stop, the round scores 0. Calling koi-koi with an empty hand counts as stopping
+- Between rounds both players press "次へ" (shared `ready`, like `onecard`)
+- Cards are original SVG (`art.tsx`): month number top left, a simple plant for each month, and a mark for the kind (a "光" disc, a ribbon in red/red with writing/blue, a tag plate "タネ" or 盃・猪・鹿・蝶)
+- Screen: the opponent's taken cards as counts and current combinations, the last move (played and turned card as small cards), the field (fixed 2-row area, scrolls if it ever overflows), your taken cards, your hand (8 fixed slots). Picking a hand card highlights its matches on the field; with two matches tap the one to take, otherwise "出す". Two fixed button slots ("出す" / "あがり"・"こいこい" / "次へ")
+- CPU: picks the play that raises its points most, then the most valuable capture; deciding, it calls koi-koi only with few points, several cards left and a weak opponent (the weak CPU often plays a random card and decides at random)
