@@ -35,7 +35,7 @@ export default defineConfig({
   },
   webServer: {
     command: `npx wrangler dev --port ${PORT} --ip 127.0.0.1`,
-    url: `http://127.0.0.1:${PORT}/api/ice`,
+    url: `http://127.0.0.1:${PORT}/`,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
   },

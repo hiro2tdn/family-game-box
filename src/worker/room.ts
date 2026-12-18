@@ -1,8 +1,8 @@
 /**
  * 1つの部屋 = 1つの Durable Object。
- * 役割は「誰が入っているかを覚える」「みんなの WebSocket をつなぎ、WebRTC の接続情報を宛先の人へ中継する」
- * 「通信の中継役（hub）を決める」だけ。
- * 遊ぶゲームや席、ゲームのデータ（操作）はここを通らず、ブラウザ同士が直接やりとりする。
+ * 役割は「誰が入っているかを覚える」「みんなの WebSocket をつなぎ、ゲームのメッセージを宛先の人へ中継する」
+ * 「やりとりの中継役（hub）を決める」だけ。
+ * メッセージの中身は読まない（遊ぶゲームや席、操作の正しさは、ブラウザの中継役が受け持つ）。
  *
  * 部屋の人はみんな同じことができる（部屋を作った人も、あとから入った人も同じ）。入れるのは4人まで。
  * 誰が部屋を出ても部屋は閉じない。誰もつながっていない状態が続いた部屋は開放し（部屋コードを空ける）、
@@ -11,6 +11,7 @@
 import {
   cleanName,
   MAX_MEMBERS,
+  RELAY_MAX,
   type ClientToRoom,
   type JoinErrorReason,
   type MemberId,
@@ -24,10 +25,10 @@ const HANDOFF_MS = 15_000;
 /** 部屋がいっぱいのとき、これだけ前から戻ってこない人の枠は、新しく来た人に譲る */
 const RECLAIM_MS = 60_000;
 /**
- * ブラウザは20秒ごとに "ping" を送る。これだけ届いていない接続は、開いたままでも、もういないものとみなす
+ * ブラウザは6秒ごとに "ping" を送る（link.ts の ROOM_PING_MS）。これだけ届いていない接続は、開いたままでも、もういないものとみなす
  * （アプリを裏に回したスマホなどは、接続が切れないまま止まっていることがある）
  */
-const STALE_MS = 70_000;
+const STALE_MS = 20_000;
 
 interface StoredRoom {
   code: string;
@@ -208,16 +209,25 @@ export class Room {
 
   async webSocketMessage(ws: WebSocket, message: string | ArrayBuffer): Promise<void> {
     const member = this.memberOf(ws);
-    if (member === null || typeof message !== "string") return;
+    if (member === null || typeof message !== "string" || message.length > RELAY_MAX) return;
     let msg: ClientToRoom;
     try {
       msg = JSON.parse(message) as ClientToRoom;
     } catch {
       return;
     }
-    if (msg.type === "signal") {
-      const to = this.othersOf(member).find((o) => o.member === msg.to);
-      if (to) this.send(to.ws, { type: "signal", from: member, data: msg.data });
+    if (msg.type === "relay") {
+      // ゲームのメッセージ：宛先の人にだけ、中身を読まずに届ける（部屋の保存データは読まない）
+      if (!Array.isArray(msg.to)) return;
+      const out = JSON.stringify({ type: "relay", from: member, data: msg.data } satisfies RoomToClient);
+      for (const o of this.othersOf(member)) {
+        if (!msg.to.includes(o.member)) continue;
+        try {
+          o.ws.send(out);
+        } catch {
+          /* 相手が閉じていれば送れなくてよい */
+        }
+      }
     } else if (msg.type === "leave") {
       // 「部屋を出る」：その人の枠を空けて、他の人に知らせる（中継役なら、残っている人に引き継ぐ）
       const room = await this.load();
