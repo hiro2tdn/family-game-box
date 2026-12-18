@@ -21,6 +21,8 @@ Follow every step; background in `docs/spec/module.md` 2.1.1–2.1.2 and `docs/d
 
 - `export const rules = { ...partyRules() /* or ...duoRules() */, category, ... }`. No React or CSS imports.
 - Deterministic: all randomness from the seed (`src/platform/random.ts`). Actions never mutate the old state.
+- The state is sent to phones as JSON: plain objects, arrays, strings, finite numbers, booleans and `null` only (no `undefined`; use `null` for "not yet").
+- Anything a player must not know (others' hands, the deck order, the seed, a hidden answer): add `view(state, seat)` that hides it, in the same shape. The server sends each phone only its view during play (`docs/spec/module.md`). The board must draw from the view.
 - `cpuAction(state, player, seed, level)`: duo games use `levelSearch` (3 strengths); party games need one too (used by tests and the e2e build).
 - Use the kit (`src/platform/kit/`) instead of writing your own turn order, grid, cards or ranking (`rankResult`).
 - Only 2-player games get a CPU opponent in play (strength 0 weak / 1 normal / 2 strong, chosen in game select). Other games' `cpuAction` is used only by tests and the `vite build --mode e2e` build (one browser fills seats with CPUs).

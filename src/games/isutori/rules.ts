@@ -17,8 +17,8 @@ export interface IsutoriState extends PartyBase {
   round: number;
   /** アウトになった回（まだなら -1） */
   outAt: number[];
-  /** 今の回の席ごとの選んだ椅子（まだなら undefined、押さなかったら null） */
-  picks: ({ chair: number | null; ms: number } | undefined)[];
+  /** 今の回の席ごとの選んだ椅子（まだなら null、押さなかったら chair が null。状態は JSON で送るので undefined は使わない） */
+  picks: ({ chair: number | null; ms: number } | null)[];
   last: { round: number; chairs: number; sat: (number | null)[]; outs: number[] } | null;
 }
 export type IsutoriAction = { type: "sit"; chair: number | null; ms: number };
@@ -44,18 +44,18 @@ export const rules = defineRules<IsutoriState, IsutoriAction, Record<string, nev
   defaultOptions: {},
   createInitialState: (_o, seed, players, names) => {
     const base = partyBase(players, names, MIN_PLAYERS, 4);
-    return { ...base, seed, round: 0, outAt: Array(base.players).fill(-1), picks: Array(base.players).fill(undefined), last: null };
+    return { ...base, seed, round: 0, outAt: Array(base.players).fill(-1), picks: Array(base.players).fill(null), last: null };
   },
   applyAction: (s, a, player) => {
     if (isOver(s)) return { ok: false, reason: "ゲームはもう終わっています" };
     if (s.outAt[player] >= 0) return { ok: false, reason: "もうアウトです" };
-    if (s.picks[player] !== undefined) return { ok: false, reason: "この回はもう押しました" };
+    if (s.picks[player] !== null) return { ok: false, reason: "この回はもう押しました" };
     const chairs = chairsOf(s);
     if (a?.type !== "sit" || typeof a.ms !== "number" || !Number.isFinite(a.ms)) return { ok: false, reason: "その操作はできません" };
     if (a.chair !== null && !(Number.isInteger(a.chair) && a.chair >= 0 && a.chair < chairs)) return { ok: false, reason: "その椅子はありません" };
     const pick = { chair: a.chair, ms: Math.round(Math.max(0, Math.min(SIT_MS, a.ms))) };
     const picks = s.picks.map((v, p) => (p === player ? pick : v));
-    if (aliveOf(s).some((p) => picks[p] === undefined)) return { ok: true, state: { ...s, picks } };
+    if (aliveOf(s).some((p) => picks[p] === null)) return { ok: true, state: { ...s, picks } };
     // みんな押した：早い順に座る（同じ時間はシードで）
     const tie = seededRandom(mixSeed(s.seed, 700 + s.round));
     const keys = picks.map(() => tie());
@@ -73,13 +73,13 @@ export const rules = defineRules<IsutoriState, IsutoriAction, Record<string, nev
         ...s,
         round: s.round + 1,
         outAt: s.outAt.map((o, p) => (outs.includes(p) ? s.round : o)),
-        picks: Array(s.players).fill(undefined),
+        picks: Array(s.players).fill(null),
         last: { round: s.round, chairs, sat, outs: outs.sort((x, y) => x - y) },
       },
     };
   },
   getTurn: () => -1,
-  getActors: (s) => (isOver(s) ? [] : aliveOf(s).filter((p) => s.picks[p] === undefined)),
+  getActors: (s) => (isOver(s) ? [] : aliveOf(s).filter((p) => s.picks[p] === null)),
   // 残った順：アウトになった回が遅いほど上。最後まで残った人が一番
   getResult: (s) =>
     isOver(s)

@@ -12,7 +12,7 @@ const R = 34;
 export function Board({ state: s, myPlayer, onAction, onResign, disabled, playerLabels }: BoardProps<IsutoriState, IsutoriAction>) {
   const over = isOver(s);
   const me = disabled ? null : myPlayer;
-  const fresh = s.round === 0 && s.picks.every((v) => v === undefined);
+  const fresh = s.round === 0 && s.picks.every((v) => v === null);
   const [go, setGo] = useState(!fresh);
   const count = useCountdown("start", fresh && !go && me !== null, () => setGo(true));
   const ready = go || !fresh;
@@ -32,9 +32,9 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
     };
   }, [s.round, over, ready]); // eslint-disable-line react-hooks/exhaustive-deps
   const now = phase.round === s.round ? phase.kind : "reveal";
-  const mine = me !== null ? s.picks[me] : undefined;
+  const mine = me !== null ? s.picks[me] : null;
   const meAlive = me !== null && s.outAt[me] < 0;
-  const canSit = !over && now === "stop" && meAlive && mine === undefined;
+  const canSit = !over && now === "stop" && meAlive && mine === null;
 
   const sent = useRef(-1);
   const send = (chair: number | null, ms: number) => {
@@ -78,7 +78,7 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
   if (over) line = alive.length === 1 ? `${playerLabels[alive[0]]}の勝ち！` : "おしまい！";
   else if (revealing && s.last) line = s.last.outs.length ? `アウト：${s.last.outs.map((p) => playerLabels[p]).join("・")}` : "みんな座れた！";
   else if (now === "music") line = "♪ 音楽が流れています…";
-  else if (now === "stop") line = meAlive ? (mine === undefined ? "止まった！ 椅子をタップ！" : "座った！ みんなを待っています") : "止まった！";
+  else if (now === "stop") line = meAlive ? (mine === null ? "止まった！ 椅子をタップ！" : "座った！ みんなを待っています") : "止まった！";
   else line = " ";
   if (!over && !revealing && me !== null && !meAlive) line += "（見ています）";
 
@@ -88,7 +88,7 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
       labels={playerLabels}
       myPlayer={myPlayer}
       turn={-1}
-      actors={over ? [] : alive.filter((p) => s.picks[p] === undefined)}
+      actors={over ? [] : alive.filter((p) => s.picks[p] === null)}
       notes={s.outAt.map((o) => (o >= 0 ? "アウト" : undefined))}
       hint={canSit ? "空いている椅子をタップ！" : now === "music" ? "音楽が止まるのを待っています" : "次を待っています"}
       countdown={{ count, note: "音楽が止まったら椅子に座る" }}

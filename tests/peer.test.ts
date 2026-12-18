@@ -1,15 +1,15 @@
 /**
- * スマホが部屋のサーバーから受け取るメッセージの扱い（src/platform/online/peer.ts）のうち、
- * みんなが同時にこっそり選ぶゲームの「選んだ席」（held）と「まとめて配る」（entries）
+ * スマホが部屋のサーバーから受け取るメッセージの扱い（src/platform/online/peer.ts）。
+ * 届いた見え方に合わせること、CPU の操作は間を置いて出すこと、「選んだ席」（held）と、だめだった操作の理由（reject）
  */
-import { describe, expect, test } from "vitest";
-import { createServerHandler, type ServerHandlerDeps } from "../src/platform/online/peer";
-import type { ClientMessage, Match, ServerMessage } from "../src/platform/online/sync";
-import { makeSession, type LogEntry } from "../src/platform/session";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { CPU_DELAY_MS, createServerHandler, type ServerHandlerDeps } from "../src/platform/online/peer";
+import type { ClientMessage, MatchView, ServerMessage } from "../src/platform/online/sync";
 
-function setup(match: Match) {
+function setup(match: MatchView | null) {
   const sent: ClientMessage[] = [];
-  const matchRef = { current: match as Match | null };
+  const toasts: string[] = [];
+  const matchRef = { current: match };
   const noop = () => {};
   const deps: ServerHandlerDeps = {
     linkRef: { current: { send: (m: ClientMessage) => sent.push(m) } as never },
@@ -26,50 +26,101 @@ function setup(match: Match) {
     },
     setReady: noop,
     setVotes: noop,
-    toast: noop,
+    toast: (t) => toasts.push(t),
     addStamp: noop,
     addVote: noop,
   };
-  const handle = createServerHandler(deps);
-  return { sent, matchRef, handle: (m: ServerMessage) => handle(m) };
+  const h = createServerHandler(deps);
+  return { sent, toasts, matchRef, handle: (m: ServerMessage) => h.onMessage(m), dispose: h.dispose };
 }
 
-const pick = (player: number, value: string): LogEntry => ({ kind: "action", player, action: { type: "pick", value } });
+const view = (step: number, extra: Partial<MatchView> = {}): MatchView => ({
+  id: 42,
+  gameId: "reversi",
+  options: {},
+  players: 2,
+  seats: [0],
+  step,
+  state: { step },
+  result: null,
+  ...extra,
+});
 
-describe("こっそり選ぶゲームのメッセージ", () => {
-  const seed = 42;
-  const base = (): Match => ({ session: makeSession("trust", {}, seed, 3), seats: [0, 1, 2] });
+beforeEach(() => {
+  vi.useFakeTimers();
+});
+afterEach(() => {
+  vi.useRealTimers();
+});
 
+describe("ゲームが進んだ", () => {
+  test("人の操作はすぐ、CPU の操作は前のものを出してから少し間を置いて出す", () => {
+    const h = setup(view(0));
+    h.handle({ t: "step", match: view(1) });
+    expect(h.matchRef.current!.step).toBe(1);
+    h.handle({ t: "step", match: view(2), cpu: true });
+    h.handle({ t: "step", match: view(3) });
+    expect(h.matchRef.current!.step).toBe(1);
+    vi.advanceTimersByTime(CPU_DELAY_MS - 1);
+    expect(h.matchRef.current!.step).toBe(1);
+    vi.advanceTimersByTime(1);
+    // CPU の操作のあとに届いたものは、順番を守ってすぐ続けて出す
+    expect(h.matchRef.current!.step).toBe(3);
+  });
+
+  test("ゲーム全体が届いたら、待っているものは捨てる", () => {
+    const h = setup(view(0));
+    h.handle({ t: "step", match: view(1), cpu: true });
+    h.handle({ t: "sync", match: view(5) });
+    vi.advanceTimersByTime(CPU_DELAY_MS * 2);
+    expect(h.matchRef.current!.step).toBe(5);
+  });
+
+  test("手元のゲームと違うゲームの続きが届いたら、送り直してもらう", () => {
+    const h = setup(view(0));
+    h.handle({ t: "step", match: view(1, { id: 7 }) });
+    expect(h.sent).toEqual([{ t: "need-sync" }]);
+    expect(h.matchRef.current!.id).toBe(42);
+  });
+
+  test("知らないゲームや、おかしな形のものは使わない", () => {
+    const h = setup(view(0));
+    h.handle({ t: "step", match: view(1, { gameId: "nope" }) });
+    h.handle({ t: "step", match: { ...view(1), step: -1 } });
+    expect(h.matchRef.current!.step).toBe(0);
+  });
+});
+
+describe("こっそり選ぶゲームの「選んだ席」", () => {
   test("選んだ席が届いたら覚え、何もなくなったら消す", () => {
-    const h = setup(base());
-    h.handle({ t: "held", seed, seats: [2, 1] });
+    const h = setup(view(0, { gameId: "trust" }));
+    h.handle({ t: "held", id: 42, seats: [2, 1] });
     expect(h.matchRef.current!.held).toEqual([1, 2]);
-    h.handle({ t: "held", seed, seats: [] });
+    h.handle({ t: "held", id: 42, seats: [] });
     expect(h.matchRef.current!.held).toBeUndefined();
     // 違うゲームのものは使わない
-    h.handle({ t: "held", seed: 7, seats: [1] });
+    h.handle({ t: "held", id: 7, seats: [1] });
     expect(h.matchRef.current!.held).toBeUndefined();
   });
 
-  test("まとめて配られたら、手元の自分の操作を置きかえる", () => {
-    const m = base();
-    const h = setup({ ...m, session: { ...m.session, log: [pick(0, "grab")] }, held: [0, 1] });
-    h.handle({ t: "entries", index: 0, entries: [pick(1, "share"), pick(0, "grab"), pick(2, "share")], seed });
-    expect(h.matchRef.current!.session.log.map((e) => e.player)).toEqual([1, 0, 2]);
+  test("CPU の操作を待っている間に届いたものは、その後に出す", () => {
+    const h = setup(null);
+    h.handle({ t: "sync", match: view(0, { gameId: "trust" }) });
+    h.handle({ t: "step", match: view(1, { gameId: "trust" }), cpu: true });
+    h.handle({ t: "held", id: 42, seats: [1] });
     expect(h.matchRef.current!.held).toBeUndefined();
-    expect(h.sent).toHaveLength(0);
+    // みんなが同時に動くゲームは、間が半分
+    vi.advanceTimersByTime(CPU_DELAY_MS / 2);
+    expect(h.matchRef.current!.step).toBe(1);
+    expect(h.matchRef.current!.held).toEqual([1]);
   });
+});
 
-  test("手元の履歴が足りなければ、送り直してもらう", () => {
-    const h = setup(base());
-    h.handle({ t: "entries", index: 3, entries: [pick(0, "grab")], seed });
-    expect(h.sent).toEqual([{ t: "need-sync" }]);
-  });
-
-  test("ルールに合わない操作がまざっていたら、送り直してもらう", () => {
-    const h = setup(base());
-    h.handle({ t: "entries", index: 0, entries: [pick(0, "grab"), pick(0, "grab")], seed });
-    expect(h.sent).toEqual([{ t: "need-sync" }]);
-    expect(h.matchRef.current!.session.log).toHaveLength(0);
+describe("だめだった操作", () => {
+  test("今のゲームの操作なら、理由を出す", () => {
+    const h = setup(view(0));
+    h.handle({ t: "reject", id: 42, reason: "そこには置けません" });
+    h.handle({ t: "reject", id: 7, reason: "前のゲーム" });
+    expect(h.toasts).toEqual(["そこには置けません"]);
   });
 });

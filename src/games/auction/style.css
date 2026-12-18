@@ -1,6 +1,10 @@
 .au-area { display: grid; gap: 8px; }
 .au-prize { min-height: 0; padding: 6px; gap: 2px; text-align: center; }
 .au-prize .kit-big { color: #fff4b8; font-size: 2rem; }
+/* 持ちこしの行は1行（長くても折り返さない。大きさが変わらないように） */
+.au-prize .kit-sub:last-child { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* 前のラウンドの説明は、打ち消しと持ちこしが重なると2行になるので、はじめから2行分の高さにしておく */
+.rd-auction .rd-last .kit-msg { line-height: 1.4; min-height: 2.8em; }
 .au-prize.is-minus .kit-big { color: #ffb3a8; }
 .au-hands { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; }
 .au-hands li { display: grid; grid-template-columns: 4.2em 1fr; align-items: center; gap: 4px; font-size: 12px; }

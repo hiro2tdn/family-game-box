@@ -7,6 +7,7 @@
  * - おかしな操作は弾くこと。番でない人の操作も弾くこと
  * - 操作で元の状態を書き換えないこと
  * - 操作の記録から同じ状態・結果を作り直せること
+ * - 状態（と、席ごとの見え方 view）が JSON で送っても変わらないこと（部屋のサーバーは JSON でスマホに送る）
  */
 import { readdirSync, existsSync } from "node:fs";
 import { join } from "node:path";
@@ -21,11 +22,38 @@ type R = GameRules<any, any, any>;
 const dir = join(import.meta.dirname, "../src/games");
 const MAX_STEPS = 6000;
 
+/**
+ * JSON で送ると変わってしまう値の場所（なければ null）。undefined（配列の中は null に、オブジェクトの中は消える）、
+ * NaN・Infinity（null になる）、ふつうのオブジェクトでないもの（Map・Set・Date・関数など）
+ */
+function jsonUnsafe(v: unknown, path = "state"): string | null {
+  if (v === null || typeof v === "string" || typeof v === "boolean") return null;
+  if (typeof v === "number") return Number.isFinite(v) ? null : `${path} が ${v}`;
+  if (v === undefined) return `${path} が undefined`;
+  if (Array.isArray(v)) {
+    for (let i = 0; i < v.length; i++) {
+      const bad = jsonUnsafe(v[i], `${path}[${i}]`);
+      if (bad) return bad;
+    }
+    return null;
+  }
+  if (typeof v === "object" && Object.getPrototypeOf(v) === Object.prototype) {
+    for (const [k, x] of Object.entries(v)) {
+      const bad = jsonUnsafe(x, `${path}.${k}`);
+      if (bad) return bad;
+    }
+    return null;
+  }
+  return `${path} が ${typeof v === "object" ? (v as object).constructor?.name : typeof v}`;
+}
+
 function play(g: R, players: number, seed: number, level: CpuLevel = 1, maxSteps = MAX_STEPS) {
   let s = g.createInitialState(g.defaultOptions, seed, players, []);
   const actions: unknown[] = [];
   const log: LogEntry[] = [];
   for (let step = 0; step < maxSteps; step++) {
+    const unsafe = jsonUnsafe(s) ?? (g.view ? Array.from({ length: players }, (_, p) => jsonUnsafe(g.view!(s, p), `view(${p})`)).find((x) => x) : null);
+    if (unsafe) throw new Error(`${g.id}: JSON で送れない値がある（${unsafe}）`);
     const result = g.getResult(s);
     if (result) return { result, state: s, steps: step, actions, log };
     const actors = g.getActors ? g.getActors(s) : [g.getTurn(s)];

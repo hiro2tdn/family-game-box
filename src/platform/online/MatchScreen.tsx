@@ -6,7 +6,6 @@ import type { ReactNode } from "react";
 import type { MemberId } from "../../shared/room-protocol";
 import type { LiveChannel } from "../live";
 import { LiveContext } from "../live";
-import { playerCount, type LogEntry } from "../session";
 import type { AnyGameModule, GameResult } from "../types";
 import { GameGuide } from "../ui/GameGuide";
 import { ResultSlotContext } from "../ui/resultSlot";
@@ -15,13 +14,12 @@ import { MemberStates } from "./GameSelect";
 import type { useResultTiming } from "./hooks";
 import { seatColorStyle } from "./parts";
 import { ResultPanel, ResultTitle } from "./ResultPanel";
-import { cpuSeatsOf, fitsPlayers, type Match } from "./sync";
+import { cpuSeatsOf, fitsPlayers, type MatchView } from "./sync";
 
 export function MatchScreen(p: {
   game: AnyGameModule;
-  match: Match;
-  /** 今のゲームの状態（履歴から作り直したもの） */
-  state: unknown;
+  /** 今のゲーム（自分の見え方。盤には match.state を渡す） */
+  match: MatchView;
   result: GameResult | null;
   /** 自分の席 */
   seat: number;
@@ -47,12 +45,14 @@ export function MatchScreen(p: {
   remainMs: number;
   reconnecting: string | null;
   message: { text: string; info?: boolean } | null;
-  /** 「もう一度」を押した人（seed のゲームのあと） */
-  votes: { seed: number; members: MemberId[] };
+  /** 「もう一度」を押した人（id のゲームのあと） */
+  votes: { id: number; members: MemberId[] };
   /** 自分が「もう一度」を押した */
   onAgain: () => void;
-  /** 自分の操作を履歴に足す */
-  onAppend: (entry: LogEntry) => void;
+  /** 自分の席の操作をサーバーに送る */
+  onAction: (action: unknown) => void;
+  /** 降参をサーバーに送る */
+  onResign: () => void;
   resultTiming: ReturnType<typeof useResultTiming>;
   liveChannel: LiveChannel;
   guideOpen: boolean;
@@ -72,7 +72,7 @@ export function MatchScreen(p: {
 
   /** 再戦：同じゲーム・同じ設定で、今部屋にいる人ともう一度始める。ゲームに参加したみんなが「もう一度」を押したら、部屋のサーバーが始める */
   const canRematch = online && fitsPlayers(game, roster.length);
-  const iWantAgain = votes.seed === match.session.seed && votes.members.includes(me);
+  const iWantAgain = votes.id === match.id && votes.members.includes(me);
   const rematch = () => {
     if (!canRematch || iWantAgain) return;
     p.onAgain();
@@ -80,10 +80,10 @@ export function MatchScreen(p: {
   /** 「もう一度」を待つ人（参加していて、今部屋にいる人） */
   const againPlayers = players.filter((m) => roster.includes(m));
   /** CPU の席。結果の欄では、はじめから「もう一度！」の人として並べる（スタンプは押さない） */
-  const againCpus = cpuSeatsOf(match);
+  const againCpus = cpuSeatsOf(match, match.players);
   const againTotal = againPlayers.length + againCpus.length;
   const againCount =
-    againPlayers.filter((m) => votes.seed === match.session.seed && votes.members.includes(m)).length + againCpus.length;
+    againPlayers.filter((m) => votes.id === match.id && votes.members.includes(m)).length + againCpus.length;
   /** 「もう一度」のボタンの文字。押す前と後の文字を重ねて置き、広い方の幅にそろえる（押してもボタンの大きさが変わらず、周りがずれない） */
   const againLabel = (
     <span className="again-label">
@@ -91,7 +91,7 @@ export function MatchScreen(p: {
       <span className={iWantAgain ? "" : "is-off"}>{`待っています ${againCount}/${againTotal}`}</span>
     </span>
   );
-  const voted = (m: MemberId) => votes.seed === match.session.seed && votes.members.includes(m);
+  const voted = (m: MemberId) => votes.id === match.id && votes.members.includes(m);
   /** ゲームの途中の「やり直す」（同じゲームを最初から。押すと確かめる） */
   const restartButton = (
     <button type="button" className="btn btn-quiet menu-forward menu-again" onClick={p.onAskRestart} disabled={!canRematch}>
@@ -112,7 +112,7 @@ export function MatchScreen(p: {
     result && !ended && resultTiming.ready ? (
       <ResultPanel
         result={result}
-        title={<ResultTitle result={result} seat={seat} labels={boardLabels} twoSeats={playerCount(match.session) === 2} />}
+        title={<ResultTitle result={result} seat={seat} labels={boardLabels} twoSeats={match.players === 2} />}
         open={resultTiming.open}
         onOpen={resultTiming.setOpen}
         again={
@@ -149,14 +149,12 @@ export function MatchScreen(p: {
         <ResultSlotContext.Provider value={{ node: resultPanel, register: resultTiming.registerSlot }}>
         <LiveContext.Provider value={p.liveChannel}>
         <Board
-          key={match.session.seed /* 新しいゲーム（「もう一度」も）では画面を作り直し、ゲームの画面が持つ途中の状態を残さない */}
-          state={p.state}
+          key={match.id /* 新しいゲーム（「もう一度」も）では画面を作り直し、ゲームの画面が持つ途中の状態を残さない */}
+          state={match.state}
           myPlayer={seat}
-          onAction={(action) => {
-            p.onAppend({ kind: "action", player: seat, action });
-          }}
+          onAction={p.onAction}
           onResign={(player) => {
-            if (player === seat) p.onAppend({ kind: "resign", player });
+            if (player === seat) p.onResign();
           }}
           disabled={!!result || !online || ended}
           playerLabels={boardLabels}

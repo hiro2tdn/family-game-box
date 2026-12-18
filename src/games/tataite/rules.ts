@@ -32,8 +32,11 @@ export interface TataiteState extends PartyBase {
   tries: number;
   /** 勝負している2人のジャンケンの手（まだなら null） */
   hands: [number | null, number | null];
-  /** ジャンケンの勝ち負けが決まったあとの、2人の押したボタン（まだなら undefined、押さなかったら null） */
-  acts: [{ act: Act | null; ms: number } | undefined, { act: Act | null; ms: number } | undefined] | null;
+  /**
+   * ジャンケンの勝ち負けが決まったあとの、2人の押したボタン（まだなら null、押さなかったら act が null。
+   * 状態は JSON で送るので undefined は使わない）。ジャンケンの途中は全体が null
+   */
+  acts: [{ act: Act | null; ms: number } | null, { act: Act | null; ms: number } | null] | null;
   points: number[];
   /** 直前のジャンケン（あいこも）と、直前の「たたく・かぶる」の結果（画面で見せる） */
   last: { bout: number; hands: [number, number]; result: "draw" | "hit" | "safe" | "foul" | "none" | null; scorer: number | null } | null;
@@ -77,7 +80,7 @@ export const rules = defineRules<TataiteState, TataiteAction, Record<string, nev
       const hands: [number | null, number | null] = k === 0 ? [a.hand, s.hands[1]] : [s.hands[0], a.hand];
       if (hands[0] === null || hands[1] === null) return { ok: true, state: { ...s, hands } };
       const w = rpsWinner(hands[0], hands[1]);
-      if (w >= 0) return { ok: true, state: { ...s, hands, acts: [undefined, undefined], last: { bout: s.bout, hands: [hands[0], hands[1]], result: null, scorer: null } } };
+      if (w >= 0) return { ok: true, state: { ...s, hands, acts: [null, null], last: { bout: s.bout, hands: [hands[0], hands[1]], result: null, scorer: null } } };
       // あいこ：もう一度（回数を使いきったら引き分け）
       const tries = s.tries + 1;
       const last = { bout: s.bout, hands: [hands[0], hands[1]] as [number, number], result: "draw" as const, scorer: null };
@@ -85,11 +88,11 @@ export const rules = defineRules<TataiteState, TataiteAction, Record<string, nev
       return { ok: true, state: { ...s, tries, hands: [null, null], last } };
     }
     if (a?.type === "act") {
-      if (s.acts === null || s.acts[k] !== undefined) return { ok: false, reason: "今は押せません" };
+      if (s.acts === null || s.acts[k] !== null) return { ok: false, reason: "今は押せません" };
       if (!(a.act === null || a.act === "hit" || a.act === "cover") || typeof a.ms !== "number" || !Number.isFinite(a.ms)) return { ok: false, reason: "その操作はできません" };
       const tap = { act: a.act, ms: Math.round(Math.max(0, Math.min(ACT_MS, a.ms))) };
       const acts: TataiteState["acts"] = k === 0 ? [tap, s.acts[1]] : [s.acts[0], tap];
-      if (acts[0] === undefined || acts[1] === undefined) return { ok: true, state: { ...s, acts } };
+      if (acts[0] === null || acts[1] === null) return { ok: true, state: { ...s, acts } };
       const w = rpsWinner(s.hands[0]!, s.hands[1]!) === 0 ? 0 : 1;
       const win = acts[w]!;
       const lose = acts[w === 0 ? 1 : 0]!;
@@ -113,11 +116,11 @@ export const rules = defineRules<TataiteState, TataiteAction, Record<string, nev
   getTurn: () => -1,
   // ジャンケンの手と「たたく／かぶる」は、2人とも出すまでサーバーが預かる（相手の手を見てから出せない）
   secretChoices: (s) =>
-    !isOver(s) && (s.acts === null ? partlyChosen(s.hands.map((h) => h !== null)) : partlyChosen(s.acts.map((a) => a !== undefined))),
+    !isOver(s) && (s.acts === null ? partlyChosen(s.hands.map((h) => h !== null)) : partlyChosen(s.acts.map((a) => a !== null))),
   getActors: (s) => {
     if (isOver(s)) return [];
     const pair = pairOf(s);
-    return pair.filter((_p, k) => (s.acts === null ? s.hands[k] === null : s.acts[k] === undefined));
+    return pair.filter((_p, k) => (s.acts === null ? s.hands[k] === null : s.acts[k] === null));
   },
   getResult: (s) => (isOver(s) ? rankResult(s.points, (i) => labelOf(s.names, i), "点", "たたいた回数") : null),
   // CPU（テスト用）：手はばらばら。結果が出たら、たいてい正しいほうを押す
