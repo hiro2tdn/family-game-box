@@ -12,8 +12,8 @@ export interface RoundsView<X> {
   extra?(s: RoundsState<X>, myPlayer: number | null, labels: string[]): ReactNode;
   /** 自分の欄に出す案内（任意） */
   hint?(s: RoundsState<X>, myPlayer: number): string;
-  /** 席ごとのメモ（任意） */
-  notes?(s: RoundsState<X>): (string | undefined)[];
+  /** 席ごとのメモ（任意）。picked[席] はその席がもう選んだか（ほかの人の選んだものは、みんなが選ぶまで届かないので、picks ではなくこれを見る） */
+  notes?(s: RoundsState<X>, picked: boolean[]): (string | undefined)[];
 }
 
 /**
@@ -21,14 +21,16 @@ export interface RoundsView<X> {
  * 上に前のラウンドの結果（だれが何を選んで何点か）、真ん中にゲームの状態、下に選ぶボタン
  */
 export function makeRoundsBoard<X>(spec: RoundsSpec<X>, view: RoundsView<X>) {
-  return function RoundsBoard({ state, myPlayer, onAction, disabled, playerLabels, onResign }: BoardProps<RoundsState<X>, RoundsAction>) {
+  return function RoundsBoard({ state, myPlayer, onAction, disabled, playerLabels, onResign, held = [] }: BoardProps<RoundsState<X>, RoundsAction>) {
     const over = roundsOver(spec, state);
-    const actors = over ? [] : state.picks.map((x, i) => (x === null ? i : -1)).filter((i) => i >= 0);
+    // 選んだ席：選んだものが届いている席（自分）と、サーバーが預かっている席（ほかの人。何を選んだかはまだ見えない）
+    const picked = state.picks.map((x, i) => x !== null || held.includes(i));
+    const actors = over ? [] : picked.flatMap((p, i) => (p ? [] : [i]));
     const mine = myPlayer !== null ? state.picks[myPlayer] : null;
     const canPick = !disabled && !over && myPlayer !== null && mine === null;
     const last = state.history[state.history.length - 1];
     const choices = myPlayer !== null && !over ? spec.choices(state, myPlayer) : [];
-    const notes = view.notes?.(state) ?? state.picks.map((x) => (x !== null && !over ? "選んだ" : undefined));
+    const notes = view.notes?.(state, picked) ?? picked.map((p) => (p && !over ? "選んだ" : undefined));
     return (
       <GameFrame
         className={`rounds rd-${spec.id}`}

@@ -161,6 +161,7 @@ export function MatchScreen(p: {
           disabled={!!result || !online || ended}
           playerLabels={boardLabels}
           onBusyChange={resultTiming.setBoardBusy}
+          held={match.held}
         />
         </LiveContext.Provider>
         </ResultSlotContext.Provider>

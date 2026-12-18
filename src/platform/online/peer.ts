@@ -12,6 +12,7 @@ import type { OnlineLink } from "./link";
 import {
   classifyEntry,
   cleanLive,
+  cleanSeats,
   cleanMembers,
   cleanName,
   cleanStamp,
@@ -150,6 +151,40 @@ export function createServerHandler(deps: ServerHandlerDeps) {
         }
         deps.setMatch({ ...cur, session: r.session });
         entrySound(g, r.session, msg.entry);
+        break;
+      }
+      case "held": {
+        // みんなが同時にこっそり選ぶゲーム：選んだ席が変わった（何を選んだかは、みんなが選ぶまで届かない）
+        if (!cur || msg.seed !== cur.session.seed) return;
+        const seats = cleanSeats(msg.seats);
+        const { held: _old, ...rest } = cur;
+        deps.setMatch(seats.length ? { ...rest, held: seats } : rest);
+        break;
+      }
+      case "entries": {
+        // 預かっていた操作がそろった：index から後ろ（手元にある自分の選んだ操作）を、届いたもので置きかえる
+        if (!cur || msg.seed !== cur.session.seed || !Array.isArray(msg.entries) || typeof msg.index !== "number") {
+          link.send({ t: "need-sync" });
+          return;
+        }
+        const g = findGame(cur.session.gameId)!;
+        if (msg.index < 0 || msg.index > cur.session.log.length) {
+          link.send({ t: "need-sync" });
+          return;
+        }
+        let session: Session = { ...cur.session, log: cur.session.log.slice(0, msg.index) };
+        for (const entry of msg.entries) {
+          const r = tryAppend(g, session, entry);
+          if (!r.ok) {
+            link.send({ t: "need-sync" });
+            return;
+          }
+          session = r.session;
+        }
+        const { held: _old, ...rest } = cur;
+        deps.setMatch({ ...rest, session });
+        const last = msg.entries[msg.entries.length - 1];
+        if (last) entrySound(g, session, last);
         break;
       }
     }

@@ -43,6 +43,11 @@ export interface Match {
   session: Session;
   seats: number[];
   colors?: number[];
+  /**
+   * もう選んだけれど、部屋のサーバーが預かっていて、何を選んだかはまだ配っていない席（みんなが同時にこっそり選ぶゲーム。
+   * GameModule の secretChoices）。サーバーが人ごとに送るときだけ付く。その人が自分で選んだ操作は session.log の最後に入っている
+   */
+  held?: number[];
 }
 
 /** 「もう一度」を押した人（seed のゲームのあと） */
@@ -109,6 +114,15 @@ export type ServerMessage =
   | { t: "start"; match: Match; restartOf?: number; by?: MemberId }
   /** 履歴の index 番目に entry が足された */
   | { t: "entry"; index: number; entry: LogEntry; seed: number }
+  /**
+   * みんなが同時にこっそり選ぶゲームで、預かっている操作のある席（seats）が変わった。何を選んだかは送らない
+   */
+  | { t: "held"; seed: number; seats: number[] }
+  /**
+   * 預かっていた操作がそろったので、まとめて配る：履歴の index 番目から entries が足された
+   * （手元で index より後ろにある自分の操作は、ここに入っているもので置きかえる）
+   */
+  | { t: "entries"; index: number; entries: LogEntry[]; seed: number }
   /** 今のゲーム全体（食い違ったとき） */
   | { t: "sync"; match: Match }
   /** ゲーム選択に戻った。by はゲームの途中でやめた人 */
@@ -116,6 +130,12 @@ export type ServerMessage =
   | { t: "stamp"; by: MemberId; stamp: number }
   | { t: "again"; by: MemberId; seed: number }
   | { t: "live"; by: MemberId; seed: number; data: unknown };
+
+/** 席の番号の一覧を確かめる（重ならないように、小さい順。おかしな値は捨てる） */
+export function cleanSeats(v: unknown): number[] {
+  if (!Array.isArray(v)) return [];
+  return [...new Set(v.filter((x): x is number => typeof x === "number" && Number.isInteger(x) && x >= 0 && x < 16))].sort((a, b) => a - b);
+}
 
 /**
  * 受け取った entry をどう扱うか。
@@ -255,9 +275,12 @@ export function normalizeMatch(m: unknown): Match | null {
   }
   if (Array.isArray(x.seats) && x.seats.every((s) => typeof s === "number")) {
     const colors = x.colors;
-    return Array.isArray(colors) && colors.every(isColor)
+    const match: Match = Array.isArray(colors) && colors.every(isColor)
       ? { session: x.session, seats: x.seats, colors }
       : { session: x.session, seats: x.seats };
+    const held = cleanSeats(x.held);
+    if (held.length) match.held = held;
+    return match;
   }
   if (x.hostSeat === 0 || x.hostSeat === 1) return { session: x.session, seats: [x.hostSeat, 1 - x.hostSeat] };
   return null;

@@ -8,7 +8,7 @@ import "./style.css";
 /** 「ポン！」のあと押せるようになるまで（ms） */
 const PON_MS = 350;
 
-export function Board({ state: s, myPlayer, onAction, onResign, disabled, playerLabels }: BoardProps<TataiteState, TataiteAction>) {
+export function Board({ state: s, myPlayer, onAction, onResign, disabled, playerLabels, held = [] }: BoardProps<TataiteState, TataiteAction>) {
   const over = isOver(s);
   const me = disabled ? null : myPlayer;
   const fresh = s.bout === 0 && s.tries === 0 && s.last === null && s.hands.every((h) => h === null);
@@ -93,7 +93,7 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
               <svg viewBox="0 0 100 100" aria-label={playerLabels[p]}>
                 <Fighter act={a ?? null} flip={j === 1} />
               </svg>
-              <span className="tt-hand">{h !== null && h !== undefined ? HANDS[h] : s.hands[j] !== null && s.acts === null ? "出した" : " "}</span>
+              <span className="tt-hand">{h !== null && h !== undefined ? HANDS[h] : (s.hands[j] !== null || held.includes(pair[j])) && s.acts === null ? "出した" : " "}</span>
               <span className="tt-name">{playerLabels[p]}</span>
             </div>
           );

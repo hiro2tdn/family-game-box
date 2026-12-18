@@ -5,12 +5,22 @@ import { useCardPicks } from "../../platform/ui/useCardPicks";
 import { CardRow, PlayingCard } from "../../platform/ui/PlayingCard";
 import { actorsOf, canLayoff, HAND, isMeld, type RummyAction, type RummyState } from "./rules";
 
-/** 組の見た目（同じマークの続きならマークを1つ、同じ数なら数だけ） */
+/**
+ * 組の見た目（短く。ボタンの幅は決まっているので、付け足しても長くならないようにする）：
+ * 同じマークの続きはマークと両はし（例：♣6〜9）、同じ数は数と枚数（例：7×3。1枚なら 7）
+ */
 function meldText(m: number[]) {
   const cs = m.map((id) => cardOf(id));
-  const oneSuit = cs.every((c) => c.suit === cs[0].suit) && cs.some((c) => c.rank !== cs[0].rank);
-  return oneSuit ? `${SUITS[cs[0].suit].mark}${cs.map((c) => c.rank).join("・")}` : cs.map((c) => c.rank).join("・");
+  const ranks = cs.map((c) => c.rank);
+  if (ranks.every((r) => r === ranks[0])) return cs.length > 1 ? `${ranks[0]}×${cs.length}` : `${ranks[0]}`;
+  // 12・13・1 のように、1 が 13 のあとに続くこともある
+  const order = ranks.map((r) => (r === 1 && ranks.includes(13) ? 14 : r));
+  const hi = Math.max(...order);
+  return `${SUITS[cs[0].suit].mark}${Math.min(...order)}〜${hi === 14 ? 1 : hi}`;
 }
+
+/** 組のボタンの幅（一番長い「♣10〜13」が入る幅） */
+const MELD_W = 60;
 
 export function Board(props: BoardProps<RummyState, RummyAction>) {
   const s = props.state;
@@ -71,6 +81,8 @@ export function Board(props: BoardProps<RummyState, RummyAction>) {
                     }}
                     style={{
                       flex: "none",
+                      width: MELD_W,
+                      textAlign: "center",
                       background: "#fff",
                       color: "var(--ink)",
                       border: ok ? "2px solid #f1c40f" : "2px solid transparent",

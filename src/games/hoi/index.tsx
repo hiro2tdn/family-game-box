@@ -6,7 +6,7 @@ export const hoi = roundsGame(rules, {
   label: (p) => `${DIR_ARROWS[p as Dir]} ${DIR_NAMES[p as Dir]}`,
   columns: 2,
   hint: (s, me) => (pointerOf(s.round, s.players) === me ? "指す向きを選んでね" : "向く方を選んでね"),
-  notes: (s) => s.picks.map((x, i) => `${i === pointerOf(s.round, s.players) && s.round < s.rounds ? "指す人" : "向く人"}${x !== null && s.round < s.rounds ? "・選んだ" : ""}`),
+  notes: (s, picked) => s.picks.map((_x, i) => `${i === pointerOf(s.round, s.players) && s.round < s.rounds ? "指す人" : "向く人"}${picked[i] && s.round < s.rounds ? "・選んだ" : ""}`),
   extra: (s, me, labels) => {
     const p = pointerOf(s.round, s.players);
     const over = s.round >= s.rounds;

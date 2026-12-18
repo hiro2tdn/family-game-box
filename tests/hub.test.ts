@@ -207,3 +207,151 @@ describe("部屋に入る・出る", () => {
     expect((sent[0] as Extract<ServerMessage, { t: "state" }>).match?.session.seed).toBe(h.match.session.seed);
   });
 });
+
+describe("みんなが同時にこっそり選ぶゲーム", () => {
+  /** 3人で「なかよし？ひとりじめ？」を始める */
+  async function startTrust() {
+    const h = setup([0, 1, 2]);
+    for (const m of [0, 1, 2]) await h.hub.join(m);
+    const lobby = { gameId: "trust", options: {}, hostSeat: "random" as const };
+    await h.send(0, { t: "lobby", lobby });
+    for (const m of [0, 1, 2]) await h.send(m, { t: "ready", key: lobbyKey(lobby) });
+    const match = (h.got(0, "start")[0] as Extract<ServerMessage, { t: "start" }>).match;
+    h.clear();
+    const seed = match.session.seed;
+    const pick = (m: number, value: string, index = 0) =>
+      h.send(m, { t: "entry", index, entry: { kind: "action", player: match.seats[m], action: { type: "pick", value } }, seed });
+    return { ...h, match, seed, pick };
+  }
+
+  test("選んだものは、みんなが選ぶまで配らず、選んだ席だけを知らせる", async () => {
+    const h = await startTrust();
+    await h.pick(0, "grab");
+    for (const m of [0, 1, 2]) expect(h.got(m, "entry")).toHaveLength(0);
+    expect(h.got(1, "held")).toEqual([{ t: "held", seed: h.seed, seats: [h.match.seats[0]] }]);
+    expect(JSON.stringify(h.got(1))).not.toContain("grab");
+    expect(h.stored()!.match!.session.log).toHaveLength(0);
+
+    await h.pick(1, "share");
+    expect((h.got(2, "held").at(-1) as Extract<ServerMessage, { t: "held" }>).seats).toEqual([h.match.seats[0], h.match.seats[1]].sort());
+    expect(JSON.stringify(h.got(2))).not.toContain("share");
+
+    // 最後の人が選んだら、届いた順にまとめて、みんなに配る
+    await h.pick(2, "share");
+    for (const m of [0, 1, 2]) {
+      const e = h.got(m, "entries");
+      expect(e).toHaveLength(1);
+      const msg = e[0] as Extract<ServerMessage, { t: "entries" }>;
+      expect(msg.index).toBe(0);
+      expect(msg.entries.map((x) => x.player)).toEqual([0, 1, 2].map((m) => h.match.seats[m]));
+    }
+    const saved = h.stored()!;
+    expect(saved.match!.session.log).toHaveLength(3);
+    expect(saved.held.entries).toHaveLength(0);
+    const st = replay(findRules("trust")!, saved.match!.session).state as { round: number };
+    expect(st.round).toBe(1);
+  });
+
+  test("送り直してもらうと、自分の選んだものだけが入ったゲームが届く", async () => {
+    const h = await startTrust();
+    await h.pick(0, "grab");
+    await h.send(0, { t: "need-sync" });
+    await h.send(1, { t: "need-sync" });
+    const mine = (h.got(0, "sync")[0] as Extract<ServerMessage, { t: "sync" }>).match;
+    const other = (h.got(1, "sync")[0] as Extract<ServerMessage, { t: "sync" }>).match;
+    expect(mine.session.log).toHaveLength(1);
+    expect(mine.held).toEqual([h.match.seats[0]]);
+    expect(other.session.log).toHaveLength(0);
+    expect(other.held).toEqual([h.match.seats[0]]);
+    expect(JSON.stringify(other)).not.toContain("grab");
+  });
+
+  test("同じ操作を送り直しても1つだけ。もう選んだ人は選び直せない", async () => {
+    const h = await startTrust();
+    await h.pick(0, "grab");
+    await h.pick(0, "grab");
+    expect(h.got(1, "held")).toHaveLength(1);
+    await h.pick(0, "share", 1);
+    expect(h.got(0, "sync")).toHaveLength(1);
+    expect(h.stored()!.held.entries).toHaveLength(1);
+  });
+
+  test("選んでいる途中で降参したら、預かったものは配らずに捨てる", async () => {
+    const h = await startTrust();
+    await h.pick(0, "grab");
+    await h.send(1, { t: "entry", index: 0, entry: { kind: "resign", player: h.match.seats[1] }, seed: h.seed });
+    for (const m of [0, 1, 2]) {
+      const sync = h.got(m, "sync")[0] as Extract<ServerMessage, { t: "sync" }>;
+      expect(sync.match.session.log).toEqual([{ kind: "resign", player: h.match.seats[1] }]);
+      expect(sync.match.held).toBeUndefined();
+    }
+    expect(h.stored()!.held.entries).toHaveLength(0);
+  });
+
+  test("サーバーが入れかわっても、預かったものは残る", async () => {
+    const h = await startTrust();
+    await h.pick(0, "grab");
+    const saved = h.stored()!;
+    const sent: ServerMessage[] = [];
+    const hub2 = new GameHub({
+      online: () => [0, 1, 2],
+      send: (_to, msg) => sent.push(msg),
+      load: async () => saved,
+      save: async () => {},
+      newSeed: () => 1,
+    });
+    await hub2.message(1, { t: "entry", index: 0, entry: { kind: "action", player: h.match.seats[1], action: { type: "pick", value: "share" } }, seed: h.seed });
+    await hub2.message(2, { t: "entry", index: 0, entry: { kind: "action", player: h.match.seats[2], action: { type: "pick", value: "share" } }, seed: h.seed });
+    const e = sent.find((m) => m.t === "entries") as Extract<ServerMessage, { t: "entries" }>;
+    expect(e.entries).toHaveLength(3);
+  });
+});
+
+describe("こっそり選ぶゲームを、サーバーを通して最後まで遊ぶ", () => {
+  const ids = ["auction", "bingo", "gems", "hoi", "rowcards", "rpscards", "stock", "sushi", "trust", "cave", "yubisuma", "tataite", "wordwolf", "fakeartist"];
+  test.each(ids)("%s", async (id) => {
+    const g = findRules(id)!;
+    expect(g.secretChoices).toBeTypeOf("function");
+    const members = Array.from({ length: Math.max(3, g.minPlayers) }, (_, i) => i);
+    const h = setup(members);
+    for (const m of members) await h.hub.join(m);
+    const lobby = { gameId: id, options: g.defaultOptions, hostSeat: "random" as const };
+    await h.send(0, { t: "lobby", lobby });
+    for (const m of members) await h.send(m, { t: "ready", key: lobbyKey(lobby) });
+    const start = h.got(0, "start")[0] as Extract<ServerMessage, { t: "start" }>;
+    expect(start).toBeTruthy();
+    const seed = start.match.session.seed;
+    let secretSteps = 0;
+    for (let step = 0; step < 3000; step++) {
+      h.clear();
+      // それぞれの人の手元のゲーム（サーバーが送るもの）
+      for (const m of members) await h.send(m, { t: "need-sync" });
+      const views = members.map((m) => (h.got(m, "sync")[0] as Extract<ServerMessage, { t: "sync" }>).match);
+      const pub = h.stored()!.match!;
+      const held = h.stored()!.held.entries;
+      for (const m of members) {
+        // ほかの人が選んで預かっているものは、その人の手元に入っていない
+        const others = held.filter((x) => x.by !== m).map((x) => JSON.stringify(x.entry));
+        expect(views[m].session.log.slice(pub.session.log.length).map((x) => JSON.stringify(x)).some((x) => others.includes(x))).toBe(false);
+      }
+      if (held.length) secretSteps++;
+      const r0 = replay(g, pub.session);
+      if (r0.result) break;
+      // 手元のゲームで番の人が、CPU の手を送る
+      let sent = false;
+      for (const m of members) {
+        const seat = views[m].seats[m];
+        const st = replay(g, views[m].session);
+        const actors = g.getActors ? g.getActors(st.state) : [g.getTurn(st.state)];
+        if (!actors.includes(seat) || views[m].held?.includes(seat)) continue;
+        const action = g.cpuAction!(st.state, seat, seed + step * 7 + m, 1);
+        await h.send(m, { t: "entry", index: views[m].session.log.length, entry: { kind: "action", player: seat, action }, seed });
+        sent = true;
+        break;
+      }
+      expect(sent).toBe(true);
+    }
+    expect(replay(g, h.stored()!.match!.session).result).not.toBeNull();
+    expect(secretSteps).toBeGreaterThan(0);
+  });
+});

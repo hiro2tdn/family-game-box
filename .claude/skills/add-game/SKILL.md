@@ -13,7 +13,7 @@ Follow every step; background in `docs/spec/module.md` 2.1.1–2.1.2 and `docs/d
 - Check it is not similar to an existing game. The count is kept at 100: decide which similar or boring game it replaces, and tell the user which one before removing it.
 - Decide the seat count (2-player duo game with CPU, or 2–4 / 3–4 party game without CPU) and the play style:
   - take turns (`turnRules`) → `defineGame({ ...rules, Board })`, `Board` built with `GameFrame` / `turnFrame`
-  - everyone picks at once (`roundsRules`) → `roundsGame(rules, { label })`
+  - everyone picks at once (`roundsRules`) → `roundsGame(rules, { label })` (picks are kept secret by the server already). A game of its own where everyone picks at once in secret adds `secretChoices` and counts the board's `held` seats as picked (`docs/spec/module.md`)
   - everyone takes a challenge at once (`challengeRules`) → `challengeGame(rules, Play)`
 - Pick one of the shared start styles (`docs/spec/module.md` 2.1.2). Never build a game's own start, result screen, stamps or "Play again".
 

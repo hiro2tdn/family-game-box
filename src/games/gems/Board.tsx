@@ -19,9 +19,11 @@ function Gem({ value }: { value: number }) {
   );
 }
 
-export function Board({ state, myPlayer, onAction, disabled, playerLabels, onResign }: BoardProps<GemsState, RoundsAction>) {
+export function Board({ state, myPlayer, onAction, disabled, playerLabels, onResign, held = [] }: BoardProps<GemsState, RoundsAction>) {
   const over = roundsOver(rules.spec, state);
-  const actors = over ? [] : state.picks.map((x, i) => (x === null ? i : -1)).filter((i) => i >= 0);
+  // 選んだ席（ほかの人は、サーバーが預かっている席。どこへ動くかは、みんなが選ぶまで見えない）
+  const picked = state.picks.map((x, i) => x !== null || held.includes(i));
+  const actors = over ? [] : picked.flatMap((p, i) => (p ? [] : [i]));
   const mine = myPlayer !== null ? state.picks[myPlayer] : null;
   const canPick = !disabled && !over && myPlayer !== null && mine === null;
   const can = new Set(canPick ? rules.spec.choices(state, myPlayer!).map(Number) : []);
@@ -35,7 +37,7 @@ export function Board({ state, myPlayer, onAction, disabled, playerLabels, onRes
       actors={actors}
       scores={state.scores}
       unit="点"
-      notes={state.picks.map((x) => (x !== null && !over ? "選んだ" : undefined))}
+      notes={picked.map((p) => (p && !over ? "選んだ" : undefined))}
       hint={mine !== null && !over ? "みんなを待っています…" : "光っているマスをタップ"}
       canResign={!disabled && !over}
       onResign={() => myPlayer !== null && onResign(myPlayer)}
