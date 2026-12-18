@@ -10,7 +10,7 @@ const END_MS = 2800;
 /** 道のカードを見せる枠の数（多いときは新しいほうから） */
 const SLOTS = 16;
 
-export function Board({ state: s, myPlayer, onAction, onResign, disabled, playerLabels }: BoardProps<CaveState, CaveAction>) {
+export function Board({ state: s, myPlayer, onAction, onResign, disabled, playerLabels, held = [] }: BoardProps<CaveState, CaveAction>) {
   const over = isOver(s);
   const me = disabled ? null : myPlayer;
   const ended = s.last?.end ? s.last : null;
@@ -33,6 +33,8 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
   const inside = me !== null && s.inCave[me] && !over;
   const mine = me !== null ? s.picks[me] : null;
   const canPick = inside && mine === null && !showingEnd;
+  // 選んだ席（ほかの人は、サーバーが預かっている席。進むか戻るかは、みんなが選ぶまで見えない）
+  const picked = (i: number) => s.picks[i] !== null || held.includes(i);
   const names = (ps: number[]) => ps.map((p) => playerLabels[p]).join("・");
 
   let line = "奥へ進む？ 戻る？";
@@ -53,10 +55,10 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
       labels={playerLabels}
       myPlayer={myPlayer}
       turn={-1}
-      actors={over ? [] : s.inCave.flatMap((c, i) => (c && s.picks[i] === null ? [i] : []))}
+      actors={over ? [] : s.inCave.flatMap((c, i) => (c && !picked(i) ? [i] : []))}
       scores={s.bank}
       unit="個"
-      notes={s.inCave.map((c, i) => (over ? undefined : c ? `中・${s.carried[i]}個${s.picks[i] !== null ? "・選んだ" : ""}` : "戻った"))}
+      notes={s.inCave.map((c, i) => (over ? undefined : c ? `中・${s.carried[i]}個${picked(i) ? "・選んだ" : ""}` : "戻った"))}
       hint={showingEnd && !over ? "次の探検の用意をしています" : canPick ? "進むか戻るか選んでね" : inside && mine !== null ? "みんなを待っています" : over ? "" : "戻った人は見る番です"}
       canResign={!disabled && !over}
       onResign={() => myPlayer !== null && onResign(myPlayer)}

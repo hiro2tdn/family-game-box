@@ -27,9 +27,11 @@ function Hand({ up, gone }: { up: boolean; gone: boolean }) {
   );
 }
 
-export function Board({ state: s, myPlayer, onAction, onResign, disabled, playerLabels }: BoardProps<YubiState, YubiAction>) {
+export function Board({ state: s, myPlayer, onAction, onResign, disabled, playerLabels, held = [] }: BoardProps<YubiState, YubiAction>) {
   const over = isOver(s);
-  const actors = actorsOf(s);
+  // 出した席（ほかの人は、サーバーが預かっている席。何本上げたかは、みんなが出すまで見えない）
+  const shown = (i: number) => s.ups[i] !== null || held.includes(i);
+  const actors = actorsOf(s).filter((i) => !held.includes(i));
   const me = myPlayer ?? -1;
   const canAct = !disabled && actors.includes(me);
   const iCall = me === s.caller;
@@ -56,7 +58,7 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
       actors={actors}
       scores={s.hands}
       unit="手"
-      notes={s.ups.map((u, i) => (over ? undefined : i === s.caller ? (u !== null ? "言う番・出した" : "言う番") : u !== null ? "出した" : undefined))}
+      notes={s.ups.map((_u, i) => (over ? undefined : i === s.caller ? (shown(i) ? "言う番・出した" : "言う番") : shown(i) ? "出した" : undefined))}
       hint={iCall ? "親指の数と、合計の予想を選んでね" : "上げる親指の数を選んでね"}
       canResign={!disabled && !over}
       onResign={() => myPlayer !== null && onResign(myPlayer)}

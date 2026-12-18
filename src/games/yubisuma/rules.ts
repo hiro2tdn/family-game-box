@@ -1,5 +1,5 @@
 import { randInt } from "../../platform/kit/cpu";
-import { labelOf, nextSeat, partyBase, partyRules, PARTY_HOWTO, type PartyBase } from "../../platform/kit/party";
+import { labelOf, nextSeat, partlyChosen, partyBase, partyRules, PARTY_HOWTO, type PartyBase } from "../../platform/kit/party";
 import { seededRandom } from "../../platform/random";
 import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
@@ -89,6 +89,8 @@ export const rules = defineRules<YubiState, YubiAction, Record<string, never>>({
     };
   },
   getTurn: () => -1,
+  // 上げる数（と予想）は、みんなが出すまでサーバーが預かる
+  secretChoices: (s) => !isOver(s) && partlyChosen(s.ups.map((u) => u !== null)),
   getActors: actorsOf,
   getResult: (s) =>
     isOver(s) ? rankResult(s.hands.map((h) => HANDS - h), (i) => labelOf(s.names, i), "本", s.hands.some((h) => h === 0) ? "両手を下ろした！" : `${MAX_CYCLES}周で決まらず、下ろした手の数で決めました`) : null,

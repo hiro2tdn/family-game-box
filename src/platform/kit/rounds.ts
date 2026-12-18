@@ -7,7 +7,7 @@
 import { mixSeed, seededRandom } from "../random";
 import { rankResult } from "../ranking";
 import type { GameCategory, GameResult, GameRules } from "../types";
-import { labelOf, partyBase, partyRules, type PartyBase } from "./party";
+import { labelOf, partlyChosen, partyBase, partyRules, type PartyBase } from "./party";
 
 export type Pick = number | string;
 
@@ -103,6 +103,8 @@ export function roundsRules<X>(spec: RoundsSpec<X>): GameRules<RoundsState<X>, R
       };
     },
     getTurn: () => -1,
+    // 選んだものは、みんなが選ぶまでサーバーが預かる（ほかの人の画面にも、通信にも出ない）
+    secretChoices: (s) => !roundsOver(spec, s) && partlyChosen(s.picks.map((x) => x !== null)),
     getActors: (s) => (roundsOver(spec, s) ? [] : s.picks.map((x, i) => (x === null ? i : -1)).filter((i) => i >= 0)),
     getResult: (s): GameResult | null =>
       roundsOver(spec, s)

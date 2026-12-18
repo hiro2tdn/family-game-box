@@ -16,6 +16,7 @@ const CPU_DELAY_MS = 700;
 /**
  * CPU を受け持つ端末（runner）のときだけ、CPU の席の番になったら手を指して、サーバーに送る。
  * みんなが同時に選ぶゲーム（getActors のあるゲーム）は、まだえらんでいない CPU の席を1つずつ受け持つ
+ * （サーバーが預かっている席（match.held）は、もう選んでいる）
  */
 export function useCpuTurn(p: {
   runner: boolean;
@@ -31,7 +32,7 @@ export function useCpuTurn(p: {
     if (!runner || !match || !game?.cpuAction || !replayed || replayed.result) return;
     const cpus = cpuSeatsOf(match);
     const turn = game.getActors
-      ? (game.getActors(replayed.state).find((s) => cpus.includes(s)) ?? -1)
+      ? (game.getActors(replayed.state).find((s) => cpus.includes(s) && !match.held?.includes(s)) ?? -1)
       : game.getTurn(replayed.state);
     if (!cpus.includes(turn)) return;
     let timer = 0;

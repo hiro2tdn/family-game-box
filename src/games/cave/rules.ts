@@ -1,4 +1,4 @@
-import { labelOf, partyBase, partyRules, PARTY_HOWTO, type PartyBase } from "../../platform/kit/party";
+import { labelOf, partlyChosen, partyBase, partyRules, PARTY_HOWTO, type PartyBase } from "../../platform/kit/party";
 import { mixSeed, seededRandom, shuffled } from "../../platform/random";
 import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
@@ -147,6 +147,8 @@ export const rules = defineRules<CaveState, CaveAction, Record<string, never>>({
     return { ok: true, state: reveal(after) };
   },
   getTurn: () => -1,
+  // 「進む／戻る」は、中にいるみんなが選ぶまでサーバーが預かる
+  secretChoices: (s) => !isOver(s) && partlyChosen(s.inCave.flatMap((c, i) => (c ? [s.picks[i] !== null] : []))),
   getActors: (s) => (isOver(s) ? [] : s.inCave.flatMap((c, i) => (c && s.picks[i] === null ? [i] : []))),
   getResult: (s) => (isOver(s) ? rankResult(s.bank, (i) => labelOf(s.names, i), "個", "持ち帰った宝石") : null),
   // CPU（テスト用）：わなが多く出ているほど、持っている宝石が多いほど戻りやすい

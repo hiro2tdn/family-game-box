@@ -1,5 +1,5 @@
 import { pick } from "../../platform/kit/cpu";
-import { labelOf } from "../../platform/kit/party";
+import { labelOf, partlyChosen } from "../../platform/kit/party";
 import { seededRandom, shuffled } from "../../platform/random";
 import { defineRules } from "../../platform/types";
 
@@ -140,6 +140,8 @@ export const rules = defineRules<WolfState, WolfAction, Record<string, never>>({
     return { ok: false, reason: "その操作はできません" };
   },
   getTurn: (s) => (phaseOf(s) === "guess" ? s.wolf : -1),
+  // だれを選んだかは、みんなが選ぶまでサーバーが預かる
+  secretChoices: (s) => phaseOf(s) === "talk" && partlyChosen(s.votes.map((v) => v >= 0)),
   getActors: (s) => {
     const phase = phaseOf(s);
     if (phase === "talk") return s.votes.flatMap((v, i) => (v < 0 ? [i] : []));

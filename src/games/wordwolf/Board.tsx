@@ -18,15 +18,17 @@ function useTalkLeft(running: boolean): number {
   return left;
 }
 
-export function Board({ state: s, myPlayer, onAction, onResign, disabled, playerLabels }: BoardProps<WolfState, WolfAction>) {
+export function Board({ state: s, myPlayer, onAction, onResign, disabled, playerLabels, held = [] }: BoardProps<WolfState, WolfAction>) {
   const phase = phaseOf(s);
   const me = myPlayer ?? -1;
   const voted = me >= 0 && s.votes[me] >= 0;
-  const votedCount = s.votes.filter((v) => v >= 0).length;
+  // 選んだ人（ほかの人は、サーバーが預かっている人。だれを選んだかは、みんなが選ぶまで見えない）
+  const votedBy = s.votes.map((v, i) => v >= 0 || held.includes(i));
+  const votedCount = votedBy.filter(Boolean).length;
   const left = useTalkLeft(phase === "talk");
   // 人狼が、みんなのお題を当てるところ
   const guessing = phase === "guess" && me === s.wolf && !disabled;
-  const notes = s.votes.map((v, i) => (phase === "talk" ? (v >= 0 ? "選んだ" : "考え中") : i === s.wolf && phase === "guess" ? "お題を考え中" : undefined));
+  const notes = s.votes.map((_v, i) => (phase === "talk" ? (votedBy[i] ? "選んだ" : "考え中") : i === s.wolf && phase === "guess" ? "お題を考え中" : undefined));
   const mm = Math.floor(left / 60);
   const ss = String(left % 60).padStart(2, "0");
   return (
@@ -35,7 +37,7 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
       labels={playerLabels}
       myPlayer={myPlayer}
       turn={phase === "guess" ? s.wolf : -1}
-      actors={phase === "talk" ? s.votes.flatMap((v, i) => (v < 0 ? [i] : [])) : undefined}
+      actors={phase === "talk" ? votedBy.flatMap((v, i) => (v ? [] : [i])) : undefined}
       notes={notes}
       hint={phase === "talk" ? "話し合って、人狼だと思う人を選ぶ" : "人狼がお題を当てます"}
       canResign={false}

@@ -23,6 +23,12 @@ export function partyBase(players: number, names: readonly string[], min = 2, ma
   return { players: n, names: Array.from({ length: n }, (_, i) => names[i] ?? "") };
 }
 
+/**
+ * 選んだ席と、まだ選んでいない席がある（みんなが同時にこっそり選ぶゲームの途中。ルールの secretChoices に使う）。
+ * chosen[i] は、選ぶ席 i がもう選んだか（選ばない席は入れない）
+ */
+export const partlyChosen = (chosen: readonly boolean[]): boolean => chosen.some(Boolean) && !chosen.every(Boolean);
+
 /** 次の席（番を回す） */
 export const nextSeat = (s: { players: number }, seat: number): number => (seat + 1) % s.players;
 

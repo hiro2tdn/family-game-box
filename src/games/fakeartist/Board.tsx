@@ -17,7 +17,7 @@ const toPath = (p: number[]) => {
   return d;
 };
 
-export function Board({ state: s, myPlayer, onAction, onResign, disabled, playerLabels }: BoardProps<FakeState, FakeAction>) {
+export function Board({ state: s, myPlayer, onAction, onResign, disabled, playerLabels, held = [] }: BoardProps<FakeState, FakeAction>) {
   const phase = phaseOf(s);
   const turn = phase === "draw" ? drawerOf(s) : phase === "guess" ? s.fake : -1;
   const me = myPlayer ?? -1;
@@ -56,9 +56,11 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
   };
 
   const voted = me >= 0 && s.votes[me] >= 0;
-  const votedCount = s.votes.filter((v) => v >= 0).length;
+  // 選んだ人（ほかの人は、サーバーが預かっている人。だれを選んだかは、みんなが選ぶまで見えない）
+  const votedBy = s.votes.map((v, i) => v >= 0 || held.includes(i));
+  const votedCount = votedBy.filter(Boolean).length;
   const round = Math.min(ROUNDS, Math.floor(s.strokes.length / s.players) + 1);
-  const notes = s.votes.map((v, i) => (phase === "vote" ? (v >= 0 ? "選んだ" : "考え中") : i === s.fake && phase === "guess" ? "お題を考え中" : undefined));
+  const notes = s.votes.map((_v, i) => (phase === "vote" ? (votedBy[i] ? "選んだ" : "考え中") : i === s.fake && phase === "guess" ? "お題を考え中" : undefined));
 
   const hint =
     phase === "draw"
@@ -75,7 +77,7 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
       labels={playerLabels}
       myPlayer={myPlayer}
       turn={phase === "draw" || phase === "guess" ? turn : -1}
-      actors={phase === "vote" ? s.votes.flatMap((v, i) => (v < 0 ? [i] : [])) : undefined}
+      actors={phase === "vote" ? votedBy.flatMap((v, i) => (v ? [] : [i])) : undefined}
       notes={notes}
       hint={hint}
       canResign={false}

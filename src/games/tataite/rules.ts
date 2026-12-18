@@ -1,4 +1,4 @@
-import { labelOf, partyBase, partyRules, PARTY_HOWTO, type PartyBase } from "../../platform/kit/party";
+import { labelOf, partlyChosen, partyBase, partyRules, PARTY_HOWTO, type PartyBase } from "../../platform/kit/party";
 import { mixSeed, seededRandom } from "../../platform/random";
 import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
@@ -111,6 +111,9 @@ export const rules = defineRules<TataiteState, TataiteAction, Record<string, nev
     return { ok: false, reason: "その操作はできません" };
   },
   getTurn: () => -1,
+  // ジャンケンの手と「たたく／かぶる」は、2人とも出すまでサーバーが預かる（相手の手を見てから出せない）
+  secretChoices: (s) =>
+    !isOver(s) && (s.acts === null ? partlyChosen(s.hands.map((h) => h !== null)) : partlyChosen(s.acts.map((a) => a !== undefined))),
   getActors: (s) => {
     if (isOver(s)) return [];
     const pair = pairOf(s);

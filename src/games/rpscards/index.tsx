@@ -6,7 +6,7 @@ export const rpscards = roundsGame(rules, {
   label: (p) => HAND_NAMES[p as Hand],
   columns: 3,
   hint: () => "出すカードを選んでね",
-  notes: (s) => s.extra.left.map((l, i) => `残り${l.reduce((a, b) => a + b, 0)}枚${s.picks[i] !== null && s.round < s.rounds ? "・選んだ" : ""}`),
+  notes: (s, picked) => s.extra.left.map((l, i) => `残り${l.reduce((a, b) => a + b, 0)}枚${picked[i] && s.round < s.rounds ? "・選んだ" : ""}`),
   extra: (s, _me, labels) => (
     <div className="rc-area">
       <div className="kit-table-area rc-prize">

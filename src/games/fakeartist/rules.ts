@@ -1,5 +1,5 @@
 import { pick } from "../../platform/kit/cpu";
-import { labelOf } from "../../platform/kit/party";
+import { labelOf, partlyChosen } from "../../platform/kit/party";
 import { seededRandom, shuffled } from "../../platform/random";
 import { defineRules } from "../../platform/types";
 
@@ -150,6 +150,8 @@ export const rules = defineRules<FakeState, FakeAction, Record<string, never>>({
     }
     return { ok: false, reason: "その操作はできません" };
   },
+  // だれを選んだかは、みんなが選ぶまでサーバーが預かる
+  secretChoices: (s) => phaseOf(s) === "vote" && partlyChosen(s.votes.map((v) => v >= 0)),
   getTurn: (s) => {
     const phase = phaseOf(s);
     return phase === "draw" ? drawerOf(s) : phase === "guess" ? s.fake : -1;

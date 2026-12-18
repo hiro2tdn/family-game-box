@@ -20,7 +20,7 @@ export const rowcards = roundsGame(rules, {
   label: (p) => <NumCard v={Number(p)} />,
   columns: 4,
   hint: () => "出すカードを選んでね",
-  notes: (s) => s.extra.hands.map((h, i) => `残り${h.length}枚${s.picks[i] !== null && s.round < s.rounds ? "・選んだ" : ""}`),
+  notes: (s, picked) => s.extra.hands.map((h, i) => `残り${h.length}枚${picked[i] && s.round < s.rounds ? "・選んだ" : ""}`),
   extra: (s) => {
     const fresh = new Set(s.extra.moves.map((m) => m.card));
     return (

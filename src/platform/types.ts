@@ -35,6 +35,11 @@ export interface BoardProps<S, A> {
    * 基盤は、動きが終わるまで結果を出さない（最後の一手が見えるように）
    */
   onBusyChange?: (busy: boolean) => void;
+  /**
+   * 任意。もう選んだけれど、何を選んだかはまだ見えない席（みんなが同時にこっそり選ぶゲーム。GameModule の secretChoices）。
+   * 自分の席の選んだものは state に入っている。ほかの席はここで「選んだ」とだけ出す
+   */
+  held?: readonly number[];
 }
 
 export interface OptionsEditorProps<O> {
@@ -112,6 +117,12 @@ export interface GameModule<S = unknown, A = unknown, O = unknown> {
    * あれば、CPU の席がこの中にいるとき基盤が cpuAction を呼ぶ（getTurn より優先）。下のメニューの「（自分の名前）の番」もこれで決める
    */
   getActors?(state: S): number[];
+  /**
+   * 任意。みんなが同時にこっそり選ぶゲーム：state が「選んだ人と、まだ選んでいない人がいる」途中なら true。
+   * true の間、部屋のサーバーは届いた操作を預かり、ほかの人には「選んだ」ことだけを知らせる（BoardProps の held）。
+   * false になったら（みんなが選んだら）、預かった操作をまとめて配る（docs/spec/online.md 2.2）
+   */
+  secretChoices?(state: S): boolean;
   /**
    * 鳴らさない手（任意）。true を返した手は、履歴に足しても「コツ」の音を鳴らさない
    * （例：何度も送る、位置の知らせ）
