@@ -1,50 +1,35 @@
 /**
  * オンライン対戦の接続を受け持つ。
  *
- * 部屋（Durable Object）に WebSocket で入り、ゲームのメッセージもすべてその WebSocket で送る。
- * 部屋のサーバーは宛先の人へそのまま中継するだけ（中身は読まない）。スマホどうしが直接つながることはないので、
- * 相手に自分の IP アドレスが渡らず、どんな回線でもつながる。
- *
- * やりとりの形は「中継役（hub。部屋のサーバーが決める）を真ん中にした星形」。
- * ほかの人は中継役とだけやりとりし、そのほかの人どうしのやりとりは中継役が中継する（OnlinePlay.tsx）。
- * 中継役が部屋を出たり戻ってこなかったりすると、部屋のサーバーが別の人に引き継ぐ。
- * 中継役かどうかで、できることは変わらない。
- *
- * 「つながっている相手」（links）は、部屋の WebSocket につながっていて、やりとりする相手（中継役はほかの全員、ほかの人は中継役）。
+ * 部屋（Durable Object）に WebSocket で入り、ゲームのメッセージもすべてその WebSocket でやりとりする。
+ * 部屋のサーバーがゲームの判定役で（src/worker/hub.ts）、スマホはサーバーに操作などを送り、サーバーから届いたものに合わせる。
+ * スマホどうしが直接つながることはないので、相手に自分の IP アドレスが渡らず、どんな回線でもつながる。
+ * 切れたら自動でつなぎ直す。つなぎ直すと、サーバーが今の部屋の状態を全部送ってくれる。
  */
-import { type ClientToRoom, type MemberId, type RoomToClient } from "../../shared/room-protocol";
+import { type ClientToRoom, type JoinErrorReason, type MemberId, type RoomToClient } from "../../shared/room-protocol";
+import { BUILD_ID } from "../build";
 import { keyQuery } from "../family";
-import type { PeerMessage } from "./sync";
+import type { ClientMessage, ServerMessage } from "./sync";
 
 /** 自分の接続の段階 */
 export type LinkPhase =
-  /** 部屋につないでいる */
+  /** 部屋につないでいる（切れて、つなぎ直している） */
   | "connecting"
-  /** 部屋に入ったが、やりとりする相手がいない（中継役でなければ、中継役がいない） */
-  | "waiting"
-  /** 相手とつながっている（中継役は、ほかの誰か1人以上と） */
+  /** 部屋につながっている */
   | "connected";
 
 export interface Welcome {
   member: MemberId;
   token: string;
-  hub: MemberId;
 }
 
 export interface LinkHandlers {
   onWelcome: (w: Welcome) => void;
-  /** 中継役が変わった */
-  onHub: (hub: MemberId) => void;
   onPhase: (phase: LinkPhase) => void;
-  /** つながっている相手が変わった（中継役：つながっている人の一覧。ほかの人：中継役とつながっていれば [中継役]） */
-  onLinks: (members: MemberId[]) => void;
-  /** member とつながった（または、つながり直した） */
-  onOpen: (member: MemberId) => void;
-  onMessage: (msg: PeerMessage, from: MemberId) => void;
-  /** member が「部屋を出る」で部屋を出た */
-  onPeerGone: (member: MemberId) => void;
-  /** 部屋に入れなかった（満員など） */
-  onError: (message: string) => void;
+  /** 部屋のサーバーからのゲームのメッセージ */
+  onMessage: (msg: ServerMessage) => void;
+  /** 部屋に入れなかった（満員・アプリの版が古いなど） */
+  onError: (reason: JoinErrorReason | "elsewhere", message: string) => void;
 }
 
 /**
@@ -55,26 +40,20 @@ export interface LinkHandlers {
  */
 /** 確かめる処理を動かす間隔 */
 const TICK_MS = 2000;
-/** 部屋の WebSocket：この間隔で ping を送る */
+/** この間隔で ping を送る */
 export const ROOM_PING_MS = 6000;
-/** 部屋の WebSocket：ping を送ってから返事を待つ時間 */
+/** ping を送ってから返事を待つ時間 */
 const ROOM_PONG_WAIT_MS = 5000;
 /** この間タイマーが動いていなければ、画面が止まっていた（スリープなど）とみなす */
 const SUSPEND_GAP_MS = TICK_MS * 5;
 
-/** 部屋の WebSocket の生存確認の文字列（サーバーが自動で pong を返す） */
+/** 生存確認の文字列（サーバーが自動で pong を返す） */
 const ROOM_PING = "ping";
 const ROOM_PONG = "pong";
 
 export class OnlineLink {
   private ws: WebSocket | null = null;
-  /** 部屋の WebSocket につながっている、他の人 */
-  private present = new Set<MemberId>();
-  /** onLinks・onOpen で最後に知らせた、つながっている相手 */
-  private linked = new Set<MemberId>();
-  private me: MemberId | null = null;
-  private name = "";
-  private hub: MemberId | null = null;
+  private welcomed = false;
   private token: string | null;
   private closed = false;
   private wsRetry = 0;
@@ -82,7 +61,7 @@ export class OnlineLink {
   private phase: LinkPhase = "connecting";
   private tickTimer: number | undefined;
   private lastTick = Date.now();
-  private lastRoomPing = 0;
+  private lastPing = 0;
   private pongTimer: number | undefined;
 
   constructor(
@@ -120,37 +99,18 @@ export class OnlineLink {
     window.setTimeout(() => this.close(), 300);
   }
 
-  /** 自分の名前を部屋に知らせる。つなぎ直したときも送り直す */
-  setName(name: string) {
-    this.name = name;
-    this.sendRoom({ type: "name", name });
+  /** 部屋のサーバーへ送る。つながっていなければ送れない（false） */
+  send(msg: ClientMessage): boolean {
+    if (!this.welcomed) return false;
+    return this.sendRoom({ type: "game", msg });
   }
 
-  /** つながっている相手に送る。to を省くと、つながっている全員に送る */
-  send(msg: PeerMessage, to?: MemberId): boolean {
-    const links = this.links();
-    const targets = to === undefined ? links : links.filter((m) => m === to);
-    if (targets.length === 0) return false;
-    return this.sendRoom({ type: "relay", to: targets, data: msg });
-  }
-
-  /** つながっている相手の一覧 */
-  links(): MemberId[] {
-    if (this.ws?.readyState !== WebSocket.OPEN || this.me === null) return [];
-    return [...this.present].filter((m) => this.wants(m)).sort((a, b) => a - b);
-  }
-
-  /** 部屋のサーバーから見て、部屋にいるほかの人（やりとりしない相手も含む） */
-  presentMembers(): MemberId[] {
-    return [...this.present];
-  }
-
-  // ---- 部屋（WebSocket） ----
   private openSocket() {
     if (this.closed) return;
+    this.welcomed = false;
     this.updatePhase();
     const proto = location.protocol === "https:" ? "wss:" : "ws:";
-    const q = `?${keyQuery()}` + (this.token ? `&token=${encodeURIComponent(this.token)}` : "");
+    const q = `?${keyQuery()}&v=${encodeURIComponent(BUILD_ID)}` + (this.token ? `&token=${encodeURIComponent(this.token)}` : "");
     const ws = new WebSocket(`${proto}//${location.host}/api/rooms/${this.code}/ws${q}`);
     this.ws = ws;
     ws.onmessage = (e) => {
@@ -171,23 +131,24 @@ export class OnlineLink {
       if (e.code === 4001) {
         // 同じ部屋・同じ人が別の画面（タブ）で開かれた：取り合いにならないよう、こちらは止める
         this.closed = true;
-        this.present.clear();
-        this.refreshLinks();
-        this.h.onError("この部屋は別の画面で開かれています。こちらの画面は閉じてください");
+        this.welcomed = false;
+        this.updatePhase();
+        this.h.onError("elsewhere", "この部屋は別の画面で開かれています。こちらの画面は閉じてください");
         return;
       }
       this.socketLost(false);
     };
     ws.onopen = () => {
       this.wsRetry = 0;
-      this.lastRoomPing = Date.now();
+      this.lastPing = Date.now();
     };
   }
 
-  /** 部屋の WebSocket が切れた（または返事がなく見切った）。つなぎ直す */
+  /** 接続が切れた（または返事がなく見切った）。つなぎ直す */
   private socketLost(now: boolean) {
     const ws = this.ws;
     this.ws = null;
+    this.welcomed = false;
     window.clearTimeout(this.pongTimer);
     window.clearTimeout(this.wsTimer);
     if (ws) {
@@ -199,8 +160,7 @@ export class OnlineLink {
         /* すでに閉じている */
       }
     }
-    this.present.clear();
-    this.refreshLinks();
+    this.updatePhase();
     if (this.closed) return;
     if (now) {
       this.wsRetry = 0;
@@ -213,8 +173,8 @@ export class OnlineLink {
     this.wsTimer = window.setTimeout(() => this.openSocket(), delay);
   }
 
-  /** 部屋の WebSocket が生きているか確かめる。返事がなければつなぎ直す */
-  private pingRoom() {
+  /** 接続が生きているか確かめる。返事がなければつなぎ直す */
+  private ping() {
     const ws = this.ws;
     if (!ws || ws.readyState === WebSocket.CLOSED || ws.readyState === WebSocket.CLOSING) {
       // つなぎ直し待ちなら、待たずにすぐつなぐ
@@ -222,7 +182,7 @@ export class OnlineLink {
       return;
     }
     if (ws.readyState !== WebSocket.OPEN) return;
-    this.lastRoomPing = Date.now();
+    this.lastPing = Date.now();
     window.clearTimeout(this.pongTimer);
     try {
       ws.send(ROOM_PING);
@@ -241,14 +201,14 @@ export class OnlineLink {
     const now = Date.now();
     const suspended = now - this.lastTick > SUSPEND_GAP_MS;
     this.lastTick = now;
-    if (suspended || now - this.lastRoomPing >= ROOM_PING_MS) this.pingRoom();
+    if (suspended || now - this.lastPing >= ROOM_PING_MS) this.ping();
   };
 
   /** 画面に戻ってきた・ネットにつながった：待たずに確かめる */
   private checkNow = () => {
     if (this.closed) return;
     this.lastTick = Date.now();
-    this.pingRoom();
+    this.ping();
   };
 
   private onVisibility = () => {
@@ -265,76 +225,26 @@ export class OnlineLink {
     }
   }
 
-  private amHub() {
-    return this.me !== null && this.me === this.hub;
-  }
-
-  /** やりとりする相手か（中継役はほかの人全員と、ほかの人は中継役とだけ） */
-  private wants(member: MemberId) {
-    if (this.me === null || member === this.me) return false;
-    return this.amHub() || member === this.hub;
-  }
-
-  /**
-   * つながっている相手を数え直して、変わっていれば知らせる。
-   * reopen の人は、つながったままでも「つながり直した」として onOpen を出す（入り直した人とは最初からやりとりし直す）
-   */
-  private refreshLinks(reopen?: MemberId) {
-    const now = this.links();
-    const opened = now.filter((m) => !this.linked.has(m) || m === reopen);
-    const changed = now.length !== this.linked.size || now.some((m) => !this.linked.has(m));
-    this.linked = new Set(now);
-    this.updatePhase();
-    if (changed || opened.length > 0) this.h.onLinks(now);
-    for (const m of opened) {
-      // onLinks などの中で、つながりが変わっていたら知らせない
-      if (this.linked.has(m)) this.h.onOpen(m);
-    }
-  }
-
   private onRoomMessage(msg: RoomToClient) {
     switch (msg.type) {
       case "welcome":
-        this.me = msg.member;
-        this.hub = msg.hub;
         this.token = msg.token;
-        this.present = new Set(msg.present.filter((m) => m !== msg.member));
-        // つなぎ直した：前につながっていた相手とも、最初からやりとりし直す
-        this.linked.clear();
-        this.h.onWelcome({ member: msg.member, token: msg.token, hub: msg.hub });
-        if (this.name) this.sendRoom({ type: "name", name: this.name });
-        this.refreshLinks();
+        this.welcomed = true;
+        this.h.onWelcome({ member: msg.member, token: msg.token });
+        this.updatePhase();
         break;
-      case "hub":
-        if (this.hub === msg.member) return;
-        this.hub = msg.member;
-        this.h.onHub(msg.member);
-        this.refreshLinks();
-        break;
-      case "peer-joined":
-        this.present.add(msg.member);
-        this.refreshLinks(msg.member);
-        break;
-      case "peer-left":
-        this.present.delete(msg.member);
-        if (msg.final) this.h.onPeerGone(msg.member);
-        this.refreshLinks();
-        break;
-      case "relay":
-        if (this.linked.has(msg.from)) this.h.onMessage(msg.data as PeerMessage, msg.from);
+      case "game":
+        if (this.welcomed) this.h.onMessage(msg.msg as ServerMessage);
         break;
       case "error":
         this.closed = true;
-        this.h.onError(msg.message);
+        this.h.onError(msg.reason, msg.message);
         break;
     }
   }
 
   private updatePhase() {
-    let p: LinkPhase;
-    if (this.ws?.readyState !== WebSocket.OPEN || this.me === null) p = "connecting";
-    else if (this.links().length > 0) p = "connected";
-    else p = "waiting";
+    const p: LinkPhase = this.welcomed && this.ws?.readyState === WebSocket.OPEN ? "connected" : "connecting";
     if (this.phase === p) return;
     this.phase = p;
     this.h.onPhase(p);

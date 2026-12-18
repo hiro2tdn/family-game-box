@@ -70,7 +70,7 @@ export function MatchScreen(p: {
   const boardLabels = labels.map((l, i) => (i === seat && !game.usesNames ? nameOf(me) : l));
   const Board = game.Board;
 
-  /** 再戦：同じゲーム・同じ設定で、今部屋にいる人ともう一度始める。ゲームに参加したみんなが「もう一度」を押したら、中継役が始める */
+  /** 再戦：同じゲーム・同じ設定で、今部屋にいる人ともう一度始める。ゲームに参加したみんなが「もう一度」を押したら、部屋のサーバーが始める */
   const canRematch = online && fitsPlayers(game, roster.length);
   const iWantAgain = votes.seed === match.session.seed && votes.members.includes(me);
   const rematch = () => {

@@ -37,7 +37,7 @@ Follow every step; background in `docs/spec/module.md` 2.1.1–2.1.2 and `docs/d
 
 ## 3. Register
 
-- Add one line to `GAMES` in `src/platform/registry.ts` (and remove the replaced game's line, folder, tests and docs).
+- Add one line to `GAMES` in `src/platform/registry.ts` and one to `RULES` in `src/platform/rules.ts` (the room server checks actions with it; `tests/rules-registry.test.ts` fails if they differ). Remove the replaced game's lines, folder, tests and docs.
 
 ## 4. Docs
 

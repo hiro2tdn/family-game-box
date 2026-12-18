@@ -37,7 +37,7 @@ export function MembersBox(p: {
   const colorChoices = (
     <div className="color-choices" role="group" aria-label="自分の色">
       {COLOR_NAMES.map((name, c) => {
-        // 部屋のほかの人が使っている色（中継役が変わってつなぎ直している間も、選べないままにする）
+        // 部屋のほかの人が使っている色（つなぎ直している間も、選べないままにする）
         const owner = p.memberColors.findIndex((x, m) => m !== p.me && x === c);
         const by = owner >= 0 ? owner : undefined;
         return (

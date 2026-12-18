@@ -1,27 +1,18 @@
 /**
  * 1つの部屋 = 1つの Durable Object。
- * 役割は「誰が入っているかを覚える」「みんなの WebSocket をつなぎ、ゲームのメッセージを宛先の人へ中継する」
- * 「やりとりの中継役（hub）を決める」だけ。
- * メッセージの中身は読まない（遊ぶゲームや席、操作の正しさは、ブラウザの中継役が受け持つ）。
+ * 役割は「誰が入っているかを覚える」「みんなの WebSocket をつなぐ」と、ゲームの判定役（hub.ts）に
+ * 入った・出た・届いたメッセージを渡すこと。ゲームの中身は hub.ts と、ゲームのルール（src/platform/rules.ts）が受け持つ。
  *
  * 部屋の人はみんな同じことができる（部屋を作った人も、あとから入った人も同じ）。入れるのは4人まで。
- * 誰が部屋を出ても部屋は閉じない。誰もつながっていない状態が続いた部屋は開放し（部屋コードを空ける）、
- * あとからその部屋コードで入れば、新しい部屋として使い直す。
+ * 誰が部屋を出ても部屋は閉じない。誰もつながっていない状態が続いた部屋は開放し（保存したものを消す）、
+ * あとからその部屋に入れば、新しい部屋として使い直す。
  */
-import {
-  cleanName,
-  MAX_MEMBERS,
-  RELAY_MAX,
-  type ClientToRoom,
-  type JoinErrorReason,
-  type MemberId,
-  type RoomToClient,
-} from "../shared/room-protocol";
+import { MAX_MEMBERS, MESSAGE_MAX, type ClientToRoom, type JoinErrorReason, type MemberId, type RoomToClient } from "../shared/room-protocol";
+import type { ClientMessage, ServerMessage } from "../platform/online/sync";
+import { cleanHubState, GameHub, type HubState } from "./hub";
 
 /** 誰もつながっていない状態がこれだけ続いたら部屋を開放する（リロードや一時的な切断では開放しない） */
 const RELEASE_MS = 60_000;
-/** 中継役の接続が切れてから、これだけ戻らなければ、つながっている人に中継役を引き継ぐ */
-const HANDOFF_MS = 15_000;
 /** 部屋がいっぱいのとき、これだけ前から戻ってこない人の枠は、新しく来た人に譲る */
 const RECLAIM_MS = 60_000;
 /**
@@ -29,30 +20,16 @@ const RECLAIM_MS = 60_000;
  * （アプリを裏に回したスマホなどは、接続が切れないまま止まっていることがある）
  */
 const STALE_MS = 20_000;
+/** 1つの接続から1秒に受け付けるメッセージの数（これを超えた分は捨てる。いたずらでサーバーが詰まらないように） */
+const MESSAGES_PER_SECOND = 40;
 
 interface StoredRoom {
   code: string;
-  /** 合言葉。番号 i の人が members[i]。部屋を出た人の枠は null（後から来た人が使う） */
+  /** 再接続用の合言葉。番号 i の人が members[i]。部屋を出た人の枠は null（後から来た人が使う） */
   members: (string | null)[];
   /** 最後に接続が切れた時刻（members と同じ並び。つながっている人は null） */
   leftAt: (number | null)[];
-  /** 中継役の番号（誰もいなければ null） */
-  hub: MemberId | null;
-  /** 中継役の接続が切れた時刻（つながっていれば null） */
-  hubLostAt: number | null;
-  /** 名前（members と同じ並び。入れていない人は ""） */
-  names: string[];
   lastActive: number;
-}
-
-/** 前の保存形式（部屋を作った人が host として固定だったころ） */
-interface LegacyRoom {
-  code: string;
-  hostToken: string;
-  guests?: (string | null)[];
-  guestToken?: string | null;
-  lastActive: number;
-  closed: boolean;
 }
 
 interface Attachment {
@@ -61,29 +38,40 @@ interface Attachment {
   since?: number;
 }
 
+interface Env {
+  /** 画面の確認（e2e）用に動かしているときだけ "1"（playwright.config.ts） */
+  E2E?: string;
+}
+
 const WS_OPEN = 1;
 const tagOf = (m: MemberId) => `m${m}`;
 
-const emptyRoom = (code: string): StoredRoom => ({
-  code,
-  members: [],
-  leftAt: [],
-  hub: null,
-  hubLostAt: null,
-  names: [],
-  lastActive: Date.now(),
-});
+const emptyRoom = (code: string): StoredRoom => ({ code, members: [], leftAt: [], lastActive: Date.now() });
 
 export class Room {
   /** ping が届かなくなって、こちらから閉じた接続（閉じ終わるまで、つながっていないものとして扱う） */
   private stale = new WeakSet<WebSocket>();
+  /** 接続ごとの、今の1秒に届いたメッセージの数 */
+  private rate = new WeakMap<WebSocket, { at: number; n: number }>();
+  private hub: GameHub;
 
   constructor(
     private ctx: DurableObjectState,
-    _env: unknown,
+    env: Env,
   ) {
     // ブラウザからの生存確認（"ping"）には、部屋を起こさずに "pong" を返す
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair("ping", "pong"));
+    const e2e = env?.E2E === "1";
+    this.hub = new GameHub(
+      {
+        online: () => this.onlineMembers(),
+        send: (to, msg) => this.sendGame(to, msg),
+        load: async () => cleanHubState(await ctx.storage.get("game"), e2e),
+        save: (s: HubState) => ctx.storage.put("game", s),
+        newSeed: () => crypto.getRandomValues(new Uint32Array(1))[0] % 0x7fffffff,
+      },
+      e2e,
+    );
   }
 
   async fetch(request: Request): Promise<Response> {
@@ -101,6 +89,7 @@ export class Room {
     if (room && member >= 0) {
       this.dropMember(room, member, Date.now());
       await this.save(room);
+      await this.hub.left(member, true);
     }
     return new Response(null, { status: 204 });
   }
@@ -126,7 +115,7 @@ export class Room {
     };
 
     // 開いたままでも、しばらく ping が届いていない接続は閉じて、その時から戻ってこないものとして数える
-    this.closeStale(room, now);
+    const lost = this.closeStale(room, now);
 
     // 接続が切れたのに、切れた時刻が残っていない人（サーバーの入れかえ（更新）で接続が消えたときなど）は、
     // 今から「戻ってこない」時間を数える。そうしないと、その枠がいつまでも譲られない
@@ -135,6 +124,7 @@ export class Room {
     }
 
     let member = token ? room.members.indexOf(token) : -1;
+    let reclaimed: MemberId | null = null;
     if (member < 0) {
       // 新しく入る人：空いている枠のうち小さい番号を使う
       member = -1;
@@ -155,25 +145,12 @@ export class Room {
           );
         }
         this.dropMember(room, member, now);
+        reclaimed = member;
       }
       room.members[member] = crypto.randomUUID();
     }
     const myToken = room.members[member]!;
     room.leftAt[member] = null;
-
-    // 中継役がいない・戻ってこないなら、この人が中継役になる
-    let hubChanged = false;
-    if (room.hub === member) {
-      room.hubLostAt = null;
-    } else if (
-      room.hub === null ||
-      !room.members[room.hub] ||
-      (!this.isOnline(room.hub) && now - (room.hubLostAt ?? 0) >= HANDOFF_MS)
-    ) {
-      room.hub = member;
-      room.hubLostAt = null;
-      hubChanged = true;
-    }
 
     // 同じ人の古い接続（リロード前など）が残っていれば閉じる
     for (const old of this.ctx.getWebSockets(tagOf(member))) {
@@ -189,47 +166,41 @@ export class Room {
 
     this.ctx.acceptWebSocket(server, [tagOf(member)]);
     server.serializeAttachment({ member, since: now } satisfies Attachment);
+    this.send(server, { type: "welcome", member, token: myToken, code: room.code });
 
-    const others = this.othersOf(member);
-    this.send(server, {
-      type: "welcome",
-      member,
-      token: myToken,
-      code: room.code,
-      present: others.map((o) => o.member),
-      hub: room.hub!,
-    });
-    for (const o of others) {
-      if (hubChanged) this.send(o.ws, { type: "hub", member: room.hub! });
-      this.send(o.ws, { type: "peer-joined", member });
-    }
+    for (const m of lost) await this.hub.left(m, false);
+    if (reclaimed !== null) await this.hub.left(reclaimed, true);
+    await this.hub.join(member);
 
     return new Response(null, { status: 101, webSocket: client });
   }
 
   async webSocketMessage(ws: WebSocket, message: string | ArrayBuffer): Promise<void> {
     const member = this.memberOf(ws);
-    if (member === null || typeof message !== "string" || message.length > RELAY_MAX) return;
+    if (member === null || typeof message !== "string" || message.length > MESSAGE_MAX) return;
+    // 送りすぎ：1秒に MESSAGES_PER_SECOND を超えた分は捨てる
+    const now = Date.now();
+    const r = this.rate.get(ws);
+    if (r && now - r.at < 1000) {
+      if (++r.n > MESSAGES_PER_SECOND) return;
+    } else {
+      this.rate.set(ws, { at: now, n: 1 });
+    }
     let msg: ClientToRoom;
     try {
       msg = JSON.parse(message) as ClientToRoom;
     } catch {
       return;
     }
-    if (msg.type === "relay") {
-      // ゲームのメッセージ：宛先の人にだけ、中身を読まずに届ける（部屋の保存データは読まない）
-      if (!Array.isArray(msg.to)) return;
-      const out = JSON.stringify({ type: "relay", from: member, data: msg.data } satisfies RoomToClient);
-      for (const o of this.othersOf(member)) {
-        if (!msg.to.includes(o.member)) continue;
-        try {
-          o.ws.send(out);
-        } catch {
-          /* 相手が閉じていれば送れなくてよい */
-        }
+    if (msg.type === "game") {
+      try {
+        await this.hub.message(member, msg.msg as ClientMessage);
+      } catch (e) {
+        // ゲームのルールで思わぬことが起きても、部屋は止めない
+        console.warn("game message error", e);
       }
     } else if (msg.type === "leave") {
-      // 「部屋を出る」：その人の枠を空けて、他の人に知らせる（中継役なら、残っている人に引き継ぐ）
+      // 「部屋を出る」：その人の枠を空けて、他の人に知らせる
       const room = await this.load();
       if (!room || !room.members[member]) return;
       this.dropMember(room, member, Date.now());
@@ -239,13 +210,7 @@ export class Room {
       } catch {
         /* すでに閉じている */
       }
-    } else if (msg.type === "name") {
-      const room = await this.load();
-      if (!room || !room.members[member]) return;
-      const name = cleanName(msg.name);
-      if ((room.names[member] ?? "") === name) return;
-      room.names[member] = name;
-      await this.ctx.storage.put("room", room);
+      await this.hub.left(member, true);
     }
   }
 
@@ -263,57 +228,40 @@ export class Room {
     room.lastActive = now;
     // 一時的な切断（再接続を待つ）。置き換えられた古い接続や、部屋を出たときは知らせない
     const stillIn = !!room.members[member];
-    if (stillIn && code !== 4001 && !this.isOnline(member, ws)) {
-      room.leftAt[member] = now;
-      if (room.hub === member) room.hubLostAt = now;
-      for (const o of this.othersOf(member)) this.send(o.ws, { type: "peer-left", member, final: false });
-    }
+    const lost = stillIn && code !== 4001 && !this.isOnline(member, ws);
+    if (lost) room.leftAt[member] = now;
     await this.save(room, ws);
+    if (lost) await this.hub.left(member, false);
   }
 
   async webSocketError(ws: WebSocket): Promise<void> {
     await this.webSocketClose(ws, 1011, "error");
   }
 
-  /** 中継役が戻ってこなければ引き継ぐ。誰もつながらないまましばらく経った部屋は開放する */
+  /** ping が届かなくなった接続を見切る。誰もつながらないまましばらく経った部屋は開放する */
   async alarm(): Promise<void> {
     const room = await this.load();
     if (!room) return;
     const now = Date.now();
     // ping が届かなくなった接続（アプリを閉じた・裏に回したスマホなど）を閉じる
-    if (this.closeStale(room, now) && !this.anyOnline()) room.lastActive = now;
+    const lost = this.closeStale(room, now);
+    if (lost.length > 0 && !this.anyOnline()) room.lastActive = now;
     if (!this.anyOnline() && now - room.lastActive >= RELEASE_MS) {
       await this.ctx.storage.deleteAll();
+      this.hub.reset();
       return;
     }
-    if (room.hub !== null && room.hubLostAt !== null && !this.isOnline(room.hub) && now - room.hubLostAt >= HANDOFF_MS) {
-      const next = this.pickHub(room, room.hub);
-      if (next !== null && this.isOnline(next)) this.setHub(room, next);
-      // 誰もつながっていなければ、次に入ってきた人が中継役になる（connect で決める）
-      else room.hubLostAt = null;
-    }
     await this.save(room);
+    for (const m of lost) await this.hub.left(m, false);
   }
 
   // ---- 小さな道具 ----
 
-  /** その人を部屋から外す（部屋を出た・枠を譲った）。中継役なら、残っている人に引き継ぐ */
+  /** その人を部屋から外す（部屋を出た・枠を譲った）。判定役には呼んだ側が知らせる */
   private dropMember(room: StoredRoom, member: MemberId, now: number) {
     room.members[member] = null;
     room.leftAt[member] = null;
-    room.names[member] = "";
     room.lastActive = now;
-    if (room.hub === member) {
-      const next = this.pickHub(room, member);
-      if (next === null) {
-        room.hub = null;
-        room.hubLostAt = null;
-      } else {
-        this.setHub(room, next);
-        if (!this.isOnline(next)) room.hubLostAt = room.leftAt[next] ?? now;
-      }
-    }
-    for (const o of this.othersOf(member)) this.send(o.ws, { type: "peer-left", member, final: true });
     for (const s of this.ctx.getWebSockets(tagOf(member))) {
       try {
         s.close(1000, "left");
@@ -321,18 +269,6 @@ export class Room {
         /* すでに閉じている */
       }
     }
-  }
-
-  /** 次の中継役：つながっている人のうち番号の小さい人。いなければ、部屋に残っている人 */
-  private pickHub(room: StoredRoom, except: MemberId): MemberId | null {
-    const inRoom = room.members.map((t, i) => (t && i !== except ? i : -1)).filter((i) => i >= 0);
-    return inRoom.find((m) => this.isOnline(m)) ?? inRoom[0] ?? null;
-  }
-
-  private setHub(room: StoredRoom, member: MemberId) {
-    room.hub = member;
-    room.hubLostAt = null;
-    for (const o of this.othersOf(-1)) this.send(o.ws, { type: "hub", member });
   }
 
   /** いっぱいのとき、譲ってもらえる枠（一番長く戻ってこない人）。なければ -1 */
@@ -354,17 +290,15 @@ export class Room {
 
   /**
    * ping がしばらく届いていない接続を閉じる。その人のほかの接続も生きていなければ、最後に届いた時刻から戻ってこないものとする。
-   * 閉じた接続があれば true
+   * そうして切れた人を返す（判定役には呼んだ側が知らせる）
    */
-  private closeStale(room: StoredRoom, now: number): boolean {
+  private closeStale(room: StoredRoom, now: number): MemberId[] {
     const lost = new Map<MemberId, number>();
-    let closed = false;
     for (const ws of this.ctx.getWebSockets()) {
       const member = this.memberOf(ws);
       if (member === null || !this.open(ws)) continue;
       const seen = this.lastSeen(ws);
       if (now - seen < STALE_MS) continue;
-      closed = true;
       this.stale.add(ws);
       try {
         ws.close(1000, "stale");
@@ -373,13 +307,13 @@ export class Room {
       }
       lost.set(member, Math.max(lost.get(member) ?? 0, seen));
     }
+    const gone: MemberId[] = [];
     for (const [member, seen] of lost) {
       if (!room.members[member] || this.isOnline(member)) continue;
       room.leftAt[member] = seen;
-      if (room.hub === member) room.hubLostAt = seen;
-      for (const o of this.othersOf(member)) this.send(o.ws, { type: "peer-left", member, final: false });
+      gone.push(member);
     }
-    return closed;
+    return gone;
   }
 
   /** 接続が開いているか（ping が届かなくなって閉じたものは除く） */
@@ -397,8 +331,18 @@ export class Room {
     return this.ctx.getWebSockets().some((s) => s !== except && this.open(s) && this.memberOf(s) !== null);
   }
 
+  /** 今つながっている人（番号の小さい順） */
+  private onlineMembers(): MemberId[] {
+    const set = new Set<MemberId>();
+    for (const ws of this.ctx.getWebSockets()) {
+      const m = this.memberOf(ws);
+      if (m !== null && this.open(ws)) set.add(m);
+    }
+    return [...set].sort((a, b) => a - b);
+  }
+
   /**
-   * 保存して、次に確かめる時刻（中継役の引き継ぎ・部屋の開放・ping が届かなくなった接続の見切り）を決める。
+   * 保存して、次に確かめる時刻（部屋の開放・ping が届かなくなった接続の見切り）を決める。
    * except は閉じかけの接続
    */
   private async save(room: StoredRoom, except?: WebSocket) {
@@ -408,51 +352,29 @@ export class Room {
     for (const ws of this.ctx.getWebSockets()) {
       if (ws !== except && this.open(ws) && this.memberOf(ws) !== null) at = Math.min(at, this.lastSeen(ws) + STALE_MS);
     }
-    if (room.hubLostAt !== null) at = Math.min(at, room.hubLostAt + HANDOFF_MS);
     if (at === Infinity) await this.ctx.storage.deleteAlarm();
     else await this.ctx.storage.setAlarm(Math.max(at, Date.now() + 1000));
   }
 
   private async load(): Promise<StoredRoom | undefined> {
-    const raw = await this.ctx.storage.get<StoredRoom | LegacyRoom>("room");
-    if (!raw) return undefined;
-    if ("members" in raw && Array.isArray(raw.members)) {
-      raw.leftAt ??= [];
-      raw.names ??= [];
-      return raw;
-    }
-    // 前の保存形式を読みかえる（閉じた部屋は、空の部屋として使い直す）
-    const old = raw as LegacyRoom;
-    const room = emptyRoom(old.code);
-    room.lastActive = old.lastActive;
-    if (!old.closed) {
-      const guests = Array.isArray(old.guests) ? old.guests : old.guestToken ? [old.guestToken] : [];
-      room.members = [old.hostToken, ...guests];
-      room.leftAt = room.members.map(() => old.lastActive);
-      room.hub = 0;
-    }
-    return room;
+    const raw = await this.ctx.storage.get<Partial<StoredRoom>>("room");
+    if (!raw || !Array.isArray(raw.members)) return undefined;
+    return { code: raw.code ?? "", members: raw.members, leftAt: raw.leftAt ?? [], lastActive: raw.lastActive ?? Date.now() };
   }
 
   private memberOf(ws: WebSocket): MemberId | null {
-    const a = ws.deserializeAttachment() as (Attachment & { role?: string }) | null;
-    if (!a) return null;
-    if (typeof a.member === "number") return a.member;
-    // 2人までだったころの接続
-    if (a.role === "host") return 0;
-    if (a.role === "guest") return 1;
-    return null;
+    const a = ws.deserializeAttachment() as Attachment | null;
+    return a && typeof a.member === "number" ? a.member : null;
   }
 
-  /** 今つながっている、他の人 */
-  private othersOf(member: MemberId): { member: MemberId; ws: WebSocket }[] {
-    const list: { member: MemberId; ws: WebSocket }[] = [];
-    for (const ws of this.ctx.getWebSockets()) {
-      const m = this.memberOf(ws);
-      if (m === null || m === member || !this.open(ws)) continue;
-      if (!list.some((x) => x.member === m)) list.push({ member: m, ws });
-    }
-    return list;
+  /** その人のつながっている接続（あれば1つ） */
+  private socketOf(member: MemberId): WebSocket | undefined {
+    return this.ctx.getWebSockets(tagOf(member)).find((s) => this.open(s));
+  }
+
+  private sendGame(to: MemberId, msg: ServerMessage) {
+    const ws = this.socketOf(to);
+    if (ws) this.send(ws, { type: "game", msg });
   }
 
   private send(ws: WebSocket, msg: RoomToClient) {

@@ -21,5 +21,5 @@ npm run build    # type check (screens and Worker) + production build
 
 - Screens: Vite + React + TypeScript (`src/`)
 - Room management: Cloudflare Workers + Durable Objects (`src/worker/`)
-- Game communication: over the room's WebSocket; the room server relays messages (browsers never connect directly)
+- Game communication: over the room's WebSocket; the room server is the referee (checks every action, starts games). Browsers never connect directly
 - Deploy: a push to main auto-deploys via Cloudflare Workers Builds. Each PR gets a preview URL

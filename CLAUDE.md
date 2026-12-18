@@ -22,9 +22,9 @@
 # Code map (short; full map in `docs/dev/code-map.md`)
 
 - `src/App.tsx`: top screen (name and passphrase). The room is decided by the passphrase (`docs/spec/online.md` 2.9); every `/api/*` call goes through `apiFetch` (`src/platform/family.ts`)
-- `src/platform/`: game-independent platform: game contract `types.ts`, game list `registry.ts` (`GAMES`), shared screen parts `ui/`, shared game tools `kit/`, seeded random `random.ts`, ranking `ranking.ts`, replay `session.ts`
-- `src/platform/online/`: everything after entering a room (`OnlinePlay.tsx`: room state and moving between screens; screens `LobbyScreen.tsx` / `MatchScreen.tsx`; incoming messages `peer.ts`; result, stamps, "Play again"), connection `link.ts` (room WebSocket; the room server relays messages in a star around a hub), sync rules `sync.ts`
-- `src/worker/`: Cloudflare Worker and the room Durable Object (`room.ts`; knows nothing about games). Shared types `src/shared/`
+- `src/platform/`: game-independent platform: game contract `types.ts`, game list `registry.ts` (`GAMES`) and the same games' rules only `rules.ts` (`RULES`, for the server), shared screen parts `ui/`, shared game tools `kit/`, seeded random `random.ts`, ranking `ranking.ts`, replay `session.ts`
+- `src/platform/online/`: everything after entering a room (`OnlinePlay.tsx`: room state and moving between screens; screens `LobbyScreen.tsx` / `MatchScreen.tsx`; incoming messages `peer.ts`; result, stamps, "Play again"), connection `link.ts` (room WebSocket), messages and sync rules `sync.ts`
+- `src/worker/`: Cloudflare Worker and the room Durable Object (`room.ts`), with the game referee `hub.ts` (checks every action with the games' rules `src/platform/rules.ts`, starts games, picks seeds). Shared types `src/shared/`
 - `src/games/<id>/`: one folder per game (`rules.ts`, `index.ts(x)`, `Board.tsx`, `style.css`, `art/`). Game list and per-category conventions: `docs/games/README.md`
 - `src/characters/`: the family characters (`CHARACTER_ICONS`). All pictures are original SVG (no emoji), navy `#26324f` outlines; any dog/cat is a family character, shown only as いぬ／ねこ (never character or breed names)
 - Seat colors: use only `--seat0`–`--seat5` (`src/styles.css`); the platform swaps in each person's chosen color
