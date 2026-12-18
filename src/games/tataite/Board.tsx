@@ -28,8 +28,7 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
     return () => window.clearTimeout(id);
   }, [key, s.acts === null]); // eslint-disable-line react-hooks/exhaustive-deps
   const live = s.acts !== null && shown?.key === key;
-  const myAct = k >= 0 && s.acts ? s.acts[k] : null;
-  const canAct = playing && live && myAct === undefined;
+  const canAct = playing && live && k >= 0 && s.acts !== null && s.acts[k] === null;
   const canHand = playing && s.acts === null && s.hands[k] === null;
 
   const sent = useRef("");

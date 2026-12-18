@@ -6,7 +6,6 @@ import {
   assignSeats,
   resolveColor,
   seatColorsFor,
-  classifyEntry,
   cleanName,
   cleanStamp,
   cpuChoices,
@@ -14,6 +13,7 @@ import {
   DEFAULT_NAMES,
   displayName,
   fitsPlayers,
+  cleanView,
   normalizeMatch,
   playersOf,
   resolveHostSeat,
@@ -83,12 +83,25 @@ test("席：ゲームからその人の席と、参加している人を求め�
   assert.deepEqual(playersOf(m), [0, 2, 3]);
 });
 
-test("保存してあった2人用の形（hostSeat）を読みかえる", () => {
+test("サーバーが保存してあったゲームを確かめる（id のない前の版のものは id が -1）", () => {
   const session: Session = { gameId: "x", options: {}, seed: 1, log: [] };
-  assert.deepEqual(normalizeMatch({ session, hostSeat: 1 })?.seats, [1, 0]);
-  assert.deepEqual(normalizeMatch({ session, seats: [0, 1, 2] })?.seats, [0, 1, 2]);
+  assert.deepEqual(normalizeMatch({ id: 5, session, seats: [0, 1, 2] }), { id: 5, session, seats: [0, 1, 2] });
+  assert.equal(normalizeMatch({ session, seats: [0, 1] })?.id, -1);
+  assert.equal(normalizeMatch({ session, hostSeat: 1 }), null);
   assert.equal(normalizeMatch({ session }), null);
   assert.equal(normalizeMatch(null), null);
+});
+
+test("スマホが受け取った見え方を確かめる", () => {
+  const view = { id: 3, gameId: "reversi", options: {}, players: 2, seats: [0, 1], step: 0, state: { a: 1 }, result: null };
+  assert.deepEqual(cleanView(view), view);
+  assert.deepEqual(cleanView({ ...view, held: [2, 1, 2] })?.held, [1, 2]);
+  assert.equal(cleanView({ ...view, state: null })?.state, null, "参加していない人には state がない");
+  assert.equal(cleanView({ ...view, id: "3" }), null);
+  assert.equal(cleanView({ ...view, step: -1 }), null);
+  assert.equal(cleanView({ ...view, state: undefined }), null);
+  assert.equal(cleanView({ ...view, result: "win" }), null);
+  assert.equal(cleanView({ session: {}, seats: [0] }), null);
 });
 
 test("ゲームの人数：部屋にいる人数が範囲内なら遊べる", () => {
@@ -98,25 +111,15 @@ test("ゲームの人数：部屋にいる人数が範囲内なら遊べる", ()
   assert.equal(fitsPlayers({ minPlayers: 2, maxPlayers: 6 }, 1), false);
 });
 
-test("受け取った操作：続きなら追加、同じものは無視、同じ位置に別の手なら食い違い、飛んでいれば全体を求める", () => {
-  const e = (n: number) => ({ kind: "action", player: n, action: { n } });
-  const log = [e(0), e(1), e(2)];
-  assert.equal(classifyEntry(log, 3, e(3)), "append");
-  assert.equal(classifyEntry(log, 2, e(2)), "duplicate");
-  assert.equal(classifyEntry(log, 2, e(9)), "conflict");
-  assert.equal(classifyEntry(log, 5, e(5)), "gap");
-});
-
 test("一人で2席のゲーム：自分の席は選んだ通り（ランダムも可）、残りの席が CPU", () => {
   assert.deepEqual(assignSeats([0], 0, 5, 2), [0]);
   assert.deepEqual(assignSeats([0], 1, 5, 2), [1]);
   const seats = new Set(Array.from({ length: 20 }, (_, seed) => assignSeats([0], "random", seed, 2)[0]));
   assert.deepEqual([...seats].sort(), [0, 1]);
-  const session: Session = { gameId: "reversi", options: {}, seed: 1, players: 2, log: [] };
-  assert.deepEqual(cpuSeatsOf({ session, seats: [1] }), [0]);
-  assert.deepEqual(cpuSeatsOf({ session, seats: [0] }), [1]);
+  assert.deepEqual(cpuSeatsOf({ seats: [1] }, 2), [0]);
+  assert.deepEqual(cpuSeatsOf({ seats: [0] }, 2), [1]);
   // 2人で遊ぶときは CPU なし
-  assert.deepEqual(cpuSeatsOf({ session, seats: [1, 0] }), []);
+  assert.deepEqual(cpuSeatsOf({ seats: [1, 0] }, 2), []);
 });
 
 test("席の数を選べるゲーム（2〜4席）：人＋CPU が席の数。足りない分は必ず CPU", () => {
@@ -147,8 +150,7 @@ test("CPU を入れて3席以上：人はどの席にもなりうる。残りの
     assert.equal(seats[1], -1);
     assert.notEqual(seats[0], seats[2]);
     firsts.add(seats[0]);
-    const session: Session = { gameId: "boxes", options: { size: 4 }, seed, players: 4, log: [] };
-    const cpus = cpuSeatsOf({ session, seats });
+    const cpus = cpuSeatsOf({ seats }, 4);
     assert.equal(cpus.length, 2);
     assert.ok(!cpus.includes(seats[0]) && !cpus.includes(seats[2]));
   }
@@ -159,8 +161,7 @@ test("CPU を入れて3席以上：人はどの席にもなりうる。残りの
 
 test("一人で、席の数が決まっていないゲーム（CPU はゲームの中）：席は0で CPU の席はなし", () => {
   assert.deepEqual(assignSeats([0], "random", 7), [0]);
-  const session: Session = { gameId: "stopwatch", options: {}, seed: 1, players: 1, log: [] };
-  assert.deepEqual(cpuSeatsOf({ session, seats: [0] }), []);
+  assert.deepEqual(cpuSeatsOf({ seats: [0] }, 1), []);
 });
 
 test("名前：前後の空白と改行を除き、6文字まで（絵文字も1文字）", () => {

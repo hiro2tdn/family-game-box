@@ -2,16 +2,15 @@
  * オンライン対戦の同期の決まりごと（通信を含まない純粋な関数。テストしやすいように分けている）
  *
  * 部屋に人がそろったら、まず「ゲーム選択」（遊ぶゲーム・席・開始オプション）を決める。
- * ゲーム中は「履歴に1件足した」ことだけを送る。つながり直したときは、お互いに
- * 進み具合を伝え合い、進んでいる側がゲーム全体（マッチ）を送り直す。
+ * ゲーム中は、スマホは自分の操作を送り、部屋のサーバーがルールで確かめて、その人ごとの見え方（MatchView）を送る。
  *
  * 部屋のサーバーがゲームの判定役で、サーバーの持っているものが正（src/worker/hub.ts）。
  * スマホからのメッセージはサーバーが確かめてから、部屋のみんなへ知らせる。
  */
 import { cleanName, type MemberId } from "../../shared/room-protocol";
 import { seededRandom } from "../random";
-import type { LogEntry, Session } from "../session";
-import type { CpuLevel } from "../types";
+import type { Session } from "../session";
+import { cleanCpuLevel, type CpuLevel, type GameResult } from "../types";
 
 /**
  * 部屋にいる人のうち番号の一番小さい人の席。"random" ならゲーム開始時にランダムで決める（2人までで遊ぶときだけ使う）。
@@ -36,23 +35,49 @@ export interface Lobby {
 }
 
 /**
- * 進行中のゲーム。seats[人の番号] がその人の席（参加していない人は -1 か、なし）。
- * colors[席] はその席の色（COLOR_NAMES の番号。人の席はその人が選んだ色、CPU の席は残りの色。前の版にはない）
+ * 進行中のゲーム（部屋のサーバーだけが持つ。スマホには送らない）。id はどのゲームかを表す番号（seed とは別の乱数。
+ * スマホに送るのはこちら）。seats[人の番号] がその人の席（参加していない人は -1 か、なし）。
+ * colors[席] はその席の色（COLOR_NAMES の番号。人の席はその人が選んだ色、CPU の席は残りの色）
  */
 export interface Match {
+  id: number;
   session: Session;
   seats: number[];
   colors?: number[];
+}
+
+/**
+ * スマホに送る、進行中のゲームの「その人の見え方」（部屋のサーバーが人ごとに作る。docs/spec/online.md 2.2）。
+ * 乱数の種（seed）と操作の履歴は入れない。state はルールの view でその席に見えるものだけにした状態
+ * （勝負がついたら全部）。ゲームに参加していない人には state は null
+ */
+export interface MatchView {
+  /** どのゲームか（seed とは別の番号） */
+  id: number;
+  gameId: string;
+  options: unknown;
+  /** 席の数（CPU の席も含む） */
+  players: number;
+  /** 遊ぶ人が入力した名前（席の順。名前を使うゲームだけ） */
+  names?: string[];
+  /** CPU の強さ（CPU が入るゲームだけ） */
+  cpuLevel?: CpuLevel;
+  seats: number[];
+  colors?: number[];
+  /** この見え方に入っている操作の数（自分が選んで、サーバーが預かっている操作も数える）。操作を送るときに付ける */
+  step: number;
+  state: unknown;
+  result: GameResult | null;
   /**
    * もう選んだけれど、部屋のサーバーが預かっていて、何を選んだかはまだ配っていない席（みんなが同時にこっそり選ぶゲーム。
-   * GameModule の secretChoices）。サーバーが人ごとに送るときだけ付く。その人が自分で選んだ操作は session.log の最後に入っている
+   * GameModule の secretChoices）。自分が選んだものは state に入っている
    */
   held?: number[];
 }
 
-/** 「もう一度」を押した人（seed のゲームのあと） */
+/** 「もう一度」を押した人（id のゲームのあと） */
 export interface Votes {
-  seed: number;
+  id: number;
   members: MemberId[];
 }
 
@@ -64,7 +89,7 @@ export interface ReadyState {
 
 /**
  * スマホ → 部屋のサーバー。部屋のサーバーがゲームの判定役で、確かめてから部屋のみんなに知らせる
- * （src/worker/hub.ts）。送った人は、だいたい自分の画面を先に変えてから送る（操作・ゲーム選択・スタンプなど）
+ * （src/worker/hub.ts）。ゲームの操作は、サーバーから届いた見え方で画面が変わる（ゲーム選択・スタンプなどは、送った人が先に自分の画面を変える）
  */
 export type ClientMessage =
   /** 自分の名前・ほしい色（ほかの人が使っていたら、サーバーが空いている色にする） */
@@ -75,23 +100,28 @@ export type ClientMessage =
   | { t: "ready"; key: string }
   /**
    * ゲームを始める：一人のときの「始める」（今のゲーム選択で）。restartOf があれば、ゲームの途中の「やり直す」
-   * （そのゲームと同じ設定で最初から）
+   * （そのゲーム（id）と同じ設定で最初から）
    */
   | { t: "start"; restartOf?: number }
-  /** 履歴の index 番目に entry を足した（seed はどのゲームか）。サーバーが確かめて、ほかの人に知らせる */
-  | { t: "entry"; index: number; entry: LogEntry; seed: number }
+  /**
+   * 自分の席の操作（id はどのゲームか、step は操作したときに見ていた見え方の step）。サーバーがルールで確かめて、
+   * みんなに新しい見え方を送る
+   */
+  | { t: "act"; id: number; step: number; action: unknown }
+  /** 降参（自分の席） */
+  | { t: "resign"; id: number }
   /** 手元のゲームが食い違ったので、全体を送ってほしい */
   | { t: "need-sync" }
   /** ゲーム選択に戻る（quit はゲームの途中でやめた） */
   | { t: "setup"; quit?: boolean }
   /** スタンプ（STAMPS の番号） */
   | { t: "stamp"; stamp: number }
-  /** 「もう一度」を押した（seed はどのゲームのあとか）。みんながそろったらサーバーが始める */
-  | { t: "again"; seed: number }
+  /** 「もう一度」を押した（id はどのゲームのあとか）。みんながそろったらサーバーが始める */
+  | { t: "again"; id: number }
   /** ゲーム中の、今の様子（ゴーストなど。src/platform/live.ts）。サーバーは確かめずに、ほかの人へ配るだけ */
-  | { t: "live"; seed: number; data: unknown };
+  | { t: "live"; id: number; data: unknown };
 
-/** 部屋のサーバー → スマホ */
+/** 部屋のサーバー → スマホ。ゲーム（match）は、どれも受け取る人の見え方 */
 export type ServerMessage =
   /** 部屋に入った（入り直した）ときに、今の部屋の状態を全部 */
   | {
@@ -101,7 +131,7 @@ export type ServerMessage =
       colors: number[];
       lobby: Lobby;
       ready: ReadyState;
-      match: Match | null;
+      match: MatchView | null;
       votes: Votes;
     }
   /** 今部屋でつながっている人（members）と、部屋にいる人の名前（names[人の番号]）・色（colors[人の番号]。決まっていなければ -1） */
@@ -110,49 +140,31 @@ export type ServerMessage =
   | { t: "gone"; member: MemberId }
   | { t: "lobby"; lobby: Lobby }
   | { t: "ready"; key: string; members: MemberId[] }
-  /** ゲームが始まった。restartOf・by はゲームの途中の「やり直す」と、押した人 */
-  | { t: "start"; match: Match; restartOf?: number; by?: MemberId }
-  /** 履歴の index 番目に entry が足された */
-  | { t: "entry"; index: number; entry: LogEntry; seed: number }
+  /** ゲームが始まった。restartOf・by はゲームの途中の「やり直す」（前のゲームの id）と、押した人 */
+  | { t: "start"; match: MatchView; restartOf?: number; by?: MemberId }
+  /**
+   * ゲームが進んだ（操作・降参・預かっていた操作がそろった）。cpu は CPU の操作（画面は少し間を置いて出す）、
+   * quiet は音を鳴らさない操作（GameModule の quietAction）
+   */
+  | { t: "step"; match: MatchView; cpu?: boolean; quiet?: boolean }
   /**
    * みんなが同時にこっそり選ぶゲームで、預かっている操作のある席（seats）が変わった。何を選んだかは送らない
    */
-  | { t: "held"; seed: number; seats: number[] }
-  /**
-   * 預かっていた操作がそろったので、まとめて配る：履歴の index 番目から entries が足された
-   * （手元で index より後ろにある自分の操作は、ここに入っているもので置きかえる）
-   */
-  | { t: "entries"; index: number; entries: LogEntry[]; seed: number }
+  | { t: "held"; id: number; seats: number[] }
+  /** 送った操作がルールに合わなかった（reason を画面に出す） */
+  | { t: "reject"; id: number; reason: string }
   /** 今のゲーム全体（食い違ったとき） */
-  | { t: "sync"; match: Match }
+  | { t: "sync"; match: MatchView }
   /** ゲーム選択に戻った。by はゲームの途中でやめた人 */
   | { t: "setup"; by?: MemberId }
   | { t: "stamp"; by: MemberId; stamp: number }
-  | { t: "again"; by: MemberId; seed: number }
-  | { t: "live"; by: MemberId; seed: number; data: unknown };
+  | { t: "again"; by: MemberId; id: number }
+  | { t: "live"; by: MemberId; id: number; data: unknown };
 
 /** 席の番号の一覧を確かめる（重ならないように、小さい順。おかしな値は捨てる） */
 export function cleanSeats(v: unknown): number[] {
   if (!Array.isArray(v)) return [];
   return [...new Set(v.filter((x): x is number => typeof x === "number" && Number.isInteger(x) && x >= 0 && x < 16))].sort((a, b) => a - b);
-}
-
-/**
- * 受け取った entry をどう扱うか。
- * - append：続きなので足す
- * - duplicate：すでに同じものを持っている
- * - conflict：同じ位置に、手元では別の entry がある（みんなが同時に動くゲームで、2人がほぼ同時に送ったとき）。
- *   部屋のサーバーは後ろに足して送った人にゲーム全体を送り返し、スマホは送り直しを求める
- * - gap：途中が抜けている
- */
-export function classifyEntry(
-  log: readonly unknown[],
-  index: number,
-  entry: unknown,
-): "append" | "duplicate" | "conflict" | "gap" {
-  if (index === log.length) return "append";
-  if (index > log.length) return "gap";
-  return JSON.stringify(log[index]) === JSON.stringify(entry) ? "duplicate" : "conflict";
 }
 
 /** ゲーム開始時に、番号の一番小さい人の席を決める。ランダムはシードから決める（決定的） */
@@ -196,19 +208,19 @@ export function assignSeats(members: MemberId[], hostSeat: HostSeatChoice, seed:
 }
 
 /** その人の席（参加していなければ null） */
-export function seatOfMember(match: Match, member: MemberId): number | null {
+export function seatOfMember(match: { seats: number[] }, member: MemberId): number | null {
   const s = match.seats[member];
   return typeof s === "number" && s >= 0 ? s : null;
 }
 
 /** ゲームに参加している人の番号 */
-export function playersOf(match: Match): MemberId[] {
+export function playersOf(match: { seats: number[] }): MemberId[] {
   return match.seats.map((s, m) => (s >= 0 ? m : -1)).filter((m) => m >= 0);
 }
 
-/** CPU が受け持つ席（誰も座っていない席） */
-export function cpuSeatsOf(match: Match): number[] {
-  const n = match.session.players ?? 2;
+/** CPU が受け持つ席（誰も座っていない席）。players は席の数 */
+export function cpuSeatsOf(match: { seats: number[] }, players: number): number[] {
+  const n = players;
   const taken = new Set(match.seats.filter((s) => s >= 0));
   return Array.from({ length: n }, (_, i) => i).filter((i) => !taken.has(i));
 }
@@ -260,30 +272,51 @@ export function seatLabels(defaults: string[], names: string[] | undefined): str
   return Array.from({ length: n }, (_, i) => names?.[i] || defaults[i] || "");
 }
 
-/** 2人までだったころの保存形式（hostSeat）を、今の形（seats）に直す */
+const isSeatList = (v: unknown): v is number[] => Array.isArray(v) && v.every((s) => typeof s === "number" && Number.isInteger(s));
+const isColorList = (v: unknown): v is number[] => Array.isArray(v) && v.every(isColor);
+
+/**
+ * 部屋のサーバーが保存してあったゲームを確かめる（形の違うものは null）。id のない前の版のものは id が -1
+ * （サーバーが新しい番号を付ける）
+ */
 export function normalizeMatch(m: unknown): Match | null {
   if (!m || typeof m !== "object") return null;
-  const x = m as Partial<Match> & { hostSeat?: unknown };
-  if (!x.session || typeof x.session !== "object") return null;
+  const x = m as Partial<Match>;
+  if (!x.session || typeof x.session !== "object" || !isSeatList(x.seats)) return null;
   // 名前は文字列だけを受け取る（おかしなものは名前なしにする）
-  const names = (x.session as { names?: unknown }).names;
-  if (names !== undefined) {
-    const session: Session = { ...x.session };
-    if (Array.isArray(names)) session.names = names.map(cleanName);
-    else delete session.names;
-    x.session = session;
-  }
-  if (Array.isArray(x.seats) && x.seats.every((s) => typeof s === "number")) {
-    const colors = x.colors;
-    const match: Match = Array.isArray(colors) && colors.every(isColor)
-      ? { session: x.session, seats: x.seats, colors }
-      : { session: x.session, seats: x.seats };
-    const held = cleanSeats(x.held);
-    if (held.length) match.held = held;
-    return match;
-  }
-  if (x.hostSeat === 0 || x.hostSeat === 1) return { session: x.session, seats: [x.hostSeat, 1 - x.hostSeat] };
-  return null;
+  const session: Session = { ...x.session };
+  const names = (session as { names?: unknown }).names;
+  if (Array.isArray(names)) session.names = names.map(cleanName);
+  else delete session.names;
+  const id = typeof x.id === "number" && Number.isInteger(x.id) && x.id >= 0 ? x.id : -1;
+  const match: Match = { id, session, seats: x.seats };
+  if (isColorList(x.colors)) match.colors = x.colors;
+  return match;
+}
+
+/** 受け取った（ブラウザに保存してあった）見え方を確かめる（形の違うものは null。ゲームがあるかは呼ぶ側で確かめる） */
+export function cleanView(m: unknown): MatchView | null {
+  if (!m || typeof m !== "object") return null;
+  const x = m as Partial<MatchView>;
+  const int = (v: unknown): v is number => typeof v === "number" && Number.isInteger(v) && v >= 0;
+  if (!int(x.id) || typeof x.gameId !== "string" || !int(x.players) || !int(x.step) || !isSeatList(x.seats)) return null;
+  if (x.state === undefined || (x.result !== null && (typeof x.result !== "object" || x.result === undefined))) return null;
+  const view: MatchView = {
+    id: x.id,
+    gameId: x.gameId,
+    options: x.options,
+    players: x.players,
+    seats: x.seats,
+    step: x.step,
+    state: x.state,
+    result: x.result,
+  };
+  if (Array.isArray(x.names)) view.names = x.names.map(cleanName);
+  if (x.cpuLevel !== undefined) view.cpuLevel = cleanCpuLevel(x.cpuLevel);
+  if (isColorList(x.colors)) view.colors = x.colors;
+  const held = cleanSeats(x.held);
+  if (held.length) view.held = held;
+  return view;
 }
 
 /**
@@ -361,7 +394,7 @@ export function cleanLive(v: unknown): unknown {
  * 「もう一度」がそろったか：今のゲームに参加していて、今も部屋にいる人が、みんな押した。
  * 途中から入ってきた人（参加していない人）は待たない（始めるときには加わる）
  */
-export function againReady(match: Match, present: readonly MemberId[], votes: readonly MemberId[]): boolean {
+export function againReady(match: { seats: number[] }, present: readonly MemberId[], votes: readonly MemberId[]): boolean {
   const need = playersOf(match).filter((m) => present.includes(m));
   return need.length > 0 && need.every((m) => votes.includes(m));
 }

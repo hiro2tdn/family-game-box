@@ -4,10 +4,10 @@
  *
  * 部屋には4人まで入れる。部屋の人はみんな同じ画面で、同じことができる（部屋を作った人も、あとから入った人も同じ）。
  * 部屋のサーバーがゲームの判定役（src/worker/hub.ts）。ゲームを始めるのも、操作が正しいかを確かめるのもサーバーで、
- * スマホは操作などをサーバーに送り、サーバーから届いたものに合わせる（自分の操作は、送る前に自分の画面にも出す）。
+ * スマホは操作などをサーバーに送り、サーバーから届いたものに合わせる。ゲームは、サーバーが作った自分の見え方（MatchView）が届く
+ * （乱数の種や、ほかの人の手札などは届かない）。自分の操作も、サーバーから届いた見え方で画面に出る。
  *
- * 部屋にいる人が席の数より少ないゲーム（一人で遊ぶときなど）は、空いた席を CPU が受け持つ。
- * CPU の手は部屋につながっている人のうち番号の一番小さい人の端末が考え、人の手と同じくサーバーに送る（cpuTurn.ts）。
+ * 部屋にいる人が席の数より少ないゲーム（一人で遊ぶときなど）は、空いた席を CPU が受け持つ。CPU の手はサーバーが考える。
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { LiveChannel } from "../live";
@@ -17,16 +17,14 @@ import { reloadForUpdate } from "../build";
 import { roomUrl } from "../family";
 import { loadColor, loadName, storeColor, storeName } from "../name";
 import { categoryOf, findGame, GAMES } from "../registry";
-import { playerCount, replay, tryAppend, type LogEntry } from "../session";
 import { sound } from "../sound";
 import type { AnyGameModule, GameCategory } from "../types";
-import { useCpuTurn } from "./cpuTurn";
 import { useReconnectWait, useResultTiming, useToast } from "./hooks";
 import { OnlineLink, type LinkPhase } from "./link";
 import { LobbyScreen } from "./LobbyScreen";
 import { MatchScreen } from "./MatchScreen";
 import { MenuBar, StampBadge, StampPicker, type Confirm, type StampEntry } from "./parts";
-import { createServerHandler, entrySound, validMatch } from "./peer";
+import { createServerHandler, validMatch } from "./peer";
 import {
   cleanName,
   displayName,
@@ -35,7 +33,7 @@ import {
   seatOfMember,
   type ClientMessage,
   type Lobby,
-  type Match,
+  type MatchView,
   type ReadyState,
   type Votes,
   isColor,
@@ -46,8 +44,8 @@ import {
 export interface OnlineSave {
   code: string;
   token: string | null;
-  /** ゲーム中なら、そのゲーム（ゲーム選択をしている間は null） */
-  match: Match | null;
+  /** ゲーム中なら、そのゲーム（自分の見え方。ゲーム選択をしている間は null） */
+  match: MatchView | null;
 }
 
 interface Props {
@@ -75,10 +73,10 @@ export function OnlinePlay(props: Props) {
   /** 「部屋を出る」で部屋を出た人 */
   const [gone, setGone] = useState<MemberId[]>([]);
   const [initialMatch] = useState(() => validMatch(props.initialMatch));
-  const [match, setMatchState] = useState<Match | null>(initialMatch);
+  const [match, setMatchState] = useState<MatchView | null>(initialMatch);
   const [lobby, setLobbyState] = useState<Lobby>(() =>
     initialMatch
-      ? { gameId: initialMatch.session.gameId, options: initialMatch.session.options, hostSeat: "random", cpuLevel: initialMatch.session.cpuLevel }
+      ? { gameId: initialMatch.gameId, options: initialMatch.options, hostSeat: "random", cpuLevel: initialMatch.cpuLevel }
       : defaultLobby(),
   );
   // ゲーム選択で見ている種類（自分の画面だけ）。だれかが別の種類のゲームを選んだら、その種類に合わせる
@@ -91,8 +89,8 @@ export function OnlinePlay(props: Props) {
   const { message, toast } = useToast();
   /** 下のメニューで確かめている操作（部屋を出る／ゲームの途中でゲーム選択に戻る） */
   const [confirm, setConfirm] = useState<Confirm>(null);
-  /** ゲーム中に「遊び方」を開いているゲーム（シード）。別のゲームになったら閉じる */
-  const [guideSeed, setGuideSeed] = useState<number | null>(null);
+  /** ゲーム中に「遊び方」を開いているゲーム（id）。別のゲームになったら閉じる */
+  const [guideId, setGuideId] = useState<number | null>(null);
   const [everConnected, setEverConnected] = useState(false);
   /** 自分の名前（ゲーム選択で入れる。入力中のまま。送るときに整える） */
   const [myName, setMyName] = useState(loadName);
@@ -108,8 +106,8 @@ export function OnlinePlay(props: Props) {
 
   /** スタンプ（ゲームの前・あと。新しいものが後ろ。ゲームが変わったら消す） */
   const [stamps, setStamps] = useState<StampEntry[]>([]);
-  /** 「もう一度」を押した人（seed のゲームのあと） */
-  const [votes, setVotes] = useState<Votes>({ seed: -1, members: [] });
+  /** 「もう一度」を押した人（id のゲームのあと） */
+  const [votes, setVotes] = useState<Votes>({ id: -1, members: [] });
   const addStamp = useCallback((by: MemberId, stamp: number) => {
     setStamps((list) => [...list.slice(-11), { by, stamp, key: Date.now() + Math.random() }]);
     sound.move();
@@ -121,14 +119,14 @@ export function OnlinePlay(props: Props) {
     readyRef.current = r;
     setReadyState(r);
   }, []);
-  const addVote = useCallback((seed: number, by: MemberId) => {
-    setVotes((v) => (v.seed !== seed ? { seed, members: [by] } : v.members.includes(by) ? v : { seed, members: [...v.members, by] }));
+  const addVote = useCallback((id: number, by: MemberId) => {
+    setVotes((v) => (v.id !== id ? { id, members: [by] } : v.members.includes(by) ? v : { id, members: [...v.members, by] }));
   }, []);
 
   /** ゲーム中の様子（live）を受け取る部品（src/platform/live.ts） */
   const liveListeners = useRef(new Set<(seat: number, data: unknown) => void>());
   const linkRef = useRef<OnlineLink | null>(null);
-  const matchRef = useRef<Match | null>(initialMatch);
+  const matchRef = useRef<MatchView | null>(initialMatch);
   const lobbyRef = useRef<Lobby>(lobby);
   const tokenRef = useRef<string | null>(props.token);
   const meRef = useRef<MemberId | null>(null);
@@ -143,7 +141,7 @@ export function OnlinePlay(props: Props) {
   }, [props.code]);
 
   const setMatch = useCallback(
-    (m: Match | null) => {
+    (m: MatchView | null) => {
       matchRef.current = m;
       setMatchState(m);
       save();
@@ -179,7 +177,7 @@ export function OnlinePlay(props: Props) {
         const cur = matchRef.current;
         const clean = cleanLive(data);
         if (!cur || clean === undefined) return;
-        share({ t: "live", seed: cur.session.seed, data: clean });
+        share({ t: "live", id: cur.id, data: clean });
       },
       subscribe: (fn) => {
         liveListeners.current.add(fn);
@@ -203,7 +201,7 @@ export function OnlinePlay(props: Props) {
 
   // ---- 接続 ----
   useEffect(() => {
-    const onServerMessage = createServerHandler({
+    const handler = createServerHandler({
       linkRef,
       matchRef,
       meRef,
@@ -237,7 +235,7 @@ export function OnlinePlay(props: Props) {
         link.send({ t: "name", name: myNameRef.current, color: myColorRef.current });
       },
       onPhase: (p) => setPhase(p),
-      onMessage: onServerMessage,
+      onMessage: handler.onMessage,
       onError: (reason, text) => {
         if (reason === "version" && reloadForUpdate()) return;
         setError(text);
@@ -245,15 +243,17 @@ export function OnlinePlay(props: Props) {
     });
     linkRef.current = link;
     link.start();
-    return () => link.close();
+    return () => {
+      link.close();
+      handler.dispose();
+    };
     // 部屋コードが変わらない限り、つなぎ直さない
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [props.code]);
 
-  const game = useMemo(() => (match ? findGame(match.session.gameId) : undefined), [match]);
-  const replayed = useMemo(() => (game && match ? replay(game, match.session) : null), [game, match]);
-  const result = replayed?.result ?? null;
-  const resultKey = result ? `${match?.session.seed}:${match?.session.log.length}` : "";
+  const game = useMemo(() => (match ? findGame(match.gameId) : undefined), [match]);
+  const result = match?.result ?? null;
+  const resultKey = result ? `${match?.id}:${match?.step}` : "";
   const resultTiming = useResultTiming(resultKey);
 
   /** 部屋のサーバーとつながっている */
@@ -281,13 +281,11 @@ export function OnlinePlay(props: Props) {
   const timedOut = lost && remainMs <= 0;
 
   // ---- ゲームのあと：スタンプと「もう一度」 ----
-  const matchSeed = match?.session.seed ?? -1;
+  const matchId = match?.id ?? -1;
   useEffect(() => {
     setStamps([]);
     setReady({ key: "", members: [] });
-  }, [matchSeed, setReady]);
-  // ---- CPU の番：部屋につながっている人のうち番号の一番小さい人の端末が CPU の手を考え、サーバーに送る（cpuTurn.ts） ----
-  useCpuTurn({ runner: online && roster[0] === me, match, game, replayed, matchRef, setMatch, send: share });
+  }, [matchId, setReady]);
 
   /** 部屋にいる人の呼び名（名前がない人は動物の名前） */
   const namesNow = [...memberNames];
@@ -338,9 +336,9 @@ export function OnlinePlay(props: Props) {
 
   const mySeat = match ? seatOfMember(match, me) : null;
   // 呼び名は遊ぶ席の数だけ（4人まで遊べるゲームを2人で遊ぶときは2つ）
-  const matchLabels = match && game ? seatLabels(props.labelsOf(game), match.session.names).slice(0, playerCount(match.session)) : [];
+  const matchLabels = match && game ? seatLabels(props.labelsOf(game), match.names).slice(0, match.players) : [];
   /** ゲームをやめられるとき（自分が参加していて、まだ勝負がついていない） */
-  const canQuit = match !== null && mySeat !== null && !!replayed && !result && goneInMatch === undefined && !timedOut;
+  const canQuit = match !== null && mySeat !== null && !!game && !result && goneInMatch === undefined && !timedOut;
   /** ゲームした人は、下のメニューからゲーム選択に戻る（ゲームの画面からは部屋を出られない）。勝負がつく前は canQuit で確かめてから */
   const canBack = match !== null && mySeat !== null && !canQuit;
 
@@ -368,10 +366,10 @@ export function OnlinePlay(props: Props) {
         ? { label: "ゲーム選択に戻る", run: () => setPickView("list"), disabled: false }
         : { label: "部屋を出る", run: () => setConfirm("exit"), disabled: false };
   // スマホの「戻る」：開いている確かめや欄があれば閉じる。なければ「‹」の戻るボタンと同じ
-  const guideOpen = match !== null && guideSeed === match.session.seed;
+  const guideOpen = match !== null && guideId === match.id;
   backRef.current = () => {
     if (confirm) setConfirm(null);
-    else if (guideOpen) setGuideSeed(null);
+    else if (guideOpen) setGuideId(null);
     else if (!back.disabled) back.run();
   };
 
@@ -379,7 +377,7 @@ export function OnlinePlay(props: Props) {
   const restartMatch = () => {
     setConfirm(null);
     // 始めるのはサーバー（同じゲーム・同じ設定で、新しい種）
-    if (match && canQuit && online) share({ t: "start", restartOf: match.session.seed });
+    if (match && canQuit && online) share({ t: "start", restartOf: match.id });
   };
 
   /**
@@ -396,7 +394,7 @@ export function OnlinePlay(props: Props) {
       onQuit={() => backToSetup(true)}
       onRestart={restartMatch}
       back={back}
-      guide={match && game && mySeat !== null ? { open: guideOpen, onToggle: () => setGuideSeed(guideOpen ? null : match.session.seed) } : undefined}
+      guide={match && game && mySeat !== null ? { open: guideOpen, onToggle: () => setGuideId(guideOpen ? null : match.id) } : undefined}
       forward={forward}
     />
   );
@@ -453,7 +451,7 @@ export function OnlinePlay(props: Props) {
   }
 
   // ---- 画面：ゲーム ----
-  if (!game || !replayed) {
+  if (!game) {
     return (
       <section className="online-center">
         <p className="online-text">このゲームはこの端末では遊べません。ページを読み込み直してください</p>
@@ -478,26 +476,22 @@ export function OnlinePlay(props: Props) {
   const seat = mySeat;
   const ended = goneInMatch !== undefined || timedOut;
 
-  function append(entry: LogEntry): boolean {
+  /** 自分の席の操作をサーバーに送る（ルールで確かめた結果の見え方が届く。だめなら理由が届く） */
+  const act = (action: unknown) => {
     const cur = matchRef.current;
-    if (!linkRef.current || !cur || !game || !online) return false;
-    const r = tryAppend(game, cur.session, entry);
-    if (!r.ok) {
-      toast(r.reason);
-      sound.error();
-      return false;
-    }
-    setMatch({ ...cur, session: r.session });
-    share({ t: "entry", index: cur.session.log.length, entry, seed: cur.session.seed });
-    entrySound(game, r.session, entry);
-    return true;
-  }
+    if (!cur || !online || cur.result) return;
+    share({ t: "act", id: cur.id, step: cur.step, action });
+  };
+  const resign = () => {
+    const cur = matchRef.current;
+    if (!cur || !online || cur.result) return;
+    share({ t: "resign", id: cur.id });
+  };
 
   return (
     <MatchScreen
       game={game}
       match={match}
-      state={replayed.state}
       result={result}
       seat={seat}
       labels={matchLabels}
@@ -517,14 +511,15 @@ export function OnlinePlay(props: Props) {
       message={message}
       votes={votes}
       onAgain={() => {
-        addVote(match.session.seed, me);
-        share({ t: "again", seed: match.session.seed });
+        addVote(match.id, me);
+        share({ t: "again", id: match.id });
       }}
-      onAppend={append}
+      onAction={act}
+      onResign={resign}
       resultTiming={resultTiming}
       liveChannel={liveChannel}
       guideOpen={guideOpen}
-      onCloseGuide={() => setGuideSeed(null)}
+      onCloseGuide={() => setGuideId(null)}
       onAskRestart={() => setConfirm("restart")}
       onBackToSelect={backToSelect}
       canGoBack={canGoBack}

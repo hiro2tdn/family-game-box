@@ -24,7 +24,7 @@
 - `src/App.tsx`: top screen (name and passphrase). The room is decided by the passphrase (`docs/spec/online.md` 2.9); every `/api/*` call goes through `apiFetch` (`src/platform/family.ts`)
 - `src/platform/`: game-independent platform: game contract `types.ts`, game list `registry.ts` (`GAMES`) and the same games' rules only `rules.ts` (`RULES`, for the server), shared screen parts `ui/`, shared game tools `kit/`, seeded random `random.ts`, ranking `ranking.ts`, replay `session.ts`
 - `src/platform/online/`: everything after entering a room (`OnlinePlay.tsx`: room state and moving between screens; screens `LobbyScreen.tsx` / `MatchScreen.tsx`; incoming messages `peer.ts`; result, stamps, "Play again"), connection `link.ts` (room WebSocket), messages and sync rules `sync.ts`
-- `src/worker/`: Cloudflare Worker and the room Durable Object (`room.ts`), with the game referee `hub.ts` (checks every action with the games' rules `src/platform/rules.ts`, starts games, picks seeds). Shared types `src/shared/`
+- `src/worker/`: Cloudflare Worker and the room Durable Object (`room.ts`), with the game referee `hub.ts` (checks every action with the games' rules `src/platform/rules.ts`, starts games, picks seeds, plays the CPU seats, sends each person only their own view of the game — never the seed or history). Shared types `src/shared/`
 - `src/games/<id>/`: one folder per game (`rules.ts`, `index.ts(x)`, `Board.tsx`, `style.css`, `art/`). Game list and per-category conventions: `docs/games/README.md`
 - `src/characters/`: the family characters (`CHARACTER_ICONS`). All pictures are original SVG (no emoji), navy `#26324f` outlines; any dog/cat is a family character, shown only as いぬ／ねこ (never character or breed names)
 - Seat colors: use only `--seat0`–`--seat5` (`src/styles.css`); the platform swaps in each person's chosen color
@@ -32,7 +32,7 @@
 
 # Game rules (details: `/add-game` skill, `docs/spec/module.md` 2.1.1–2.1.2)
 
-- Rules are deterministic (randomness only from the seed). No React or CSS in `rules.ts`
+- Rules are deterministic (randomness only from the seed). No React or CSS in `rules.ts`. States are plain JSON (no `undefined`); hide what a seat must not know with `view(state, seat)`
 - CPU joins only 2-player games (3 strengths). Other games are played only by people in the room (2–4, or 3–4)
 - Keep exactly 100 games; no similar games (to add one, replace a similar or boring one). A game whose turn-order balance can't be fixed is replaced
 - Screens fit a 375px portrait phone. Parts never change size during play (reserve space, hide instead of remove, fixed widths)

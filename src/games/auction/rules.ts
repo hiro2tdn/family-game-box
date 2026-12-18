@@ -59,7 +59,7 @@ export const rules = roundsRules<AuctionExtra>({
       return {
         points: nums.map(() => 0),
         extra: { ...s.extra, hands, carry: last ? [] : [...s.extra.carry, s.extra.prizes[s.round]] },
-        note: `${tie}だれももらえない${last ? "" : `。${prize}点は次に持ちこし`}`,
+        note: `${tie}${last ? "だれももらえない" : `だれももらえず、${prize}点は次に持ちこし`}`,
       };
     }
     return { points: nums.map((_, i) => (i === w ? prize : 0)), extra: { ...s.extra, hands, carry: [] }, note: `${tie}${nums[w]}を出した人が${prize}点` };

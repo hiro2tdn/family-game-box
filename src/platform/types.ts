@@ -17,10 +17,11 @@ export interface GameResult {
 export type ApplyResult<S> = { ok: true; state: S } | { ok: false; reason: string };
 
 export interface BoardProps<S, A> {
+  /** 今の状態（自分の席の見え方。GameModule の view。勝負がついたら全部） */
   state: S;
   /** 自分の席番号（0 から。3人以上なら 0〜人数-1）。1台で交互に指すローカル対戦では null */
   myPlayer: number | null;
-  /** 操作をアクションとして基盤へ渡す */
+  /** 操作をアクションとして基盤へ渡す（基盤がサーバーに送り、サーバーが確かめた結果の state が届く） */
   onAction: (action: A) => void;
   /** ゲーム終了後などで操作を止めたいとき true */
   disabled: boolean;
@@ -100,7 +101,7 @@ export interface GameModule<S = unknown, A = unknown, O = unknown> {
    */
   seats?: number | SeatRange;
   /**
-   * CPU の手。その席の番のときに基盤が呼び、返した手を履歴に足す。level は強さ（0 弱い・1 普通・2 強い）。
+   * CPU の手。その席の番のときに部屋のサーバーが呼び、返した手を履歴に足す。level は強さ（0 弱い・1 普通・2 強い）。
    * 合法手を返すこと。揺らぎがほしいときは seed を使う（同じ状態・同じ seed・同じ強さなら同じ手）。
    * 2人用でないゲームでは、テストで自動で遊ぶためだけに使う（ゲームの中に CPU は入らない）
    */
@@ -123,6 +124,13 @@ export interface GameModule<S = unknown, A = unknown, O = unknown> {
    * false になったら（みんなが選んだら）、預かった操作をまとめて配る（docs/spec/online.md 2.2）
    */
   secretChoices?(state: S): boolean;
+  /**
+   * 任意。seat の席の人に見せてよい状態（ほかの人の手札、山札の並び、乱数の種など、その人が知ってはいけないものを
+   * 隠したもの。形は state と同じで、隠した値は「わからない」を表す値にする）。部屋のサーバーは、ゲームの途中は
+   * これを通した状態だけをその人のスマホに送る（勝負がついたら全部）。盤（Board）はこれを受け取って画面を出す。
+   * 省略したゲームは、全部をそのまま送る（隠すもののないゲーム）。docs/spec/online.md 2.2
+   */
+  view?(state: S, seat: number): S;
   /**
    * 鳴らさない手（任意）。true を返した手は、履歴に足しても「コツ」の音を鳴らさない
    * （例：何度も送る、位置の知らせ）

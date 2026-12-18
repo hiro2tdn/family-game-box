@@ -30,8 +30,8 @@ export interface QuizState extends PartyBase {
   round: number;
   rounds: number;
   strokes: Stroke[];
-  /** 席ごとの答え（まだなら undefined、時間切れ null） */
-  answers: ({ choice: number; ms: number } | null | undefined)[];
+  /** 席ごとの答え（まだなら null、時間切れは choice が null。状態は JSON で送るので undefined は使わない） */
+  answers: ({ choice: number | null; ms: number } | null)[];
   scores: number[];
   last: { round: number; drawer: number; word: string; got: number[]; points: number[]; strokes: Stroke[] } | null;
 }
@@ -68,7 +68,7 @@ function finishRound(s: QuizState): QuizState {
     ...s,
     round: s.round + 1,
     strokes: [],
-    answers: Array(s.players).fill(undefined),
+    answers: Array(s.players).fill(null),
     scores: s.scores.map((v, i) => v + points[i]),
     last: { round: s.round, drawer: drawerOf(s), word: q.word, got: right.map((r) => r.seat), points, strokes: s.strokes },
   };
@@ -90,7 +90,7 @@ export const rules = defineRules<QuizState, QuizAction, Record<string, never>>({
   defaultOptions: {},
   createInitialState: (_o, seed, players, names) => {
     const base = partyBase(players, names, 3);
-    return { ...base, seed, round: 0, rounds: roundsOf(base.players), strokes: [], answers: Array(base.players).fill(undefined), scores: Array(base.players).fill(0), last: null };
+    return { ...base, seed, round: 0, rounds: roundsOf(base.players), strokes: [], answers: Array(base.players).fill(null), scores: Array(base.players).fill(0), last: null };
   },
   applyAction: (s, a, player) => {
     if (isOver(s)) return { ok: false, reason: "ゲームはもう終わっています" };
@@ -102,16 +102,16 @@ export const rules = defineRules<QuizState, QuizAction, Record<string, never>>({
         return { ok: false, reason: "その線はかけません" };
       return { ok: true, state: { ...s, strokes: [...s.strokes, p] } };
     }
-    if (a?.type !== "answer" || player === drawerOf(s) || s.answers[player] !== undefined) return { ok: false, reason: "その操作はできません" };
+    if (a?.type !== "answer" || player === drawerOf(s) || s.answers[player] !== null) return { ok: false, reason: "その操作はできません" };
     if (a.choice !== null && (!Number.isInteger(a.choice) || a.choice < 0 || a.choice >= CHOICES)) return { ok: false, reason: "その答えは選べません" };
     if (!Number.isFinite(a.ms) || a.ms < 0) return { ok: false, reason: "その操作はできません" };
-    const answers = s.answers.map((v, i) => (i === player ? (a.choice === null ? null : { choice: a.choice, ms: Math.round(a.ms) }) : v));
+    const answers = s.answers.map((v, i) => (i === player ? ({ choice: a.choice, ms: Math.round(a.ms) }) : v));
     const next = { ...s, answers };
-    return { ok: true, state: guessers(next).every((i) => answers[i] !== undefined) ? finishRound(next) : next };
+    return { ok: true, state: guessers(next).every((i) => answers[i] !== null) ? finishRound(next) : next };
   },
   getTurn: () => -1,
   getActors: (s) =>
-    isOver(s) ? [] : [...(s.strokes.length < MAX_STROKES ? [drawerOf(s)] : []), ...guessers(s).filter((i) => s.answers[i] === undefined)].sort((a, b) => a - b),
+    isOver(s) ? [] : [...(s.strokes.length < MAX_STROKES ? [drawerOf(s)] : []), ...guessers(s).filter((i) => s.answers[i] === null)].sort((a, b) => a - b),
   getResult: (s) => (isOver(s) ? rankResult(s.scores, (i) => labelOf(s.names, i), "点", "点の合計") : null),
   // CPU（テスト用）：かく人は線を1本、答える人はたまに当てる
   cpuAction: (s, p, seed) => {

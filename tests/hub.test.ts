@@ -1,31 +1,42 @@
 /**
  * 部屋のサーバーのゲームの判定役（src/worker/hub.ts）。部屋の接続はにせもので置きかえて、
- * 届いたメッセージを確かめてから知らせること、ゲームを始めるのがサーバーだけであることを確かめる
+ * 届いたメッセージを確かめてから知らせること、ゲームを始めるのがサーバーだけであること、
+ * スマホに送るのはその人の見え方だけ（乱数の種や履歴は送らない）であること、CPU の手をサーバーが指すことを確かめる
  */
 import { describe, expect, test } from "vitest";
 import { GameHub, type HubState } from "../src/worker/hub";
 import { findRules } from "../src/platform/rules";
-import { lobbyKey, type ClientMessage, type Match, type ServerMessage } from "../src/platform/online/sync";
+import { lobbyKey, type ClientMessage, type MatchView, type ServerMessage } from "../src/platform/online/sync";
 import { replay } from "../src/platform/session";
 
-function setup(members: number[]) {
+type Msg<T extends ServerMessage["t"]> = Extract<ServerMessage, { t: T }>;
+
+function setup(members: number[], e2e = false) {
   const online = new Set(members);
   const inbox = new Map<number, ServerMessage[]>();
   let stored: HubState | undefined;
   let seed = 1000;
-  const hub = new GameHub({
-    online: () => [...online].sort((a, b) => a - b),
-    send: (to, msg) => inbox.set(to, [...(inbox.get(to) ?? []), msg]),
-    load: async () => stored,
-    save: async (s) => {
-      stored = JSON.parse(JSON.stringify(s));
+  const hub = new GameHub(
+    {
+      online: () => [...online].sort((a, b) => a - b),
+      send: (to, msg) => inbox.set(to, [...(inbox.get(to) ?? []), JSON.parse(JSON.stringify(msg))]),
+      load: async () => stored,
+      save: async (s) => {
+        stored = JSON.parse(JSON.stringify(s));
+      },
+      newSeed: () => seed++,
     },
-    newSeed: () => seed++,
-  });
+    e2e,
+  );
   const got = (m: number, t?: ServerMessage["t"]) => (inbox.get(m) ?? []).filter((x) => !t || x.t === t);
   const clear = () => inbox.clear();
   const send = (from: number, msg: ClientMessage) => hub.message(from, msg);
-  return { hub, online, got, clear, send, stored: () => stored };
+  /** その人の手元の、今のゲーム（届いた最後の見え方） */
+  const viewOf = (m: number): MatchView => {
+    const list = got(m).filter((x): x is Msg<"start" | "step" | "sync"> => x.t === "start" || x.t === "step" || x.t === "sync");
+    return list.at(-1)!.match;
+  };
+  return { hub, online, got, clear, send, viewOf, stored: () => stored };
 }
 
 /** 2人でリバーシを始める（2人とも「準備OK」） */
@@ -38,20 +49,33 @@ async function startReversi() {
   await h.send(0, { t: "ready", key: lobbyKey(lobby) });
   expect(h.got(0, "start")).toHaveLength(0);
   await h.send(1, { t: "ready", key: lobbyKey(lobby) });
-  const start = h.got(1, "start")[0] as Extract<ServerMessage, { t: "start" }>;
+  const start = h.got(1, "start")[0] as Msg<"start">;
   expect(start).toBeTruthy();
   expect(h.got(0, "start")).toHaveLength(1);
   h.clear();
   return { ...h, match: start.match };
 }
 
+/** 今の番の人と、その人の正しい手 */
+function firstMove(view: MatchView) {
+  const g = findRules("reversi")!;
+  const turn = g.getTurn(view.state);
+  return { turn, action: g.cpuAction!(view.state, turn, 1, 0) };
+}
+
 describe("ゲームを始める", () => {
   test("みんなの「準備OK」がそろったらサーバーが始め、席はサーバーが決める", async () => {
-    const { match } = await startReversi();
-    expect(match.session.gameId).toBe("reversi");
+    const { match, stored } = await startReversi();
+    expect(match.gameId).toBe("reversi");
     expect(match.seats[0]).toBe(0);
     expect(match.seats[1]).toBe(1);
-    expect(match.session.seed).toBe(1000);
+    expect(match.step).toBe(0);
+    expect(match.result).toBeNull();
+    // 種はサーバーだけが持つ。スマホに送るのは種とは別の id
+    expect(stored()!.match!.session.seed).toBe(1000);
+    expect(match.id).toBe(1001);
+    expect(match).not.toHaveProperty("session");
+    expect(JSON.stringify(match)).not.toContain("1000");
   });
 
   test("2人以上のときは「始める」（一人用）では始められない", async () => {
@@ -66,95 +90,177 @@ describe("ゲームを始める", () => {
     const h = setup([0]);
     await h.hub.join(0);
     await h.send(0, { t: "start" });
-    const s = h.got(0, "start")[0] as Extract<ServerMessage, { t: "start" }>;
-    expect(s.match.session.players).toBe(2);
-    expect(s.match.session.cpuLevel).toBe(1);
+    const s = h.got(0, "start")[0] as Msg<"start">;
+    expect(s.match.players).toBe(2);
+    expect(s.match.cpuLevel).toBe(1);
   });
 });
 
 describe("操作を確かめる", () => {
-  const firstMove = (m: Match) => {
-    const g = findRules("reversi")!;
-    const st = replay(g, m.session).state;
-    const turn = g.getTurn(st);
-    return { turn, action: g.cpuAction!(st, turn, 1, 0) };
-  };
-
-  test("自分の番の正しい操作は、ほかの人に知らされる", async () => {
+  test("自分の番の正しい操作は、みんなに新しい見え方で知らされる", async () => {
     const h = await startReversi();
     const { turn, action } = firstMove(h.match);
     const who = h.match.seats.indexOf(turn);
-    await h.send(who, { t: "entry", index: 0, entry: { kind: "action", player: turn, action }, seed: h.match.session.seed });
-    expect(h.got(1 - who, "entry")).toHaveLength(1);
+    await h.send(who, { t: "act", id: h.match.id, step: 0, action });
+    for (const m of [0, 1]) {
+      const st = h.got(m, "step") as Msg<"step">[];
+      expect(st).toHaveLength(1);
+      expect(st[0].match.step).toBe(1);
+      expect(st[0].cpu).toBeUndefined();
+    }
     expect(h.stored()!.match!.session.log).toHaveLength(1);
   });
 
-  test("ほかの人の席の操作は受け付けず、正しいゲームを送り返す", async () => {
+  test("番でない人の操作は受け付けず、理由を送り返す", async () => {
     const h = await startReversi();
     const { turn, action } = firstMove(h.match);
     const other = h.match.seats.indexOf(1 - turn);
-    await h.send(other, { t: "entry", index: 0, entry: { kind: "action", player: turn, action }, seed: h.match.session.seed });
-    expect(h.got(1 - other, "entry")).toHaveLength(0);
-    expect(h.got(other, "sync")).toHaveLength(1);
+    await h.send(other, { t: "act", id: h.match.id, step: 0, action });
+    expect(h.got(1 - other, "step")).toHaveLength(0);
+    expect(h.got(other, "reject")).toHaveLength(1);
+    expect(h.stored()!.match!.session.log).toHaveLength(0);
   });
 
   test("ルールに合わない操作は受け付けない", async () => {
     const h = await startReversi();
     const { turn } = firstMove(h.match);
     const who = h.match.seats.indexOf(turn);
-    await h.send(who, { t: "entry", index: 0, entry: { kind: "action", player: turn, action: { x: 0, y: 0 } }, seed: h.match.session.seed });
-    expect(h.got(1 - who, "entry")).toHaveLength(0);
-    expect(h.got(who, "sync")).toHaveLength(1);
+    await h.send(who, { t: "act", id: h.match.id, step: 0, action: { x: 0, y: 0 } });
+    expect(h.got(1 - who, "step")).toHaveLength(0);
+    expect((h.got(who, "reject")[0] as Msg<"reject">).id).toBe(h.match.id);
+  });
+
+  test("同じ画面から同じ操作が2回届いたら（二度押し）、1回だけ", async () => {
+    const h = await startReversi();
+    const { turn, action } = firstMove(h.match);
+    const who = h.match.seats.indexOf(turn);
+    await h.send(who, { t: "act", id: h.match.id, step: 0, action });
+    await h.send(who, { t: "act", id: h.match.id, step: 0, action });
+    expect(h.stored()!.match!.session.log).toHaveLength(1);
+    expect(h.got(who, "reject")).toHaveLength(0);
+  });
+
+  test("前の画面から送られた、もうできない操作は黙って捨てる", async () => {
+    const h = await startReversi();
+    const { turn, action } = firstMove(h.match);
+    const who = h.match.seats.indexOf(turn);
+    await h.send(who, { t: "act", id: h.match.id, step: 0, action });
+    await h.send(who, { t: "act", id: h.match.id, step: 0, action: { x: 0, y: 0 } });
+    expect(h.got(who, "reject")).toHaveLength(0);
+    expect(h.stored()!.match!.session.log).toHaveLength(1);
+  });
+
+  test("違うゲームの操作や、まだ届いていない画面からの操作には、ゲーム全体を送り直す", async () => {
+    const h = await startReversi();
+    const { turn, action } = firstMove(h.match);
+    const who = h.match.seats.indexOf(turn);
+    await h.send(who, { t: "act", id: h.match.id + 5, step: 0, action });
+    await h.send(who, { t: "act", id: h.match.id, step: 3, action });
+    expect(h.got(who, "sync")).toHaveLength(2);
+    expect(h.stored()!.match!.session.log).toHaveLength(0);
   });
 
   test("おかしな形のメッセージでも止まらない", async () => {
     const h = await startReversi();
-    await h.send(0, { t: "entry", index: 0, entry: null as never, seed: h.match.session.seed });
+    await h.send(0, { t: "act", id: h.match.id, step: "x" as never, action: undefined });
+    await h.send(0, { t: "act", id: h.match.id, step: 0, action: null });
     await h.send(0, { t: "lobby", lobby: { gameId: "nope" } as never });
     await h.send(0, null as never);
-    expect(h.got(0, "sync")).toHaveLength(1);
+    expect(h.stored()!.match!.session.log).toHaveLength(0);
   });
+});
 
-  test("CPU の席の操作は部屋の誰からでも受け付ける", async () => {
+describe("CPU の手はサーバーが指す", () => {
+  test("CPU が先なら、始めてすぐ CPU が指す", async () => {
     const h = setup([0]);
     await h.hub.join(0);
     await h.send(0, { t: "lobby", lobby: { gameId: "reversi", options: {}, hostSeat: 1 } });
     await h.send(0, { t: "start" });
-    const m = (h.got(0, "start")[0] as Extract<ServerMessage, { t: "start" }>).match;
-    expect(m.seats[0]).toBe(1);
-    const { turn, action } = firstMove(m);
-    expect(turn).toBe(0); // 黒（席0）が CPU
-    await h.send(0, { t: "entry", index: 0, entry: { kind: "action", player: 0, action }, seed: m.session.seed });
-    expect(h.got(0, "sync")).toHaveLength(0);
-    expect(h.stored()!.match!.session.log).toHaveLength(1);
+    const start = h.got(0, "start")[0] as Msg<"start">;
+    expect(start.match.seats[0]).toBe(1);
+    expect(start.match.step).toBe(0);
+    const step = h.got(0, "step") as Msg<"step">[];
+    expect(step).toHaveLength(1);
+    expect(step[0].cpu).toBe(true);
+    expect(step[0].match.step).toBe(1);
+    expect(h.stored()!.match!.session.log).toEqual([expect.objectContaining({ kind: "action", player: 0 })]);
   });
 
-  test("CPU の席の降参は受け付けない", async () => {
+  test("人が指すと、続けて CPU が指す（最後まで）", async () => {
     const h = setup([0]);
     await h.hub.join(0);
-    await h.send(0, { t: "lobby", lobby: { gameId: "reversi", options: {}, hostSeat: 1 } });
+    await h.send(0, { t: "lobby", lobby: { gameId: "reversi", options: {}, hostSeat: 0, cpuLevel: 0 } });
     await h.send(0, { t: "start" });
-    const m = (h.got(0, "start")[0] as Extract<ServerMessage, { t: "start" }>).match;
-    await h.send(0, { t: "entry", index: 0, entry: { kind: "resign", player: 0 }, seed: m.session.seed });
-    expect(h.got(0, "sync")).toHaveLength(1);
+    for (let i = 0; i < 80; i++) {
+      const view = h.viewOf(0);
+      if (view.result) break;
+      const { turn, action } = firstMove(view);
+      expect(turn).toBe(0);
+      const before = view.step;
+      await h.send(0, { t: "act", id: view.id, step: view.step, action });
+      const after = h.viewOf(0);
+      expect(after.step).toBeGreaterThan(before);
+      if (!after.result) expect(findRules("reversi")!.getTurn(after.state)).toBe(0);
+    }
+    expect(h.viewOf(0).result).not.toBeNull();
+  });
+
+  test("CPU の席は降参できず、ほかの人の席の操作もできない", async () => {
+    const h = setup([0]);
+    await h.hub.join(0);
+    await h.send(0, { t: "lobby", lobby: { gameId: "reversi", options: {}, hostSeat: 0 } });
+    await h.send(0, { t: "start" });
+    const view = h.viewOf(0);
+    await h.send(0, { t: "resign", id: view.id });
+    // 降参は自分の席（0）のもの。CPU（席1）の勝ち
+    expect(h.viewOf(0).result?.winner).toBe(1);
+  });
+});
+
+describe("スマホに送るのは、その席に見えるものだけ", () => {
+  test("ルールの view があれば、ゲームの途中はそれを通した状態を送り、勝負がついたら全部送る", async () => {
+    const g = findRules("reversi")!;
+    g.view = (s, seat) => ({ ...(s as object), seen: seat });
+    try {
+      const h = await startReversi();
+      expect((h.match.state as { seen: number }).seen).toBe(h.match.seats[1]);
+      await h.send(0, { t: "need-sync" });
+      expect(((h.got(0, "sync")[0] as Msg<"sync">).match.state as { seen: number }).seen).toBe(h.match.seats[0]);
+      await h.send(0, { t: "resign", id: h.match.id });
+      const end = (h.got(1, "step")[0] as Msg<"step">).match;
+      expect(end.result).not.toBeNull();
+      expect(end.state).not.toHaveProperty("seen");
+    } finally {
+      delete g.view;
+    }
+  });
+
+  test("ゲームに参加していない人には、state を送らない", async () => {
+    const h = await startReversi();
+    h.online.add(2);
+    await h.hub.join(2);
+    const st = h.got(2, "state")[0] as Msg<"state">;
+    expect(st.match?.id).toBe(h.match.id);
+    expect(st.match?.state).toBeNull();
   });
 });
 
 describe("ゲームのあと", () => {
   test("降参して、みんなが「もう一度」を押すと、新しい種で次のゲームが始まる", async () => {
     const h = await startReversi();
-    await h.send(0, { t: "entry", index: 0, entry: { kind: "resign", player: h.match.seats[0] }, seed: h.match.session.seed });
-    expect(h.got(1, "entry")).toHaveLength(1);
-    await h.send(0, { t: "again", seed: h.match.session.seed });
+    await h.send(0, { t: "resign", id: h.match.id });
+    expect((h.got(1, "step")[0] as Msg<"step">).match.result?.reason).toBe("降参");
+    await h.send(0, { t: "again", id: h.match.id });
     expect(h.got(1, "start")).toHaveLength(0);
-    await h.send(1, { t: "again", seed: h.match.session.seed });
-    const s = h.got(1, "start")[0] as Extract<ServerMessage, { t: "start" }>;
-    expect(s.match.session.seed).not.toBe(h.match.session.seed);
+    await h.send(1, { t: "again", id: h.match.id });
+    const s = h.got(1, "start")[0] as Msg<"start">;
+    expect(s.match.id).not.toBe(h.match.id);
+    expect(h.stored()!.match!.session.seed).not.toBe(1000);
   });
 
   test("ゲームの途中の「もう一度」は受け付けない", async () => {
     const h = await startReversi();
-    await h.send(0, { t: "again", seed: h.match.session.seed });
+    await h.send(0, { t: "again", id: h.match.id });
     expect(h.got(1, "again")).toHaveLength(0);
   });
 
@@ -173,8 +279,8 @@ describe("部屋に入る・出る", () => {
     await h.hub.left(1, false);
     h.online.add(1);
     await h.hub.join(1);
-    const st = h.got(1, "state")[0] as Extract<ServerMessage, { t: "state" }>;
-    expect(st.match?.session.seed).toBe(h.match.session.seed);
+    const st = h.got(1, "state")[0] as Msg<"state">;
+    expect(st.match?.id).toBe(h.match.id);
     expect(st.roster).toEqual([0, 1]);
   });
 
@@ -184,7 +290,7 @@ describe("部屋に入る・出る", () => {
     await h.hub.join(1);
     await h.send(0, { t: "name", name: "あ", color: 2 });
     await h.send(1, { t: "name", name: "い", color: 2 });
-    const last = h.got(0, "roster").at(-1) as Extract<ServerMessage, { t: "roster" }>;
+    const last = h.got(0, "roster").at(-1) as Msg<"roster">;
     expect(last.colors[0]).toBe(2);
     expect(last.colors[1]).toBe(0);
     expect(last.names).toEqual(["あ", "い"]);
@@ -193,18 +299,26 @@ describe("部屋に入る・出る", () => {
   test("保存したものから、サーバーが入れかわっても続きから遊べる", async () => {
     const h = await startReversi();
     const saved = h.stored()!;
+    const sent: ServerMessage[] = [];
     const hub2 = new GameHub({
       online: () => [0, 1],
-      send: () => {},
+      send: (_to, m) => sent.push(m),
       load: async () => saved,
       save: async () => {},
       newSeed: () => 1,
     });
-    const sent: ServerMessage[] = [];
-    // 入り直したときに、同じゲームが届く
-    (hub2 as unknown as { io: { send: (to: number, m: ServerMessage) => void } }).io.send = (_to, m) => sent.push(m);
     await hub2.join(0);
-    expect((sent[0] as Extract<ServerMessage, { t: "state" }>).match?.session.seed).toBe(h.match.session.seed);
+    expect((sent[0] as Msg<"state">).match?.id).toBe(h.match.id);
+  });
+
+  test("前の版で保存したゲーム（id のないもの）は使わない", async () => {
+    const h = await startReversi();
+    const saved = JSON.parse(JSON.stringify(h.stored()!));
+    delete saved.match.id;
+    const sent: ServerMessage[] = [];
+    const hub2 = new GameHub({ online: () => [0], send: (_to, m) => sent.push(m), load: async () => saved, save: async () => {}, newSeed: () => 1 });
+    await hub2.join(0);
+    expect((sent[0] as Msg<"state">).match).toBeNull();
   });
 });
 
@@ -216,37 +330,38 @@ describe("みんなが同時にこっそり選ぶゲーム", () => {
     const lobby = { gameId: "trust", options: {}, hostSeat: "random" as const };
     await h.send(0, { t: "lobby", lobby });
     for (const m of [0, 1, 2]) await h.send(m, { t: "ready", key: lobbyKey(lobby) });
-    const match = (h.got(0, "start")[0] as Extract<ServerMessage, { t: "start" }>).match;
+    const match = (h.got(0, "start")[0] as Msg<"start">).match;
     h.clear();
-    const seed = match.session.seed;
-    const pick = (m: number, value: string, index = 0) =>
-      h.send(m, { t: "entry", index, entry: { kind: "action", player: match.seats[m], action: { type: "pick", value } }, seed });
-    return { ...h, match, seed, pick };
+    const id = match.id;
+    const pick = (m: number, value: string, step = 0) => h.send(m, { t: "act", id, step, action: { type: "pick", value } });
+    return { ...h, match, id, pick };
   }
 
   test("選んだものは、みんなが選ぶまで配らず、選んだ席だけを知らせる", async () => {
     const h = await startTrust();
     await h.pick(0, "grab");
-    for (const m of [0, 1, 2]) expect(h.got(m, "entry")).toHaveLength(0);
-    expect(h.got(1, "held")).toEqual([{ t: "held", seed: h.seed, seats: [h.match.seats[0]] }]);
+    // 選んだ人には、自分の選んだものが入った見え方が届く
+    const mine = (h.got(0, "step")[0] as Msg<"step">).match;
+    expect(mine.step).toBe(1);
+    expect(mine.held).toEqual([h.match.seats[0]]);
+    for (const m of [1, 2]) expect(h.got(m, "step")).toHaveLength(0);
+    expect(h.got(1, "held")).toEqual([{ t: "held", id: h.id, seats: [h.match.seats[0]] }]);
     expect(JSON.stringify(h.got(1))).not.toContain("grab");
     expect(h.stored()!.match!.session.log).toHaveLength(0);
 
     await h.pick(1, "share");
-    expect((h.got(2, "held").at(-1) as Extract<ServerMessage, { t: "held" }>).seats).toEqual([h.match.seats[0], h.match.seats[1]].sort());
+    expect((h.got(2, "held").at(-1) as Msg<"held">).seats).toEqual([h.match.seats[0], h.match.seats[1]].sort());
     expect(JSON.stringify(h.got(2))).not.toContain("share");
 
-    // 最後の人が選んだら、届いた順にまとめて、みんなに配る
+    // 最後の人が選んだら、届いた順にまとめて足し、みんなに配る
     await h.pick(2, "share");
     for (const m of [0, 1, 2]) {
-      const e = h.got(m, "entries");
-      expect(e).toHaveLength(1);
-      const msg = e[0] as Extract<ServerMessage, { t: "entries" }>;
-      expect(msg.index).toBe(0);
-      expect(msg.entries.map((x) => x.player)).toEqual([0, 1, 2].map((m) => h.match.seats[m]));
+      const v = h.viewOf(m);
+      expect(v.step).toBe(3);
+      expect(v.held).toBeUndefined();
     }
     const saved = h.stored()!;
-    expect(saved.match!.session.log).toHaveLength(3);
+    expect(saved.match!.session.log.map((x) => x.player)).toEqual([0, 1, 2].map((m) => h.match.seats[m]));
     expect(saved.held.entries).toHaveLength(0);
     const st = replay(findRules("trust")!, saved.match!.session).state as { round: number };
     expect(st.round).toBe(1);
@@ -257,11 +372,11 @@ describe("みんなが同時にこっそり選ぶゲーム", () => {
     await h.pick(0, "grab");
     await h.send(0, { t: "need-sync" });
     await h.send(1, { t: "need-sync" });
-    const mine = (h.got(0, "sync")[0] as Extract<ServerMessage, { t: "sync" }>).match;
-    const other = (h.got(1, "sync")[0] as Extract<ServerMessage, { t: "sync" }>).match;
-    expect(mine.session.log).toHaveLength(1);
+    const mine = (h.got(0, "sync")[0] as Msg<"sync">).match;
+    const other = (h.got(1, "sync")[0] as Msg<"sync">).match;
+    expect(mine.step).toBe(1);
     expect(mine.held).toEqual([h.match.seats[0]]);
-    expect(other.session.log).toHaveLength(0);
+    expect(other.step).toBe(0);
     expect(other.held).toEqual([h.match.seats[0]]);
     expect(JSON.stringify(other)).not.toContain("grab");
   });
@@ -272,19 +387,21 @@ describe("みんなが同時にこっそり選ぶゲーム", () => {
     await h.pick(0, "grab");
     expect(h.got(1, "held")).toHaveLength(1);
     await h.pick(0, "share", 1);
-    expect(h.got(0, "sync")).toHaveLength(1);
+    expect(h.got(0, "reject")).toHaveLength(1);
     expect(h.stored()!.held.entries).toHaveLength(1);
   });
 
   test("選んでいる途中で降参したら、預かったものは配らずに捨てる", async () => {
     const h = await startTrust();
     await h.pick(0, "grab");
-    await h.send(1, { t: "entry", index: 0, entry: { kind: "resign", player: h.match.seats[1] }, seed: h.seed });
+    await h.send(1, { t: "resign", id: h.id });
     for (const m of [0, 1, 2]) {
-      const sync = h.got(m, "sync")[0] as Extract<ServerMessage, { t: "sync" }>;
-      expect(sync.match.session.log).toEqual([{ kind: "resign", player: h.match.seats[1] }]);
-      expect(sync.match.held).toBeUndefined();
+      const v = h.viewOf(m);
+      expect(v.result?.reason).toBe("降参");
+      expect(v.step).toBe(1);
+      expect(v.held).toBeUndefined();
     }
+    expect(h.stored()!.match!.session.log).toEqual([{ kind: "resign", player: h.match.seats[1] }]);
     expect(h.stored()!.held.entries).toHaveLength(0);
   });
 
@@ -292,18 +409,39 @@ describe("みんなが同時にこっそり選ぶゲーム", () => {
     const h = await startTrust();
     await h.pick(0, "grab");
     const saved = h.stored()!;
-    const sent: ServerMessage[] = [];
+    let stored: HubState | undefined;
     const hub2 = new GameHub({
       online: () => [0, 1, 2],
-      send: (_to, msg) => sent.push(msg),
+      send: () => {},
       load: async () => saved,
-      save: async () => {},
+      save: async (s) => {
+        stored = s;
+      },
       newSeed: () => 1,
     });
-    await hub2.message(1, { t: "entry", index: 0, entry: { kind: "action", player: h.match.seats[1], action: { type: "pick", value: "share" } }, seed: h.seed });
-    await hub2.message(2, { t: "entry", index: 0, entry: { kind: "action", player: h.match.seats[2], action: { type: "pick", value: "share" } }, seed: h.seed });
-    const e = sent.find((m) => m.t === "entries") as Extract<ServerMessage, { t: "entries" }>;
-    expect(e.entries).toHaveLength(3);
+    await hub2.message(1, { t: "act", id: h.id, step: 0, action: { type: "pick", value: "share" } });
+    await hub2.message(2, { t: "act", id: h.id, step: 0, action: { type: "pick", value: "share" } });
+    expect(stored!.match!.session.log).toHaveLength(3);
+  });
+
+  test("CPU の選んだものも預かり、人には見せない（画面の確認用のサーバーで、一人と CPU 2人）", async () => {
+    const h = setup([0], true);
+    await h.hub.join(0);
+    await h.send(0, { t: "lobby", lobby: { gameId: "trust", options: {}, hostSeat: "random", cpus: 2 } });
+    await h.send(0, { t: "start" });
+    const start = (h.got(0, "start")[0] as Msg<"start">).match;
+    expect(start.players).toBe(3);
+    const seat = start.seats[0];
+    const cpus = [0, 1, 2].filter((s) => s !== seat);
+    expect((h.got(0, "held").at(-1) as Msg<"held">).seats).toEqual(cpus);
+    expect(h.stored()!.match!.session.log).toHaveLength(0);
+    const picks = JSON.stringify(h.stored()!.held.entries.map((e) => e.entry));
+    expect(picks).toContain("pick");
+    await h.send(0, { t: "act", id: start.id, step: 0, action: { type: "pick", value: "share" } });
+    // 自分が選ぶと、みんなの選んだものがそろって配られ、CPU は次の回をまた選んで預ける
+    expect(h.stored()!.match!.session.log).toHaveLength(3);
+    expect(h.stored()!.held.entries).toHaveLength(2);
+    expect(h.viewOf(0).step).toBe(3);
   });
 });
 
@@ -318,34 +456,32 @@ describe("こっそり選ぶゲームを、サーバーを通して最後まで�
     const lobby = { gameId: id, options: g.defaultOptions, hostSeat: "random" as const };
     await h.send(0, { t: "lobby", lobby });
     for (const m of members) await h.send(m, { t: "ready", key: lobbyKey(lobby) });
-    const start = h.got(0, "start")[0] as Extract<ServerMessage, { t: "start" }>;
+    const start = h.got(0, "start")[0] as Msg<"start">;
     expect(start).toBeTruthy();
-    const seed = start.match.session.seed;
     let secretSteps = 0;
     for (let step = 0; step < 3000; step++) {
       h.clear();
       // それぞれの人の手元のゲーム（サーバーが送るもの）
       for (const m of members) await h.send(m, { t: "need-sync" });
-      const views = members.map((m) => (h.got(m, "sync")[0] as Extract<ServerMessage, { t: "sync" }>).match);
+      const views = members.map((m) => (h.got(m, "sync")[0] as Msg<"sync">).match);
       const pub = h.stored()!.match!;
       const held = h.stored()!.held.entries;
       for (const m of members) {
-        // ほかの人が選んで預かっているものは、その人の手元に入っていない
-        const others = held.filter((x) => x.by !== m).map((x) => JSON.stringify(x.entry));
-        expect(views[m].session.log.slice(pub.session.log.length).map((x) => JSON.stringify(x)).some((x) => others.includes(x))).toBe(false);
+        // 手元のゲームに入っているのは、配った操作と自分が選んで預けた操作だけ
+        expect(views[m].step).toBe(pub.session.log.length + held.filter((x) => x.by === m).length);
       }
       if (held.length) secretSteps++;
-      const r0 = replay(g, pub.session);
-      if (r0.result) break;
+      if (views[0].result) break;
       // 手元のゲームで番の人が、CPU の手を送る
       let sent = false;
       for (const m of members) {
         const seat = views[m].seats[m];
-        const st = replay(g, views[m].session);
-        const actors = g.getActors ? g.getActors(st.state) : [g.getTurn(st.state)];
+        const st = views[m].state;
+        const actors = g.getActors ? g.getActors(st) : [g.getTurn(st)];
         if (!actors.includes(seat) || views[m].held?.includes(seat)) continue;
-        const action = g.cpuAction!(st.state, seat, seed + step * 7 + m, 1);
-        await h.send(m, { t: "entry", index: views[m].session.log.length, entry: { kind: "action", player: seat, action }, seed });
+        const action = g.cpuAction!(st, seat, 7 + step * 7 + m, 1);
+        await h.send(m, { t: "act", id: views[m].id, step: views[m].step, action });
+        expect(h.got(m, "reject")).toEqual([]);
         sent = true;
         break;
       }

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { BoardProps } from "../../platform/types";
 import { useCountdown } from "../../platform/ui/Countdown";
 import { GameFrame } from "../../platform/ui/GameFrame";
-import { isOver, ROUND_MS, type TakenokoAction, type TakenokoState } from "./rules";
+import { isOver, NOT_PRESSED, pressedAt, ROUND_MS, type TakenokoAction, type TakenokoState } from "./rules";
 import "./style.css";
 
 /** 前の回の結果を見せる時間と、合図の時間（ms） */
@@ -12,7 +12,7 @@ const CHANT_MS = 1800;
 export function Board({ state: s, myPlayer, onAction, onResign, disabled, playerLabels }: BoardProps<TakenokoState, TakenokoAction>) {
   const over = isOver(s);
   const me = disabled ? null : myPlayer;
-  const fresh = s.round === 0 && s.presses.every((v) => v === undefined);
+  const fresh = s.round === 0 && s.presses.every((v) => v === null);
   const [go, setGo] = useState(!fresh);
   const count = useCountdown("start", fresh && !go && me !== null, () => setGo(true));
   const ready = go || !fresh;
@@ -29,8 +29,8 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
     return () => ids.forEach((id) => window.clearTimeout(id));
   }, [s.round, over, ready]); // eslint-disable-line react-hooks/exhaustive-deps
   const live = !over && phase.round === s.round && phase.kind === "live";
-  const mine = me !== null ? s.presses[me] : null;
-  const canPress = live && me !== null && mine === undefined;
+  const mine = me !== null ? s.presses[me] : NOT_PRESSED;
+  const canPress = live && me !== null && mine === null;
 
   const sent = useRef(-1);
   const send = (ms: number | null) => {
@@ -51,7 +51,7 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
   if (revealing && s.last) {
     s.last.order.forEach((o, k) => shoots.push({ seat: o.seat, n: k + 1, bad: s.last!.together.includes(o.seat) }));
   } else {
-    const pressed = s.presses.flatMap((v, seat) => (typeof v === "number" ? [{ seat, ms: v }] : [])).sort((a, b) => a.ms - b.ms);
+    const pressed = s.presses.flatMap((v, seat) => (pressedAt(v) ? [{ seat, ms: v }] : [])).sort((a, b) => a.ms - b.ms);
     pressed.forEach((o, k) => shoots.push({ seat: o.seat, n: k + 1, bad: false }));
   }
   const shootOf = (p: number) => shoots.find((x) => x.seat === p);
@@ -62,7 +62,7 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
     const losers = [...s.last.together, ...s.last.late];
     line = losers.length ? `負け：${losers.map((p) => playerLabels[p]).join("・")}` : "負けなし！";
   } else if (phase.kind === "chant" && phase.round === s.round) line = "たけのこたけのこ ニョッキッキ！";
-  else if (live) line = mine === undefined ? "好きなときに押してね" : mine === null ? "押さなかった…" : "ニョッキ！ みんなを待っています";
+  else if (live) line = mine === null ? "好きなときに押してね" : mine === NOT_PRESSED ? "押さなかった…" : "ニョッキ！ みんなを待っています";
   let sub = "";
   if (revealing && s.last) {
     const parts: string[] = [];
@@ -77,7 +77,7 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
       labels={playerLabels}
       myPlayer={myPlayer}
       turn={-1}
-      actors={over ? [] : s.presses.flatMap((v, p) => (v === undefined ? [p] : []))}
+      actors={over ? [] : s.presses.flatMap((v, p) => (v === null ? [p] : []))}
       scores={s.losses}
       unit="敗"
       hint={canPress ? "好きなときにニョッキ！" : "合図を待っています"}

@@ -17,21 +17,28 @@ export interface TakenokoState extends PartyBase {
   seed: number;
   round: number;
   rounds: number;
-  /** 席ごとの今の回の操作（まだなら undefined、押さなかったら null） */
-  presses: (number | null | undefined)[];
+  /**
+   * 席ごとの今の回の操作（押した時間 ms。まだなら null、押さなかったら NOT_PRESSED。
+   * 状態は JSON で送るので undefined は使わない）
+   */
+  presses: (number | null)[];
   losses: number[];
   last: { round: number; order: { seat: number; ms: number }[]; together: number[]; late: number[] } | null;
 }
 export type TakenokoAction = { type: "nyokki"; ms: number | null };
 
 export const isOver = (s: TakenokoState) => s.round >= s.rounds;
+/** presses の「押さなかった」 */
+export const NOT_PRESSED = -1;
+/** 押した（時間がある）か */
+export const pressedAt = (v: number | null): v is number => typeof v === "number" && v >= 0;
 
 /** 押した順（ms の小さい順。同じならシードで） */
-export function orderOf(presses: readonly (number | null | undefined)[], seed: number): { seat: number; ms: number }[] {
+export function orderOf(presses: readonly (number | null)[], seed: number): { seat: number; ms: number }[] {
   const tie = seededRandom(seed);
   const keys = presses.map(() => tie());
   return presses
-    .flatMap((ms, seat) => (typeof ms === "number" ? [{ seat, ms }] : []))
+    .flatMap((ms, seat) => (pressedAt(ms) ? [{ seat, ms }] : []))
     .sort((a, b) => a.ms - b.ms || keys[a.seat] - keys[b.seat]);
 }
 
@@ -61,35 +68,35 @@ export const rules = defineRules<TakenokoState, TakenokoAction, Record<string, n
   defaultOptions: {},
   createInitialState: (_o, seed, players, names) => {
     const base = partyBase(players, names);
-    return { ...base, seed, round: 0, rounds: roundsOf(base.players), presses: Array(base.players).fill(undefined), losses: Array(base.players).fill(0), last: null };
+    return { ...base, seed, round: 0, rounds: roundsOf(base.players), presses: Array(base.players).fill(null), losses: Array(base.players).fill(0), last: null };
   },
   applyAction: (s, a, player) => {
     if (isOver(s)) return { ok: false, reason: "ゲームはもう終わっています" };
-    if (s.presses[player] !== undefined) return { ok: false, reason: "この回はもう押しました" };
+    if (s.presses[player] !== null) return { ok: false, reason: "この回はもう押しました" };
     if (a?.type !== "nyokki" || !(a.ms === null || (typeof a.ms === "number" && Number.isFinite(a.ms)))) return { ok: false, reason: "その操作はできません" };
-    const ms = a.ms === null ? null : Math.round(Math.max(0, Math.min(ROUND_MS, a.ms)));
+    const ms = a.ms === null ? NOT_PRESSED : Math.round(Math.max(0, Math.min(ROUND_MS, a.ms)));
     let presses = s.presses.map((v, p) => (p === player ? ms : v));
     // 残りが1人になったら、その人は「最後まで残った」
-    const waiting = presses.flatMap((v, p) => (v === undefined ? [p] : []));
-    const pressed = presses.filter((v) => typeof v === "number").length;
-    if (waiting.length === 1 && pressed === s.players - 1) presses = presses.map((v) => (v === undefined ? null : v));
-    if (presses.some((v) => v === undefined)) return { ok: true, state: { ...s, presses } };
+    const waiting = presses.flatMap((v, p) => (v === null ? [p] : []));
+    const pressed = presses.filter(pressedAt).length;
+    if (waiting.length === 1 && pressed === s.players - 1) presses = presses.map((v) => (v === null ? NOT_PRESSED : v));
+    if (presses.some((v) => v === null)) return { ok: true, state: { ...s, presses } };
     const order = orderOf(presses, mixSeed(s.seed, 300 + s.round));
     const together = togetherOf(order);
-    const late = presses.flatMap((v, p) => (v === null ? [p] : []));
+    const late = presses.flatMap((v, p) => (v === NOT_PRESSED ? [p] : []));
     return {
       ok: true,
       state: {
         ...s,
         round: s.round + 1,
-        presses: Array(s.players).fill(undefined),
+        presses: Array(s.players).fill(null),
         losses: s.losses.map((n, p) => n + (together.includes(p) || late.includes(p) ? 1 : 0)),
         last: { round: s.round, order, together, late },
       },
     };
   },
   getTurn: () => -1,
-  getActors: (s) => (isOver(s) ? [] : s.presses.flatMap((v, p) => (v === undefined ? [p] : []))),
+  getActors: (s) => (isOver(s) ? [] : s.presses.flatMap((v, p) => (v === null ? [p] : []))),
   getResult: (s) => (isOver(s) ? rankResult(s.losses, (i) => labelOf(s.names, i), "回", "負けた回数が少ない", true) : null),
   // CPU（テスト用）：ばらばらの時間に押す（ときどき押さない）
   cpuAction: (_s, _p, seed) => {

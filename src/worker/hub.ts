@@ -5,23 +5,26 @@
  * スマホから届いたメッセージを確かめてから、部屋のみんなに知らせる。持っているものが正で、スマホはそれに合わせる。
  *
  * - ゲームを始めるのはサーバーだけ。乱数の種もサーバーが決める（スマホが有利な配り方を選べない）
- * - 操作はルール（src/platform/rules.ts）で確かめる。自分の席の操作だけを受け付け、CPU の席の操作は部屋の誰からでも受け付ける
- *   （CPU の手を考えるのはスマホ。サーバーで考えると計算の時間がかかるため。ルールに合う手かはサーバーが確かめる）
+ * - 乱数の種と操作の履歴はスマホに送らない。送るのは人ごとの見え方（MatchView。ルールの view で、その席に見えるものだけ）。
+ *   だから、ほかの人の手札や、この先のサイコロの目・山札の並びはスマホからは分からない
+ * - 操作はルール（src/platform/rules.ts）で確かめる。自分の席の操作だけを受け付ける
+ * - CPU の手もサーバーが考える（スマホは CPU の手札などを知らないため）。人の操作のあと、CPU の番が続くかぎり指す。
+ *   画面は CPU の操作を少し間を置いて出す（peer.ts）ので、サーバーはタイマーを使わない
  * - みんなが同時にこっそり選ぶゲーム（ルールの secretChoices）では、選び終わっていない人がいる間、届いた操作を預かる。
- *   ほかの人には「選んだ」ことだけを知らせ（held）、みんなが選んだらまとめて配る（entries）。
- *   スマホは自分の選んだ操作だけを持っているので、送るゲームはその人ごとに作る（viewFor）
+ *   ほかの人には「選んだ」ことだけを知らせ（held）、みんなが選んだらまとめて配る。
+ *   預けた人の見え方には、その人が選んだ操作を入れる（viewFor）
  * - ゴースト（live）とスタンプは、確かめずに配るだけ（勝ち負けに関係しない）
  *
  * 料金を抑えるため、届いたメッセージを扱うときだけ動く（タイマーは使わない）。
  */
 import type { MemberId } from "../shared/room-protocol";
 import { findRules, DEFAULT_GAME_ID, type AnyGameRules } from "../platform/rules";
-import { makeSession, replay, type LogEntry } from "../platform/session";
+import { mixSeed } from "../platform/random";
+import { makeSession, playerCount, replay, type LogEntry } from "../platform/session";
 import { cleanCpuLevel, type GameResult } from "../platform/types";
 import {
   againReady,
   assignSeats,
-  classifyEntry,
   cleanLive,
   cleanName,
   cleanStamp,
@@ -42,6 +45,7 @@ import {
   type HostSeatChoice,
   type Lobby,
   type Match,
+  type MatchView,
   type ReadyState,
   type ServerMessage,
   type Votes,
@@ -57,16 +61,16 @@ export interface HubState {
   names: string[];
   /** 部屋にいる人の色（colors[人の番号]。決まっていなければ -1） */
   colors: number[];
-  /** 預かっている操作（seed のゲームの、まだ配っていない操作。届いた順。by は送ってきた人） */
+  /** 預かっている操作（id のゲームの、まだ配っていない操作。届いた順。by は送ってきた人。CPU の操作は -1） */
   held: Held;
 }
 
 export interface Held {
-  seed: number;
-  entries: { by: MemberId; entry: LogEntry }[];
+  id: number;
+  entries: { by: MemberId | -1; entry: LogEntry }[];
 }
 
-const noHeld = (): Held => ({ seed: -1, entries: [] });
+const noHeld = (): Held => ({ id: -1, entries: [] });
 
 /** 判定役が使う、部屋の機能 */
 export interface HubIO {
@@ -75,9 +79,12 @@ export interface HubIO {
   send(to: MemberId, msg: ServerMessage): void;
   load(): Promise<HubState | undefined>;
   save(state: HubState): Promise<void>;
-  /** ゲームの乱数の種（0 以上 0x7fffffff 未満の整数） */
+  /** ゲームの乱数の種（0 以上 0x7fffffff 未満の整数）。ゲームの id にも使う */
   newSeed(): number;
 }
+
+/** 人の操作のあとに CPU が続けて指す手の数の上限（CPU どうしで長く続くゲームでも、1回の処理が長くなりすぎないように） */
+const CPU_STEPS_MAX = 400;
 
 const defaultLobby = (): Lobby => {
   const g = findRules(DEFAULT_GAME_ID)!;
@@ -88,7 +95,7 @@ export const emptyHub = (): HubState => ({
   lobby: defaultLobby(),
   ready: { key: "", members: [] },
   match: null,
-  votes: { seed: -1, members: [] },
+  votes: { id: -1, members: [] },
   names: [],
   colors: [],
   held: noHeld(),
@@ -110,7 +117,7 @@ export function cleanLobby(v: unknown, e2e: boolean): Lobby | null {
   return lobby;
 }
 
-/** 届いた履歴の1件を確かめる（形が違えば null） */
+/** 保存してあった履歴の1件を確かめる（形が違えば null） */
 function cleanEntry(v: unknown): LogEntry | null {
   if (!v || typeof v !== "object") return null;
   const e = v as Partial<LogEntry> & { action?: unknown };
@@ -122,15 +129,20 @@ function cleanEntry(v: unknown): LogEntry | null {
 
 /** 今のゲームの状態（履歴の長さごとに覚えておき、操作のたびに最初から再現しなくて済むようにする） */
 interface Replayed {
-  seed: number;
+  id: number;
   len: number;
   state: unknown;
   result: GameResult | null;
 }
 
+/** 操作を足した結果（だめなら理由） */
+type Applied = { ok: true } | { ok: false; reason: string };
+
 export class GameHub {
   private s: HubState | null = null;
   private cache: Replayed | null = null;
+  /** その人が最後に送った操作（同じ画面から同じ操作が2回届いたら、2回目は捨てる。二度押し） */
+  private lastAct = new Map<MemberId, string>();
 
   constructor(
     private io: HubIO,
@@ -142,14 +154,18 @@ export class GameHub {
   reset() {
     this.s = null;
     this.cache = null;
+    this.lastAct.clear();
   }
 
   private async state(): Promise<HubState> {
     if (!this.s) {
       const saved = await this.io.load();
       this.s = saved ? { ...emptyHub(), ...saved } : emptyHub();
-      // 前の版で保存したものや、ルールが変わって再現できなくなったゲームは使わない
-      if (this.s.match && !this.replayed(this.s.match)) this.s.match = null;
+      // 前の版で保存したもの（id のないもの）や、ルールが変わって再現できなくなったゲームは使わない
+      if (this.s.match && (!(this.s.match.id >= 0) || !this.replayed(this.s.match))) {
+        this.s.match = null;
+        this.s.held = noHeld();
+      }
     }
     return this.s;
   }
@@ -158,16 +174,16 @@ export class GameHub {
     return findRules(match.session.gameId, this.e2e);
   }
 
-  /** そのゲームの今の状態（再現できなければ null） */
+  /** そのゲームの今の状態（配った履歴まで。預かっている操作は入れない。再現できなければ null） */
   private replayed(match: Match): Replayed | null {
     const c = this.cache;
-    if (c && c.seed === match.session.seed && c.len === match.session.log.length) return c;
+    if (c && c.id === match.id && c.len === match.session.log.length) return c;
     const g = this.rules(match);
     if (!g) return null;
     try {
       const r = replay(g, match.session);
       if (r.error) return null;
-      this.cache = { seed: match.session.seed, len: match.session.log.length, state: r.state, result: r.result };
+      this.cache = { id: match.id, len: match.session.log.length, state: r.state, result: r.result };
       return this.cache;
     } catch {
       return null;
@@ -180,7 +196,7 @@ export class GameHub {
 
   /** 今のゲームで預かっている操作 */
   private heldOf(s: HubState): Held["entries"] {
-    return s.match && s.held.seed === s.match.session.seed ? s.held.entries : [];
+    return s.match && s.held.id === s.match.id ? s.held.entries : [];
   }
 
   /** 預かっている操作のある席 */
@@ -188,19 +204,75 @@ export class GameHub {
     return [...new Set(this.heldOf(s).map((h) => h.entry.player))].sort((a, b) => a - b);
   }
 
-  /** member に送るゲーム：配った履歴に、その人が送って預かっている操作を足し、預かっている席を付ける */
-  private viewFor(s: HubState, member: MemberId): Match | null {
+  /** 配った履歴のあとに、預かっている操作のうち keep に合うものを足した状態（足せなければ null） */
+  private withHeld(s: HubState, g: AnyGameRules, base: unknown, keep: (h: Held["entries"][number]) => boolean): { state: unknown; count: number } | null {
+    let state = base;
+    let count = 0;
+    try {
+      for (const h of this.heldOf(s)) {
+        if (!keep(h) || h.entry.kind !== "action") continue;
+        const r = g.applyAction(state, h.entry.action, h.entry.player);
+        if (!r.ok) return null;
+        state = r.state;
+        count++;
+      }
+    } catch {
+      return null;
+    }
+    return { state, count };
+  }
+
+  /**
+   * member に送るゲーム（その人の見え方）：配った履歴に、その人が送って預かっている操作を足した状態を、
+   * ルールの view でその人の席に見えるものだけにする（勝負がついたら全部）。参加していない人には state は null
+   */
+  private viewFor(s: HubState, member: MemberId): MatchView | null {
     const cur = s.match;
-    const held = this.heldOf(s);
-    if (!cur || held.length === 0) return cur;
-    const mine = held.filter((h) => h.by === member).map((h) => h.entry);
-    return { ...cur, session: { ...cur.session, log: [...cur.session.log, ...mine] }, held: this.heldSeats(s) };
+    const g = cur && this.rules(cur);
+    const base = cur && this.replayed(cur);
+    if (!cur || !g || !base) return null;
+    const seat = seatOfMember(cur, member);
+    let state: unknown = null;
+    let step = cur.session.log.length;
+    if (base.result) {
+      state = base.state;
+    } else if (seat !== null) {
+      const mine = this.withHeld(s, g, base.state, (h) => h.by === member);
+      state = mine?.state ?? base.state;
+      step += mine?.count ?? 0;
+      if (g.view) state = g.view(state, seat);
+    }
+    const { session } = cur;
+    const view: MatchView = {
+      id: cur.id,
+      gameId: session.gameId,
+      options: session.options,
+      players: playerCount(session),
+      seats: cur.seats,
+      step,
+      state,
+      result: base.result,
+    };
+    if (session.names) view.names = session.names;
+    if (session.cpuLevel !== undefined) view.cpuLevel = session.cpuLevel;
+    if (cur.colors) view.colors = cur.colors;
+    const held = base.result ? [] : this.heldSeats(s);
+    if (held.length) view.held = held;
+    return view;
   }
 
   /** member に今のゲームを送り直す（食い違ったとき） */
   private sendSync(s: HubState, member: MemberId) {
     const view = this.viewFor(s, member);
     this.io.send(member, view ? { t: "sync", match: view } : { t: "setup" });
+  }
+
+  /** ゲームが進んだことを、みんなにそれぞれの見え方で知らせる */
+  private sendStep(s: HubState, extra: { cpu?: boolean; quiet?: boolean }) {
+    for (const m of this.io.online()) {
+      const view = this.viewFor(s, m);
+      if (view) this.io.send(m, { t: "step", match: view, ...extra });
+    }
   }
 
   private rosterMsg(s: HubState): ServerMessage {
@@ -273,11 +345,14 @@ export class GameHub {
         const cur = s.match;
         if (typeof msg.restartOf === "number") {
           // ゲームの途中の「やり直す」：そのゲームに参加していて、まだ勝負がついていないときだけ
-          if (!cur || msg.restartOf !== cur.session.seed || seatOfMember(cur, from) === null) return;
+          if (!cur || msg.restartOf !== cur.id || seatOfMember(cur, from) === null) return;
           if (this.replayed(cur)?.result) return;
           const g = this.rules(cur);
           if (!g) return;
-          this.startMatch(s, g, cur.session.options, cpuSeatsOf(cur).length, cur.session.cpuLevel, { restartOf: msg.restartOf, by: from });
+          this.startMatch(s, g, cur.session.options, cpuSeatsOf(cur, playerCount(cur.session)).length, cur.session.cpuLevel, {
+            restartOf: msg.restartOf,
+            by: from,
+          });
         } else {
           // 一人のときの「始める」（2人以上は「準備OK」がそろってから）
           if (cur && !this.replayed(cur)?.result) return;
@@ -289,8 +364,11 @@ export class GameHub {
         await this.io.save(s);
         break;
       }
-      case "entry":
-        await this.entry(s, from, msg);
+      case "act":
+        await this.act(s, from, msg);
+        break;
+      case "resign":
+        await this.resign(s, from, msg);
         break;
       case "need-sync":
         this.sendSync(s, from);
@@ -314,10 +392,10 @@ export class GameHub {
       }
       case "again": {
         const cur = s.match;
-        if (!cur || msg.seed !== cur.session.seed || !this.replayed(cur)?.result) return;
-        const members = s.votes.seed === msg.seed ? s.votes.members : [];
-        if (!members.includes(from)) s.votes = { seed: msg.seed, members: [...members, from].sort((a, b) => a - b) };
-        this.broadcast({ t: "again", by: from, seed: msg.seed }, from);
+        if (!cur || msg.id !== cur.id || !this.replayed(cur)?.result) return;
+        const members = s.votes.id === msg.id ? s.votes.members : [];
+        if (!members.includes(from)) s.votes = { id: msg.id, members: [...members, from].sort((a, b) => a - b) };
+        this.broadcast({ t: "again", by: from, id: msg.id }, from);
         await this.autoStart(s);
         await this.io.save(s);
         break;
@@ -326,103 +404,151 @@ export class GameHub {
         // ゲーム中の様子：今のゲームに参加している人のものだけを、ほかの人へ配る
         const cur = s.match;
         const data = cleanLive(msg.data);
-        if (!cur || msg.seed !== cur.session.seed || data === undefined || seatOfMember(cur, from) === null) return;
-        this.broadcast({ t: "live", by: from, seed: msg.seed, data }, from);
+        if (!cur || msg.id !== cur.id || data === undefined || seatOfMember(cur, from) === null) return;
+        this.broadcast({ t: "live", by: from, id: msg.id, data }, from);
         break;
       }
     }
   }
 
   /**
-   * 操作が届いた：確かめて履歴に足し、ほかの人に知らせる。だめなら送った人に正しいゲームを送り返す。
-   * みんなが同時にこっそり選ぶゲームで、まだ選んでいない人がいれば、配らずに預かる
+   * 操作が届いた：その人の席の操作としてルールで確かめ、足してみんなに知らせる。続けて CPU の番なら CPU が指す。
+   * 前の画面から送られた操作（step が古い）がだめなときは、何もしない（もう新しい見え方が届いている）。
+   * 今の画面から送られた操作がだめなときは、理由を送り返す
    */
-  private async entry(s: HubState, from: MemberId, msg: { index: number; entry: LogEntry; seed: number }) {
+  private async act(s: HubState, from: MemberId, msg: { id: number; step: number; action: unknown }) {
     const cur = s.match;
     if (!cur) {
       this.io.send(from, { t: "setup" });
       return;
     }
-    const fix = () => this.sendSync(s, from);
-    const entry = cleanEntry(msg.entry);
-    if (msg.seed !== cur.session.seed || !entry || typeof msg.index !== "number") return fix();
-    // 自分の席の操作だけ。CPU の席の操作（降参はできない）は、部屋の誰からでも受け付ける
-    const mine = seatOfMember(cur, from);
-    const cpu = entry.kind === "action" && cpuSeatsOf(cur).includes(entry.player);
-    if (mine === null && !cpu) return fix();
-    if (mine !== entry.player && !cpu) return fix();
-    // 送った人の手元の履歴（配った履歴＋その人が送って預かっている操作）と比べる
-    const held = this.heldOf(s);
-    const view = [...cur.session.log, ...held.filter((h) => h.by === from).map((h) => h.entry)];
-    const kind = classifyEntry(view, msg.index, entry);
-    if (kind === "duplicate") return;
-    if (kind === "gap") return fix();
-    const g = this.rules(cur);
+    const seat = seatOfMember(cur, from);
     const base = this.replayed(cur);
-    if (!g || !base || base.result) return fix();
-    const seed = cur.session.seed;
-    const index = cur.session.log.length;
-
-    if (entry.kind === "resign") {
-      // 降参で勝負がつく：預かっていた操作は配らずに捨てる。降参のあとの結果は、再現の決まり（session.ts）で決める
-      s.match = { ...cur, session: { ...cur.session, log: [...cur.session.log, entry] } };
-      s.held = noHeld();
-      this.cache = null;
-      if (held.length) {
-        for (const m of this.io.online()) this.sendSync(s, m);
-      } else {
-        this.broadcast({ t: "entry", index, entry, seed }, from);
-        if (kind === "conflict") fix();
-      }
-      await this.io.save(s);
+    const g = this.rules(cur);
+    if (msg.id !== cur.id || seat === null || !base || !g || typeof msg.step !== "number") return this.sendSync(s, from);
+    if (base.result) return;
+    const now = this.viewFor(s, from)?.step ?? 0;
+    if (msg.step > now) return this.sendSync(s, from);
+    // 二度押し：同じ画面から、同じ操作がもう一度届いた
+    let key: string;
+    try {
+      key = JSON.stringify([cur.id, msg.step, msg.action]) ?? "";
+    } catch {
       return;
     }
+    if (this.lastAct.get(from) === key) return;
+    this.lastAct.set(from, key);
+    const r = this.apply(s, g, seat, msg.action, from);
+    if (!r.ok) {
+      if (msg.step === now) this.io.send(from, { t: "reject", id: cur.id, reason: r.reason });
+      return;
+    }
+    this.runCpu(s, g);
+    await this.io.save(s);
+  }
 
-    // 預かっている操作のあとに、届いた操作を足してみる
-    let state = base.state;
-    try {
-      for (const h of held) {
-        const r = g.applyAction(state, h.entry.kind === "action" ? h.entry.action : null, h.entry.player);
-        if (!r.ok) throw new Error(r.reason);
-        state = r.state;
-      }
-    } catch {
+  /** 降参が届いた：勝負がつく。預かっていた操作は配らずに捨てる。降参のあとの結果は、再現の決まり（session.ts）で決める */
+  private async resign(s: HubState, from: MemberId, msg: { id: number }) {
+    const cur = s.match;
+    if (!cur) {
+      this.io.send(from, { t: "setup" });
+      return;
+    }
+    const seat = seatOfMember(cur, from);
+    const base = this.replayed(cur);
+    if (msg.id !== cur.id || seat === null || !base) return this.sendSync(s, from);
+    if (base.result) return;
+    s.match = { ...cur, session: { ...cur.session, log: [...cur.session.log, { kind: "resign", player: seat }] } };
+    s.held = noHeld();
+    this.cache = null;
+    this.sendStep(s, {});
+    await this.io.save(s);
+  }
+
+  /**
+   * seat の席の操作を、配った履歴と預かっている操作のあとに足してみる。ルールに合えば、
+   * みんなが同時にこっそり選ぶゲームで選び終わっていない人がいるなら預かり（ほかの人には選んだ席だけを知らせる）、
+   * そうでなければ預かっていた操作とまとめて履歴に足して、みんなにそれぞれの見え方を送る。by は送ってきた人（CPU は -1）
+   */
+  private apply(s: HubState, g: AnyGameRules, seat: number, action: unknown, by: MemberId | -1): Applied {
+    const cur = s.match!;
+    const base = this.replayed(cur)!;
+    const all = this.withHeld(s, g, base.state, () => true);
+    if (!all) {
       // 預かっていた操作が使えない（ルールが変わったなど）：捨てて、みんなに送り直す
       s.held = noHeld();
       for (const m of this.io.online()) this.sendSync(s, m);
-      await this.io.save(s);
-      return;
+      return { ok: false, reason: "もう一度操作してください" };
     }
     let r: ReturnType<AnyGameRules["applyAction"]>;
     try {
-      r = g.applyAction(state, entry.action, entry.player);
+      r = g.applyAction(all.state, action, seat);
     } catch {
-      return fix();
+      return { ok: false, reason: "その操作はできません" };
     }
-    if (!r.ok) return fix();
+    if (!r.ok) return r;
+    const entry: LogEntry = { kind: "action", player: seat, action };
+    const held = this.heldOf(s);
 
     if (g.secretChoices?.(r.state)) {
-      // まだ選んでいない人がいる：預かって、選んだ席だけを知らせる
-      s.held = { seed, entries: [...held, { by: from, entry }] };
-      this.broadcast({ t: "held", seed, seats: this.heldSeats(s) });
-      if (kind === "conflict") fix();
-      await this.io.save(s);
-      return;
+      // まだ選んでいない人がいる：預かって、選んだ人には自分の見え方を、ほかの人には選んだ席だけを知らせる
+      s.held = { id: cur.id, entries: [...held, { by, entry }] };
+      const seats = this.heldSeats(s);
+      for (const m of this.io.online()) {
+        const view = m === by ? this.viewFor(s, m) : null;
+        this.io.send(m, view ? { t: "step", match: view } : { t: "held", id: cur.id, seats });
+      }
+      return { ok: true };
     }
 
     // 配る（預かっていた操作があれば、それもまとめて）
     const entries = [...held.map((h) => h.entry), entry];
+    const len = cur.session.log.length + entries.length;
     s.match = { ...cur, session: { ...cur.session, log: [...cur.session.log, ...entries] } };
     s.held = noHeld();
-    this.cache = { seed, len: index + entries.length, state: r.state, result: g.getResult(r.state) };
-    if (held.length) {
-      this.broadcast({ t: "entries", index, entries, seed });
-    } else {
-      // 同時に送られた手（conflict）は後ろに足し、送った人には順番を直したゲーム全体を送り返す
-      this.broadcast({ t: "entry", index, entry, seed }, from);
-      if (kind === "conflict") fix();
+    this.cache = { id: cur.id, len, state: r.state, result: g.getResult(r.state) };
+    let quiet: boolean;
+    try {
+      quiet = held.length === 0 && !!g.quietAction?.(action);
+    } catch {
+      quiet = false;
     }
-    await this.io.save(s);
+    this.sendStep(s, { cpu: by === -1 || undefined, quiet: quiet || undefined });
+    return { ok: true };
+  }
+
+  /**
+   * CPU の番が続くかぎり、CPU が指す。CPU が見るのは、配った履歴とその CPU が選んで預けた操作だけ
+   * （ほかの人が選んで預けたものは見ない）。手の揺らぎは、ゲームの種と手数から決める
+   */
+  private runCpu(s: HubState, g: AnyGameRules) {
+    if (!g.cpuAction) return;
+    for (let i = 0; i < CPU_STEPS_MAX; i++) {
+      const cur = s.match;
+      const base = cur && this.replayed(cur);
+      if (!cur || !base || base.result) return;
+      const cpus = cpuSeatsOf(cur, playerCount(cur.session));
+      if (cpus.length === 0) return;
+      const all = this.withHeld(s, g, base.state, () => true);
+      if (!all) return;
+      let turn: number;
+      try {
+        turn = g.getActors ? (g.getActors(all.state).find((p) => cpus.includes(p)) ?? -1) : g.getTurn(all.state);
+      } catch {
+        return;
+      }
+      if (!cpus.includes(turn)) return;
+      const own = this.withHeld(s, g, base.state, (h) => h.by === -1 && h.entry.player === turn);
+      if (!own) return;
+      const seed = mixSeed(cur.session.seed, cur.session.log.length + this.heldOf(s).length);
+      let action: unknown;
+      try {
+        action = g.cpuAction(own.state, turn, g.getActors ? mixSeed(seed, turn) : seed, cleanCpuLevel(cur.session.cpuLevel));
+      } catch {
+        return;
+      }
+      if (!this.apply(s, g, turn, action, -1).ok) return;
+    }
   }
 
   /** 「準備OK」や「もう一度」がそろっていれば、ゲームを始める */
@@ -436,15 +562,15 @@ export class GameHub {
       if (g) this.startMatch(s, g, s.lobby.options, s.lobby.cpus, s.lobby.cpuLevel);
       return;
     }
-    if (s.votes.seed !== cur.session.seed || !this.replayed(cur)?.result) return;
+    if (s.votes.id !== cur.id || !this.replayed(cur)?.result) return;
     if (!againReady(cur, online, s.votes.members)) return;
     const g = this.rules(cur);
     // CPU の数と強さも前のゲームと同じにする（人が増えたら、席の数の範囲に収まるように減る）
-    if (g) this.startMatch(s, g, cur.session.options, cpuSeatsOf(cur).length, cur.session.cpuLevel);
+    if (g) this.startMatch(s, g, cur.session.options, cpuSeatsOf(cur, playerCount(cur.session)).length, cur.session.cpuLevel);
   }
 
   /**
-   * 今部屋にいる人でゲームを始めて、みんなに知らせる。cpus は入れる CPU の数（席の数を選べるゲームだけ）、
+   * 今部屋にいる人でゲームを始めて、みんなに知らせる（CPU が先なら、CPU が指す）。cpus は入れる CPU の数（席の数を選べるゲームだけ）、
    * cpuLevel は CPU の強さ（CPU が入るときだけ使う）
    */
   private startMatch(
@@ -469,7 +595,10 @@ export class GameHub {
       : undefined;
     const session = makeSession(g.id, options, seed, seatCount, names);
     if (g.cpuAction && roster.length < seatCount) session.cpuLevel = cleanCpuLevel(cpuLevel);
-    const match: Match = { session, seats, colors };
+    // ゲームの id は種とは別の乱数（スマホに送るのは id だけ）
+    let id = this.io.newSeed();
+    if (id === s.match?.id) id = (id + 1) % 0x7fffffff;
+    const match: Match = { id, session, seats, colors };
     // 開始オプションがおかしくて始められないゲームは始めない
     const prev = this.cache;
     if (!this.replayed(match)) {
@@ -478,7 +607,12 @@ export class GameHub {
     }
     this.endMatch(s);
     s.match = match;
-    this.broadcast(restart ? { t: "start", match, ...restart } : { t: "start", match });
+    this.lastAct.clear();
+    for (const m of roster) {
+      const view = this.viewFor(s, m);
+      if (view) this.io.send(m, restart ? { t: "start", match: view, ...restart } : { t: "start", match: view });
+    }
+    this.runCpu(s, g);
   }
 
   /** ゲームを終えて、ゲーム選択の状態にする（「準備OK」「もう一度」はやり直し） */
@@ -486,7 +620,7 @@ export class GameHub {
     s.match = null;
     s.held = noHeld();
     s.ready = { key: "", members: [] };
-    s.votes = { seed: -1, members: [] };
+    s.votes = { id: -1, members: [] };
   }
 
   /**
@@ -514,16 +648,16 @@ export function cleanHubState(v: unknown, e2e: boolean): HubState | undefined {
     s.ready = { key: x.ready.key, members: x.ready.members.filter(isMember) };
   }
   s.match = normalizeMatch(x.match);
-  if (x.votes && typeof x.votes.seed === "number" && Array.isArray(x.votes.members)) {
-    s.votes = { seed: x.votes.seed, members: x.votes.members.filter(isMember) };
+  if (x.votes && typeof x.votes.id === "number" && Array.isArray(x.votes.members)) {
+    s.votes = { id: x.votes.id, members: x.votes.members.filter(isMember) };
   }
-  if (x.held && typeof x.held.seed === "number" && Array.isArray(x.held.entries)) {
+  if (x.held && typeof x.held.id === "number" && Array.isArray(x.held.entries)) {
     const entries: Held["entries"] = [];
     for (const h of x.held.entries) {
       const entry = cleanEntry(h?.entry);
-      if (entry && isMember(h?.by)) entries.push({ by: h.by, entry });
+      if (entry && (isMember(h?.by) || h?.by === -1)) entries.push({ by: h.by, entry });
     }
-    s.held = { seed: x.held.seed, entries };
+    s.held = { id: x.held.id, entries };
   }
   if (Array.isArray(x.names)) s.names = x.names.map(cleanName);
   if (Array.isArray(x.colors)) s.colors = x.colors.map((c) => (isColor(c) ? c : -1));

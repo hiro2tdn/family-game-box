@@ -45,8 +45,8 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
   }, [live]);
   const left = live ? Math.max(0, ROUND_MS - (now - phase.at)) / 1000 : ROUND_MS / 1000;
 
-  const mine = me !== null ? s.answers[me] : undefined;
-  const canAnswer = live && me !== null && !iDraw && mine === undefined;
+  const mine = me !== null ? s.answers[me] : null;
+  const canAnswer = live && me !== null && !iDraw && mine === null;
   const sent = useRef(-1);
   const answer = (choice: number | null) => {
     if (sent.current === s.round) return;
@@ -105,8 +105,8 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
       ? s.last.got.length
         ? `当たり：${s.last.got.map(name).join("・")}`
         : "だれも当たらなかった"
-      : live && !iDraw && mine !== undefined
-        ? mine === null
+      : live && !iDraw && mine !== null
+        ? mine.choice === null
           ? "時間切れ"
           : mine.choice === q.answer
             ? "当たり！"
@@ -121,10 +121,10 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
       labels={playerLabels}
       myPlayer={myPlayer}
       turn={-1}
-      actors={over ? [] : Array.from({ length: s.players }, (_, i) => i).filter((i) => i !== drawer && s.answers[i] === undefined)}
+      actors={over ? [] : Array.from({ length: s.players }, (_, i) => i).filter((i) => i !== drawer && s.answers[i] === null)}
       scores={s.scores}
       unit="点"
-      notes={Array.from({ length: s.players }, (_, i) => (over ? undefined : i === drawer ? "かく人" : s.answers[i] !== undefined ? "答えた" : undefined))}
+      notes={Array.from({ length: s.players }, (_, i) => (over ? undefined : i === drawer ? "かく人" : s.answers[i] !== null ? "答えた" : undefined))}
       hint={iDraw ? "お題の絵をかこう（字はなし）" : canAnswer ? "絵を見て答えを選んでね" : ""}
       canResign={!disabled && !over}
       onResign={() => myPlayer !== null && onResign(myPlayer)}
@@ -157,7 +157,7 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
       <div className={"dq-choices" + (iDraw ? " is-hidden" : "")}>
         {Array.from({ length: CHOICES }, (_, k) => {
           const picked = mine ? mine.choice === k : false;
-          const showRight = !iDraw && live && mine !== undefined && k === q.answer;
+          const showRight = !iDraw && live && mine !== null && k === q.answer;
           return (
             <button
               key={k}
