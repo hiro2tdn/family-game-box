@@ -3,50 +3,43 @@
  * 盤そのものはゲームモジュールの Board を使い、ここは通信と同期だけを受け持つ。
  *
  * 部屋には4人まで入れる。部屋の人はみんな同じ画面で、同じことができる（部屋を作った人も、あとから入った人も同じ）。
- * 通信は中継役（hub。部屋のサーバーが決める）を真ん中にした星形で、中継役の手元を正とする。
- * ほかの人からのメッセージは中継役が確かめてから、残りの人へ中継する。中継役は画面には出さない。
+ * 部屋のサーバーがゲームの判定役（src/worker/hub.ts）。ゲームを始めるのも、操作が正しいかを確かめるのもサーバーで、
+ * スマホは操作などをサーバーに送り、サーバーから届いたものに合わせる（自分の操作は、送る前に自分の画面にも出す）。
  *
  * 部屋にいる人が席の数より少ないゲーム（一人で遊ぶときなど）は、空いた席を CPU が受け持つ。
- * CPU の手は中継役の端末が決めて、人の手と同じく履歴に足して送る。
+ * CPU の手は部屋につながっている人のうち番号の一番小さい人の端末が考え、人の手と同じくサーバーに送る（cpuTurn.ts）。
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { LiveChannel } from "../live";
 import type { MemberId } from "../../shared/room-protocol";
 import { useBrowserBack } from "../back";
+import { reloadForUpdate } from "../build";
 import { roomUrl } from "../family";
 import { loadColor, loadName, storeColor, storeName } from "../name";
 import { categoryOf, findGame, GAMES } from "../registry";
-import { makeSession, playerCount, replay, tryAppend, type LogEntry } from "../session";
+import { playerCount, replay, tryAppend, type LogEntry } from "../session";
 import { sound } from "../sound";
-import { cleanCpuLevel, type AnyGameModule, type CpuLevel, type GameCategory } from "../types";
+import type { AnyGameModule, GameCategory } from "../types";
 import { useCpuTurn } from "./cpuTurn";
 import { useReconnectWait, useResultTiming, useToast } from "./hooks";
 import { OnlineLink, type LinkPhase } from "./link";
 import { LobbyScreen } from "./LobbyScreen";
 import { MatchScreen } from "./MatchScreen";
 import { MenuBar, StampBadge, StampPicker, type Confirm, type StampEntry } from "./parts";
-import { createPeerHandler, entrySound, progressOf, validMatch, type ReadyState } from "./peer";
+import { createServerHandler, entrySound, validMatch } from "./peer";
 import {
-  assignSeats,
   cleanName,
   displayName,
-  cpuSeatsOf,
-  fitsPlayers,
   playersOf,
-  seatCountFor,
   seatLabels,
-  seatNames,
   seatOfMember,
+  type ClientMessage,
   type Lobby,
   type Match,
-  type PeerMessage,
-  againReady,
-  lobbyKey,
-  readyAll,
-  COLOR_NAMES,
+  type ReadyState,
+  type Votes,
   isColor,
   resolveColor,
-  seatColorsFor,
   cleanLive,
 } from "./sync";
 
@@ -72,18 +65,13 @@ interface Props {
 const defaultLobby = (): Lobby => ({ gameId: GAMES[0].id, options: GAMES[0].defaultOptions, hostSeat: "random" });
 
 
-const sameMembers = (a: MemberId[], b: MemberId[]) => a.length === b.length && a.every((x, i) => x === b[i]);
-
 export function OnlinePlay(props: Props) {
   const [phase, setPhase] = useState<LinkPhase>("connecting");
   const [error, setError] = useState<string | null>(null);
-  /** 中継役の番号（部屋に入るまでは null） */
-  const [hub, setHub] = useState<MemberId | null>(null);
-  const [me, setMe] = useState<MemberId>(0);
-  /** 中継役：直接つながっている人。ほかの人：中継役とつながっていれば [中継役] */
-  const [links, setLinks] = useState<MemberId[]>([]);
-  /** 中継役から受け取った、部屋にいる人の一覧（自分が中継役でないとき） */
-  const [hubRoster, setHubRoster] = useState<MemberId[]>([]);
+  /** 部屋での自分の番号（部屋に入るまでは null） */
+  const [me, setMe] = useState<MemberId | null>(null);
+  /** 部屋のサーバーから届いた、今部屋につながっている人の一覧（自分を含む） */
+  const [serverRoster, setServerRoster] = useState<MemberId[]>([]);
   /** 「部屋を出る」で部屋を出た人 */
   const [gone, setGone] = useState<MemberId[]>([]);
   const [initialMatch] = useState(() => validMatch(props.initialMatch));
@@ -108,11 +96,11 @@ export function OnlinePlay(props: Props) {
   const [everConnected, setEverConnected] = useState(false);
   /** 自分の名前（ゲーム選択で入れる。入力中のまま。送るときに整える） */
   const [myName, setMyName] = useState(loadName);
-  /** 自分のほしい色（ゲーム選択で選ぶ。ほかの人が使っていたら、中継役が空いている色にする） */
+  /** 自分のほしい色（ゲーム選択で選ぶ。ほかの人が使っていたら、部屋のサーバーが空いている色にする） */
   const [myColorWant, setMyColorWant] = useState(loadColor);
-  /** 部屋にいる人の名前（names[人の番号]）。中継役が集めて、みんなに知らせる */
+  /** 部屋にいる人の名前（names[人の番号]）。部屋のサーバーが集めて、みんなに知らせる */
   const [memberNames, setMemberNames] = useState<string[]>([]);
-  /** 部屋にいる人の色（colors[人の番号]。決まっていない人は -1）。中継役が決めて、みんなに知らせる */
+  /** 部屋にいる人の色（colors[人の番号]。決まっていない人は -1）。部屋のサーバーが決めて、みんなに知らせる */
   const [memberColors, setMemberColors] = useState<number[]>([]);
   /** スマホやブラウザの「戻る」で行うこと。下のメニューの「‹」の戻るボタンと同じ（画面ごとに下で決める） */
   const backRef = useRef<() => void>(() => {});
@@ -121,7 +109,7 @@ export function OnlinePlay(props: Props) {
   /** スタンプ（ゲームの前・あと。新しいものが後ろ。ゲームが変わったら消す） */
   const [stamps, setStamps] = useState<StampEntry[]>([]);
   /** 「もう一度」を押した人（seed のゲームのあと） */
-  const [votes, setVotes] = useState<{ seed: number; members: MemberId[] }>({ seed: -1, members: [] });
+  const [votes, setVotes] = useState<Votes>({ seed: -1, members: [] });
   const addStamp = useCallback((by: MemberId, stamp: number) => {
     setStamps((list) => [...list.slice(-11), { by, stamp, key: Date.now() + Math.random() }]);
     sound.move();
@@ -143,31 +131,19 @@ export function OnlinePlay(props: Props) {
   const matchRef = useRef<Match | null>(initialMatch);
   const lobbyRef = useRef<Lobby>(lobby);
   const tokenRef = useRef<string | null>(props.token);
-  const hubRef = useRef<MemberId | null>(null);
   const meRef = useRef<MemberId | null>(null);
-  /** 自分が中継役か */
-  const amHub = () => meRef.current !== null && meRef.current === hubRef.current;
   const myNameRef = useRef(cleanName(myName));
   const myColorRef = useRef(myColorWant);
-  /** 中継役：部屋にいる人の名前（names[人の番号]） */
+  /** 部屋にいる人の名前（names[人の番号]。お知らせに使う） */
   const namesRef = useRef<string[]>([]);
-  /** 中継役：部屋にいる人の色（colors[人の番号]） */
-  const colorsRef = useRef<number[]>([]);
 
   const save = useCallback(() => {
     props.onSave({ code: props.code, token: tokenRef.current, match: matchRef.current });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [props.code]);
 
-  /** 自分が抜けたゲーム（ゲーム選択に戻った・次のゲームを始めた）のシード。中継役になったとき、戻ってきた人に引き戻されないように使う */
-  const leftSeedsRef = useRef<number[]>([]);
-
   const setMatch = useCallback(
     (m: Match | null) => {
-      const old = matchRef.current;
-      if (old && (!m || m.session.seed !== old.session.seed) && !leftSeedsRef.current.includes(old.session.seed)) {
-        leftSeedsRef.current = [...leftSeedsRef.current.slice(-19), old.session.seed];
-      }
       matchRef.current = m;
       setMatchState(m);
       save();
@@ -180,13 +156,9 @@ export function OnlinePlay(props: Props) {
     setLobbyState(l);
   }, []);
 
-  /** 中継役なら全員（except を除く）へ、そうでなければ中継役へ送る */
-  const share = useCallback((msg: PeerMessage, except?: MemberId) => {
-    const link = linkRef.current;
-    if (!link) return;
-    if (amHub()) {
-      for (const m of link.links()) if (m !== except) link.send(msg, m);
-    } else if (hubRef.current !== null) link.send(msg, hubRef.current);
+  /** 部屋のサーバーへ送る */
+  const share = useCallback((msg: ClientMessage) => {
+    linkRef.current?.send(msg);
   }, []);
 
   /** ゲーム選択を変えて、みんなに知らせる */
@@ -205,10 +177,9 @@ export function OnlinePlay(props: Props) {
     () => ({
       send: (data) => {
         const cur = matchRef.current;
-        const me = meRef.current;
         const clean = cleanLive(data);
-        if (!cur || me === null || clean === undefined) return;
-        share({ t: "live", by: me, seed: cur.session.seed, data: clean });
+        if (!cur || clean === undefined) return;
+        share({ t: "live", seed: cur.session.seed, data: clean });
       },
       subscribe: (fn) => {
         liveListeners.current.add(fn);
@@ -220,23 +191,9 @@ export function OnlinePlay(props: Props) {
     [share],
   );
 
-  /** 中継役：部屋にいる人の一覧と名前を、みんなに知らせる */
-  const sendRoster = useCallback(() => {
-    const link = linkRef.current;
-    if (!link || !amHub()) return;
-    const ls = [...link.links()];
-    const msg: PeerMessage = {
-      t: "roster",
-      members: [meRef.current!, ...ls].sort((a, b) => a - b),
-      names: namesRef.current,
-      colors: colorsRef.current,
-    };
-    for (const m of ls) link.send(msg, m);
-  }, []);
-
   /**
-   * 中継役が決めた自分の色を、自分のほしい色にする（ブラウザには残さない）。中継役が変わって名前と色を送り直したときに、
-   * ほかの人に使われている色をほしがって、その人の色を取ってしまわないように
+   * 部屋のサーバーが決めた自分の色を、自分のほしい色にする（ブラウザには残さない）。ほかの人が使っている色を
+   * ほしがり続けないように
    */
   const adoptMyColor = useCallback((c: number | undefined) => {
     if (!isColor(c) || c === myColorRef.current) return;
@@ -244,102 +201,47 @@ export function OnlinePlay(props: Props) {
     setMyColorWant(c);
   }, []);
 
-  /**
-   * 中継役：その人の名前と色を覚えて、みんなに知らせる。色はほしい色（want）がほかの人に使われていなければそれ、
-   * 使われていたら空いている色。want が null なら色をなくす（部屋を出た人）
-   */
-  const setProfileOf = useCallback(
-    (member: MemberId, name: string, want: number | null) => {
-      const names = [...namesRef.current];
-      names[member] = name;
-      for (let i = 0; i < names.length; i++) names[i] ??= "";
-      // 部屋にいる人（中継役とまだつながっていない人も）の色は使用中。部屋を出た人の色は空ける
-      const link = linkRef.current;
-      const here = new Set([meRef.current!, ...(link?.presentMembers() ?? []), ...(link?.links() ?? [])]);
-      const colors = colorsRef.current.map((c, m) => (here.has(m) ? c : -1));
-      colors[member] = want === null ? -1 : resolveColor(want, colors.filter((c, m) => m !== member && isColor(c)));
-      for (let i = 0; i < colors.length; i++) colors[i] ??= -1;
-      namesRef.current = names;
-      colorsRef.current = colors;
-      setMemberNames(names);
-      setMemberColors(colors);
-      if (member === meRef.current) adoptMyColor(colors[member]);
-      sendRoster();
-    },
-    [sendRoster, adoptMyColor],
-  );
-
   // ---- 接続 ----
   useEffect(() => {
-    const onPeerMessage = createPeerHandler({
+    const onServerMessage = createServerHandler({
       linkRef,
       matchRef,
-      lobbyRef,
-      readyRef,
-      hubRef,
       meRef,
       namesRef,
-      colorsRef,
-      leftSeedsRef,
       liveListeners,
-      amHub,
-      setHubRoster,
-      setMemberNames,
-      setMemberColors,
-      adoptMyColor,
-      setProfileOf,
+      setRoster: (members) => setServerRoster((prev) => (prev.join(",") === members.join(",") ? prev : members)),
+      setProfiles: (names, colors) => {
+        namesRef.current = names;
+        setMemberNames(names);
+        setMemberColors(colors);
+        if (meRef.current !== null) adoptMyColor(colors[meRef.current]);
+      },
+      addGone: (m) => setGone((g) => (g.includes(m) ? g : [...g, m])),
       setLobby,
       setMatch,
       setReady,
-      share,
+      setVotes,
       toast,
       addStamp,
       addVote,
     });
 
-    /** 中継役が決まった・変わった */
-    const applyHub = (h: MemberId) => {
-      hubRef.current = h;
-      setHub(h);
-      setHubRoster([]);
-      // 中継役になったら、自分の名前と色も一覧に入れてみんなに知らせる
-      if (amHub()) setProfileOf(meRef.current!, myNameRef.current, myColorRef.current);
-    };
-
     const link = new OnlineLink(props.code, props.token, {
       onWelcome: (w) => {
-        // 前の部屋が片付けられていて、新しく入り直した：前のゲームは続けられない
-        if (tokenRef.current && tokenRef.current !== w.token && matchRef.current) {
-          matchRef.current = null;
-          setMatchState(null);
-        }
         tokenRef.current = w.token;
         meRef.current = w.member;
         setMe(w.member);
-        applyHub(w.hub);
-        save();
-      },
-      onHub: applyHub,
-      onPhase: (p) => setPhase(p),
-      onLinks: (ls) => {
-        const sorted = [...ls].sort((a, b) => a - b);
-        setLinks((prev) => (sameMembers(prev, sorted) ? prev : sorted));
-        // 中継役：部屋にいる人の一覧をみんなに知らせる
-        if (amHub()) sendRoster();
-        else if (hubRef.current === null || !ls.includes(hubRef.current)) setHubRoster([]);
-      },
-      onOpen: (m) => {
         setEverConnected(true);
-        link.send({ t: "hello", progress: progressOf(matchRef.current) }, m);
-        if (!amHub()) link.send({ t: "name", name: myNameRef.current, color: myColorRef.current }, m);
+        save();
+        // 自分の名前と色をサーバーに知らせる（つなぎ直したときも）
+        link.send({ t: "name", name: myNameRef.current, color: myColorRef.current });
       },
-      onMessage: onPeerMessage,
-      onPeerGone: (m) => {
-        setGone((g) => (g.includes(m) ? g : [...g, m]));
-        // 中継役が出たときは、次の中継役が決まる前に届くことがあるので、だれでも自分の一覧から消す（中継役ならみんなに知らせる）
-        setProfileOf(m, "", null);
+      onPhase: (p) => setPhase(p),
+      onMessage: onServerMessage,
+      onError: (reason, text) => {
+        if (reason === "version" && reloadForUpdate()) return;
+        setError(text);
       },
-      onError: (text) => setError(text),
     });
     linkRef.current = link;
     link.start();
@@ -354,16 +256,10 @@ export function OnlinePlay(props: Props) {
   const resultKey = result ? `${match?.session.seed}:${match?.session.log.length}` : "";
   const resultTiming = useResultTiming(resultKey);
 
-  /** 自分が中継役か（通信のためだけに使う。画面やできることは変えない） */
-  const isHub = hub !== null && hub === me;
-  /** 今部屋でつながっている人（自分を含む） */
-  const roster: MemberId[] = isHub
-    ? [me, ...links].sort((a, b) => a - b)
-    : hub !== null && links.includes(hub)
-      ? hubRoster
-      : [];
-  /** みんなとやりとりできる（中継役なら自分自身、そうでなければ中継役とつながっている） */
-  const online = isHub || (hub !== null && links.includes(hub));
+  /** 部屋のサーバーとつながっている */
+  const online = phase === "connected" && me !== null;
+  /** 今部屋でつながっている人（自分を含む。つながっていなければ分からないので空） */
+  const roster: MemberId[] = online ? serverRoster : [];
   // 部屋を出た人の番号は、後から入った人が使うことがある。部屋に戻ってきたら「出た人」から外す
   const rosterKey = roster.join(",");
   useEffect(() => {
@@ -374,13 +270,7 @@ export function OnlinePlay(props: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rosterKey]);
   /** つなぎ直している間に出す文 */
-  const reconnecting = !online
-    ? phase === "connecting"
-      ? "通信が途切れました。つなぎ直しています…"
-      : "部屋の人とつなぎ直しています…"
-    : phase === "connecting"
-      ? "通信が途切れました。つなぎ直しています…"
-      : null;
+  const reconnecting = online ? null : "通信が途切れました。つなぎ直しています…";
 
   // ---- ゲーム中の切断・退室 ----
   const players = match ? playersOf(match) : [];
@@ -396,37 +286,21 @@ export function OnlinePlay(props: Props) {
     setStamps([]);
     setReady({ key: "", members: [] });
   }, [matchSeed, setReady]);
-  /** 同じゲームでもう一度始める（中継役が、みんなの「もう一度」がそろったときに使う） */
-  const startAgainRef = useRef<() => void>(() => {});
-  useEffect(() => {
-    if (!isHub || !match || !result || votes.seed !== match.session.seed) return;
-    if (againReady(match, roster, votes.members)) startAgainRef.current();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isHub, match, result, votes, rosterKey]);
-
-  // ---- ゲームの前：みんなが「準備OK」を押したら、中継役が始める ----
-  const startReadyRef = useRef<() => void>(() => {});
-  useEffect(() => {
-    if (!isHub || match || ready.key !== lobbyKey(lobby)) return;
-    if (readyAll(roster, ready.members)) startReadyRef.current();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isHub, match, ready, lobby, rosterKey]);
-
-  // ---- CPU の番：中継役の端末が CPU の手を考え、少し間を置いてから指す（cpuTurn.ts） ----
-  useCpuTurn({ isHub, match, game, replayed, matchRef, setMatch, share });
+  // ---- CPU の番：部屋につながっている人のうち番号の一番小さい人の端末が CPU の手を考え、サーバーに送る（cpuTurn.ts） ----
+  useCpuTurn({ runner: online && roster[0] === me, match, game, replayed, matchRef, setMatch, send: share });
 
   /** 部屋にいる人の呼び名（名前がない人は動物の名前） */
   const namesNow = [...memberNames];
-  namesNow[me] = cleanName(myName);
+  if (me !== null) namesNow[me] = cleanName(myName);
   const nameOfMember = (m: MemberId) => displayName(namesNow, m);
-  /** 部屋にいる人の色（中継役が決めたもの。自分の色がまだ届いていなければ、ほしい色を空いている色に直したもの） */
+  /** 部屋にいる人の色（サーバーが決めたもの。自分の色がまだ届いていなければ、ほしい色を空いている色に直したもの） */
   const colorOfMember = (m: MemberId): number => {
     if (isColor(memberColors[m])) return memberColors[m];
     if (m !== me) return -1;
     return resolveColor(myColorWant, roster.filter((x) => x !== me).map((x) => memberColors[x]).filter(isColor));
   };
 
-  /** ゲーム選択で、自分の名前・色を変えた：ブラウザに残し、中継役に伝える（中継役ならみんなに知らせる） */
+  /** ゲーム選択で、自分の名前・色を変えた：ブラウザに残し、サーバーに伝える（サーバーがみんなに知らせる） */
   const updateMe = (name: string, color: number) => {
     setMyName(name);
     setMyColorWant(color);
@@ -434,8 +308,7 @@ export function OnlinePlay(props: Props) {
     storeColor(color);
     myNameRef.current = cleanName(name);
     myColorRef.current = color;
-    if (amHub()) setProfileOf(me, myNameRef.current, color);
-    else if (hubRef.current !== null) linkRef.current?.send({ t: "name", name: myNameRef.current, color }, hubRef.current);
+    share({ t: "name", name: myNameRef.current, color });
   };
 
   const leave = () => {
@@ -454,7 +327,7 @@ export function OnlinePlay(props: Props) {
       </section>
     );
   }
-  if (hub === null) {
+  if (me === null) {
     return (
       <section className="online-center">
         <p className="online-text">部屋につないでいます…</p>
@@ -474,47 +347,11 @@ export function OnlinePlay(props: Props) {
   /** ゲーム選択に戻る（みんなそろって、ゲームの一覧に戻る）。ゲームの途中なら by で誰がやめたかを伝える */
   const backToSetup = (quit = false) => {
     if (!online) return;
-    share(quit ? { t: "setup", by: me } : { t: "setup" });
+    share(quit ? { t: "setup", quit: true } : { t: "setup" });
     setConfirm(null);
     setMatch(null);
     // ゲームのページではなく、ゲームを選ぶ画面（ゲームの一覧）に戻る
     setPickView("list");
-  };
-
-  /**
-   * 今部屋にいる人でゲームを始める（みんなの画面もゲームに切り替わる）。cpus は入れる CPU の数（席の数を選べるゲームだけ）、
-   * cpuLevel は CPU の強さ（CPU が入るときだけ使う）
-   */
-  const startMatch = (g: AnyGameModule, options: unknown, cpus: number | undefined, cpuLevel: CpuLevel | undefined, restartOf?: number) => {
-    if (!online || !fitsPlayers(g, roster.length)) return;
-    const seatCount = seatCountFor(g, roster.length, cpus);
-    const seed = Math.floor(Math.random() * 0x7fffffff);
-    // 自分の席を選べないとき（ゲーム選択に欄が出ないとき）は、前に選んだものを使わずランダムにする
-    const hostSeat = seatCount === 2 && roster.length <= 2 && !g.usesNames ? lobby.hostSeat : "random";
-    const seats = assignSeats(roster, hostSeat, seed, seatCount);
-    const colors = seatColorsFor(seats, seats.map((_, m) => colorOfMember(m)), seatCount);
-    // CPU の席の呼び名は、その席の色の名前
-    const names = g.usesNames
-      ? seatNames(seats, seats.map((_, m) => nameOfMember(m)), seatCount).map((n, s) => n || COLOR_NAMES[colors[s]])
-      : undefined;
-    const session = makeSession(g.id, options, seed, seatCount, names);
-    if (g.cpuAction && roster.length < seatCount) session.cpuLevel = cleanCpuLevel(cpuLevel);
-    const m: Match = { session, seats, colors };
-    share(restartOf === undefined ? { t: "start", match: m } : { t: "start", match: m, restartOf });
-    setConfirm(null);
-    setMatch(m);
-  };
-
-  startAgainRef.current = () => {
-    const m = matchRef.current;
-    const g = m ? findGame(m.session.gameId) : undefined;
-    // CPU の数と強さも前のゲームと同じにする（人が増えたら、席の数の範囲に収まるように減る）
-    if (m && g && fitsPlayers(g, roster.length)) startMatch(g, m.session.options, cpuSeatsOf(m).length, m.session.cpuLevel);
-  };
-
-  startReadyRef.current = () => {
-    const g = findGame(lobby.gameId);
-    if (g && fitsPlayers(g, roster.length)) startMatch(g, lobby.options, lobby.cpus, lobby.cpuLevel);
   };
 
   /** ゲーム中から、ゲーム選択に戻る（みんなそろって戻る） */
@@ -541,8 +378,8 @@ export function OnlinePlay(props: Props) {
   /** ゲームの途中で、同じゲーム・同じ設定で最初からやり直す（確かめてから。みんなの画面もやり直しになる） */
   const restartMatch = () => {
     setConfirm(null);
-    const g = match ? findGame(match.session.gameId) : undefined;
-    if (match && g && canQuit) startMatch(g, match.session.options, cpuSeatsOf(match).length, match.session.cpuLevel, match.session.seed);
+    // 始めるのはサーバー（同じゲーム・同じ設定で、新しい種）
+    if (match && canQuit && online) share({ t: "start", restartOf: match.session.seed });
   };
 
   /**
@@ -569,7 +406,7 @@ export function OnlinePlay(props: Props) {
   const sendStamp = (stamp: number) => {
     if (!online) return;
     addStamp(me, stamp);
-    share({ t: "stamp", by: me, stamp });
+    share({ t: "stamp", stamp });
   };
   /** スタンプのボタン（ゲームのページは "start"、結果は "end" のスタンプ） */
   const stampPicker = (when: "start" | "end") => <StampPicker when={when} online={online} onSend={sendStamp} />;
@@ -595,9 +432,9 @@ export function OnlinePlay(props: Props) {
         ready={ready}
         onReady={(key, members) => {
           setReady({ key, members });
-          share(isHub ? { t: "ready", key, members } : { t: "ready", key });
+          share({ t: "ready", key });
         }}
-        onStartAlone={(g) => startMatch(g, lobby.options, lobby.cpus, lobby.cpuLevel)}
+        onStartAlone={() => share({ t: "start" })}
         category={category}
         onCategory={setCategory}
         pickView={pickView}
@@ -681,7 +518,7 @@ export function OnlinePlay(props: Props) {
       votes={votes}
       onAgain={() => {
         addVote(match.session.seed, me);
-        share({ t: "again", by: me, seed: match.session.seed });
+        share({ t: "again", seed: match.session.seed });
       }}
       onAppend={append}
       resultTiming={resultTiming}

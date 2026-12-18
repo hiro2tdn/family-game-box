@@ -8,7 +8,7 @@ import { categoriesInUse, findGame, GAMES, gamesOf } from "../registry";
 import type { AnyGameModule, GameCategory } from "../types";
 import { GameGuide } from "../ui/GameGuide";
 import { GameList, GameSettings, MembersBox, MemberStates } from "./GameSelect";
-import type { ReadyState } from "./peer";
+import type { ReadyState } from "./sync";
 import { cleanMembers, cpuChoices, fitsPlayers, lobbyKey, playersNote, playersRange, seatCountFor, type HostSeatChoice, type Lobby } from "./sync";
 
 export function LobbyScreen(p: {
@@ -65,7 +65,7 @@ export function LobbyScreen(p: {
     mySeat === "random" ? "random" : ((iAmFirst ? mySeat : 1 - mySeat) as 0 | 1);
   const mySeatChoice = lobby.hostSeat === "random" ? "random" : iAmFirst ? lobby.hostSeat : 1 - lobby.hostSeat;
 
-  // 「準備OK」：みんなが押したら中継役が始める（一人のときは押すとすぐ始まる）
+  // 「準備OK」：みんなが押したら部屋のサーバーが始める（一人のときは押すとすぐ始まる）
   const key = lobbyKey(lobby);
   const readyMembers = ready.key === key ? ready.members : [];
   const isReady = (m: MemberId) => readyMembers.includes(m);

@@ -14,7 +14,6 @@ import {
   DEFAULT_NAMES,
   displayName,
   fitsPlayers,
-  hostHelloReply,
   normalizeMatch,
   playersOf,
   resolveHostSeat,
@@ -22,7 +21,6 @@ import {
   seatLabels,
   seatNames,
   seatOfMember,
-  shouldSendSync,
   STAMPS,
   cleanMembers,
   lobbyKey,
@@ -52,37 +50,6 @@ test("合言葉ごとの部屋：同じ合言葉なら同じ部屋、違えば�
   assert.equal(decodeKey(encodeURIComponent("むぎお大好き")), "むぎお大好き");
   assert.equal(decodeKey("%E3%81"), "");
   assert.equal(decodeKey(null), "");
-});
-
-test("再接続：同じゲームなら履歴が長い側だけが全体を送り直す", () => {
-  assert.equal(shouldSendSync({ len: 5, seed: 1 }, { len: 3, seed: 1 }, false), true);
-  assert.equal(shouldSendSync({ len: 3, seed: 1 }, { len: 5, seed: 1 }, true), false);
-  assert.equal(shouldSendSync({ len: 4, seed: 1 }, { len: 4, seed: 1 }, true), false); // そろっていれば送らない
-});
-
-test("再接続：別のゲームになっていたら部屋を作った側（host）を正とする", () => {
-  assert.equal(shouldSendSync({ len: 0, seed: 2 }, { len: 9, seed: 1 }, true), true);
-  assert.equal(shouldSendSync({ len: 9, seed: 1 }, { len: 0, seed: 2 }, false), false);
-});
-
-test("再接続：自分だけがゲーム中なら送る。どちらもゲームしていなければ送らない", () => {
-  assert.equal(shouldSendSync({ len: 0, seed: 1 }, null, false), true);
-  assert.equal(shouldSendSync(null, { len: 3, seed: 1 }, true), false);
-  assert.equal(shouldSendSync(null, null, true), false);
-});
-
-test("再接続：みんながゲーム選択に戻ったあとで戻ってきた人は、前のゲームにみんなを引き戻さず、ゲーム選択に戻る", () => {
-  // 中継役はゲーム選択にいて、戻ってきた人は切れる前のゲーム（シード7）を持っている
-  assert.equal(hostHelloReply(null, { len: 12, seed: 7 }, [7]), "setup");
-  // 中継役が知らないゲームなら（中継役が入れかわった直後など）、今までどおり送ってもらって続ける
-  assert.equal(hostHelloReply(null, { len: 12, seed: 7 }, [3]), null);
-  // 中継役が別のゲーム中なら、中継役のゲームを送る
-  assert.equal(hostHelloReply({ len: 2, seed: 9 }, { len: 12, seed: 7 }, [7]), "sync");
-  // 同じゲームなら、履歴が長い側が送る
-  assert.equal(hostHelloReply({ len: 5, seed: 7 }, { len: 3, seed: 7 }, []), "sync");
-  assert.equal(hostHelloReply({ len: 3, seed: 7 }, { len: 5, seed: 7 }, []), null);
-  // どちらもゲームしていなければ、ゲーム選択を送る
-  assert.equal(hostHelloReply(null, null, [7]), "lobby");
 });
 
 test("席：2人なら host の選んだ席と残りの席。ランダムはシードで決まる", () => {

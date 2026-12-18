@@ -98,7 +98,7 @@ for (const id of ids) {
           if (JSON.stringify(a.result) !== JSON.stringify(b.result) || a.steps !== b.steps) throw new Error("同じシードで結果が違う");
         }
         // 操作の記録から同じ状態・同じ結果を作り直せる（つなぎ直したときに使う）
-        const again = replay({ ...g, Board: () => null }, { gameId: id, options: g.defaultOptions, seed, players: n, log: a.log });
+        const again = replay(g, { gameId: id, options: g.defaultOptions, seed, players: n, log: a.log });
         if (again.error) throw new Error(`記録から作り直せない（${again.error}）`);
         if (JSON.stringify(again.state) !== JSON.stringify(a.state) || JSON.stringify(again.result) !== JSON.stringify(a.result))
           throw new Error("記録から作り直すと状態が違う");

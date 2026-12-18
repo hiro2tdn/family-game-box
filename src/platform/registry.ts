@@ -98,6 +98,7 @@ import { blocks } from "../games/blocks";
 import { backgammon } from "../games/backgammon";
 import { koikoi } from "../games/koikoi";
 import { onecard } from "../games/onecard";
+import { forE2e } from "./rules";
 import { CATEGORIES, type AnyGameModule, type GameCategory } from "./types";
 
 /** ゲーム一覧。新しいゲームはここに1行足すだけで追加できる。 */
@@ -127,14 +128,7 @@ const ALL: AnyGameModule[] = [
   juice, goodbad, blocks, backgammon, koikoi, onecard,
 ];
 
-/**
- * 画面の確認（e2e。`vite build --mode e2e`）のときだけ：人だけで遊ぶゲームも、一人で部屋を作って始められるように、
- * 足りない席を CPU（テスト用の cpuAction）で埋められるようにする。ふつうに作ったもの（本番・プレビュー）では何も変えない
- */
-const forE2e = (g: AnyGameModule): AnyGameModule =>
-  g.seats === undefined && g.cpuAction ? { ...g, minPlayers: 1, seats: { min: g.minPlayers, max: g.maxPlayers } } : g;
-
-export const GAMES: AnyGameModule[] = import.meta.env.MODE === "e2e" ? ALL.map(forE2e) : ALL;
+export const GAMES: AnyGameModule[] = import.meta.env.MODE === "e2e" ? ALL.map((g) => forE2e(g)) : ALL;
 
 export function findGame(id: string): AnyGameModule | undefined {
   return GAMES.find((g) => g.id === id);

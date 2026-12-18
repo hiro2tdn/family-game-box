@@ -2,8 +2,7 @@
  * 部屋管理サーバー（Worker / Durable Object）とブラウザの間でやりとりする型。
  * サーバーとブラウザの両方から読むので、DOM や Workers 固有の型は使わない。
  *
- * 部屋はゲームに依存しない。どのゲームを遊ぶか、誰がどの席かは、
- * 部屋に人がそろってからブラウザ同士で決める（サーバーは知らない）。
+ * 部屋の接続（入る・出る）はここ。ゲームのメッセージの中身は src/platform/online/sync.ts。
  */
 
 /** 1つの部屋に入れる人数（部屋を作った人を含む） */
@@ -13,36 +12,27 @@ export const MAX_MEMBERS = 4;
  * 部屋の中の人の番号（0〜5）。部屋に入るときに、空いている番号のうち小さいものを使う。
  * リロードしても同じ合言葉で入り直せば、同じ番号に戻る。
  *
- * 部屋の人はみんな同じことができる。ただしやりとりは「中継役」（hub）を真ん中にした星形で、
- * 中継役は部屋のサーバーが決める（最初に入った人。その人が部屋を出たり、戻ってこなかったりしたら、残っている人に引き継ぐ）。
- * 中継役は画面には出さない。
+ * 部屋の人はみんな同じことができる。
  */
 export type MemberId = number;
 
-/** full：満員 */
-export type JoinErrorReason = "full";
+/** full：満員。version：アプリの版が古い */
+export type JoinErrorReason = "full" | "version";
 
 /** サーバー → ブラウザ（WebSocket） */
 export type RoomToClient =
-  /** present：今つながっている、他の人の番号。hub：中継役の番号 */
-  | { type: "welcome"; member: MemberId; token: string; code: string; present: MemberId[]; hub: MemberId }
-  /** 中継役が変わった */
-  | { type: "hub"; member: MemberId }
-  | { type: "peer-joined"; member: MemberId }
-  /** final: その人が「部屋を出る」で部屋を出た（戻ってこない） */
-  | { type: "peer-left"; member: MemberId; final: boolean }
-  /** ほかの人からのゲームのメッセージ（部屋のサーバーは中身を読まずに中継する） */
-  | { type: "relay"; from: MemberId; data: unknown }
+  /** 部屋に入れた。token は入り直すときの合言葉 */
+  | { type: "welcome"; member: MemberId; token: string; code: string }
+  /** ゲームのメッセージ（src/platform/online/sync.ts の ServerMessage。部屋の判定役 src/worker/hub.ts から） */
+  | { type: "game"; msg: unknown }
+  /** full：満員。version：アプリの版が古い（読み込み直してもらう） */
   | { type: "error"; reason: JoinErrorReason; message: string };
 
-/**
- * ブラウザ → サーバー（WebSocket）。relay は宛先（to）の人にだけ届ける。
- * name は自分の名前（入っていない人は ""）
- */
-export type ClientToRoom = { type: "relay"; to: MemberId[]; data: unknown } | { type: "leave" } | { type: "name"; name: string };
+/** ブラウザ → サーバー（WebSocket）。game はゲームのメッセージ（sync.ts の ClientMessage） */
+export type ClientToRoom = { type: "game"; msg: unknown } | { type: "leave" };
 
 /** 1つのメッセージの長さの上限（文字数）。ゲームの全部の記録を送り直すときも、これより十分小さい */
-export const RELAY_MAX = 256 * 1024;
+export const MESSAGE_MAX = 256 * 1024;
 
 /** 部屋の一覧に知らせていた、部屋にいる人（今は使っていない。room-index.ts） */
 export interface RoomSummary {

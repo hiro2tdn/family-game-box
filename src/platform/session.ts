@@ -1,4 +1,8 @@
-import type { AnyGameModule, CpuLevel, GameResult } from "./types";
+import type { CpuLevel, GameResult, GameRules } from "./types";
+
+/** 履歴の再現に使う、ゲームのルールの部分（画面つきのゲームでも、ルールだけでもよい） */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Rules = Pick<GameRules<any, any, any>, "createInitialState" | "applyAction" | "getResult">;
 
 /** 通信・保存の対象になるのは「開始条件＋操作の履歴」だけ。 */
 export type LogEntry =
@@ -33,7 +37,7 @@ export function makeSession(gameId: string, options: unknown, seed: number, play
 export const playerCount = (session: Session): number => session.players ?? 2;
 
 /** 初期状態＋履歴から状態を再現する（両端末で同じ結果になる） */
-export function replay(game: AnyGameModule, session: Session): Replayed {
+export function replay(game: Rules, session: Session): Replayed {
   const n = playerCount(session);
   let state = game.createInitialState(session.options, session.seed, n, session.names ?? []);
   let result: GameResult | null = game.getResult(state);
@@ -55,7 +59,7 @@ export function replay(game: AnyGameModule, session: Session): Replayed {
 
 /** 操作を検証して履歴に追加する。不正なら理由を返す。 */
 export function tryAppend(
-  game: AnyGameModule,
+  game: Rules,
   session: Session,
   entry: LogEntry,
 ): { ok: true; session: Session } | { ok: false; reason: string } {

@@ -5,8 +5,8 @@
  * ゲーム中は「履歴に1件足した」ことだけを送る。つながり直したときは、お互いに
  * 進み具合を伝え合い、進んでいる側がゲーム全体（マッチ）を送り直す。
  *
- * つながり方は中継役（hub。部屋のサーバーが決める）を真ん中にした星形で、中継役が正。
- * ほかの人からのメッセージは中継役が確かめてから、残りの人へ中継する。中継役かどうかで、できることは変わらない。
+ * 部屋のサーバーがゲームの判定役で、サーバーの持っているものが正（src/worker/hub.ts）。
+ * スマホからのメッセージはサーバーが確かめてから、部屋のみんなへ知らせる。
  */
 import { cleanName, type MemberId } from "../../shared/room-protocol";
 import { seededRandom } from "../random";
@@ -45,91 +45,84 @@ export interface Match {
   colors?: number[];
 }
 
-/** 部屋の人どうしで（部屋のサーバーの中継で）送り合うメッセージ */
-export type PeerMessage =
-  /** つながった直後に、手元のゲームの進み具合を伝える（ゲームしていなければ null） */
-  | { t: "hello"; progress: Progress | null }
-  /**
-   * 中継役 → ほかの人：今中継役とつながっている人の一覧（中継役自身を含む）と、その人たちの名前（names[人の番号]）・
-   * 色（colors[人の番号]。COLOR_NAMES の番号。まだ決まっていない人は -1）
-   */
-  | { t: "roster"; members: MemberId[]; names?: string[]; colors?: number[] }
-  /** 中継役へ：自分の名前・色（ほしい色。ほかの人が使っていたら中継役が空いている色にする）を入れた・変えた */
-  | { t: "name"; name: string; color?: number }
-  /** ゲーム選択を変えた。みんなの画面にも反映する */
-  | { t: "lobby"; lobby: Lobby }
-  /**
-   * この設定でゲームを始める。restartOf はゲームの途中で「やり直す」を押したときの、やり直す前のゲームの seed
-   * （中継役は、そのゲームの途中でも受け入れる）。by は押した人（中継役が中継するときにつける）
-   */
-  | { t: "start"; match: Match; restartOf?: number; by?: MemberId }
-  /** 履歴の index 番目に entry を追加した。seed はどのゲームの履歴か（前の版は送らないので任意） */
-  | { t: "entry"; index: number; entry: LogEntry; seed?: number }
-  /** ゲーム全体を送り直す（再接続時・食い違い時） */
-  | { t: "sync"; match: Match }
-  /** 食い違ったので全体を送ってほしい */
-  | { t: "need-sync" }
-  /** ゲーム選択に戻る：ゲーム選択に戻る。by はゲームの途中で「ゲーム選択に戻る」を押した人の番号 */
-  | { t: "setup"; by?: MemberId }
-  /** スタンプ（ゲームの前・あと。stamp は STAMPS の番号）。by は送った人（中継役が中継するときにつける） */
-  | { t: "stamp"; by: MemberId; stamp: number }
-  /**
-   * ゲームのページの「準備OK」。key はどのゲーム選択に対してか（lobbyKey）。ほかの人 → 中継役は押したことだけ、
-   * 中継役 → みんなは押した人の一覧（members）。みんながそろったら中継役が始める
-   */
-  | { t: "ready"; key: string; members?: MemberId[] }
-  /** 「もう一度」を押した（seed はどのゲームのあとか）。みんながそろったら中継役が始める */
-  | { t: "again"; by: MemberId; seed: number }
-  /**
-   * ゲーム中の、今の様子の知らせ（ゴーストなど。src/platform/live.ts）。履歴には入れず、中継役がほかの人へ配るだけ。
-   * seed はどのゲームか、data はゲームごとの形（JSON で LIVE_MAX 文字まで）。by は送った人（中継役が中継するときにつける）
-   */
-  | { t: "live"; by: MemberId; seed: number; data: unknown };
-
-export interface Progress {
-  len: number;
+/** 「もう一度」を押した人（seed のゲームのあと） */
+export interface Votes {
   seed: number;
+  members: MemberId[];
+}
+
+/** ゲームのページの「準備OK」を押した人（key のゲーム選択に対して。lobbyKey） */
+export interface ReadyState {
+  key: string;
+  members: MemberId[];
 }
 
 /**
- * hello を受け取ったとき、自分がゲーム全体を送り直すべきか。
- * - 自分だけがゲーム中なら送る（相手はリロード等でゲームを失っている）
- * - 同じゲーム（シードが同じ）なら、履歴が長い側が送る
- * - 別のゲームになっていたら、中継役を正とする（isHost は自分が中継役か）
+ * スマホ → 部屋のサーバー。部屋のサーバーがゲームの判定役で、確かめてから部屋のみんなに知らせる
+ * （src/worker/hub.ts）。送った人は、だいたい自分の画面を先に変えてから送る（操作・ゲーム選択・スタンプなど）
  */
-export function shouldSendSync(mine: Progress | null, theirs: Progress | null, isHost: boolean): boolean {
-  if (!mine) return false;
-  if (!theirs) return true;
-  if (mine.seed === theirs.seed) return mine.len > theirs.len;
-  return isHost;
-}
+export type ClientMessage =
+  /** 自分の名前・ほしい色（ほかの人が使っていたら、サーバーが空いている色にする） */
+  | { t: "name"; name: string; color?: number }
+  /** ゲーム選択を変えた */
+  | { t: "lobby"; lobby: Lobby }
+  /** ゲームのページの「準備OK」（key はどのゲーム選択に対してか）。みんながそろったらサーバーが始める */
+  | { t: "ready"; key: string }
+  /**
+   * ゲームを始める：一人のときの「始める」（今のゲーム選択で）。restartOf があれば、ゲームの途中の「やり直す」
+   * （そのゲームと同じ設定で最初から）
+   */
+  | { t: "start"; restartOf?: number }
+  /** 履歴の index 番目に entry を足した（seed はどのゲームか）。サーバーが確かめて、ほかの人に知らせる */
+  | { t: "entry"; index: number; entry: LogEntry; seed: number }
+  /** 手元のゲームが食い違ったので、全体を送ってほしい */
+  | { t: "need-sync" }
+  /** ゲーム選択に戻る（quit はゲームの途中でやめた） */
+  | { t: "setup"; quit?: boolean }
+  /** スタンプ（STAMPS の番号） */
+  | { t: "stamp"; stamp: number }
+  /** 「もう一度」を押した（seed はどのゲームのあとか）。みんながそろったらサーバーが始める */
+  | { t: "again"; seed: number }
+  /** ゲーム中の、今の様子（ゴーストなど。src/platform/live.ts）。サーバーは確かめずに、ほかの人へ配るだけ */
+  | { t: "live"; seed: number; data: unknown };
 
-/**
- * 中継役が hello を受け取ったときの返事。
- * - sync：自分のゲーム全体を送る（shouldSendSync と同じ）
- * - setup：相手が持っているのは、自分がもう抜けたゲーム（ゲーム選択に戻った・次のゲームを始めた）。
- *   相手は切れている間に「ゲーム選択に戻る」を受け取れなかったので、ゲーム選択に戻ってもらう
- *   （そうしないと、相手から送り直されたゲームに、みんなが引き戻される）
- * - lobby：どちらもゲームしていない。今のゲーム選択を送る
- * left は、自分が抜けたゲームのシード
- */
-export function hostHelloReply(
-  mine: Progress | null,
-  theirs: Progress | null,
-  left: readonly number[],
-): "sync" | "setup" | "lobby" | null {
-  if (shouldSendSync(mine, theirs, true)) return "sync";
-  if (!mine && theirs && left.includes(theirs.seed)) return "setup";
-  if (!mine && !theirs) return "lobby";
-  return null;
-}
+/** 部屋のサーバー → スマホ */
+export type ServerMessage =
+  /** 部屋に入った（入り直した）ときに、今の部屋の状態を全部 */
+  | {
+      t: "state";
+      roster: MemberId[];
+      names: string[];
+      colors: number[];
+      lobby: Lobby;
+      ready: ReadyState;
+      match: Match | null;
+      votes: Votes;
+    }
+  /** 今部屋でつながっている人（members）と、部屋にいる人の名前（names[人の番号]）・色（colors[人の番号]。決まっていなければ -1） */
+  | { t: "roster"; members: MemberId[]; names: string[]; colors: number[] }
+  /** member が「部屋を出る」で部屋を出た */
+  | { t: "gone"; member: MemberId }
+  | { t: "lobby"; lobby: Lobby }
+  | { t: "ready"; key: string; members: MemberId[] }
+  /** ゲームが始まった。restartOf・by はゲームの途中の「やり直す」と、押した人 */
+  | { t: "start"; match: Match; restartOf?: number; by?: MemberId }
+  /** 履歴の index 番目に entry が足された */
+  | { t: "entry"; index: number; entry: LogEntry; seed: number }
+  /** 今のゲーム全体（食い違ったとき） */
+  | { t: "sync"; match: Match }
+  /** ゲーム選択に戻った。by はゲームの途中でやめた人 */
+  | { t: "setup"; by?: MemberId }
+  | { t: "stamp"; by: MemberId; stamp: number }
+  | { t: "again"; by: MemberId; seed: number }
+  | { t: "live"; by: MemberId; seed: number; data: unknown };
 
 /**
  * 受け取った entry をどう扱うか。
  * - append：続きなので足す
  * - duplicate：すでに同じものを持っている
  * - conflict：同じ位置に、手元では別の entry がある（みんなが同時に動くゲームで、2人がほぼ同時に送ったとき）。
- *   中継役は後ろに足して送った人にゲーム全体を送り返し、ほかの人は送り直しを求める
+ *   部屋のサーバーは後ろに足して送った人にゲーム全体を送り返し、スマホは送り直しを求める
  * - gap：途中が抜けている
  */
 export function classifyEntry(

@@ -34,7 +34,7 @@ export default defineConfig({
     launchOptions: { executablePath },
   },
   webServer: {
-    command: `npx wrangler dev --port ${PORT} --ip 127.0.0.1`,
+    command: `npx wrangler dev --port ${PORT} --ip 127.0.0.1 --var E2E:1`,
     url: `http://127.0.0.1:${PORT}/`,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
