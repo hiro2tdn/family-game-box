@@ -24,6 +24,8 @@ test("ブラウザの「戻る」で、1つ前の画面に戻る", async ({ page
   // ゲーム中 →「戻る」→「ゲームをやめる？」→ もう一度「戻る」で閉じる（ゲームは続く）
   await openSelectedGame(page);
   await startButton(page).click();
+  // ゲームのページでも戻るボタンは同じ文字なので、ゲームが始まった（「やり直す」が出た）のを待ってから
+  await expect(menu(page).getByRole("button", { name: "やり直す" })).toBeVisible();
   await expect(backButton(page)).toHaveText("‹ ゲーム選択に戻る");
   await page.goBack();
   await expect(menu(page)).toContainText("ゲームをやめる？");
