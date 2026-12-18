@@ -23,7 +23,7 @@
 
 - `src/App.tsx`: top screen (name and passphrase). The room is decided by the passphrase (`docs/spec/online.md` 2.9); every `/api/*` call goes through `apiFetch` (`src/platform/family.ts`)
 - `src/platform/`: game-independent platform: game contract `types.ts`, game list `registry.ts` (`GAMES`), shared screen parts `ui/`, shared game tools `kit/`, seeded random `random.ts`, ranking `ranking.ts`, replay `session.ts`
-- `src/platform/online/`: everything after entering a room (`OnlinePlay.tsx`: room state and moving between screens; screens `LobbyScreen.tsx` / `MatchScreen.tsx`; incoming messages `peer.ts`; result, stamps, "Play again"), connection `link.ts` (WebSocket + WebRTC star via a hub), sync rules `sync.ts`
+- `src/platform/online/`: everything after entering a room (`OnlinePlay.tsx`: room state and moving between screens; screens `LobbyScreen.tsx` / `MatchScreen.tsx`; incoming messages `peer.ts`; result, stamps, "Play again"), connection `link.ts` (room WebSocket; the room server relays messages in a star around a hub), sync rules `sync.ts`
 - `src/worker/`: Cloudflare Worker and the room Durable Object (`room.ts`; knows nothing about games). Shared types `src/shared/`
 - `src/games/<id>/`: one folder per game (`rules.ts`, `index.ts(x)`, `Board.tsx`, `style.css`, `art/`). Game list and per-category conventions: `docs/games/README.md`
 - `src/characters/`: the family characters (`CHARACTER_ICONS`). All pictures are original SVG (no emoji), navy `#26324f` outlines; any dog/cat is a family character, shown only as いぬ／ねこ (never character or breed names)
@@ -54,4 +54,3 @@
 
 - Deleting GitHub branches, changing repository settings (Rulesets etc.)
 - Anything in the Cloudflare dashboard (needs login). Build logs are only visible there
-- Setting TURN keys (Worker secrets `TURN_KEY_ID`, `TURN_KEY_API_TOKEN`; without them only STUN is used)

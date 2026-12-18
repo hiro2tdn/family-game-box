@@ -45,7 +45,7 @@ export interface Match {
   colors?: number[];
 }
 
-/** DataChannel で送り合うメッセージ */
+/** 部屋の人どうしで（部屋のサーバーの中継で）送り合うメッセージ */
 export type PeerMessage =
   /** つながった直後に、手元のゲームの進み具合を伝える（ゲームしていなければ null） */
   | { t: "hello"; progress: Progress | null }
