@@ -42,7 +42,7 @@ Spec index: [../spec.md](../spec.md). Section numbers match the index.
 - Frontend: Vite + React + TypeScript, chosen for abundant information and strong Claude Code support
 - Workers / Durable Objects: TypeScript (managed with wrangler)
 - Devices: phone first (portrait, tap input). Responsive so it's playable on PC too
-- Installing: the site is an installable web app (`public/manifest.webmanifest`, icons in `public/icons/`), so it can be added to the home screen and opens full screen. For the Play Store, `android/` is a thin Android app (Trusted Web Activity) that opens the same site; browsers keep working and everyone plays in the same rooms (`docs/dev/android.md`)
+- Installing: the site is an installable web app (`public/manifest.webmanifest`, icons in `public/icons/`), so it can be added to the home screen and opens full screen. No store apps for now (`docs/dev/install.md`)
 - Sound: only simple effects generated with the Web Audio API (no audio files). No BGM
 
 ## 2.5 Disconnection and reconnection
