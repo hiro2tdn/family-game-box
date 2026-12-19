@@ -90,7 +90,7 @@ Each game's rules, pieces and screen are specified in its own spec. Most 2–4 p
 | Drawing Quiz | `drawquiz` | [games/words.md#drawquiz](words.md#drawquiz) |
 | Seven Bridge (セブンブリッジ) | `rummy` | [games/cards-party.md#rummy](cards-party.md#rummy) |
 | Garden Building | `garden` | [games/board.md#garden](board.md#garden) |
-| Drawing Werewolf | `fakeartist` | [games/words.md#fakeartist](words.md#fakeartist) |
+| Drawing Spy | `fakeartist` | [games/words.md#fakeartist](words.md#fakeartist) |
 | Word Werewolf | `wordwolf` | [games/words.md#wordwolf](words.md#wordwolf) |
 | Chinchirorin (チンチロリン) | `chinchiro` | [games/dice.md#chinchiro](dice.md#chinchiro) |
 | Liar's Dice | `usodice` | [games/dice.md#usodice](dice.md#usodice) |
