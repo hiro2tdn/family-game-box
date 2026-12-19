@@ -97,7 +97,7 @@ test("ことばの人狼：自分のお題だけ見える。人狼はつかま�
   });
 });
 
-test("お絵かき人狼：にせものにはお題を、ほかの人にはにせものを隠す", () => {
+test("お絵かき人狼：人狼にはお題を、ほかの人には人狼を隠す", () => {
   playAndCheck(asRules<FakeState>(fakeartist), 4, (s, v, seat) => {
     const phase = fakePhase(s);
     if (seat === s.fake) expect(v.word).toBe("");
