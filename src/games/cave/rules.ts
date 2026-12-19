@@ -152,7 +152,8 @@ export const rules = defineRules<CaveState, CaveAction, Record<string, never>>({
   // 「進む／戻る」は、中にいるみんなが選ぶまでサーバーが預かる
   secretChoices: (s) => !isOver(s) && partlyChosen(s.inCave.flatMap((c, i) => (c ? [s.picks[i] !== null] : []))),
   getActors: (s) => (isOver(s) ? [] : s.inCave.flatMap((c, i) => (c && s.picks[i] === null ? [i] : []))),
-  view: hideSeed,
+  // まだめくっていない山札は隠す（0 はどのカードでもない）
+  view: (s) => ({ ...hideSeed(s), deck: s.deck.map((c, i) => (i < s.at ? c : 0)) }),
   getResult: (s) => (isOver(s) ? rankResult(s.bank, (i) => labelOf(s.names, i), "個", "持ち帰った宝石") : null),
   // CPU（テスト用）：わなが多く出ているほど、持っている宝石が多いほど戻りやすい
   cpuAction: (s, p, seed) => {

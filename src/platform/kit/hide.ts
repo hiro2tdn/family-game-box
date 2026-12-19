@@ -11,3 +11,10 @@ export const HIDDEN = -1;
  * 画面で今の回の分が必要なら、種からではなく、状態に入れた「今の回の分」（回ごとの種や問題）を使う
  */
 export const hideSeed = <S extends { seed: number }>(s: S): S => ({ ...s, seed: HIDDEN });
+
+/** 全部隠す（山札など。数はわかる） */
+export const hideAll = <T>(list: readonly T[], blank: T): T[] => list.map(() => blank);
+
+/** ほかの人の手札を隠す（自分の手札だけ見える。枚数はわかる）。seat が席でない（見ているだけ）なら全部隠す */
+export const hideHands = <T>(hands: readonly (readonly T[])[], seat: number, blank: T): T[][] =>
+  hands.map((h, p) => (p === seat ? [...h] : hideAll(h, blank)));

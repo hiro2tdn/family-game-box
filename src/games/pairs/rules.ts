@@ -1,3 +1,4 @@
+import { HIDDEN } from "../../platform/kit/hide";
 import { defineRules } from "../../platform/types";
 import { cpuAction } from "./cpu";
 import { applyAction, createInitialState, getResult, getTurn, SEAT_NAMES, type PairsAction, type PairsOptions, type PairsState } from "./engine";
@@ -23,5 +24,10 @@ export const rules = defineRules<PairsState, PairsAction, PairsOptions>({
   createInitialState: (o, seed, players, names) => createInitialState(o, seed, players, names),
   applyAction,
   getTurn,
+  // 伏せてあるカードは隠す（取ったカード、めくっているカード、さっきめくった2枚は見える）
+  view: (s) => ({
+    ...s,
+    cards: s.cards.map((c, i) => (s.owner[i] >= 0 || s.open.includes(i) || (s.last && (s.last.a === i || s.last.b === i)) ? c : HIDDEN)),
+  }),
   getResult,
 });

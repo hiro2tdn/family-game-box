@@ -5,6 +5,7 @@ import { seededRandom } from "../../platform/random";
 import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
 import { turnRules } from "../../platform/kit/turns";
+import { HIDDEN, hideAll, hideHands } from "../../platform/kit/hide";
 
 /**
  * ゴーフィッシュ：ほかの人に「○の数ある？」と聞いて、同じ数を4枚あつめる。
@@ -106,6 +107,8 @@ export const rules = defineRules<GoFishState, GoFishAction, Record<string, never
     };
     return { ok: true, state: settle(next) };
   }),
+  // 山と、ほかの人の手札は隠す
+  view: (s, seat) => ({ ...s, pile: hideAll(s.pile, HIDDEN), hands: hideHands(s.hands, seat, HIDDEN) }),
   getResult: (s) => (isOver(s) ? rankResult(bookCount(s), (i) => labelOf(s.names, i), "組", "そろえた組の数") : null),
   // CPU：ほかの人が前に聞いた数（その人が持っている）を聞く。なければ、自分が多く持っている数
   cpuAction: (s, p, seed) => {

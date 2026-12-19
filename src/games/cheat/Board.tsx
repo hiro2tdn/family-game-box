@@ -40,8 +40,8 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
               {playerLabels[claim.seat]}「{claim.rank} を {claim.ids.length}枚」
             </p>
             <div className="kit-row">
-              {claim.ids.map((id) => (
-                <PlayingCard key={id} card={null} small />
+              {claim.ids.map((_id, k) => (
+                <PlayingCard key={k} card={null} small />
               ))}
             </div>
           </>

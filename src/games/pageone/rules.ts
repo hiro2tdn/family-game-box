@@ -4,7 +4,7 @@ import { labelOf, nextSeat, partyBase, partyRules, PARTY_HOWTO, type PartyBase }
 import { turnRules } from "../../platform/kit/turns";
 import { mixSeed, seededRandom } from "../../platform/random";
 import { defineRules, type GameResult } from "../../platform/types";
-import { hideSeed } from "../../platform/kit/hide";
+import { HIDDEN, hideAll, hideHands, hideSeed } from "../../platform/kit/hide";
 
 /**
  * ページワン：手札7枚。親が1枚出し、ほかの人は順に同じマークを1枚ずつ出す（なければ出せるまで山から引く）。
@@ -117,7 +117,8 @@ export const rules = defineRules<PageState, PageAction, Record<string, never>>({
       };
     },
   ),
-  view: hideSeed,
+  // 山と、ほかの人の手札は隠す
+  view: (s, seat) => ({ ...hideSeed(s), stock: hideAll(s.stock, HIDDEN), hands: hideHands(s.hands, seat, HIDDEN) }),
   getResult: (s): GameResult | null => {
     if (!s.over) return null;
     const order = Array.from({ length: s.players }, (_, i) => i).sort((a, b) => s.hands[a].length - s.hands[b].length);

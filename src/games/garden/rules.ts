@@ -5,6 +5,7 @@ import { seededRandom, shuffled } from "../../platform/random";
 import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
 import { turnRules } from "../../platform/kit/turns";
+import { HIDDEN, hideAll } from "../../platform/kit/hide";
 
 /**
  * 庭づくり：真ん中の4枚のタイル（花かいけ）から1枚とって、自分の 3×4 のにわに置く。
@@ -69,6 +70,8 @@ export const rules = defineRules<GardenState, GardenAction, Record<string, never
     if (bag.length) market.push(bag.shift()!);
     return { ok: true, state: { ...s, bag, market, gardens: s.gardens.map((g, i) => (i === player ? g.map((x, k) => (k === a.at ? t : x)) : g)), turn: nextSeat(s, player), last: { seat: player, at: a.at } } };
   }),
+  // 袋の中（この先に出るタイル）は隠す
+  view: (s) => ({ ...s, bag: hideAll(s.bag, HIDDEN) }),
   getResult: (s) => (isOver(s) ? rankResult(s.gardens.map(scoreOf), (i) => labelOf(s.names, i), "点", "にわの点") : null),
   // CPU：点が一番ふえるタイルとおき場所
   cpuAction: (s, p, seed) => {

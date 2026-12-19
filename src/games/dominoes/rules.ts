@@ -5,6 +5,7 @@ import { turnRules } from "../../platform/kit/turns";
 import { seededRandom } from "../../platform/random";
 import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
+import { HIDDEN, hideAll, hideHands } from "../../platform/kit/hide";
 
 /**
  * ドミノ：0〜6 の目の牌28枚。場の列の左右のはしと同じ目の牌をつないでいく。
@@ -92,6 +93,8 @@ export const rules = defineRules<DominoesState, DominoesAction, Record<string, n
       return { ok: true, state: { ...s, hands, line, passes: 0, over, turn: over ? s.turn : nextSeat(s, player), last: { seat: player, kind: "play", tile: a.tile } } };
     },
   ),
+  // 山と、ほかの人の牌は隠す
+  view: (s, seat) => ({ ...s, stock: hideAll(s.stock, HIDDEN), hands: hideHands(s.hands, seat, HIDDEN) }),
   getResult: (s) =>
     s.over
       ? rankResult(

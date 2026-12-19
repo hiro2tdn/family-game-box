@@ -38,6 +38,8 @@ export const rules = roundsRules<RpsExtra>({
   rounds: PRIZES.length,
   unit: "★",
   init: (n, rand) => ({ left: Array.from({ length: n }, () => HANDS.map(() => EACH)), prizes: shuffled(PRIZES, rand), carry: 0 }),
+  // この先の点数カードは隠す（今のラウンドまで）
+  view: (s) => ({ ...s.extra, prizes: s.extra.prizes.map((v, r) => (r <= s.round ? v : 0)) }),
   choices: (s, seat) => HANDS.filter((_, k) => s.extra.left[seat][k] > 0),
   resolve: (s, picks) => {
     const hands = picks.map(String) as Hand[];

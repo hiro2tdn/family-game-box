@@ -1,6 +1,7 @@
 import { pickBest } from "../../platform/kit/cpu";
 import { roundsRules, type RoundsState } from "../../platform/kit/rounds";
 import { shuffled } from "../../platform/random";
+import { hideAll, hideHands } from "../../platform/kit/hide";
 
 /**
  * 回転ずし：手札から1枚取って自分の皿に置き、残りの手札を隣の人へ回す。手札がなくなるまで続けて1皿目の点を数える。全部で3皿。
@@ -101,6 +102,8 @@ export const rules = roundsRules<SushiExtra>({
     const d = deal(deck, n, handSizeOf(n));
     return { hands: d.hands, deck: d.deck, plates: Array.from({ length: n }, () => []), puddings: Array(n).fill(0) };
   },
+  // 山と、ほかの人の手札は隠す（"" はどの皿でもない）
+  view: (s, seat) => ({ ...s.extra, deck: hideAll(s.extra.deck, "" as Kind), hands: hideHands(s.extra.hands, seat, "" as Kind) }),
   choices: (s, seat) => KINDS.filter((k) => s.extra.hands[seat].includes(k)),
   resolve: (s, picks) => {
     const n = s.players;

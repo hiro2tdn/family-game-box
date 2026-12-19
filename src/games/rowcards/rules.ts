@@ -1,6 +1,7 @@
 import { pickBest } from "../../platform/kit/cpu";
 import { roundsRules } from "../../platform/kit/rounds";
 import { shuffled } from "../../platform/random";
+import { HIDDEN, hideHands } from "../../platform/kit/hide";
 
 /**
  * 列カード：1〜60 の数字カード。場に4つの列があり、みんな同時に手札から1枚出す。
@@ -65,6 +66,8 @@ export const rules = roundsRules<RowExtra>({
     const hands = Array.from({ length: n }, (_, i) => deck.slice(ROWS + i * HAND, ROWS + (i + 1) * HAND).sort((a, b) => a - b));
     return { rows, hands, moves: [] };
   },
+  // ほかの人の手札は隠す
+  view: (s, seat) => ({ ...s.extra, hands: hideHands(s.extra.hands, seat, HIDDEN) }),
   choices: (s, seat) => s.extra.hands[seat],
   resolve: (s, picks) => {
     const nums = picks.map(Number);

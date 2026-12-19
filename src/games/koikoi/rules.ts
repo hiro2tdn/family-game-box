@@ -2,7 +2,7 @@ import { DUO_HOWTO, duoBase, duoRules, slips, type DuoBase } from "../../platfor
 import { labelOf } from "../../platform/kit/party";
 import { mixSeed, seededRandom, shuffled } from "../../platform/random";
 import { defineRules } from "../../platform/types";
-import { hideSeed } from "../../platform/kit/hide";
+import { HIDDEN, hideAll, hideHands, hideSeed } from "../../platform/kit/hide";
 
 /**
  * 花札こいこい（2人・定番）：48枚（12か月×4枚）。手札8枚・場8枚で始める。
@@ -213,7 +213,8 @@ export const rules = defineRules<KoiState, KoiAction, Record<string, never>>({
   },
   getTurn: (s) => (s.over || s.ended ? -1 : s.turn),
   getActors: actorsOf,
-  view: hideSeed,
+  // 山と、相手の手札は隠す（めくった札は場に出るので見える）
+  view: (s, seat) => ({ ...hideSeed(s), deck: hideAll(s.deck, HIDDEN), hands: hideHands(s.hands, seat, HIDDEN) }),
   getResult: (s) => {
     if (!s.over) return null;
     const [a, b] = s.scores;

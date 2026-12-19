@@ -46,6 +46,8 @@ export const rules = roundsRules<AuctionExtra>({
   rounds: PRIZES.length,
   unit: "点",
   init: (n, rand) => ({ hands: Array.from({ length: n }, () => [...CARDS]), prizes: shuffled(PRIZES, rand), carry: [] }),
+  // この先の点数カードは隠す（今のラウンドまで）
+  view: (s) => ({ ...s.extra, prizes: s.extra.prizes.map((v, r) => (r <= s.round ? v : 0)) }),
   choices: (s, seat) => s.extra.hands[seat],
   resolve: (s, picks) => {
     const nums = picks.map(Number);

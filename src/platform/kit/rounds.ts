@@ -54,6 +54,8 @@ export interface RoundsSpec<X = null> {
   finalScores?(s: RoundsState<X>): number[];
   /** 終わりの理由（任意） */
   reason?(s: RoundsState<X>): string;
+  /** 席 seat の人に見せてよいゲームごとの状態（任意。ほかの人の手札・この先の点数カードなどを隠す。GameModule の view） */
+  view?(s: RoundsState<X>, seat: number): X;
 }
 
 export const roundsOver = <X>(spec: RoundsSpec<X>, s: RoundsState<X>): boolean => s.round >= s.rounds || !!spec.endEarly?.(s);
@@ -108,7 +110,7 @@ export function roundsRules<X>(spec: RoundsSpec<X>): GameRules<RoundsState<X>, R
     // 選んだものは、みんなが選ぶまでサーバーが預かる（ほかの人の画面にも、通信にも出ない）
     secretChoices: (s) => !roundsOver(spec, s) && partlyChosen(s.picks.map((x) => x !== null)),
     getActors: (s) => (roundsOver(spec, s) ? [] : s.picks.map((x, i) => (x === null ? i : -1)).filter((i) => i >= 0)),
-    view: (s) => hideSeed(s),
+    view: (s, seat) => ({ ...hideSeed(s), extra: spec.view ? spec.view(s, seat) : s.extra }),
     getResult: (s): GameResult | null =>
       roundsOver(spec, s)
         ? rankResult(spec.finalScores?.(s) ?? s.scores, (i) => labelOf(s.names, i), spec.unit, spec.reason?.(s) ?? `${s.history.length}回の合計`, spec.lowerWins)

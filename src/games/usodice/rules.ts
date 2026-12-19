@@ -2,7 +2,7 @@ import { labelOf, nextSeat, partyBase, partyRules, PARTY_HOWTO, type PartyBase }
 import { turnRules } from "../../platform/kit/turns";
 import { dieRoll, mixSeed, seededRandom } from "../../platform/random";
 import { defineRules, type GameResult } from "../../platform/types";
-import { hideSeed } from "../../platform/kit/hide";
+import { HIDDEN, hideHands, hideSeed } from "../../platform/kit/hide";
 
 /**
  * ライアーズダイス：みんな自分のサイコロをふる（自分の目は自分にしか見えない）。
@@ -122,7 +122,8 @@ export const rules = defineRules<UsoState, UsoAction, Record<string, never>>({
     }
     return { ok: false, reason: "その操作はできません" };
   }),
-  view: hideSeed,
+  // ほかの人のサイコロは隠す（勝負のあとの last.dice は、みんなに見せる）
+  view: (s, seat) => ({ ...hideSeed(s), dice: hideHands(s.dice, seat, HIDDEN) }),
   getResult: (s): GameResult | null => {
     if (!isOver(s)) return null;
     const win = alive(s)[0];

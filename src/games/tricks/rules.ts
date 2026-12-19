@@ -4,7 +4,7 @@ import { labelOf, nextSeat, partyBase, partyRules, PARTY_HOWTO, type PartyBase }
 import { mixSeed, seededRandom } from "../../platform/random";
 import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
-import { hideSeed } from "../../platform/kit/hide";
+import { HIDDEN, hideAll, hideHands, hideSeed } from "../../platform/kit/hide";
 
 /**
  * ハーツ：トランプで、順番に1枚ずつ出して、一番強いカードを出した人がその回（トリック）を取る。
@@ -161,7 +161,12 @@ export const rules = defineRules<TricksState, TricksAction, Record<string, never
   },
   getTurn: (s) => (s.over || s.passing ? -1 : s.turn),
   getActors: actorsOf,
-  view: hideSeed,
+  // ほかの人の手札と、渡すために選んだカードは隠す
+  view: (s, seat) => ({
+    ...hideSeed(s),
+    hands: hideHands(s.hands, seat, HIDDEN),
+    picks: s.picks.map((p, i) => (p === null || i === seat ? p : hideAll(p, HIDDEN))),
+  }),
   getResult: (s) => (s.over ? rankResult(s.score, (i) => labelOf(s.names, i), "点", `だれかが${END_SCORE}点になるまでの合計点（少ない人の勝ち）`, true) : null),
   // CPU：渡すのは点の高いカードと強いカード。出すときは、勝てないなら一番強いカード（点を押しつける）、勝つしかないなら一番弱いカード
   cpuAction: (s, p, seed) => {

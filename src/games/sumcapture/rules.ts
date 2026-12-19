@@ -5,7 +5,7 @@ import { mixSeed, seededRandom } from "../../platform/random";
 import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
 import { turnRules } from "../../platform/kit/turns";
-import { hideSeed } from "../../platform/kit/hide";
+import { HIDDEN, hideAll, hideHands, hideSeed } from "../../platform/kit/hide";
 
 /**
  * スコパ：40枚（4マーク × 1〜10）。手札を1枚出し、場の同じ数のカード1枚か（あればそれを取るしかない）、
@@ -167,7 +167,8 @@ export const rules = defineRules<SumState, SumAction, Record<string, never>>({
       state: deal({ ...done, deal: s.deal + 1, piles: Array.from({ length: s.players }, () => []), scopas: Array(s.players).fill(0), lastTaker: -1 }),
     };
   }),
-  view: hideSeed,
+  // 山と、ほかの人の手札は隠す
+  view: (s, seat) => ({ ...hideSeed(s), pile: hideAll(s.pile, HIDDEN), hands: hideHands(s.hands, seat, HIDDEN) }),
   getResult: (s) => (s.over ? rankResult(s.score, (i) => labelOf(s.names, i), "点", `${GOAL}点先取（枚数・★の枚数・★の7・プリミエラ・スコパ）`) : null),
   // CPU：スコパ、★の7、たくさん取れる手の順。取れなければ、一番小さいカードを置く
   cpuAction: (s, p, seed) => {
