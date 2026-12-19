@@ -1,6 +1,7 @@
 /**
  * 「答え」を隠すゲームの見え方（ルールの view）。CPU どうしで遊びながら、手ごとに全部の席の見え方を確かめる。
- * 勝負がつくまで、その席が知ってはいけないもの（言葉・船・駒の種類・選んだ子・おばけ・お題・読む順・ドロボウの場所）が届かないこと
+ * 勝負がつくまで、その席が知ってはいけないもの（言葉・船・駒の種類・選んだ子・おばけ・お題・読む順・ドロボウの場所、
+ * 早押しのほかの人の答えと時間）が届かないこと
  */
 import { expect, test } from "vitest";
 import { rules as battleship, type ShipsState } from "../src/games/battleship/rules";
@@ -13,6 +14,8 @@ import { rules as thief, type ThiefState } from "../src/games/thief/rules";
 import { rules as whoisit, type WhoState } from "../src/games/whoisit/rules";
 import { phaseOf as wolfPhase, rules as wordwolf, wordOf, type WolfState } from "../src/games/wordwolf/rules";
 import { HIDDEN } from "../src/platform/kit/hide";
+import type { RaceState } from "../src/platform/kit/race";
+import { findRules } from "../src/platform/rules";
 import { mixSeed } from "../src/platform/random";
 import type { GameRules } from "../src/platform/types";
 
@@ -117,5 +120,25 @@ test("ドロボウを探せ：けいさつには、ドロボウの場所とう�
     if (seat === s.thief) return expect(v).toEqual(s);
     expect(v.pos[s.thief]).toBe(HIDDEN);
     if (s.last?.seat === s.thief) expect([v.last!.from, v.last!.to]).toEqual([HIDDEN, HIDDEN]);
+  });
+});
+
+test("早押し：ほかの人の答えと時間は、その回が決まるまで隠す。一番早い正しい答えの時間（best）だけ届く", () => {
+  for (const id of ["stroop", "calc", "mole", "anagram"]) {
+    const g = findRules(id)!;
+    const judge = (g as unknown as { spec: { judge(seed: number, event: number, a: number): boolean } }).spec.judge;
+    playAndCheck(asRules<RaceState>(g), 3, (s, v, seat) => {
+      v.taps.forEach((t, p) => expect(t).toEqual(p === seat || !s.taps[p] ? s.taps[p] : { answer: HIDDEN, ms: HIDDEN }));
+      const right = s.taps.flatMap((t) => (t && t.answer !== null && judge(s.eventSeed, s.event, t.answer) ? [t.ms] : []));
+      expect(v.best).toBe(right.length ? Math.min(...right) : null);
+    });
+  }
+});
+
+test("絵合わせかるた：ほかの人のタッチは、その回が決まるまで隠す。一番早い正しいタッチの時間（best）だけ届く", () => {
+  playAndCheck(asRules<KarutaState>(karuta), 3, (s, v, seat) => {
+    v.taps.forEach((t, p) => expect(t).toEqual(p === seat || !s.taps[p] ? s.taps[p] : { card: HIDDEN, ms: HIDDEN }));
+    const right = s.taps.flatMap((t) => (t && t.card === s.order[s.read] ? [t.ms] : []));
+    expect(v.best).toBe(right.length ? Math.min(...right) : null);
   });
 });

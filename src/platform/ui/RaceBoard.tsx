@@ -58,7 +58,7 @@ export function raceGame(rules: ReturnType<typeof raceRules>, Event: ComponentTy
       if (!canAnswer || !shown) return;
       const id = window.setInterval(() => {
         const ms = performance.now() - shown.at;
-        const beaten = s.taps.some((t) => t && t.answer !== null && spec.judge(s.eventSeed, s.event, t.answer) && t.ms < ms);
+        const beaten = s.best !== null && s.best < ms;
         if (ms >= spec.timeoutMs || beaten) send(null, Math.min(ms, spec.timeoutMs));
       }, 80);
       return () => window.clearInterval(id);
