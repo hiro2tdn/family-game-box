@@ -1,7 +1,7 @@
 # Words/drawing games
 
 Word games use the shared word list (`WORDS` in `src/platform/kit/words.ts`: hiragana words children understand, with their categories).
-Played only by the people in the room, 2–4 (no CPU). A game's "Auto-player (tests only)" line describes the `cpuAction` used only by the automated tests. Drawing Werewolf and Word Werewolf are for 3–4 people.
+Played only by the people in the room, 2–4 (no CPU). A game's "Auto-player (tests only)" line describes the `cpuAction` used only by the automated tests. Drawing Spy and Word Werewolf are for 3–4 people.
 
 <a id="anagram"></a>
 ## Anagram (`anagram`)
@@ -37,21 +37,21 @@ Played only by the people in the room, 2–4 (no CPU). A game's "Auto-player (te
 - Auto-player (tests only): places near the right spot; guides press random buttons
 
 <a id="fakeartist"></a>
-## Drawing Werewolf (`fakeartist`)
+## Drawing Spy (`fakeartist`)
 
-Everyone draws one picture together and looks for the "werewolf" who doesn't know the subject.
+Everyone draws one picture together and looks for the "spy" who doesn't know the subject.
 
-Renamed from "にせものアーティスト" (the old name was close to a commercial game's name); the role "にせもの" is now "人狼" (werewolf). The id stays `fakeartist`.
+Renamed from "にせものアーティスト" (the old name was close to a commercial game's name), then briefly "お絵かき人狼"; now "お絵かきスパイ" with the role "スパイ" (spy), since there is nothing wolf-like in it. The id stays `fakeartist`.
 
 - Humans only (3–4 people in the room; seats equal head count, no CPU; no `seats`, `minPlayers: 3`). No resigning
-- At the start the seed decides the theme and subject (`THEMES`: places, jobs, actions, events, sports, daily life, school, folk tales, play, feelings, sounds, mysterious things; 12 each. Subjects are hard to capture in one picture, so even the first player has to think about what to draw. Difficulty is even across themes (nothing easy to draw like weather), since with clear-shaped subjects the first stroke would give away the subject or theme) and the werewolf (one person). At the top of the screen, non-werewolves see "subject (theme) + subject" and the werewolf sees "You're the werewolf! The theme is X" (nothing about others)
-- Drawing order is seeded (the werewolf never goes first). In turn, everyone draws one line each on the same sheet. From finger down to finger up is one line. The drawn line appears dotted; "Redraw" or "This line is OK" sends it to everyone (as a list of points: integers 0–1000, up to 240 points, thinned if too many). Lines are in seat colors; the newest line is slightly thicker
-- After 2 rounds (2 lines each), everyone picks "Who's the werewolf?" at once (not yourself). Others' picks are hidden until all have picked (chips show "Picked")
-- If exactly one person gets the most votes and that's the werewolf, the werewolf is caught. A tie means not caught
-- A caught werewolf may guess the subject: 8 words from the theme (the subject + 7 others; order by seed) are shown and they pick one. Guessing right is a comeback win for the werewolf
-- Winning: if the werewolf isn't caught or guesses the subject, the werewolf alone wins. Otherwise everyone except the werewolf wins (`winners`). Result details show the subject and who voted for whom
+- At the start the seed decides the theme and subject (`THEMES`: places, jobs, actions, events, sports, daily life, school, folk tales, play, feelings, sounds, mysterious things; 12 each. Subjects are hard to capture in one picture, so even the first player has to think about what to draw. Difficulty is even across themes (nothing easy to draw like weather), since with clear-shaped subjects the first stroke would give away the subject or theme) and the spy (one person). At the top of the screen, non-spies see "subject (theme) + subject" and the spy sees "You're the spy! The theme is X" (nothing about others)
+- Drawing order is seeded (the spy never goes first). In turn, everyone draws one line each on the same sheet. From finger down to finger up is one line. The drawn line appears dotted; "Redraw" or "This line is OK" sends it to everyone (as a list of points: integers 0–1000, up to 240 points, thinned if too many). Lines are in seat colors; the newest line is slightly thicker
+- After 2 rounds (2 lines each), everyone picks "Who's the spy?" at once (not yourself). Others' picks are hidden until all have picked (chips show "Picked")
+- If exactly one person gets the most votes and that's the spy, the spy is caught. A tie means not caught
+- A caught spy may guess the subject: 8 words from the theme (the subject + 7 others; order by seed) are shown and they pick one. Guessing right is a comeback win for the spy
+- Winning: if the spy isn't caught or guesses the subject, the spy alone wins. Otherwise everyone except the spy wins (`winners`). Result details show the subject and who voted for whom
 - Auto-player (tests only) (`cpuAction`): lines between 2 random points, random votes and words (not used in real games)
-- Hidden from the phones while the game runs (`view`): the word from the werewolf, and who the werewolf is from everyone else until the werewolf is caught. The guess choices reach only the caught werewolf
+- Hidden from the phones while the game runs (`view`): the word from the spy, and who the spy is from everyone else until the spy is caught. The guess choices reach only the caught spy
 
 <a id="shiritori"></a>
 ## Shiritori Battle (`shiritori`)

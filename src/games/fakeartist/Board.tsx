@@ -68,7 +68,7 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
         ? "この線でよければ「この線でOK」"
         : "絵の上を指でなぞって、線を1本かく"
       : phase === "vote"
-        ? "人狼だと思う人を選ぶ"
+        ? "スパイだと思う人を選ぶ"
         : "お題を当てよう";
 
   return (
@@ -86,7 +86,7 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
       <div className={"fa-role" + (iAmFake ? " is-fake" : "")}>
         {iAmFake ? (
           <>
-            <strong>{playerLabels[me]}は人狼！</strong>
+            <strong>{playerLabels[me]}はスパイ！</strong>
             <span>
               テーマは「{s.theme}」。お題は知らないけど、知っているふりをしてかこう
             </span>
@@ -143,7 +143,7 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
             </p>
           ) : (
             <>
-              <p className="kit-lead">人狼はだれ？</p>
+              <p className="kit-lead">スパイはだれ？</p>
               <div className="kit-row">
                 {Array.from({ length: s.players }, (_, i) => i)
                   .filter((i) => i !== me)
@@ -172,7 +172,7 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
               </div>
             </>
           ) : (
-            <p className="kit-lead">人狼は{playerLabels[s.fake]}！ お題を当てられたら逆転されちゃう…</p>
+            <p className="kit-lead">スパイは{playerLabels[s.fake]}！ お題を当てられたら逆転されちゃう…</p>
           )}
         </div>
       )}
