@@ -1,6 +1,7 @@
 import { randInt } from "../../platform/kit/cpu";
 import { labelOf, nextSeat, partyBase, partyRules, PARTY_HOWTO, type PartyBase } from "../../platform/kit/party";
 import { turnRules } from "../../platform/kit/turns";
+import { hideSeed } from "../../platform/kit/hide";
 import { mixSeed, seededRandom } from "../../platform/random";
 import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
@@ -22,12 +23,15 @@ export interface Block {
   w: number;
 }
 export interface TowerState extends PartyBase {
+  /** 乱数の種（ゲームの途中はスマホに送らない。view で隠す） */
   seed: number;
   turn: number;
   /** 今のタワー（0 から） */
   tower: number;
   /** 積んだつみき（0 番は土台） */
   blocks: Block[];
+  /** 次に積むつみきの幅（widthOf） */
+  width: number;
   /** 席ごとの崩した回数 */
   falls: number[];
   /** 直前のできごと（崩れたら、崩れたタワーも） */
@@ -86,13 +90,13 @@ export const rules = defineRules<TowerState, TowerAction, Record<string, never>>
   defaultOptions: {},
   createInitialState: (_o, seed, players, names) => {
     const base = partyBase(players, names);
-    return { ...base, seed, turn: 0, tower: 0, blocks: [BASE], falls: Array(base.players).fill(0), last: null };
+    return { ...base, seed, turn: 0, tower: 0, blocks: [BASE], width: widthOf(seed, 0, 1), falls: Array(base.players).fill(0), last: null };
   },
   ...turnRules(isOver, (s, a, player) => {
-    const w = widthOf(s.seed, s.tower, s.blocks.length);
+    const w = s.width;
     if (a?.type !== "drop" || typeof a.x !== "number" || !Number.isFinite(a.x) || a.x < 0 || a.x > W - w) return { ok: false, reason: "その位置には落とせません" };
     const blocks = [...s.blocks, { x: Math.round(a.x * 10) / 10, w }];
-    if (marginOf(blocks) >= 0) return { ok: true, state: { ...s, blocks, turn: nextSeat(s, s.turn), last: { seat: player, fell: false, blocks: [] } } };
+    if (marginOf(blocks) >= 0) return { ok: true, state: { ...s, blocks, width: widthOf(s.seed, s.tower, blocks.length), turn: nextSeat(s, s.turn), last: { seat: player, fell: false, blocks: [] } } };
     // 崩れた：崩しを1つ。次のタワーは、次の人から
     const tower = s.tower + 1;
     return {
@@ -101,17 +105,19 @@ export const rules = defineRules<TowerState, TowerAction, Record<string, never>>
         ...s,
         tower,
         blocks: [BASE],
+        width: widthOf(s.seed, tower, 1),
         turn: tower % s.players,
         falls: s.falls.map((n, i) => (i === player ? n + 1 : n)),
         last: { seat: player, fell: true, blocks },
       },
     };
   }),
+  view: hideSeed,
   getResult: (s) => (isOver(s) ? rankResult(s.falls, (i) => labelOf(s.names, i), "回", "崩した回数が少ない", true) : null),
   // CPU：崩れない位置のうち、余裕が一番大きいところをねらう（弱いほど手元がずれる）
   cpuAction: (s, _p, seed, level) => {
     const rand = seededRandom(seed);
-    const w = widthOf(s.seed, s.tower, s.blocks.length);
+    const w = s.width;
     let best = (W - w) / 2;
     let bestM = -Infinity;
     for (let x = 0; x <= W - w; x += 1) {

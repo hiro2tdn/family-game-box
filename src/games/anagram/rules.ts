@@ -1,4 +1,4 @@
-import { eventSeed, raceRules } from "../../platform/kit/race";
+import { raceRules } from "../../platform/kit/race";
 import { wordsOfLength } from "../../platform/kit/words";
 import { seededRandom, shuffled } from "../../platform/random";
 
@@ -27,7 +27,7 @@ export function questionsOf(seed: number, count = 30): AnagramQ[] {
   });
 }
 /** 回ごとの問題（3回目までは3文字） */
-export const questionOf = (seed: number, event: number) => questionsOf(eventSeed(seed, event), 30)[event < 3 ? 0 : 3 + (event % 2)];
+export const questionOf = (eventSeed: number, event: number) => questionsOf(eventSeed, 30)[event < 3 ? 0 : 3 + (event % 2)];
 export const rules = raceRules({
   id: "anagram",
   name: "並べかえ言葉",

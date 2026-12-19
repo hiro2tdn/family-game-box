@@ -3,12 +3,14 @@ import { dieRoll, mixSeed } from "../../platform/random";
 import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
 import { turnRules } from "../../platform/kit/turns";
+import { hideSeed } from "../../platform/kit/hide";
 
 /** 振りつづけ：サイコロを振りつづけて点をためる。1が出たら、その番の点はなし。先に50点 */
 export const GOAL = 50;
 /** 後の番の人ほど、最初に持っている点（先に振れる人が有利にならないように。2番目の人は2点、3番目は4点…） */
 export const HEAD_START = 2;
 export interface PigState extends PartyBase {
+  /** 乱数の種（ゲームの途中はスマホに送らない。view で隠す） */
   seed: number;
   totals: number[];
   /** この番でためている点 */
@@ -61,6 +63,7 @@ export const rules = defineRules<PigState, PigAction, Record<string, never>>({
     }
     return { ok: false, reason: "その操作はできません" };
   }),
+  view: hideSeed,
   getResult: (s) => (winnerOf(s) >= 0 ? rankResult(s.totals, (i) => labelOf(s.names, i), "点", `先に${GOAL}点`) : null),
   // CPU：15点ためたらやめる（負けそうなら、もう少しがんばる）
   cpuAction: (s, p) => {

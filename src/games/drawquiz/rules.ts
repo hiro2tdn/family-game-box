@@ -1,4 +1,5 @@
 import { labelOf, partyBase, partyRules, PARTY_HOWTO, type PartyBase } from "../../platform/kit/party";
+import { HIDDEN, hideSeed } from "../../platform/kit/hide";
 import { mixSeed, seededRandom, shuffled } from "../../platform/random";
 import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
@@ -25,12 +26,24 @@ export const POINTS = [3, 2, 1];
 export const roundsOf = (players: number) => (players === 3 ? 6 : 4);
 
 export type Stroke = number[];
+export interface Quiz {
+  word: string;
+  choices: string[];
+  /** choices の中のお題の場所 */
+  answer: number;
+}
 export interface QuizState extends PartyBase {
+  /** 乱数の種（ゲームの途中はスマホに送らない。view で隠す） */
   seed: number;
   round: number;
   rounds: number;
+  /** 今の回のお題と答えの6つ（答える人には、答えるまでお題を隠す：word は ""、answer は -1） */
+  quiz: Quiz;
   strokes: Stroke[];
-  /** 席ごとの答え（まだなら null、時間切れは choice が null。状態は JSON で送るので undefined は使わない） */
+  /**
+   * 席ごとの答え（まだなら null、時間切れは choice が null。状態は JSON で送るので undefined は使わない）。
+   * ほかの人の答えは、回が終わるまで隠す（choice は -1、ms は 0）
+   */
   answers: ({ choice: number | null; ms: number } | null)[];
   scores: number[];
   last: { round: number; drawer: number; word: string; got: number[]; points: number[]; strokes: Stroke[] } | null;
@@ -40,7 +53,7 @@ export type QuizAction = { type: "stroke"; points: number[] } | { type: "answer"
 export const isOver = (s: QuizState) => s.round >= s.rounds;
 export const drawerOf = (s: { round: number; players: number }) => s.round % s.players;
 /** その回のお題と、答えの6つ（お題の場所） */
-export function quizOf(seed: number, round: number): { word: string; choices: string[]; answer: number } {
+export function quizOf(seed: number, round: number): Quiz {
   const rand = seededRandom(mixSeed(seed, 300 + round));
   const order = shuffled(WORDS, seededRandom(mixSeed(seed, 77)));
   const word = order[round % order.length];
@@ -54,7 +67,7 @@ export function quizOf(seed: number, round: number): { word: string; choices: st
 const guessers = (s: QuizState) => Array.from({ length: s.players }, (_, i) => i).filter((i) => i !== drawerOf(s));
 
 function finishRound(s: QuizState): QuizState {
-  const q = quizOf(s.seed, s.round);
+  const q = s.quiz;
   const right = guessers(s)
     .flatMap((i) => {
       const a = s.answers[i];
@@ -67,6 +80,7 @@ function finishRound(s: QuizState): QuizState {
   return {
     ...s,
     round: s.round + 1,
+    quiz: quizOf(s.seed, s.round + 1),
     strokes: [],
     answers: Array(s.players).fill(null),
     scores: s.scores.map((v, i) => v + points[i]),
@@ -90,7 +104,7 @@ export const rules = defineRules<QuizState, QuizAction, Record<string, never>>({
   defaultOptions: {},
   createInitialState: (_o, seed, players, names) => {
     const base = partyBase(players, names, 3);
-    return { ...base, seed, round: 0, rounds: roundsOf(base.players), strokes: [], answers: Array(base.players).fill(null), scores: Array(base.players).fill(0), last: null };
+    return { ...base, seed, round: 0, rounds: roundsOf(base.players), quiz: quizOf(seed, 0), strokes: [], answers: Array(base.players).fill(null), scores: Array(base.players).fill(0), last: null };
   },
   applyAction: (s, a, player) => {
     if (isOver(s)) return { ok: false, reason: "ゲームはもう終わっています" };
@@ -112,6 +126,14 @@ export const rules = defineRules<QuizState, QuizAction, Record<string, never>>({
   getTurn: () => -1,
   getActors: (s) =>
     isOver(s) ? [] : [...(s.strokes.length < MAX_STROKES ? [drawerOf(s)] : []), ...guessers(s).filter((i) => s.answers[i] === null)].sort((a, b) => a - b),
+  view: (s, seat) => {
+    const hidden = seat !== drawerOf(s) && s.answers[seat] === null;
+    return {
+      ...hideSeed(s),
+      quiz: hidden ? { ...s.quiz, word: "", answer: HIDDEN } : s.quiz,
+      answers: s.answers.map((a, i) => (a === null || i === seat ? a : { choice: HIDDEN, ms: 0 })),
+    };
+  },
   getResult: (s) => (isOver(s) ? rankResult(s.scores, (i) => labelOf(s.names, i), "点", "点の合計") : null),
   // CPU（テスト用）：かく人は線を1本、答える人はたまに当てる
   cpuAction: (s, p, seed) => {
@@ -121,7 +143,7 @@ export const rules = defineRules<QuizState, QuizAction, Record<string, never>>({
       const y = Math.floor(rand() * 900);
       return { type: "stroke", points: [x, y, x + 60, y + 40] };
     }
-    const q = quizOf(s.seed, s.round);
+    const q = s.quiz;
     return { type: "answer", choice: rand() < 0.6 ? q.answer : Math.floor(rand() * CHOICES), ms: Math.floor(rand() * 20000) };
   },
 });

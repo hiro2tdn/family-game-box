@@ -3,6 +3,7 @@ import { labelOf } from "../../platform/kit/party";
 import { turnRules } from "../../platform/kit/turns";
 import { diceRoll, mixSeed, seededRandom } from "../../platform/random";
 import { defineRules } from "../../platform/types";
+import { hideSeed } from "../../platform/kit/hide";
 
 /**
  * バックギャモン（2人・世界の遊び）：15個ずつのコマを、サイコロ2つの目で自分のゴール側へ進め、全部ゴールから出したら勝ち。
@@ -21,6 +22,7 @@ export interface BgState extends DuoBase {
   turn: number;
   /** 何回目の番か（サイコロの目はシードとこれで決まる） */
   turnNo: number;
+  /** 乱数の種（ゲームの途中はスマホに送らない。view で隠す） */
   seed: number;
   /** 振った目（ぞろ目は4つ） */
   rolled: number[];
@@ -207,6 +209,7 @@ export const rules = defineRules<BgState, BgAction, Record<string, never>>({
     if (a?.type !== "move" || !legalMoves(s).some((m) => m.from === a.from && m.die === a.die)) return { ok: false, reason: "そのコマはその目では動かせません" };
     return { ok: true, state: play(s, a) };
   }),
+  view: hideSeed,
   getResult: (s) => {
     if (!s.over || s.winner === null) return null;
     const loser = 1 - s.winner;

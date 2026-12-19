@@ -2,6 +2,7 @@ import { labelOf, partyBase, partyRules, PARTY_HOWTO, type PartyBase } from "../
 import { seededRandom } from "../../platform/random";
 import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
+import { hideSeed } from "../../platform/kit/hide";
 
 /**
  * 綱引き：「引っぱる！」を連打して綱を引く。印が自分の側の線（GOAL）まで来たら勝ち。
@@ -48,6 +49,7 @@ export function matchesOf(players: number): [Team, Team][] {
 }
 
 export interface TsunaState extends PartyBase {
+  /** 乱数の種（ゲームの途中はスマホに送らない。view で隠す） */
   seed: number;
   match: number;
   /** 綱の印の位置（左のチームの側がマイナス） */
@@ -102,6 +104,7 @@ export const rules = defineRules<TsunaState, TsunaAction, Record<string, never>>
   },
   getTurn: () => -1,
   getActors: (s) => (isOver(s) ? [] : teamsOf(s).flat()),
+  view: hideSeed,
   getResult: (s) => (isOver(s) ? rankResult(s.wins, (i) => labelOf(s.names, i), "勝", "勝った回数") : null),
   // CPU（テスト用）：ばらばらの強さで引く
   cpuAction: (s, _p, seed) => ({ type: "pull", match: s.match, n: 1 + Math.floor(seededRandom(seed)() * MAX_N) }),

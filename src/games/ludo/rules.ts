@@ -4,6 +4,7 @@ import { turnRules } from "../../platform/kit/turns";
 import { dieRoll, seededRandom } from "../../platform/random";
 import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
+import { hideSeed } from "../../platform/kit/hide";
 
 /**
  * ルドー：サイコロを振って、自分の駒を盤のまわり（52マス）を1周させ、自分のゴールの列へ入れる。
@@ -22,6 +23,7 @@ export const cellOf = (players: number, seat: number, pos: number) => (cornerOf(
 export const SAFE = new Set([0, 13, 26, 39, 8, 21, 34, 47]);
 
 export interface LudoState extends PartyBase {
+  /** 乱数の種（ゲームの途中はスマホに送らない。view で隠す） */
   seed: number;
   /** 席ごとの駒の進んだ数（-1 はふり出し、GOAL はゴール） */
   pieces: number[][];
@@ -96,6 +98,7 @@ export const rules = defineRules<LudoState, LudoAction, Record<string, never>>({
     const last = { seat: player, die, piece: a.piece, captured, again: die === 6 && !over };
     return { ok: true, state: over ? { ...moved, die: null, last } : { ...endTurn(moved, player, die), last } };
   }),
+  view: hideSeed,
   getResult: (s) =>
     s.over ? rankResult(s.pieces.map((ps) => ps.reduce((a, x) => a + Math.max(0, x + 1), 0)), (i) => labelOf(s.names, i), "歩", "駒を全部ゴールに入れました") : null,
   // CPU：つかまえる手 → ゴールに入る手 → 駒を出す手 → 一番後ろの駒を進める

@@ -3,7 +3,7 @@ import { useGhosts } from "../../platform/live";
 import type { BoardProps } from "../../platform/types";
 import { TimeBar, useClock } from "../../platform/ui/ChallengeBoard";
 import { GameFrame, turnFrame } from "../../platform/ui/GameFrame";
-import { isOver, swingAt, TURN_TIME, towerCount, W, widthOf, type Block, type TowerAction, type TowerState } from "./rules";
+import { isOver, swingAt, TURN_TIME, towerCount, W, type Block, type TowerAction, type TowerState } from "./rules";
 
 const BH = 6;
 const H = 100;
@@ -50,7 +50,7 @@ function Turn({
   const active = !over && !showFall;
   const t = useClock(active);
   const n = state.blocks.length;
-  const w = widthOf(state.seed, state.tower, n);
+  const w = state.width;
   const sent = useRef(false);
   const myX = swingAt(w, n, t);
   const drop = () => {

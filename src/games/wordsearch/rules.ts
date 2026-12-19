@@ -1,5 +1,6 @@
 import { labelOf, partyBase, partyRules, PARTY_HOWTO, type PartyBase } from "../../platform/kit/party";
 import { KANA, wordsOfLength } from "../../platform/kit/words";
+import { hideSeed } from "../../platform/kit/hide";
 import { seededRandom, shuffled } from "../../platform/random";
 import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
@@ -46,19 +47,40 @@ export function puzzleOf(seed: number): Puzzle {
   return { grid, words };
 }
 export interface WordsearchState extends PartyBase {
+  /** 乱数の種（ゲームの途中はスマホに送らない。view で隠す） */
   seed: number;
+  /** マスの文字（puzzleOf。みんな同じ） */
+  grid: string[];
+  /** 探す言葉 */
+  words: string[];
+  /** 言葉ごとの、マス（見つけたら見つけたところ。まだの言葉は、ゲームの途中は隠す：[]） */
+  cells: number[][];
   /** 言葉ごとの、見つけた席（まだなら -1） */
   owner: number[];
   /** 時間切れを送った席 */
   done: boolean[];
 }
-export type WordsearchAction = { type: "find"; word: number } | { type: "stop" };
+/** find：言葉の最初の文字のマス from と、最後の文字のマス to */
+export type WordsearchAction = { type: "find"; from: number; to: number } | { type: "stop" };
+
+/** from から to まで（横は左から右、縦は上から下）のマス。まっすぐ並んでいなければ null */
+export function lineOf(from: number, to: number): number[] | null {
+  if (!Number.isInteger(from) || !Number.isInteger(to) || from < 0 || to < 0 || from >= SIZE * SIZE || to >= SIZE * SIZE || to <= from) return null;
+  const dir = Math.floor(from / SIZE) === Math.floor(to / SIZE) ? 1 : (to - from) % SIZE === 0 ? SIZE : 0;
+  if (!dir) return null;
+  return Array.from({ length: (to - from) / dir + 1 }, (_, k) => from + k * dir);
+}
+/** from から to までが、まだ見つかっていない言葉になっていれば、その言葉の番号（なければ -1） */
+export function wordAt(s: WordsearchState, from: number, to: number): number {
+  const line = lineOf(from, to);
+  if (!line) return -1;
+  const text = line.map((i) => s.grid[i]).join("");
+  return s.words.findIndex((w, k) => s.owner[k] < 0 && w === text);
+}
 
 export const isOver = (s: WordsearchState) => s.owner.every((o) => o >= 0) || s.done.every(Boolean);
-export const pointsOf = (s: WordsearchState) => {
-  const pz = puzzleOf(s.seed);
-  return Array.from({ length: s.players }, (_, p) => s.owner.reduce((a, o, i) => a + (o === p ? pz.words[i].word.length : 0), 0));
-};
+export const pointsOf = (s: WordsearchState) =>
+  Array.from({ length: s.players }, (_, p) => s.owner.reduce((a, o, i) => a + (o === p ? s.words[i].length : 0), 0));
 
 export const rules = defineRules<WordsearchState, WordsearchAction, Record<string, never>>({
   id: "wordsearch",
@@ -75,22 +97,35 @@ export const rules = defineRules<WordsearchState, WordsearchAction, Record<strin
   defaultOptions: {},
   createInitialState: (_o, seed, players, names) => {
     const base = partyBase(players, names);
-    return { ...base, seed, owner: Array(puzzleOf(seed).words.length).fill(-1), done: Array(base.players).fill(false) };
+    const pz = puzzleOf(seed);
+    return {
+      ...base,
+      seed,
+      grid: pz.grid,
+      words: pz.words.map((w) => w.word),
+      cells: pz.words.map((w) => w.cells),
+      owner: Array(pz.words.length).fill(-1),
+      done: Array(base.players).fill(false),
+    };
   },
   applyAction: (s, a, player) => {
     if (isOver(s)) return { ok: false, reason: "ゲームはもう終わっています" };
     if (s.done[player]) return { ok: false, reason: "時間切れです" };
     if (a?.type === "stop") return { ok: true, state: { ...s, done: s.done.map((d, i) => d || i === player) } };
-    if (a?.type !== "find" || !Number.isInteger(a.word) || a.word < 0 || a.word >= s.owner.length) return { ok: false, reason: "その操作はできません" };
-    if (s.owner[a.word] >= 0) return { ok: false, reason: "その言葉はもう見つかっています" };
-    return { ok: true, state: { ...s, owner: s.owner.map((o, i) => (i === a.word ? player : o)) } };
+    if (a?.type !== "find") return { ok: false, reason: "その操作はできません" };
+    const k = wordAt(s, a.from, a.to);
+    if (k < 0) return { ok: false, reason: "その言葉は見つかりません" };
+    const line = lineOf(a.from, a.to)!;
+    return { ok: true, state: { ...s, cells: s.cells.map((c, i) => (i === k ? line : c)), owner: s.owner.map((o, i) => (i === k ? player : o)) } };
   },
+  view: (s) => ({ ...hideSeed(s), cells: s.cells.map((c, k) => (s.owner[k] >= 0 ? c : [])) }),
   getTurn: () => -1,
   getActors: (s) => (isOver(s) ? [] : s.done.flatMap((d, p) => (d ? [] : [p]))),
   getResult: (s) => (isOver(s) ? rankResult(pointsOf(s), (i) => labelOf(s.names, i), "点", "見つけた言葉の文字の数") : null),
   // CPU（テスト用）：まだの言葉を1つ見つける
   cpuAction: (s, _p, seed) => {
     const free = s.owner.flatMap((o, i) => (o < 0 ? [i] : []));
-    return { type: "find", word: free[Math.floor(seededRandom(seed)() * free.length)] };
+    const cells = s.cells[free[Math.floor(seededRandom(seed)() * free.length)]];
+    return { type: "find", from: cells[0], to: cells[cells.length - 1] };
   },
 });

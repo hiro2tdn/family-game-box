@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useGhosts } from "../../platform/live";
 import type { BoardProps } from "../../platform/types";
 import { GameFrame } from "../../platform/ui/GameFrame";
-import { faceSeed, HINTS, isOver, PARTS, placerOf, targetsOf, type FukuwaraiAction, type FukuwaraiState, type Hint } from "./rules";
+import { HINTS, isOver, PARTS, placerOf, type FukuwaraiAction, type FukuwaraiState, type Hint } from "./rules";
 import "./style.css";
 
 const ink = "#26324f";
@@ -33,7 +33,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
   const iPlace = !over && me === placer;
   const iGuide = !over && me !== null && me !== placer;
   const k = state.placed.length;
-  const targets = useMemo(() => targetsOf(faceSeed(state.seed, state.round)), [state.seed, state.round]);
+  const targets = state.targets;
   const turnKey = `${state.round}:${k}`;
 
   // 目かくし役：指でなぞって場所を決める
@@ -62,7 +62,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
     return () => window.clearTimeout(id);
   }, [showFace]);
   const showing = (showFace !== null || over) && face ? face : null;
-  const showTargets = useMemo(() => (showing ? targetsOf(faceSeed(state.seed, showing.round)) : []), [showing, state.seed]);
+  const showTargets = showing ? showing.targets : [];
 
   const hint = state.hint;
   let lead: string;

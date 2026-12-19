@@ -1,6 +1,6 @@
 import type { BoardProps } from "../../platform/types";
 import { GameFrame, turnFrame } from "../../platform/ui/GameFrame";
-import { CAP, isOver, LIMIT, PEGS, roundCount, torqueOf, weightOf, type BalanceAction, type BalanceState } from "./rules";
+import { CAP, isOver, LIMIT, PEGS, roundCount, torqueOf, type BalanceAction, type BalanceState } from "./rules";
 import "./style.css";
 
 const CX = 110;
@@ -19,8 +19,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
   const load = fellView && last ? last.load : state.load;
   const t = torqueOf(load);
   const angle = fellView ? Math.sign(t) * 24 : Math.max(-1.2, Math.min(1.2, t / LIMIT)) * 9;
-  const w = weightOf(state.seed, state.round, state.placed);
-  const w2 = weightOf(state.seed, state.round, state.placed + 1);
+  const [w, w2] = state.weights;
   let msg: string;
   if (over) msg = "全部のてんびんが終わりました";
   else if (fellView && last) msg = `倒れた！ ${playerLabels[last.seat]}に倒しが1つ`;

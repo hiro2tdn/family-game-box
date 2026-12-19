@@ -1,6 +1,7 @@
 import { labelOf } from "../../platform/kit/party";
 import { mixSeed, seededRandom, shuffled } from "../../platform/random";
 import { defineRules } from "../../platform/types";
+import { hideSeed } from "../../platform/kit/hide";
 
 /**
  * だまって数ならべ（協力）：みんなで1つのチーム。1〜100の数のカードを配り、話さずに、小さい数から順に場に出していく。
@@ -19,6 +20,7 @@ export const MAX_HAND = 6;
 export interface SilentState {
   players: number;
   names: string[];
+  /** 乱数の種（ゲームの途中はスマホに送らない。view で隠す） */
   seed: number;
   round: number;
   /** "play"：出していく。"over"：終わり（ラウンドの始めは、画面ごとに 3・2・1 と数えてから出せる。ルールでは待たない） */
@@ -95,6 +97,7 @@ export const rules = defineRules<SilentState, SilentAction, Record<string, never
   },
   getTurn: () => -1,
   getActors: (s) => (s.phase === "over" ? [] : s.hands.flatMap((h, p) => (h.length ? [p] : []))),
+  view: hideSeed,
   getResult: (s) => {
     if (s.phase !== "over") return null;
     const total = totalCards(s.players);

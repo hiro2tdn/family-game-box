@@ -7,7 +7,7 @@ import type { BoardProps } from "../../platform/types";
 import { TimeBar, useFrame } from "../../platform/ui/ChallengeBoard";
 import { useCountdown } from "../../platform/ui/Countdown";
 import { GameFrame } from "../../platform/ui/GameFrame";
-import { cupOf, FULL_ML, isOver, mlText, pourOf, RATE, spilledOf, stepFlow, TIME, type JuiceAction, type JuiceState } from "./rules";
+import { FULL_ML, isOver, mlText, pourOf, RATE, spilledOf, stepFlow, TIME, type JuiceAction, type JuiceState } from "./rules";
 import "./style.css";
 
 /** 1人分の絵（幅 FRAME_W × 高さ FRAME_H）。傾けたピッチャー（40°まで）も、取っ手つきのコップも、この中に収まる。コップの真ん中 */
@@ -53,7 +53,7 @@ const pct = (ml: number) => (ml / FULL_ML) * 100;
 
 export function Board({ state, myPlayer, onAction, onResign, disabled, playerLabels }: BoardProps<JuiceState, JuiceAction>) {
   const over = isOver(state);
-  const cup = cupOf(state.seed);
+  const cup = state.cup;
   const limitPct = pct(cup.limit);
   const me = disabled ? null : myPlayer;
   const done = me !== null && state.amounts[me] !== null;

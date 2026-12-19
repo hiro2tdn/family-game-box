@@ -2,6 +2,7 @@ import { labelOf, nextSeat, partyBase, partyRules, PARTY_HOWTO, type PartyBase }
 import { mixSeed, seededRandom, shuffled } from "../../platform/random";
 import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
+import { hideSeed } from "../../platform/kit/hide";
 
 /**
  * ひみつの1枚（2〜4人）：手札はいつも1枚。番が来たら1枚引いて、2枚のうち1枚を出し、そのカードの力を使う。
@@ -25,6 +26,7 @@ export const winsToWin = (players: number) => (players >= 4 ? 2 : 3);
 export const needsTarget = (c: number) => c === 1 || c === 2 || c === 3 || c === 5 || c === 6;
 
 export interface OneCardState extends PartyBase {
+  /** 乱数の種（ゲームの途中はスマホに送らない。view で隠す） */
   seed: number;
   round: number;
   deck: number[];
@@ -207,6 +209,7 @@ export const rules = defineRules<OneCardState, OneCardAction, Record<string, nev
   },
   getTurn: (s) => (s.over || s.ended ? -1 : s.turn),
   getActors: actorsOf,
+  view: hideSeed,
   getResult: (s) => (s.over ? rankResult(s.wins, (i) => labelOf(s.names, i), "勝", "勝った回数") : null),
   // CPU（テスト用）：8 は出さない。小さいほうを出しがち。当てるときは、まだ見えていない数から選ぶ
   cpuAction: (s, p, seed) => {

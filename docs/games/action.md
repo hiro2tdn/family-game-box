@@ -36,7 +36,7 @@ ranked by the total over a fixed number of rounds. Played only by the people in 
 - 3 or more of the same color connected vertically/horizontally pop; floating drops fall and may pop again (a chain). Points = popped count × 10 × chain number; points ÷ 30 junk drops (gray, with an ×) are sent to every other player still in. Junk you were sent is cancelled first by what you send
 - Junk never pops by itself; it disappears when a drop next to it pops. Junk waiting for you (shown on the right as "じゃま") falls after your next drop that pops nothing, at most one row (7) at a time, in seeded columns
 - When the spawn cell (top of the middle column) is filled, that player is out. The last player left wins; the rest are ranked by the order they went out. After 60 drops, each of your drops also adds 1 junk to your own board, so the game always ends (and it stops after 200 drops each, ranking those left by free cells)
-- Color order is seeded, the same for everyone (the first 4 drops use only 3 colors)
+- Color order is seeded, the same for everyone (the first 4 drops use only 3 colors). Each phone gets only its own next colors (the current drop and the 3 shown), not the whole order
 
 <a id="daruma"></a>
 ## Red Light, Green Light (`daruma`)
@@ -51,7 +51,7 @@ ranked by the total over a fixed number of rounds. Played only by the people in 
 ## Musical Chairs (`isutori`)
 
 - 3–4 players around a ring of chairs, one fewer chair than players still in. While the "music" plays (seeded 3–8 s, the same for everyone) the players circle and the chairs can't be taken
-- When it stops, tap a chair within 3 s (`{ type: "sit", chair, ms }`, ms measured on each phone from the stop). Once everyone still in has answered, they sit in time order: a chair already taken, or no tap, means out
+- When it stops, tap a chair within 3 s (`{ type: "sit", chair, ms }`, ms measured on each phone from the stop). Once everyone still in has answered, they sit in time order: a chair already taken, or no tap, means out. Which chair the others tapped is not sent to the phones until everyone has answered
 - Last one left wins; the others rank by the round they went out. The seating is shown for 2.8 s before the next round
 
 <a id="tataite"></a>

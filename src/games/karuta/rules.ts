@@ -2,6 +2,7 @@ import { labelOf, partyBase, partyRules, type PartyBase } from "../../platform/k
 import { mixSeed, seededRandom, shuffled } from "../../platform/random";
 import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
+import { hideSeed } from "../../platform/kit/hide";
 
 /**
  * 絵合わせかるた（取り合い）：みんなで1つの場の札（FIELD 枚の絵）を取り合う。名前が読まれたら、その絵の札をタッチ。
@@ -26,6 +27,7 @@ export interface KarutaTap {
 }
 
 export interface KarutaState extends PartyBase {
+  /** 乱数の種（ゲームの途中はスマホに送らない。view で隠す） */
   seed: number;
   /** 場の札（絵の番号。置き場所の順） */
   field: number[];
@@ -96,6 +98,7 @@ export const rules = defineRules<KarutaState, KarutaAction, Record<string, never
     if (r < 0.88 && others.length) return { type: "tap", card: others[Math.floor(rand() * others.length)], ms };
     return { type: "tap", card: null, ms: TIMEOUT_MS };
   },
+  view: hideSeed,
   getResult: (s) =>
     karutaOver(s) ? rankResult(countsOf(s), (i) => labelOf(s.names, i), "枚", "取った札") : null,
 });

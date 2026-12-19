@@ -1,15 +1,15 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { BoardProps } from "../../platform/types";
 import { TimeBar, useClock } from "../../platform/ui/ChallengeBoard";
 import { useCountdown } from "../../platform/ui/Countdown";
 import { GameFrame } from "../../platform/ui/GameFrame";
-import { fishAt, fishOf, isOver, POI, pointsOf, R, TIME, type KingyoAction, type KingyoState } from "./rules";
+import { fishAt, isOver, POI, pointsOf, R, TIME, type KingyoAction, type KingyoState } from "./rules";
 
 const COLORS = ["#e0553c", "#26324f", "#e8b923"];
 
 export function Board({ state: s, myPlayer, onAction, onResign, disabled, playerLabels }: BoardProps<KingyoState, KingyoAction>) {
   const over = isOver(s);
-  const fish = useMemo(() => fishOf(s.seed), [s.seed]);
+  const fish = s.fish;
   const me = disabled ? null : myPlayer;
   // 始めは共通の 3・2・1（まだ誰もすくっていないときだけ）
   const fresh = s.last === null;

@@ -3,6 +3,7 @@ import { labelOf, nextSeat, partyBase, partyRules, PARTY_HOWTO, type PartyBase }
 import { turnRules } from "../../platform/kit/turns";
 import { seededRandom, shuffled } from "../../platform/random";
 import { defineRules } from "../../platform/types";
+import { hideSeed } from "../../platform/kit/hide";
 
 /**
  * ヒット＆ブロー：かくれた3けたの数（0〜9、同じ数字は使わない）を、全員で交互に予想する（答えは1つで、みんな同じ）。
@@ -26,6 +27,7 @@ export interface Guess {
   blow: number;
 }
 export interface HitBlowState extends PartyBase {
+  /** 乱数の種（ゲームの途中はスマホに送らない。view で隠す） */
   seed: number;
   turn: number;
   guesses: Guess[];
@@ -75,6 +77,7 @@ export const rules = defineRules<HitBlowState, HitBlowAction, Record<string, nev
     const guess: Guess = { seat: player, guess: digits, ...judge(answerOf(s.seed), digits) };
     return { ok: true, state: { ...s, guesses: [...s.guesses, guess], turn: nextSeat(s, s.turn) } };
   }),
+  view: hideSeed,
   getResult: (s) => {
     if (!isOver(s)) return null;
     const win = winnersOf(s);

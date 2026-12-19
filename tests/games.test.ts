@@ -8,11 +8,13 @@
  * - 操作で元の状態を書き換えないこと
  * - 操作の記録から同じ状態・結果を作り直せること
  * - 状態（と、席ごとの見え方 view）が JSON で送っても変わらないこと（部屋のサーバーは JSON でスマホに送る）
+ * - 状態に乱数の種（seed）があれば、ゲームの途中の見え方では隠すこと。view で元の状態を書き換えないこと
  */
 import { readdirSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { test } from "vitest";
+import { HIDDEN } from "../src/platform/kit/hide";
 import { mixSeed } from "../src/platform/random";
 import { replay, type LogEntry } from "../src/platform/session";
 import { CPU_LEVELS, type CpuLevel, type GameRules } from "../src/platform/types";
@@ -47,6 +49,21 @@ function jsonUnsafe(v: unknown, path = "state"): string | null {
   return `${path} が ${typeof v === "object" ? (v as object).constructor?.name : typeof v}`;
 }
 
+/** ゲームの途中の見え方：乱数の種は隠す（この先の問題・カード・サイコロの目がわかってしまう）。元の状態は書き換えない */
+function checkView(g: R, s: unknown, players: number) {
+  const hasSeed = typeof s === "object" && s !== null && "seed" in s;
+  if (!g.view) {
+    if (hasSeed) throw new Error(`${g.id}: 状態に seed があるのに view がない（seed を隠す）`);
+    return;
+  }
+  const before = JSON.stringify(s);
+  for (let p = 0; p < players; p++) {
+    const v = g.view(s, p);
+    if (hasSeed && v.seed !== HIDDEN) throw new Error(`${g.id}: 席${p}の見え方に seed が残っている`);
+  }
+  if (JSON.stringify(s) !== before) throw new Error(`${g.id}: view で元の状態が書き換わった`);
+}
+
 function play(g: R, players: number, seed: number, level: CpuLevel = 1, maxSteps = MAX_STEPS) {
   let s = g.createInitialState(g.defaultOptions, seed, players, []);
   const actions: unknown[] = [];
@@ -55,6 +72,7 @@ function play(g: R, players: number, seed: number, level: CpuLevel = 1, maxSteps
     const unsafe = jsonUnsafe(s) ?? (g.view ? Array.from({ length: players }, (_, p) => jsonUnsafe(g.view!(s, p), `view(${p})`)).find((x) => x) : null);
     if (unsafe) throw new Error(`${g.id}: JSON で送れない値がある（${unsafe}）`);
     const result = g.getResult(s);
+    if (!result) checkView(g, s, players);
     if (result) return { result, state: s, steps: step, actions, log };
     const actors = g.getActors ? g.getActors(s) : [g.getTurn(s)];
     if (actors.length === 0 || actors[0] < 0) throw new Error(`${g.id}: 結果が出ていないのに操作できる人がいない`);

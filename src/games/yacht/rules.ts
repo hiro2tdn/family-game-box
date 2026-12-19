@@ -1,6 +1,7 @@
 import { defineRules } from "../../platform/types";
 import { cpuAction } from "./cpu";
 import { applyAction, BONUS, BONUS_AT, createInitialState, getResult, getTurn, SEAT_NAMES, type YachtAction, type YachtState } from "./engine";
+import { hideSeed } from "../../platform/kit/hide";
 
 /** yacht のルール（画面を除く。テストからも読む） */
 export const rules = defineRules<YachtState, YachtAction, Record<string, never>>({
@@ -26,5 +27,6 @@ export const rules = defineRules<YachtState, YachtAction, Record<string, never>>
   createInitialState: (_o, seed, players, names) => createInitialState(seed, players, names),
   applyAction,
   getTurn,
+  view: hideSeed,
   getResult,
 });

@@ -3,7 +3,7 @@ import { useGhosts } from "../../platform/live";
 import type { BoardProps } from "../../platform/types";
 import { TimeBar } from "../../platform/ui/ChallengeBoard";
 import { GameFrame } from "../../platform/ui/GameFrame";
-import { CHOICES, drawerOf, isOver, MAX_POINTS, MAX_STROKES, quizOf, ROUND_MS, SIZE, type QuizAction, type QuizState } from "./rules";
+import { CHOICES, drawerOf, isOver, MAX_POINTS, MAX_STROKES, ROUND_MS, SIZE, type QuizAction, type QuizState } from "./rules";
 import "./style.css";
 
 /** 前の回の答えを見せる時間（ms） */
@@ -22,7 +22,7 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
   const me = disabled ? null : myPlayer;
   const drawer = drawerOf(s);
   const iDraw = me === drawer;
-  const q = quizOf(s.seed, s.round);
+  const q = s.quiz;
 
   // 回の流れ：前の答えを見せる → 始まり（この画面の時計で測る）
   const [phase, setPhase] = useState<{ round: number; live: boolean; at: number }>({ round: -1, live: false, at: 0 });

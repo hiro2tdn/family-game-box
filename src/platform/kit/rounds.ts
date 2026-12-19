@@ -7,11 +7,13 @@
 import { mixSeed, seededRandom } from "../random";
 import { rankResult } from "../ranking";
 import type { GameCategory, GameResult, GameRules } from "../types";
+import { hideSeed } from "./hide";
 import { labelOf, partlyChosen, partyBase, partyRules, type PartyBase } from "./party";
 
 export type Pick = number | string;
 
 export interface RoundsState<X = null> extends PartyBase {
+  /** 乱数の種（ゲームの途中はスマホに送らない。view で隠す） */
   seed: number;
   rounds: number;
   round: number;
@@ -106,6 +108,7 @@ export function roundsRules<X>(spec: RoundsSpec<X>): GameRules<RoundsState<X>, R
     // 選んだものは、みんなが選ぶまでサーバーが預かる（ほかの人の画面にも、通信にも出ない）
     secretChoices: (s) => !roundsOver(spec, s) && partlyChosen(s.picks.map((x) => x !== null)),
     getActors: (s) => (roundsOver(spec, s) ? [] : s.picks.map((x, i) => (x === null ? i : -1)).filter((i) => i >= 0)),
+    view: (s) => hideSeed(s),
     getResult: (s): GameResult | null =>
       roundsOver(spec, s)
         ? rankResult(spec.finalScores?.(s) ?? s.scores, (i) => labelOf(s.names, i), spec.unit, spec.reason?.(s) ?? `${s.history.length}回の合計`, spec.lowerWins)

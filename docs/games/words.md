@@ -13,7 +13,8 @@ Played only by the people in the room, 2–4 (no CPU). A game's "Auto-player (te
 ## Word Search (`wordsearch`)
 
 - Everyone searches the same grid at the same time. 7 words hide in a 7×7 grid of hiragana (horizontal left to right, vertical top to bottom; may overlap); the list is shown above
-- Tapping a word's first and last characters finds it. The first to find a word takes it (its cells and the word in the list turn that player's color); points = the word's length
+- Tapping a word's first and last characters finds it (`{ type: "find", from, to }`: the two cells; the server checks that the line between them spells a word not found yet, so a word that happens to appear in another place counts too). The first to find a word takes it (its cells and the word in the list turn that player's color); points = the word's length
+- Where the words not found yet are is not sent to the phones during the game (only the grid and the list)
 - Ends when every word is found or after 90 seconds (each screen sends "stop"). Most points wins
 
 <a id="hangman"></a>
@@ -31,6 +32,7 @@ Played only by the people in the room, 2–4 (no CPU). A game's "Auto-player (te
 - The blind player sees a dark empty board and only the current part under their finger; they trace to choose a spot and press "Put it here" (ここに置く), 6 parts in order (eyebrows, eyes, nose, mouth)
 - The others see the face, the spot for the current part (dashed circle), the parts placed so far, and the blind player's finger live (`useGhosts`). They guide with buttons ↑ Up / ↓ Down / ← Left / → Right / "There!" (そこ！); the latest guide shows big on every screen
 - After the 6th part the face is scored for the blind player (100 minus 3 × the average distance, at least 0) and shown to everyone for 3.5 s with the correct spots. Highest score wins
+- The blind player's phone doesn't get the right spots of the current face during the game (each phone gets them only when it may see them; the finished face comes with its spots)
 - Auto-player (tests only): places near the right spot; guides press random buttons
 
 <a id="fakeartist"></a>
@@ -72,7 +74,7 @@ Everyone draws one picture together and looks for the "fake" who doesn't know th
 ## Drawing Quiz (`drawquiz`, 3–4 players)
 
 - Own rules (`defineRules`, simultaneous via `getActors`). The drawer rotates by seat; 6 rounds with 3 players (two laps), 4 with 4 (one lap)
-- Each round has a word (from 60 drawable words in `src/games/drawquiz/rules.ts`, order seeded) and 6 choices (the word and 5 others, seeded). Only the drawer sees the word
+- Each round has a word (from 60 drawable words in `src/games/drawquiz/rules.ts`, order seeded) and 6 choices (the word and 5 others, seeded). Only the drawer sees the word: a guesser's phone doesn't get it (nor which choice is right) until they have answered, and nobody's phone gets the others' answers until the round ends
 - The drawer draws on a square paper; each finished line is an action (`{ type: "stroke", points }`, up to 60 lines). The line being drawn is shown to the others live via `useGhosts`
 - The others pick one of the 6 choices (`{ type: "answer", choice, ms }`); `ms` is measured on each phone from the round's start there, so network delay doesn't matter. A wrong pick ends your answering for the round; after 60 s an empty answer is sent for you
 - When everyone has answered: correct answers by speed get 3, 2, 1 points; the drawer gets 1 point per correct answer. The word, the finished picture and who got it are shown for 3.2 s, then the next round starts

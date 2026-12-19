@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { BoardProps } from "../../platform/types";
 import { useCountdown } from "../../platform/ui/Countdown";
 import { GameFrame } from "../../platform/ui/GameFrame";
-import { aliveOf, chairsOf, isOver, SIT_MS, stopMsOf, type IsutoriAction, type IsutoriState } from "./rules";
+import { aliveOf, chairsOf, isOver, SIT_MS, type IsutoriAction, type IsutoriState } from "./rules";
 import "./style.css";
 
 /** 前の回の結果を見せる時間（ms） */
@@ -25,7 +25,7 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
     if (over || !ready) return;
     const first = s.last ? REVEAL_MS : 0;
     const a = window.setTimeout(() => setPhase({ round: s.round, kind: "music", at: performance.now() }), first);
-    const b = window.setTimeout(() => setPhase({ round: s.round, kind: "stop", at: performance.now() }), first + stopMsOf(s.seed, s.round));
+    const b = window.setTimeout(() => setPhase({ round: s.round, kind: "stop", at: performance.now() }), first + s.stopMs);
     return () => {
       window.clearTimeout(a);
       window.clearTimeout(b);
