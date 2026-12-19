@@ -4,6 +4,8 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   test: {
     include: ["tests/**/*.test.ts"],
+    // テストの前に、実行役どうしのやりとりに順番をゆずる（tests/setup.ts）
+    setupFiles: ["tests/setup.ts"],
     // games.test.ts は100個のゲームを CPU どうしで最後まで遊ぶので、時間に余裕をもたせる
     testTimeout: 60_000,
   },
