@@ -75,13 +75,12 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
           <div className="ww-layer" style={phase === "guess" && guessing ? undefined : HIDDEN}>
             <p className="kit-lead">{playerLabels[s.wolf]}が人狼！ でもみんなのお題を当てれば逆転だ。みんなのお題はどれ？</p>
             <div className="ww-guess">
-              {s.choices
-                .filter((w) => w !== s.wolfWord)
-                .map((w) => (
-                  <button key={w} type="button" className="kit-btn" disabled={!guessing} onClick={() => onAction({ type: "guess", word: w })}>
-                    {w}
-                  </button>
-                ))}
+              {/* 言葉は、人狼がつかまって答えるときだけ届く。それまでは同じ数の空のボタンで場所を取っておく（大きさが変わらないように） */}
+              {(s.choices.some((w) => w) ? s.choices.filter((w) => w !== s.wolfWord) : s.choices.slice(1)).map((w, i) => (
+                <button key={w || i} type="button" className="kit-btn" disabled={!guessing || !w} onClick={() => onAction({ type: "guess", word: w })}>
+                  {w || "\u00a0"}
+                </button>
+              ))}
             </div>
           </div>
           <div className="ww-layer" style={phase === "guess" && !guessing ? undefined : HIDDEN}>

@@ -7,7 +7,7 @@ import type { MemberId } from "../../shared/room-protocol";
 import { cleanCpuLevel, GROUPS, type CATEGORIES, CPU_LEVEL_NAMES, CPU_LEVELS, type AnyGameModule, type CpuLevel, type GameCategory } from "../types";
 import { ChoiceGroup } from "../ui/ChoiceGroup";
 import { dotStyle, InviteButton } from "./parts";
-import { COLOR_NAMES, DEFAULT_NAMES, NAME_MAX, playersNote, playersRange } from "./sync";
+import { COLOR_NAMES, DEFAULT_NAMES, NAME_MAX, nameWarning, playersNote, playersRange } from "./sync";
 
 /** 選ばれている種類のタブが、横にスクロールしても見えるようにする */
 const scrollTabIntoView = (el: HTMLButtonElement | null) => el?.scrollIntoView({ block: "nearest", inline: "nearest" });
@@ -77,8 +77,14 @@ export function MembersBox(p: {
               }}
               enterKeyHint="done"
               autoComplete="nickname"
+              aria-invalid={nameWarning(p.myName) ? true : undefined}
             />
           </div>
+          {nameWarning(p.myName) && (
+            <p className="setup-note name-warn" role="alert">
+              {nameWarning(p.myName)}
+            </p>
+          )}
           {colorChoices}
         </div>
       )}

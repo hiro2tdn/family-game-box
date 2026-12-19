@@ -6,7 +6,7 @@ import type { OnlineSave } from "./platform/online/OnlinePlay";
 import type { AnyGameModule } from "./platform/types";
 import { KEY_MAX, KEY_MIN, normalizeKey } from "./shared/family";
 import { loadName, storeName } from "./platform/name";
-import { cleanName, isRoomCode, NAME_MAX } from "./shared/room-protocol";
+import { cleanName, isRoomCode, NAME_MAX, nameWarning } from "./shared/room-protocol";
 
 /**
  * 画面は「トップ」と「部屋（オンライン対戦）」の2つ。部屋は合言葉ごとに1つ（同じ合言葉の人どうしが同じ部屋。部屋コードは出さない）。
@@ -167,7 +167,9 @@ function TopScreen({ onEnter }: { onEnter: () => void }) {
 function KeyForm({ onOk }: { onOk: () => void }) {
   const [name, setName] = useState(loadName);
   const [key, setKey] = useState(() => familyKey() ?? "");
-  const ok = keyLongEnough(key);
+  // 使えない言葉の入った名前は、注意を出して、直すまで入れない（消さずに残して、どこがだめかわかるように）
+  const warn = nameWarning(name);
+  const ok = keyLongEnough(key) && !warn;
   return (
     <form
       className="top-block"
@@ -192,10 +194,16 @@ function KeyForm({ onOk }: { onOk: () => void }) {
         maxLength={NAME_MAX * 2}
         placeholder={`${NAME_MAX}文字まで（なくてもよい）`}
         onChange={(e) => setName(e.target.value)}
-        onBlur={() => setName(cleanName(name))}
+        onBlur={() => setName(warn ? name : cleanName(name))}
         autoComplete="nickname"
         enterKeyHint="next"
+        aria-invalid={warn ? true : undefined}
       />
+      {warn && (
+        <p className="setup-note name-warn" role="alert">
+          {warn}
+        </p>
+      )}
       <label className="key-label" htmlFor="top-key">
         合言葉
       </label>

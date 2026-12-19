@@ -19,7 +19,7 @@ Where things live in the code. Read the part you need; the short version is in `
   - `online/sync.ts`: message types and sync rules (pure functions, tested)
 - `src/worker/`: Cloudflare Worker (rooms are split by the passphrase sent with each call. `/api/rooms/:code/ws`) and the room Durable Object (`room.ts`) with the game referee (`hub.ts`: checks actions with the games' rules, plays the CPU seats, sends each person their own view)
 - Likes and play counts were removed (`docs/spec/screens.md` 2.8); game select lists each category in `GAMES` order
-- `src/shared/room-protocol.ts`: types shared by Worker and browser
+- `src/shared/room-protocol.ts`: types shared by Worker and browser. Names are cleaned there (`cleanName`), with the blocked words in `src/shared/badwords.ts`
 - `src/characters/`: original pictures of the family characters (Mugio, Shiba, Munchkin). Any game uses them via `CHARACTER_ICONS`
 - All pictures are original SVG (no emoji). Pictures used by one game only go in `src/games/<id>/art/`, gathered in `src/games/<id>/art.ts`. One drawing style for all games: navy `#26324f` outlines, theme palette colors, and any dog/cat is a family character, but neither character names (むぎお) nor breed names (マルプー, 豆柴…) ever appear on screen — just いぬ／ねこ (`docs/spec/module.md` 2.1.1)
 - `src/styles.css`: shared styles. Per-game styles in `src/games/<id>/style.css` (imported by `Board.tsx`). Fonts (Dela Gothic One, Zen Maru Gothic) are served from this site through the `@fontsource` packages imported in `src/main.tsx` (split by characters; no request to Google or any other server)
