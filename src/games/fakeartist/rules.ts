@@ -5,13 +5,13 @@ import { HIDDEN, hideAll } from "../../platform/kit/hide";
 import { defineRules } from "../../platform/types";
 
 /**
- * お絵かき人狼：みんなで1枚の絵を1筆ずつかく。1人だけお題を知らない「にせもの」がまじっている。
- * 2周かいたら、みんなでにせものを当てる。当てられたにせものは、お題を当てられたら逆転勝ち。
+ * お絵かき人狼：みんなで1枚の絵を1筆ずつかく。1人だけお題を知らない「人狼」がまじっている。
+ * 2周かいたら、みんなで人狼を当てる。当てられた人狼は、お題を当てられたら逆転勝ち。
  * 人どうしで遊ぶゲーム（3〜4人。CPU はいない）。cpuAction はテスト用
  */
 
 /**
- * お題（テーマごと。にせものにはテーマだけ見える）。
+ * お題（テーマごと。人狼にはテーマだけ見える）。
  * 1つの絵にしにくい「場所・仕事・動き・行事」などにして、最初の人も何をかくかなやむくらいにする
  * （形のはっきりしたものだと、一筆目でお題やテーマが分かってしまうため）
  */
@@ -35,7 +35,7 @@ export const ROUNDS = 2;
 /** 1本の線の点の数の上限・座標の大きさ（0〜SIZE） */
 export const MAX_POINTS = 240;
 export const SIZE = 1000;
-/** にせものがお題を当てるときの、選ぶ言葉の数 */
+/** 人狼がお題を当てるときの、選ぶ言葉の数 */
 const GUESS_CHOICES = 8;
 
 export type Stroke = { seat: number; points: number[] };
@@ -45,14 +45,14 @@ export interface FakeState {
   theme: string;
   word: string;
   fake: number;
-  /** かく順（席の番号）。にせものは最初にしない */
+  /** かく順（席の番号）。人狼は最初にしない */
   order: number[];
   strokes: Stroke[];
-  /** 当てる（votes[席] = にせものだと思う席。まだなら -1） */
+  /** 当てる（votes[席] = 人狼だと思う席。まだなら -1） */
   votes: number[];
-  /** にせものがお題を当てるときの言葉 */
+  /** 人狼がお題を当てるときの言葉 */
   choices: string[];
-  /** にせものの答え（まだなら null） */
+  /** 人狼の答え（まだなら null） */
   guess: string | null;
 }
 export type FakeAction = { type: "stroke"; points: number[] } | { type: "vote"; seat: number } | { type: "guess"; word: string };
@@ -62,7 +62,7 @@ export type Phase = "draw" | "vote" | "guess" | "over";
 export const drawsTotal = (s: FakeState) => s.players * ROUNDS;
 export const drawerOf = (s: FakeState) => (s.strokes.length < drawsTotal(s) ? s.order[s.strokes.length % s.players] : -1);
 
-/** 一番票を集めた席（同じ票数がいたら -1：にせものは見つからなかった） */
+/** 一番票を集めた席（同じ票数がいたら -1：人狼は見つからなかった） */
 export function accused(s: FakeState): number {
   const count = Array(s.players).fill(0);
   for (const v of s.votes) if (v >= 0) count[v]++;
@@ -78,7 +78,7 @@ export function phaseOf(s: FakeState): Phase {
   return "over";
 }
 
-/** にせものの勝ちか（見つからなかった、または見つかってもお題を当てた） */
+/** 人狼の勝ちか（見つからなかった、または見つかってもお題を当てた） */
 export const fakeWins = (s: FakeState) => accused(s) !== s.fake || s.guess === s.word;
 
 /** 線の点（x, y の並び）を確かめる */
@@ -91,13 +91,13 @@ export const rules = defineRules<FakeState, FakeAction, Record<string, never>>({
   id: "fakeartist",
   name: "お絵かき人狼",
   category: "words",
-  description: "みんなで1枚の絵を1筆ずつかく。でも1人だけ、お題を知らない「にせもの」がいる。にせものを見つけよう",
+  description: "みんなで1枚の絵を1筆ずつかく。でも1人だけ、お題を知らない「人狼」がいる。人狼を見つけよう",
   howToPlay: [
-    "最初に、みんなにお題が出ます（例：場所「遊園地」）。でも1人だけ「にせもの」には、テーマ（場所）しか出ません。",
+    "最初に、みんなにお題が出ます（例：場所「遊園地」）。でも1人だけ「人狼」には、テーマ（場所）しか出ません。",
     "順番に、1枚の絵に線を1本ずつかきます（指をはなすまでが1本。かきなおしてから「この線でOK」）。2周したらおしまい。",
-    "お題を知っている人は、にせものにお題がばれないように、でも仲間には分かるようにかこう。にせものは、知っているふりをしてかこう。",
-    "かきおわったら、みんなで同時に「にせものはだれか」を選びます。一番多くえらばれた人がにせものなら、にせものはつかまります（同じ数ならつかまりません）。",
-    "つかまったにせものは、お題を当てられたら逆転勝ち。にせものがつかまらなかったときも、にせものの勝ちです。",
+    "お題を知っている人は、人狼にお題がばれないように、でも仲間には分かるようにかこう。人狼は、知っているふりをしてかこう。",
+    "かきおわったら、みんなで同時に「人狼はだれか」を選びます。一番多くえらばれた人が人狼なら、人狼はつかまります（同じ数ならつかまりません）。",
+    "つかまった人狼は、お題を当てられたら逆転勝ち。人狼がつかまらなかったときも、人狼の勝ちです。",
   ],
   minPlayers: 3,
   maxPlayers: 4,
@@ -145,14 +145,14 @@ export const rules = defineRules<FakeState, FakeAction, Record<string, never>>({
     }
     if (a.type === "guess") {
       if (phase !== "guess") return { ok: false, reason: "今は答えられません" };
-      if (player !== s.fake) return { ok: false, reason: "答えるのはにせものです" };
+      if (player !== s.fake) return { ok: false, reason: "答えるのは人狼です" };
       if (!s.choices.includes(a.word)) return { ok: false, reason: "そのことばはえらべません" };
       return { ok: true, state: { ...s, guess: a.word } };
     }
     return { ok: false, reason: "その操作はできません" };
   },
-  // にせものには、お題を隠す（答えの言葉のこうほは、つかまって当てるときだけ見える）。
-  // ほかの人には、だれがにせものかを、つかまるまで隠す
+  // 人狼には、お題を隠す（答えの言葉のこうほは、つかまって当てるときだけ見える）。
+  // ほかの人には、だれが人狼かを、つかまるまで隠す
   view: (s, seat) => {
     const phase = phaseOf(s);
     if (phase === "over") return s;
@@ -178,10 +178,10 @@ export const rules = defineRules<FakeState, FakeAction, Record<string, never>>({
     const caught = accused(s) === s.fake;
     const win = fakeWins(s);
     const reason = !caught
-      ? `にせものは${fakeName}でした。つかまらずに、逃げきり！`
+      ? `人狼は${fakeName}でした。つかまらずに、逃げきり！`
       : win
-        ? `にせものの${fakeName}がつかまったけど、お題「${s.word}」を当てて逆転！`
-        : `にせものの${fakeName}をつかまえた！（にせものの答えは「${s.guess}」）`;
+        ? `人狼の${fakeName}がつかまったけど、お題「${s.word}」を当てて逆転！`
+        : `人狼の${fakeName}をつかまえた！（人狼の答えは「${s.guess}」）`;
     const winners = win ? [s.fake] : Array.from({ length: s.players }, (_, i) => i).filter((i) => i !== s.fake);
     const details = [
       `お題：${s.theme}「${s.word}」`,

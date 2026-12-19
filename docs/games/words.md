@@ -39,19 +39,19 @@ Played only by the people in the room, 2–4 (no CPU). A game's "Auto-player (te
 <a id="fakeartist"></a>
 ## Drawing Werewolf (`fakeartist`)
 
-Everyone draws one picture together and looks for the "fake" who doesn't know the subject.
+Everyone draws one picture together and looks for the "werewolf" who doesn't know the subject.
 
-Renamed from "にせものアーティスト" (the old name was close to a commercial game's name). The id stays `fakeartist`.
+Renamed from "にせものアーティスト" (the old name was close to a commercial game's name); the role "にせもの" is now "人狼" (werewolf). The id stays `fakeartist`.
 
 - Humans only (3–4 people in the room; seats equal head count, no CPU; no `seats`, `minPlayers: 3`). No resigning
-- At the start the seed decides the theme and subject (`THEMES`: places, jobs, actions, events, sports, daily life, school, folk tales, play, feelings, sounds, mysterious things; 12 each. Subjects are hard to capture in one picture, so even the first player has to think about what to draw. Difficulty is even across themes (nothing easy to draw like weather), since with clear-shaped subjects the first stroke would give away the subject or theme) and the fake (one person). At the top of the screen, non-fakes see "subject (theme) + subject" and the fake sees "You're the fake! The theme is X" (nothing about others)
-- Drawing order is seeded (the fake never goes first). In turn, everyone draws one line each on the same sheet. From finger down to finger up is one line. The drawn line appears dotted; "Redraw" or "This line is OK" sends it to everyone (as a list of points: integers 0–1000, up to 240 points, thinned if too many). Lines are in seat colors; the newest line is slightly thicker
-- After 2 rounds (2 lines each), everyone picks "Who's the fake?" at once (not yourself). Others' picks are hidden until all have picked (chips show "Picked")
-- If exactly one person gets the most votes and that's the fake, the fake is caught. A tie means not caught
-- A caught fake may guess the subject: 8 words from the theme (the subject + 7 others; order by seed) are shown and they pick one. Guessing right is a comeback win for the fake
-- Winning: if the fake isn't caught or guesses the subject, the fake alone wins. Otherwise everyone except the fake wins (`winners`). Result details show the subject and who voted for whom
+- At the start the seed decides the theme and subject (`THEMES`: places, jobs, actions, events, sports, daily life, school, folk tales, play, feelings, sounds, mysterious things; 12 each. Subjects are hard to capture in one picture, so even the first player has to think about what to draw. Difficulty is even across themes (nothing easy to draw like weather), since with clear-shaped subjects the first stroke would give away the subject or theme) and the werewolf (one person). At the top of the screen, non-werewolves see "subject (theme) + subject" and the werewolf sees "You're the werewolf! The theme is X" (nothing about others)
+- Drawing order is seeded (the werewolf never goes first). In turn, everyone draws one line each on the same sheet. From finger down to finger up is one line. The drawn line appears dotted; "Redraw" or "This line is OK" sends it to everyone (as a list of points: integers 0–1000, up to 240 points, thinned if too many). Lines are in seat colors; the newest line is slightly thicker
+- After 2 rounds (2 lines each), everyone picks "Who's the werewolf?" at once (not yourself). Others' picks are hidden until all have picked (chips show "Picked")
+- If exactly one person gets the most votes and that's the werewolf, the werewolf is caught. A tie means not caught
+- A caught werewolf may guess the subject: 8 words from the theme (the subject + 7 others; order by seed) are shown and they pick one. Guessing right is a comeback win for the werewolf
+- Winning: if the werewolf isn't caught or guesses the subject, the werewolf alone wins. Otherwise everyone except the werewolf wins (`winners`). Result details show the subject and who voted for whom
 - Auto-player (tests only) (`cpuAction`): lines between 2 random points, random votes and words (not used in real games)
-- Hidden from the phones while the game runs (`view`): the word from the fake, and who the fake is from everyone else until the fake is caught. The guess choices reach only the caught fake
+- Hidden from the phones while the game runs (`view`): the word from the werewolf, and who the werewolf is from everyone else until the werewolf is caught. The guess choices reach only the caught werewolf
 
 <a id="shiritori"></a>
 ## Shiritori Battle (`shiritori`)
