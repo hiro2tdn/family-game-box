@@ -3,10 +3,11 @@ import type { BoardProps } from "../../platform/types";
 import { useCountdown } from "../../platform/ui/Countdown";
 import { GameFrame } from "../../platform/ui/GameFrame";
 import { PICTURES, PictureArt } from "../../platform/ui/Pictures";
-import { answerOf, countsOf, karutaOver, READS, REVEAL_MS, TIMEOUT_MS, type KarutaAction, type KarutaState } from "./rules";
+import { answerOf, countsOf, karutaOver, READS, TIMEOUT_MS, type KarutaAction, type KarutaState } from "./rules";
 import "./style.css";
 
 /** 札を取ったあと、だれが取ったかを見せる時間（ms）。そのあと次の名前が出る */
+export const REVEAL_MS = 1600;
 
 export function Board({ state: s, myPlayer, onAction, disabled, playerLabels, onResign }: BoardProps<KarutaState, KarutaAction>) {
   const over = karutaOver(s);

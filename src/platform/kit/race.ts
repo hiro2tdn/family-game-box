@@ -11,7 +11,6 @@ import { mixSeed, seededRandom } from "../random";
 import { rankResult } from "../ranking";
 import type { GameCategory, GameRules } from "../types";
 import { HIDDEN, hideSeed } from "./hide";
-import { COUNTDOWN_MS } from "./timing";
 import { labelOf, partyBase, partyRules, PARTY_HOWTO, type PartyBase } from "./party";
 
 export interface RaceTap {
@@ -55,9 +54,6 @@ export interface RaceSpec {
   cpuAnswer(eventSeed: number, event: number, rand: () => number): number | null;
 }
 
-/** 結果を見せる時間（ms）。そのあと次のできごとが出る */
-export const RACE_REVEAL_MS = 1500;
-
 export const eventSeed = (seed: number, event: number) => mixSeed(seed, 2000 + event);
 export const raceOver = (s: RaceState) => s.event >= s.events;
 
@@ -94,14 +90,6 @@ export function raceRules(spec: RaceSpec): GameRules<RaceState, RaceAction, Reco
     },
     getTurn: () => -1,
     getActors: (s) => (raceOver(s) ? [] : s.taps.flatMap((t, p) => (t === null ? [p] : []))),
-    // 時間をはかるのは、できごとが出てから（始めは 3・2・1 のあと、次からは前の結果を見せたあと。RaceBoard と同じ）
-    clock: (s) =>
-      raceOver(s)
-        ? null
-        : {
-            key: `e${s.event}`,
-            delayMs: s.event === 0 && s.taps.every((t) => t === null) ? COUNTDOWN_MS : s.last && s.last.event === s.event - 1 ? RACE_REVEAL_MS : 0,
-          },
     cpuAction: (s, _p, seed) => {
       const rand = seededRandom(seed);
       const answer = spec.cpuAnswer(s.eventSeed, s.event, rand);

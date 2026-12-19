@@ -3,7 +3,6 @@ import { mixSeed, seededRandom } from "../../platform/random";
 import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
 import { hideSeed } from "../../platform/kit/hide";
-import { COUNTDOWN_MS } from "../../platform/kit/timing";
 
 /**
  * たけのこニョッキ：合図のあと、好きなときに「ニョッキ！」を押す（1回だけ）。押した順に 1ニョッキ、2ニョッキ…
@@ -11,10 +10,6 @@ import { COUNTDOWN_MS } from "../../platform/kit/timing";
  * 早さは、それぞれのスマホで「合図から押すまでの時間」（ms）で比べる（通信の遅れで不公平にならない）
  */
 export const GAP_MS = 400;
-/** 前の回の結果を見せる時間（ms） */
-export const REVEAL_MS = 2600;
-/** 「たけのこたけのこ」の合図の時間（ms）。そのあと押せる */
-export const CHANT_MS = 1800;
 /** 1回の時間（ms）。押さないまま過ぎたら「押さなかった」 */
 export const ROUND_MS = 10000;
 export const roundsOf = (players: number) => (players === 2 ? 5 : 6);
@@ -103,11 +98,6 @@ export const rules = defineRules<TakenokoState, TakenokoAction, Record<string, n
     };
   },
   getTurn: () => -1,
-  // 時間をはかるのは、合図のあと（始めは 3・2・1 のあと、次からは前の回の結果を見せたあと。Board と同じ）
-  clock: (s) =>
-    isOver(s)
-      ? null
-      : { key: `r${s.round}`, delayMs: (s.round === 0 && s.presses.every((v) => v === null) ? COUNTDOWN_MS : 0) + (s.last ? REVEAL_MS : 0) + CHANT_MS },
   getActors: (s) => (isOver(s) ? [] : s.presses.flatMap((v, p) => (v === null ? [p] : []))),
   view: hideSeed,
   getResult: (s) => (isOver(s) ? rankResult(s.losses, (i) => labelOf(s.names, i), "回", "負けた回数が少ない", true) : null),

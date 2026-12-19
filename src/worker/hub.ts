@@ -13,8 +13,6 @@
  * - みんなが同時にこっそり選ぶゲーム（ルールの secretChoices）では、選び終わっていない人がいる間、届いた操作を預かる。
  *   ほかの人には「選んだ」ことだけを知らせ（held）、みんなが選んだらまとめて配る。
  *   預けた人の見え方には、その人が選んだ操作を入れる（viewFor）
- * - 時間をはかる操作（早押しなど。スマホが ms をはかって送る）は、ルールの clock で、できごとを送った時刻から
- *   「少なくともこれだけはかかった」時間を出し、ms がそれより大きく短ければ直してから履歴に足す（checkTime）
  * - ゴースト（live）とスタンプは、確かめずに配るだけ（勝ち負けに関係しない）
  *
  * 料金を抑えるため、届いたメッセージを扱うときだけ動く（タイマーは使わない）。
@@ -24,7 +22,6 @@ import { findRules, DEFAULT_GAME_ID, type AnyGameRules } from "../platform/rules
 import { mixSeed } from "../platform/random";
 import { makeSession, playerCount, replay, type LogEntry } from "../platform/session";
 import { cleanCpuLevel, type GameResult } from "../platform/types";
-import { MIN_TAP_MS, TIME_SLACK_MS } from "../platform/kit/timing";
 import {
   againReady,
   assignSeats,
@@ -66,18 +63,6 @@ export interface HubState {
   colors: number[];
   /** 預かっている操作（id のゲームの、まだ配っていない操作。届いた順。by は送ってきた人。CPU の操作は -1） */
   held: Held;
-  /** 時間をはかっているできごと（ルールの clock） */
-  clock: ClockMarks;
-}
-
-/**
- * id のゲームの、key のできごとで、人ごとに「スマホが時間をはかり始めた（はず の）時刻」（サーバーの時計、ms）。
- * start[人の番号]：まだ送っていなければ null、わからなければ -1（CPU の操作で始まったできごと。画面が間を置いて出すため）
- */
-export interface ClockMarks {
-  id: number;
-  key: string;
-  start: (number | null)[];
 }
 
 export interface Held {
@@ -86,7 +71,6 @@ export interface Held {
 }
 
 const noHeld = (): Held => ({ id: -1, entries: [] });
-const noClock = (): ClockMarks => ({ id: -1, key: "", start: [] });
 
 /** 判定役が使う、部屋の機能 */
 export interface HubIO {
@@ -97,8 +81,6 @@ export interface HubIO {
   save(state: HubState): Promise<void>;
   /** ゲームの乱数の種（0 以上 0x7fffffff 未満の整数）。ゲームの id にも使う */
   newSeed(): number;
-  /** 今の時刻（ms。時間をはかる操作を確かめる。なければ Date.now()） */
-  now?(): number;
 }
 
 /** 人の操作のあとに CPU が続けて指す手の数の上限（CPU どうしで長く続くゲームでも、1回の処理が長くなりすぎないように） */
@@ -117,7 +99,6 @@ export const emptyHub = (): HubState => ({
   names: [],
   colors: [],
   held: noHeld(),
-  clock: noClock(),
 });
 
 const isMember = (m: unknown): m is MemberId => typeof m === "number" && Number.isInteger(m) && m >= 0 && m < 16;
@@ -280,57 +261,8 @@ export class GameHub {
     return view;
   }
 
-  private now(): number {
-    return this.io.now?.() ?? Date.now();
-  }
-
-  /** 今の状態の時計（はかっていない・勝負がついた・ルールにないなら null） */
-  private clockOf(s: HubState, state?: unknown) {
-    const cur = s.match;
-    const g = cur && this.rules(cur);
-    const base = cur && this.replayed(cur);
-    if (!cur || !g?.clock || !base || base.result) return null;
-    try {
-      const c = g.clock(state ?? base.state);
-      return c && typeof c.key === "string" && Number.isFinite(c.delayMs) ? c : null;
-    } catch {
-      return null;
-    }
-  }
-
-  /**
-   * member に今のゲームを送るときに呼ぶ：時間をはかっているできごとを、その人に初めて送るなら、
-   * その人のスマホが時間をはかり始める時刻（今＋delayMs）を覚える。cpu は CPU の操作のあとに送るとき（画面が間を置くので、わからないことにする）
-   */
-  private markClock(s: HubState, member: MemberId, cpu = false) {
-    const c = this.clockOf(s);
-    if (!c) return;
-    const id = s.match!.id;
-    if (s.clock.id !== id || s.clock.key !== c.key) s.clock = { id, key: c.key, start: [] };
-    const start = s.clock.start;
-    while (start.length <= member) start.push(null);
-    if (start[member] === null) start[member] = cpu ? -1 : this.now() + Math.max(0, c.delayMs);
-  }
-
-  /**
-   * 時間をはかる操作（ms を入れた操作）を確かめる：ms がサーバーの出した「少なくともこれだけはかかった」時間より
-   * TIME_SLACK_MS 以上短ければ、その時間に直す（人が押せない短さ MIN_TAP_MS より短い ms も直す）。state はこの操作を足す前の状態
-   */
-  private checkTime(s: HubState, state: unknown, member: MemberId, action: unknown): unknown {
-    if (!action || typeof action !== "object") return action;
-    const ms = (action as { ms?: unknown }).ms;
-    if (typeof ms !== "number" || !Number.isFinite(ms)) return action;
-    const c = this.clockOf(s, state);
-    if (!c) return action;
-    let min = MIN_TAP_MS;
-    const start = s.clock.id === s.match!.id && s.clock.key === c.key ? s.clock.start[member] : null;
-    if (typeof start === "number" && start >= 0) min = Math.max(min, this.now() - start - TIME_SLACK_MS);
-    return ms < min ? { ...(action as object), ms: Math.round(min) } : action;
-  }
-
   /** member に今のゲームを送り直す（食い違ったとき） */
   private sendSync(s: HubState, member: MemberId) {
-    this.markClock(s, member);
     const view = this.viewFor(s, member);
     this.io.send(member, view ? { t: "sync", match: view } : { t: "setup" });
   }
@@ -338,7 +270,6 @@ export class GameHub {
   /** ゲームが進んだことを、みんなにそれぞれの見え方で知らせる */
   private sendStep(s: HubState, extra: { cpu?: boolean; quiet?: boolean }) {
     for (const m of this.io.online()) {
-      this.markClock(s, m, extra.cpu);
       const view = this.viewFor(s, m);
       if (view) this.io.send(m, { t: "step", match: view, ...extra });
     }
@@ -353,7 +284,6 @@ export class GameHub {
     const s = await this.state();
     s.names[member] ??= "";
     s.colors[member] ??= -1;
-    this.markClock(s, member);
     for (let i = 0; i < s.names.length; i++) s.names[i] ??= "";
     for (let i = 0; i < s.colors.length; i++) s.colors[i] ??= -1;
     this.io.send(member, {
@@ -550,8 +480,6 @@ export class GameHub {
       for (const m of this.io.online()) this.sendSync(s, m);
       return { ok: false, reason: "もう一度操作してください" };
     }
-    // 人の操作の時間（ms）を確かめる（CPU の操作はサーバーが作るので確かめない）
-    if (by !== -1) action = this.checkTime(s, all.state, by, action);
     let r: ReturnType<AnyGameRules["applyAction"]>;
     try {
       r = g.applyAction(all.state, action, seat);
@@ -681,7 +609,6 @@ export class GameHub {
     s.match = match;
     this.lastAct.clear();
     for (const m of roster) {
-      this.markClock(s, m);
       const view = this.viewFor(s, m);
       if (view) this.io.send(m, restart ? { t: "start", match: view, ...restart } : { t: "start", match: view });
     }
@@ -692,7 +619,6 @@ export class GameHub {
   private endMatch(s: HubState) {
     s.match = null;
     s.held = noHeld();
-    s.clock = noClock();
     s.ready = { key: "", members: [] };
     s.votes = { id: -1, members: [] };
   }
@@ -735,8 +661,5 @@ export function cleanHubState(v: unknown, e2e: boolean): HubState | undefined {
   }
   if (Array.isArray(x.names)) s.names = x.names.map(cleanName);
   if (Array.isArray(x.colors)) s.colors = x.colors.map((c) => (isColor(c) ? c : -1));
-  if (x.clock && typeof x.clock.id === "number" && typeof x.clock.key === "string" && Array.isArray(x.clock.start)) {
-    s.clock = { id: x.clock.id, key: x.clock.key, start: x.clock.start.slice(0, 16).map((v) => (typeof v === "number" && Number.isFinite(v) ? v : null)) };
-  }
   return s;
 }

@@ -2,10 +2,12 @@ import { useEffect, useRef, useState } from "react";
 import type { BoardProps } from "../../platform/types";
 import { useCountdown } from "../../platform/ui/Countdown";
 import { GameFrame } from "../../platform/ui/GameFrame";
-import { CHANT_MS, isOver, NOT_PRESSED, pressedAt, REVEAL_MS, ROUND_MS, type TakenokoAction, type TakenokoState } from "./rules";
+import { isOver, NOT_PRESSED, pressedAt, ROUND_MS, type TakenokoAction, type TakenokoState } from "./rules";
 import "./style.css";
 
 /** 前の回の結果を見せる時間と、合図の時間（ms） */
+const REVEAL_MS = 2600;
+const CHANT_MS = 1800;
 
 export function Board({ state: s, myPlayer, onAction, onResign, disabled, playerLabels }: BoardProps<TakenokoState, TakenokoAction>) {
   const over = isOver(s);

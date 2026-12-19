@@ -2,10 +2,11 @@ import { useEffect, useRef, useState } from "react";
 import type { BoardProps } from "../../platform/types";
 import { useCountdown } from "../../platform/ui/Countdown";
 import { GameFrame } from "../../platform/ui/GameFrame";
-import { aliveOf, chairsOf, isOver, REVEAL_MS, SIT_MS, type IsutoriAction, type IsutoriState } from "./rules";
+import { aliveOf, chairsOf, isOver, SIT_MS, type IsutoriAction, type IsutoriState } from "./rules";
 import "./style.css";
 
 /** 前の回の結果を見せる時間（ms） */
+const REVEAL_MS = 2800;
 const R = 34;
 
 export function Board({ state: s, myPlayer, onAction, onResign, disabled, playerLabels }: BoardProps<IsutoriState, IsutoriAction>) {
