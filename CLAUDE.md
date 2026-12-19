@@ -11,6 +11,14 @@
 - On-screen text: don't write everything in hiragana; words normally written in kanji (選ぶ・残り・全部・一番・同じ・最後・隣・縦・横・枚・個 etc.) use kanji. Exceptions that stay hiragana: the hiragana words of the word games (`src/platform/kit/words.ts`), いぬ／ねこ, むぎお, and sound words like ころころ
 - On-screen text uses the same generic words in every game (board games like shogi or reversi, and races too): 「対局」→「ゲーム」, 「投了」→「降参」, 「盤面を見る」→「画面を見る」, 「指し手」→「操作」, 「局面」→「状態」・「並び」. Stamps, "Play again", the result screen etc. are shared platform features (`src/platform/online/OnlinePlay.tsx`), never built per game
 
+# Long chats: suggest a handoff
+
+- When the chat gets long, suggest moving to a new chat — but only at a natural break, never in the middle of a task
+- Signs it is time: the conversation was already summarized (context was compacted) once, or it is long and a PR just merged or the user is about to start a new, unrelated task
+- Good moments: right after a merge, or before starting new work. Bad moments: while checks are running, while editing, before a PR is merged
+- Ask once in plain Japanese (e.g. 「会話が長くなってきたので、ここで新しいチャットに切り替えるのがおすすめです」); if the user says no, don't ask again for the same task
+- With the suggestion, give a short handoff note to paste into the new chat: what was done (PR numbers), what is left, open branches or PRs, and anything decided with the user that isn't in the docs
+
 # Project essentials
 
 - "Family Game Box": a collection of online multiplayer mini-games played only within the family. Play is only online, each person on their own phone (no single-device mode)
