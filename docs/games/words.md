@@ -1,7 +1,7 @@
 # Words/drawing games
 
 Word games use the shared word list (`WORDS` in `src/platform/kit/words.ts`: hiragana words children understand, with their categories).
-Played only by the people in the room, 2–4 (no CPU). A game's "Auto-player (tests only)" line describes the `cpuAction` used only by the automated tests. Fake Artist and Word Werewolf are for 3–4 people.
+Played only by the people in the room, 2–4 (no CPU). A game's "Auto-player (tests only)" line describes the `cpuAction` used only by the automated tests. Drawing Werewolf and Word Werewolf are for 3–4 people.
 
 <a id="anagram"></a>
 ## Anagram (`anagram`)
@@ -37,9 +37,11 @@ Played only by the people in the room, 2–4 (no CPU). A game's "Auto-player (te
 - Auto-player (tests only): places near the right spot; guides press random buttons
 
 <a id="fakeartist"></a>
-## Fake Artist (`fakeartist`)
+## Drawing Werewolf (`fakeartist`)
 
 Everyone draws one picture together and looks for the "fake" who doesn't know the subject.
+
+Renamed from "にせものアーティスト" (the old name was close to a commercial game's name). The id stays `fakeartist`.
 
 - Humans only (3–4 people in the room; seats equal head count, no CPU; no `seats`, `minPlayers: 3`). No resigning
 - At the start the seed decides the theme and subject (`THEMES`: places, jobs, actions, events, sports, daily life, school, folk tales, play, feelings, sounds, mysterious things; 12 each. Subjects are hard to capture in one picture, so even the first player has to think about what to draw. Difficulty is even across themes (nothing easy to draw like weather), since with clear-shaped subjects the first stroke would give away the subject or theme) and the fake (one person). At the top of the screen, non-fakes see "subject (theme) + subject" and the fake sees "You're the fake! The theme is X" (nothing about others)
