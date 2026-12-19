@@ -19,7 +19,15 @@ function Event({ seed, canAnswer, onAnswer, mine, reveal }: RaceEventProps) {
   return (
     <>
       <div className="kit-panel kit-center ht-call">
-        <p className="kit-big ht-text">{c.text}</p>
+        {/* ひっかけの指示は「、」で2行に分ける（言葉の途中で折り返さない） */}
+        <p className={"kit-big ht-text" + (c.text.includes("、") ? " is-long" : "")}>
+          {c.text.split("、").map((part, i, all) => (
+            <span key={i}>
+              {part}
+              {i < all.length - 1 ? "、" : ""}
+            </span>
+          ))}
+        </p>
       </div>
       <p className="kit-sub ht-note">
         {reveal ? (c.answer === null ? "押さないのが正解" : `正解は「${ANSWER_NAMES[c.answer]}」`) : "指示どおりに押す！"}

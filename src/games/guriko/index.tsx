@@ -35,7 +35,12 @@ function Stairs({ pos, labels }: { pos: number[]; labels: string[] }) {
 }
 
 export const guriko = roundsGame(rules, {
-  label: (p) => `${HAND_NAMES[p as Hand]}（${STEPS[p as Hand]}段）`,
+  label: (p) => (
+    <span className="gr-hand">
+      {HAND_NAMES[p as Hand]}
+      <small>{STEPS[p as Hand]}段</small>
+    </span>
+  ),
   columns: 3,
   hint: () => "出す手を選んでね",
   extra: (s, _me, labels) => (
