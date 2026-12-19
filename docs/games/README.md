@@ -11,7 +11,7 @@ Each game's rules, pieces and screen are specified in its own spec. Most 2–4 p
 | Paint Territory | `paint` | [games/paint.md](paint.md) |
 | Four in a Row | `connect` | [games/connect.md](connect.md) |
 | Yacht | `yacht` | [games/yacht.md](yacht.md) |
-| Gobble Tic-Tac-Toe | `kabuse` | [games/duo.md#kabuse](duo.md#kabuse) |
+| Stack-Over Tic-Tac-Toe | `kabuse` | [games/duo.md#kabuse](duo.md#kabuse) |
 | Hasami Shogi | `hasami` | [games/duo.md#hasami](duo.md#hasami) |
 | Checkers | `checkers` | [games/duo.md#checkers](duo.md#checkers) |
 | Nine Men's Morris | `mill` | [games/duo.md#mill](duo.md#mill) |
@@ -49,7 +49,7 @@ Each game's rules, pieces and screen are specified in its own spec. Most 2–4 p
 | Hop Moving | `halma` | [games/board.md#halma](board.md#halma) |
 | Stack Capture | `stacks` | [games/board.md#stacks](board.md#stacks) |
 | Gem Dash | `gems` | [games/board.md#gems](board.md#gems) |
-| Battleship | `battleship` | [games/board.md#battleship](board.md#battleship) |
+| Ship Hunt | `battleship` | [games/board.md#battleship](board.md#battleship) |
 | Wall Race | `walls` | [games/board.md#walls](board.md#walls) |
 | Ludo (ルドー) | `ludo` | [games/dice.md#ludo](dice.md#ludo) |
 | Chain Drop | `rensa` | [games/action.md#rensa](action.md#rensa) |
@@ -126,5 +126,5 @@ Game code lives in `src/games/<id>/`. Shared tools for 2–4 player games: [../s
   - Mind games ([mind.md](mind.md)): `yubisuma`, `hoi` (Classic), `rpscards`, `trust`, `bingo`, `silent` (cooperative), `amida`, `auction` (3–4), `cave` (3–4)
   - Board/territory ([board.md](board.md)): `snake`, `surround`, `mines`, `neighbors`, `halma`, `stacks`, `gems`, `battleship`, `walls`, `quarto`, `ice`, `artillery`, `vector`, `dominoes` (World Games), `chain`, `garden`, `thief` (3–4; one hidden thief against the police), `blocks`
   - Dice/luck ([dice.md](dice.md)): `pig`, `ludo` (World Games), `stock`, `usodice` (World Games), `chinchiro` (Classic), `dicegrid`
-  - Words/drawing ([words.md](words.md); words in `src/platform/kit/words.ts`): `anagram`, `wordsearch`, `hangman`, `fukuwarai`, `fakeartist` (a fake-artist-style drawing game; 3–4), `shiritori`, `wordwolf` (3–4), `drawquiz` (3–4)
+  - Words/drawing ([words.md](words.md); words in `src/platform/kit/words.ts`): `anagram`, `wordsearch`, `hangman`, `fukuwarai`, `fakeartist` (a drawing game with one hidden spy; 3–4), `shiritori`, `wordwolf` (3–4), `drawquiz` (3–4)
   - Cards ([cards-party.md](cards-party.md)): `gofish`, `tricks`, `sevens`, `climb`, `cardgolf`, `sumcapture`, `cheat`, `babanuki`, `pageone`, `blackjack`, `rummy`, `cakecut`, `rowcards`, `sushi`, `poker` (Classic), `quickshed`, `onecard`

@@ -1,6 +1,6 @@
 # 2-player games spec
 
-Spec for 2-player games. Dog & Cat Shogi, Gobble Tic-Tac-Toe, Ultimate Tic-Tac-Toe and Who Is It? are in the category "2-player"; the traditional ones are in "Classic" (定番: Hasami Shogi, Checkers, Chess, Gomoku, Gunjin Shogi and Reversi) or "World Games" (世界の遊び: Nine Men's Morris, Dou Shou Qi, Hex, Wolf and Sheep, Nim and Kalah). Rules of the ones with their own spec (rules: [inuneko.md](inuneko.md), [reversi.md](reversi.md)). Rooms, connection and screen flow: [../spec.md](../spec.md); shared tools for building games: [../spec/module.md](../spec/module.md) 2.1.1. All rules are checked automatically by `tests/games.test.ts` (two CPUs play each to the end).
+Spec for 2-player games. Dog & Cat Shogi, Stack-Over Tic-Tac-Toe, Ultimate Tic-Tac-Toe and Who Is It? are in the category "2-player"; the traditional ones are in "Classic" (定番: Hasami Shogi, Checkers, Chess, Gomoku, Gunjin Shogi and Reversi) or "World Games" (世界の遊び: Nine Men's Morris, Dou Shou Qi, Hex, Wolf and Sheep, Nim and Kalah). Rules of the ones with their own spec (rules: [inuneko.md](inuneko.md), [reversi.md](reversi.md)). Rooms, connection and screen flow: [../spec.md](../spec.md); shared tools for building games: [../spec/module.md](../spec/module.md) 2.1.1. All rules are checked automatically by `tests/games.test.ts` (two CPUs play each to the end).
 
 - Shared settings: `duoRules()` in `src/platform/kit/duo.ts`: 1–2 people in the room, 2 seats (alone, you play against the CPU; its strength is chosen in game select: weak / normal / strong). Names are used as seat names; which seat you get (who moves first) is randomized at the start
 - Seat colors are the colors chosen by each seat's person ([../spec/flow.md](../spec/flow.md) 2.4). Pieces and stones use seat colors
@@ -10,7 +10,7 @@ Spec for 2-player games. Dog & Cat Shogi, Gobble Tic-Tac-Toe, Ultimate Tic-Tac-T
 - Games that can drag on without a result end at a move limit (decided by score at that point; equal is a draw)
 
 <a id="kabuse"></a>
-## Gobble Tic-Tac-Toe (`kabuse`)
+## Stack-Over Tic-Tac-Toe (`kabuse`)
 
 - 3×3 board. Each player has 2 each of large, medium and small pieces (in hand)
 - On your turn, place a piece from hand or move one of your topmost pieces on the board to another cell. Any piece can cover a smaller piece (either player's). It can't go on a same-size or larger piece

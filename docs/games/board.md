@@ -76,7 +76,7 @@ Grid boards use the shared `GridBoard` (`src/platform/ui/GridBoard.tsx`; square 
 - Auto-player (tests only): moves toward the gem with the best "points ÷ (distance + 1)". Partly avoids gem cells another player could also reach this round
 
 <a id="battleship"></a>
-## Battleship (`battleship`)
+## Ship Hunt (`battleship`)
 
 - Each player's sea (6×6) has 3 ships (3, 2, 2 cells). At the start everyone places their own ships at once, hidden from the others (`getActors`; no overlap, inside the sea). Shooting starts when everyone has placed
 - Placing screen: a random layout to start from. Pick a ship (button, or tap one of its cells) and tap a cell to move it there (pushed back inside the sea if it would stick out; refused if it would overlap). "Turn" switches vertical/horizontal, "Random" lays all out again, "Done" sends it. Others' chips show "Placing" / "Placed"
