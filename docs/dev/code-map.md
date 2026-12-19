@@ -22,7 +22,7 @@ Where things live in the code. Read the part you need; the short version is in `
 - `src/shared/room-protocol.ts`: types shared by Worker and browser
 - `src/characters/`: original pictures of the family characters (Mugio, Shiba, Munchkin). Any game uses them via `CHARACTER_ICONS`
 - All pictures are original SVG (no emoji). Pictures used by one game only go in `src/games/<id>/art/`, gathered in `src/games/<id>/art.ts`. One drawing style for all games: navy `#26324f` outlines, theme palette colors, and any dog/cat is a family character, but neither character names (むぎお) nor breed names (マルプー, 豆柴…) ever appear on screen — just いぬ／ねこ (`docs/spec/module.md` 2.1.1)
-- `src/styles.css`: shared styles. Per-game styles in `src/games/<id>/style.css` (imported by `Board.tsx`)
+- `src/styles.css`: shared styles. Per-game styles in `src/games/<id>/style.css` (imported by `Board.tsx`). Fonts (Dela Gothic One, Zen Maru Gothic) are served from this site through the `@fontsource` packages imported in `src/main.tsx` (split by characters; no request to Google or any other server)
 - `src/games/<id>/`: per-game code. The game list (name, id, spec) and per-category code conventions (seat counts, CPU, parts used) are in `docs/games/README.md`
 - Shared tools for 2–4 player games (`docs/spec/module.md` 2.1.1):
   - `src/platform/kit/`: `party.ts` (`SEAT_NAMES`, `partyRules()`, `partyBase`, `nextSeat`, `partlyChosen` for `secretChoices`), `turns.ts` (`turnRules`: turn check and `getTurn` for turn-based games), `cpu.ts` (`pick`, `pickBest`), `grid.ts`, `cards.ts`, word list `words.ts`, play styles `rounds.ts` (everyone picks at once) `challenge.ts` (everyone takes a challenge at once) and `race.ts` (first-come race)
