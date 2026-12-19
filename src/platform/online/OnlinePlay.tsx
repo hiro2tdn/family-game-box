@@ -27,6 +27,7 @@ import { MenuBar, StampBadge, StampPicker, type Confirm, type StampEntry } from 
 import { createServerHandler, validMatch } from "./peer";
 import {
   cleanName,
+  nameWarning,
   displayName,
   playersOf,
   seatLabels,
@@ -442,7 +443,7 @@ export function OnlinePlay(props: Props) {
         nameOf={nameOfMember}
         colorOf={colorOfMember}
         onUpdateMe={updateMe}
-        onNameDone={() => setMyName(cleanName(myName))}
+        onNameDone={() => setMyName(nameWarning(myName) ? myName : cleanName(myName))}
         menuBar={menuBar}
         stampPicker={stampPicker}
         stampBadge={stampBadge}

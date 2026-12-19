@@ -4,6 +4,7 @@
  *
  * 部屋の接続（入る・出る）はここ。ゲームのメッセージの中身は src/platform/online/sync.ts。
  */
+import { isBadName } from "./badwords";
 
 /** 1つの部屋に入れる人数（部屋を作った人を含む） */
 export const MAX_MEMBERS = 4;
@@ -44,13 +45,21 @@ export interface RoomSummary {
 /** 名前の長さの上限（文字数） */
 export const NAME_MAX = 6;
 
-/** 入力された名前を整える（前後の空白を取り、改行などを除いて NAME_MAX 文字まで） */
+/**
+ * 入力された名前を整える（前後の空白を取り、改行などを除いて NAME_MAX 文字まで）。
+ * 使えない言葉（badwords.ts）が入っていたら ""（名前なし。ほかの人には決まった呼び名で出る）
+ */
 export function cleanName(name: unknown): string {
   if (typeof name !== "string") return "";
   // 改行などの制御文字を除く（わざと制御文字を書いている）
   // eslint-disable-next-line no-control-regex
-  return Array.from(name.replace(/[\u0000-\u001f\u007f]/g, "").trim()).slice(0, NAME_MAX).join("");
+  const n = Array.from(name.replace(/[\u0000-\u001f\u007f]/g, "").trim()).slice(0, NAME_MAX).join("");
+  // 切りつめる前も確かめる（空白をはさんで長くした言葉が、切りつめで見えなくならないように）
+  return isBadName(n) || isBadName(name) ? "" : n;
 }
+
+/** 名前の欄に出す注意（使えない言葉が入っていたら。なければ ""） */
+export const nameWarning = (name: string) => (isBadName(name) ? "その名前は使えません" : "");
 
 /** 名前を入れていない人の呼び名（人の番号の順。部屋は4人まで） */
 export const DEFAULT_NAMES = ["こいぬ", "こねこ", "パンダ", "きつね", "ペンギン", "くま"];

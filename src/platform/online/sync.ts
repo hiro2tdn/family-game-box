@@ -256,7 +256,7 @@ export function cpuChoices(game: SeatSpec, humans: number): number[] {
 }
 
 // 名前の決まりは、部屋のサーバーと共通（トップの部屋の一覧にも出すため）
-export { cleanName, DEFAULT_NAMES, displayName, NAME_MAX } from "../../shared/room-protocol";
+export { cleanName, DEFAULT_NAMES, displayName, NAME_MAX, nameWarning } from "../../shared/room-protocol";
 /** ゲームを始めるときの、席ごとの名前（memberNames[人の番号] から。名前がない席・CPU の席は ""） */
 export function seatNames(seats: number[], memberNames: string[], seatCount: number): string[] {
   const names: string[] = Array(seatCount).fill("");
