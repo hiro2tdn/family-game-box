@@ -5,7 +5,7 @@ import { HIDDEN, hideAll } from "../../platform/kit/hide";
 import { defineRules } from "../../platform/types";
 
 /**
- * にせものアーティスト：みんなで1枚の絵を1筆ずつかく。1人だけお題を知らない「にせもの」がまじっている。
+ * お絵かき人狼：みんなで1枚の絵を1筆ずつかく。1人だけお題を知らない「にせもの」がまじっている。
  * 2周かいたら、みんなでにせものを当てる。当てられたにせものは、お題を当てられたら逆転勝ち。
  * 人どうしで遊ぶゲーム（3〜4人。CPU はいない）。cpuAction はテスト用
  */
@@ -89,7 +89,7 @@ function cleanPoints(p: unknown): number[] | null {
 
 export const rules = defineRules<FakeState, FakeAction, Record<string, never>>({
   id: "fakeartist",
-  name: "にせものアーティスト",
+  name: "お絵かき人狼",
   category: "words",
   description: "みんなで1枚の絵を1筆ずつかく。でも1人だけ、お題を知らない「にせもの」がいる。にせものを見つけよう",
   howToPlay: [
