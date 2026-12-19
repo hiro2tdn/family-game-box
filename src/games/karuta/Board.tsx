@@ -43,7 +43,7 @@ export function Board({ state: s, myPlayer, onAction, disabled, playerLabels, on
     if (!canTap || !shown) return;
     const id = window.setInterval(() => {
       const ms = performance.now() - shown.at;
-      const beaten = s.taps.some((t) => t && t.card === answer && t.ms < ms);
+      const beaten = s.best !== null && s.best < ms;
       if (ms >= TIMEOUT_MS || beaten) send(null, Math.min(ms, TIMEOUT_MS));
     }, 100);
     return () => window.clearInterval(id);

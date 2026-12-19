@@ -37,6 +37,8 @@ export interface KarutaState extends PartyBase {
   read: number;
   /** その回のタッチ（席ごと。まだなら null） */
   taps: (KarutaTap | null)[];
+  /** その回で、今までで一番早い正しいタッチの時間（ms。まだなければ null）。ほかの人のタッチは隠すので、画面は「もう取れない」をこれで知る */
+  best: number | null;
   /** 場の札を取った席（置き場所ごと。まだ場にあれば null、流れは -1） */
   owner: (number | null)[];
   /** 前の回の結果（画面で見せる） */
@@ -71,7 +73,7 @@ export const rules = defineRules<KarutaState, KarutaAction, Record<string, never
       rand,
     ).slice(0, FIELD);
     const order = shuffled(field, rand).slice(0, READS);
-    return { ...base, seed, field, order, read: 0, taps: Array(base.players).fill(null), owner: Array(FIELD).fill(null), last: null };
+    return { ...base, seed, field, order, read: 0, taps: Array(base.players).fill(null), best: null, owner: Array(FIELD).fill(null), last: null };
   },
   applyAction: (s, a, player) => {
     if (karutaOver(s)) return { ok: false, reason: "ゲームはもう終わっています" };
@@ -83,7 +85,9 @@ export const rules = defineRules<KarutaState, KarutaAction, Record<string, never
     }
     const tap: KarutaTap = { card: a.card, ms: Math.round(Math.max(0, Math.min(TIMEOUT_MS, a.ms))) };
     const taps = s.taps.map((t, p) => (p === player ? tap : t));
-    if (taps.some((t) => t === null)) return { ok: true, state: { ...s, taps } };
+    const right = tap.card !== null && tap.card === s.order[s.read];
+    const best = right && (s.best === null || tap.ms < s.best) ? tap.ms : s.best;
+    if (taps.some((t) => t === null)) return { ok: true, state: { ...s, taps, best } };
     return { ok: true, state: resolve(s, taps as KarutaTap[]) };
   },
   getTurn: () => -1,
@@ -98,8 +102,12 @@ export const rules = defineRules<KarutaState, KarutaAction, Record<string, never
     if (r < 0.88 && others.length) return { type: "tap", card: others[Math.floor(rand() * others.length)], ms };
     return { type: "tap", card: null, ms: TIMEOUT_MS };
   },
-  // この先に読む札は隠す（今読んでいる札までわかる）
-  view: (s) => ({ ...hideSeed(s), order: s.order.map((c, i) => (i <= s.read ? c : HIDDEN)) }),
+  // この先に読む札は隠す（今読んでいる札までわかる）。ほかの人のタッチ（札と時間）は、その回が決まるまで隠す
+  view: (s, seat) => ({
+    ...hideSeed(s),
+    order: s.order.map((c, i) => (i <= s.read ? c : HIDDEN)),
+    taps: s.taps.map((t, p) => (t && p !== seat ? { card: HIDDEN, ms: HIDDEN } : t)),
+  }),
   getResult: (s) =>
     karutaOver(s) ? rankResult(countsOf(s), (i) => labelOf(s.names, i), "枚", "取った札") : null,
 });
@@ -119,6 +127,7 @@ function resolve(s: KarutaState, taps: KarutaTap[]): KarutaState {
     owner,
     read: s.read + 1,
     taps: Array(s.players).fill(null),
+    best: null,
     last: { read: s.read, card: answer, winner, ms: winner === null ? null : best, wrong },
   };
 }

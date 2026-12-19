@@ -4,12 +4,13 @@
  * それぞれのスマホで「出てから答えるまでの時間」（ms）をはかって送る。通信の遅れは勝ち負けに入らない。
  * 一番早く正しく答えた人に1点。間違えた人は penalty 点へる。答えない（パス）は0点。
  * みんなが答えるかパスすると、次のできごとへ。時間切れや、もう勝てない（だれかがもっと早く正しく答えた）ときは画面がパスを送る。
+ * ほかの人の答えと時間は、そのできごとが決まるまで隠す（view）。画面には、今までで一番早い正しい答えの時間（best）だけが届く
  * 正しい答えがないできごと（たたいてはいけないカードなど）もある：そのときはみんなパスが正解
  */
 import { mixSeed, seededRandom } from "../random";
 import { rankResult } from "../ranking";
 import type { GameCategory, GameRules } from "../types";
-import { hideSeed } from "./hide";
+import { HIDDEN, hideSeed } from "./hide";
 import { labelOf, partyBase, partyRules, PARTY_HOWTO, type PartyBase } from "./party";
 
 export interface RaceTap {
@@ -26,6 +27,8 @@ export interface RaceState extends PartyBase {
   eventSeed: number;
   events: number;
   taps: (RaceTap | null)[];
+  /** 今のできごとで、今までで一番早い正しい答えの時間（ms。まだなければ null）。画面は「もう勝てない」をこれで知る */
+  best: number | null;
   points: number[];
   /** 前のできごとの結果（画面で見せる） */
   last: { event: number; eventSeed: number; winner: number | null; ms: number | null; wrong: number[]; answers: (number | null)[] } | null;
@@ -71,7 +74,7 @@ export function raceRules(spec: RaceSpec): GameRules<RaceState, RaceAction, Reco
     defaultOptions: {},
     createInitialState: (_o, seed, players, names) => {
       const base = partyBase(players, names);
-      return { ...base, seed, event: 0, eventSeed: eventSeed(seed, 0), events: spec.events, taps: Array(base.players).fill(null), points: Array(base.players).fill(0), last: null };
+      return { ...base, seed, event: 0, eventSeed: eventSeed(seed, 0), events: spec.events, taps: Array(base.players).fill(null), best: null, points: Array(base.players).fill(0), last: null };
     },
     applyAction: (s, a, player) => {
       if (raceOver(s)) return { ok: false, reason: "ゲームはもう終わっています" };
@@ -80,7 +83,9 @@ export function raceRules(spec: RaceSpec): GameRules<RaceState, RaceAction, Reco
       if (s.taps[player] !== null) return { ok: false, reason: "この回はもう答えました" };
       const tap: RaceTap = { answer: a.answer, ms: Math.round(Math.max(0, Math.min(spec.timeoutMs, a.ms))) };
       const taps = s.taps.map((t, p) => (p === player ? tap : t));
-      if (taps.some((t) => t === null)) return { ok: true, state: { ...s, taps } };
+      const right = tap.answer !== null && spec.judge(s.eventSeed, s.event, tap.answer);
+      const best = right && (s.best === null || tap.ms < s.best) ? tap.ms : s.best;
+      if (taps.some((t) => t === null)) return { ok: true, state: { ...s, taps, best } };
       return { ok: true, state: resolve(s, taps as RaceTap[]) };
     },
     getTurn: () => -1,
@@ -90,7 +95,8 @@ export function raceRules(spec: RaceSpec): GameRules<RaceState, RaceAction, Reco
       const answer = spec.cpuAnswer(s.eventSeed, s.event, rand);
       return { type: "tap", answer, ms: answer === null ? spec.timeoutMs : Math.round(Math.min(spec.timeoutMs, 350 + rand() * spec.timeoutMs * 0.6)) };
     },
-    view: (s) => hideSeed(s),
+    // ほかの人の答えと時間は、そのできごとが決まるまで隠す（答えたことだけわかる）
+    view: (s, seat) => ({ ...hideSeed(s), taps: s.taps.map((t, p) => (t && p !== seat ? { answer: HIDDEN, ms: HIDDEN } : t)) }),
     getResult: (s) => (raceOver(s) ? rankResult(s.points, (i) => labelOf(s.names, i), "点", `${spec.events}回の合計`) : null),
   };
 
@@ -106,6 +112,7 @@ export function raceRules(spec: RaceSpec): GameRules<RaceState, RaceAction, Reco
       event: s.event + 1,
       eventSeed: eventSeed(s.seed, s.event + 1),
       taps: Array(s.players).fill(null),
+      best: null,
       points: s.points.map((v, p) => v + (p === winner ? 1 : 0) - (wrong.includes(p) ? penalty : 0)),
       last: { event: s.event, eventSeed: s.eventSeed, winner, ms: winner === null ? null : best, wrong, answers: taps.map((t) => t.answer) },
     };
