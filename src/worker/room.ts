@@ -46,6 +46,9 @@ interface Env {
 const WS_OPEN = 1;
 const tagOf = (m: MemberId) => `m${m}`;
 
+/** 部屋を作ったしるし（ストレージのキー。部屋を片付けても消さない） */
+const CREATED = "created";
+
 const emptyRoom = (code: string): StoredRoom => ({ code, members: [], leftAt: [], lastActive: Date.now() });
 
 export class Room {
@@ -78,7 +81,15 @@ export class Room {
     const url = new URL(request.url);
     if (url.pathname.endsWith("/ws")) return this.connect(request, url);
     if (url.pathname.endsWith("/leave") && request.method === "POST") return this.leaveByToken(request);
+    if (url.pathname.endsWith("/create") && request.method === "POST") return this.create();
     return new Response("Not found", { status: 404 });
+  }
+
+  // ---- 部屋を作る（その部屋コードの部屋がもうあれば 409。作った部屋はずっと使える） ----
+  private async create(): Promise<Response> {
+    if (await this.ctx.storage.get(CREATED)) return new Response(null, { status: 409 });
+    await this.ctx.storage.put(CREATED, Date.now());
+    return new Response(null, { status: 201 });
   }
 
   // ---- 再接続用の合言葉で部屋を出る（別の部屋に入ったときに、前の部屋から抜ける） ----
@@ -100,7 +111,7 @@ export class Room {
       return new Response("Expected WebSocket", { status: 426 });
     }
     const [client, server] = Object.values(new WebSocketPair());
-    const code = url.pathname.match(/(\d{4})\/ws$/)?.[1] ?? "";
+    const code = url.pathname.match(/\/([^/]+)\/ws$/)?.[1] ?? "";
     // 片付けたあとの部屋や、まだない部屋でも、その部屋コードの部屋として使う
     const room = (await this.load()) ?? emptyRoom(code);
     const token = url.searchParams.get("token") ?? "";
@@ -113,6 +124,9 @@ export class Room {
       server.close(4000, reason);
       return new Response(null, { status: 101, webSocket: client });
     };
+
+    // 作られていない部屋コード（打ちまちがい・あてずっぽう）では入れない
+    if (!(await this.ctx.storage.get(CREATED))) return reject("noroom", "部屋が見つかりません。部屋コードを確かめてください");
 
     // 開いたままでも、しばらく ping が届いていない接続は閉じて、その時から戻ってこないものとして数える
     const lost = this.closeStale(room, now);
@@ -247,7 +261,10 @@ export class Room {
     const lost = this.closeStale(room, now);
     if (lost.length > 0 && !this.anyOnline()) room.lastActive = now;
     if (!this.anyOnline() && now - room.lastActive >= RELEASE_MS) {
+      // 部屋は片付けても、部屋コードはずっと使えるように残す
+      const created = await this.ctx.storage.get(CREATED);
       await this.ctx.storage.deleteAll();
+      if (created) await this.ctx.storage.put(CREATED, created);
       this.hub.reset();
       return;
     }

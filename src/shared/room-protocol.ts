@@ -17,8 +17,8 @@ export const MAX_MEMBERS = 4;
  */
 export type MemberId = number;
 
-/** full：満員。version：アプリの版が古い */
-export type JoinErrorReason = "full" | "version";
+/** full：満員。version：アプリの版が古い。noroom：作られていない部屋コード */
+export type JoinErrorReason = "full" | "version" | "noroom";
 
 /** サーバー → ブラウザ（WebSocket） */
 export type RoomToClient =
@@ -69,5 +69,5 @@ export function displayName(names: string[], member: MemberId): string {
   return cleanName(names[member]) || DEFAULT_NAMES[member % DEFAULT_NAMES.length];
 }
 
-/** 4桁の部屋コードか */
-export const isRoomCode = (s: string): boolean => /^\d{4}$/.test(s);
+/** 部屋コードの形か（src/shared/family.ts） */
+export { isRoomCode } from "./family";

@@ -30,14 +30,15 @@ test("一人で CPU と遊ぶ：CPU が先に指し、読み込み直しても�
 });
 
 test("古い版の画面は部屋に入れず、読み込み直すよう言われる", async ({ page }) => {
-  await enterRoom(page);
+  const code = await enterRoom(page);
   const msg = await page.evaluate(
-    () =>
+    (code) =>
       new Promise<string>((resolve) => {
-        const ws = new WebSocket(`ws://${location.host}/api/rooms/1234/ws?key=test&v=old`);
+        const ws = new WebSocket(`ws://${location.host}/api/rooms/${code}/ws?v=old`);
         ws.onmessage = (e) => resolve(String(e.data));
         setTimeout(() => resolve("{}"), 5000);
       }),
+    code,
   );
   expect(JSON.parse(msg)).toMatchObject({ type: "error", reason: "version" });
 });

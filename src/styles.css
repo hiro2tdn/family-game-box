@@ -113,7 +113,8 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 /* ---- トップ：名前と合言葉 ---- */
 .top-block { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 18px; margin-bottom: 16px; border-radius: 20px; background: var(--surface); border: 3px solid var(--ink); box-shadow: 0 5px 0 var(--ink); }
 .key-label { margin: 4px 0 -4px; font-weight: 700; font-size: 0.95rem; }
-.setup-note.key-hint { margin: -4px 0 2px; font-size: 0.8rem; }
+.top-join { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin-top: 6px; padding-top: 12px; border-top: 2px dashed rgba(38, 50, 79, 0.15); }
+.key-input { font-family: inherit; letter-spacing: 0.12em; text-transform: uppercase; }
 .setup-note.name-warn { margin: -4px 0 2px; font-size: 0.8rem; font-weight: 700; color: #d4463c; }
 
 /* ---- ゲーム選択 ----
@@ -123,6 +124,7 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 .lobby-members { flex: none; display: grid; gap: 6px; padding: 8px 10px 10px; border-radius: 16px; background: rgba(255, 255, 255, 0.7); }
 .lobby-who-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
 .lobby-who-head .lobby-label { min-width: 0; white-space: nowrap; }
+.lobby-who-head .lobby-room-code { margin-left: auto; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; color: var(--ink-dim); white-space: nowrap; }
 .lobby-who-head .invite-send { flex: none; min-height: 26px; min-width: 0; padding: 0 10px; font-size: 0.72rem; white-space: nowrap; }
 .lobby-section { display: grid; gap: 3px; }
 .lobby-me + .lobby-who { padding-top: 6px; border-top: 2px dashed rgba(38, 50, 79, 0.15); }

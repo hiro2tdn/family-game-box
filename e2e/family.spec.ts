@@ -1,74 +1,79 @@
 /**
- * 合言葉ごとの部屋（docs/spec/online.md の 2.9）：同じ合言葉を入れた人どうしが同じ部屋に入る。
- * テストごとに別の合言葉を使う（同じ合言葉だと、ほかのテストと同じ部屋になる）
+ * 部屋コードと招待リンク（docs/spec/online.md の 2.9）：トップで部屋を作ると、その部屋に入る。
+ * 招待リンクを開くか部屋コードを入れた人は、同じ部屋に入る。作られていない部屋コードでは入れない
  */
 import { expect, test, type Page } from "@playwright/test";
 import { collectErrors, expectFitsWidth } from "./helpers";
 
 const nextButton = (page: Page) => page.getByRole("button", { name: "次へ", exact: true });
+const codeInput = (page: Page) => page.getByLabel("部屋コード（招待された人）", { exact: true });
+const roomCodeOf = async (page: Page) => (await page.getByLabel("部屋コード", { exact: true }).textContent()) ?? "";
 
-/** トップで名前と合言葉を入れて、部屋（ゲーム選択）に入る */
-async function enterWithKey(page: Page, name: string, key: string) {
-  await page.goto("/");
-  await page.getByLabel("名前", { exact: true }).fill(name);
-  await page.getByLabel("合言葉", { exact: true }).fill(key);
-  await page.getByRole("button", { name: "部屋に入る", exact: true }).click();
-  await expect(nextButton(page)).toBeEnabled({ timeout: 30_000 });
-}
-
-const uniqueKey = (tag: string) => `${tag}${test.info().workerIndex}-${Date.now()}`;
-
-test("名前と合言葉を入れるとゲーム選択に入れて、次からは聞かれない", async ({ page }) => {
+test("部屋を作るとゲーム選択に入り、次からはすぐその部屋に入る", async ({ page }) => {
   const errors = collectErrors(page);
-  const key = uniqueKey("むぎお");
   await page.goto("/");
+  await expect(page.getByRole("heading", { name: "はじめに", exact: true })).toBeVisible();
+  await expectFitsWidth(page, "トップ");
+  if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT + "/top.png" });
 
-  // 合言葉を聞かれる。短すぎると入れない（入れる欄やボタンの大きさは変わらない）
-  const input = page.getByLabel("合言葉", { exact: true });
-  const enter = page.getByRole("button", { name: "部屋に入る", exact: true });
-  await expect(input).toBeVisible();
-  await expectFitsWidth(page, "合言葉");
-  if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT + "/key.png" });
-  const before = await enter.boundingBox();
-  await input.fill("ねこ");
-  await expect(enter).toBeDisabled();
-  expect(await enter.boundingBox()).toEqual(before);
+  // 部屋コードは形が合うまで入れない
+  const join = page.getByRole("button", { name: "部屋に入る", exact: true });
+  await codeInput(page).fill("ABC");
+  await expect(join).toBeDisabled();
 
-  // 入れれば、そのままゲーム選択に入る。入れた名前がゲーム選択の名前になる
+  // 名前を入れて部屋を作ると、そのままゲーム選択に入る。部屋コードが見えて、アドレスは招待リンクと同じ
   await page.getByLabel("名前", { exact: true }).fill("はなこ");
-  await input.fill(key);
-  await enter.click();
+  await page.getByRole("button", { name: "部屋を作る", exact: true }).click();
   await expect(nextButton(page)).toBeEnabled({ timeout: 30_000 });
-  await expect(page.getByText(/部屋にいる人/)).toBeVisible();
   await expect(page.getByLabel("名前", { exact: true })).toHaveValue("はなこ");
+  const code = await roomCodeOf(page);
+  expect(code).toMatch(/^[A-HJ-NP-Z2-9]{6}$/);
+  await expect(page).toHaveURL(new RegExp(`\\?room=${code}$`));
+  if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT + "/lobby.png" });
 
-  // 読み込み直しても、合言葉は聞かれない
-  await page.reload();
+  // サイトを開き直しても、同じ部屋に入る
+  await page.goto("/");
   await expect(nextButton(page)).toBeEnabled({ timeout: 30_000 });
+  expect(await roomCodeOf(page)).toBe(code);
 
-  // 部屋を出ると、名前と合言葉の画面に戻る（名前も合言葉も入れたまま）。そのまま押せば、また入れる
+  // 部屋を出るとトップに戻り、部屋コードの欄に今の部屋が入っている。そのまま押せば、また入れる
   await page.locator(".play-menu .menu-back").click();
   await page.locator(".play-menu").getByRole("button", { name: "はい", exact: true }).click();
   await expect(page.getByRole("heading", { name: "はじめに", exact: true })).toBeVisible();
-  await expect(page.getByLabel("名前", { exact: true })).toHaveValue("はなこ");
-  await expect(input).toHaveValue(key);
-  await expectFitsWidth(page, "トップ");
-  await enter.click();
+  await expect(codeInput(page)).toHaveValue(code);
+  await join.click();
   await expect(nextButton(page)).toBeEnabled({ timeout: 30_000 });
   expect(errors).toEqual([]);
 });
 
-test("同じ合言葉の人は同じ部屋、違う合言葉の人は別の部屋", async ({ browser }) => {
-  const key = uniqueKey("mugio");
+test("招待リンクや部屋コードで同じ部屋に入る。作られていない部屋コードでは入れない", async ({ browser }) => {
   const pages = await Promise.all([0, 1, 2].map(async () => (await browser.newContext()).newPage()));
   const [a, b, c] = pages;
-  await enterWithKey(a, "はなこ", key);
-  // 書き方が少し違っても（全角・大文字）同じ合言葉
-  await enterWithKey(b, "たろう", ` ${key.toUpperCase()} `);
-  await enterWithKey(c, "じろう", uniqueKey("べつ"));
+  await a.goto("/");
+  await a.getByRole("button", { name: "部屋を作る", exact: true }).click();
+  await expect(nextButton(a)).toBeEnabled({ timeout: 30_000 });
+  const code = await roomCodeOf(a);
 
-  await expect(a.getByText("部屋にいる人（2人）")).toBeVisible({ timeout: 30_000 });
-  await expect(b.getByText("部屋にいる人（2人）")).toBeVisible({ timeout: 30_000 });
-  await expect(c.getByText("部屋にいる人（1人）")).toBeVisible({ timeout: 30_000 });
+  // 招待リンクを開いた人は、すぐ同じ部屋に入る
+  await b.goto(`/?room=${code}`);
+  await expect(nextButton(b)).toBeEnabled({ timeout: 30_000 });
+
+  // 部屋コードを入れた人も（小文字・空白があってもよい）
+  await c.goto("/");
+  await codeInput(c).fill(` ${code.toLowerCase()} `);
+  await c.getByRole("button", { name: "部屋に入る", exact: true }).click();
+  await expect(nextButton(c)).toBeEnabled({ timeout: 30_000 });
+  for (const p of pages) await expect(p.getByText("部屋にいる人（3人）")).toBeVisible({ timeout: 30_000 });
   await Promise.all(pages.map((p) => p.context().close()));
+});
+
+test("作られていない部屋コードでは入れず、トップに戻れる", async ({ page }) => {
+  // 作られた部屋とたまたま同じにならないように、まぎらわしくない文字だけの決まったコードを使う（作られる確率は約10億分の1）
+  await page.goto("/?room=ZZZZ22");
+  await expect(page.getByText("部屋が見つかりません。部屋コードを確かめてください")).toBeVisible({ timeout: 30_000 });
+  await page.getByRole("button", { name: "トップに戻る" }).first().click();
+  await expect(page.getByRole("heading", { name: "はじめに", exact: true })).toBeVisible();
+  // 覚えないので、開き直してもトップのまま
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "はじめに", exact: true })).toBeVisible();
 });

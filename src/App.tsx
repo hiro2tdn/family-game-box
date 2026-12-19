@@ -1,21 +1,23 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { leaveBrowserBack } from "./platform/back";
 import { loadOrReload } from "./platform/lazy";
-import { apiFetch, familyKey, hasKey, keyLongEnough, rememberKey, roomFromUrl, roomUrl } from "./platform/family";
+import { apiFetch, createRoom, rememberedRoom, rememberRoom, roomFromUrl, roomUrl } from "./platform/family";
 import type { OnlineSave } from "./platform/online/OnlinePlay";
 import type { AnyGameModule } from "./platform/types";
-import { KEY_MAX, KEY_MIN, normalizeKey } from "./shared/family";
+import { CODE_LENGTH, normalizeCode } from "./shared/family";
 import { loadName, storeName } from "./platform/name";
 import { cleanName, isRoomCode, NAME_MAX, nameWarning } from "./shared/room-protocol";
 
 /**
- * 画面は「トップ」と「部屋（オンライン対戦）」の2つ。部屋は合言葉ごとに1つ（同じ合言葉の人どうしが同じ部屋。部屋コードは出さない）。
- * トップは名前と合言葉を入れるところ。入れると、すぐその合言葉の部屋（ゲーム選択）に入る。
- * 合言葉を一度入れたスマホは、サイトを開くとすぐ部屋に入る（src/platform/family.ts）。
- * 「部屋を出る」で出ると、名前と合言葉の画面に戻る（合言葉を変えれば別の部屋に入る）。読み込み直したら、同じ部屋に同じ人として戻る。
+ * 画面は「トップ」と「部屋（オンライン対戦）」の2つ。部屋はアプリが作り、6文字の部屋コードで分ける（docs/spec/online.md の 2.9）。
+ * トップは名前を入れて「部屋を作る」か、部屋コードを入れて「部屋に入る」ところ。
+ * 招待リンク（/?room=K7M2QX）を開くと、すぐその部屋（ゲーム選択）に入る。一度入った部屋はスマホが覚えて、
+ * サイトを開くとすぐその部屋に入る（src/platform/family.ts）。
+ * 「部屋を出る」で出ると、トップに戻る。読み込み直したら、同じ部屋に同じ人として戻る。
  */
 type Screen =
-  | { name: "top" }
+  /** last：前にいた部屋コード（部屋を出たあと、入れる欄に入れておく） */
+  | { name: "top"; last?: string }
   /** token が null なら、新しく参加する */
   | ({ name: "room" } & SavedRoom);
 
@@ -60,7 +62,7 @@ function leavePrevious(nextCode: string) {
   if (saved && saved.code !== nextCode) leaveSaved();
 }
 
-/** 保存してある部屋から抜けて、保存を消す（合言葉を変える前に呼ぶ。今の合言葉の部屋から抜ける） */
+/** 保存してある部屋から抜けて、保存を消す（別の部屋に入る前に呼ぶ） */
 function leaveSaved() {
   const saved = loadSaved();
   if (!saved) return;
@@ -78,6 +80,7 @@ function leaveSaved() {
 /** その部屋に入る（前にその部屋にいたなら、同じ人として戻る。別の部屋にいたなら、そこから抜ける） */
 function roomScreen(code: string): Screen {
   leavePrevious(code);
+  rememberRoom(code);
   const saved = loadSaved();
   if (saved && saved.code === code) return { name: "room", ...saved };
   return { name: "room", code, token: null, match: null };
@@ -95,15 +98,10 @@ function loadSaved(): SavedRoom | null {
   }
 }
 
-/** 合言葉を入れてあれば、すぐその部屋に入る */
+/** 招待リンクで開いたらその部屋に、前に入った部屋があればその部屋に、すぐ入る */
 function loadInitialScreen(): Screen {
-  return hasKey() ? roomScreen(roomFromUrl()) : { name: "top" };
-}
-
-/** 合言葉を覚える。前と違う合言葉なら別の部屋なので、前の部屋から抜けておく */
-function changeKey(key: string) {
-  if (normalizeKey(familyKey() ?? "") !== normalizeKey(key)) leaveSaved();
-  rememberKey(key.trim());
+  const code = roomFromUrl() ?? rememberedRoom();
+  return code ? roomScreen(code) : { name: "top" };
 }
 
 function save(saved: OnlineSave | null) {
@@ -122,14 +120,15 @@ export function App() {
   useEffect(preloadOnlinePlay, []);
   const goTop = () => {
     save(null);
+    rememberRoom(null);
     leaveBrowserBack();
-    setScreen({ name: "top" });
+    setScreen({ name: "top", last: roomCode ?? "" });
   };
   return (
     <div className={"app" + (screen.name === "room" ? " is-playing" : "")}>
       <main className="app-main">
         {screen.name === "top" && (
-          <TopScreen onEnter={() => setScreen(roomScreen(roomFromUrl()))} />
+          <TopScreen last={screen.last ?? ""} onEnter={(code) => setScreen(roomScreen(code))} />
         )}
         {screen.name === "room" && (
           <Suspense fallback={<p className="setup-note">読み込んでいます…</p>}>
@@ -149,40 +148,46 @@ export function App() {
   );
 }
 
-/** トップ：名前と合言葉を聞く（はじめて開いたとき・部屋を出たあと） */
-function TopScreen({ onEnter }: { onEnter: () => void }) {
+/** トップ：名前を聞いて、部屋を作るか、部屋コードで入る（はじめて開いたとき・部屋を出たあと） */
+function TopScreen({ last, onEnter }: { last: string; onEnter: (code: string) => void }) {
   return (
     <section className="top">
       <h1 className="wordmark">ファミリーゲームボックス</h1>
       <p className="top-lead">小さなゲームの詰め合わせ。それぞれのスマホから、オンラインで一緒に遊べます。</p>
-      <KeyForm onOk={onEnter} />
+      <RoomForm last={last} onOk={onEnter} />
     </section>
   );
 }
 
 /**
- * 名前と合言葉を入れて入る（このスマホが覚えて、そのままその合言葉の部屋のゲーム選択へ）。
- * 合言葉は前に入れたものを最初から入れておく。名前は入れなくてもよい（あとからゲーム選択でも変えられる）
+ * 名前を入れて、新しい部屋を作るか、部屋コードを入れて入る（このスマホが部屋を覚えて、そのままゲーム選択へ）。
+ * 名前は入れなくてもよい（あとからゲーム選択でも変えられる）。部屋を作ったら、ゲーム選択の「送る」で招待リンクを送る
  */
-function KeyForm({ onOk }: { onOk: () => void }) {
+function RoomForm({ last, onOk }: { last: string; onOk: (code: string) => void }) {
   const [name, setName] = useState(loadName);
-  const [key, setKey] = useState(() => familyKey() ?? "");
+  const [code, setCode] = useState(last);
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
   // 使えない言葉の入った名前は、注意を出して、直すまで入れない（消さずに残して、どこがだめかわかるように）
   const warn = nameWarning(name);
-  const ok = keyLongEnough(key) && !warn;
+  const roomCode = normalizeCode(code);
+  async function create() {
+    if (warn || busy) return;
+    setBusy(true);
+    setFailed(false);
+    const made = await createRoom();
+    setBusy(false);
+    if (!made) {
+      setFailed(true);
+      return;
+    }
+    storeName(name);
+    onOk(made);
+  }
   return (
-    <form
-      className="top-block"
-      onSubmit={(e) => {
-        e.preventDefault();
-        if (!ok) return;
-        storeName(name);
-        changeKey(key);
-        onOk();
-      }}
-    >
+    <div className="top-block">
       <h2 className="setup-heading">はじめに</h2>
-      <p className="setup-note">名前と合言葉を入れてください。同じ合言葉の人どうしで遊べます。一度入れると、このスマホが覚えます。</p>
+      <p className="setup-note">部屋を作って、招待リンクを家族に送ってください。招待された人は、リンクを開くか部屋コードを入れて入ります。</p>
       <label className="key-label" htmlFor="top-name">
         名前
       </label>
@@ -196,7 +201,7 @@ function KeyForm({ onOk }: { onOk: () => void }) {
         onChange={(e) => setName(e.target.value)}
         onBlur={() => setName(warn ? name : cleanName(name))}
         autoComplete="nickname"
-        enterKeyHint="next"
+        enterKeyHint="done"
         aria-invalid={warn ? true : undefined}
       />
       {warn && (
@@ -204,25 +209,43 @@ function KeyForm({ onOk }: { onOk: () => void }) {
           {warn}
         </p>
       )}
-      <label className="key-label" htmlFor="top-key">
-        合言葉
-      </label>
-      <input
-        id="top-key"
-        className="name-input key-input"
-        type="text"
-        value={key}
-        maxLength={KEY_MAX}
-        onChange={(e) => setKey(e.target.value)}
-        autoComplete="off"
-        autoCapitalize="off"
-        spellCheck={false}
-        enterKeyHint="go"
-      />
-      <p className="setup-note key-hint">{KEY_MIN}文字以上。ほかの人に当てられにくい言葉に</p>
-      <button className="btn btn-primary btn-wide" type="submit" disabled={!ok}>
-        部屋に入る
+      <button className="btn btn-primary btn-wide" type="button" disabled={!!warn || busy} onClick={() => void create()}>
+        部屋を作る
       </button>
-    </form>
+      {failed && (
+        <p className="setup-note name-warn" role="alert">
+          部屋を作れませんでした。少し待ってから、もう一度押してください
+        </p>
+      )}
+      <form
+        className="top-join"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (!roomCode || warn) return;
+          storeName(name);
+          onOk(roomCode);
+        }}
+      >
+        <label className="key-label" htmlFor="top-code">
+          部屋コード（招待された人）
+        </label>
+        <input
+          id="top-code"
+          className="name-input key-input"
+          type="text"
+          value={code}
+          maxLength={CODE_LENGTH * 2}
+          placeholder="例：K7M2QX"
+          onChange={(e) => setCode(e.target.value)}
+          autoComplete="off"
+          autoCapitalize="characters"
+          spellCheck={false}
+          enterKeyHint="go"
+        />
+        <button className="btn btn-wide" type="submit" disabled={!roomCode || !!warn}>
+          部屋に入る
+        </button>
+      </form>
+    </div>
   );
 }

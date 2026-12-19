@@ -12,6 +12,8 @@ import type { ReadyState } from "./sync";
 import { cleanMembers, cpuChoices, fitsPlayers, lobbyKey, playersNote, playersRange, seatCountFor, type HostSeatChoice, type Lobby } from "./sync";
 
 export function LobbyScreen(p: {
+  /** 部屋コード */
+  code: string;
   lobby: Lobby;
   /** ゲーム選択を変えた（みんなに知らせる） */
   onChange: (l: Lobby) => void;
@@ -94,6 +96,7 @@ export function LobbyScreen(p: {
   // 上の枠（ゲームの一覧だけ）：自分の名前と色、その下に「部屋にいる人」
   const members = (
     <MembersBox
+      code={p.code}
       online={online}
       me={me}
       myName={p.myName}
