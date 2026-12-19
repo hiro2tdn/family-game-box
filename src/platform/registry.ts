@@ -58,7 +58,7 @@ import { wordsearch } from "../games/wordsearch";
 import { hangman } from "../games/hangman";
 import { fukuwarai } from "../games/fukuwarai";
 import { tower } from "../games/tower";
-import { poker } from "../games/poker";
+import { hata } from "../games/hata";
 import { tsunahiki } from "../games/tsunahiki";
 import { kingyo } from "../games/kingyo";
 import { balance } from "../games/balance";
@@ -66,7 +66,7 @@ import { babanuki } from "../games/babanuki";
 import { stock } from "../games/stock";
 import { silent } from "../games/silent";
 import { quickshed } from "../games/quickshed";
-import { blackjack } from "../games/blackjack";
+import { buta } from "../games/buta";
 import { chain } from "../games/chain";
 import { gomoku } from "../games/gomoku";
 import { pageone } from "../games/pageone";
@@ -86,8 +86,8 @@ import { wolf } from "../games/wolf";
 import { ultimate } from "../games/ultimate";
 import { gunjin } from "../games/gunjin";
 import { fakeartist } from "../games/fakeartist";
-import { chinchiro } from "../games/chinchiro";
-import { usodice } from "../games/usodice";
+import { guriko } from "../games/guriko";
+import { bou } from "../games/bou";
 import { dicegrid } from "../games/dicegrid";
 import { cakecut } from "../games/cakecut";
 import { thief } from "../games/thief";
@@ -96,7 +96,7 @@ import { juice } from "../games/juice";
 import { goodbad } from "../games/goodbad";
 import { blocks } from "../games/blocks";
 import { backgammon } from "../games/backgammon";
-import { koikoi } from "../games/koikoi";
+import { tafl } from "../games/tafl";
 import { onecard } from "../games/onecard";
 import { forE2e } from "./rules";
 import { CATEGORIES, type AnyGameModule, type GameCategory } from "./types";
@@ -105,10 +105,10 @@ import { CATEGORIES, type AnyGameModule, type GameCategory } from "./types";
 const ALL: AnyGameModule[] = [
   // 定番（日本でよく知られた昔からある遊びを、ふつうの名前とルールのまま。ゲーム選択の一番左。最初に開くのもここ）
   reversi, chess, checkers, hasami, gomoku, gunjin,
-  boxes, connect, yacht, poker, climb, cheat, sevens, rummy, tricks, gofish, babanuki, pageone, blackjack, chinchiro, quickshed, hitblow, hoi, yubisuma, daruma, fukuwarai,
+  boxes, connect, yacht, climb, cheat, sevens, rummy, tricks, gofish, babanuki, pageone, buta, quickshed, hitblow, hoi, guriko, hata, yubisuma, daruma, fukuwarai,
   // 世界の遊び（海外で昔から遊ばれている遊びを、ふつうの名前とルールのまま）
-  mill, jungle, hex, wolf, nim, mancala,
-  usodice, sumcapture, cardgolf, dominoes, ludo,
+  mill, jungle, hex, wolf, nim, mancala, tafl,
+  sumcapture, cardgolf, dominoes, ludo,
   // 2人で対戦するゲーム
   inuneko, kabuse, ultimate, whoisit,
   // 2〜4人で遊ぶゲーム（種類ごとに分けて出る）
@@ -125,7 +125,7 @@ const ALL: AnyGameModule[] = [
   fakeartist, wordwolf,
   dicegrid, cakecut, thief, shiritori,
   // スマホならではの操作（傾ける・何本もの指）
-  juice, goodbad, blocks, backgammon, koikoi, onecard,
+  juice, goodbad, blocks, backgammon, onecard, bou,
 ];
 
 export const GAMES: AnyGameModule[] = import.meta.env.MODE === "e2e" ? ALL.map((g) => forE2e(g)) : ALL;

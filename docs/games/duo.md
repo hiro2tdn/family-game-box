@@ -1,6 +1,6 @@
 # 2-player games spec
 
-Spec for 2-player games. Dog & Cat Shogi, Stack-Over Tic-Tac-Toe, Ultimate Tic-Tac-Toe and Who Is It? are in the category "2-player"; the traditional ones are in "Classic" (定番: Hasami Shogi, Checkers, Chess, Gomoku, Gunjin Shogi and Reversi) or "World Games" (世界の遊び: Nine Men's Morris, Dou Shou Qi, Hex, Wolf and Sheep, Nim and Kalah). Rules of the ones with their own spec (rules: [inuneko.md](inuneko.md), [reversi.md](reversi.md)). Rooms, connection and screen flow: [../spec.md](../spec.md); shared tools for building games: [../spec/module.md](../spec/module.md) 2.1.1. All rules are checked automatically by `tests/games.test.ts` (two CPUs play each to the end).
+Spec for 2-player games. Dog & Cat Shogi, Stack-Over Tic-Tac-Toe, Ultimate Tic-Tac-Toe and Who Is It? are in the category "2-player"; the traditional ones are in "Classic" (定番: Hasami Shogi, Checkers, Chess, Gomoku, Gunjin Shogi and Reversi) or "World Games" (世界の遊び: Nine Men's Morris, Dou Shou Qi, Hex, Wolf and Sheep, Nim, Kalah and Brandubh). Rules of the ones with their own spec (rules: [inuneko.md](inuneko.md), [reversi.md](reversi.md)). Rooms, connection and screen flow: [../spec.md](../spec.md); shared tools for building games: [../spec/module.md](../spec/module.md) 2.1.1. All rules are checked automatically by `tests/games.test.ts` (two CPUs play each to the end).
 
 - Shared settings: `duoRules()` in `src/platform/kit/duo.ts`: 1–2 people in the room, 2 seats (alone, you play against the CPU; its strength is chosen in game select: weak / normal / strong). Names are used as seat names; which seat you get (who moves first) is randomized at the start
 - Seat colors are the colors chosen by each seat's person ([../spec/flow.md](../spec/flow.md) 2.4). Pieces and stones use seat colors
@@ -171,14 +171,12 @@ Spec for 2-player games. Dog & Cat Shogi, Stack-Over Tic-Tac-Toe, Ultimate Tic-T
 - Action `{ type: "move", from, die }` (`from = 24` is the bar). Data: `points` (+ seat 0, − seat 1), `bar`, `off`, `dice`, `turnNo`
 - CPU: tries every move sequence for the roll and scores the result by pip count, opponent checkers on the bar, made points and exposed single checkers; more random when weaker
 
-<a id="koikoi"></a>
-## Koi-Koi (`koikoi`, 花札こいこい, "Classic")
+<a id="tafl"></a>
+## Brandubh (`tafl`)
 
-- Hanafuda, 48 cards (12 months × 4: lights, animals "タネ", ribbons, plain "カス"). Each round deals 8 to each hand and 8 face up to the field; the rest is the draw pile. The dealer starts and the dealer alternates each round. 4 rounds; the higher total wins
-- On your turn play a hand card: if a field card has the same month, take both (if two match, you choose which; if three match, take all four); otherwise it stays on the field. Then the top draw card is turned and handled the same way (with two matches the more valuable card is taken)
-- Combinations (役): 五光 10, 四光 8, 雨四光 7, 三光 5 (without the rain man), 花見で一杯 5, 月見で一杯 5, 猪鹿蝶 5, 赤短 5, 青短 5, タネ 5 cards 1 / 短冊 5 cards 1 / カス 10 cards 1 (+1 per extra card)
-- When your points rise (a new or bigger combination), choose "あがり" (stop: score your points, the round ends) or "こいこい" (go on; you are asked again only when your points rise further). Stopping after the opponent called koi-koi doubles the points. If both hands run out with no stop, the round scores 0. Calling koi-koi with an empty hand counts as stopping
-- Between rounds both players press "次へ" (shared `ready`, like `onecard`)
-- Cards are original SVG (`art.tsx`): month number top left, a simple plant for each month, and a mark for the kind (a "光" disc, a ribbon in red/red with writing/blue, a tag plate "タネ" or 盃・猪・鹿・蝶)
-- Screen: the opponent's taken cards as counts and current combinations, the last move (played and turned card as small cards), the field (fixed 2-row area, scrolls if it ever overflows), your taken cards, your hand (8 fixed slots). Picking a hand card highlights its matches on the field; with two matches tap the one to take, otherwise "出す". Two fixed button slots ("出す" / "あがり"・"こいこい" / "次へ")
-- CPU: picks the play that raises its points most, then the most valuable capture; deciding, it calls koi-koi only with few points, several cards left and a weak opponent (the weak CPU often plays a random card and decides at random)
+- World Games (世界の遊び), 2 players with CPU. 7×7 board. Seat 0 attacks (8 pieces, moves first); seat 1 defends (the king on the central throne and 4 pieces around it)
+- Every piece moves like a rook (no jumping). Only the king may stop on the throne or the corners; others may pass through the empty throne
+- Capture a piece by sandwiching it between two of yours along a row or column; corners and the empty throne count as one side of the sandwich, and the occupied throne for capturing attackers. Moving between two enemies is safe. The king takes part in captures
+- The king is captured when surrounded on 4 sides on or next to the throne (the empty throne counts), elsewhere when sandwiched by two attackers (or an attacker and a corner)
+- The king on a corner wins for the defender; capturing the king wins for the attacker; a player with no move loses; 150 moves without a result is a draw
+- CPU: `levelSearch` (depth 1/2/3), scoring material, open lines from the king to corners (now and after one king move), attackers next to the king and the king's distance to a corner

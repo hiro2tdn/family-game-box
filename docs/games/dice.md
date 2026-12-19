@@ -1,6 +1,6 @@
 # Dice/luck games spec
 
-Spec for the 2–4 player "dice/luck" category (Yacht has its own spec; Yacht and Chinchirorin are in the "Classic" category, Liar's Dice and Ludo in "World Games"). Rooms, connection and screen flow: [../spec.md](../spec.md); shared tools for building games: [../spec/module.md](../spec/module.md) 2.1.1. All rules are checked automatically by `tests/games.test.ts`.
+Spec for the 2–4 player "dice/luck" category (Yacht has its own spec; Yacht is in the "Classic" category, Ludo in "World Games"). Rooms, connection and screen flow: [../spec.md](../spec.md); shared tools for building games: [../spec/module.md](../spec/module.md) 2.1.1. All rules are checked automatically by `tests/games.test.ts`.
 
 All are turn-based. Played only by the people in the room, 2–4 (no CPU). A game's "Auto-player (tests only)" line describes the `cpuAction` used only by the automated tests. Turn order is randomized at the start.
 Die values are decided by the seed and the roll index (the same on every screen).
@@ -22,27 +22,6 @@ Die values are decided by the seed and the roll index (the same on every screen)
 - Score is the increase in "money + share value". 8 rounds; most points wins
 - Auto-player (tests only): buys cheap shares, sells at 9 or more (and in the last round)
 
-<a id="chinchiro"></a>
-## Chinchirorin (`chinchiro`)
-
-- チンチロリン with points. Each round one player is the dealer (rotating by seat); the game ends after everyone has been dealer twice. Everyone starts with 20 points
-- Roll 3 dice, up to 3 times until a hand appears. Hands from strong to weak: ピンゾロ (1-1-1) > ゾロ目 (triples, 6 highest) > シゴロ (4-5-6) > 目 (a pair; the odd die is the value, 6 highest) > 目なし (no hand after 3 rolls) > ヒフミ (1-2-3)
-- The dealer rolls first. シゴロ or better: the dealer wins against everyone at once. ヒフミ or 目なし: the dealer loses to everyone at once. Otherwise each other player rolls in turn and is compared with the dealer
-- The winner gets points by their hand: 目 1, シゴロ 2, ゾロ目 3, ピンゾロ 5 (×2 when the loser has ヒフミ); the loser pays the same. Equal strength: no change
-- Screen: three dice in a bowl, "Roll" button. Chips show dealer/player and this round's hands; after a round the point changes are shown
-- Auto-player (tests only): just rolls
-
-<a id="usodice"></a>
-## Liar's Dice (`usodice`)
-
-- Everyone has 5 dice. Each round everyone's dice are rolled (seeded); only your own dice are shown on your screen
-- In turn, bid "there are at least N of face F among all dice". 1s are wild: they count as any face (a bid on 1s counts only 1s). Among faces 2–6 each bid must be higher: more dice, or the same count with a higher face. Bids on 1s count double: switching to 1s needs at least half the previous count (rounded up), switching back from 1s needs at least twice the count plus one. The first bid of a round can't be on 1s
-- Instead of bidding, call "Liar!" on the previous bid. All dice are shown and counted: if there are at least N, the caller loses a die; otherwise the bidder loses a die. The loser starts the next round
-- A player with no dice is out. The last player with dice wins. Details list the order players went out
-- The first round starts from the last seat (with 2 players, bidding first was an advantage)
-- Screen: the last reveal (everyone's dice small, the bid face and 1s highlighted), the current bid, your dice, face buttons 1–6, count −/+, "Bid" and "Liar!"
-- Auto-player (tests only): expects "own dice of that face (and 1s) + other dice ÷ 3" (÷ 6 for 1s). Calls "Liar!" when the bid is well above that; otherwise bids its most likely face at the lowest legal count (sometimes one more)
-
 <a id="dicegrid"></a>
 ## Dice Territory (`dicegrid`)
 
@@ -61,3 +40,12 @@ Die values are decided by the seed and the roll index (the same on every screen)
 - Landing on an opponent's piece sends it back home, except on start cells and ★ cells (safe)
 - First to bring both pieces to the goal wins; the rest are ranked by progress
 - Auto-player (tests only): capture > reach the goal > bring a piece out > move the rear piece
+
+<a id="bou"></a>
+## Sand Stick (`bou`)
+
+- Turn-based, 2–4 players. A hill of 30 sand with a stick in it. On your turn take 1, 2 or 3 scoops; each scoop is a point for this hill
+- Each hill has a hidden fall point (seeded, 4–14). When the sand left drops below it, the stick falls: whoever made it fall loses the scoops they took on this hill; the others keep theirs and the next hill starts
+- The stick leans more as the sand nears the fall point (4 steps, shown as a picture and words; the fall point itself is hidden by `view`)
+- As many hills as players; the first to take turns changes every hill. Most points wins
+- Auto-player (tests only): takes 3 when the stick is straight, 2 when it leans a little, otherwise 1

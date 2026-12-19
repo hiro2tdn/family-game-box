@@ -13,7 +13,7 @@ import { rules as backgammon } from "../games/backgammon/rules";
 import { rules as balance } from "../games/balance/rules";
 import { rules as battleship } from "../games/battleship/rules";
 import { rules as bingo } from "../games/bingo/rules";
-import { rules as blackjack } from "../games/blackjack/rules";
+import { rules as buta } from "../games/buta/rules";
 import { rules as blocks } from "../games/blocks/rules";
 import { rules as boxes } from "../games/boxes/rules";
 import { rules as cakecut } from "../games/cakecut/rules";
@@ -24,7 +24,7 @@ import { rules as chain } from "../games/chain/rules";
 import { rules as cheat } from "../games/cheat/rules";
 import { rules as checkers } from "../games/checkers/rules";
 import { rules as chess } from "../games/chess/rules";
-import { rules as chinchiro } from "../games/chinchiro/rules";
+import { rules as guriko } from "../games/guriko/rules";
 import { rules as climb } from "../games/climb/rules";
 import { rules as connect } from "../games/connect/rules";
 import { rules as curling } from "../games/curling/rules";
@@ -54,7 +54,7 @@ import { rules as jungle } from "../games/jungle/rules";
 import { rules as kabuse } from "../games/kabuse/rules";
 import { rules as karuta } from "../games/karuta/rules";
 import { rules as kingyo } from "../games/kingyo/rules";
-import { rules as koikoi } from "../games/koikoi/rules";
+import { rules as tafl } from "../games/tafl/rules";
 import { rules as ludo } from "../games/ludo/rules";
 import { rules as mancala } from "../games/mancala/rules";
 import { rules as mill } from "../games/mill/rules";
@@ -67,7 +67,7 @@ import { rules as pageone } from "../games/pageone/rules";
 import { rules as paint } from "../games/paint/rules";
 import { rules as pairs } from "../games/pairs/rules";
 import { rules as pig } from "../games/pig/rules";
-import { rules as poker } from "../games/poker/rules";
+import { rules as hata } from "../games/hata/rules";
 import { rules as quarto } from "../games/quarto/rules";
 import { rules as quickshed } from "../games/quickshed/rules";
 import { rules as rensa } from "../games/rensa/rules";
@@ -95,7 +95,7 @@ import { rules as tricks } from "../games/tricks/rules";
 import { rules as trust } from "../games/trust/rules";
 import { rules as tsunahiki } from "../games/tsunahiki/rules";
 import { rules as ultimate } from "../games/ultimate/rules";
-import { rules as usodice } from "../games/usodice/rules";
+import { rules as bou } from "../games/bou/rules";
 import { rules as vector } from "../games/vector/rules";
 import { rules as walls } from "../games/walls/rules";
 import { rules as whoisit } from "../games/whoisit/rules";
@@ -113,13 +113,13 @@ export const DEFAULT_GAME_ID = "reversi";
 
 /** 全部のゲームのルール（並びは関係ない） */
 export const RULES: AnyGameRules[] = [
-  amida, anagram, artillery, auction, babanuki, backgammon, balance, battleship, bingo, blackjack, blocks, boxes,
-  cakecut, calc, cardgolf, cave, chain, cheat, checkers, chess, chinchiro, climb, connect, curling, daruma, dicegrid,
+  amida, anagram, artillery, auction, babanuki, backgammon, balance, battleship, bingo, buta, blocks, boxes,
+  cakecut, calc, cardgolf, cave, chain, cheat, checkers, chess, guriko, climb, connect, curling, daruma, dicegrid,
   dominoes, drawquiz, fakeartist, fukuwarai, garden, gems, gofish, gomoku, goodbad, gunjin, halma, hangman, hasami,
-  hex, hitblow, hoi, ice, inuneko, isutori, juice, jungle, kabuse, karuta, kingyo, koikoi, ludo, mancala, mill, mines,
-  mole, neighbors, nim, onecard, pageone, paint, pairs, pig, poker, quarto, quickshed, rensa, reversi, rowcards,
+  hex, hitblow, hoi, ice, inuneko, isutori, juice, jungle, kabuse, karuta, kingyo, tafl, ludo, mancala, mill, mines,
+  mole, neighbors, nim, onecard, pageone, paint, pairs, pig, hata, quarto, quickshed, rensa, reversi, rowcards,
   rpscards, rummy, sevens, shiritori, silent, simon, snake, stacks, stock, stopwatch, stroop, sumcapture, surround,
-  sushi, takenoko, tataite, thief, tower, tricks, trust, tsunahiki, ultimate, usodice, vector, walls, whoisit, wolf,
+  sushi, takenoko, tataite, thief, tower, tricks, trust, tsunahiki, ultimate, bou, vector, walls, whoisit, wolf,
   wordsearch, wordwolf, yacht, yubisuma,
 ];
 

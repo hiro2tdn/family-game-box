@@ -114,3 +114,10 @@ ranked by the total over a fixed number of rounds. Played only by the people in 
 - Over the rim the juice bulges up in a dome instead of spilling: a flat top with rounded shoulders that reach slightly past the rim on both sides (up to 1.4 px per mL over). How far it holds is hidden (seeded, 204–215 mL, the same for everyone); near the limit the dome trembles. Going over spills, and that player loses
 - Only the final amount is part of the history (`{ type: "done", amount }`). Whoever poured the most without spilling wins; spilled cups rank last ("あふれた")
 - Screen: the others' cups small at the top (the same picture, live while they pour via `useGhosts`: level, flow, pitcher tilt, spilled; their amount once everyone is done), your own cup and pitcher big in the middle. Each person's juice is their seat color, and the pitcher carries a matching drink mark (orange: orange juice, blue: soda, pink: strawberry milk, green: melon soda, purple: grape, teal: mint soda, red: apple, brown: cocoa), found by reading which `--color<n>` the seat uses. Tilt input: `useTilt` (`src/platform/sensor.ts`); without a sensor, dragging on your cup toward the cup's side counts as tilting. iPhone asks permission when "Ready" is pressed (`prepare: askSensor`)
+
+<a id="hata"></a>
+## Flag Up, Flag Down (`hata`)
+
+- Classic (定番). Slap race (race kit), 2–4 players, 14 calls, 2.6 seconds each. A call appears: "赤上げて", "白下げて", a "don't" call ("赤上げないで") or a trick call ("白下げないで、赤上げて"; only the second part counts)
+- Four buttons with flag pictures: red up, white up, red down, white down. The first correct press gets 1 point; a wrong press loses 1. For a "don't" call alone the right answer is not pressing
+- Auto-player (tests only): right 80% of the time

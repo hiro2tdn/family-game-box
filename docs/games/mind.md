@@ -85,3 +85,12 @@ Played only by the people in the room, 2–4 (no CPU). A game's "Auto-player (te
 - The second trap of the same kind ends the expedition: everyone still inside loses what they carry, and one card of that trap leaves the deck for the rest of the game. If the deck runs out, everyone inside banks what they carry
 - Most banked gems after 5 expeditions wins. Screen: the path (last 16 cards), gems left on the path, each seat's note ("inside, carrying n" or "back"); when an expedition ends its path and reason are shown for 2.8 s
 - Auto-player (tests only): goes back more often the more traps are out and the more it carries
+
+<a id="guriko"></a>
+## Glico Stairs (`guriko`)
+
+- Classic (定番). Pick-at-once (`roundsRules`), 2–4 players. Everyone picks rock, scissors or paper at once
+- If exactly two kinds were played, the winners climb: rock 3 steps (グ・リ・コ), scissors and paper 6 (チ・ヨ・コ・レ・イ・ト / パ・イ・ナ・ツ・プ・ル). Otherwise it's a draw and nobody moves
+- First to step 30 wins (steps past the top don't count, so two can arrive together); after 40 rounds the highest step wins
+- Screen: a staircase picture with each seat's piece; the buttons show the steps for each hand
+- Auto-player (tests only): almost random, slightly more scissors and paper

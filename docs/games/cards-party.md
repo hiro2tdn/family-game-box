@@ -1,6 +1,6 @@
 # Card games spec
 
-Spec for the 2–4 player "cards" category; Go Fish, Old Maid, Page One, Blackjack, Sevens, Daifugo, Doubt, Hearts and Seven Bridge are in the "Classic" category and Card Golf and Scopa in "World Games" (Card Shedding: [cards.md](cards.md)). Rooms, connection and screen flow: [../spec.md](../spec.md); shared tools for building games: [../spec/module.md](../spec/module.md) 2.1.1. All rules are checked automatically by `tests/games.test.ts`.
+Spec for the 2–4 player "cards" category; Go Fish, Old Maid, Page One, Pig's Tail, Sevens, Daifugo, Doubt, Hearts and Seven Bridge are in the "Classic" category and Card Golf and Scopa in "World Games" (Card Shedding: [cards.md](cards.md)). Rooms, connection and screen flow: [../spec.md](../spec.md); shared tools for building games: [../spec/module.md](../spec/module.md) 2.1.1. All rules are checked automatically by `tests/games.test.ts`.
 
 - Played only by the people in the room, 2–4 (no CPU). A game's "Auto-player (tests only)" line describes the `cpuAction` used only by the automated tests. Turn order is randomized at the start
 - Doubt, Daifugo and Hearts are for 3–4 people since with 2 there's no interplay (`partyRules(3)`; pick-at-once games `minSeats: 3`)
@@ -103,16 +103,6 @@ Spec for the 2–4 player "cards" category; Go Fish, Old Maid, Page One, Blackja
 - First to empty their hand wins at once; the others are ranked by fewest cards
 - Auto-player (tests only): leads low, follows high half the time, says "Page One!" 90 % of the time
 
-<a id="blackjack"></a>
-## Blackjack (`blackjack`)
-
-- Everyone plays at once against the dealer (the computer). 5 hands; a fresh 52-card deck each hand (seeded), shared by everyone
-- Two cards each; the dealer shows one of two. 11–13 count 10, 1 counts 11 unless that busts. "Hit" draws, "Stand" stops; reaching 21 or busting stops automatically
-- When everyone has stopped, the dealer draws to 17 or more (not if everyone busted). Win +2, blackjack (21 with the first two) +3, push 0, lose −2. Dealer blackjack beats everything but a player blackjack
-- After each hand everyone presses "Next" (results stay on screen until then). Highest total after 5 hands wins
-- Screen: dealer's cards on the table, your cards below, chips show each player's total and state. Cards are small and overlap, so rows keep their size
-- Auto-player (tests only): hits below 17 (below 12 when the dealer shows 2–6)
-
 <a id="rummy"></a>
 ## Seven Bridge (`rummy`, セブンブリッジ, "Classic")
 
@@ -153,18 +143,6 @@ Spec for the 2–4 player "cards" category; Go Fish, Old Maid, Page One, Blackja
 - Screen: everyone's plate this dish (fixed slots), your own hand on a wooden tray; the buttons are the kinds in your hand. Pictures are original SVG (`src/games/sushi/art.tsx`)
 - Auto-player (tests only): favors high points and completing sets
 
-<a id="poker"></a>
-## Poker (`poker`, ポーカー, "Classic")
-
-- Five-card draw with chips, 2–4 players. Everyone starts with 20 chips; 6 hands. Each hand: ante 1, deal 5 (seeded), first betting round, everyone exchanges 0–5 cards at once, second betting round, showdown
-- Betting goes round the table (the first bettor moves one seat each hand): check, bet 2, call, raise +2 (at most 2 raises per round) or fold. A round ends when everyone still in has acted since the last bet/raise and put in the same amount
-- No side pots: bets in a hand never go above what the shortest stack still in the hand can pay
-- Showdown: the best hand among those still in takes the pot (ties split, the odd chip to the first winner); if everyone else folds, the last one takes it without showing. Everyone presses "次へ" to deal the next hand. Players without chips sit out
-- Hands (low to high): high card, one pair, two pair, three of a kind, straight (A-2-3-4-5 counts), flush, full house, four of a kind, straight flush. 1 (A) is the highest rank
-- Ends after 6 hands or when only one player has chips; most chips wins
-- Screen: the pot and the other players' 5 cards (face down until the showdown, then their hand name), your hand with its name, and the buttons for the current step
-- Auto-player (tests only): bets and raises by hand strength (with some noise), keeps pairs and better when exchanging
-
 <a id="quickshed"></a>
 ## Quick Shed (`quickshed`, 早出し)
 
@@ -191,3 +169,13 @@ Spec for the 2–4 player "cards" category; Go Fish, Old Maid, Page One, Blackja
 - If every other player is protected the card is played without effect. The round ends when one player is left, or when the deck is empty (highest card wins; a tie goes to the higher discard total, still tied both win). The winner starts the next round; everyone presses "次へ" between rounds
 - First to 3 round wins (4 players: 2) wins the game
 - Auto-player (tests only): plays the lower card more often, never the 8 by choice, guesses among cards not yet seen
+
+<a id="buta"></a>
+## Pig's Tail (`buta`)
+
+- Classic (定番). Turn-based, 2–4 players. 40 cards (4 suits × 1–10, seeded) lie face down in a ring; a face-up pile in the middle starts empty
+- On your turn flip any card of the ring onto the pile, or instead play one card from your hand (if you have any). If it has the same suit or the same number as the pile's top card, you take the whole pile (with the card you played) into your hand
+- The game ends when the ring is empty (or after 300 cards, so playing from hands can't go on forever). Fewest cards in hand wins
+- Hidden: the ring's cards and the other players' hands (their counts stay)
+- Screen: the ring of 40 small card backs around the pile (top card and count); your hand below in a fixed-height area that scrolls. Scores show each hand's size
+- Auto-player (tests only): plays a hand card that doesn't match the top card if it has one, otherwise flips a random ring card
