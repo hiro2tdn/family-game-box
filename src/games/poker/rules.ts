@@ -3,7 +3,7 @@ import { labelOf, partyBase, partyRules, PARTY_HOWTO, type PartyBase } from "../
 import { mixSeed, seededRandom } from "../../platform/random";
 import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
-import { hideSeed } from "../../platform/kit/hide";
+import { HIDDEN, hideAll, hideSeed } from "../../platform/kit/hide";
 
 /**
  * ポーカー（2〜4人・定番）：5枚の手札で役を作る。チップを賭けて、強い役（またははったり）で場のチップを取る。
@@ -268,7 +268,12 @@ export const rules = defineRules<PokerState, PokerAction, Record<string, never>>
   },
   getTurn: (s) => (s.over || s.phase === "swap" || s.phase === "show" ? -1 : s.turn),
   getActors: actorsOf,
-  view: hideSeed,
+  // 山札と、ほかの人の手札は隠す。見せ合いでは、降りていない人の手札を見せる
+  view: (s, seat) => ({
+    ...hideSeed(s),
+    deck: hideAll(s.deck, HIDDEN),
+    hands: s.hands.map((h, p) => (p === seat || (s.phase === "show" && s.inHand[p] && !s.folded[p]) ? h : hideAll(h, HIDDEN))),
+  }),
   getResult: (s) => (s.over ? rankResult(s.chips, (i) => labelOf(s.names, i), "枚", "残ったチップ") : null),
   // CPU（テスト用）：役の強さで賭け方を決める。交換はそろっていないカードを替える
   cpuAction: (s, p, seed) => {

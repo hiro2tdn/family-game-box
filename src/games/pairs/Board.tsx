@@ -14,14 +14,14 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
   const { myTurn, frame } = turnFrame({ myPlayer, disabled, playerLabels, onResign }, getTurn(state));
   const scores = scoresOf(state);
 
-  // そろわなかった2枚は、しばらく表のまま見せる
-  const [linger, setLinger] = useState<number[]>([]);
+  // そろわなかった2枚は、しばらく表のまま見せる（そのあいだに次の人がめくると、見え方ではもう伏せてあるので、絵も覚えておく）
+  const [linger, setLinger] = useState<{ pos: number; face: number }[]>([]);
   useEffect(() => {
     if (!last || last.match) return;
-    setLinger([last.a, last.b]);
+    setLinger([last.a, last.b].map((pos) => ({ pos, face: cards[pos] })));
     const id = window.setTimeout(() => setLinger([]), LINGER_MS + 700);
     return () => window.clearTimeout(id);
-  }, [last]);
+  }, [last]); // eslint-disable-line react-hooks/exhaustive-deps -- 前の2枚が出たときの絵だけ覚える
 
   const hint = open.length === 1 ? "もう1枚めくろう" : "カードを1枚めくろう";
   return (
@@ -33,9 +33,11 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
       />
       <div className="board-area">
         <div className="pr-grid" style={{ gridTemplateColumns: `repeat(${cols}, 1fr)`, width: `min(100cqw, 100cqh * ${(cols * 3) / (rows * 4)})` }}>
-          {cards.map((face, i) => {
+          {cards.map((shown, i) => {
             const own = owner[i];
-            const up = own >= 0 || open.includes(i) || linger.includes(i);
+            const kept = linger.find((x) => x.pos === i);
+            const face = shown >= 0 ? shown : (kept?.face ?? -1);
+            const up = face >= 0 && (own >= 0 || open.includes(i) || !!kept);
             const can = myTurn && canFlip(state, i);
             const isNew = !!last && (last.a === i || last.b === i);
             return (

@@ -22,7 +22,7 @@ const PARTS = 3;
 function measureAll(page: Page) {
   return page.evaluate(() => {
     const board = document.querySelector(".play-board");
-    const out: Record<string, { w: number; h: number; kind: string; style: string | null; text: string; name: string }> = {};
+    const out: Record<string, { w: number; h: number; kind: string; style: string | null; text: string; name: string; moving: boolean }> = {};
     if (!board) return out;
     const name = (e: Element) => e.tagName.toLowerCase() + [...e.classList].map((c) => "." + c).join("");
     const walk = (el: Element, path: string) => {
@@ -35,7 +35,9 @@ function measureAll(page: Page) {
         const size = box(child, cs);
         // 様子のクラス（is-…・can）を除いたクラス：これが変わったら別の部品（小さいこまが大きいこまに変わった など）
         const kind = [...child.classList].filter((c) => !/^(is-|can$)/.test(c)).sort().join(" ");
-        if (size) out[key] = { ...size, kind, style: child.getAttribute("style"), text: (child.textContent ?? "").trim().slice(0, 16), name: name(child) };
+        // 動きの途中（CSS の transition。残り時間のバーが縮むなど）の大きさは、まだ決まっていない
+        const moving = child.getAnimations().some((a) => a.playState === "running");
+        if (size) out[key] = { ...size, kind, style: child.getAttribute("style"), text: (child.textContent ?? "").trim().slice(0, 16), name: name(child), moving };
         if (!(child instanceof SVGElement)) walk(child, key);
       });
     };
@@ -94,6 +96,7 @@ function compare(before: Sizes, after: Sizes): string[] {
     if (!b) continue;
     if (a.style !== b.style) continue; // style で大きさや形を決めている部品は、わざと変えている
     if (a.kind !== b.kind) continue; // 別の部品になった
+    if (a.moving || b.moving) continue; // 動きの途中で測った
     if (Math.abs(a.w - b.w) > 1 || Math.abs(a.h - b.h) > 1) {
       out.push(`${a.name} ${b.w}x${b.h} → ${a.w}x${a.h}（「${b.text}」→「${a.text}」）`);
     }

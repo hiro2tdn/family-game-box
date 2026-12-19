@@ -2,7 +2,7 @@ import { labelOf, nextSeat, partyBase, partyRules, PARTY_HOWTO, type PartyBase }
 import { mixSeed, seededRandom, shuffled } from "../../platform/random";
 import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
-import { hideSeed } from "../../platform/kit/hide";
+import { HIDDEN, hideAll, hideHands, hideSeed } from "../../platform/kit/hide";
 
 /**
  * ひみつの1枚（2〜4人）：手札はいつも1枚。番が来たら1枚引いて、2枚のうち1枚を出し、そのカードの力を使う。
@@ -209,7 +209,19 @@ export const rules = defineRules<OneCardState, OneCardAction, Record<string, nev
   },
   getTurn: (s) => (s.over || s.ended ? -1 : s.turn),
   getActors: actorsOf,
-  view: hideSeed,
+  // 山、伏せて抜いた1枚、ほかの人の手札（回の終わりには見せる）は隠す。
+  // 2（見る）で見た手札は使った人にだけ、3（比べる）の2枚は比べた2人にだけ見える
+  view: (s, seat) => {
+    const l = s.last;
+    const secret = l && ((l.card === 2 && seat !== l.seat) || (l.card === 3 && seat !== l.seat && seat !== l.target));
+    return {
+      ...hideSeed(s),
+      deck: hideAll(s.deck, HIDDEN),
+      removed: HIDDEN,
+      hands: s.ended ? s.hands : hideHands(s.hands, seat, HIDDEN),
+      last: l && secret ? { ...l, seen: l.seen === null ? null : HIDDEN, mine: l.mine === null ? null : HIDDEN } : l,
+    };
+  },
   getResult: (s) => (s.over ? rankResult(s.wins, (i) => labelOf(s.names, i), "勝", "勝った回数") : null),
   // CPU（テスト用）：8 は出さない。小さいほうを出しがち。当てるときは、まだ見えていない数から選ぶ
   cpuAction: (s, p, seed) => {

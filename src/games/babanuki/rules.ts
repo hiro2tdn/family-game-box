@@ -3,7 +3,7 @@ import { labelOf, partyBase, partyRules, PARTY_HOWTO, type PartyBase } from "../
 import { turnRules } from "../../platform/kit/turns";
 import { mixSeed, seededRandom } from "../../platform/random";
 import { defineRules, type GameResult } from "../../platform/types";
-import { hideSeed } from "../../platform/kit/hide";
+import { HIDDEN, hideHands, hideSeed } from "../../platform/kit/hide";
 
 /**
  * ババ抜き：トランプ52枚＋ジョーカー1枚を全部配る。同じ数の2枚は捨てる。
@@ -103,7 +103,12 @@ export const rules = defineRules<BabaState, BabaAction, Record<string, never>>({
       return { ok: true, state: { ...next, over, turn: over ? s.turn : stepActive(next, player, 1) } };
     },
   ),
-  view: hideSeed,
+  // ほかの人の手札は隠す。引いたカードは、引いた人と引かれた人にだけ見える
+  view: (s, seat) => ({
+    ...hideSeed(s),
+    hands: hideHands(s.hands, seat, HIDDEN),
+    last: s.last && seat !== s.last.seat && seat !== s.last.from ? { ...s.last, id: HIDDEN } : s.last,
+  }),
   getResult: (s): GameResult | null => {
     if (!s.over) return null;
     const order = [...s.done, ...activeOf(s)];

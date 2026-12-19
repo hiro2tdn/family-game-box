@@ -5,6 +5,7 @@ import { SHIRITORI_WORDS } from "../../platform/kit/words";
 import { seededRandom, shuffled } from "../../platform/random";
 import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
+import { HIDDEN, hideAll, hideHands } from "../../platform/kit/hide";
 
 /**
  * しりとりバトル：言葉のカードを手札に持って、しりとりでつなげて出していく。
@@ -135,6 +136,8 @@ export const rules = defineRules<ShiritoriState, ShiritoriAction, Record<string,
     if (fits(s.word, POOL[card])) return { ok: true, state: { ...next, again: true } };
     return { ok: true, state: giveUp(next, player) };
   }),
+  // 山札と、ほかの人の手札は隠す
+  view: (s, seat) => ({ ...s, deck: hideAll(s.deck, HIDDEN), hands: hideHands(s.hands, seat, HIDDEN) }),
   getResult: (s) => {
     if (!s.over) return null;
     const left = s.hands.map((h) => h.length);

@@ -3,6 +3,7 @@ import { labelOf, nextSeat, partyBase, partyRules, PARTY_HOWTO, type PartyBase }
 import { seededRandom } from "../../platform/random";
 import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
+import { HIDDEN, hideAll } from "../../platform/kit/hide";
 
 /**
  * ケーキ分け：親がめくったカードを、人数分の山に分ける。ほかの人から順に山を1つずつ取り、最後に残った山が親のもの。
@@ -112,6 +113,8 @@ export const rules = defineRules<CakeState, CakeAction, Record<string, never>>({
     return { ok: true, state: { ...s, takenBy, got, turn } };
   },
   getTurn: (s) => (isOver(s) ? -1 : s.turn),
+  // 山（この先に場に出るカード）は隠す
+  view: (s) => ({ ...s, deck: hideAll(s.deck, HIDDEN) }),
   getResult: (s) => (isOver(s) ? rankResult(scoresOf(s.got), (i) => labelOf(s.names, i), "点", "みんなが親をしました") : null),
   cpuAction: (s, p, seed) => {
     const rand = seededRandom(seed);

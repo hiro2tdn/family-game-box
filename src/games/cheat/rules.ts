@@ -4,6 +4,7 @@ import { labelOf, nextSeat, partyBase, partyRules, PARTY_HOWTO, type PartyBase }
 import { seededRandom } from "../../platform/random";
 import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
+import { HIDDEN, hideAll, hideHands } from "../../platform/kit/hide";
 
 /**
  * ダウト：トランプ52枚を全部配る。1、2、3 … 13、1 … の順に、その数だと言ってカードを裏向きで出す（うそでもよい）。
@@ -93,6 +94,19 @@ export const rules = defineRules<CheatState, CheatAction, Record<string, never>>
     };
   },
   getTurn: (s) => (s.winner >= 0 ? -1 : s.claim ? -1 : s.turn),
+  // ほかの人の手札、場のカード、裏向きで出たカードは隠す（出した人には見える）。ダウトがなかったカードは、出した人にだけ見える。
+  // ほかの人がダウトかパスかは、みんなが答えるまで隠す（答えたことだけわかる）
+  view: (s, seat) => ({
+    ...s,
+    hands: hideHands(s.hands, seat, HIDDEN),
+    pile: hideAll(s.pile, HIDDEN),
+    claim: s.claim && {
+      ...s.claim,
+      ids: s.claim.seat === seat ? s.claim.ids : hideAll(s.claim.ids, HIDDEN),
+      calls: s.claim.calls.map((x, i) => (x === null || i === seat ? x : false)),
+    },
+    last: s.last && s.last.caller < 0 && s.last.seat !== seat ? { ...s.last, ids: hideAll(s.last.ids, HIDDEN) } : s.last,
+  }),
   getActors: actorsOf,
   getResult: (s) =>
     s.winner >= 0

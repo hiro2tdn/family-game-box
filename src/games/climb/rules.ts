@@ -5,7 +5,7 @@ import { mixSeed, seededRandom } from "../../platform/random";
 import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
 import { turnRules } from "../../platform/kit/turns";
-import { hideSeed } from "../../platform/kit/hide";
+import { HIDDEN, hideAll, hideHands, hideSeed } from "../../platform/kit/hide";
 
 /**
  * 大富豪：トランプ52枚＋ジョーカー1枚を全部配り、前の人より強いカードを同じ枚数で出していく。
@@ -198,7 +198,12 @@ export const rules = defineRules<ClimbState, ClimbAction, Record<string, never>>
     if (eight) return { ok: true, state: { ...next, top: null, turn: isActive(next, player) ? player : nextActive(next, player) } };
     return { ok: true, state: { ...next, turn: nextActive(next, player) } };
   }),
-  view: hideSeed,
+  // ほかの人の手札は隠す。交換したカードは、渡した人ともらった人にだけ見える
+  view: (s, seat) => ({
+    ...hideSeed(s),
+    hands: hideHands(s.hands, seat, HIDDEN),
+    swaps: s.swaps.map((w) => (w.from === seat || w.to === seat ? w : { ...w, ids: hideAll(w.ids, HIDDEN) })),
+  }),
   getResult: (s) =>
     s.over ? rankResult(s.points, (i) => labelOf(s.names, i), "点", `${ROUNDS}回の順位の点（大富豪 ${pointsFor(s.players, 0)}点 … 大貧民 0点）`) : null,
   // CPU：場がなければ、弱い数をまとめて出す。場があれば、出せる一番弱い数（組をくずさない。ジョーカーはなるべく取っておく）

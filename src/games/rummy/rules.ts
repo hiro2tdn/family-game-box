@@ -3,6 +3,7 @@ import { labelOf, nextSeat, partyBase, partyRules, PARTY_HOWTO, type PartyBase }
 import { seededRandom } from "../../platform/random";
 import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
+import { HIDDEN, hideAll, hideHands } from "../../platform/kit/hide";
 
 /**
  * セブンブリッジ：手札7枚。自分の番には、山札か捨て札から1枚引き、そろった組（同じ数3枚以上、同じマークで続いた数3枚以上）や
@@ -211,6 +212,8 @@ export const rules = defineRules<RummyState, RummyAction, Record<string, never>>
   },
   getTurn: (s) => (s.over || s.phase === "pon" ? -1 : s.turn),
   getActors: actorsOf,
+  // 山札と、ほかの人の手札は隠す（捨て札と組は、みんなに見えている）
+  view: (s, seat) => ({ ...s, stock: hideAll(s.stock, HIDDEN), hands: hideHands(s.hands, seat, HIDDEN) }),
   getResult: (s) => {
     if (!s.over) return null;
     const pts = s.hands.map(handPoints);

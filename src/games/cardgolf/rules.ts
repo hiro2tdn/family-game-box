@@ -5,6 +5,7 @@ import { seededRandom } from "../../platform/random";
 import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
 import { turnRules } from "../../platform/kit/turns";
+import { HIDDEN, hideAll } from "../../platform/kit/hide";
 
 /**
  * カードゴルフ：1人6枚（2段×3れつ）の裏向きのカードを、引いたカードと入れかえて点を小さくしていく。
@@ -126,6 +127,8 @@ export const rules = defineRules<GolfState, GolfAction, Record<string, never>>({
     }
     return { ok: false, reason: "その操作はできません" };
   }),
+  // 山と、裏向きのカード（自分のも）は隠す
+  view: (s) => ({ ...s, pile: hideAll(s.pile, HIDDEN), grids: s.grids.map((g, p) => g.map((id, k) => (s.up[p][k] ? id : HIDDEN))) }),
   getResult: (s) => (s.over ? rankResult(s.grids.map(scoreOf), (i) => labelOf(s.names, i), "点", "カードの点の合計", true) : null),
   // CPU：入れかえたあとの点（裏向きは 6 点とみる）が一番小さくなるところへ
   cpuAction: (s, p, seed) => {

@@ -1,7 +1,7 @@
 import { labelOf } from "../../platform/kit/party";
 import { mixSeed, seededRandom, shuffled } from "../../platform/random";
 import { defineRules } from "../../platform/types";
-import { hideSeed } from "../../platform/kit/hide";
+import { HIDDEN, hideHands, hideSeed } from "../../platform/kit/hide";
 
 /**
  * だまって数ならべ（協力）：みんなで1つのチーム。1〜100の数のカードを配り、話さずに、小さい数から順に場に出していく。
@@ -97,7 +97,8 @@ export const rules = defineRules<SilentState, SilentAction, Record<string, never
   },
   getTurn: () => -1,
   getActors: (s) => (s.phase === "over" ? [] : s.hands.flatMap((h, p) => (h.length ? [p] : []))),
-  view: hideSeed,
+  // ほかの人の手札は隠す
+  view: (s, seat) => ({ ...hideSeed(s), hands: hideHands(s.hands, seat, HIDDEN) }),
   getResult: (s) => {
     if (s.phase !== "over") return null;
     const total = totalCards(s.players);

@@ -4,6 +4,7 @@ import { labelOf, partyBase, partyRules, PARTY_HOWTO, type PartyBase } from "../
 import { seededRandom } from "../../platform/random";
 import { defineRules, type GameResult } from "../../platform/types";
 import { turnRules } from "../../platform/kit/turns";
+import { HIDDEN, hideHands } from "../../platform/kit/hide";
 
 /**
  * 七並べ：7 から外へ、隣の数のカードを並べていく。パスは3回まで。
@@ -98,6 +99,8 @@ export const rules = defineRules<SevensState, SevensAction, Record<string, never
     const done = hands[player].length ? s.done : [...s.done, player];
     return { ok: true, state: settle({ ...s, table, hands, done, last: { seat: player, id: a.id, out: false } }, player) };
   }),
+  // ほかの人の手札は隠す
+  view: (s, seat) => ({ ...s, hands: hideHands(s.hands, seat, HIDDEN) }),
   getResult: (s): GameResult | null => {
     if (!s.over) return null;
     const order = orderOf(s);
