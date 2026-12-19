@@ -4,6 +4,7 @@ import { labelOf, nextSeat, partyBase, partyRules, PARTY_HOWTO, type PartyBase }
 import { seededRandom, shuffled } from "../../platform/random";
 import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
+import { HIDDEN } from "../../platform/kit/hide";
 import { turnRules } from "../../platform/kit/turns";
 
 /**
@@ -19,6 +20,8 @@ export const AUTO = 9;
 
 export interface MinesState extends PartyBase {
   mines: boolean[];
+  /** マスの数字（周り8マスのおばけの数）。見え方では、空いていないマスは隠す */
+  nums: number[];
   /** 空いたマス：開けた席（まだなら -1、自動で開いたなら AUTO） */
   open: number[];
   scores: number[];
@@ -47,7 +50,8 @@ export const rules = defineRules<MinesState, MinesAction, Record<string, never>>
   createInitialState: (_o, seed, players, names) => {
     const base = partyBase(players, names);
     const at = new Set(shuffled(Array.from({ length: G.cols * G.rows }, (_, i) => i), seededRandom(seed)).slice(0, MINES));
-    return { ...base, mines: Array.from({ length: G.cols * G.rows }, (_, i) => at.has(i)), open: Array(G.cols * G.rows).fill(-1), scores: Array(base.players).fill(0), turn: 0, last: null };
+    const mines = Array.from({ length: G.cols * G.rows }, (_, i) => at.has(i));
+    return { ...base, mines, nums: mines.map((_, i) => countAt({ mines }, i)), open: Array(G.cols * G.rows).fill(-1), scores: Array(base.players).fill(0), turn: 0, last: null };
   },
   ...turnRules(isOver, (s, a, player) => {
     if (a?.type !== "open" || !Number.isInteger(a.at) || a.at < 0 || a.at >= s.open.length || s.open[a.at] >= 0) return { ok: false, reason: "そこはあけられません" };
@@ -68,6 +72,8 @@ export const rules = defineRules<MinesState, MinesAction, Record<string, never>>
     }
     return { ok: true, state: { ...s, open, scores: s.scores.map((x, i) => (i === player ? x + gain : x)), turn: nextSeat(s, player), last: { seat: player, at: a.at, boom, count: gain } } };
   }),
+  // 空いていないマスの、おばけと数字は隠す
+  view: (s) => ({ ...s, mines: s.mines.map((m, i) => m && s.open[i] >= 0), nums: s.nums.map((n, i) => (s.open[i] >= 0 ? n : HIDDEN)) }),
   getResult: (s) => (isOver(s) ? rankResult(s.scores, (i) => labelOf(s.names, i), "点", "開けたマスの数字の点") : null),
   // CPU：数字から「ぜったい安全」なマスがあれば、わかっているおばけに多く接する（数字が大きいはずの）マスをあける。なければ、おばけとわかったマス以外から
   cpuAction: (s, _p, seed) => {

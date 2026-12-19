@@ -24,6 +24,7 @@ Played only by the people in the room, 2–4 (no CPU). A game's "Auto-player (te
 - If it's in the word, score 1 per revealed spot; otherwise 0. Either way the turn passes
 - When the word is fully revealed, whoever opened the last spot gets a 2-point bonus, then the next word. 3 words; most points wins
 - Auto-player (tests only): picks a character in the word about half the time
+- Hidden from the phones while the game runs (`view`): the current word's unopened characters and the later words and their characters (`？`, the length and category stay)
 
 <a id="fukuwarai"></a>
 ## Fukuwarai Face (`fukuwarai`)
@@ -48,6 +49,7 @@ Everyone draws one picture together and looks for the "fake" who doesn't know th
 - A caught fake may guess the subject: 8 words from the theme (the subject + 7 others; order by seed) are shown and they pick one. Guessing right is a comeback win for the fake
 - Winning: if the fake isn't caught or guesses the subject, the fake alone wins. Otherwise everyone except the fake wins (`winners`). Result details show the subject and who voted for whom
 - Auto-player (tests only) (`cpuAction`): lines between 2 random points, random votes and words (not used in real games)
+- Hidden from the phones while the game runs (`view`): the word from the fake, and who the fake is from everyone else until the fake is caught. The guess choices reach only the caught fake
 
 <a id="shiritori"></a>
 ## Shiritori Battle (`shiritori`)
@@ -69,6 +71,7 @@ Everyone draws one picture together and looks for the "fake" who doesn't know th
 - Talk about the word without saying it. A 3-minute talk guide is shown (only a guide, not a rule). Then everyone votes at once for the wolf (hidden until all have voted). If the single most-voted player is the wolf, the wolf is caught (a tie means not caught)
 - A caught wolf can still win by picking everyone's word from 5 choices. Otherwise the others win; an uncaught wolf wins
 - Screen: "<name>'s word" card, the talk timer line (space always kept), vote buttons for the other players, then the wolf's guess buttons
+- Hidden from the phones while the game runs (`view`): each phone gets only its own word (in `word`); who the wolf is stays hidden until caught (the wolf doesn't know either). The caught wolf gets only their own word and the guess choices
 
 <a id="drawquiz"></a>
 ## Drawing Quiz (`drawquiz`, 3–4 players)

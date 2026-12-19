@@ -1,7 +1,7 @@
 import type { BoardProps } from "../../platform/types";
 import { GameFrame, turnFrame } from "../../platform/ui/GameFrame";
 import { GridBoard } from "../../platform/ui/GridBoard";
-import { AUTO, countAt, G, isOver, type MinesAction, type MinesState } from "./rules";
+import { AUTO, G, isOver, type MinesAction, type MinesState } from "./rules";
 import "./style.css";
 
 const NUM_COLORS = ["", "#3f7fc8", "#3a9a5c", "#d4463c", "#8a5cc8", "#9a5b00", "#2a9fa8", "#26324f", "#5b6787"];
@@ -29,7 +29,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
           const o = state.open[i];
           if (o < 0) return { can: myTurn, className: over && state.mines[i] ? "mn-mine" : "mn-shut", content: over && state.mines[i] ? <Ghost /> : null, label: "空いていないマス" };
           if (state.mines[i]) return { className: "mn-mine is-last", content: <Ghost /> };
-          const n = countAt(state, i);
+          const n = state.nums[i];
           // 自動で開いたマスはだれの点でもないので、色をつけない
           return {
             className: "mn-open" + (o === AUTO ? " is-auto" : "") + (last?.at === i ? " is-last" : ""),

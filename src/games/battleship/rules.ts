@@ -4,6 +4,7 @@ import { labelOf, nextSeat, partyBase, partyRules, PARTY_HOWTO, type PartyBase }
 import { seededRandom } from "../../platform/random";
 import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
+import { HIDDEN } from "../../platform/kit/hide";
 
 /**
  * 船探し：最初にみんなが同時に、自分の海に船をこっそり置く。
@@ -71,13 +72,16 @@ export function randomShips(rand: () => number): ShipPlace[] {
 
 /** みんなが船を置いた（うち合いが始まっている） */
 export const ready = (s: ShipsState) => s.seas.every((x) => x !== null);
+/** 残りの船のマス。うたれた船のマスだけで数える（見え方では、ほかの人のうたれていないマスは隠してあるため） */
 export const leftOf = (s: ShipsState, p: number) => {
   const sea = s.seas[p];
-  return sea ? sea.filter((k, i) => k >= 0 && s.shots[p][i] < 0).length : CELLS;
+  return sea ? CELLS - sea.filter((k, i) => k >= 0 && s.shots[p][i] >= 0).length : CELLS;
 };
 const alive = (s: ShipsState) => Array.from({ length: s.players }, (_, p) => p).filter((p) => leftOf(s, p) > 0);
 export const isOver = (s: ShipsState) => ready(s) && alive(s).length <= 1;
-export const sunk = (s: ShipsState, p: number, ship: number) => !!s.seas[p] && s.seas[p]!.every((k, i) => k !== ship || s.shots[p][i] >= 0);
+/** 船がしずんだ（その船のマスが全部うたれた。うたれたマスだけで数える） */
+export const sunk = (s: ShipsState, p: number, ship: number) =>
+  ship >= 0 && !!s.seas[p] && s.seas[p]!.filter((k, i) => k === ship && s.shots[p][i] >= 0).length === SHIPS[ship];
 
 export const rules = defineRules<ShipsState, ShipsAction, Record<string, never>>({
   id: "battleship",
@@ -120,6 +124,8 @@ export const rules = defineRules<ShipsState, ShipsAction, Record<string, never>>
     for (let k = 0; k < s.players && leftOf(next, turn) === 0; k++) turn = nextSeat(s, turn);
     return { ok: true, state: { ...next, turn, last: { seat: player, target: a.target, at: a.at, hit, sunk: isSunk } } };
   },
+  // ほかの人の海は、うたれていないマスを隠す（船がないのと同じ -1。置いたかどうかはわかる）
+  view: (s, seat) => ({ ...s, seas: s.seas.map((sea, p) => (sea && p !== seat ? sea.map((k, i) => (s.shots[p][i] >= 0 ? k : HIDDEN)) : sea)) }),
   getTurn: (s) => (isOver(s) || !ready(s) ? -1 : s.turn),
   getActors: (s) => (isOver(s) ? [] : ready(s) ? [s.turn] : s.seas.flatMap((x, p) => (x ? [] : [p]))),
   getResult: (s) =>

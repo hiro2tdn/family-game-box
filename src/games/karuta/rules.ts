@@ -2,7 +2,7 @@ import { labelOf, partyBase, partyRules, type PartyBase } from "../../platform/k
 import { mixSeed, seededRandom, shuffled } from "../../platform/random";
 import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
-import { hideSeed } from "../../platform/kit/hide";
+import { HIDDEN, hideSeed } from "../../platform/kit/hide";
 
 /**
  * 絵合わせかるた（取り合い）：みんなで1つの場の札（FIELD 枚の絵）を取り合う。名前が読まれたら、その絵の札をタッチ。
@@ -98,7 +98,8 @@ export const rules = defineRules<KarutaState, KarutaAction, Record<string, never
     if (r < 0.88 && others.length) return { type: "tap", card: others[Math.floor(rand() * others.length)], ms };
     return { type: "tap", card: null, ms: TIMEOUT_MS };
   },
-  view: hideSeed,
+  // この先に読む札は隠す（今読んでいる札までわかる）
+  view: (s) => ({ ...hideSeed(s), order: s.order.map((c, i) => (i <= s.read ? c : HIDDEN)) }),
   getResult: (s) =>
     karutaOver(s) ? rankResult(countsOf(s), (i) => labelOf(s.names, i), "枚", "取った札") : null,
 });

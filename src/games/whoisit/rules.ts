@@ -3,6 +3,7 @@ import { pick, pickBest } from "../../platform/kit/cpu";
 import { labelOf } from "../../platform/kit/party";
 import { mixSeed, seededRandom, shuffled } from "../../platform/random";
 import { defineRules } from "../../platform/types";
+import { HIDDEN } from "../../platform/kit/hide";
 
 /**
  * だれでしょう？：20人のどうぶつの中から、おたがいに1人をこっそり選ぶ。
@@ -117,6 +118,8 @@ export const rules = defineRules<WhoState, WhoAction, Record<string, never>>({
     }
     return { ok: false, reason: "その操作はできません" };
   },
+  // 相手が選んだ子は隠す（選んだかどうかはわかる）
+  view: (s, seat) => ({ ...s, secrets: s.secrets.map((x, p) => (x === null || p === seat ? x : HIDDEN)) }),
   getTurn: (s) => (s.winner !== null || !ready(s) ? -1 : s.turn),
   getActors: (s) => (s.winner !== null ? [] : ready(s) ? [s.turn] : s.secrets.flatMap((x, p) => (x === null ? [p] : []))),
   getResult: (s) => {

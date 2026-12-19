@@ -1,6 +1,7 @@
 import { pick } from "../../platform/kit/cpu";
 import { labelOf, partlyChosen } from "../../platform/kit/party";
 import { seededRandom, shuffled } from "../../platform/random";
+import { HIDDEN, hideAll } from "../../platform/kit/hide";
 import { defineRules } from "../../platform/types";
 
 /**
@@ -138,6 +139,15 @@ export const rules = defineRules<WolfState, WolfAction, Record<string, never>>({
       return { ok: true, state: { ...s, guess: a.word } };
     }
     return { ok: false, reason: "その操作はできません" };
+  },
+  // 自分のお題だけ見える（word に入れる）。だれが人狼かは、つかまるまで隠す（人狼も自分が人狼だと知らない）。
+  // 人狼がつかまったら、人狼には自分のお題と、答えの言葉のこうほだけ見える
+  view: (s, seat) => {
+    const phase = phaseOf(s);
+    if (phase === "over") return s;
+    const own = seat >= 0 && seat < s.players ? wordOf(s, seat) : "";
+    if (phase === "talk") return { ...s, word: own, wolfWord: "", wolf: HIDDEN, choices: hideAll(s.choices, "") };
+    return seat === s.wolf ? { ...s, word: "" } : { ...s, word: own, wolfWord: "", choices: hideAll(s.choices, "") };
   },
   getTurn: (s) => (phaseOf(s) === "guess" ? s.wolf : -1),
   // だれを選んだかは、みんなが選ぶまでサーバーが預かる

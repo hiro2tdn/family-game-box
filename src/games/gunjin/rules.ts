@@ -3,6 +3,7 @@ import { pick, pickBest } from "../../platform/kit/cpu";
 import { labelOf } from "../../platform/kit/party";
 import { seededRandom, shuffled } from "../../platform/random";
 import { defineRules, type GameResult } from "../../platform/types";
+import { HIDDEN } from "../../platform/kit/hide";
 
 /**
  * 軍人将棋：自分の駒は自分にしか見えない。駒がぶつかったら、審判（ゲーム）が強さをくらべて負けた駒を取りのぞく。
@@ -215,6 +216,12 @@ export const rules = defineRules<GunjinState, GunjinAction, Record<string, never
     if (next.moves >= MAX_MOVES) return { ok: true, state: finish(next, null, `${MAX_MOVES}手になりました`) };
     return { ok: true, state: next };
   },
+  // 相手の駒の種類は隠す（どこにあるかはわかる）。ぶつかったとき、相手の駒の種類も隠す（審判は勝ち負けだけ言う）
+  view: (s, seat) => ({
+    ...s,
+    cells: s.cells.map((p) => (p && p.seat !== seat ? { ...p, kind: HIDDEN } : p)),
+    last: s.last && { ...s.last, att: s.last.seat === seat ? s.last.att : HIDDEN, def: s.last.def === null || s.last.seat !== seat ? s.last.def : HIDDEN },
+  }),
   getTurn: (s) => (s.over || s.setup ? -1 : s.turn),
   getActors: (s) => (s.over ? [] : s.setup ? [0, 1].filter((i) => !s.ready[i]) : [s.turn]),
   getResult: (s): GameResult | null =>

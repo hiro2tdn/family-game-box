@@ -22,7 +22,7 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
   const turn = phase === "draw" ? drawerOf(s) : phase === "guess" ? s.fake : -1;
   const me = myPlayer ?? -1;
   const myDraw = !disabled && phase === "draw" && turn === me;
-  const iAmFake = me === s.fake;
+  const iAmFake = me >= 0 && me === s.fake;
   const svgRef = useRef<SVGSVGElement>(null);
   /** かいている途中・かきおえた（まだ送っていない）線 */
   const [pending, setPending] = useState<number[] | null>(null);

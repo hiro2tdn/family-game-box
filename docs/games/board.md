@@ -33,6 +33,7 @@ Grid boards use the shared `GridBoard` (`src/platform/ui/GridBoard.tsx`; square 
 - Score: the number on the cell you opened (a 0 cell is 1 point). Cells opened automatically around a 0 score for nobody (so opening a big empty area is not a big lead; reading cells next to ghosts scores more). Opening a ghost is −5 (the ghost stays visible)
 - Ends when all non-ghost cells are open. Most points wins. Cells a player opened are tinted with their color; automatically opened cells are plain
 - Auto-player (tests only): opens a cell proven safe by the numbers if any (preferring ones touching more known ghosts); otherwise random, avoiding proven ghosts
+- Hidden from the phones while the game runs (`view`): ghosts and numbers of unopened cells. The numbers are kept in the state (`nums`), so the board shows them without the ghosts
 
 <a id="neighbors"></a>
 ## Neighbor Capture (`neighbors`)
@@ -83,6 +84,7 @@ Grid boards use the shared `GridBoard` (`src/platform/ui/GridBoard.tsx`; square 
 - Last player with ships wins. Ranked by remaining cells, then hits
 - Screen: the opponent's sea on top (buttons to switch target), your own sea small at the bottom (your ships and where you've been shot)
 - Auto-player (tests only): places ships randomly. Shoots next to a hit but unsunk ship (along the line when 2 are hit). Otherwise checkerboard cells of the sea of the player with the most remaining
+- Hidden from the phones while the game runs (`view`): the unshot cells of others' seas (sent as -1, like water). Cells left and sunk ships are counted from the shot cells only, so they read the same from a view
 
 <a id="walls"></a>
 ## Wall Race (`walls`)
@@ -152,6 +154,7 @@ Grid boards use the shared `GridBoard` (`src/platform/ui/GridBoard.tsx`; square 
 - Police screens light up the cells where the thief could be (worked out from the last sighting and the moves since)
 - A police officer entering the thief's cell catches it: the police win. The thief wins after 14 moves (2 police) or 10 moves (3 police)
 - Auto-player (tests only): thief moves away from the nearest police (prefers cells with more ways out); police move toward the cells where the thief could be, keeping a little apart
+- Hidden from the police phones while the game runs (`view`): the thief's place and the thief's last move (the last place seen is in `seen`)
 
 <a id="dominoes"></a>
 ## Dominoes (`dominoes`)

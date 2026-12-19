@@ -107,6 +107,7 @@ Spec for 2-player games. Dog & Cat Shogi, Gobble Tic-Tac-Toe, Ultimate Tic-Tac-T
 - Screen: your character (small picture + description) on top, the last question and answer, the 5×4 characters (greyed out when ruled out; tap one to select it for a guess), the 12 question buttons (asked ones disabled with ○ / ✕), and "This one!". Chips show how many candidates each player has left
 - Result details show both characters
 - CPU: chooses at random; asks the question that splits its remaining candidates most evenly (normal with a little randomness, strong always the best split, weak any question that splits at all); guesses when one is left, when the opponent has already guessed right, or when two are left and the opponent has two or fewer (strong also gambles with three left when the opponent has one)
+- Hidden from the phones while the game runs (`view`): the opponent's chosen character (only whether they have chosen)
 
 <a id="nim"></a>
 ## Nim (`nim`)
@@ -146,6 +147,7 @@ Spec for 2-player games. Dog & Cat Shogi, Gobble Tic-Tac-Toe, Ultimate Tic-Tac-T
 - Moving onto an opponent piece is a battle (the common battle table): 大将 > 中将 > 少将 > 大佐 > 中佐 > 少佐 > 大尉 > 中尉 > 少尉 > 騎兵 > 工兵 > スパイ. 飛行機 loses only to the generals (大将, 中将, 少将). タンク loses to the generals, 飛行機 and 工兵 and beats everything else. Equal pieces both go. スパイ beats 大将 only when attacking. 地雷 beats any attacker except 飛行機 and 工兵. 軍旗 fights with the strength of the friendly piece right behind it (none: it loses). The message says only win / lose / both, naming your own piece
 - Win by moving 大将–少佐 into the enemy HQ, or when the opponent has no movable piece. 300 moves: draw
 - CPU: weak moves randomly 35 % of the time; normal heads for the enemy HQ and attacks with mid pieces; strong also knows the battle outcome before attacking (it peeks)
+- Hidden from the phones while the game runs (`view`): the kind of the opponent's pieces, and of the opponent's piece in a battle (the referee tells only who won)
 
 <a id="goodbad"></a>
 ## Good Kid, Bad Kid (`goodbad`, いい子わるい子)

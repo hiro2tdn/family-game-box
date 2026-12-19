@@ -4,6 +4,7 @@ import { labelOf, nextSeat, partyBase, partyRules, PARTY_HOWTO, type PartyBase }
 import { turnRules } from "../../platform/kit/turns";
 import { seededRandom } from "../../platform/random";
 import { defineRules, type GameResult } from "../../platform/types";
+import { HIDDEN } from "../../platform/kit/hide";
 
 /**
  * ドロボウを探せ：1人がドロボウ、ほかの人はけいさつ。ドロボウの場所はドロボウ本人にしか見えない（ときどき見える）。
@@ -131,6 +132,15 @@ export const rules = defineRules<ThiefState, ThiefAction, Record<string, never>>
       state: { ...s, pos, maybe, catcher: caught ? player : -1, seen: caught ? { at: to, moves: s.moves } : s.seen, turn: nextSeat(s, player), last: { seat: player, from, to } },
     };
   }),
+  // けいさつには、ドロボウの場所と、ドロボウがどこからどこへうごいたかを隠す（見えた場所は seen でわかる）
+  view: (s, seat) =>
+    seat === s.thief
+      ? s
+      : {
+          ...s,
+          pos: s.pos.map((x, p) => (p === s.thief ? HIDDEN : x)),
+          last: s.last && s.last.seat === s.thief ? { ...s.last, from: HIDDEN, to: HIDDEN } : s.last,
+        },
   getResult: (s): GameResult | null => {
     if (!isOver(s)) return null;
     const police = policeOf(s);
