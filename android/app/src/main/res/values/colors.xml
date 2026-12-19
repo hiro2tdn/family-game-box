@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Same as the web app's background (theme-color in index.html) -->
+    <color name="background">#DCEDF8</color>
+</resources>

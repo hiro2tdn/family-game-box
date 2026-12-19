@@ -155,6 +155,10 @@ function TopScreen({ last, onEnter }: { last: string; onEnter: (code: string) =>
       <h1 className="wordmark">ファミリーゲームボックス</h1>
       <p className="top-lead">小さなゲームの詰め合わせ。それぞれのスマホから、オンラインで一緒に遊べます。</p>
       <RoomForm last={last} onOk={onEnter} />
+      {/* プライバシーポリシー（public/privacy.html。別のページなので、ふつうのリンクで開く） */}
+      <p className="top-foot">
+        <a href="/privacy.html">プライバシーポリシー</a>
+      </p>
     </section>
   );
 }
