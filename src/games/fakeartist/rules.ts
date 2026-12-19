@@ -1,6 +1,7 @@
 import { pick } from "../../platform/kit/cpu";
 import { labelOf, partlyChosen } from "../../platform/kit/party";
 import { seededRandom, shuffled } from "../../platform/random";
+import { HIDDEN, hideAll } from "../../platform/kit/hide";
 import { defineRules } from "../../platform/types";
 
 /**
@@ -149,6 +150,14 @@ export const rules = defineRules<FakeState, FakeAction, Record<string, never>>({
       return { ok: true, state: { ...s, guess: a.word } };
     }
     return { ok: false, reason: "その操作はできません" };
+  },
+  // にせものには、お題を隠す（答えの言葉のこうほは、つかまって当てるときだけ見える）。
+  // ほかの人には、だれがにせものかを、つかまるまで隠す
+  view: (s, seat) => {
+    const phase = phaseOf(s);
+    if (phase === "over") return s;
+    if (seat >= 0 && seat === s.fake) return { ...s, word: "", choices: phase === "guess" ? s.choices : hideAll(s.choices, "") };
+    return { ...s, fake: phase === "guess" ? s.fake : HIDDEN, choices: hideAll(s.choices, "") };
   },
   // だれを選んだかは、みんなが選ぶまでサーバーが預かる
   secretChoices: (s) => phaseOf(s) === "vote" && partlyChosen(s.votes.map((v) => v >= 0)),

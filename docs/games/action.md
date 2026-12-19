@@ -71,6 +71,7 @@ ranked by the total over a fixed number of rounds. Played only by the people in 
 - Nobody correct: the card leaves the field ("流れ"). Taken cards disappear (the space stays). After each read everyone sees for 1.6 s who took it, the time and who made お手つき; the taken card shows in the taker's color. The game starts with the shared 3, 2, 1
 - Pictures are the shared small pictures (`src/platform/ui/Pictures.tsx`)
 - Auto-player (tests only): mostly correct taps of 0.6–3 seconds, sometimes a wrong card or a pass
+- Hidden from the phones while the game runs (`view`): the cards still to be read (the order up to the current read is sent)
 
 <a id="tower"></a>
 ## Stacking Tower (`tower`)
