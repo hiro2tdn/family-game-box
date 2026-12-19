@@ -25,7 +25,7 @@ Chapter 2 is split into one file per section so only the needed one is read. Sec
 | 2.6 | Not built | this file (below) |
 | 2.7 | Shared screens (top, game select, in game, back, how to play) | [spec/screens.md](spec/screens.md) |
 | 2.8 | Removed features (likes, play counts) | [spec/screens.md](spec/screens.md) |
-| 2.9 | Rooms by passphrase (same passphrase, same room) | [spec/online.md](spec/online.md) |
+| 2.9 | Rooms by room code and invite link | [spec/online.md](spec/online.md) |
 
 ### 2.6 Not built
 

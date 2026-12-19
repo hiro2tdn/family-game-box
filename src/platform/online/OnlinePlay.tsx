@@ -419,6 +419,7 @@ export function OnlinePlay(props: Props) {
   if (!match) {
     return (
       <LobbyScreen
+        code={props.code}
         lobby={lobby}
         onChange={changeLobby}
         labelsOf={props.labelsOf}

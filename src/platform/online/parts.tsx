@@ -3,7 +3,7 @@
  * どれも見た目だけで、通信や部屋の決まりは OnlinePlay が受け持つ
  */
 import type { CSSProperties, ReactNode } from "react";
-import { familyKey } from "../family";
+import { inviteLink } from "../family";
 import { STAMP_ICONS } from "../ui/stamps";
 import { isColor, STAMPS, stampsFor } from "./sync";
 
@@ -118,15 +118,13 @@ export function seatColorStyle(colors: number[] | undefined): CSSProperties | un
 }
 
 /**
- * 招待：サイトのアドレスと、この部屋の合言葉を送る（受け取った人が同じ合言葉を入れれば同じ部屋に入れる）。
- * 共有メニュー、ないブラウザ（パソコンなど）では LINE の送る画面。文・合言葉・アドレスを1つの文にして送る。合言葉は文に書くだけで、アドレスには付けない
+ * 招待：この部屋の招待リンク（/?room=K7M2QX）と部屋コードを送る（受け取った人がリンクを開けば、同じ部屋に入れる）。
+ * 共有メニュー、ないブラウザ（パソコンなど）では LINE の送る画面。文・部屋コード・リンクを1つの文にして送る
  */
-export function InviteButton() {
+export function InviteButton({ code }: { code: string }) {
   function send() {
-    const url = `${location.origin}/`;
-    const key = familyKey()?.trim();
-    // 文とアドレスは1つの文にまとめて渡す（url を別に渡すと、アプリによっては文が落ちて合言葉が届かない）
-    const text = "ファミリーゲームボックスで遊ぼう！" + (key ? `\n合言葉は「${key}」` : "") + `\n${url}`;
+    // 文とリンクは1つの文にまとめて渡す（url を別に渡すと、アプリによっては文が落ちる）
+    const text = `ファミリーゲームボックスで遊ぼう！\n部屋コード：${code}\n${inviteLink(code)}`;
     if (typeof navigator.share === "function") {
       navigator.share({ title: "ファミリーゲームボックス", text }).catch(() => undefined);
     } else {

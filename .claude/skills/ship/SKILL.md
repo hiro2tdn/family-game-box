@@ -47,7 +47,7 @@ All of these must be `completed | success`: `test`, `lint`, `e2e` (and `e2e (1/4
 ## 5. Check the preview (when looks or behavior change)
 
 - URL: `https://<branch with / replaced by ->-family-game-box.hiro2tdn.workers.dev/`
-- Open it with Playwright at 375px width and use the changed screen. Use a test passphrase of your own, never the family's.
+- Open it with Playwright at 375px width and use the changed screen. Make a test room of your own ("部屋を作る"), never join the family's room.
 - Old cached HTML can 404 the JS right after a deploy: add `?v=<commit>`.
 
 ## 6. Merge

@@ -8,7 +8,6 @@
  */
 import { type ClientToRoom, type JoinErrorReason, type MemberId, type RoomToClient } from "../../shared/room-protocol";
 import { BUILD_ID } from "../build";
-import { keyQuery } from "../family";
 import type { ClientMessage, ServerMessage } from "./sync";
 
 /** 自分の接続の段階 */
@@ -110,7 +109,7 @@ export class OnlineLink {
     this.welcomed = false;
     this.updatePhase();
     const proto = location.protocol === "https:" ? "wss:" : "ws:";
-    const q = `?${keyQuery()}&v=${encodeURIComponent(BUILD_ID)}` + (this.token ? `&token=${encodeURIComponent(this.token)}` : "");
+    const q = `?v=${encodeURIComponent(BUILD_ID)}` + (this.token ? `&token=${encodeURIComponent(this.token)}` : "");
     const ws = new WebSocket(`${proto}//${location.host}/api/rooms/${this.code}/ws${q}`);
     this.ws = ws;
     ws.onmessage = (e) => {

@@ -1,17 +1,16 @@
 /**
  * Worker の入口。/api/* だけここで処理し、それ以外は静的ファイル（ゲーム画面）を返す。
  *
- * - GET  /api/rooms/:code/ws   部屋に WebSocket で入る（Durable Object へ転送。部屋がなければ作る）
- * - POST /api/rooms/:code/leave 合言葉の人を部屋から出す（別の部屋へ移るとき、前の部屋から抜ける）
- *
- * 部屋は合言葉ごとに別（同じ合言葉の人どうしが同じ部屋。src/shared/family.ts の groupOf）
+ * - POST /api/rooms             新しい部屋を作る（部屋コードを返す。src/shared/family.ts）
+ * - GET  /api/rooms/:code/ws   部屋に WebSocket で入る（Durable Object へ転送。作られていない部屋コードは断る）
+ * - POST /api/rooms/:code/leave 再接続用の合言葉の人を部屋から出す（別の部屋へ移るとき、前の部屋から抜ける）
  *
  * 部屋に入るときは、アプリの版（?v=）が今の版（dist/version.txt。vite.config.ts）と同じか確かめ、違えば入れずに
- * 読み込み直してもらう。部屋に入る・出るのは、1つの接続元（IP アドレス）から1分に60回まで（wrangler.jsonc の ratelimits）
- * （合言葉を次々に試して、ほかの家族の部屋を探すいたずらを防ぐ）
+ * 読み込み直してもらう。部屋を作る・入る・出るのは、1つの接続元（IP アドレス）から1分に60回まで（wrangler.jsonc の ratelimits）
+ * （部屋コードを次々に試して、ほかの人の部屋を探すいたずらを防ぐ）
  */
-import { decodeKey, groupOf, KEY_HEADER, KEY_PARAM } from "../shared/family";
-import { isRoomCode, type RoomToClient } from "../shared/room-protocol";
+import { isRoomCode, randomCode } from "../shared/family";
+import type { RoomToClient } from "../shared/room-protocol";
 
 export { Room } from "./room";
 export { RoomIndex } from "./room-index";
@@ -65,11 +64,17 @@ async function withinLimit(env: Env, request: Request): Promise<boolean> {
   }
 }
 
-/** 部屋の Durable Object：部屋コードと、合言葉から作った名前の組で1つ（合言葉が違えば別の部屋） */
-async function roomStub(env: Env, code: string, request: Request) {
-  const url = new URL(request.url);
-  const key = decodeKey(request.headers.get(KEY_HEADER) ?? url.searchParams.get(KEY_PARAM));
-  return env.ROOMS.get(env.ROOMS.idFromName(`${code}:${await groupOf(key)}`));
+/** 部屋の Durable Object：部屋コードごとに1つ */
+const roomStub = (env: Env, code: string) => env.ROOMS.get(env.ROOMS.idFromName(`room:${code}`));
+
+/** 新しい部屋を作る（まだ使われていない部屋コードを選ぶ。たまたま重なったら選び直す） */
+async function createRoom(env: Env, request: Request): Promise<Response> {
+  for (let i = 0; i < 5; i++) {
+    const code = randomCode();
+    const res = await roomStub(env, code).fetch(new Request(new URL(`/api/rooms/${code}/create`, request.url), { method: "POST" }));
+    if (res.status === 201) return Response.json({ code });
+  }
+  return Response.json({ error: "busy" }, { status: 503 });
 }
 
 export default {
@@ -77,7 +82,11 @@ export default {
     const url = new URL(request.url);
     const path = url.pathname;
 
-    const ws = path.match(/^\/api\/rooms\/(\d{4})\/ws$/);
+    if (path === "/api/rooms" && request.method === "POST") {
+      if (!(await withinLimit(env, request))) return new Response("Too many requests", { status: 429 });
+      return createRoom(env, request);
+    }
+    const ws = path.match(/^\/api\/rooms\/([^/]+)\/ws$/);
     if (ws && isRoomCode(ws[1])) {
       if (request.headers.get("Upgrade") !== "websocket") return new Response("Expected WebSocket", { status: 426 });
       const version = await currentVersion(env, request);
@@ -85,12 +94,12 @@ export default {
         return refuse({ type: "error", reason: "version", message: "アプリが新しくなりました。ページを読み込み直してください" });
       }
       if (!(await withinLimit(env, request))) return new Response("Too many requests", { status: 429 });
-      return (await roomStub(env, ws[1], request)).fetch(request);
+      return roomStub(env, ws[1]).fetch(request);
     }
-    const leave = path.match(/^\/api\/rooms\/(\d{4})\/leave$/);
+    const leave = path.match(/^\/api\/rooms\/([^/]+)\/leave$/);
     if (leave && isRoomCode(leave[1]) && request.method === "POST") {
       if (!(await withinLimit(env, request))) return new Response("Too many requests", { status: 429 });
-      return (await roomStub(env, leave[1], request)).fetch(request);
+      return roomStub(env, leave[1]).fetch(request);
     }
 
     if (path.startsWith("/api/")) return Response.json({ error: "not found" }, { status: 404 });

@@ -1,50 +1,34 @@
 /**
- * 合言葉と部屋（docs/spec/online.md の 2.9）。サーバーとブラウザの両方から読む。
+ * 部屋コード（docs/spec/online.md の 2.9）。サーバーとブラウザの両方から読む。
  *
- * 部屋は合言葉ごとに1つ。同じ合言葉を入れた人どうしが、同じ部屋に入る（部屋コードは画面に出さない）。
- * サーバーは合言葉そのものを覚えず、ハッシュにしたもの（groupOf）で部屋を分ける。
+ * 部屋はアプリが作り、6文字の部屋コードで分ける（英大文字と数字。まぎらわしい 0・O・1・I は使わない）。
+ * 作った部屋はずっと使える。部屋コードを知っている人（招待リンクを受け取った人）が入れる。
  */
 
-/** 部屋コード（画面には出さない。合言葉ごとに別の部屋になる） */
-export const FAMILY_ROOM = "0000";
+/** 部屋コードに使う文字（32文字。0・O・1・I は使わない） */
+export const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+/** 部屋コードの長さ（32^6 = 約10億通り） */
+export const CODE_LENGTH = 6;
 
-/** ブラウザが合言葉を送るヘッダー（日本語も送れるように encodeURIComponent したもの） */
-export const KEY_HEADER = "x-family-key";
-/** WebSocket ではヘッダーを付けられないので、アドレスの ?key= で送る */
-export const KEY_PARAM = "key";
+const CODE_RE = new RegExp(`^[${CODE_CHARS}]{${CODE_LENGTH}}$`);
 
-/** 合言葉の長さの下限・上限（文字数）。短すぎると、知らない人とたまたま同じになりやすい */
-export const KEY_MIN = 4;
-export const KEY_MAX = 40;
+/** 部屋コードの形か（そろえたあとのもの） */
+export const isRoomCode = (s: string): boolean => CODE_RE.test(s);
 
 /**
- * 合言葉をそろえる（前後の空白を取り、全角・半角の英数字や、カタカナの書き方の違いを同じにする）。
- * 大文字と小文字は区別しない
+ * 入力された部屋コードをそろえる（全角・小文字・空白・ハイフンを直す）。部屋コードにならなければ ""
  */
-export function normalizeKey(key: unknown): string {
-  if (typeof key !== "string") return "";
-  return key.normalize("NFKC").trim().toLowerCase();
+export function normalizeCode(raw: unknown): string {
+  if (typeof raw !== "string") return "";
+  const s = raw
+    .normalize("NFKC")
+    .toUpperCase()
+    .replace(/[\s\-‐ー－]/g, "");
+  return isRoomCode(s) ? s : "";
 }
 
-async function digest(s: string): Promise<Uint8Array> {
-  return new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)));
-}
-
-/**
- * 合言葉から、部屋を分けるための名前を作る（そろえた合言葉の SHA-256 の先頭 128 ビット、16進数）。
- * 書き方の違い（全角・半角、大文字・小文字、前後の空白）は同じ部屋になる
- */
-export async function groupOf(key: unknown): Promise<string> {
-  const bytes = (await digest(normalizeKey(key))).slice(0, 16);
-  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
-}
-
-/** ヘッダー・アドレスで届いた合言葉を読む（読めなければ ""） */
-export function decodeKey(raw: string | null): string {
-  if (!raw) return "";
-  try {
-    return decodeURIComponent(raw);
-  } catch {
-    return "";
-  }
+/** 新しい部屋コード（ランダム。サーバーが作る） */
+export function randomCode(): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(CODE_LENGTH));
+  return Array.from(bytes, (b) => CODE_CHARS[b % CODE_CHARS.length]).join("");
 }

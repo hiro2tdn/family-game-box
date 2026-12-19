@@ -17,6 +17,8 @@ const scrollTabIntoView = (el: HTMLButtonElement | null) => el?.scrollIntoView({
  * （自分も含めてみんな。見出しの右に招待のボタン）
  */
 export function MembersBox(p: {
+  /** 部屋コード（招待で送る） */
+  code: string;
   online: boolean;
   me: MemberId;
   myName: string;
@@ -93,7 +95,10 @@ export function MembersBox(p: {
           <p className="lobby-label">
             部屋にいる人{p.online ? `（${p.roster.length}人）` : ""}
           </p>
-          <InviteButton />
+          <span className="lobby-room-code" aria-label="部屋コード">
+            {p.code}
+          </span>
+          <InviteButton code={p.code} />
         </div>
         {p.online ? (
           <ul className="member-list member-chips" aria-label="部屋にいる人">

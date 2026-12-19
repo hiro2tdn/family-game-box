@@ -29,27 +29,25 @@ import {
 } from "../src/platform/online/sync";
 import { makeSession } from "../src/platform/session";
 import type { Session } from "../src/platform/session";
-import { decodeKey, FAMILY_ROOM, groupOf } from "../src/shared/family";
+import { CODE_CHARS, normalizeCode, randomCode } from "../src/shared/family";
 import { isRoomCode } from "../src/shared/room-protocol";
 import { test } from "vitest";
 
-test("部屋コードは4桁の数字（家族の部屋も）", () => {
-  assert.ok(isRoomCode(FAMILY_ROOM));
-  assert.ok(!isRoomCode("123") && !isRoomCode("12345") && !isRoomCode("12a4"));
+test("部屋コードは6文字の英大文字と数字（まぎらわしい 0・O・1・I は使わない）", () => {
+  assert.ok(isRoomCode("K7M2QX"));
+  assert.ok(!isRoomCode("K7M2Q") && !isRoomCode("K7M2QXA") && !isRoomCode("k7m2qx") && !isRoomCode("K7M2Q0") && !isRoomCode("KOM2QX"));
+  for (const c of "0O1I") assert.ok(!CODE_CHARS.includes(c));
+  assert.equal(CODE_CHARS.length, 32);
+  for (let i = 0; i < 200; i++) assert.ok(isRoomCode(randomCode()));
+  assert.notEqual(randomCode(), randomCode());
 });
 
-test("合言葉ごとの部屋：同じ合言葉なら同じ部屋、違えば別の部屋", async () => {
-  const mugio = await groupOf("むぎお大好き");
-  assert.match(mugio, /^[0-9a-f]{32}$/);
-  assert.equal(await groupOf("むぎお大好き"), mugio);
-  assert.notEqual(await groupOf("むぎお"), mugio);
-  assert.notEqual(await groupOf(""), mugio);
-  // 前後の空白・全角と半角・大文字と小文字の違いは同じとみなす
-  assert.equal(await groupOf(" Ｍｕｇｉｏ１ "), await groupOf("mugio1"));
-  // ヘッダーで送るときは encodeURIComponent したもの
-  assert.equal(decodeKey(encodeURIComponent("むぎお大好き")), "むぎお大好き");
-  assert.equal(decodeKey("%E3%81"), "");
-  assert.equal(decodeKey(null), "");
+test("入力された部屋コードをそろえる（全角・小文字・空白・ハイフン）。形が違えば空", () => {
+  assert.equal(normalizeCode(" k7m-2qx "), "K7M2QX");
+  assert.equal(normalizeCode("Ｋ７Ｍ２ＱＸ"), "K7M2QX");
+  assert.equal(normalizeCode("K7M2Q"), "");
+  assert.equal(normalizeCode("K0M2QX"), "");
+  assert.equal(normalizeCode(null), "");
 });
 
 test("席：2人なら host の選んだ席と残りの席。ランダムはシードで決まる", () => {

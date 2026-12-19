@@ -29,7 +29,7 @@
 
 # Code map (short; full map in `docs/dev/code-map.md`)
 
-- `src/App.tsx`: top screen (name and passphrase). The room is decided by the passphrase (`docs/spec/online.md` 2.9); every `/api/*` call goes through `apiFetch` (`src/platform/family.ts`)
+- `src/App.tsx`: top screen (name, make a room, join by room code). Rooms have 6-character codes and invite links `/?room=<code>` (`docs/spec/online.md` 2.9); every `/api/*` call goes through `apiFetch` (`src/platform/family.ts`)
 - `src/platform/`: game-independent platform: game contract `types.ts`, game list `registry.ts` (`GAMES`) and the same games' rules only `rules.ts` (`RULES`, for the server), shared screen parts `ui/`, shared game tools `kit/`, seeded random `random.ts`, ranking `ranking.ts`, replay `session.ts`
 - `src/platform/online/`: everything after entering a room (`OnlinePlay.tsx`: room state and moving between screens; screens `LobbyScreen.tsx` / `MatchScreen.tsx`; incoming messages `peer.ts`; result, stamps, "Play again"), connection `link.ts` (room WebSocket), messages and sync rules `sync.ts`
 - `src/worker/`: Cloudflare Worker and the room Durable Object (`room.ts`), with the game referee `hub.ts` (checks every action with the games' rules `src/platform/rules.ts`, starts games, picks seeds, plays the CPU seats, sends each person only their own view of the game — never the seed or history). Shared types `src/shared/`
@@ -56,7 +56,7 @@
 - Before a PR: `npm test`, `npm run lint`, `npm run typecheck`, and `npm run e2e` when looks or behavior change
 - Install with `npm ci` (versions pinned by `package-lock.json`; `npm install` only to add/upgrade a package, committing the lock file). Don't run `npx playwright install` or upgrade `@playwright/test`
 - `npm run dev` doesn't serve `/api/*`: check online play on the PR preview URL
-- On previews and production use a test passphrase of your own, never the family's (don't write theirs anywhere)
+- On previews and production make a test room of your own, never join the family's room (don't write its code anywhere)
 
 # Things this environment can't do (ask the user)
 

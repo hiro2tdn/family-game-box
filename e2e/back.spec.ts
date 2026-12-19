@@ -41,7 +41,7 @@ test("ブラウザの「戻る」で、1つ前の画面に戻る", async ({ page
   await expect(menu(page)).toContainText("部屋を出る？");
   await menu(page).getByRole("button", { name: "はい", exact: true }).click();
   await expect(page.getByRole("heading", { name: "はじめに", exact: true })).toBeVisible();
-  await expect(page.getByLabel("合言葉", { exact: true })).toBeVisible();
+  await expect(page.getByLabel("部屋コード（招待された人）", { exact: true })).toHaveValue(code);
   await expect(page).not.toHaveURL(/room=/);
   expect(errors).toEqual([]);
 });
