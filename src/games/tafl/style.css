@@ -1,0 +1,10 @@
+/* ---- ブランダブ ---- */
+.tf-board { background: #5b6f4a; gap: 2px; }
+.tf-board .kit-cell { background: #e9dcb4; border-radius: 3px; }
+.tf-board .kit-cell.tf-corner, .tf-board .kit-cell.tf-throne { background: #c9a85a; }
+.tf-board .kit-cell.can { background: #fff1b8; }
+.tf-board .kit-cell.is-selected { box-shadow: inset 0 0 0 3px var(--ink); }
+.tf-board .kit-cell.tf-caught { background: #f6c3bd; }
+.tf-piece { display: grid; place-items: center; width: 84%; height: 84%; }
+.tf-king { width: 100%; height: 100%; }
+.tf-king-body { fill: var(--seat); stroke: #26324f; stroke-width: 2; }

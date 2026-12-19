@@ -1,0 +1,11 @@
+/* ---- 旗揚げゲーム ---- */
+.ht-call { width: min(86cqw, 320px); height: min(20cqh, 120px); display: grid; place-items: center; background: #fffaf0; border: 3px solid #26324f; }
+.ht-text span { display: block; white-space: nowrap; }
+.ht-text.is-long { font-size: clamp(1.2rem, min(6.6cqw, 5cqh), 1.6rem); }
+.ht-text { margin: 0; color: #26324f; font-size: clamp(1.4rem, min(8cqw, 6cqh), 2rem); text-align: center; line-height: 1.25; }
+.ht-note { min-height: 1.4em; }
+.ht-buttons { width: min(86cqw, 320px); display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ht-btn { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: clamp(56px, 12cqh, 90px); font-size: 1.1rem; }
+.ht-btn.is-right { outline: 4px solid #3a9a5c; }
+.ht-btn.is-mine { outline: 3px solid #26324f; }
+.ht-flag { width: 34px; height: 34px; flex: none; }

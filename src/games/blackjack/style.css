@@ -1,7 +1,0 @@
-/* ---- ブラックジャック ---- */
-.bj-dealer { min-height: 104px; }
-/* カードは最大11枚ほど。いつも同じ高さで、多いときは重ねる */
-.bj-cards { display: flex; justify-content: center; min-height: 54px; max-width: 100%; }
-.bj-cards { gap: 4px; }
-.bj-cards.is-many { gap: 0; }
-.bj-cards.is-many .pcard + .pcard { margin-left: -12px; }
