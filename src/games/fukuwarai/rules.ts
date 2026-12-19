@@ -1,4 +1,5 @@
 import { labelOf, partyBase, partyRules, PARTY_HOWTO, type PartyBase } from "../../platform/kit/party";
+import { HIDDEN, hideSeed } from "../../platform/kit/hide";
 import { mixSeed, seededRandom } from "../../platform/random";
 import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
@@ -35,16 +36,19 @@ export const scoreOf = (targets: [number, number][], placed: [number, number][])
 };
 
 export interface FukuwaraiState extends PartyBase {
+  /** 乱数の種（ゲームの途中はスマホに送らない。view で隠す） */
   seed: number;
   /** 今の回（0 から）。目かくし役は round の席 */
   round: number;
+  /** 今の回の正しい場所（PARTS の順。目かくし役には隠す：どれも [-1, -1]） */
+  targets: [number, number][];
   /** この回に置いたパーツ */
   placed: [number, number][];
   scores: number[];
   /** 直前の教え（n は数。同じ教えが続いても、変わったとわかるように） */
   hint: { seat: number; hint: Hint; n: number } | null;
   /** 前の回にできた顔（みんなに見せる） */
-  lastFace: { seat: number; round: number; placed: [number, number][]; score: number } | null;
+  lastFace: { seat: number; round: number; placed: [number, number][]; targets: [number, number][]; score: number } | null;
 }
 export type FukuwaraiAction = { type: "place"; x: number; y: number } | { type: "hint"; hint: Hint };
 
@@ -66,7 +70,7 @@ export const rules = defineRules<FukuwaraiState, FukuwaraiAction, Record<string,
   defaultOptions: {},
   createInitialState: (_o, seed, players, names) => {
     const base = partyBase(players, names);
-    return { ...base, seed, round: 0, placed: [], scores: Array(base.players).fill(0), hint: null, lastFace: null };
+    return { ...base, seed, round: 0, targets: targetsOf(faceSeed(seed, 0)), placed: [], scores: Array(base.players).fill(0), hint: null, lastFace: null };
   },
   applyAction: (s, a, player) => {
     if (isOver(s)) return { ok: false, reason: "ゲームはもう終わっています" };
@@ -79,27 +83,29 @@ export const rules = defineRules<FukuwaraiState, FukuwaraiAction, Record<string,
     if (typeof a.x !== "number" || typeof a.y !== "number" || !(a.x >= 0 && a.x <= 100 && a.y >= 0 && a.y <= 120)) return { ok: false, reason: "そこには置けません" };
     const placed: [number, number][] = [...s.placed, [Math.round(a.x * 10) / 10, Math.round(a.y * 10) / 10]];
     if (placed.length < PARTS.length) return { ok: true, state: { ...s, placed, hint: null } };
-    const score = scoreOf(targetsOf(faceSeed(s.seed, s.round)), placed);
+    const score = scoreOf(s.targets, placed);
     return {
       ok: true,
       state: {
         ...s,
         round: s.round + 1,
+        targets: targetsOf(faceSeed(s.seed, s.round + 1)),
         placed: [],
         hint: null,
         scores: s.scores.map((v, i) => (i === player ? score : v)),
-        lastFace: { seat: player, round: s.round, placed, score },
+        lastFace: { seat: player, round: s.round, placed, targets: s.targets, score },
       },
     };
   },
   getTurn: () => -1,
   getActors: (s) => (isOver(s) ? [] : Array.from({ length: s.players }, (_, i) => i)),
   quietAction: (a) => a?.type === "hint",
+  view: (s, seat) => ({ ...hideSeed(s), targets: seat === placerOf(s) ? s.targets.map(() => [HIDDEN, HIDDEN]) : s.targets }),
   getResult: (s) => (isOver(s) ? rankResult(s.scores, (i) => labelOf(s.names, i), "点", "作った顔の点") : null),
   // CPU（テスト用）：目かくし役は正しい場所の近くに置く。教える人は、正しい場所への向きを教える
   cpuAction: (s, p, seed) => {
     const rand = seededRandom(seed);
-    const [tx, ty] = targetsOf(faceSeed(s.seed, s.round))[s.placed.length];
+    const [tx, ty] = s.targets[s.placed.length];
     if (p === placerOf(s)) return { type: "place", x: Math.max(0, Math.min(100, tx + (rand() * 2 - 1) * 12)), y: Math.max(0, Math.min(120, ty + (rand() * 2 - 1) * 12)) };
     return { type: "hint", hint: HINTS[Math.floor(rand() * HINTS.length)] };
   },

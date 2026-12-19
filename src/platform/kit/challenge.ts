@@ -8,13 +8,17 @@
 import { mixSeed, seededRandom } from "../random";
 import { rankResult } from "../ranking";
 import type { GameCategory, GameResult, GameRules } from "../types";
+import { hideSeed } from "./hide";
 import { labelOf, partyBase, partyRules, type PartyBase } from "./party";
 
 export interface ChallengeState extends PartyBase {
+  /** 乱数の種（ゲームの途中はスマホに送らない。view で隠す） */
   seed: number;
   rounds: number;
   /** 今のラウンド（0 から） */
   round: number;
+  /** これまでと今のラウンドの課題の種（roundSeeds[ラウンド]。この先のラウンドの分は入れない） */
+  roundSeeds: number[];
   /** scores[ラウンド][席]（まだなら null） */
   scores: (number | null)[][];
   /**
@@ -66,8 +70,10 @@ export interface ChallengeSpec {
   history?: boolean;
 }
 
-/** ラウンドごとの課題のシード（どの画面でも同じ課題になる） */
-export const roundSeed = (s: ChallengeState, round = s.round): number => mixSeed(s.seed, 1000 + round);
+/** ラウンドごとの課題の種（どの画面でも同じ課題になる） */
+const seedOfRound = (seed: number, round: number): number => mixSeed(seed, 1000 + round);
+/** そのラウンドの課題の種（今のラウンドまで） */
+export const roundSeed = (s: ChallengeState, round = s.round): number => s.roundSeeds[round] ?? 0;
 
 export const totalsOf = (s: ChallengeState): number[] =>
   Array.from({ length: s.players }, (_, p) => s.scores.reduce((a, row) => a + (row[p] ?? 0), 0));
@@ -88,7 +94,7 @@ export function challengeRules(spec: ChallengeSpec): GameRules<ChallengeState, C
     defaultOptions: {},
     createInitialState: (_o, seed, players, names) => {
       const base = partyBase(players, names);
-      return { ...base, seed, rounds: spec.rounds, round: 0, scores: Array.from({ length: spec.rounds }, () => Array(base.players).fill(null)) };
+      return { ...base, seed, rounds: spec.rounds, round: 0, roundSeeds: [seedOfRound(seed, 0)], scores: Array.from({ length: spec.rounds }, () => Array(base.players).fill(null)) };
     },
     applyAction: (s, a, player) => {
       if (challengeOver(s)) return { ok: false, reason: "ゲームはもう終わっています" };
@@ -97,7 +103,9 @@ export function challengeRules(spec: ChallengeSpec): GameRules<ChallengeState, C
       const scores = s.scores.map((row, r) => (r === s.round ? row.map((x, p) => (p === player ? clamp(a.value, spec) : x)) : row));
       const done = scores[s.round].every((x) => x !== null);
       const shot = cleanShot(a.shot);
-      const next = { ...s, scores, round: done ? s.round + 1 : s.round };
+      const round = done ? s.round + 1 : s.round;
+      const roundSeeds = round < s.rounds && round >= s.roundSeeds.length ? [...s.roundSeeds, seedOfRound(s.seed, round)] : s.roundSeeds;
+      const next = { ...s, scores, round, roundSeeds };
       if (shot !== null || s.shots) {
         const shots = s.shots ?? s.scores.map((row) => row.map(() => null));
         next.shots = shots.map((row, r) => (r === s.round ? row.map((x, p) => (p === player ? shot : x)) : row));
@@ -106,6 +114,7 @@ export function challengeRules(spec: ChallengeSpec): GameRules<ChallengeState, C
     },
     getTurn: () => -1,
     getActors: (s) => (challengeOver(s) ? [] : s.scores[s.round].map((x, p) => (x === null ? p : -1)).filter((p) => p >= 0)),
+    view: (s) => hideSeed(s),
     getResult: (s): GameResult | null =>
       challengeOver(s) ? rankResult(totalsOf(s).map(round2), (i) => labelOf(s.names, i), spec.unit, `${spec.rounds}回の合計`, spec.lowerWins, fmt) : null,
   };

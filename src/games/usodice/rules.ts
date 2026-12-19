@@ -2,6 +2,7 @@ import { labelOf, nextSeat, partyBase, partyRules, PARTY_HOWTO, type PartyBase }
 import { turnRules } from "../../platform/kit/turns";
 import { dieRoll, mixSeed, seededRandom } from "../../platform/random";
 import { defineRules, type GameResult } from "../../platform/types";
+import { hideSeed } from "../../platform/kit/hide";
 
 /**
  * ライアーズダイス：みんな自分のサイコロをふる（自分の目は自分にしか見えない）。
@@ -16,6 +17,7 @@ export interface Bid {
   face: number;
 }
 export interface UsoState extends PartyBase {
+  /** 乱数の種（ゲームの途中はスマホに送らない。view で隠す） */
   seed: number;
   /** 何回目の勝負か（目を決めるのに使う） */
   round: number;
@@ -120,6 +122,7 @@ export const rules = defineRules<UsoState, UsoAction, Record<string, never>>({
     }
     return { ok: false, reason: "その操作はできません" };
   }),
+  view: hideSeed,
   getResult: (s): GameResult | null => {
     if (!isOver(s)) return null;
     const win = alive(s)[0];

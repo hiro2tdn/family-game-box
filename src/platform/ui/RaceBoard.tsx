@@ -13,6 +13,7 @@ export const RACE_REVEAL_MS = 1500;
  * - 結果を見せている間（reveal あり）：そのできごとの正しい答えと、みんなの答えを見せる
  */
 export interface RaceEventProps {
+  /** そのできごとの種（RaceState の eventSeed。結果を見せている間は、そのできごとの種） */
   seed: number;
   event: number;
   canAnswer: boolean;
@@ -57,7 +58,7 @@ export function raceGame(rules: ReturnType<typeof raceRules>, Event: ComponentTy
       if (!canAnswer || !shown) return;
       const id = window.setInterval(() => {
         const ms = performance.now() - shown.at;
-        const beaten = s.taps.some((t) => t && t.answer !== null && spec.judge(s.seed, s.event, t.answer) && t.ms < ms);
+        const beaten = s.taps.some((t) => t && t.answer !== null && spec.judge(s.eventSeed, s.event, t.answer) && t.ms < ms);
         if (ms >= spec.timeoutMs || beaten) send(null, Math.min(ms, spec.timeoutMs));
       }, 80);
       return () => window.clearInterval(id);
@@ -97,7 +98,7 @@ export function raceGame(rules: ReturnType<typeof raceRules>, Event: ComponentTy
           <span className="race-sub">{sub}</span>
         </div>
         <Event
-          seed={s.seed}
+          seed={revealing && last ? last.eventSeed : s.eventSeed}
           event={ev}
           canAnswer={canAnswer}
           onAnswer={(a) => canAnswer && shown && send(a, performance.now() - shown.at)}

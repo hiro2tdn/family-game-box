@@ -2,6 +2,7 @@ import { DUO_HOWTO, duoBase, duoRules, slips, type DuoBase } from "../../platfor
 import { labelOf } from "../../platform/kit/party";
 import { mixSeed, seededRandom, shuffled } from "../../platform/random";
 import { defineRules } from "../../platform/types";
+import { hideSeed } from "../../platform/kit/hide";
 
 /**
  * 花札こいこい（2人・定番）：48枚（12か月×4枚）。手札8枚・場8枚で始める。
@@ -77,6 +78,7 @@ export function fudaName(id: number): string {
 export const pointsOf = (ids: readonly number[]) => yakuOf(ids).reduce((a, y) => a + y.points, 0);
 
 export interface KoiState extends DuoBase {
+  /** 乱数の種（ゲームの途中はスマホに送らない。view で隠す） */
   seed: number;
   round: number;
   /** 親（その回に先に出す人） */
@@ -211,6 +213,7 @@ export const rules = defineRules<KoiState, KoiAction, Record<string, never>>({
   },
   getTurn: (s) => (s.over || s.ended ? -1 : s.turn),
   getActors: actorsOf,
+  view: hideSeed,
   getResult: (s) => {
     if (!s.over) return null;
     const [a, b] = s.scores;

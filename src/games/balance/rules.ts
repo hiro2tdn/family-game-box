@@ -1,4 +1,5 @@
 import { randInt } from "../../platform/kit/cpu";
+import { hideSeed } from "../../platform/kit/hide";
 import { labelOf, nextSeat, partyBase, partyRules, PARTY_HOWTO, type PartyBase } from "../../platform/kit/party";
 import { turnRules } from "../../platform/kit/turns";
 import { mixSeed, seededRandom } from "../../platform/random";
@@ -18,6 +19,7 @@ export const MAX_WEIGHT = 4;
 export const PEGS = [-5, -4, -3, -2, -1, 1, 2, 3, 4, 5];
 
 export interface BalanceState extends PartyBase {
+  /** 乱数の種（ゲームの途中はスマホに送らない。view で隠す） */
   seed: number;
   turn: number;
   /** 今のてんびん（0 から） */
@@ -26,6 +28,8 @@ export interface BalanceState extends PartyBase {
   load: number[][];
   /** このてんびんで置いた数 */
   placed: number;
+  /** 今と次に置くおもりの重さ（この先の重さは入れない） */
+  weights: [number, number];
   /** 席ごとの倒した回数 */
   falls: number[];
   /** 直前のできごと（倒れたら、倒れたてんびんも） */
@@ -41,6 +45,8 @@ export const weightOf = (seed: number, r: number, n: number) => randInt(seededRa
 /** 右に傾ける力（右が正） */
 export const torqueOf = (load: readonly number[][]) => load.reduce((a, ws, i) => a + PEGS[i] * ws.reduce((x, y) => x + y, 0), 0);
 const empty = () => PEGS.map(() => [] as number[]);
+/** 今と次のおもりの重さ */
+const weightsOf = (seed: number, r: number, n: number): [number, number] => [weightOf(seed, r, n), weightOf(seed, r, n + 1)];
 
 /** 次のてんびんへ（次の人から） */
 function nextRound(s: BalanceState, fell: number | null, last: BalanceState["last"]): BalanceState {
@@ -50,6 +56,7 @@ function nextRound(s: BalanceState, fell: number | null, last: BalanceState["las
     round,
     load: empty(),
     placed: 0,
+    weights: weightsOf(s.seed, round, 0),
     turn: round % s.players,
     falls: s.falls.map((n, i) => (i === fell ? n + 1 : n)),
     last,
@@ -72,26 +79,26 @@ export const rules = defineRules<BalanceState, BalanceAction, Record<string, nev
   defaultOptions: {},
   createInitialState: (_o, seed, players, names) => {
     const base = partyBase(players, names);
-    return { ...base, seed, turn: 0, round: 0, load: empty(), placed: 0, falls: Array(base.players).fill(0), last: null };
+    return { ...base, seed, turn: 0, round: 0, load: empty(), placed: 0, weights: weightsOf(seed, 0, 0), falls: Array(base.players).fill(0), last: null };
   },
   ...turnRules(isOver, (s, a, player) => {
     const i = a?.type === "place" ? PEGS.indexOf(a.peg) : -1;
     if (i < 0) return { ok: false, reason: "その場所には置けません" };
     if (s.load[i].length >= CAP) return { ok: false, reason: "その目盛りはいっぱいです" };
-    const weight = weightOf(s.seed, s.round, s.placed);
+    const weight = s.weights[0];
     const load = s.load.map((ws, k) => (k === i ? [...ws, weight] : ws));
     if (Math.abs(torqueOf(load)) > LIMIT) return { ok: true, state: nextRound(s, player, { seat: player, peg: a.peg, weight, fell: true, load }) };
-    const next: BalanceState = { ...s, load, placed: s.placed + 1, turn: nextSeat(s, s.turn), last: { seat: player, peg: a.peg, weight, fell: false, load: [] } };
+    const next: BalanceState = { ...s, load, placed: s.placed + 1, weights: weightsOf(s.seed, s.round, s.placed + 1), turn: nextSeat(s, s.turn), last: { seat: player, peg: a.peg, weight, fell: false, load: [] } };
     // 全部の目盛りがいっぱい：誰も倒さずに次のてんびんへ
     if (load.every((ws) => ws.length >= CAP)) return { ok: true, state: nextRound(next, null, next.last) };
     return { ok: true, state: next };
   }),
+  view: (s) => hideSeed(s),
   getResult: (s) => (isOver(s) ? rankResult(s.falls, (i) => labelOf(s.names, i), "回", "倒した回数が少ない", true) : null),
   // CPU：倒れない場所のうち、次の人が置ける場所が少なくなるところ（弱いほど適当）
   cpuAction: (s, _p, seed, level) => {
     const rand = seededRandom(seed);
-    const w = weightOf(s.seed, s.round, s.placed);
-    const w2 = weightOf(s.seed, s.round, s.placed + 1);
+    const [w, w2] = s.weights;
     const free = PEGS.filter((_, i) => s.load[i].length < CAP);
     const t = torqueOf(s.load);
     const safe = free.filter((p) => Math.abs(t + w * p) <= LIMIT);

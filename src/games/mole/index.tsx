@@ -2,8 +2,8 @@ import { raceGame, type RaceEventProps } from "../../platform/ui/RaceBoard";
 import { HOLES, popOf, rules } from "./rules";
 import "./style.css";
 
-function Event({ seed, event, canAnswer, onAnswer, mine, reveal }: RaceEventProps) {
-  const p = popOf(seed, event);
+function Event({ seed, canAnswer, onAnswer, mine, reveal }: RaceEventProps) {
+  const p = popOf(seed);
   const up = canAnswer || mine !== undefined || reveal !== null;
   return (
     <div className="ml-field">

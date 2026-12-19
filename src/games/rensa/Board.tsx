@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { BoardProps } from "../../platform/types";
 import { useCountdown } from "../../platform/ui/Countdown";
 import { GameFrame } from "../../platform/ui/GameFrame";
-import { alive, CAP, colorsOf, COLS, dropped, fall, fallInterval, isOver, JUNK, ROWS, shift, spawn, SPAWN_X, type Grid, type Piece, type RensaAction, type RensaState } from "./rules";
+import { alive, CAP, COLS, dropped, fall, fallInterval, isOver, JUNK, ROWS, shift, spawn, SPAWN_X, type Grid, type Piece, type RensaAction, type RensaState } from "./rules";
 import "./style.css";
 
 const S = 10;
@@ -16,7 +16,7 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
   const over = isOver(s);
   const me = disabled ? null : myPlayer;
   const seat = myPlayer ?? 0;
-  const colors = colorsOf(s.seed);
+  const next = s.next[seat];
   const n = s.count[seat];
   const grid = s.grids[seat];
   const out = s.outs.includes(seat);
@@ -30,7 +30,7 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
   const piece = useRef<{ n: number; p: Piece; t: number } | null>(null);
   const sent = useRef(-1);
   const [, setTick] = useState(0);
-  if (playing && ready && (!piece.current || piece.current.n !== n)) piece.current = { n, p: spawn(colors[n % colors.length]), t: 0 };
+  if (playing && ready && (!piece.current || piece.current.n !== n)) piece.current = { n, p: spawn(next[0]), t: 0 };
   const send = (x: number) => {
     if (sent.current === n) return;
     sent.current = n;
@@ -92,7 +92,7 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
 
   const cur = live ? piece.current : null;
   const ghost = cur ? dropped(grid, cur.p) : null;
-  const upcoming = [0, 1, 2].map((k) => colors[(n + (live ? 1 : 0) + k) % colors.length]);
+  const upcoming = [0, 1, 2].map((k) => next[(live ? 1 : 0) + k]);
   const others = Array.from({ length: s.players }, (_, p) => p).filter((p) => p !== seat);
   const left = alive(s);
   let note = "";

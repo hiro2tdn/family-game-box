@@ -1,4 +1,5 @@
 import { labelOf, partyBase, partyRules, PARTY_HOWTO, type PartyBase } from "../../platform/kit/party";
+import { hideSeed } from "../../platform/kit/hide";
 import { seededRandom } from "../../platform/random";
 import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
@@ -40,7 +41,10 @@ export function fishOf(seed: number): Fish[] {
 export const fishAt = (f: Fish, t: number) => ({ x: f.cx + Math.sin(f.w * t + f.p) * f.rx, y: f.cy + Math.sin(f.w * 0.8 * t + f.p * 1.3) * f.ry });
 
 export interface KingyoState extends PartyBase {
+  /** 乱数の種（ゲームの途中はスマホに送らない。view で隠す） */
   seed: number;
+  /** 池のきんぎょ（fishOf。みんな同じ） */
+  fish: Fish[];
   /** きんぎょごとの、すくった席（まだなら -1） */
   owner: number[];
   /** 席ごとの、ポイの残り */
@@ -50,7 +54,7 @@ export interface KingyoState extends PartyBase {
 }
 export type KingyoAction = { type: "scoop"; fish: number | null } | { type: "stop" };
 
-export const pointsOf = (s: KingyoState) => Array.from({ length: s.players }, (_, p) => s.owner.reduce((a, o, i) => a + (o === p ? POINTS[fishOf(s.seed)[i].kind] : 0), 0));
+export const pointsOf = (s: KingyoState) => Array.from({ length: s.players }, (_, p) => s.owner.reduce((a, o, i) => a + (o === p ? POINTS[s.fish[i].kind] : 0), 0));
 export const isOver = (s: KingyoState) => s.poi.every((n) => n <= 0) || s.owner.every((o) => o >= 0);
 
 export const rules = defineRules<KingyoState, KingyoAction, Record<string, never>>({
@@ -68,7 +72,7 @@ export const rules = defineRules<KingyoState, KingyoAction, Record<string, never
   defaultOptions: {},
   createInitialState: (_o, seed, players, names) => {
     const base = partyBase(players, names);
-    return { ...base, seed, owner: Array(FISH).fill(-1), poi: Array(base.players).fill(POI), last: null };
+    return { ...base, seed, fish: fishOf(seed), owner: Array(FISH).fill(-1), poi: Array(base.players).fill(POI), last: null };
   },
   applyAction: (s, a, player) => {
     if (isOver(s)) return { ok: false, reason: "ゲームはもう終わっています" };
@@ -86,6 +90,7 @@ export const rules = defineRules<KingyoState, KingyoAction, Record<string, never
       },
     };
   },
+  view: hideSeed,
   getTurn: () => -1,
   getActors: (s) => (isOver(s) ? [] : s.poi.flatMap((n, p) => (n > 0 ? [p] : []))),
   getResult: (s) => (isOver(s) ? rankResult(pointsOf(s), (i) => labelOf(s.names, i), "点", "すくったきんぎょ") : null),

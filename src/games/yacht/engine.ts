@@ -33,6 +33,7 @@ export type YachtAction = { type: "roll"; hold?: boolean[] } | { type: "score"; 
 export interface YachtState {
   players: number;
   names: string[];
+  /** 乱数の種（ゲームの途中はスマホに送らない。view で隠す） */
   seed: number;
   /** これまでに振ったサイコロの数（目はシードとこの数から決まる） */
   rolls: number;

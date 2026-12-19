@@ -4,6 +4,7 @@ import { mixSeed, seededRandom } from "../../platform/random";
 import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
 import { turnRules } from "../../platform/kit/turns";
+import { hideSeed } from "../../platform/kit/hide";
 
 /**
  * 雪合戦：丘の上から、雪玉を投げ合う。向き・角度・強さを選んで投げる。風もある。
@@ -18,6 +19,7 @@ export const HIT = 5;
 export const MAX_ROUNDS = 10;
 
 export interface ArtilleryState extends PartyBase {
+  /** 乱数の種（ゲームの途中はスマホに送らない。view で隠す） */
   seed: number;
   ground: number[];
   x: number[];
@@ -106,6 +108,7 @@ export const rules = defineRules<ArtilleryState, ArtilleryAction, Record<string,
     }
     return { ok: true, state: { ...s, hearts, throws, turn: t, wind: windOf(s.seed, throws), last: { by: player, path, hit } } };
   }),
+  view: hideSeed,
   getResult: (s) => (isOver(s) ? rankResult(s.hearts, (i) => labelOf(s.names, i), "個", aliveSeats(s).length <= 1 ? "最後まで残った" : "ハートの残り") : null),
   // CPU：ためしに投げてみて、一番近くのほかの人のそばに落ちる投げ方。ときどき強さが1ずれる
   cpuAction: (s, p, seed) => {

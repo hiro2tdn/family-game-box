@@ -3,6 +3,7 @@ import { turnRules } from "../../platform/kit/turns";
 import { dieRoll } from "../../platform/random";
 import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
+import { hideSeed } from "../../platform/kit/hide";
 
 /**
  * チンチロリン：親（順番に交代）と子が、サイコロ3個で役の強さを比べる。
@@ -70,6 +71,7 @@ export function nameOf(h: Hand): string {
 }
 
 export interface ChinState extends PartyBase {
+  /** 乱数の種（ゲームの途中はスマホに送らない。view で隠す） */
   seed: number;
   /** 何回目の親か（0 から。players × LAPS 回） */
   round: number;
@@ -173,6 +175,7 @@ export const rules = defineRules<ChinState, ChinAction, Record<string, never>>({
     if (next === s.dealer) return { ok: true, state: { ...nextRound(base, hands), last } };
     return { ok: true, state: { ...base, hands, turn: next, tries: 0, last } };
   }),
+  view: hideSeed,
   getResult: (s) => (s.over ? rankResult(s.points, (i) => labelOf(s.names, i), "点", "持ち点") : null),
   cpuAction: () => ({ type: "roll" }),
 });

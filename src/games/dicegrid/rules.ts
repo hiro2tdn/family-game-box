@@ -2,6 +2,7 @@ import { pickBest } from "../../platform/kit/cpu";
 import { idxOf, inGrid, rcOf } from "../../platform/kit/grid";
 import { labelOf, nextSeat, partyBase, partyRules, PARTY_HOWTO, type PartyBase } from "../../platform/kit/party";
 import { turnRules } from "../../platform/kit/turns";
+import { hideSeed } from "../../platform/kit/hide";
 import { dieRoll, seededRandom } from "../../platform/random";
 import { rankResult } from "../../platform/ranking";
 import { defineRules, type GameResult } from "../../platform/types";
@@ -16,6 +17,7 @@ export const LINE = 4;
 export const MAX_ROUNDS = 15;
 
 export interface DiceGridState extends PartyBase {
+  /** 乱数の種（ゲームの途中はスマホに送らない。view で隠す） */
   seed: number;
   /** マスの持ち主（-1 は空き） */
   owner: number[];
@@ -23,6 +25,8 @@ export interface DiceGridState extends PartyBase {
   locked: boolean[];
   turn: number;
   rolls: number;
+  /** 今の番の人のサイコロ2個（rollOf(seed, rolls)） */
+  dice: [number, number];
   rounds: number;
   /** 4つ並んだ人（周の終わりに決まる） */
   winners: number[];
@@ -32,7 +36,9 @@ export interface DiceGridState extends PartyBase {
 export type DiceGridAction = { type: "take"; at: number } | { type: "pass" };
 
 /** 今の番の人のサイコロ2個 */
-export const diceOf = (s: DiceGridState): [number, number] => [dieRoll(s.seed, s.rolls * 2), dieRoll(s.seed, s.rolls * 2 + 1)];
+export const diceOf = (s: DiceGridState): [number, number] => s.dice;
+/** rolls 回目にふるサイコロ2個 */
+const rollOf = (seed: number, rolls: number): [number, number] => [dieRoll(seed, rolls * 2), dieRoll(seed, rolls * 2 + 1)];
 
 /** 取れるマスの候補（ぞろ目なら、その目の行と列のどこでも） */
 export function spotsOf(s: DiceGridState): number[] {
@@ -89,6 +95,7 @@ export const rules = defineRules<DiceGridState, DiceGridAction, Record<string, n
     locked: Array(G.cols * G.rows).fill(false),
     turn: 0,
     rolls: 0,
+    dice: rollOf(seed, 0),
     rounds: 0,
     winners: [],
     over: false,
@@ -117,8 +124,9 @@ export const rules = defineRules<DiceGridState, DiceGridAction, Record<string, n
     const rounds = turn === 0 ? s.rounds + 1 : s.rounds;
     const winners = longest(owner, player) >= LINE ? [player] : [];
     const over = winners.length > 0 || rounds >= MAX_ROUNDS;
-    return { ok: true, state: { ...s, owner, locked, turn, rolls: s.rolls + 1, rounds, winners, over, last } };
+    return { ok: true, state: { ...s, owner, locked, turn, rolls: s.rolls + 1, dice: rollOf(s.seed, s.rolls + 1), rounds, winners, over, last } };
   }),
+  view: hideSeed,
   getResult: (s): GameResult | null => {
     if (!s.over) return null;
     const label = (i: number) => labelOf(s.names, i);

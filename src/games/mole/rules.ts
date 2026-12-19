@@ -1,4 +1,4 @@
-import { eventSeed, raceRules } from "../../platform/kit/race";
+import { raceRules } from "../../platform/kit/race";
 import { seededRandom } from "../../platform/random";
 
 /**
@@ -13,8 +13,9 @@ export interface Pop {
   /** ねこのあな（-1 ならねこはいない） */
   cat: number;
 }
-export function popOf(seed: number, event: number): Pop {
-  const rand = seededRandom(eventSeed(seed, event));
+/** できごとで出るもの（できごとの種 eventSeed で決まる） */
+export function popOf(eventSeed: number): Pop {
+  const rand = seededRandom(eventSeed);
   const a = Math.floor(rand() * HOLES);
   const b = (a + 1 + Math.floor(rand() * (HOLES - 1))) % HOLES;
   const r = rand();
@@ -32,9 +33,9 @@ export const rules = raceRules({
   events: EVENTS,
   timeoutMs: 1500,
   answers: HOLES,
-  judge: (seed, event, answer) => popOf(seed, event).mole === answer,
-  cpuAnswer: (seed, event, rand) => {
-    const p = popOf(seed, event);
+  judge: (seed, _event, answer) => popOf(seed).mole === answer,
+  cpuAnswer: (seed, _event, rand) => {
+    const p = popOf(seed);
     const r = rand();
     if (p.mole >= 0 && r < 0.75) return p.mole;
     if (p.cat >= 0 && r > 0.92) return p.cat;

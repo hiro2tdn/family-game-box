@@ -3,6 +3,7 @@ import { labelOf, partyBase, partyRules, type PartyBase } from "../../platform/k
 import { seededRandom } from "../../platform/random";
 import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
+import { hideSeed } from "../../platform/kit/hide";
 
 /**
  * 早出し（2〜4人）：真ん中に場札が2つ。みんな同時に、自分の表向きの4枚から、場札と1つちがいの数（13 と 1 はつながる）を出していく。
@@ -18,6 +19,7 @@ export const fits = (a: number, b: number) => {
 };
 
 export interface ShedState extends PartyBase {
+  /** 乱数の種（ゲームの途中はスマホに送らない。view で隠す） */
   seed: number;
   /** 場札（いちばん上の番号） */
   piles: [number, number];
@@ -91,6 +93,7 @@ export const rules = defineRules<ShedState, ShedAction, Record<string, never>>({
   },
   getTurn: () => -1,
   getActors: (s) => (s.over ? [] : Array.from({ length: s.players }, (_, i) => i).filter((i) => playableOf(s, i).length > 0)),
+  view: hideSeed,
   getResult: (s) => (s.over ? rankResult(s.slots.map((_, i) => leftOf(s, i)), (i) => labelOf(s.names, i), "枚", "残ったカード", true) : null),
   cpuAction: (s, p, seed) => {
     const opts = playableOf(s, p);

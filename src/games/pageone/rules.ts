@@ -4,6 +4,7 @@ import { labelOf, nextSeat, partyBase, partyRules, PARTY_HOWTO, type PartyBase }
 import { turnRules } from "../../platform/kit/turns";
 import { mixSeed, seededRandom } from "../../platform/random";
 import { defineRules, type GameResult } from "../../platform/types";
+import { hideSeed } from "../../platform/kit/hide";
 
 /**
  * ページワン：手札7枚。親が1枚出し、ほかの人は順に同じマークを1枚ずつ出す（なければ出せるまで山から引く）。
@@ -18,6 +19,7 @@ export const card = (id: number) => cardOf(id, RANKS);
 export const powerOf = (id: number) => (card(id).rank === 1 ? 14 : card(id).rank);
 
 export interface PageState extends PartyBase {
+  /** 乱数の種（ゲームの途中はスマホに送らない。view で隠す） */
   seed: number;
   hands: number[][];
   /** 山（後ろから引く） */
@@ -115,6 +117,7 @@ export const rules = defineRules<PageState, PageAction, Record<string, never>>({
       };
     },
   ),
+  view: hideSeed,
   getResult: (s): GameResult | null => {
     if (!s.over) return null;
     const order = Array.from({ length: s.players }, (_, i) => i).sort((a, b) => s.hands[a].length - s.hands[b].length);

@@ -1,4 +1,5 @@
 import { labelOf, partyBase, partyRules, PARTY_HOWTO, type PartyBase } from "../../platform/kit/party";
+import { HIDDEN, hideSeed } from "../../platform/kit/hide";
 import { mixSeed, seededRandom, shuffled } from "../../platform/random";
 import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
@@ -42,6 +43,14 @@ export function colorsOf(seed: number, count = 600): number[] {
   // 始めの4つは3色だけ（始めからそろえやすく）
   return Array.from({ length: count }, (_, i) => Math.floor(rand() * (i < 4 ? 3 : COLORS)));
 }
+
+/** 状態に入れる、これから落ちてくる色の数（今のドロップと、見える次の3つ） */
+export const NEXT = 4;
+/** count 個落としたあとの、これから落ちてくる色（NEXT 個） */
+const nextOf = (seed: number, count: number): number[] => {
+  const colors = colorsOf(seed);
+  return Array.from({ length: NEXT }, (_, k) => colors[(count + k) % colors.length]);
+};
 
 const DX = [0, 1, 0, -1];
 const DY = [-1, 0, 1, 0];
@@ -183,10 +192,13 @@ export function dropAt(g: Grid, x: number, color: number) {
 }
 
 export interface RensaState extends PartyBase {
+  /** 乱数の種（ゲームの途中はスマホに送らない。view で隠す） */
   seed: number;
   grids: Grid[];
   /** 席ごとの、落とした数（次の色の番号） */
   count: number[];
+  /** 席ごとの、これから落ちてくる色（今のドロップから NEXT 個。ほかの人の分は隠す：どれも -1） */
+  next: number[][];
   /** 席ごとの、これから落ちてくるじゃまドロップ */
   pending: number[];
   /** アウトになった順（席の番号） */
@@ -224,14 +236,14 @@ export const rules = defineRules<RensaState, RensaAction, Record<string, never>>
   createInitialState: (_o, seed, players, names) => {
     const base = partyBase(players, names);
     const n = base.players;
-    return { ...base, seed, grids: Array.from({ length: n }, emptyGrid), count: Array(n).fill(0), pending: Array(n).fill(0), outs: [], last: Array(n).fill(null) };
+    return { ...base, seed, grids: Array.from({ length: n }, emptyGrid), count: Array(n).fill(0), next: Array.from({ length: n }, () => nextOf(seed, 0)), pending: Array(n).fill(0), outs: [], last: Array(n).fill(null) };
   },
   applyAction: (s, a, player) => {
     if (isOver(s)) return { ok: false, reason: "ゲームはもう終わっています" };
     if (s.outs.includes(player) || s.count[player] >= CAP) return { ok: false, reason: "もう落とせません" };
     if (a?.type !== "drop" || !reachable(s.grids[player], a.x)) return { ok: false, reason: "そこへは落とせません" };
     const n = s.count[player];
-    const color = colorsOf(s.seed)[n % 600];
+    const color = s.next[player][0];
     const r = dropAt(s.grids[player], a.x, color);
     // 送る数は、まず自分に来ているじゃまドロップを打ち消す
     let send = junkOf(r.points);
@@ -257,12 +269,14 @@ export const rules = defineRules<RensaState, RensaAction, Record<string, never>>
         ...s,
         grids,
         count: s.count.map((c, p) => (p === player ? c + 1 : c)),
+        next: s.next.map((q, p) => (p === player ? nextOf(s.seed, n + 1) : q)),
         pending: pending.map((v, p) => (outs.includes(p) ? 0 : v)),
         outs,
         last: s.last.map((l, p) => (p === player ? { n, chain: r.chain, sent: junkOf(r.points) } : l)),
       },
     };
   },
+  view: (s, seat) => ({ ...hideSeed(s), next: s.next.map((q, p) => (p === seat ? q : q.map(() => HIDDEN))) }),
   getTurn: () => -1,
   getActors: (s) => (isOver(s) ? [] : alive(s).filter((p) => s.count[p] < CAP)),
   getResult: (s) =>
@@ -270,7 +284,7 @@ export const rules = defineRules<RensaState, RensaAction, Record<string, never>>
   // CPU（テスト用）：一番多く消せる列。消せなければ低い列
   cpuAction: (s, player, seed) => {
     const g = s.grids[player];
-    const color = colorsOf(s.seed)[s.count[player] % 600];
+    const color = s.next[player][0];
     const rand = seededRandom(seed);
     let best = { x: SPAWN_X, v: -Infinity };
     for (let x = 0; x < COLS; x++) {

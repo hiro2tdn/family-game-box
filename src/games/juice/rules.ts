@@ -1,5 +1,6 @@
 import { randInt } from "../../platform/kit/cpu";
 import { labelOf, partyBase, partyRules, PARTY_HOWTO, type PartyBase } from "../../platform/kit/party";
+import { hideSeed } from "../../platform/kit/hide";
 import { mixSeed, seededRandom } from "../../platform/random";
 import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
@@ -58,14 +59,20 @@ export function stepFlow(flow: number, want: number, dt: number): number {
 }
 
 export interface JuiceState extends PartyBase {
+  /** 乱数の種（ゲームの途中はスマホに送らない。view で隠す） */
   seed: number;
+  /**
+   * このゲームのコップ（cupOf。みんな同じ）。どこまで耐えるか（limit）は、注いでいる画面であふれたかを決めるのに使うので、
+   * スマホにも送る
+   */
+  cup: JuiceCup;
   /** 席ごとの入れた量（mL。まだなら null） */
   amounts: (number | null)[];
 }
 export type JuiceAction = { type: "done"; amount: number };
 
 export const isOver = (s: JuiceState) => s.amounts.every((a) => a !== null);
-export const spilledOf = (s: JuiceState, amount: number) => amount > cupOf(s.seed).limit;
+export const spilledOf = (s: JuiceState, amount: number) => amount > s.cup.limit;
 /** 順位の点：あふれさせた人は −1 */
 export const scoresOf = (s: JuiceState) => s.amounts.map((a) => (a === null ? 0 : spilledOf(s, a) ? -1 : a));
 export const mlText = (v: number) => `${v.toFixed(1)}mL`;
@@ -87,7 +94,7 @@ export const rules = defineRules<JuiceState, JuiceAction, Record<string, never>>
   defaultOptions: {},
   createInitialState: (_o, seed, players, names) => {
     const base = partyBase(players, names);
-    return { ...base, seed, amounts: Array(base.players).fill(null) };
+    return { ...base, seed, cup: cupOf(seed), amounts: Array(base.players).fill(null) };
   },
   applyAction: (s, a, player) => {
     if (isOver(s)) return { ok: false, reason: "ゲームはもう終わっています" };
@@ -96,6 +103,7 @@ export const rules = defineRules<JuiceState, JuiceAction, Record<string, never>>
     const amount = Math.round(a.amount * 10) / 10;
     return { ok: true, state: { ...s, amounts: s.amounts.map((v, i) => (i === player ? amount : v)) } };
   },
+  view: hideSeed,
   getTurn: () => -1,
   getActors: (s) => s.amounts.flatMap((a, p) => (a === null ? [p] : [])),
   getResult: (s) =>

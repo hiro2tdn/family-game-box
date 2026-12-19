@@ -3,6 +3,7 @@ import { labelOf, partyBase, partyRules, type PartyBase } from "../../platform/k
 import { mixSeed, seededRandom } from "../../platform/random";
 import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
+import { hideSeed } from "../../platform/kit/hide";
 
 /**
  * ブラックジャック：みんな同時に、ディーラー（コンピューター）と勝負する。
@@ -18,6 +19,7 @@ export const card = (id: number) => cardOf(id, RANKS);
 
 export type Outcome = "blackjack" | "win" | "push" | "lose";
 export interface JackState extends PartyBase {
+  /** 乱数の種（ゲームの途中はスマホに送らない。view で隠す） */
   seed: number;
   /** 何回目か（0 から） */
   hand: number;
@@ -125,6 +127,7 @@ export const rules = defineRules<JackState, JackAction, Record<string, never>>({
   },
   getTurn: () => -1,
   getActors: actorsOf,
+  view: hideSeed,
   getResult: (s) => (s.over ? rankResult(s.points, (i) => labelOf(s.names, i), "点", `${HANDS}回の合計`) : null),
   // CPU：16以下なら引く（ディーラーの見えているカードが弱いときは12から止める）
   cpuAction: (s, p) => {

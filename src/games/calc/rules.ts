@@ -1,5 +1,5 @@
 import { randInt } from "../../platform/kit/cpu";
-import { eventSeed, raceRules } from "../../platform/kit/race";
+import { raceRules } from "../../platform/kit/race";
 import { seededRandom, shuffled } from "../../platform/random";
 
 /** 計算バトル：みんなに同じ問題が出て、3つの答えから一番早く正しいものを押した人に1点（早押し） */
@@ -40,8 +40,8 @@ export function quizzesOf(seed: number, count = 60, from = 0): Quiz[] {
   });
 }
 
-/** できごと（問題）k の問題 */
-export const quizOf = (seed: number, event: number): Quiz => quizzesOf(eventSeed(seed, event), 1, event)[0];
+/** できごと（問題）k の問題（eventSeed はそのできごとの種） */
+export const quizOf = (eventSeed: number, event: number): Quiz => quizzesOf(eventSeed, 1, event)[0];
 export const EVENTS = 12;
 
 export const rules = raceRules({

@@ -1,8 +1,8 @@
 import { raceGame, type RaceEventProps } from "../../platform/ui/RaceBoard";
 import { cardOf, COLORS, isMatch, rules } from "./rules";
 
-function Event({ seed, event, canAnswer, onAnswer, mine, reveal }: RaceEventProps) {
-  const c = cardOf(seed, event);
+function Event({ seed, canAnswer, onAnswer, mine, reveal }: RaceEventProps) {
+  const c = cardOf(seed);
   return (
     <>
       <div

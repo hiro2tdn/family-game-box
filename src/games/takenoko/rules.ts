@@ -2,6 +2,7 @@ import { labelOf, partyBase, partyRules, PARTY_HOWTO, type PartyBase } from "../
 import { mixSeed, seededRandom } from "../../platform/random";
 import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
+import { hideSeed } from "../../platform/kit/hide";
 
 /**
  * たけのこニョッキ：合図のあと、好きなときに「ニョッキ！」を押す（1回だけ）。押した順に 1ニョッキ、2ニョッキ…
@@ -14,6 +15,7 @@ export const ROUND_MS = 10000;
 export const roundsOf = (players: number) => (players === 2 ? 5 : 6);
 
 export interface TakenokoState extends PartyBase {
+  /** 乱数の種（ゲームの途中はスマホに送らない。view で隠す） */
   seed: number;
   round: number;
   rounds: number;
@@ -97,6 +99,7 @@ export const rules = defineRules<TakenokoState, TakenokoAction, Record<string, n
   },
   getTurn: () => -1,
   getActors: (s) => (isOver(s) ? [] : s.presses.flatMap((v, p) => (v === null ? [p] : []))),
+  view: hideSeed,
   getResult: (s) => (isOver(s) ? rankResult(s.losses, (i) => labelOf(s.names, i), "回", "負けた回数が少ない", true) : null),
   // CPU（テスト用）：ばらばらの時間に押す（ときどき押さない）
   cpuAction: (_s, _p, seed) => {

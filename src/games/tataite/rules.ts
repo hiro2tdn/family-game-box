@@ -2,6 +2,7 @@ import { labelOf, partlyChosen, partyBase, partyRules, PARTY_HOWTO, type PartyBa
 import { mixSeed, seededRandom } from "../../platform/random";
 import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
+import { hideSeed } from "../../platform/kit/hide";
 
 /**
  * たたいてかぶってジャンケンポン：2人ずつ勝負する（総当たり。2人は5回）。ジャンケンで勝った人は「たたく」、負けた人は「かぶる」を早く押す。
@@ -27,6 +28,7 @@ export function boutsOf(players: number): [number, number][] {
 
 export type Act = "hit" | "cover";
 export interface TataiteState extends PartyBase {
+  /** 乱数の種（ゲームの途中はスマホに送らない。view で隠す） */
   seed: number;
   bout: number;
   tries: number;
@@ -122,6 +124,7 @@ export const rules = defineRules<TataiteState, TataiteAction, Record<string, nev
     const pair = pairOf(s);
     return pair.filter((_p, k) => (s.acts === null ? s.hands[k] === null : s.acts[k] === null));
   },
+  view: hideSeed,
   getResult: (s) => (isOver(s) ? rankResult(s.points, (i) => labelOf(s.names, i), "点", "たたいた回数") : null),
   // CPU（テスト用）：手はばらばら。結果が出たら、たいてい正しいほうを押す
   cpuAction: (s, player, seed) => {

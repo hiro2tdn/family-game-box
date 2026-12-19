@@ -2,6 +2,7 @@ import { labelOf, partlyChosen, partyBase, partyRules, PARTY_HOWTO, type PartyBa
 import { mixSeed, seededRandom, shuffled } from "../../platform/random";
 import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
+import { hideSeed } from "../../platform/kit/hide";
 
 /**
  * 洞くつ探検（3〜4人）：洞くつのカードを1枚ずつめくって奥へ進む。宝石のカードは中にいる人で等分し、余りは道に残る。
@@ -19,6 +20,7 @@ export type Card = number;
 export const trapOf = (c: Card) => (c < 0 ? -c - 1 : -1);
 
 export interface CaveState extends PartyBase {
+  /** 乱数の種（ゲームの途中はスマホに送らない。view で隠す） */
   seed: number;
   expedition: number;
   /** この探検の山札（めくる順） */
@@ -150,6 +152,7 @@ export const rules = defineRules<CaveState, CaveAction, Record<string, never>>({
   // 「進む／戻る」は、中にいるみんなが選ぶまでサーバーが預かる
   secretChoices: (s) => !isOver(s) && partlyChosen(s.inCave.flatMap((c, i) => (c ? [s.picks[i] !== null] : []))),
   getActors: (s) => (isOver(s) ? [] : s.inCave.flatMap((c, i) => (c && s.picks[i] === null ? [i] : []))),
+  view: hideSeed,
   getResult: (s) => (isOver(s) ? rankResult(s.bank, (i) => labelOf(s.names, i), "個", "持ち帰った宝石") : null),
   // CPU（テスト用）：わなが多く出ているほど、持っている宝石が多いほど戻りやすい
   cpuAction: (s, p, seed) => {

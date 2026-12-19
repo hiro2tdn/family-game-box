@@ -1,4 +1,5 @@
 import { labelOf, partyBase, partyRules, PARTY_HOWTO, type PartyBase } from "../../platform/kit/party";
+import { HIDDEN, hideSeed } from "../../platform/kit/hide";
 import { mixSeed, seededRandom } from "../../platform/random";
 import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
@@ -13,11 +14,17 @@ export const SIT_MS = 3000;
 export const MIN_PLAYERS = 3;
 
 export interface IsutoriState extends PartyBase {
+  /** 乱数の種（ゲームの途中はスマホに送らない。view で隠す） */
   seed: number;
   round: number;
+  /** 今の回の、音楽が止まるまで（ms） */
+  stopMs: number;
   /** アウトになった回（まだなら -1） */
   outAt: number[];
-  /** 今の回の席ごとの選んだ椅子（まだなら null、押さなかったら chair が null。状態は JSON で送るので undefined は使わない） */
+  /**
+   * 今の回の席ごとの選んだ椅子（まだなら null、押さなかったら chair が null。状態は JSON で送るので undefined は使わない）。
+   * ほかの人の選んだ椅子は、回が終わるまで隠す（chair は -1、ms は 0）
+   */
   picks: ({ chair: number | null; ms: number } | null)[];
   last: { round: number; chairs: number; sat: (number | null)[]; outs: number[] } | null;
 }
@@ -44,7 +51,7 @@ export const rules = defineRules<IsutoriState, IsutoriAction, Record<string, nev
   defaultOptions: {},
   createInitialState: (_o, seed, players, names) => {
     const base = partyBase(players, names, MIN_PLAYERS, 4);
-    return { ...base, seed, round: 0, outAt: Array(base.players).fill(-1), picks: Array(base.players).fill(null), last: null };
+    return { ...base, seed, round: 0, stopMs: stopMsOf(seed, 0), outAt: Array(base.players).fill(-1), picks: Array(base.players).fill(null), last: null };
   },
   applyAction: (s, a, player) => {
     if (isOver(s)) return { ok: false, reason: "ゲームはもう終わっています" };
@@ -72,12 +79,14 @@ export const rules = defineRules<IsutoriState, IsutoriAction, Record<string, nev
       state: {
         ...s,
         round: s.round + 1,
+        stopMs: stopMsOf(s.seed, s.round + 1),
         outAt: s.outAt.map((o, p) => (outs.includes(p) ? s.round : o)),
         picks: Array(s.players).fill(null),
         last: { round: s.round, chairs, sat, outs: outs.sort((x, y) => x - y) },
       },
     };
   },
+  view: (s, seat) => ({ ...hideSeed(s), picks: s.picks.map((v, p) => (v === null || p === seat ? v : { chair: HIDDEN, ms: 0 })) }),
   getTurn: () => -1,
   getActors: (s) => (isOver(s) ? [] : aliveOf(s).filter((p) => s.picks[p] === null)),
   // 残った順：アウトになった回が遅いほど上。最後まで残った人が一番

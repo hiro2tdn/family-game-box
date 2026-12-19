@@ -3,6 +3,7 @@ import { labelOf, partyBase, partyRules, PARTY_HOWTO, type PartyBase } from "../
 import { turnRules } from "../../platform/kit/turns";
 import { mixSeed, seededRandom } from "../../platform/random";
 import { defineRules, type GameResult } from "../../platform/types";
+import { hideSeed } from "../../platform/kit/hide";
 
 /**
  * ババ抜き：トランプ52枚＋ジョーカー1枚を全部配る。同じ数の2枚は捨てる。
@@ -16,6 +17,7 @@ export const card = (id: number) => cardOf(id, RANKS);
 export const rankOf = (id: number) => (isJoker(id) ? 0 : card(id).rank);
 
 export interface BabaState extends PartyBase {
+  /** 乱数の種（ゲームの途中はスマホに送らない。view で隠す） */
   seed: number;
   /** 手札（並びはばらばら。引く人には裏のままこの並びで見える） */
   hands: number[][];
@@ -101,6 +103,7 @@ export const rules = defineRules<BabaState, BabaAction, Record<string, never>>({
       return { ok: true, state: { ...next, over, turn: over ? s.turn : stepActive(next, player, 1) } };
     },
   ),
+  view: hideSeed,
   getResult: (s): GameResult | null => {
     if (!s.over) return null;
     const order = [...s.done, ...activeOf(s)];

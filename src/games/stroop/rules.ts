@@ -1,4 +1,4 @@
-import { eventSeed, raceRules } from "../../platform/kit/race";
+import { raceRules } from "../../platform/kit/race";
 import { seededRandom } from "../../platform/random";
 
 /**
@@ -16,9 +16,9 @@ export interface Card {
   ink: number;
 }
 export const EVENTS = 16;
-/** できごと k のカード（4割くらいが、言葉と色が同じ） */
-export function cardOf(seed: number, event: number): Card {
-  const rand = seededRandom(eventSeed(seed, event));
+/** できごとのカード（できごとの種 eventSeed で決まる。4割くらいが、言葉と色が同じ） */
+export function cardOf(eventSeed: number): Card {
+  const rand = seededRandom(eventSeed);
   const word = Math.floor(rand() * 4);
   const ink = rand() < 0.4 ? word : (word + 1 + Math.floor(rand() * 3)) % 4;
   return { word, ink };
@@ -37,6 +37,6 @@ export const rules = raceRules({
   events: EVENTS,
   timeoutMs: 1800,
   answers: 1,
-  judge: (seed, event) => isMatch(cardOf(seed, event)),
-  cpuAnswer: (seed, event, rand) => (isMatch(cardOf(seed, event)) ? (rand() < 0.8 ? 0 : null) : rand() < 0.12 ? 0 : null),
+  judge: (seed) => isMatch(cardOf(seed)),
+  cpuAnswer: (seed, _event, rand) => (isMatch(cardOf(seed)) ? (rand() < 0.8 ? 0 : null) : rand() < 0.12 ? 0 : null),
 });
