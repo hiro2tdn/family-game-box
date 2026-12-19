@@ -3,6 +3,7 @@ import { mixSeed, seededRandom, shuffled } from "../../platform/random";
 import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
 import { HIDDEN, hideSeed } from "../../platform/kit/hide";
+import { COUNTDOWN_MS } from "../../platform/kit/timing";
 
 /**
  * 絵合わせかるた（取り合い）：みんなで1つの場の札（FIELD 枚の絵）を取り合う。名前が読まれたら、その絵の札をタッチ。
@@ -17,6 +18,8 @@ export const PICTURE_COUNT = 18;
 export const FIELD = 12;
 /** 読む回数（場の札のうちこの数だけ読む。最後まで読まれない札も残る） */
 export const READS = 10;
+/** 前の回の結果を見せる時間（ms）。そのあと次の名前を読む */
+export const REVEAL_MS = 1600;
 /** 1回の時間（ms）。これをすぎたらパス */
 export const TIMEOUT_MS = 8000;
 
@@ -91,6 +94,11 @@ export const rules = defineRules<KarutaState, KarutaAction, Record<string, never
     return { ok: true, state: resolve(s, taps as KarutaTap[]) };
   },
   getTurn: () => -1,
+  // 時間をはかるのは、名前が出てから（始めは 3・2・1 のあと、次からは前の回の結果を見せたあと。Board と同じ）
+  clock: (s) =>
+    karutaOver(s)
+      ? null
+      : { key: `r${s.read}`, delayMs: s.read === 0 && s.taps.every((t) => t === null) ? COUNTDOWN_MS : s.last && s.last.read === s.read - 1 ? REVEAL_MS : 0 },
   getActors: (s) => (karutaOver(s) ? [] : s.taps.flatMap((t, p) => (t === null ? [p] : []))),
   cpuAction: (s, _p, seed) => {
     const rand = seededRandom(seed);

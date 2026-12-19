@@ -132,6 +132,13 @@ export interface GameModule<S = unknown, A = unknown, O = unknown> {
    */
   view?(state: S, seat: number): S;
   /**
+   * 任意。時間をはかる操作（ms を入れて送る操作。早押しなど）の時計。今の状態で時間をはかっているなら、
+   * はかっている「できごと」の名前（key。変わったら新しくはかる）と、スマホがこの状態を受け取ってから時間をはかり始めるまで（delayMs。
+   * 3・2・1 や、前の結果を見せる時間）。はかっていないなら null。
+   * 部屋のサーバーは、この状態を送った時刻と届いた操作の時刻から、ms が短すぎないか確かめて直す（docs/spec/online.md 2.2）
+   */
+  clock?(state: S): GameClock | null;
+  /**
    * 鳴らさない手（任意）。true を返した手は、履歴に足しても「コツ」の音を鳴らさない
    * （例：何度も送る、位置の知らせ）
    */
@@ -180,6 +187,12 @@ export type GameCategory = (typeof CATEGORIES)[number]["id"];
  * ゲームは src/games/<id>/rules.ts にこれを書き、index.ts で画面とあわせる（defineGame({ ...rules, Board })）
  */
 export type GameRules<S = unknown, A = unknown, O = unknown> = Omit<GameModule<S, A, O>, "Board" | "OptionsEditor">;
+
+/** 時間をはかっているできごと（GameModule の clock） */
+export interface GameClock {
+  key: string;
+  delayMs: number;
+}
 
 /** 型引数を保ったままルールを定義するためのヘルパー */
 export function defineRules<S, A, O>(r: GameRules<S, A, O>): GameRules<S, A, O> {

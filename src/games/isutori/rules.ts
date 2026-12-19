@@ -1,5 +1,6 @@
 import { labelOf, partyBase, partyRules, PARTY_HOWTO, type PartyBase } from "../../platform/kit/party";
 import { HIDDEN, hideSeed } from "../../platform/kit/hide";
+import { COUNTDOWN_MS } from "../../platform/kit/timing";
 import { mixSeed, seededRandom } from "../../platform/random";
 import { rankResult } from "../../platform/ranking";
 import { defineRules } from "../../platform/types";
@@ -9,6 +10,8 @@ import { defineRules } from "../../platform/types";
  * それぞれのスマホで「止まってから押すまでの時間」（ms）を比べ、早い人から座る。もう座られた椅子を押した人と、押さなかった人はアウト。
  * 最後まで残った人の勝ち。音楽が止まる時間は回ごとにシードで決まる（みんな同じ）
  */
+/** 前の回の結果を見せる時間（ms）。そのあと音楽が流れる */
+export const REVEAL_MS = 2800;
 /** 止まってから押せる時間（ms） */
 export const SIT_MS = 3000;
 export const MIN_PLAYERS = 3;
@@ -88,6 +91,11 @@ export const rules = defineRules<IsutoriState, IsutoriAction, Record<string, nev
   },
   view: (s, seat) => ({ ...hideSeed(s), picks: s.picks.map((v, p) => (v === null || p === seat ? v : { chair: HIDDEN, ms: 0 })) }),
   getTurn: () => -1,
+  // 時間をはかるのは、音楽が止まってから（始めは 3・2・1 のあと、次からは前の回の結果を見せたあと、音楽が stopMs 流れてから。Board と同じ）
+  clock: (s) =>
+    isOver(s)
+      ? null
+      : { key: `r${s.round}`, delayMs: (s.round === 0 && s.picks.every((v) => v === null) ? COUNTDOWN_MS : 0) + (s.last ? REVEAL_MS : 0) + s.stopMs },
   getActors: (s) => (isOver(s) ? [] : aliveOf(s).filter((p) => s.picks[p] === null)),
   // 残った順：アウトになった回が遅いほど上。最後まで残った人が一番
   getResult: (s) =>

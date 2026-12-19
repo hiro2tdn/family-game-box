@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { COUNT_FROM, COUNT_STEP_MS } from "../kit/timing";
 import "./kit.css";
 
 /**
@@ -10,10 +11,8 @@ import "./kit.css";
  * どの始まり方でも、ゲームの画面に「スタート」「準備OK」のボタンは置かない（ゲーム選択でみんな押している）
  */
 
-/** 数え始める数（3・2・1） */
-export const COUNT_FROM = 3;
-/** 1つ数える時間 */
-export const COUNT_STEP_MS = 800;
+/** 3・2・1 の数え始める数と、1つ数える時間（kit/timing.ts。サーバーも使う） */
+export { COUNT_FROM, COUNT_STEP_MS };
 /** 数えている間のひとこと（自分の欄） */
 export const COUNTDOWN_HINT = "もうすぐスタート";
 

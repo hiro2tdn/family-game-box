@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState, type ComponentType } from "react";
-import { raceOver, raceRules, type RaceAction, type RaceState } from "../kit/race";
+import { RACE_REVEAL_MS, raceOver, raceRules, type RaceAction, type RaceState } from "../kit/race";
 import { defineGame, type BoardProps } from "../types";
 import { useCountdown } from "./Countdown";
 import { GameFrame } from "./GameFrame";
 
-/** 結果を見せる時間（ms）。そのあと次のできごとが出る */
-export const RACE_REVEAL_MS = 1500;
+export { RACE_REVEAL_MS };
 
 /**
  * 「早い者勝ち」型のゲームの、できごとの絵（ゲームごとに作る）。
