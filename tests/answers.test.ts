@@ -7,7 +7,6 @@ import { expect, test } from "vitest";
 import { rules as battleship, type ShipsState } from "../src/games/battleship/rules";
 import { phaseOf as fakePhase, rules as fakeartist, type FakeState } from "../src/games/fakeartist/rules";
 import { rules as gunjin, type GunjinState } from "../src/games/gunjin/rules";
-import { rules as hangman, UNKNOWN, type HangmanState } from "../src/games/hangman/rules";
 import { rules as karuta, type KarutaState } from "../src/games/karuta/rules";
 import { rules as mines, type MinesState } from "../src/games/mines/rules";
 import { rules as thief, type ThiefState } from "../src/games/thief/rules";
@@ -36,17 +35,6 @@ function playAndCheck<S>(g: GameRules<S, unknown, never>, players: number, check
   }
 }
 const asRules = <S>(g: unknown) => g as GameRules<S, unknown, never>;
-
-test("言葉当て：まだ開いていない文字と、この先の言葉は隠す", () => {
-  playAndCheck(asRules<HangmanState>(hangman), 3, (s, v) => {
-    s.words.forEach((w, i) => {
-      const seen = v.words[i].word;
-      if (i < s.index) expect(seen).toBe(w.word);
-      else expect([...seen].every((c, k) => (i === s.index && s.opened.includes(w.word[k]) ? c === w.word[k] : c === UNKNOWN))).toBe(true);
-    });
-    v.pools.forEach((p, i) => i > s.index && expect(p.every((c) => c === UNKNOWN)).toBe(true));
-  });
-});
 
 test("船探し：ほかの人の海の、うたれていないマスは隠す（残りのマスと、しずんだ船は同じ）", () => {
   playAndCheck(asRules<ShipsState>(battleship), 3, (s, v, seat) => {

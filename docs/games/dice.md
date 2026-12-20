@@ -14,24 +14,6 @@ Die values are decided by the seed and the roll index (the same on every screen)
 - To offset the first player's advantage, later players start with points: the second 2, the third 4, the fourth 6
 - Auto-player (tests only): stops at 15 (up to 22 when more than 20 behind the leader)
 
-<a id="stock"></a>
-## Stock Market (`stock`)
-
-- Everyone picks at once. Stocks of the dog, cat and bird shops (all start at 5). Everyone has 20 money
-- Each round choose "buy one share of a stock", "sell all shares" or "do nothing" (at current prices). Then prices move by dice (seeded): dog −1 to +2, cat −2 to +2, bird −4 to +5, plus 1 for each player who bought that shop. Never below 1
-- Score is the increase in "money + share value". 8 rounds; most points wins
-- Auto-player (tests only): buys cheap shares, sells at 9 or more (and in the last round)
-
-<a id="dicegrid"></a>
-## Dice Territory (`dicegrid`)
-
-- A 6×6 board. Rows and columns are numbered 1–6. On your turn 2 dice are rolled (seeded); you may take cell (row a, column b) or (row b, column a)
-- Doubles: any cell in row a or column a
-- An empty cell becomes yours. Another player's cell is stolen. Choosing your own cell locks it (it can never be taken again; locked cells can't be chosen)
-- If no cell can be taken, press "Next" (pass)
-- Making 4 of your own cells in a row (vertical, horizontal or diagonal) wins at once. If no one has after 15 rounds, most cells wins
-- Auto-player (tests only): the cell that lengthens its own line most, breaking others' lines also counts; locks when nothing is better
-
 <a id="ludo"></a>
 ## Ludo (`ludo`)
 

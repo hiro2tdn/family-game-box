@@ -78,15 +78,6 @@ Spec for 2-player games. Each game's category in game select is in [README.md](R
 - Chips and your area show remaining material. Reachable squares show a dot; capturable opponent pieces a round frame
 - CPU: 1 / 3 / 4 plies. Looks at material, center control and pawn advancement (when promoting it considers only queen and knight)
 
-<a id="wolf"></a>
-## Wolf and Sheep (`wolf`)
-
-- Only the dark squares of an 8×8 board. Seat 0 is the sheep (4, bottom row), seat 1 the wolf (1, top row). Which you get is random. The wolf moves first
-- Sheep move one step diagonally forward (up) only; the wolf one step diagonally in any direction. No capturing or jumping. Sheep and wolf are original pictures (on seat-color circles)
-- The wolf wins by reaching the bottom row. The sheep win if the wolf can't move on its turn. The wolf wins if the sheep can't move on their turn (being stuck during the other side's turn doesn't count: that side's move may open a way)
-- The board isn't rotated (sheep at the bottom). The wolf player just taps the destination without selecting
-- CPU: sheep 2 / 6 / 7 plies, wolf 2 / 5 / 6. Looks at how close the wolf is to the bottom and its number of moves
-
 <a id="ultimate"></a>
 ## Ultimate Tic-Tac-Toe (`ultimate`)
 
@@ -108,15 +99,6 @@ Spec for 2-player games. Each game's category in game select is in [README.md](R
 - Result details show both characters
 - CPU: chooses at random; asks a question not yet asked that splits its remaining candidates most evenly (normal with a little randomness, strong always the best split, weak any question that splits at all); guesses when one or two are left, when the opponent is down to one (normal and strong), and strong also gambles with three left when the opponent has two or fewer
 - Hidden from the phones while the game runs (`view`): the opponent's chosen character and this round's pick (only whether they have chosen)
-
-<a id="nim"></a>
-## Nim (`nim`)
-
-- Nim. 4 piles of 1–7 candies (seeded). Half of the games start from a position where the first player can force a win, half from one where the second can (nim-sum ≠ 0 / = 0), so neither seat is favored
-- On your turn pick one pile and take any number (1 or more) from it. Taking the very last candy wins
-- Screen: piles are candy stacked vertically; tapping a candy takes from the top down to it
-- Data: state is count per pile, turn, winner, last move. Action `{ type: "take", pile, n }`
-- CPU: plays the winning move (making the nim-sum 0) with probability 25% / 60% / 100%; otherwise takes 1–2 from some pile
 
 <a id="mancala"></a>
 ## Kalah (`mancala`)
@@ -171,12 +153,3 @@ Spec for 2-player games. Each game's category in game select is in [README.md](R
 - Action `{ type: "move", from, die }` (`from = 24` is the bar). Data: `points` (+ seat 0, − seat 1), `bar`, `off`, `dice`, `turnNo`
 - CPU: tries every move sequence for the roll and scores the result by pip count, opponent checkers on the bar, made points and exposed single checkers; more random when weaker
 
-<a id="tafl"></a>
-## Brandubh (`tafl`)
-
-- 2 players with CPU. 7×7 board. Seat 0 attacks (8 pieces, moves first); seat 1 defends (the king on the central throne and 4 pieces around it)
-- Every piece moves like a rook (no jumping). Only the king may stop on the throne or the corners; others may pass through the empty throne
-- Capture a piece by sandwiching it between two of yours along a row or column; corners and the empty throne count as one side of the sandwich, and the occupied throne for capturing attackers. Moving between two enemies is safe. The king takes part in captures
-- The king is captured when surrounded on 4 sides on or next to the throne (the empty throne counts), elsewhere when sandwiched by two attackers (or an attacker and a corner)
-- The king on a corner wins for the defender; capturing the king wins for the attacker; a player with no move loses; 150 moves without a result is a draw
-- CPU: `levelSearch` (depth 1/2/3), scoring material, open lines from the king to corners (now and after one king move), attackers next to the king and the king's distance to a corner

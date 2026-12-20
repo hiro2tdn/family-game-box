@@ -51,16 +51,6 @@ Spec for 2–4 player card games, all in the "Cards" category. Rooms, connection
 - Screen: round and a "revolution" note (space always kept), the cards on the table, "Play" / "Pass", your hand sorted weakest first. After an exchange the message shows the cards you received. Chips show hand size and points (finished players show their title)
 - Auto-player (tests only): on an empty table plays its weakest number (whole group, keeping the joker). Otherwise the weakest playable number without breaking a group (may break strong ones). Else pass
 
-<a id="cardgolf"></a>
-## Card Golf (`cardgolf`)
-
-- Cards: 4 suits × 1–13. Each player lays 6 cards face down (2 rows × 3 columns) and starts with 2 face up. A card's number is its points, except 11 and 12 (the face cards J and Q) score 10 and 13 (K) scores 0. A column whose top and bottom match scores 0
-- The current player draws from the deck or the discard pile, then swaps it with one of their cards (the swapped card goes face up to the discard pile). A card drawn from the deck may instead be discarded and one face-down card turned up
-- When someone's 6 cards are all face up, everyone else gets one more turn (also ends after 12 turns each). All cards are revealed; lowest total wins
-- When the deck runs out, the discard pile (except its top) becomes the deck
-- Screen: others' 6 cards small on top, deck / discard / drawn card in the middle, your 6 cards at the bottom
-- Auto-player (tests only): counts face-down cards as 6 and swaps where the resulting points are lowest. Draws from the discard pile if it improves by 3 or more
-
 <a id="sumcapture"></a>
 ## Scopa (`sumcapture`, スコパ)
 
