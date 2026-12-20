@@ -31,6 +31,12 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
   const [path, setPath] = useState<number[]>([]);
   const [note, setNote] = useState("");
   const box = useRef<HTMLDivElement>(null);
+  // 見つけた言葉は後ろに足していき、一番新しい言葉が見えるように下まで送る
+  const list = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = list.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [s.found.length]);
   const n = sideOf(s.grid);
   const cellAt = (e: RPointerEvent) => {
     const r = box.current?.getBoundingClientRect();
@@ -111,8 +117,8 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
           {path.length > 1 && <polyline points={path.map(center).join(" ")} />}
         </svg>
       </div>
-      <div className="nz-found">
-        {[...s.found].reverse().map((f) => (
+      <div className="nz-found" ref={list}>
+        {s.found.map((f) => (
           <span key={f.word} className={`nz-word seat-c${f.seat}`}>
             {f.word}
             {meaningOf(s.lang, f.word) && <small>{meaningOf(s.lang, f.word)}</small>}
