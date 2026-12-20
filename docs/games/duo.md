@@ -100,14 +100,14 @@ Spec for 2-player games. Each game's category in game select is in [README.md](R
 <a id="whoisit"></a>
 ## Who Is It? (`whoisit`)
 
-- A guess-who style deduction game. 20 animal characters (original pictures): 5 animals (dog, cat, rabbit, bear, pig; 4 each) × shirt color (red, blue, yellow, green) × item (hat, glasses, ribbon, none). Which 20 and their order are seeded; no two look the same
-- First both players simultaneously choose their own character (hidden; the opponent's chip shows "Choosing" / "Chosen")
-- Then, from seat 0, take turns. Either ask one question about the opponent's character (one of the 12: each animal, each shirt color, each item) — the answer (yes/no) is worked out automatically and characters that don't match are greyed out on the asker's screen — or pick a remaining character and "This one!"
-- A wrong guess loses at once. If seat 0 guesses right, seat 1 gets one last turn: guessing right too is a draw, anything else and seat 0 wins
-- Screen: your character (small picture + description) on top, the last question and answer, the 5×4 characters (greyed out when ruled out; tap one to select it for a guess), the 12 question buttons (asked ones disabled with ○ / ✕), and "This one!". Chips show how many candidates each player has left
+- A guess-who style deduction game. 20 animal characters (original pictures): 4 animals (dog, cat, rabbit, bear; 5 each) × 4 shirt colors (red, blue, yellow, green) × 4 items (hat, glasses, ribbon, scarf; everyone has one). Which 20 and their order are seeded; no two look the same
+- First both players simultaneously choose their own character (hidden; the room server keeps the first pick until both have picked, `secretChoices`)
+- Then both play at the same time, round by round (no turns, so neither seat has an advantage). Each round each player either asks one question about the opponent's character (one of the 12: 4 animals, 4 shirt colors, 4 items, one row of buttons each; a question can be asked only once) or picks a remaining character and "This one!". Picks are hidden until both have picked (`secretChoices`; actions carry the `round`)
+- When both have picked: answers (yes/no) are worked out automatically and characters that don't match are greyed out on the asker's screen. A right guess wins. A wrong guess doesn't lose: that character just drops out of the guesser's candidates (`missed`), so it only costs the round. Both right in the same round is a draw
+- Screen (no chips on top, `hideChips`): on top, side by side, your own character (picture + description) and the opponent's deduction — a small 5×4 map of the characters still left from the opponent's point of view (your character marked), "N left", and a tag "Thinking" / "Picked". Below, last round's question and answer for both players (two lines, always reserved), the 5×4 characters (greyed out when ruled out; tap one to select it for a guess), the 12 question buttons (asked ones disabled with ○ / ✕; the one you picked this round highlighted), and "This one!"
 - Result details show both characters
-- CPU: chooses at random; asks the question that splits its remaining candidates most evenly (normal with a little randomness, strong always the best split, weak any question that splits at all); guesses when one is left, when the opponent has already guessed right, or when two are left and the opponent has two or fewer (strong also gambles with three left when the opponent has one)
-- Hidden from the phones while the game runs (`view`): the opponent's chosen character (only whether they have chosen)
+- CPU: chooses at random; asks a question not yet asked that splits its remaining candidates most evenly (normal with a little randomness, strong always the best split, weak any question that splits at all); guesses when one or two are left, when the opponent is down to one (normal and strong), and strong also gambles with three left when the opponent has two or fewer
+- Hidden from the phones while the game runs (`view`): the opponent's chosen character and this round's pick (only whether they have chosen)
 
 <a id="nim"></a>
 ## Nim (`nim`)
