@@ -9,13 +9,19 @@ Played only by the people in the room, 2–4 (no CPU). A game's "Auto-player (te
 - First-come race (race kit): 10 times the same scrambled hiragana appear on every screen. Tap them in the order that makes the word; the category is shown as a hint. The first to finish the word gets 1 point. A mistake restarts that word (no penalty). 20 seconds per word
 - The first 3 words have 3 characters; then 4–5-character words
 
-<a id="wordsearch"></a>
-## Word Search (`wordsearch`)
+<a id="nazori"></a>
+## Word Trace (`nazori`)
 
-- Everyone searches the same grid at the same time. 7 words hide in a 7×7 grid of hiragana (horizontal left to right, vertical top to bottom; may overlap); the list is shown above
-- Tapping a word's first and last characters finds it (`{ type: "find", from, to }`: the two cells; the server checks that the line between them spells a word not found yet, so a word that happens to appear in another place counts too). The first to find a word takes it (its cells and the word in the list turn that player's color); points = the word's length
-- Where the words not found yet are is not sent to the phones during the game (only the grid and the list)
-- Ends when every word is found or after 90 seconds (each screen sends "stop"). Most points wins
+- Replaced Word Search (`wordsearch`), which also had everyone hunting words in one grid of hiragana
+- Start option "文字" (letters): ひらがな (Japanese, the shiritori word list `SHIRITORI_WORDS`, 2–6 characters), 英語 (English letters, about 280 easy words, 3–6 letters, shown in capitals) or 中国語 (Chinese, simplified characters, about 170 words of 2–4 characters). English and Chinese words carry a Japanese translation (word lists in `src/games/nazori/words.ts`)
+- Start option "マスの数" (grid size): 5×5, 6×6 (default) or 7×7
+- Everyone plays the same grid at the same time (3, 2, 1 start). Trace with a finger from cell to the cell above, below, left or right (no diagonals; each cell once, up to 6 cells); a cell counts once the finger is near its middle, so cutting a corner doesn't catch the cells beside it. Going back onto the previous cell undoes the last step. Releasing sends `{ type: "trace", cells }`
+- The server checks the path and that it spells a listed word nobody has found yet. Points = the word's length (characters). Each word can be found only once per game
+- The traced cells change to other characters (never the same character as before; characters drawn by how often they appear in the word list, seeded). If fewer than 4 unfound words (+1 per size step above 5×5, +2 in Chinese) can then be traced, new words are written along random paths starting at the changed cells, so the grid never runs dry
+- Screen: time bar, a fixed-height line showing the word being traced, then after release "WORD ＝ translation　N点！" (or why it didn't count), the grid (traced cells highlighted with a line through them; changed cells pop in), and the found words, newest first, in the finder's color with the Japanese translation
+- Ends after 90 seconds (each screen sends "stop"). Most points wins
+- Auto-player (tests only): traces a random word that can be found; stops after 8 words
+- Hidden from the phones while the game runs (`view`): the seed
 
 <a id="hangman"></a>
 ## Guess the Word (`hangman`)

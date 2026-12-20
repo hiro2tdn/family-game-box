@@ -54,7 +54,7 @@ import { trust } from "../games/trust";
 import { bingo } from "../games/bingo";
 import { hitblow } from "../games/hitblow";
 import { anagram } from "../games/anagram";
-import { wordsearch } from "../games/wordsearch";
+import { nazori } from "../games/nazori";
 import { hangman } from "../games/hangman";
 import { fukuwarai } from "../games/fukuwarai";
 import { tower } from "../games/tower";
@@ -117,7 +117,7 @@ const ALL: AnyGameModule[] = [
   snake, surround, mines, neighbors, halma, stacks, gems, battleship, walls,
   rensa, isutori, tataite, karuta, rowcards, cave, sushi,
   quarto, ice, artillery, vector,
-  trust, bingo, anagram, wordsearch, hangman,
+  trust, bingo, anagram, nazori, hangman,
   tower, tsunahiki, kingyo, balance,
   stock, silent,
   chain, amida,
