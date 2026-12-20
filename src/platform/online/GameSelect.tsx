@@ -4,13 +4,16 @@
  */
 import type { ReactNode } from "react";
 import type { MemberId } from "../../shared/room-protocol";
-import { cleanCpuLevel, type CATEGORIES, CPU_LEVEL_NAMES, CPU_LEVELS, type AnyGameModule, type CpuLevel, type GameCategory } from "../types";
+import { cleanCpuLevel, CPU_LEVEL_NAMES, CPU_LEVELS, type AnyGameModule, type CpuLevel } from "../types";
 import { ChoiceGroup } from "../ui/ChoiceGroup";
 import { dotStyle, InviteButton } from "./parts";
 import { COLOR_NAMES, DEFAULT_NAMES, NAME_MAX, nameWarning, playersNote, playersRange } from "./sync";
 
-/** 選ばれている種類のタブが、横にスクロールしても見えるようにする */
-const scrollTabIntoView = (el: HTMLButtonElement | null) => el?.scrollIntoView({ block: "nearest", inline: "nearest" });
+/** 選ばれているゲームのボタンが、一覧をスクロールしても見えるようにする（ほかの人が選んだときも） */
+const scrollTileIntoView = (el: HTMLButtonElement | null) => el?.scrollIntoView({ block: "nearest", inline: "nearest" });
+
+/** ゲームの画面の絵（public/previews/<id>.webp。scripts/previews.mjs で作る） */
+export const previewSrc = (g: AnyGameModule) => `/previews/${g.id}.webp`;
 
 /**
  * 上の枠（ゲームの一覧だけ。ゲームのページには出さない）：自分の名前と色、その下に「部屋にいる人」
@@ -122,54 +125,40 @@ export function MembersBox(p: {
   );
 }
 
-/** ゲームの一覧（種類のタブで切りかえる。ゲームを押すと選び、下に名前と説明） */
-export function GameList(p: {
-  tabs: readonly (typeof CATEGORIES)[number][];
-  category: GameCategory;
-  onCategory: (c: GameCategory) => void;
-  games: readonly AnyGameModule[];
-  selected: AnyGameModule;
-  onPick: (g: AnyGameModule) => void;
-}) {
+/** ゲームの一覧（全部のゲームを名前の読みの順に。ゲームを押すと選び、下にゲームの画面の絵と名前と説明） */
+export function GameList(p: { games: readonly AnyGameModule[]; selected: AnyGameModule; onPick: (g: AnyGameModule) => void }) {
   return (
     <>
-      <div className="cat-tabs" role="group" aria-label="ゲームの種類">
-        {p.tabs.map((c) => (
-          <button
-            key={c.id}
-            type="button"
-            className={"cat-tab" + (p.category === c.id ? " is-selected" : "")}
-            aria-pressed={p.category === c.id}
-            ref={p.category === c.id ? scrollTabIntoView : undefined}
-            onClick={() => p.onCategory(c.id)}
-          >
-            {c.name}
-          </button>
-        ))}
-      </div>
-      <div className="lobby-body lobby-games" key={p.category}>
+      <div className="lobby-body lobby-games">
         <div className="game-tiles" role="group" aria-label="ゲーム">
-          {p.games.map((g) => (
-            <button
-              key={g.id}
-              type="button"
-              className={"game-tile" + (g.id === p.selected.id ? " is-selected" : "")}
-              aria-pressed={g.id === p.selected.id}
-              onClick={() => p.onPick(g)}
-            >
-              <span className="game-tile-name">{g.name}</span>
-              <span className="game-tile-note">{playersRange(g)}</span>
-            </button>
-          ))}
+          {p.games.map((g) => {
+            const on = g.id === p.selected.id;
+            return (
+              <button
+                key={g.id}
+                type="button"
+                className={"game-tile" + (on ? " is-selected" : "")}
+                aria-pressed={on}
+                ref={on ? scrollTileIntoView : undefined}
+                onClick={() => p.onPick(g)}
+              >
+                <span className="game-tile-name">{g.name}</span>
+                <span className="game-tile-note">{playersRange(g)}</span>
+              </button>
+            );
+          })}
         </div>
       </div>
-      {/* 選んでいるゲーム：名前と人数を1行に、その下に説明 */}
+      {/* 選んでいるゲーム：左にゲームの画面の絵、右に名前と人数、その下に説明 */}
       <div className="lobby-dock">
-        <p className="lobby-dock-label">
-          <strong>{p.selected.name}</strong>
-          <small>{playersNote(p.selected)}</small>
-        </p>
-        <p className="lobby-dock-desc">{p.selected.description}</p>
+        <img key={p.selected.id} className="lobby-dock-shot" src={previewSrc(p.selected)} alt="" width={96} height={128} />
+        <div className="lobby-dock-text">
+          <p className="lobby-dock-label">
+            <strong>{p.selected.name}</strong>
+            <small>{playersNote(p.selected)}</small>
+          </p>
+          <p className="lobby-dock-desc">{p.selected.description}</p>
+        </div>
       </div>
     </>
   );

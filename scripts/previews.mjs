@@ -1,0 +1,86 @@
+/**
+ * ゲーム選択で、選んだゲームの下に出す「ゲームの画面の絵」（public/previews/<id>.webp）を作る。
+ * 一人で部屋を作ってゲームを始め（空いた席は CPU）、少し進んだところのゲームの画面を写し、縦長（3:4）に切って小さくする。
+ *
+ * 使い方（画面の確認と同じ、手元の部屋のサーバーを使う）：
+ *   npx vite build --mode e2e
+ *   npx wrangler dev --port 8787 --ip 127.0.0.1 --var E2E:1   （別の端末で動かしておく）
+ *   node scripts/previews.mjs            … 全部のゲーム
+ *   node scripts/previews.mjs reversi    … そのゲームだけ（いくつでも）
+ * ゲームの見た目を変えたときや、ゲームを足したときに作り直す
+ */
+import { mkdirSync, writeFileSync } from "node:fs";
+import { chromium } from "playwright";
+
+const BASE = process.env.PREVIEW_BASE ?? "http://127.0.0.1:8787";
+const OUT = new URL("../public/previews/", import.meta.url);
+/** できあがりの大きさ（画面では 96×128 で出す。くっきり見えるように2倍） */
+const W = 192;
+const H = 256;
+/** 始めてから写すまで（CPU が少し進めて、3, 2, 1 も終わるくらい） */
+const WAIT = Number(process.env.PREVIEW_WAIT ?? 4500);
+
+const only = process.argv.slice(2);
+mkdirSync(OUT, { recursive: true });
+const browser = await chromium.launch();
+const ctx = await browser.newContext({ viewport: { width: 375, height: 740 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+const page = await ctx.newPage();
+
+// ゲームの名前は、一覧のボタンから読む。id（絵のファイル名）は、選んだときの絵の src から読む
+const enter = async () => {
+  const res = await page.request.post(`${BASE}/api/rooms`);
+  const { code } = await res.json();
+  await page.goto(`${BASE}/?room=${code}`);
+  await page.getByRole("button", { name: "次へ", exact: true }).waitFor({ timeout: 30_000 });
+};
+await enter();
+const names = await page.getByRole("group", { name: "ゲーム", exact: true }).getByRole("button").locator(".game-tile-name").allInnerTexts();
+
+const failed = [];
+for (const name of names) {
+  await enter();
+  await page.getByRole("group", { name: "ゲーム", exact: true }).getByRole("button").filter({ has: page.locator(".game-tile-name", { hasText: new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`) }) }).click();
+  const src = await page.locator(".lobby-dock-shot").getAttribute("src");
+  const id = src?.match(/previews\/(.+)\.webp$/)?.[1];
+  if (!id || (only.length > 0 && !only.includes(id))) continue;
+  await page.getByRole("button", { name: "次へ", exact: true }).click();
+  const start = page.getByRole("button", { name: "始める", exact: true });
+  await start.waitFor();
+  if (await start.isDisabled()) {
+    failed.push(`${name}（始められない）`);
+    continue;
+  }
+  await start.click();
+  await page.locator(".play-menu").getByRole("button", { name: "準備に戻る" }).waitFor();
+  await page.waitForTimeout(WAIT);
+  // ゲームの画面（下のメニューより上）の真ん中を、3:4 に切って写す
+  const menuTop = await page.locator(".play-menu").evaluate((e) => e.getBoundingClientRect().top);
+  const height = Math.min(menuTop, (375 * H) / W);
+  const y = Math.max(0, (menuTop - height) / 2);
+  const shot = await page.screenshot({ clip: { x: 0, y, width: 375, height }, animations: "disabled" });
+  // 小さくして webp にする（ブラウザの canvas で）
+  const data = await page.evaluate(
+    async ({ b64, w, h }) => {
+      const img = new Image();
+      img.src = `data:image/png;base64,${b64}`;
+      await img.decode();
+      const c = document.createElement("canvas");
+      c.width = w;
+      c.height = h;
+      const g = c.getContext("2d");
+      g.imageSmoothingQuality = "high";
+      // 横幅に合わせ、縦は真ん中を使う
+      const sh = (img.width * h) / w;
+      g.drawImage(img, 0, Math.max(0, (img.height - sh) / 2), img.width, Math.min(sh, img.height), 0, 0, w, h);
+      return c.toDataURL("image/webp", 0.82).split(",")[1];
+    },
+    { b64: shot.toString("base64"), w: W, h: H },
+  );
+  writeFileSync(new URL(`${id}.webp`, OUT), Buffer.from(data, "base64"));
+  console.log(`${id}\t${name}`);
+}
+await browser.close();
+if (failed.length > 0) {
+  console.error(`作れなかった：${failed.join("・")}`);
+  process.exit(1);
+}

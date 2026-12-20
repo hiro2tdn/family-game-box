@@ -48,37 +48,83 @@ import { juice } from "../games/juice";
 import { goodbad } from "../games/goodbad";
 import { blocks } from "../games/blocks";
 import { onecard } from "../games/onecard";
-import { forE2e } from "./rules";
-import { CATEGORIES, type AnyGameModule, type GameCategory } from "./types";
+import { DEFAULT_GAME_ID, forE2e } from "./rules";
+import type { AnyGameModule } from "./types";
 
-/** ゲーム一覧。新しいゲームはここに1行足すだけで追加できる。 */
+/** ゲーム一覧。新しいゲームはここに1行足し、READINGS に名前の読みを足すだけで追加できる（並びは名前の読みで決まる） */
 const ALL: AnyGameModule[] = [
-  // 種類ごとに、ゲーム選択の一覧に出る順
-  // 盤・コマ（ゲーム選択の一番左。最初に開くのもここ）
+  // 並びは関係ない（画面では名前の読みの順）
   reversi, inuneko, chess, checkers, hasami, gunjin, goodbad, halma,
-  // 並べる・陣取り
   gomoku, connect, kabuse, hex, mill, boxes, blocks,
-  // カード
   cheat, climb, sevens, onecard, quickshed, rowcards, sushi,
-  // サイコロ・かけひき
   yacht, auction, cave, silent,
-  // 推理・言葉
   hitblow, battleship, mines, thief, whoisit, pairs, drawquiz, fakeartist, nazori, wordwolf,
-  // 早押し・アクション
   karuta, kingyo, mole, hata, tataite, isutori, takenoko, daruma, curling, juice, tower, artillery, stopwatch, rensa,
 ];
 
-export const GAMES: AnyGameModule[] = import.meta.env.MODE === "e2e" ? ALL.map((g) => forE2e(g)) : ALL;
+/** ゲームの名前の読み（ひらがな）。ゲーム選択の一覧は、この五十音順に並べる */
+export const READINGS: Record<string, string> = {
+  artillery: "ゆきがっせん",
+  auction: "すうじおおくしょん",
+  battleship: "ふねさがし",
+  blocks: "ぶろっくじんとり",
+  boxes: "どっとあんどぼっくす",
+  cave: "どうくつたんけん",
+  cheat: "だうと",
+  checkers: "ちぇっかあ",
+  chess: "ちぇす",
+  climb: "だいふごう",
+  connect: "よんもくならべ",
+  curling: "かありんぐ",
+  daruma: "だるまさんがころんだ",
+  drawquiz: "おえかきくいず",
+  fakeartist: "おえかきすぱい",
+  gomoku: "ごもくならべ",
+  goodbad: "いいこわるいこ",
+  gunjin: "ぐんじんしょうぎ",
+  halma: "ぴょんぴょんおひっこし",
+  hasami: "はさみしょうぎ",
+  hata: "はたあげげえむ",
+  hex: "へっくす",
+  hitblow: "ひっとあんどぶろお",
+  inuneko: "いぬねこしょうぎ",
+  isutori: "いすとりげえむ",
+  juice: "じゅうすつぎ",
+  kabuse: "かぶせてさんもく",
+  karuta: "えあわせかるた",
+  kingyo: "きんぎょすくい",
+  mill: "ないんめんずもりす",
+  mines: "おばけさがし",
+  mole: "もぐらたたき",
+  nazori: "ことばなぞり",
+  onecard: "ひみつのいちまい",
+  pairs: "ぺあさがし",
+  quickshed: "はやだし",
+  rensa: "れんさどろっぷ",
+  reversi: "りばあし",
+  rowcards: "れつかあど",
+  sevens: "しちならべ",
+  silent: "だまってかずならべ",
+  stopwatch: "ぴったりじゅうびょう",
+  sushi: "かいてんずし",
+  takenoko: "たけのこにょっき",
+  tataite: "たたいてかぶってじゃんけんぽん",
+  thief: "どろぼうをさがせ",
+  tower: "つみあげたわあ",
+  whoisit: "だれでしょう",
+  wordwolf: "ことばすぱい",
+  yacht: "よっと",
+};
+
+/** 名前の読みの五十音順（長い音「ー」は母音で書いておく） */
+const byReading = (a: AnyGameModule, b: AnyGameModule) => (READINGS[a.id] ?? a.id).localeCompare(READINGS[b.id] ?? b.id, "ja");
+
+const SORTED = [...ALL].sort(byReading);
+export const GAMES: AnyGameModule[] = import.meta.env.MODE === "e2e" ? SORTED.map((g) => forE2e(g)) : SORTED;
+
+/** 部屋ができたときに選ばれているゲーム */
+export const DEFAULT_GAME: AnyGameModule = GAMES.find((g) => g.id === DEFAULT_GAME_ID) ?? GAMES[0];
 
 export function findGame(id: string): AnyGameModule | undefined {
   return GAMES.find((g) => g.id === id);
 }
-
-/** ゲームの種類 */
-export const categoryOf = (g: AnyGameModule): GameCategory => g.category;
-
-/** その種類のゲーム（一覧の順） */
-export const gamesOf = (c: GameCategory): AnyGameModule[] => GAMES.filter((g) => categoryOf(g) === c);
-
-/** ゲームが1つ以上ある種類（決めた順） */
-export const categoriesInUse = () => CATEGORIES.filter((c) => gamesOf(c.id).length > 0);

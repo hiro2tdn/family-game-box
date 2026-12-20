@@ -39,17 +39,18 @@ Follow every step; background in `docs/spec/module.md` 2.1.1–2.1.2 and `docs/d
 
 ## 3. Register
 
-- Add one line to `GAMES` in `src/platform/registry.ts` and one to `RULES` in `src/platform/rules.ts` (the room server checks actions with it; `tests/rules-registry.test.ts` fails if they differ). Remove the replaced game's lines, folder, tests and docs.
+- Add one line to `ALL` in `src/platform/registry.ts` with its name's reading (hiragana, write ー as the vowel) in `READINGS` (game select lists games in that order), and one to `RULES` in `src/platform/rules.ts` (the room server checks actions with it; `tests/rules-registry.test.ts` fails if they differ). Remove the replaced game's lines, folder, tests and docs.
 
 ## 4. Docs
 
 - Add a `## <Name> {#<id>}`-style section to that spec file like the others there.
+- Make the game's picture for game select: `npx vite build --mode e2e`, run `npx wrangler dev --port 8787 --ip 127.0.0.1 --var E2E:1` in the background, then `node scripts/previews.mjs <id>` (writes `public/previews/<id>.webp`; look at it). Delete the replaced game's picture.
 - Add the row to the table and the id to the category list in `docs/games/README.md`.
 
 ## 5. Check
 
 - `npm test` (`tests/games.test.ts` plays it to the end automatically; add a dedicated test in `tests/` for subtle mechanics).
 - `npm run lint`, `npm run typecheck`.
-- `npm run e2e`. e2e tests are grouped by category (the on-screen category name, e.g. カード), so to try only the new game's category first: `npx vite build --mode e2e && npx playwright test --grep "<category name>のゲーム"`. Run the full `npm run e2e` before the PR.
+- `npm run e2e`. e2e tests are split by list position; to try only the new game first: `npx vite build --mode e2e && E2E_GAMES=<game name> npx playwright test e2e/games.spec.ts e2e/sizes.spec.ts`. Run the full `npm run e2e` before the PR.
 
 Then finish with the `ship` skill.

@@ -58,7 +58,7 @@ import { rules as yacht } from "../games/yacht/rules";
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type AnyGameRules = GameRules<any, any, any>;
 
-/** 部屋に入ったときに、はじめに選ばれているゲーム（registry.ts の一覧の最初と同じ） */
+/** 部屋に入ったときに、はじめに選ばれているゲーム（registry.ts の一覧の並びとは関係ない） */
 export const DEFAULT_GAME_ID = "reversi";
 
 /** 全部のゲームのルール（並びは関係ない） */

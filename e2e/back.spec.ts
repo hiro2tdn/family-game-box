@@ -7,7 +7,7 @@ import { collectErrors, enterRoom, openSelectedGame, startButton } from "./helpe
 
 const menu = (page: Page) => page.locator(".play-menu");
 const backButton = (page: Page) => menu(page).locator(".menu-back");
-const list = (page: Page) => page.getByRole("group", { name: "ゲームの種類", exact: true });
+const list = (page: Page) => page.getByRole("group", { name: "ゲーム", exact: true });
 
 test("ブラウザの「戻る」で、1つ前の画面に戻る", async ({ page }) => {
   const errors = collectErrors(page);

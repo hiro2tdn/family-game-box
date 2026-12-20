@@ -24,7 +24,7 @@ test("2人で同じ部屋に入り、一緒に始めて、そろって準備に�
   await openSelectedGame(a);
   await expect(readyButton(b)).toBeVisible({ timeout: 30_000 });
   await backToList(b);
-  await expect(a.getByRole("group", { name: "ゲームの種類", exact: true })).toBeVisible({ timeout: 30_000 });
+  await expect(a.getByRole("group", { name: "ゲーム", exact: true })).toBeVisible({ timeout: 30_000 });
 
   // 2人以上のときは「始める」ではなく「準備OK」。1人が押しただけでは始まらず、待っている数が出る
   await openSelectedGame(a);
