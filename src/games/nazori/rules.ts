@@ -7,7 +7,7 @@ import { DICTS, LANG_NAMES, langOf, type Lang } from "./words";
 
 /**
  * 言葉なぞり：n×n のマス（SIZES から選ぶ）に文字が1つずつ（ひらがな・英語・中国語から選ぶ）。上下左右にとなり合うマスをなぞって言葉を作る（ななめはだめ）。
- * みんな同時。言葉の文字の数が点。なぞったマスは別の文字に変わる。同じ言葉は1回だけ。取れる言葉がなくなると新しい盤。TIME 秒で終わり
+ * みんな同時。言葉の文字の数が点。リストにない言葉をなぞるとお手付きで−1点。なぞったマスは別の文字に変わる。同じ言葉は1回だけ。取れる言葉がなくなると新しい盤。TIME 秒で終わり
  */
 export const SIZES = [6, 8, 10] as const;
 export type Size = (typeof SIZES)[number];
@@ -53,6 +53,8 @@ export interface NazoriState extends PartyBase {
   grid: string[];
   /** 見つけた言葉（古い順） */
   found: Found[];
+  /** 席ごとのお手付きの数（リストにない言葉をなぞった回数。1回−1点） */
+  misses: number[];
   /** 最後に文字が変わったマス */
   changed: number[];
   /** 新しい盤にした回数（取れる言葉がなくなると新しい盤になる） */
@@ -237,8 +239,10 @@ export function refill(lang: Lang, grid: readonly string[], cells: readonly numb
 const unblock = (s: NazoriState): NazoriState => (s.waiting.every((w, i) => s.done[i] || w === s.beat) ? { ...s, beat: s.beat + 1 } : s);
 
 export const isOver = (s: NazoriState) => s.done.every(Boolean);
+/** お手付き1回で引く点 */
+export const MISS = 1;
 export const pointsOf = (s: NazoriState) =>
-  Array.from({ length: s.players }, (_, p) => s.found.reduce((a, f) => a + (f.seat === p ? f.word.length : 0), 0));
+  Array.from({ length: s.players }, (_, p) => s.found.reduce((a, f) => a + (f.seat === p ? f.word.length : 0), 0) - (s.misses?.[p] ?? 0) * MISS);
 
 export const rules = defineRules<NazoriState, NazoriAction, NazoriOptions>({
   id: "nazori",
@@ -250,6 +254,7 @@ export const rules = defineRules<NazoriState, NazoriAction, NazoriOptions>({
     `文字は${Object.values(LANG_NAMES).join("・")}（漢字）から選べます。英語と中国語は、見つけた言葉の日本語訳が出ます。`,
     "上下左右のとなりのマスへ指でなぞって、言葉を作ります（ななめはだめ）。同じマスは1回だけ。",
     "言葉の文字の数が点。なぞったマスは別の文字に変わります。同じ言葉は1回だけ（見つけた言葉は下に残ります）。",
+    "リストにない言葉をなぞるとお手付きで−1点（もう見つかっている言葉は0点で、引かれません）。",
     "盤の上に、今の盤で取れる言葉の残りの数と文字数が出ます。0個になったら新しい盤になります。",
     `${TIME}秒たったら終わり。点の多い人の勝ち。`,
     PARTY_HOWTO,
@@ -259,7 +264,7 @@ export const rules = defineRules<NazoriState, NazoriAction, NazoriOptions>({
   createInitialState: (o, seed, players, names) => {
     const base = partyBase(players, names);
     const lang = langOf(o?.lang);
-    return { ...base, seed, lang, grid: boardOf(lang, sizeOf(o?.size), seed), found: [], changed: [], boards: 0, done: Array(base.players).fill(false), tick: 0, beat: 0, waiting: Array(base.players).fill(-1) };
+    return { ...base, seed, lang, grid: boardOf(lang, sizeOf(o?.size), seed), found: [], misses: Array(base.players).fill(0), changed: [], boards: 0, done: Array(base.players).fill(false), tick: 0, beat: 0, waiting: Array(base.players).fill(-1) };
   },
   applyAction: (s, a, player) => {
     if (isOver(s)) return { ok: false, reason: "ゲームはもう終わっています" };
@@ -275,7 +280,8 @@ export const rules = defineRules<NazoriState, NazoriAction, NazoriOptions>({
     }
     if (a?.type !== "trace" || !validPath(a.cells, DICTS[s.lang].min, sideOf(s.grid))) return { ok: false, reason: "その操作はできません" };
     const word = wordOf(s.grid, a.cells);
-    if (!isWord(s.lang, word)) return { ok: false, reason: "その言葉はありません" };
+    // リストにない言葉はお手付き（盤はそのまま）。もう見つかっている言葉は、取り合いで負けただけかもしれないので引かない
+    if (!isWord(s.lang, word)) return { ok: true, state: { ...s, misses: Array.from({ length: s.players }, (_, i) => (s.misses?.[i] ?? 0) + (i === player ? 1 : 0)) } };
     if (s.found.some((f) => f.word === word)) return { ok: false, reason: "その言葉はもう見つかっています" };
     const found = [...s.found, { word, seat: player, beat: s.beat }];
     const grid = refill(s.lang, s.grid, a.cells, mixSeed(s.seed, found.length));

@@ -3,7 +3,8 @@ import type { BoardProps } from "../../platform/types";
 import { TimeBar, useClock } from "../../platform/ui/ChallengeBoard";
 import { useCountdown } from "../../platform/ui/Countdown";
 import { GameFrame } from "../../platform/ui/GameFrame";
-import { findable, isNext, isOver, isWord, MAX_LEN, meaningOf, pointsOf, sideOf, TIME, wordOf, type NazoriAction, type NazoriState } from "./rules";
+import { DICTS } from "./words";
+import { findable, isNext, isOver, isWord, MAX_LEN, meaningOf, MISS, pointsOf, sideOf, TIME, wordOf, type NazoriAction, type NazoriState } from "./rules";
 
 const LANG_WORDS = { ja: "言葉", en: "英語の言葉", zh: "中国語の言葉" } as const;
 
@@ -93,7 +94,13 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
     const word = wordOf(s.grid, path);
     setPath([]);
     if (path.length < 2) return;
-    if (!isWord(s.lang, word)) return setNote(`「${word}」はリストにない言葉です`);
+    // 短すぎるなぞり方は送らない（お手付きにしない）
+    if (path.length < DICTS[s.lang].min) return setNote(`${DICTS[s.lang].min}文字から言葉になります`);
+    if (!isWord(s.lang, word)) {
+      setNote(`「${word}」はリストにない言葉です　お手付き −${MISS}点`);
+      onAction({ type: "trace", cells: path });
+      return;
+    }
     if (s.found.some((f) => f.word === word)) return setNote(`「${word}」はもう見つかっています`);
     const m = meaningOf(s.lang, word);
     setNote(`${word}${m ? ` ＝ ${m}` : ""}　${path.length}点！`);
