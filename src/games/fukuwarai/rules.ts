@@ -58,7 +58,7 @@ export const placerOf = (s: FukuwaraiState) => s.round % s.players;
 export const rules = defineRules<FukuwaraiState, FukuwaraiAction, Record<string, never>>({
   id: "fukuwarai",
   name: "福笑い",
-  category: "words",
+  category: "deduce",
   description: "1人が目かくしでパーツを置き、ほかの人が「上・下・左・右」で教える。正しい場所に近いほど高い点",
   howToPlay: [
     "1人が目かくし役です。顔が見えないまま、目・まゆ・はな・くちを1つずつ置きます。画面を指でなぞって場所を決め、「ここに置く」。",

@@ -91,7 +91,7 @@ function finishRound(s: QuizState): QuizState {
 export const rules = defineRules<QuizState, QuizAction, Record<string, never>>({
   id: "drawquiz",
   name: "お絵かきクイズ",
-  category: "words",
+  category: "deduce",
   description: "1人が絵をかき、ほかの人は6つの答えから早い者勝ちで当てる。かく人は交代",
   howToPlay: [
     "かく人にだけ、お題が見えます。かく人はお題の絵をかきます（字は書かないでね）。",

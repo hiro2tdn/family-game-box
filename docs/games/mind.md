@@ -1,6 +1,6 @@
 # Mind games spec
 
-Spec for 2–4 player mind games (in game select mostly "Mind Games"; see [README.md](README.md) for each game's category). Rooms, connection and screen flow: [../spec.md](../spec.md); shared tools for building games: [../spec/module.md](../spec/module.md) 2.1.1. All rules are checked automatically by `tests/games.test.ts`.
+Spec for 2–4 player mind games (in game select mostly "Dice & Mind Games"; see [README.md](README.md) for each game's category). Rooms, connection and screen flow: [../spec.md](../spec.md); shared tools for building games: [../spec/module.md](../spec/module.md) 2.1.1. All rules are checked automatically by `tests/games.test.ts`.
 
 Most games here use the "everyone picks at once" style (`roundsRules`): each round everyone picks one thing simultaneously, and points are decided once all have picked.
 Others' picks are hidden until everyone has picked. The previous round's result (who picked what, how many points) is shown at the top.
@@ -29,7 +29,7 @@ Played only by the people in the room, 2–4 (no CPU). A game's "Auto-player (te
 <a id="hoi"></a>
 ## Look That Way (`hoi`)
 
-- あっち向いてホイ, everyone at once (category "Quick Tap", pick-at-once). Each round one player is the pointer, in seat order; everyone is the pointer 3 times (rounds = players × 3)
+- あっち向いてホイ, everyone at once (category "Quick Tap & Action", pick-at-once). Each round one player is the pointer, in seat order; everyone is the pointer 3 times (rounds = players × 3)
 - The pointer picks up / down / left / right; everyone else picks a direction to face. The pointer scores 1 for each player facing the same way
 - Highest total wins
 - Auto-player (tests only): a random direction

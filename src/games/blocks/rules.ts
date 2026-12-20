@@ -131,7 +131,7 @@ function advance(s: BlocksState, from: number): BlocksState {
 export const rules = defineRules<BlocksState, BlocksAction, Record<string, never>>({
   id: "blocks",
   name: "ブロック陣取り",
-  category: "territory",
+  category: "line",
   description: "形のちがうブロックを、自分のブロックと角だけでくっつけて置いていく。たくさん置けた人の勝ち",
   howToPlay: [
     `形のちがうブロックを${PIECES.length}個ずつ持っています。順番に1個ずつ盤に置きます（回したり裏返したりできます）。`,

@@ -247,7 +247,7 @@ export const pointsOf = (s: NazoriState) =>
 export const rules = defineRules<NazoriState, NazoriAction, NazoriOptions>({
   id: "nazori",
   name: "言葉なぞり",
-  category: "words",
+  category: "deduce",
   description: "文字のマスをなぞって言葉を作る。長い言葉ほど高い点。英語・中国語もあります",
   howToPlay: [
     `${SIZES.map((n) => `${n}×${n}`).join("・")} のマス（選べます）に、文字が1つずつ並んでいます。みんな同じマスを同時に使います。`,

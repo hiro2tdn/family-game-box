@@ -65,27 +65,17 @@ import { CATEGORIES, type AnyGameModule, type GameCategory } from "./types";
 const ALL: AnyGameModule[] = [
   // 種類ごとに、ゲーム選択の一覧に出る順
   // 盤・コマ（ゲーム選択の一番左。最初に開くのもここ）
-  reversi, inuneko, chess, checkers, hasami, gunjin, goodbad, mancala,
-  // 並べる・つなぐ
-  gomoku, connect, kabuse, hex, mill,
-  // 陣取り
-  boxes, blocks,
-  // レース
-  ludo, backgammon, halma, walls,
+  reversi, inuneko, chess, checkers, hasami, gunjin, goodbad, mancala, halma, walls,
+  // 並べる・陣取り
+  gomoku, connect, kabuse, hex, mill, boxes, blocks,
   // カード
   babanuki, cheat, climb, sevens, tricks, dominoes, onecard, quickshed, rowcards, sushi,
-  // サイコロ・運
-  yacht,
-  // かけひき
-  auction, cave, silent, yubisuma,
-  // 推理・記憶
-  hitblow, battleship, mines, thief, whoisit, pairs,
-  // 言葉・お絵かき
-  drawquiz, fakeartist, nazori, wordwolf, fukuwarai,
-  // 早押し
-  karuta, kingyo, mole, hata, hoi, tataite, isutori, takenoko, daruma,
-  // アクション
-  curling, juice, tower, artillery, stopwatch, rensa,
+  // サイコロ・かけひき
+  yacht, ludo, backgammon, auction, cave, silent, yubisuma,
+  // 推理・言葉
+  hitblow, battleship, mines, thief, whoisit, pairs, drawquiz, fakeartist, nazori, wordwolf, fukuwarai,
+  // 早押し・アクション
+  karuta, kingyo, mole, hata, hoi, tataite, isutori, takenoko, daruma, curling, juice, tower, artillery, stopwatch, rensa,
 ];
 
 export const GAMES: AnyGameModule[] = import.meta.env.MODE === "e2e" ? ALL.map((g) => forE2e(g)) : ALL;
