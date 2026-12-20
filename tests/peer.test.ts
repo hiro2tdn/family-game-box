@@ -93,7 +93,7 @@ describe("ゲームが進んだ", () => {
 
 describe("こっそり選ぶゲームの「選んだ席」", () => {
   test("選んだ席が届いたら覚え、何もなくなったら消す", () => {
-    const h = setup(view(0, { gameId: "hoi" }));
+    const h = setup(view(0, { gameId: "auction" }));
     h.handle({ t: "held", id: 42, seats: [2, 1] });
     expect(h.matchRef.current!.held).toEqual([1, 2]);
     h.handle({ t: "held", id: 42, seats: [] });
@@ -105,8 +105,8 @@ describe("こっそり選ぶゲームの「選んだ席」", () => {
 
   test("CPU の操作を待っている間に届いたものは、その後に出す", () => {
     const h = setup(null);
-    h.handle({ t: "sync", match: view(0, { gameId: "hoi" }) });
-    h.handle({ t: "step", match: view(1, { gameId: "hoi" }), cpu: true });
+    h.handle({ t: "sync", match: view(0, { gameId: "auction" }) });
+    h.handle({ t: "step", match: view(1, { gameId: "auction" }), cpu: true });
     h.handle({ t: "held", id: 42, seats: [1] });
     expect(h.matchRef.current!.held).toBeUndefined();
     // みんなが同時に動くゲームは、間が半分
