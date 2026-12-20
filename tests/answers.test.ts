@@ -82,7 +82,7 @@ test("おばけ探し：空いていないマスのおばけと数字は隠す",
   });
 });
 
-test("ことばの人狼：自分のお題だけ見える。人狼はつかまるまでだれにもわからない", () => {
+test("ことばスパイ：自分のお題だけ見える。スパイはつかまるまでだれにもわからない", () => {
   playAndCheck(asRules<WolfState>(wordwolf), 4, (s, v, seat) => {
     const phase = wolfPhase(s);
     if (phase === "talk") {
