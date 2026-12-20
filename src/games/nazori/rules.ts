@@ -124,8 +124,11 @@ export function findable(lang: Lang, grid: readonly string[], found: readonly Fo
 
 /** start から始まる、長さ len の道（ランダム。作れなければ null） */
 function randomPath(n: number, start: number, len: number, rand: () => number, ok: (i: number) => boolean): number[] | null {
+  if (!ok(start)) return null;
+  let budget = 400; // 道を探す手数の上限（長い道でも時間がかかりすぎないように）
   const go = (path: number[]): number[] | null => {
     if (path.length === len) return path;
+    if (--budget < 0) return null;
     for (const j of shuffled(neighbors(path[path.length - 1], n), rand)) {
       if (path.includes(j) || !ok(j)) continue;
       const r = go([...path, j]);
@@ -166,29 +169,62 @@ function topUp(lang: Lang, grid: string[], found: readonly Found[], rand: () => 
   }
 }
 
-/** 新しい盤（found の言葉は数えない） */
+/** 盤の大きさごとの、長い言葉（5文字以上）を1つの長さに置く数 */
+export const longPerLength = (n: number) => Math.max(1, Math.round((n * n) / 32));
+
+/**
+ * 新しい盤（found の言葉は使わない）。辞書の言葉を、長いものから重ならないように置いて組み立てる：
+ * 1. 長い言葉：一番長い長さから5文字まで（盤の1辺より長いものは使わない）、長さごとに longPerLength 個ずつ
+ * 2. 残りのすき間：空いているまわりが少ないマス（すみ・行き止まり）から順に、4・3・2文字の言葉で埋める
+ * 3. どうしても言葉が入らないマスだけ、文字で埋める
+ */
 export function boardOf(lang: Lang, n: number, seed: number, found: readonly Found[] = []): string[] {
   const rand = seededRandom(seed);
   const grid: string[] = Array(n * n).fill("");
-  const all = Array.from({ length: n * n }, (_, i) => i);
-  // はじめに言葉をいくつか、重ならないように埋める
-  let placed = 0;
-  for (const text of shuffled(DICTS[lang].words.filter((x) => chars(x).length >= 3 && chars(x).length <= 5), rand)) {
-    if (placed >= minWords(lang, n) - 1) break;
-    const w = chars(text);
-    const free = all.filter((i) => !grid[i]);
-    const start = free[Math.floor(rand() * free.length)];
-    const path = randomPath(n, start, w.length, rand, (i) => !grid[i]);
-    if (!path) continue;
-    path.forEach((c, k) => (grid[c] = w[k]));
-    placed++;
+  const used = new Set(found.map((f) => f.word));
+  const byLen = new Map<number, string[]>();
+  for (const w of shuffled(DICTS[lang].words, rand)) {
+    const len = chars(w).length;
+    byLen.set(len, [...(byLen.get(len) ?? []), w]);
   }
-  for (const i of all) if (!grid[i]) grid[i] = letter(lang, rand);
-  topUp(lang, grid, found, rand, all);
+  const empty = (i: number) => !grid[i];
+  // start から len マスの空いた道に、len 文字のまだ使っていない言葉を置く（試す言葉は数個まで）
+  const place = (start: number, len: number, tries: number) => {
+    const list = byLen.get(len) ?? [];
+    for (let t = 0; t < tries && list.length; t++) {
+      const w = list[Math.floor(rand() * list.length)];
+      if (used.has(w)) continue;
+      const path = randomPath(n, start, len, rand, empty);
+      if (!path) return false;
+      chars(w).forEach((c, k) => (grid[path[k]] = c));
+      used.add(w);
+      return true;
+    }
+    return false;
+  };
+  const max = DICTS[lang].max;
+  for (let len = Math.min(max, n); len >= Math.min(5, max); len--) {
+    for (let k = 0; k < longPerLength(n); k++) {
+      for (let t = 0; t < 20; t++) {
+        const free = grid.flatMap((c, i) => (c ? [] : [i]));
+        if (place(free[Math.floor(rand() * free.length)], len, 3)) break;
+      }
+    }
+  }
+  for (;;) {
+    const free = grid.flatMap((c, i) => (c ? [] : [i]));
+    if (!free.length) break;
+    // 空いたとなりが一番少ないマスから（すき間を残さないように）
+    const room = (i: number) => neighbors(i, n).filter(empty).length;
+    const least = Math.min(...free.map(room));
+    const pick = free.filter((i) => room(i) === least);
+    const start = pick[Math.floor(rand() * pick.length)];
+    if (![4, 3, 2].some((len) => len >= DICTS[lang].min && place(start, len, 6))) grid[start] = letter(lang, rand);
+  }
+  topUp(lang, grid, found, rand, grid.map((_c, i) => i));
   return grid;
 }
 
-/** cells を別の文字に入れかえた盤 */
 /** cells を別の文字に入れかえた盤（前と同じ文字にはしない。言葉は埋めない） */
 export function refill(lang: Lang, grid: readonly string[], cells: readonly number[], seed: number): string[] {
   const rand = seededRandom(seed);
