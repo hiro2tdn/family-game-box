@@ -15,7 +15,7 @@ export const DEFAULT_SIZE: Size = 8;
 const sizeOf = (x: unknown): Size => (SIZES.includes(x as Size) ? (x as Size) : DEFAULT_SIZE);
 /** 盤の1辺のマスの数（マスの数から） */
 export const sideOf = (grid: readonly unknown[]) => Math.round(Math.sqrt(grid.length));
-export const TIME = 90;
+export const TIME = 60;
 /** 新しい盤には、見つけられる言葉がこれだけはあるようにする */
 export const MIN_WORDS = 4;
 /** 中国語は文字の種類が多く、たまたまできる言葉がほぼないので多めに埋める */
