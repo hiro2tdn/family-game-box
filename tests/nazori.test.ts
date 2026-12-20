@@ -3,7 +3,7 @@
  */
 import assert from "node:assert/strict";
 import { test } from "vitest";
-import { findable, MIN_WORDS, pathOf, sideOf, SIZES, pointsOf, rules, validPath, type NazoriState } from "../src/games/nazori/rules";
+import { findable, MIN_WORDS, pathOf, TIME, sideOf, SIZES, pointsOf, rules, validPath, type NazoriState } from "../src/games/nazori/rules";
 import { DICTS, LANGS } from "../src/games/nazori/words";
 
 const ok = (r: ReturnType<typeof rules.applyAction>): NazoriState => {
@@ -88,7 +88,7 @@ test("CPU は1秒（tick）に1回だけ考え、人が取る言葉がなくな�
       }
     };
     cpuTurns(0);
-    for (let t = 1; t <= 90; t++) {
+    for (let t = 1; t <= TIME; t++) {
       const before = s.found.length;
       s = ok(rules.applyAction(s, { type: "tick", t }, 0));
       cpuTurns(t);
@@ -96,7 +96,7 @@ test("CPU は1秒（tick）に1回だけ考え、人が取る言葉がなくな�
       assert.ok(findable("ja", s.grid, s.found).length >= 1, "人が取れる言葉が残っている");
     }
     const cpu = s.found.filter((f) => f.seat === 1).length;
-    assert.ok(cpu >= 3 && cpu <= 45, `強さ${level}：${cpu}個`);
+    assert.ok(cpu >= 2 && cpu <= 30, `強さ${level}：${cpu}個`);
     s = ok(rules.applyAction(s, { type: "stop" }, 0));
     if (!rules.getResult(s)) s = ok(rules.applyAction(s, rules.cpuAction!(s, 1, 999, level), 1));
     assert.ok(rules.getResult(s), "人が終わると CPU も終わる");

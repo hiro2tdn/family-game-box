@@ -1,9 +1,9 @@
 .nazori .nz-left {
-  margin: 4px 0 0; height: 1.5em; line-height: 1.5em; text-align: center; font-size: 0.9rem;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums;
+  margin: 2px 0 0; height: 2.7em; line-height: 1.3em; text-align: center; font-size: 0.9rem;
+  overflow: hidden; font-variant-numeric: tabular-nums;
 }
 .nazori .nz-left b { font-size: 1.1rem; margin: 0 2px; }
-.nazori .nz-left span { margin-left: 10px; font-size: 0.85rem; word-spacing: 4px; }
+.nazori .nz-left span { display: block; font-size: 0.8rem; word-spacing: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .nazori .nz-trace {
   margin: 2px 0; height: 1.6em; line-height: 1.6em; font-size: 1.15rem; font-weight: 700; text-align: center;
   white-space: nowrap; overflow: hidden; color: var(--ink);
