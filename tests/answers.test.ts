@@ -112,7 +112,7 @@ test("ドロボウを探せ：けいさつには、ドロボウの場所とう�
 });
 
 test("早押し：ほかの人の答えと時間は、その回が決まるまで隠す。一番早い正しい答えの時間（best）だけ届く", () => {
-  for (const id of ["stroop", "calc", "mole", "anagram"]) {
+  for (const id of ["mole", "hata"]) {
     const g = findRules(id)!;
     const judge = (g as unknown as { spec: { judge(seed: number, event: number, a: number): boolean } }).spec.judge;
     playAndCheck(asRules<RaceState>(g), 3, (s, v, seat) => {

@@ -1,10 +1,9 @@
 /**
- * ハーツ（tricks）・セブンブリッジ（rummy）の決まり
+ * ハーツ（tricks）の決まり
  */
 import assert from "node:assert/strict";
 import { test } from "vitest";
 import { rules as hearts, FIRST, QUEEN, playable, passShift, type TricksState } from "../src/games/tricks/rules";
-import { rules as bridge, canLayoff, isMeld, type RummyState } from "../src/games/rummy/rules";
 
 const ok = <S, A>(r: { applyAction: (s: S, a: A, p: number) => { ok: true; state: S } | { ok: false; reason: string } }, s: S, p: number, a: A): S => {
   const x = r.applyAction(s, a, p);
@@ -58,35 +57,4 @@ test("ハーツ：だれも100点にならなければ次の配りへ。渡す�
   assert.equal(s.hand, 1);
   assert.deepEqual([0, 1, 2, 3, 4].map((k) => passShift(4, k)), [1, 3, 2, 0, 1]);
   assert.deepEqual([0, 1, 2, 3].map((k) => passShift(3, k)), [1, 2, 0, 1]);
-});
-
-// ---- セブンブリッジ：カード番号 = マーク × 13 + (数 - 1)
-test("セブンブリッジ：7は1枚でも出せる。12・13・1 もつながる", () => {
-  assert.ok(isMeld([h(0, 7)]));
-  assert.ok(isMeld([h(1, 12), h(1, 13), h(1, 1)]));
-  assert.ok(!isMeld([h(1, 13), h(1, 1), h(1, 2)]));
-  assert.ok(!isMeld([h(1, 5), h(2, 5)]));
-  assert.ok(canLayoff([h(0, 7)], h(0, 8)), "7の組に同じマークの8");
-  assert.ok(!canLayoff([h(0, 7)], h(1, 8)));
-});
-
-test("セブンブリッジ：組を出してからでないと付けられない", () => {
-  const base = bridge.createInitialState({}, 1, 2, []);
-  const s: RummyState = { ...base, hands: [[h(0, 8), h(0, 2), h(1, 7)], [h(3, 3)]], melds: [[], [[h(0, 7)]]], phase: "play", turn: 0 };
-  assert.equal(bridge.applyAction(s, { type: "layoff", id: h(0, 8), seat: 1, meld: 0 }, 0).ok, false);
-  const t = ok(bridge, s, 0, { type: "meld", ids: [h(1, 7)] });
-  const u = ok(bridge, t, 0, { type: "layoff", id: h(0, 8), seat: 1, meld: 0 });
-  assert.deepEqual(u.melds[1][0], [h(0, 7), h(0, 8)]);
-});
-
-test("セブンブリッジ：捨てたカードと同じ数を2枚持つ人はポンできる", () => {
-  const base = bridge.createInitialState({}, 1, 3, []);
-  let s: RummyState = { ...base, hands: [[h(0, 5), h(0, 9)], [h(1, 5), h(2, 5), h(3, 9)], [h(3, 1)]], phase: "play", turn: 0 };
-  s = ok(bridge, s, 0, { type: "discard", id: h(0, 5) });
-  assert.equal(s.phase, "pon");
-  s = ok(bridge, s, 1, { type: "pon" });
-  assert.equal(s.turn, 1);
-  assert.equal(s.phase, "play");
-  assert.equal(s.melds[1][0].length, 3);
-  assert.deepEqual(s.hands[1], [h(3, 9)]);
 });

@@ -5,7 +5,6 @@ import assert from "node:assert/strict";
 import { test } from "vitest";
 import { rules as hex, N as HEX_N } from "../src/games/hex/rules";
 import { rules as ultimate, FIRST_BAN, movesOf as ultMoves } from "../src/games/ultimate/rules";
-import { rules as vector, isOver as vectorOver } from "../src/games/vector/rules";
 import { rules as walls, WALLS, WALLS_DUO } from "../src/games/walls/rules";
 
 test("hex：入れかえルール。後の人は最初の石を、折り返した場所の自分の石にできる", () => {
@@ -34,21 +33,4 @@ test("ultimate：最初の1手は真ん中の小さな盤に打てない", () =>
 test("後の番の人ほど壁が多い", () => {
   assert.deepEqual(walls.createInitialState({}, 1, 2, []).wallsLeft, WALLS_DUO);
   assert.deepEqual(walls.createInitialState({}, 1, 3, []).wallsLeft, [WALLS, WALLS, WALLS]);
-});
-
-test("vector：ゴールした周りは最後の席までやる。車どうしはぶつからない", () => {
-  let s = vector.createInitialState({}, 1, 2, []);
-  // 席0をゴールの1つ手前に、上向きのいきおいで置く
-  s = { ...s, cars: [{ x: 5, y: 1, vx: 0, vy: -1 }, { x: 5, y: 1, vx: 0, vy: -1 }] };
-  const a = vector.applyAction(s, { type: "move", ax: 0, ay: 0 }, 0);
-  assert.ok(a.ok);
-  if (!a.ok) return;
-  assert.equal(vectorOver(a.state), false, "席1の番がまだ");
-  assert.equal(vector.getTurn(a.state), 1);
-  const b = vector.applyAction(a.state, { type: "move", ax: 0, ay: 0 }, 1);
-  assert.ok(b.ok);
-  if (!b.ok) return;
-  assert.equal(b.state.crashed, -1, "同じ点に入ってもぶつからない");
-  const r = vector.getResult(b.state);
-  assert.deepEqual(r?.winners, [0, 1], "同じスピードなら引き分け");
 });

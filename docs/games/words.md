@@ -3,12 +3,6 @@
 Word games use the shared word list (`WORDS` in `src/platform/kit/words.ts`: hiragana words children understand, with their categories).
 Played only by the people in the room, 2–4 (no CPU). A game's "Auto-player (tests only)" line describes the `cpuAction` used only by the automated tests. Drawing Spy and Word Spy are for 3–4 people.
 
-<a id="anagram"></a>
-## Anagram (`anagram`)
-
-- First-come race (race kit): 10 times the same scrambled hiragana appear on every screen. Tap them in the order that makes the word; the category is shown as a hint. The first to finish the word gets 1 point. A mistake restarts that word (no penalty). 20 seconds per word
-- The first 3 words have 3 characters; then 4–5-character words
-
 <a id="nazori"></a>
 ## Word Trace (`nazori`)
 
@@ -49,18 +43,6 @@ Renamed from "にせものアーティスト" (the old name was close to a comme
 - Winning: if the spy isn't caught or guesses the subject, the spy alone wins. Otherwise everyone except the spy wins (`winners`). Result details show the subject and who voted for whom
 - Auto-player (tests only) (`cpuAction`): lines between 2 random points, random votes and words (not used in real games)
 - Hidden from the phones while the game runs (`view`): the word from the spy, and who the spy is from everyone else until the spy is caught. The guess choices reach only the caught spy
-
-<a id="shiritori"></a>
-## Shiritori Battle (`shiritori`)
-
-- Turn-based, a shedding game with word cards. Uses the shiritori word list (`SHIRITORI_WORDS` in `src/platform/kit/words.ts`: `WORDS` plus more everyday words; words ending in ん are not used)
-- Everyone gets 5 word cards (seeded deal); only your own hand is shown. One card from the deck is the first word
-- On your turn play a card whose first character is in the same gojūon row (行: か・き・く・け・こ) or the same vowel column (段: い・き・し・ち…) as the current word's last character. Dakuten and handakuten are ignored (が = か, ば = ぱ = は)
-- Exactly the same character (ぴったり) lets you play one more card right away, or "End" the turn
-- With no card to play, draw one (hand limit 10). If the drawn card fits you may play it (or "End"); otherwise the turn ends. When everyone in a row couldn't play, a new word is turned up from the deck
-- When someone empties their hand, play continues to the last seat of that round (so playing first is no advantage); everyone with an empty hand wins. If not over after 25 rounds (or the deck is out and nobody can play), fewest cards wins
-- Screen: the last action, the current word (last character in red), the characters that connect (the exact one highlighted), your hand in a fixed 2×5 grid (playable cards highlighted, exact ones darker), and "Draw 1" / "End"
-- Auto-player (tests only): plays an exact card first (to play again), otherwise the card whose last character's row the others are least likely to have; ends when it has nothing more to play
 
 <a id="wordwolf"></a>
 ## Word Spy (`wordwolf`)

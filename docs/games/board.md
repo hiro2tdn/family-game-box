@@ -35,17 +35,6 @@ Grid boards use the shared `GridBoard` (`src/platform/ui/GridBoard.tsx`; square 
 - Screen: selecting a piece shows dots on reachable cells
 - Auto-player (tests only): the move advancing most toward the destination corner (avoids moving pieces already in it)
 
-<a id="gems"></a>
-## Gem Dash (`gems`)
-
-- Everyone picks at once (`roundsRules`). 7×7 board; everyone starts together on the center cell
-- 16 gems (1, 1, 2, 3 points, four of each): 4 are placed in the top-left 3×4 block (seeded, not next to the center) and copied by rotating 90° around the center, so every direction is the same. Moving at the same time from the same cell means turn order gives no advantage
-- Each round everyone picks one of up to 5 cells: stay, or one step vertically/horizontally (tap a highlighted cell; your pick is outlined in red until everyone has picked)
-- After moving, a gem cell with exactly one player on it is theirs (its points). If 2 or more are on the same gem cell, nobody gets it ("bumped") and the gem stays
-- Ends when no gems remain or after 16 rounds. Most points wins
-- Gems are original SVG (color by points); pieces are seat-color circles (several on one cell are shown side by side)
-- Auto-player (tests only): moves toward the gem with the best "points ÷ (distance + 1)". Partly avoids gem cells another player could also reach this round
-
 <a id="battleship"></a>
 ## Ship Hunt (`battleship`)
 
@@ -81,15 +70,6 @@ Grid boards use the shared `GridBoard` (`src/platform/ui/GridBoard.tsx`; square 
 - Landing near someone (within 5 horizontally and vertically) costs them one heart (yourself included). 3 hearts; at 0 you're out and your turns are skipped
 - The last one remaining wins. If it ends after 10 rounds, most hearts wins
 - Auto-player (tests only): simulates throws and picks one landing near the nearest other player; sometimes power is off by 1
-
-<a id="vector"></a>
-## Momentum Race (`vector`)
-
-- A course on graph paper (portrait; start at the bottom, goal at the top; avoid islands). Cars try to move the same amount as the previous turn (momentum)
-- On your turn change momentum by up to 1 vertically and horizontally, choosing the destination among 9 points
-- If the path leaves the course, you stop (stay put, momentum 0). Cars don't block each other (cars on the same point are drawn slightly apart). Whether a path leaves the course is checked the same way on the left and right (rounded from the course's center), so both sides are equally fast
-- Reaching the goal row wins. When someone reaches it, the round still continues to the last seat (so moving first is no advantage). If several reach it in that round, the faster one (momentum) wins; equal speed is a shared win. If it ends after 30 rounds, closest to the goal wins
-- Auto-player (tests only): looks 2 moves ahead for moves approaching the goal without crashing
 
 <a id="chain"></a>
 ## Chain Reaction (`chain`)

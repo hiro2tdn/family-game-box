@@ -63,28 +63,6 @@ Spec for 2–4 player card games, all in the "Cards" category. Rooms, connection
 - Screen: the hand you draw from is a fixed area of face-down small cards (2 rows of 7); your hand face up, sorted by number. The message tells the drawer which card they got and the drawn-from player which card they lost
 - Auto-player (tests only): a random card
 
-<a id="pageone"></a>
-## Page One (`pageone`)
-
-- ページワン, the Japanese trick-style shedding game. 52 cards, 7 each; the rest is the stock (seeded)
-- The lead plays any card. The others in turn play one card of the lead's suit; without one, draw one at a time from the stock until you can ("Draw" is only allowed then). If the stock is empty the played cards are shuffled into a new stock (seeded); if there is nothing to draw at all, any card may be played (it can't win)
-- When everyone has played once, the highest card of the lead's suit (2 < 3 < … < 13 < 1) wins and leads next. The played cards are discarded
-- A play that leaves you with 1 card must be made with the "Page One!" button; with the plain "Play" button you draw 5 penalty cards. Both buttons are always shown
-- First to empty their hand wins at once; the others are ranked by fewest cards
-- Auto-player (tests only): leads low, follows high half the time, says "Page One!" 90 % of the time
-
-<a id="rummy"></a>
-## Seven Bridge (`rummy`, セブンブリッジ)
-
-- 52 cards, 7-card hands. On your turn, draw one card from the deck or the discard pile (top)
-- Melds: 3+ of the same number, 3+ consecutive numbers of the same suit (12-13-1 counts; 13-1-2 doesn't), or any number of 7s (even one). Lay down any number of melds
-- After laying down at least one meld, you may add single cards to anyone's melds (select a card, tap a meld). A meld of 7s also takes the 6 or 8 of the same suit (and then grows as a run)
-- Screen: each player's melds are a row of fixed-width buttons, written short so adding cards never widens them: a run as its suit and both ends (`♣6〜9`, `♣12〜1`), same numbers as number × count (`7×3`; a single 7 is `7`)
-- Discard one card to end the turn (not the card just drawn from the discard pile)
-- Pon: after a discard, players holding 2 of that number answer at once (`getActors`) "Pon" or "No". The nearest after the discarder takes it, lays the three down, and continues with a meld/discard; play continues from them
-- First to empty their hand wins. If the deck runs out the game ends. Others rank by points left in hand (1–10 face value, 11–13 count 10)
-- Auto-player (tests only): always pons. Draws from the discard pile if it completes a meld. Lays down melds, then lays off cards. Discards the card least connected to others (higher on ties)
-
 <a id="cakecut"></a>
 ## Cake Split (`cakecut`)
 

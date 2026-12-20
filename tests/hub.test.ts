@@ -446,7 +446,7 @@ describe("みんなが同時にこっそり選ぶゲーム", () => {
 });
 
 describe("こっそり選ぶゲームを、サーバーを通して最後まで遊ぶ", () => {
-  const ids = ["auction", "gems", "hoi", "rowcards", "rpscards", "sushi", "cave", "yubisuma", "tataite", "wordwolf", "fakeartist"];
+  const ids = ["auction", "hoi", "rowcards", "rpscards", "sushi", "cave", "yubisuma", "tataite", "wordwolf", "fakeartist"];
   test.each(ids)("%s", async (id) => {
     const g = findRules(id)!;
     expect(g.secretChoices).toBeTypeOf("function");
