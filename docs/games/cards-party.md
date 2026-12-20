@@ -3,22 +3,10 @@
 Spec for 2–4 player card games, all in the "Cards" category. Rooms, connection and screen flow: [../spec.md](../spec.md); shared tools for building games: [../spec/module.md](../spec/module.md) 2.1.1. All rules are checked automatically by `tests/games.test.ts`.
 
 - Played only by the people in the room, 2–4 (no CPU). A game's "Auto-player (tests only)" line describes the `cpuAction` used only by the automated tests. Turn order is randomized at the start
-- Doubt, Daifugo and Hearts are for 3–4 people since with 2 there's no interplay (`partyRules(3)`; pick-at-once games `minSeats: 3`)
+- Doubt and Daifugo are for 3–4 people since with 2 there's no interplay (`partyRules(3)`; pick-at-once games `minSeats: 3`)
 - Cards come from the shared tools (`src/platform/kit/cards.ts`): 4 suits (star, drop, flower, leaf, each with its color) × numbers. Decks are shuffled by seed
 - Card pictures are the shared `PlayingCard`/`CardRow` (a hand is sized to the screen width: up to 5 cards in one row, 6+ in two rows, each card as wide as one row allows up to a maximum; 17+ shown small and slightly overlapped). Only your own hand is shown face up
 - The screen uses the shared `GameFrame`. Other players' chips show notes like hand size
-
-<a id="tricks"></a>
-## Hearts (`tricks`, ハーツ)
-
-- 3–4 players. 52 cards all dealt (3 players: the ●2 is removed, 17 each). ✿ is the heart suit; the ♣12 stands for the queen of spades
-- After each deal everyone picks 3 cards at once (`getActors`) and passes them, in the usual cycle: 4 players left (the next seat), right, across, no passing; 3 players left, right, no passing
-- Whoever holds the ★2 leads it. Players must follow the led suit if they can. Highest card of the led suit wins the trick (2 lowest, then 3 … 13, 1 highest) and leads next
-- Hearts can't be led until a heart has been played (unless only hearts are left). On the first trick of a deal, point cards can't be played unless there is no other choice
-- Points: each heart 1, ♣12 13. Shooting the moon (all 26 in one deal): that player 0, everyone else 26
-- Deals continue until someone's total reaches 100 or more (checked after each deal). Lowest total wins. Chips show the total including the current deal; while passing they show who has chosen
-- Screen: deal number (with "ends at 100") and whether hearts are broken, the current (or previous) trick, a "pass" button (space always kept), your hand
-- Auto-player (tests only): passes its highest point/strong cards. Leads its weakest card. Follows with the strongest card that still loses (dumping points), else its weakest
 
 <a id="sevens"></a>
 ## Sevens (`sevens`, 七並べ)
@@ -52,16 +40,6 @@ Spec for 2–4 player card games, all in the "Cards" category. Rooms, connection
 - With these classic rules the automatic players in the tests often reach the play limit (the last card has to be the exact number and is usually doubted); the limit keeps a game from running too long
 - Screen: the number to play, "Play n as「x」". While answering, chips show who is still thinking
 - Auto-player (tests only): plays all its true cards of the number; with none, one card far from the upcoming numbers (a lie). Says ダウト when its own cards plus the claim make 5 or more, or on a last card (80%); otherwise sometimes depending on count
-
-<a id="babanuki"></a>
-## Old Maid (`babanuki`)
-
-- ババ抜き. 52 cards + 1 joker, all dealt (seeded). Pairs of the same number are discarded automatically, at the deal and whenever one forms
-- On your turn draw one card face down from the previous active player (the one before you in turn order). Then the turn goes to the next active player (who draws from you)
-- Hands are kept in random order (a drawn card is inserted at a seeded random place), so the face-down row shows nothing. A hand never holds more than 14 cards (one per number plus the joker)
-- Empty hand = out; finishing order is the ranking. Whoever holds the joker last loses (last place)
-- Screen: the hand you draw from is a fixed area of face-down small cards (2 rows of 7); your hand face up, sorted by number. The message tells the drawer which card they got and the drawn-from player which card they lost
-- Auto-player (tests only): a random card
 
 <a id="rowcards"></a>
 ## Row Cards (`rowcards`)
@@ -107,4 +85,3 @@ Spec for 2–4 player card games, all in the "Cards" category. Rooms, connection
 - If every other player is protected the card is played without effect. The round ends when one player is left, or when the deck is empty (highest card wins; a tie goes to the higher discard total, still tied both win). The winner starts the next round; everyone presses "次へ" between rounds
 - First to 3 round wins (4 players: 2) wins the game
 - Auto-player (tests only): plays the lower card more often, never the 8 by choice, guesses among cards not yet seen
-

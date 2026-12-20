@@ -4,7 +4,7 @@ Spec for 2-player games. Each game's category in game select is in [README.md](R
 
 - Shared settings: `duoRules()` in `src/platform/kit/duo.ts`: 1–2 people in the room, 2 seats (alone, you play against the CPU; its strength is chosen in game select: weak / normal / strong). Names are used as seat names; which seat you get (who moves first) is randomized at the start
 - Seat colors are the colors chosen by each seat's person ([../spec/flow.md](../spec/flow.md) 2.4). Pieces and stones use seat colors
-- Games whose board has an orientation (Hasami Shogi, Checkers, Dou Shou Qi, Chess) rotate the board 180° for seat 1 so your own pieces are nearest (bottom)
+- Games whose board has an orientation (Hasami Shogi, Checkers, Chess) rotate the board 180° for seat 1 so your own pieces are nearest (bottom)
 - The screen is the shared `GameFrame` (opponent's chip above the board, your area below it). Pieces are moved by "select, then tap the destination". Reachable cells show a dot; the last move has a red frame
 - CPU uses `levelSearch` (`searchBest`: minimax with alpha-beta; searches a few plies and picks the move with the highest state score, ties by seed), with plies per strength written below as weak / normal / strong. Weak also plays a random move 35% of the time (`slips`). Gomoku and Gunjin Shogi use their own one-move heuristics (below). Number Guess Battle picks among numbers consistent with the answers so far; Who Is It? asks the question that splits its candidates most evenly
 - Games that can drag on without a result end at a move limit (decided by score at that point; equal is a draw)
@@ -79,17 +79,6 @@ Spec for 2-player games. Each game's category in game select is in [README.md](R
 - CPU: chooses at random; asks a question not yet asked that splits its remaining candidates most evenly (normal with a little randomness, strong always the best split, weak any question that splits at all); guesses when one or two are left, when the opponent is down to one (normal and strong), and strong also gambles with three left when the opponent has two or fewer
 - Hidden from the phones while the game runs (`view`): the opponent's chosen character and this round's pick (only whether they have chosen)
 
-<a id="mancala"></a>
-## Kalah (`mancala`)
-
-- Kalah (6 pits per side, 4 seeds each, a store at each end)
-- On your turn pick one of your pits, take all its seeds and sow one per pit counterclockwise, including your own store and skipping the opponent's store
-- If the last seed lands in your store, go again. If it lands in an empty pit of your own and the opposite pit has seeds, both go to your store
-- Ends when either side's pits are all empty; the remaining seeds go to the store of their side's owner. More seeds in store wins (equal is a draw)
-- Screen: your pits are the bottom row (left to right) with your store at the right end; the opponent's pits are the top row (right to left) with their store at the left end. The last sown pit and the ending pit are marked
-- Data: `cells` (seat × 7: 6 pits then the store), turn, last move. Action `{ type: "sow", pit }`
-- CPU: 1 / 3 / 6 plies, maximizing own store − opponent's store
-
 <a id="gomoku"></a>
 ## Gomoku (`gomoku`)
 
@@ -120,15 +109,3 @@ Spec for 2-player games. Each game's category in game select is in [README.md](R
 - Screen: the board faces you (seat 1 sees it turned 180°); your pieces show a halo (good) or horns (bad), the opponent's show a plain face until the game ends. Corners you can leave from are green, the opponent's are red. Taken pieces in a row above (taken by the opponent) and below (taken by you)
 - Data: `board` (seat and good/bad per cell), `taken` per seat, turn, last move. Action `{ type: "move", from, to }` (`to = -1` leaves the board)
 - CPU: does not look at the opponent's hidden pieces (it only knows how many of each are left). Leaves when it can, takes a piece standing on its own exit corner, moves good pieces toward the exits and keeps them away from the opponent, sends bad pieces toward the opponent; more random when weaker
-
-<a id="backgammon"></a>
-## Backgammon (`backgammon`, バックギャモン)
-
-- Standard backgammon without the doubling cube: 15 checkers each in the usual start (seat 0 moves from point 24 to 1, seat 1 the other way). The first player is the one with the higher die in an opening roll (re-rolled while equal), and that roll is their first move
-- Each turn's two dice come from the seed and the turn number; doubles give 4 moves. Checkers can't land on a point with 2+ opponent checkers; landing on a single opponent checker sends it to the bar, and a checker on the bar must enter in the opponent's home first
-- Once all your checkers are home you bear off: an exact die, or a higher die from your farthest point. You must use as many dice as possible (if only one can be used, the higher one). A turn with no legal move is skipped automatically (shown as a message)
-- First to bear off all 15 wins; the result names a gammon (the loser bore off none) or backgammon (and still has a checker on the bar or in the winner's home)
-- Screen: one SVG board that faces you (your home is bottom right), the bar in the middle, your borne-off checkers at the right edge. Tap a point (or the bar) with a checker that can move, then a highlighted point or the goal. The rolled dice are shown below, used ones faded
-- Action `{ type: "move", from, die }` (`from = 24` is the bar). Data: `points` (+ seat 0, − seat 1), `bar`, `off`, `dice`, `turnNo`
-- CPU: tries every move sequence for the roll and scores the result by pip count, opponent checkers on the bar, made points and exposed single checkers; more random when weaker
-

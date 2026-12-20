@@ -9,14 +9,13 @@ import { stopwatch } from "../games/stopwatch";
 import { mole } from "../games/mole";
 import { auction } from "../games/auction";
 import { whoisit } from "../games/whoisit";
-import { mancala } from "../games/mancala";
 import { sevens } from "../games/sevens";
 import { climb } from "../games/climb";
 import { cheat } from "../games/cheat";
 import { mines } from "../games/mines";
 import { halma } from "../games/halma";
 import { battleship } from "../games/battleship";
-import { walls } from "../games/walls";
+import { checkers } from "../games/checkers";
 import { rensa } from "../games/rensa";
 import { daruma } from "../games/daruma";
 import { isutori } from "../games/isutori";
@@ -29,7 +28,6 @@ import { sushi } from "../games/sushi";
 import { artillery } from "../games/artillery";
 import { hitblow } from "../games/hitblow";
 import { nazori } from "../games/nazori";
-import { fukuwarai } from "../games/fukuwarai";
 import { tower } from "../games/tower";
 import { hata } from "../games/hata";
 import { kingyo } from "../games/kingyo";
@@ -40,7 +38,6 @@ import { curling } from "../games/curling";
 import { drawquiz } from "../games/drawquiz";
 import { kabuse } from "../games/kabuse";
 import { hasami } from "../games/hasami";
-import { checkers } from "../games/checkers";
 import { mill } from "../games/mill";
 import { hex } from "../games/hex";
 import { chess } from "../games/chess";
@@ -58,7 +55,7 @@ import { CATEGORIES, type AnyGameModule, type GameCategory } from "./types";
 const ALL: AnyGameModule[] = [
   // 種類ごとに、ゲーム選択の一覧に出る順
   // 盤・コマ（ゲーム選択の一番左。最初に開くのもここ）
-  reversi, inuneko, chess, checkers, hasami, gunjin, goodbad, mancala, halma, walls,
+  reversi, inuneko, chess, checkers, hasami, gunjin, goodbad, halma,
   // 並べる・陣取り
   gomoku, connect, kabuse, hex, mill, boxes, blocks,
   // カード
@@ -66,7 +63,7 @@ const ALL: AnyGameModule[] = [
   // サイコロ・かけひき
   yacht, auction, cave, silent,
   // 推理・言葉
-  hitblow, battleship, mines, thief, whoisit, pairs, drawquiz, fakeartist, nazori, wordwolf, fukuwarai,
+  hitblow, battleship, mines, thief, whoisit, pairs, drawquiz, fakeartist, nazori, wordwolf,
   // 早押し・アクション
   karuta, kingyo, mole, hata, tataite, isutori, takenoko, daruma, curling, juice, tower, artillery, stopwatch, rensa,
 ];

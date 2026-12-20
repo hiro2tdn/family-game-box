@@ -19,7 +19,6 @@ import { rules as curling } from "../games/curling/rules";
 import { rules as daruma } from "../games/daruma/rules";
 import { rules as drawquiz } from "../games/drawquiz/rules";
 import { rules as fakeartist } from "../games/fakeartist/rules";
-import { rules as fukuwarai } from "../games/fukuwarai/rules";
 import { rules as gomoku } from "../games/gomoku/rules";
 import { rules as goodbad } from "../games/goodbad/rules";
 import { rules as gunjin } from "../games/gunjin/rules";
@@ -34,7 +33,6 @@ import { rules as kabuse } from "../games/kabuse/rules";
 import { rules as karuta } from "../games/karuta/rules";
 import { rules as kingyo } from "../games/kingyo/rules";
 import { rules as nazori } from "../games/nazori/rules";
-import { rules as mancala } from "../games/mancala/rules";
 import { rules as mill } from "../games/mill/rules";
 import { rules as mines } from "../games/mines/rules";
 import { rules as mole } from "../games/mole/rules";
@@ -53,7 +51,6 @@ import { rules as takenoko } from "../games/takenoko/rules";
 import { rules as tataite } from "../games/tataite/rules";
 import { rules as thief } from "../games/thief/rules";
 import { rules as tower } from "../games/tower/rules";
-import { rules as walls } from "../games/walls/rules";
 import { rules as whoisit } from "../games/whoisit/rules";
 import { rules as wordwolf } from "../games/wordwolf/rules";
 import { rules as yacht } from "../games/yacht/rules";
@@ -68,11 +65,11 @@ export const DEFAULT_GAME_ID = "reversi";
 export const RULES: AnyGameRules[] = [
   artillery, auction, battleship, blocks, boxes,
   cave, cheat, checkers, chess, climb, connect, curling, daruma,
-  drawquiz, fakeartist, fukuwarai, gomoku, goodbad, gunjin, halma, hasami,
-  hex, hitblow, inuneko, isutori, juice, kabuse, karuta, kingyo, mancala, mill, mines,
+  drawquiz, fakeartist, gomoku, goodbad, gunjin, halma, hasami,
+  hex, hitblow, inuneko, isutori, juice, kabuse, karuta, kingyo, mill, mines,
   mole, onecard, pairs, hata, quickshed, rensa, reversi, rowcards,
   sevens, silent, stopwatch,
-  sushi, takenoko, tataite, thief, tower, walls, whoisit,
+  sushi, takenoko, tataite, thief, tower, whoisit,
   nazori, wordwolf, yacht,
 ];
 

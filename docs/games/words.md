@@ -17,16 +17,6 @@ Played only by the people in the room, 2–4 (no CPU). A game's "Auto-player (te
 - Each player's screen sends the seconds since the start once a second (`{ type: "tick", t }`). CPU seats (when the room fills seats with CPUs) think once per tick: they find at most one word per tick, with a chance by strength (weak 12% (about one word per 8 s, short words), normal 20% (about one per 5 s, any word), strong 28% (about one per 3–4 s, long words)), and otherwise send `{ type: "wait" }`. A waiting seat is not an actor until the next tick (`beat` in the state; when every seat still playing is waiting, as with CPUs only in the tests, the beat moves on by itself). CPUs stop at 60 s or when everyone else has stopped; with CPUs only (tests) they stop after 8 words
 - Hidden from the phones while the game runs (`view`): the seed
 
-<a id="fukuwarai"></a>
-## Fukuwarai Face (`fukuwarai`)
-
-- Category "Deduction & Words". Everyone acts at once (`getActors`: all), 2–4 players. One player is blindfolded (the blind role changes every round; everyone once). Each round has its own face (seeded part positions)
-- The blind player sees a dark empty board and only the current part under their finger; they trace to choose a spot and press "Put it here" (ここに置く), 6 parts in order (eyebrows, eyes, nose, mouth)
-- The others see the face, the spot for the current part (dashed circle), the parts placed so far, and the blind player's finger live (`useGhosts`). They guide with buttons ↑ Up / ↓ Down / ← Left / → Right / "There!" (そこ！); the latest guide shows big on every screen
-- After the 6th part the face is scored for the blind player (100 minus 3 × the average distance, at least 0) and shown to everyone for 3.5 s with the correct spots. Highest score wins
-- The blind player's phone doesn't get the right spots of the current face during the game (each phone gets them only when it may see them; the finished face comes with its spots)
-- Auto-player (tests only): places near the right spot; guides press random buttons
-
 <a id="fakeartist"></a>
 ## Drawing Spy (`fakeartist`)
 

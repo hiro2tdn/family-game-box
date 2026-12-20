@@ -6,16 +6,6 @@ Most games here use the "everyone picks at once" style (`roundsRules`): each rou
 Others' picks are hidden until everyone has picked. The previous round's result (who picked what, how many points) is shown at the top.
 Played only by the people in the room, 2–4 (no CPU). A game's "Auto-player (tests only)" line describes the `cpuAction` used only by the automated tests.
 
-<a id="yubisuma"></a>
-## Thumbs Up Call (`yubisuma`)
-
-- Not `roundsRules`, but the same "everyone at once" feel (own rules with `getActors`; hidden until everyone has shown). The classic "Isse-no!" finger game
-- Everyone has 2 hands. Each round everyone simultaneously chooses how many thumbs to raise (0 up to the number of hands they still have). The caller (rotating one seat each round) also calls the total number of raised thumbs (0 to the sum of everyone's remaining hands)
-- If the total equals the call, the caller lowers one hand (can raise one fewer thumb from then on)
-- Whoever lowers both hands wins. To keep the number of calls equal, the game ends only at the end of a cycle (when everyone has called the same number of times); everyone who lowered both hands in that cycle wins. After 15 cycles with no one done, ranking is by hands lowered
-- Screen: the previous round's thumbs for each seat (hand pictures; lowered hands dashed), the caller marked; below, the thumb count buttons, the call buttons (shown only to the caller; space always kept) and "Isse-no!"
-- Auto-player (tests only): random thumbs; as caller, calls its own thumbs plus about half of the others' hands
-
 <a id="silent"></a>
 ## Silent Line-up (`silent`)
 
@@ -25,14 +15,6 @@ Played only by the people in the room, 2–4 (no CPU). A game's "Auto-player (te
 - If anyone holds a card lower than the one just played, it's a miss: those lower cards are shown in the message and discarded
 - Played cards count as "good". After 5 rounds, the team clears (everyone wins, `winners`) with at least 80% of all cards good; otherwise nobody wins. Details show good/miss totals and each round
 - Screen: round, good and miss counts, the last event (who played what, or who held which lower cards), the card on the table (large), your hand (lowest highlighted) and one big button ("Play N"; disabled during the countdown)
-
-<a id="hoi"></a>
-## Look That Way (`hoi`)
-
-- あっち向いてホイ, everyone at once (category "Quick Tap & Action", pick-at-once). Each round one player is the pointer, in seat order; everyone is the pointer 3 times (rounds = players × 3)
-- The pointer picks up / down / left / right; everyone else picks a direction to face. The pointer scores 1 for each player facing the same way
-- Highest total wins
-- Auto-player (tests only): a random direction
 
 <a id="auction"></a>
 ## Number Auction (`auction`, 3–4 players)
@@ -51,4 +33,3 @@ Played only by the people in the room, 2–4 (no CPU). A game's "Auto-player (te
 - The second trap of the same kind ends the expedition: everyone still inside loses what they carry, and one card of that trap leaves the deck for the rest of the game. If the deck runs out, everyone inside banks what they carry
 - Most banked gems after 5 expeditions wins. Screen: the path (last 16 cards), gems left on the path, each seat's note ("inside, carrying n" or "back"); when an expedition ends its path and reason are shown for 2.8 s
 - Auto-player (tests only): goes back more often the more traps are out and the more it carries
-
