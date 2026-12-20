@@ -54,7 +54,7 @@ import { trust } from "../games/trust";
 import { bingo } from "../games/bingo";
 import { hitblow } from "../games/hitblow";
 import { anagram } from "../games/anagram";
-import { wordsearch } from "../games/wordsearch";
+import { nazori } from "../games/nazori";
 import { hangman } from "../games/hangman";
 import { fukuwarai } from "../games/fukuwarai";
 import { tower } from "../games/tower";
@@ -121,7 +121,7 @@ const ALL: AnyGameModule[] = [
   // 推理・記憶
   hitblow, battleship, mines, thief, whoisit, pairs, simon,
   // 言葉・お絵かき
-  anagram, drawquiz, fakeartist, hangman, shiritori, wordsearch, wordwolf, fukuwarai,
+  anagram, drawquiz, fakeartist, hangman, shiritori, nazori, wordwolf, fukuwarai,
   // 早押し
   karuta, kingyo, mole, hata, hoi, tataite, isutori, takenoko, daruma, calc, stroop,
   // アクション

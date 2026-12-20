@@ -56,6 +56,7 @@ import { rules as karuta } from "../games/karuta/rules";
 import { rules as kingyo } from "../games/kingyo/rules";
 import { rules as tafl } from "../games/tafl/rules";
 import { rules as ludo } from "../games/ludo/rules";
+import { rules as nazori } from "../games/nazori/rules";
 import { rules as mancala } from "../games/mancala/rules";
 import { rules as mill } from "../games/mill/rules";
 import { rules as mines } from "../games/mines/rules";
@@ -100,7 +101,6 @@ import { rules as vector } from "../games/vector/rules";
 import { rules as walls } from "../games/walls/rules";
 import { rules as whoisit } from "../games/whoisit/rules";
 import { rules as wolf } from "../games/wolf/rules";
-import { rules as wordsearch } from "../games/wordsearch/rules";
 import { rules as wordwolf } from "../games/wordwolf/rules";
 import { rules as yacht } from "../games/yacht/rules";
 import { rules as yubisuma } from "../games/yubisuma/rules";
@@ -120,7 +120,7 @@ export const RULES: AnyGameRules[] = [
   mole, neighbors, nim, onecard, pageone, paint, pairs, pig, hata, quarto, quickshed, rensa, reversi, rowcards,
   rpscards, rummy, sevens, shiritori, silent, simon, snake, stacks, stock, stopwatch, stroop, sumcapture, surround,
   sushi, takenoko, tataite, thief, tower, tricks, trust, tsunahiki, ultimate, bou, vector, walls, whoisit, wolf,
-  wordsearch, wordwolf, yacht, yubisuma,
+  nazori, wordwolf, yacht, yubisuma,
 ];
 
 /**
