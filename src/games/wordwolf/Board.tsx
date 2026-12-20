@@ -46,7 +46,7 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
       <div className="ww-word">
         <span>{me >= 0 ? `${playerLabels[me]}のお題` : "お題"}</span>
         <strong>{me >= 0 ? wordOf(s, me) : "？"}</strong>
-        <small>お題の名前は言わずに話そう。自分がスパイかもしれないよ</small>
+        <small>お題は言わずに話そう。自分がスパイかもしれないよ</small>
       </div>
       <p className="ww-timer" aria-label="話し合いの目安の残り時間">
         {phase === "talk" ? (left > 0 ? `話し合い 残り ${mm}:${ss}` : "そろそろ投票しよう") : ""}
