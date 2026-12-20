@@ -5,9 +5,9 @@ import { HIDDEN, hideAll } from "../../platform/kit/hide";
 import { defineRules } from "../../platform/types";
 
 /**
- * ことばの人狼：みんなにお題が出るけど、1人（人狼）だけ少し違うお題。だれも人狼かどうかは知らされない。
- * 話し合って、みんなで同時に「人狼はだれか」を投票。一番多く選ばれた人が人狼なら、人狼はつかまる（同じ数ならつかまらない）。
- * つかまった人狼は、みんなのお題を当てられたら逆転勝ち。人どうしで遊ぶゲーム（3〜4人。CPU はいない）。cpuAction はテスト用
+ * ことばスパイ：みんなにお題が出るけど、1人（スパイ）だけ少し違うお題。だれもスパイかどうかは知らされない。
+ * 話し合って、みんなで同時に「スパイはだれか」を投票。一番多く選ばれた人がスパイなら、スパイはつかまる（同じ数ならつかまらない）。
+ * つかまったスパイは、みんなのお題を当てられたら逆転勝ち。人どうしで遊ぶゲーム（3〜4人。CPU はいない）。cpuAction はテスト用
  */
 
 /** お題の組（似ているけど少し違うもの） */
@@ -52,17 +52,17 @@ export const PAIRS: [string, string][] = [
 
 /** 話し合いの目安（秒）。画面に残り時間を出すだけで、決まりではない */
 export const TALK_SECONDS = 180;
-/** 人狼がお題を当てるときの、選ぶ言葉の数 */
+/** スパイがお題を当てるときの、選ぶ言葉の数 */
 const GUESS_CHOICES = 6;
 
 export interface WolfState {
   players: number;
   names: string[];
-  /** みんなのお題・人狼のお題 */
+  /** みんなのお題・スパイのお題 */
   word: string;
   wolfWord: string;
   wolf: number;
-  /** votes[席] = 人狼だと思う席（まだなら -1） */
+  /** votes[席] = スパイだと思う席（まだなら -1） */
   votes: number[];
   choices: string[];
   guess: string | null;
@@ -88,14 +88,14 @@ export const wordOf = (s: WolfState, seat: number) => (seat === s.wolf ? s.wolfW
 
 export const rules = defineRules<WolfState, WolfAction, Record<string, never>>({
   id: "wordwolf",
-  name: "ことばの人狼",
+  name: "ことばスパイ",
   category: "words",
-  description: "みんなにお題が出るけど、1人だけ少し違うお題の「人狼」がいる。話し合って人狼を見つけよう",
+  description: "みんなにお題が出るけど、1人だけ少し違うお題の「スパイ」がいる。話し合ってスパイを見つけよう",
   howToPlay: [
-    "みんなにお題が出ます（例：ラーメン）。でも1人だけ「人狼」には少し違うお題（例：うどん）が出ます。自分が人狼かどうかは、だれにも分かりません。",
-    "お題の名前は言わずに、お題について話し合います（「よく食べる？」「熱い？」など）。話がかみ合わない人が人狼かも。",
-    "話し合ったら、みんな同時に「人狼はだれか」を選びます。一番多く選ばれた人が人狼なら、人狼はつかまります（同じ数ならつかまりません）。",
-    "つかまった人狼は、みんなのお題を当てられたら逆転勝ち。人狼がつかまらなかったときも、人狼の勝ちです。",
+    "みんなにお題が出ます（例：ラーメン）。でも1人だけ「スパイ」には少し違うお題（例：うどん）が出ます。自分がスパイかどうかは、だれにも分かりません。",
+    "お題の名前は言わずに、お題について話し合います（「よく食べる？」「熱い？」など）。話がかみ合わない人がスパイかも。",
+    "話し合ったら、みんな同時に「スパイはだれか」を選びます。一番多く選ばれた人がスパイなら、スパイはつかまります（同じ数ならつかまりません）。",
+    "つかまったスパイは、みんなのお題を当てられたら逆転勝ち。スパイがつかまらなかったときも、スパイの勝ちです。",
     "顔を合わせるか、電話をつないで遊んでね。",
   ],
   minPlayers: 3,
@@ -134,14 +134,14 @@ export const rules = defineRules<WolfState, WolfAction, Record<string, never>>({
     }
     if (a?.type === "guess") {
       if (phase !== "guess") return { ok: false, reason: "今は答えられません" };
-      if (player !== s.wolf) return { ok: false, reason: "答えるのは人狼です" };
+      if (player !== s.wolf) return { ok: false, reason: "答えるのはスパイです" };
       if (!s.choices.includes(a.word)) return { ok: false, reason: "その言葉は選べません" };
       return { ok: true, state: { ...s, guess: a.word } };
     }
     return { ok: false, reason: "その操作はできません" };
   },
-  // 自分のお題だけ見える（word に入れる）。だれが人狼かは、つかまるまで隠す（人狼も自分が人狼だと知らない）。
-  // 人狼がつかまったら、人狼には自分のお題と、答えの言葉のこうほだけ見える
+  // 自分のお題だけ見える（word に入れる）。だれがスパイかは、つかまるまで隠す（スパイも自分がスパイだと知らない）。
+  // スパイがつかまったら、スパイには自分のお題と、答えの言葉のこうほだけ見える
   view: (s, seat) => {
     const phase = phaseOf(s);
     if (phase === "over") return s;
@@ -164,12 +164,12 @@ export const rules = defineRules<WolfState, WolfAction, Record<string, never>>({
     const caught = accused(s) === s.wolf;
     const win = wolfWins(s);
     const reason = !caught
-      ? `人狼は${wolfName}でした。つかまらずに、逃げきり！`
+      ? `スパイは${wolfName}でした。つかまらずに、逃げきり！`
       : win
-        ? `人狼の${wolfName}がつかまったけど、お題「${s.word}」を当てて逆転！`
-        : `人狼の${wolfName}をつかまえた！（人狼の答えは「${s.guess}」）`;
+        ? `スパイの${wolfName}がつかまったけど、お題「${s.word}」を当てて逆転！`
+        : `スパイの${wolfName}をつかまえた！（スパイの答えは「${s.guess}」）`;
     const winners = win ? [s.wolf] : Array.from({ length: s.players }, (_, i) => i).filter((i) => i !== s.wolf);
-    const details = [`みんなのお題：「${s.word}」　人狼のお題：「${s.wolfWord}」`, ...s.votes.map((v, i) => `${labelOf(s.names, i)} → ${labelOf(s.names, v)}`)];
+    const details = [`みんなのお題：「${s.word}」　スパイのお題：「${s.wolfWord}」`, ...s.votes.map((v, i) => `${labelOf(s.names, i)} → ${labelOf(s.names, v)}`)];
     return { winner: winners.length === 1 ? winners[0] : null, winners, reason, details };
   },
   // テスト用：ランダムに選ぶ

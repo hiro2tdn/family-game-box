@@ -1,7 +1,7 @@
 # Words/drawing games
 
 Word games use the shared word list (`WORDS` in `src/platform/kit/words.ts`: hiragana words children understand, with their categories).
-Played only by the people in the room, 2–4 (no CPU). A game's "Auto-player (tests only)" line describes the `cpuAction` used only by the automated tests. Drawing Spy and Word Werewolf are for 3–4 people.
+Played only by the people in the room, 2–4 (no CPU). A game's "Auto-player (tests only)" line describes the `cpuAction` used only by the automated tests. Drawing Spy and Word Spy are for 3–4 people.
 
 <a id="anagram"></a>
 ## Anagram (`anagram`)
@@ -72,14 +72,16 @@ Renamed from "にせものアーティスト" (the old name was close to a comme
 - Auto-player (tests only): plays an exact card first (to play again), otherwise the card whose last character's row the others are least likely to have; ends when it has nothing more to play
 
 <a id="wordwolf"></a>
-## Word Werewolf (`wordwolf`)
+## Word Spy (`wordwolf`)
+
+Renamed from "ことばの人狼" to "ことばスパイ" with the role "スパイ" (spy), to match Drawing Spy and avoid the word 人狼. The id stays `wordwolf`.
 
 - Humans only, 3–4 (no CPU; `cpuAction` is for tests). Players talk face to face or on a call
-- Everyone gets a word from a pair of similar words (e.g. ramen / udon); one random player (the werewolf, shown as 「人狼」) gets the other word. Nobody is told whether they are the wolf
-- Talk about the word without saying it. A 3-minute talk guide is shown (only a guide, not a rule). Then everyone votes at once for the wolf (hidden until all have voted). If the single most-voted player is the wolf, the wolf is caught (a tie means not caught)
-- A caught wolf can still win by picking everyone's word from 5 choices. Otherwise the others win; an uncaught wolf wins
-- Screen: "<name>'s word" card, the talk timer line (space always kept), vote buttons for the other players, then the wolf's guess buttons
-- Hidden from the phones while the game runs (`view`): each phone gets only its own word (in `word`); who the wolf is stays hidden until caught (the wolf doesn't know either). The caught wolf gets only their own word and the guess choices
+- Everyone gets a word from a pair of similar words (e.g. ramen / udon); one random player (the spy, shown as 「スパイ」) gets the other word. Nobody is told whether they are the spy
+- Talk about the word without saying it. A 3-minute talk guide is shown (only a guide, not a rule). Then everyone votes at once for the spy (hidden until all have voted). If the single most-voted player is the spy, the spy is caught (a tie means not caught)
+- A caught spy can still win by picking everyone's word from 5 choices. Otherwise the others win; an uncaught spy wins
+- Screen: "<name>'s word" card, the talk timer line (space always kept), vote buttons for the other players, then the spy's guess buttons
+- Hidden from the phones while the game runs (`view`): each phone gets only its own word (in `word`); who the spy is stays hidden until caught (the spy doesn't know either). The caught spy gets only their own word and the guess choices
 
 <a id="drawquiz"></a>
 ## Drawing Quiz (`drawquiz`, 3–4 players)

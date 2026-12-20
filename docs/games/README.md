@@ -91,7 +91,7 @@ Each game's rules, pieces and screen are specified in its own spec. Most 2–4 p
 | Seven Bridge (セブンブリッジ) | `rummy` | [games/cards-party.md#rummy](cards-party.md#rummy) |
 | Garden Building | `garden` | [games/board.md#garden](board.md#garden) |
 | Drawing Spy | `fakeartist` | [games/words.md#fakeartist](words.md#fakeartist) |
-| Word Werewolf | `wordwolf` | [games/words.md#wordwolf](words.md#wordwolf) |
+| Word Spy | `wordwolf` | [games/words.md#wordwolf](words.md#wordwolf) |
 | Glico Stairs (グリコ) | `guriko` | [games/mind.md#guriko](mind.md#guriko) |
 | Sand Stick (棒倒し) | `bou` | [games/dice.md#bou](dice.md#bou) |
 | Dice Territory | `dicegrid` | [games/dice.md#dicegrid](dice.md#dicegrid) |
@@ -136,5 +136,5 @@ Game code lives in `src/games/<id>/`. Shared tools for 2–4 player games: [../s
   - Mind games ([mind.md](mind.md)): `yubisuma`, `hoi`, `rpscards`, `trust`, `bingo`, `silent` (cooperative), `amida`, `auction` (3–4), `cave` (3–4), `guriko`
   - Board games ([board.md](board.md)): `snake`, `surround`, `mines`, `neighbors`, `halma`, `stacks`, `gems`, `battleship`, `walls`, `quarto`, `ice`, `artillery`, `vector`, `dominoes`, `chain`, `garden`, `thief` (3–4; one hidden thief against the police), `blocks`
   - Dice and luck ([dice.md](dice.md)): `pig`, `ludo`, `stock`, `dicegrid`, `bou`
-  - Words and drawing ([words.md](words.md); words in `src/platform/kit/words.ts`): `anagram`, `nazori` (hiragana, English or Chinese), `hangman`, `fukuwarai`, `fakeartist` (a drawing game with one hidden spy; 3–4), `shiritori`, `wordwolf` (3–4), `drawquiz` (3–4)
+  - Words and drawing ([words.md](words.md); words in `src/platform/kit/words.ts`): `anagram`, `nazori` (hiragana, English or Chinese), `hangman`, `fukuwarai`, `fakeartist` (a drawing game with one hidden spy; 3–4), `shiritori`, `wordwolf` (a word game with one hidden spy; 3–4), `drawquiz` (3–4)
   - Cards ([cards-party.md](cards-party.md)): `gofish`, `tricks`, `sevens`, `climb`, `cardgolf`, `sumcapture`, `cheat`, `babanuki`, `pageone`, `buta`, `rummy`, `cakecut`, `rowcards`, `sushi`, `quickshed`, `onecard`
