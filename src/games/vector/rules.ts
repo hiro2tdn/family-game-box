@@ -105,7 +105,7 @@ export const distOf = (c: { x: number; y: number }) => DIST[c.y]?.[c.x] ?? 99;
 export const rules = defineRules<VectorState, VectorAction, Record<string, never>>({
   id: "vector",
   name: "勢いレース",
-  category: "board",
+  category: "race",
   description: "いきおいのついた車を、方眼のコースで走らせる。曲がり角でスピードを落とさないと、とび出してしまう",
   howToPlay: [
     "車は、前の番と同じだけ進もうとします（いきおい）。自分の番には、そのいきおいを 縦・横1マスずつまで変えられます。光っている9つの点から行き先を選んでね。",

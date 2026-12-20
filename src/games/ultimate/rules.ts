@@ -90,6 +90,7 @@ export const rules = defineRules<UltState, UltAction, Record<string, never>>({
   id: "ultimate",
   name: "スーパーまるばつ",
   ...duoRules(),
+  category: "line",
   description: "まるばつの中にまるばつ！ 打った場所で、相手が次に打つところが決まる。大きなまるばつで3つ並べた人の勝ち",
   howToPlay: [
     "大きな盤の9マスそれぞれに、小さなまるばつがあります。",

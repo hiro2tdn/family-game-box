@@ -28,7 +28,7 @@ export const rules = raceRules({
   id: "mole",
   name: "もぐらたたき",
   description: "みんなの画面に同じもぐらが出る。一番早くたたいた人に1点。ねこをたたくと1点へる",
-  category: "action",
+  category: "speed",
   howToPlay: ["あなからもぐらが出たら、すばやくタップ！ 一番早くたたいた人に1点。", "ねこが出ることもあります。ねこをたたくと1点へります。"],
   events: EVENTS,
   timeoutMs: 1500,

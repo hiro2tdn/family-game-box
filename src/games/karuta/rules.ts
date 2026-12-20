@@ -55,7 +55,7 @@ export const karutaOver = (s: KarutaState): boolean => s.read >= READS;
 export const rules = defineRules<KarutaState, KarutaAction, Record<string, never>>({
   id: "karuta",
   name: "絵合わせかるた",
-  category: "action",
+  category: "speed",
   description: "みんなで同じ場の札を取り合う。読まれた名前の絵を、一番早くタッチした人がもらえる",
   howToPlay: [
     `場に${FIELD}枚の絵の札が並びます。上に名前が出たら、その絵の札をすばやくタッチ。一番早くタッチした人が札をもらいます。`,

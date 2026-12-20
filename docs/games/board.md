@@ -1,6 +1,6 @@
 # Board/territory games spec
 
-Spec for the 2–4 player "board/territory" category (Dots and Boxes, Paint Territory and Four in a Row have their own specs; Dots and Boxes and Four in a Row are in the "Classic" category, Dominoes in "World Games"). Rooms, connection and screen flow: [../spec.md](../spec.md); shared tools for building games: [../spec/module.md](../spec/module.md) 2.1.1. All rules are checked automatically by `tests/games.test.ts`.
+Spec for 2–4 player board games (Dots and Boxes, Paint Territory and Four in a Row have their own specs; each game's category in game select is in [README.md](README.md)). Rooms, connection and screen flow: [../spec.md](../spec.md); shared tools for building games: [../spec/module.md](../spec/module.md) 2.1.1. All rules are checked automatically by `tests/games.test.ts`.
 
 All are turn-based. Played only by the people in the room, 2–4 (no CPU). A game's "Auto-player (tests only)" line describes the `cpuAction` used only by the automated tests. Turn order is randomized at the start.
 The screen is the shared `GameFrame` (others' chips above the board, your area and resign button below it).

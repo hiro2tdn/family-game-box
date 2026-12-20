@@ -47,7 +47,7 @@ export const isOver = (s: GardenState) => s.gardens.every((g) => g.every((t) => 
 export const rules = defineRules<GardenState, GardenAction, Record<string, never>>({
   id: "garden",
   name: "庭づくり",
-  category: "board",
+  category: "territory",
   description: "真ん中のタイルを1枚ずつ取って、自分のにわに花をうえる。同じ色の花をつなげるほど高い点",
   howToPlay: [
     "自分の番に、真ん中の4枚から1枚えらび、自分のにわ（3×4）の空いているところにおきます。取った分は袋から足されます。",

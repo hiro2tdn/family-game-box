@@ -57,7 +57,7 @@ export const fromOf = (s: BabaState, seat: number) => stepActive(s, seat, -1);
 export const rules = defineRules<BabaState, BabaAction, Record<string, never>>({
   id: "babanuki",
   name: "ババ抜き",
-  category: "classic",
+  category: "cards",
   description: "前の人の手札から1枚引いて、同じ数がそろったら捨てる。最後にジョーカーを持っていた人の負け",
   howToPlay: [
     "トランプ52枚とジョーカー1枚を全部配ります。同じ数の2枚は、はじめに自動で捨てます。",

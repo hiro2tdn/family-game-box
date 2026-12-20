@@ -60,7 +60,7 @@ export const isOver = (s: KingyoState) => s.poi.every((n) => n <= 0) || s.owner.
 export const rules = defineRules<KingyoState, KingyoAction, Record<string, never>>({
   id: "kingyo",
   name: "金魚すくい",
-  category: "action",
+  category: "speed",
   description: "みんなで同じ池のきんぎょをすくう。先にすくった人のもの。点の多い人の勝ち",
   howToPlay: [
     "みんなで同じ池のきんぎょをすくいます。きんぎょのいるところをタップすると、すくえます。先にすくった人のものです。",

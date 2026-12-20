@@ -104,7 +104,7 @@ export const actorsOf = (s: TricksState): number[] => {
 export const rules = defineRules<TricksState, TricksAction, Record<string, never>>({
   id: "tricks",
   name: "ハーツ",
-  category: "classic",
+  category: "cards",
   description: "順番に1枚ずつ出して、強いカードを出した人がその回のカードを取る。ハートや♣の12を取らないようにして、点の少ない人の勝ち",
   howToPlay: [
     "トランプ52枚を全部配ります（3人のときは ●の2 を抜きます）。このゲームでは ✿ がハートです。",

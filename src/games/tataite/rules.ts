@@ -57,7 +57,7 @@ function nextBout(s: TataiteState, points: number[], last: TataiteState["last"])
 export const rules = defineRules<TataiteState, TataiteAction, Record<string, never>>({
   id: "tataite",
   name: "たたいてかぶってジャンケンポン",
-  category: "action",
+  category: "speed",
   description: "ジャンケンで勝ったら「たたく」、負けたら「かぶる」を早く押す。かぶるより早くたたけたら1点",
   howToPlay: [
     "2人ずつ勝負します（みんなと1回ずつ。2人のときは5回）。まずジャンケンの手を選びます。",

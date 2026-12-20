@@ -68,6 +68,7 @@ export const rules = defineRules<WhoState, WhoAction, Record<string, never>>({
   id: "whoisit",
   name: "だれでしょう？",
   ...duoRules(),
+  category: "deduce",
   description: "相手がこっそり選んだどうぶつを、質問でしぼりこんで当てる。はずれたら負け",
   howToPlay: [
     `${CAST}人のどうぶつから、自分の子を1人こっそり選びます。相手には見えません。`,

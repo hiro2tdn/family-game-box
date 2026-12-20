@@ -4,7 +4,7 @@
  */
 import type { ReactNode } from "react";
 import type { MemberId } from "../../shared/room-protocol";
-import { cleanCpuLevel, GROUPS, type CATEGORIES, CPU_LEVEL_NAMES, CPU_LEVELS, type AnyGameModule, type CpuLevel, type GameCategory } from "../types";
+import { cleanCpuLevel, type CATEGORIES, CPU_LEVEL_NAMES, CPU_LEVELS, type AnyGameModule, type CpuLevel, type GameCategory } from "../types";
 import { ChoiceGroup } from "../ui/ChoiceGroup";
 import { dotStyle, InviteButton } from "./parts";
 import { COLOR_NAMES, DEFAULT_NAMES, NAME_MAX, nameWarning, playersNote, playersRange } from "./sync";
@@ -122,7 +122,7 @@ export function MembersBox(p: {
   );
 }
 
-/** ゲームの一覧（グループのタブと、オリジナルの中は種類のタブで切りかえる。ゲームを押すと選び、下に名前と説明） */
+/** ゲームの一覧（種類のタブで切りかえる。ゲームを押すと選び、下に名前と説明） */
 export function GameList(p: {
   tabs: readonly (typeof CATEGORIES)[number][];
   category: GameCategory;
@@ -131,45 +131,21 @@ export function GameList(p: {
   selected: AnyGameModule;
   onPick: (g: AnyGameModule) => void;
 }) {
-  const group = p.tabs.find((c) => c.id === p.category)?.group;
-  const groups = GROUPS.filter((g) => p.tabs.some((c) => c.group === g.id));
-  // グループの中の種類（2つ以上あるときだけ、下にもう1列のタブ）
-  const subTabs = p.tabs.filter((c) => c.group === group);
   return (
     <>
-      <div className="cat-nav" role="group" aria-label="ゲームの種類">
-        <div className="group-tabs">
-          {groups.map((g) => (
-            <button
-              key={g.id}
-              type="button"
-              className={"cat-tab group-tab" + (group === g.id ? " is-selected" : "")}
-              aria-pressed={group === g.id}
-              onClick={() => {
-                // 別のグループに移るときは、そのグループの最初の種類
-                if (group !== g.id) p.onCategory(p.tabs.find((c) => c.group === g.id)!.id);
-              }}
-            >
-              {g.name}
-            </button>
-          ))}
-        </div>
-        {subTabs.length > 1 && (
-          <div className="cat-tabs">
-            {subTabs.map((c) => (
-              <button
-                key={c.id}
-                type="button"
-                className={"cat-tab" + (p.category === c.id ? " is-selected" : "")}
-                aria-pressed={p.category === c.id}
-                ref={p.category === c.id ? scrollTabIntoView : undefined}
-                onClick={() => p.onCategory(c.id)}
-              >
-                {c.name}
-              </button>
-            ))}
-          </div>
-        )}
+      <div className="cat-tabs" role="group" aria-label="ゲームの種類">
+        {p.tabs.map((c) => (
+          <button
+            key={c.id}
+            type="button"
+            className={"cat-tab" + (p.category === c.id ? " is-selected" : "")}
+            aria-pressed={p.category === c.id}
+            ref={p.category === c.id ? scrollTabIntoView : undefined}
+            onClick={() => p.onCategory(c.id)}
+          >
+            {c.name}
+          </button>
+        ))}
       </div>
       <div className="lobby-body lobby-games" key={p.category}>
         <div className="game-tiles" role="group" aria-label="ゲーム">

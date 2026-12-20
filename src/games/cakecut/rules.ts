@@ -70,7 +70,7 @@ function gainOf(got: number[][], seat: number, ids: number[]): number {
 export const rules = defineRules<CakeState, CakeAction, Record<string, never>>({
   id: "cakecut",
   name: "ケーキ分け",
-  category: "cards",
+  category: "mind",
   description: "親がカードを人数分の山に分けて、ほかの人から順に取っていく。親は最後の残りもの。損しないように分けるのがコツ",
   howToPlay: [
     "親は順番に交代します。親の番に、カードが人数より2枚多くめくられます。",

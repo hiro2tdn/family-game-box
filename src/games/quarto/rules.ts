@@ -44,7 +44,7 @@ export const isOver = (s: QuartoState) => s.winner >= 0 || s.board.every((b) => 
 export const rules = defineRules<QuartoState, QuartoAction, Record<string, never>>({
   id: "quarto",
   name: "特徴並べ",
-  category: "board",
+  category: "line",
   description: "コマを置いて、色・高さ・形・あなのどれかが同じ4つを並べる。置くコマは前の人が選ぶ",
   howToPlay: [
     "16個のコマは「色（赤・青）」「高さ」「形（まる・しかく）」「あな（あり・なし）」がみんなちがいます。",

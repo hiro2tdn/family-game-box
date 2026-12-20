@@ -63,7 +63,7 @@ function settle(s: SevensState, player: number): SevensState {
 export const rules = defineRules<SevensState, SevensAction, Record<string, never>>({
   id: "sevens",
   name: "七並べ",
-  category: "classic",
+  category: "cards",
   description: "7 から外へ、隣の数のカードを順番に並べていく。パスは3回まで。先に上がった人が上の順位",
   howToPlay: [
     "トランプ52枚を使います。7は最初から場に並んでいて、残りを全部配ります。",

@@ -87,6 +87,7 @@ export const rules = defineRules<KabuseState, KabuseAction, Record<string, never
   id: "kabuse",
   name: "かぶせて三目",
   ...duoRules(),
+  category: "line",
   description: "大・中・小のコマの三目並べ。小さいコマには大きいコマをかぶせて、ひっくり返せる",
   howToPlay: [
     "コマは大・中・小が2個ずつ。自分の番に、手持ちのコマを盤に置くか、盤の上の自分のコマを動かします。",

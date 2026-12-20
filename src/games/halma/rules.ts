@@ -76,7 +76,7 @@ const dist = (seat: number, i: number) => {
 export const rules = defineRules<HalmaState, HalmaAction, Record<string, never>>({
   id: "halma",
   name: "ぴょんぴょんお引っ越し",
-  category: "board",
+  category: "race",
   description: "隅の6個のコマを、ぴょんぴょんとびこえて、むかいの隅へ引っこしさせる。先に全部引っこした人の勝ち",
   howToPlay: [
     "みんな盤の隅に6個のコマを持っています。行き先は、むかいのすみ（うすく色がついたところ）です。",

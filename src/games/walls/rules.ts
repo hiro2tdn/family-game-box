@@ -85,7 +85,7 @@ export const isOver = (s: WallsState) => s.winner >= 0 || s.turns >= MAX_TURNS *
 export const rules = defineRules<WallsState, WallsAction, Record<string, never>>({
   id: "walls",
   name: "壁置きレース",
-  category: "board",
+  category: "race",
   description: "自分のコマを、むかいの辺まで先に進めた人の勝ち。壁を置いて、ほかの人の道を遠回りさせよう",
   howToPlay: [
     "みんな辺の真ん中からスタートし、むかいの辺（うすく色がついたところ）をめざします。",

@@ -39,7 +39,7 @@ export const stopMsOf = (seed: number, round: number) => Math.round(3000 + seede
 export const rules = defineRules<IsutoriState, IsutoriAction, Record<string, never>>({
   id: "isutori",
   name: "椅子取りゲーム",
-  category: "action",
+  category: "speed",
   description: "音楽が止まったら、空いている椅子をすばやくタップ。座れなかった人はアウト",
   howToPlay: [
     "音楽が流れているあいだは待ちます。止まったら椅子が出るので、すばやくタップして座ります。椅子は残っている人より1つ少ないです。",

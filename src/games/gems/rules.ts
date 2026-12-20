@@ -65,7 +65,7 @@ export const gemsLeft = (s: GemsState) => s.extra.gems.filter((g) => g > 0).leng
 export const rules = roundsRules<GemsExtra>({
   id: "gems",
   name: "宝石あつめ",
-  category: "board",
+  category: "territory",
   description: "みんな同時に1マスずつ動いて宝石を取りあう。同じ宝石に同時に着いたら、だれも取れない",
   howToPlay: [
     "みんな盤の真ん中からスタートします。毎回、縦・横に1マス動くか、その場にとどまるかを選びます（光っているマスをタップ）。",

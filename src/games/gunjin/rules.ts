@@ -153,7 +153,7 @@ export const rules = defineRules<GunjinState, GunjinAction, Record<string, never
   id: "gunjin",
   name: "軍人将棋",
   ...duoRules(),
-  category: "classic",
+  category: "board",
   description: "相手の駒は見えない。ぶつかったら審判が強さをくらべる。相手の司令部に入ったら勝ち",
   howToPlay: [
     "はじめに自分の駒を並べます（2つの駒を続けてタッチすると入れかわります）。両方が「並べ終わった」を押したら始まります。",

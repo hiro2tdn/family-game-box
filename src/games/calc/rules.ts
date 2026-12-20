@@ -48,7 +48,7 @@ export const rules = raceRules({
   id: "calc",
   name: "計算バトル",
   description: "みんなに同じ計算の問題が出る。3つの答えから、一番早く正しい答えを押した人に1点。早押しバトル",
-  category: "brain",
+  category: "speed",
   howToPlay: ["計算の問題が出たら、3つの答えから正しいものをすばやく押してね。一番早く正しく押した人に1点。間違えたら1点へります。"],
   events: EVENTS,
   timeoutMs: 7000,

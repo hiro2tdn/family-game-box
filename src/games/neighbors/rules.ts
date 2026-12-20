@@ -33,7 +33,7 @@ export const isOver = (s: NeighborsState) => s.owner.every((o) => o >= 0);
 export const rules = defineRules<NeighborsState, NeighborsAction, Record<string, never>>({
   id: "neighbors",
   name: "隣取り",
-  category: "board",
+  category: "territory",
   description: "数字のマスを順番に取る。取れるのは前の人が取ったマスの隣だけ。大きい数を取りつつ、次の人にはあげない",
   howToPlay: [
     "マスには 1〜9 の数字が書いてあります。自分の番にマスを1つ取り、その数字が自分の点になります。",

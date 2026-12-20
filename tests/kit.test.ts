@@ -243,7 +243,7 @@ test("duo：設定と相手の席", () => {
   assert.deepEqual(duoBase(["a"]), { players: 2, names: ["a", ""] });
   const d = duoRules();
   assert.equal(d.seats, 2);
-  assert.equal(d.category, "duo");
+  assert.equal("category" in d, false);
   assert.equal(other(0), 1);
   assert.equal(other(1), 0);
 });

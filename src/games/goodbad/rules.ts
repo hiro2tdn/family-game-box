@@ -84,6 +84,7 @@ export const rules = defineRules<GoodBadState, GoodBadAction, Record<string, nev
   id: "goodbad",
   name: "いい子わるい子",
   ...duoRules(),
+  category: "board",
   description: "見た目が同じいい子とわるい子。相手のいい子を取るか、自分のいい子を外へ逃がせば勝ち",
   howToPlay: [
     `6×6 の盤に、いい子${EACH}つとわるい子${EACH}つずつ。見た目は同じで、どれがどれかは自分にしか見えません（並びは最初にランダムで決まります）。`,

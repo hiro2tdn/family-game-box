@@ -6,7 +6,7 @@ import { applyAction, createInitialState, getResult, getTurn, SEAT_NAMES, type P
 export const rules = defineRules<PaintState, PaintAction, PaintOptions>({
   id: "paint",
   name: "色ぬり陣地",
-  category: "board",
+  category: "territory",
   description: "色を選んで自分の陣地をぬりかえ、隣の同じ色のマスをどんどん取りこむ陣取り。陣地が一番広い人の勝ち",
   minPlayers: 2,
   maxPlayers: 4,

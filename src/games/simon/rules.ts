@@ -47,7 +47,7 @@ export const rules = defineRules<SimonState, SimonAction, Record<string, never>>
   id: "simon",
   name: "覚えて並べ",
   description: "みんなで1つの順番を作っていく。前の人までの順番を全部押してから、1つ足す。間違えたら負け",
-  category: "brain",
+  category: "deduce",
   howToPlay: [
     "4色のボタンを使って、みんなで1つの順番を作ります。自分の番には、それまでの順番を全部押してから、好きなボタンを1つ足します。",
     "ほかの人が押すボタンも光って見えます。よく見て覚えてね。時間が過ぎたり、間違えたりするとミスが1つ。",

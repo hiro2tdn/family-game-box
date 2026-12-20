@@ -17,7 +17,6 @@ export const duoBase = (names: readonly string[]): DuoBase => ({ players: 2, nam
 
 export function duoRules() {
   return {
-    category: "duo" as const,
     minPlayers: 1,
     maxPlayers: 2,
     seats: 2,

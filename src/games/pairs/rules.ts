@@ -7,7 +7,7 @@ import { applyAction, createInitialState, getResult, getTurn, SEAT_NAMES, type P
 export const rules = defineRules<PairsState, PairsAction, PairsOptions>({
   id: "pairs",
   name: "ペア探し",
-  category: "brain",
+  category: "deduce",
   description: "伏せたカードを2枚ずつめくり、同じ絵がそろったら自分のもの。一番多くそろえた人の勝ち",
   minPlayers: 2,
   maxPlayers: 4,

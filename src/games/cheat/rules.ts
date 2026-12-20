@@ -42,7 +42,7 @@ export const actorsOf = (s: CheatState): number[] => {
 export const rules = defineRules<CheatState, CheatAction, Record<string, never>>({
   id: "cheat",
   name: "ダウト",
-  category: "classic",
+  category: "cards",
   description: "1から順に数を言って、カードを裏向きで出す。うそでもいいけど、ダウトされたら場のカードを全部引き取り。手札を先になくした人の勝ち",
   howToPlay: [
     "トランプ52枚を全部配ります。",

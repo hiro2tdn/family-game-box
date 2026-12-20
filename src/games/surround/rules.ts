@@ -59,7 +59,7 @@ export const pointsOf = (s: SurroundState) => Array.from({ length: s.players }, 
 export const rules = defineRules<SurroundState, SurroundAction, Record<string, never>>({
   id: "surround",
   name: "囲み取り",
-  category: "board",
+  category: "territory",
   description: "順番に石を置き、ほかの人の石の周りをかこんで取る。盤の石と取った石の多い人の勝ち",
   howToPlay: [
     "自分の番に、空いているマスに石を1つ置きます（パスもできます）。",

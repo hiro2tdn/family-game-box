@@ -9,7 +9,7 @@ Follow every step; background in `docs/spec/module.md` 2.1.1–2.1.2 and `docs/d
 
 ## 0. Before writing code
 
-- Read `docs/games/README.md` (game list, "Code conventions by category") and the category spec the game will join (`docs/games/<category>.md`).
+- Read `docs/games/README.md` (game list, "Code conventions by category") and the spec file of similar games the game will join (`docs/games/<file>.md`). Pick its category from the one-level list there (by what you do in the game; never a "classic" or "world" style category).
 - Check it is not similar to an existing game. The count is kept at 100: decide which similar or boring game it replaces, and tell the user which one before removing it.
 - Decide the seat count (2-player duo game with CPU, or 2–4 / 3–4 party game without CPU) and the play style:
   - take turns (`turnRules`) → `defineGame({ ...rules, Board })`, `Board` built with `GameFrame` / `turnFrame`
@@ -43,7 +43,7 @@ Follow every step; background in `docs/spec/module.md` 2.1.1–2.1.2 and `docs/d
 
 ## 4. Docs
 
-- Add a `## <Name> {#<id>}`-style section to `docs/games/<category>.md` like the others there.
+- Add a `## <Name> {#<id>}`-style section to that spec file like the others there.
 - Add the row to the table and the id to the category list in `docs/games/README.md`.
 
 ## 5. Check

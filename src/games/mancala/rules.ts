@@ -71,7 +71,7 @@ export const rules = defineRules<MancalaState, MancalaAction, Record<string, nev
   id: "mancala",
   name: "カラハ",
   ...duoRules(),
-  category: "world",
+  category: "board",
   description: "穴のたねを全部取って、1つずつまいていく。倉に入ればもう1回。倉のたねが多い人の勝ち",
   howToPlay: [
     `自分の側（下の行）に穴が${PITS}つと、右はしに自分の倉があります。どの穴にも、はじめはたねが${SEEDS}個。`,

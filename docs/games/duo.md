@@ -1,6 +1,6 @@
 # 2-player games spec
 
-Spec for 2-player games. Dog & Cat Shogi, Stack-Over Tic-Tac-Toe, Ultimate Tic-Tac-Toe and Who Is It? are in the category "2-player"; the traditional ones are in "Classic" (定番: Hasami Shogi, Checkers, Chess, Gomoku, Gunjin Shogi and Reversi) or "World Games" (世界の遊び: Nine Men's Morris, Dou Shou Qi, Hex, Wolf and Sheep, Nim, Kalah and Brandubh). Rules of the ones with their own spec (rules: [inuneko.md](inuneko.md), [reversi.md](reversi.md)). Rooms, connection and screen flow: [../spec.md](../spec.md); shared tools for building games: [../spec/module.md](../spec/module.md) 2.1.1. All rules are checked automatically by `tests/games.test.ts` (two CPUs play each to the end).
+Spec for 2-player games. Each game's category in game select is in [README.md](README.md). Rules of the ones with their own spec (rules: [inuneko.md](inuneko.md), [reversi.md](reversi.md)). Rooms, connection and screen flow: [../spec.md](../spec.md); shared tools for building games: [../spec/module.md](../spec/module.md) 2.1.1. All rules are checked automatically by `tests/games.test.ts` (two CPUs play each to the end).
 
 - Shared settings: `duoRules()` in `src/platform/kit/duo.ts`: 1–2 people in the room, 2 seats (alone, you play against the CPU; its strength is chosen in game select: weak / normal / strong). Names are used as seat names; which seat you get (who moves first) is randomized at the start
 - Seat colors are the colors chosen by each seat's person ([../spec/flow.md](../spec/flow.md) 2.4). Pieces and stones use seat colors
@@ -161,7 +161,7 @@ Spec for 2-player games. Dog & Cat Shogi, Stack-Over Tic-Tac-Toe, Ultimate Tic-T
 - CPU: does not look at the opponent's hidden pieces (it only knows how many of each are left). Leaves when it can, takes a piece standing on its own exit corner, moves good pieces toward the exits and keeps them away from the opponent, sends bad pieces toward the opponent; more random when weaker
 
 <a id="backgammon"></a>
-## Backgammon (`backgammon`, バックギャモン, "World Games")
+## Backgammon (`backgammon`, バックギャモン)
 
 - Standard backgammon without the doubling cube: 15 checkers each in the usual start (seat 0 moves from point 24 to 1, seat 1 the other way). The first player is the one with the higher die in an opening roll (re-rolled while equal), and that roll is their first move
 - Each turn's two dice come from the seed and the turn number; doubles give 4 moves. Checkers can't land on a point with 2+ opponent checkers; landing on a single opponent checker sends it to the bar, and a checker on the bar must enter in the opponent's home first
@@ -174,7 +174,7 @@ Spec for 2-player games. Dog & Cat Shogi, Stack-Over Tic-Tac-Toe, Ultimate Tic-T
 <a id="tafl"></a>
 ## Brandubh (`tafl`)
 
-- World Games (世界の遊び), 2 players with CPU. 7×7 board. Seat 0 attacks (8 pieces, moves first); seat 1 defends (the king on the central throne and 4 pieces around it)
+- 2 players with CPU. 7×7 board. Seat 0 attacks (8 pieces, moves first); seat 1 defends (the king on the central throne and 4 pieces around it)
 - Every piece moves like a rook (no jumping). Only the king may stop on the throne or the corners; others may pass through the empty throne
 - Capture a piece by sandwiching it between two of yours along a row or column; corners and the empty throne count as one side of the sandwich, and the occupied throne for capturing attackers. Moving between two enemies is safe. The king takes part in captures
 - The king is captured when surrounded on 4 sides on or next to the throne (the empty throne counts), elsewhere when sandwiched by two attackers (or an attacker and a corner)

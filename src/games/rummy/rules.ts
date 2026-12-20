@@ -108,7 +108,7 @@ const sortH = (h: number[]) => sortHand(h, DECK);
 export const rules = defineRules<RummyState, RummyAction, Record<string, never>>({
   id: "rummy",
   name: "セブンブリッジ",
-  category: "classic",
+  category: "cards",
   description: "1枚引いて、そろった組や7を出して、1枚捨てる。捨て札はポンもできる。先に手札をなくした人の勝ち",
   howToPlay: [
     `トランプ52枚。手札は${HAND}枚。自分の番には、山札か捨て札（一番上）から1枚引きます。`,
