@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as RPointerEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as RPointerEvent } from "react";
 import type { BoardProps } from "../../platform/types";
 import { TimeBar, useClock } from "../../platform/ui/ChallengeBoard";
 import { useCountdown } from "../../platform/ui/Countdown";
 import { GameFrame } from "../../platform/ui/GameFrame";
-import { isNext, isOver, isWord, MAX_LEN, meaningOf, pointsOf, sideOf, TIME, wordOf, type NazoriAction, type NazoriState } from "./rules";
+import { findable, isNext, isOver, isWord, MAX_LEN, meaningOf, pointsOf, sideOf, TIME, wordOf, type NazoriAction, type NazoriState } from "./rules";
 
 const LANG_WORDS = { ja: "言葉", en: "英語の言葉", zh: "中国語の言葉" } as const;
 
@@ -13,7 +13,7 @@ const HIT = 0.45;
 export function Board({ state: s, myPlayer, onAction, onResign, disabled, playerLabels }: BoardProps<NazoriState, NazoriAction>) {
   const over = isOver(s);
   const me = disabled ? null : myPlayer;
-  const fresh = s.found.length === 0 && s.done.every((d) => !d);
+  const fresh = s.found.length === 0 && s.tick === 0 && s.done.every((d) => !d);
   const [go, setGo] = useState(!fresh);
   const count = useCountdown("start", fresh && !go && me !== null, () => setGo(true));
   const ready = go || !fresh;
@@ -28,8 +28,31 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
     }
   });
 
+  // 1秒ごとに、始まってからの秒を送る（CPU は1秒に1回だけ考える）
+  const sec = Math.min(TIME, Math.floor(t));
+  const sent = useRef(0);
+  useEffect(() => {
+    if (ready && !over && mine && sec > sent.current && sec > s.tick) {
+      sent.current = sec;
+      onAction({ type: "tick", t: sec });
+    }
+  });
+
   const [path, setPath] = useState<number[]>([]);
   const [note, setNote] = useState("");
+  // 今の盤で取れる言葉の残り（文字数ごと）
+  const left = useMemo(() => findable(s.lang, s.grid, s.found), [s.lang, s.grid, s.found]);
+  const byLen = new Map<number, number>();
+  for (const w of left) byLen.set([...w].length, (byLen.get([...w].length) ?? 0) + 1);
+  const lens = [...byLen].sort((a, b) => a[0] - b[0]);
+  // 新しい盤になったら知らせる
+  const boards = useRef(s.boards);
+  useEffect(() => {
+    if (s.boards !== boards.current) {
+      boards.current = s.boards;
+      setNote("新しい盤になりました");
+    }
+  }, [s.boards]);
   const box = useRef<HTMLDivElement>(null);
   // 見つけた言葉は後ろに足していき、一番新しい言葉が見えるように下まで送る
   const list = useRef<HTMLDivElement>(null);
@@ -94,6 +117,9 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
       onResign={() => myPlayer !== null && onResign(myPlayer)}
     >
       <TimeBar left={TIME - t} total={TIME} />
+      <p className="nz-left">
+        残り<b>{left.length}</b>個<span>{lens.map(([len, c]) => `${len}字×${c}`).join(" ")}</span>
+      </p>
       <p className={"nz-trace" + (myPlayer !== null && myPlayer >= 0 ? ` seat-c${myPlayer}` : "")}>{trace || note || "\u00a0"}</p>
       <div
         ref={box}
