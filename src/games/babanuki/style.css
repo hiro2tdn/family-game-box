@@ -1,2 +1,0 @@
-/* ---- ババ抜き：引かれる人の手札（裏向き。多くても14枚なので7枚ずつ2段） ---- */
-.baba-backs { display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 4px; width: 100%; max-width: calc(7 * 38px + 6 * 4px); min-height: calc(2 * 54px + 4px); }

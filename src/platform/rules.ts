@@ -6,7 +6,6 @@
 import type { AnyGameModule, GameRules } from "./types";
 import { rules as artillery } from "../games/artillery/rules";
 import { rules as auction } from "../games/auction/rules";
-import { rules as babanuki } from "../games/babanuki/rules";
 import { rules as battleship } from "../games/battleship/rules";
 import { rules as blocks } from "../games/blocks/rules";
 import { rules as boxes } from "../games/boxes/rules";
@@ -26,6 +25,7 @@ import { rules as goodbad } from "../games/goodbad/rules";
 import { rules as gunjin } from "../games/gunjin/rules";
 import { rules as halma } from "../games/halma/rules";
 import { rules as hasami } from "../games/hasami/rules";
+import { rules as hex } from "../games/hex/rules";
 import { rules as hitblow } from "../games/hitblow/rules";
 import { rules as inuneko } from "../games/inuneko/rules";
 import { rules as isutori } from "../games/isutori/rules";
@@ -66,10 +66,10 @@ export const DEFAULT_GAME_ID = "reversi";
 
 /** 全部のゲームのルール（並びは関係ない） */
 export const RULES: AnyGameRules[] = [
-  artillery, auction, babanuki, battleship, blocks, boxes,
+  artillery, auction, battleship, blocks, boxes,
   cave, cheat, checkers, chess, climb, connect, curling, daruma,
   drawquiz, fakeartist, fukuwarai, gomoku, goodbad, gunjin, halma, hasami,
-  hitblow, inuneko, isutori, juice, kabuse, karuta, kingyo, mancala, mill, mines,
+  hex, hitblow, inuneko, isutori, juice, kabuse, karuta, kingyo, mancala, mill, mines,
   mole, onecard, pairs, hata, quickshed, rensa, reversi, rowcards,
   sevens, silent, stopwatch,
   sushi, takenoko, tataite, thief, tower, walls, whoisit,

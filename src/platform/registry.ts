@@ -33,7 +33,6 @@ import { fukuwarai } from "../games/fukuwarai";
 import { tower } from "../games/tower";
 import { hata } from "../games/hata";
 import { kingyo } from "../games/kingyo";
-import { babanuki } from "../games/babanuki";
 import { silent } from "../games/silent";
 import { quickshed } from "../games/quickshed";
 import { gomoku } from "../games/gomoku";
@@ -43,6 +42,7 @@ import { kabuse } from "../games/kabuse";
 import { hasami } from "../games/hasami";
 import { checkers } from "../games/checkers";
 import { mill } from "../games/mill";
+import { hex } from "../games/hex";
 import { chess } from "../games/chess";
 import { gunjin } from "../games/gunjin";
 import { fakeartist } from "../games/fakeartist";
@@ -60,9 +60,9 @@ const ALL: AnyGameModule[] = [
   // 盤・コマ（ゲーム選択の一番左。最初に開くのもここ）
   reversi, inuneko, chess, checkers, hasami, gunjin, goodbad, mancala, halma, walls,
   // 並べる・陣取り
-  gomoku, connect, kabuse, mill, boxes, blocks,
+  gomoku, connect, kabuse, hex, mill, boxes, blocks,
   // カード
-  babanuki, cheat, climb, sevens, onecard, quickshed, rowcards, sushi,
+  cheat, climb, sevens, onecard, quickshed, rowcards, sushi,
   // サイコロ・かけひき
   yacht, auction, cave, silent,
   // 推理・言葉
