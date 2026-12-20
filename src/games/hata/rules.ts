@@ -50,7 +50,7 @@ export const rules = raceRules({
     "「赤上げないで」のように「〜ないで」だけの指示は、だれも押さないのが正解です。「白下げないで、赤上げて」なら「赤上げ」が正解です。",
   ],
   events: EVENTS,
-  timeoutMs: 2600,
+  timeoutMs: 3000,
   answers: 4,
   judge: (seed, _event, answer) => commandOf(seed).answer === answer,
   cpuAnswer: (seed, _event, rand) => {
