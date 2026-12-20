@@ -366,7 +366,7 @@ export const RECONNECT_LIMIT_MS = 60_000;
  */
 export const STAMPS = [
   { text: "たのしかった！", icon: "fun", when: "end" },
-  { text: "おめでとう！", icon: "congrats", when: "end" },
+  { text: "やったー！", icon: "congrats", when: "end" },
   { text: "くやしい〜", icon: "frustrated", when: "end" },
   { text: "もう1回！", icon: "again", when: "end" },
   { text: "次は勝つ！", icon: "next", when: "end" },
