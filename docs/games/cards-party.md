@@ -8,15 +8,6 @@ Spec for 2–4 player card games, all in the "Cards" category. Rooms, connection
 - Card pictures are the shared `PlayingCard`/`CardRow` (a hand is sized to the screen width: up to 5 cards in one row, 6+ in two rows, each card as wide as one row allows up to a maximum; 17+ shown small and slightly overlapped). Only your own hand is shown face up
 - The screen uses the shared `GameFrame`. Other players' chips show notes like hand size
 
-<a id="gofish"></a>
-## Go Fish (`gofish`)
-
-- Cards: 52 (4 suits × 1–13). Deal 5 each (7 with 2 players)
-- The current player picks someone to ask and a number in their own hand. If that player has any, you get all of them and go again. If not, draw one from the deck; if it's the asked number, go again
-- 4 of a number make a set (removed into your sets). A player with an empty hand draws one (skips if the deck is empty)
-- Ends when all 13 sets are made. Most sets wins
-- Auto-player (tests only): 75% of the time asks for a number another player asked for earlier (they hold it). Otherwise a number it holds most of, to a random player
-
 <a id="tricks"></a>
 ## Hearts (`tricks`, ハーツ)
 
@@ -50,17 +41,6 @@ Spec for 2–4 player card games, all in the "Cards" category. Rooms, connection
 - 3 rounds. Round 1 starts with whoever holds the ★3. From round 2 the cards are exchanged automatically before play: 大貧民 gives their 2 strongest cards to 大富豪, 大富豪 gives their 2 weakest to 大貧民 (4 players: 貧民 and 富豪 swap 1 the same way). 大貧民 leads. Highest total wins
 - Screen: round and a "revolution" note (space always kept), the cards on the table, "Play" / "Pass", your hand sorted weakest first. After an exchange the message shows the cards you received. Chips show hand size and points (finished players show their title)
 - Auto-player (tests only): on an empty table plays its weakest number (whole group, keeping the joker). Otherwise the weakest playable number without breaking a group (may break strong ones). Else pass
-
-<a id="sumcapture"></a>
-## Scopa (`sumcapture`, スコパ)
-
-- 40 cards: 4 suits × 1–10. 4 on the table, 3 in each hand; when all hands are empty, 3 more each until the deck is used
-- The current player plays a card. If the table has a card of the same number, it must take one of those (not a sum). Otherwise it may take a group summing to the number. A card that can take must take; otherwise it stays on the table
-- Taking leaves the table empty: a "scopa", 1 point (not on the very last card of a deal)
-- End of a deal: cards left on the table go to the last player to take. 1 point each for most cards, most ★ cards (★ are the coins), the ★7 (settebello) and best primiera (best card per suit: 7=21, 6=18, 1=16, 5=15, 4=14, 3=13, 2=12, 8–10=10; a missing suit gives 0); ties give no point. Plus scopas
-- Deal again (the first player moves one seat each deal) until someone has 11+ and the unique lead, or after 5 deals. Highest total wins
-- Screen: last move (right after a new deal, the points each player got), the table (fixed height), "Take" / "Put on table" (only the allowed one is enabled), your hand. Chips show cards taken and scopas
-- Auto-player (tests only): prefers a scopa, the ★7, then the most cards and ★ cards. Otherwise places its lowest card (never the ★7)
 
 <a id="cheat"></a>
 ## Doubt (`cheat`, ダウト)

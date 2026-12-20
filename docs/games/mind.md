@@ -4,7 +4,7 @@ Spec for 2–4 player mind games (in game select mostly "Mind Games"; see [READM
 
 Most games here use the "everyone picks at once" style (`roundsRules`): each round everyone picks one thing simultaneously, and points are decided once all have picked.
 Others' picks are hidden until everyone has picked. The previous round's result (who picked what, how many points) is shown at the top.
-Played only by the people in the room, 2–4 (no CPU). A game's "Auto-player (tests only)" line describes the `cpuAction` used only by the automated tests. However, Share or Steal? and Ladder Lottery are for 3–4 people since with 2 there's no mind game (`minSeats: 3`, `partyRules(3)`).
+Played only by the people in the room, 2–4 (no CPU). A game's "Auto-player (tests only)" line describes the `cpuAction` used only by the automated tests.
 
 <a id="yubisuma"></a>
 ## Thumbs Up Call (`yubisuma`)
@@ -26,22 +26,6 @@ Played only by the people in the room, 2–4 (no CPU). A game's "Auto-player (te
 - Most ★ wins
 - Auto-player (tests only): from the others' remaining cards, the hand most likely to win (slightly prefers hands it has more of; some randomness)
 
-<a id="trust"></a>
-## Share or Steal? (`trust`)
-
-- Everyone simultaneously picks "share" or "steal"
-- All share: everyone 3 points. Exactly one stealer: they get 6, others 0. Two or more stealers: stealers −1, sharers 1
-- 8 rounds; most points wins
-- Auto-player (tests only): usually shares; more likely to steal if someone stole last round
-
-<a id="bingo"></a>
-## Pick Bingo (`bingo`)
-
-- Everyone picks at once. Each player has a different card (4×4; 16 of 1–25, by seed). Others' cards are shown small
-- Each round pick a number not yet called; it opens on everyone's cards
-- 1 point per completed line (vertical, horizontal, diagonal). 6 rounds; most points wins
-- Auto-player (tests only): numbers on its card that are close to completing a line; slightly avoids numbers on others' cards
-
 <a id="silent"></a>
 ## Silent Line-up (`silent`)
 
@@ -51,14 +35,6 @@ Played only by the people in the room, 2–4 (no CPU). A game's "Auto-player (te
 - If anyone holds a card lower than the one just played, it's a miss: those lower cards are shown in the message and discarded
 - Played cards count as "good". After 5 rounds, the team clears (everyone wins, `winners`) with at least 80% of all cards good; otherwise nobody wins. Details show good/miss totals and each round
 - Screen: round, good and miss counts, the last event (who played what, or who held which lower cards), the card on the table (large), your hand (lowest highlighted) and one big button ("Play N"; disabled during the countdown)
-
-<a id="amida"></a>
-## Ladder Lottery (`amida`)
-
-- An amidakuji with 5 vertical lines (8 levels). Players' starts at the top (2 players: lines 2 and 4; 3: lines 1, 3, 5; 4: lines 1, 2, 4, 5), rewards at the bottom (10, 6, 3, 1, −3; order by seed)
-- Take turns adding one horizontal rung each (3 per player). A rung can't connect to an adjacent rung on the same level
-- Current paths are always shown. After all rungs are added, the reward you reach is your score. Most points wins
-- Auto-player (tests only): the rung maximizing "own score − average of others' scores" after adding it
 
 <a id="hoi"></a>
 ## Look That Way (`hoi`)

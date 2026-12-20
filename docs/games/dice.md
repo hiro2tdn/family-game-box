@@ -5,15 +5,6 @@ Spec for 2–4 player dice and luck games (Yacht has its own spec; each game's c
 All are turn-based. Played only by the people in the room, 2–4 (no CPU). A game's "Auto-player (tests only)" line describes the `cpuAction` used only by the automated tests. Turn order is randomized at the start.
 Die values are decided by the seed and the roll index (the same on every screen).
 
-<a id="pig"></a>
-## Keep Rolling (`pig`)
-
-- On your turn press "Roll". The value adds to this turn's points. Rolling a 1 loses this turn's points and passes the turn
-- "Stop" banks the turn's points and passes (you must roll at least once)
-- Win immediately when your score plus this turn's points reach 50
-- To offset the first player's advantage, later players start with points: the second 2, the third 4, the fourth 6
-- Auto-player (tests only): stops at 15 (up to 22 when more than 20 behind the leader)
-
 <a id="ludo"></a>
 ## Ludo (`ludo`)
 

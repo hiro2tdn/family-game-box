@@ -1,6 +1,6 @@
 ---
 name: add-game
-description: Add a new game to Family Game Box, or replace an existing one (the game count stays at 90). Use when asked to make, add or swap in a game.
+description: Add a new game to Family Game Box, or replace an existing one (the game count stays at 80). Use when asked to make, add or swap in a game.
 ---
 
 # Add a game
@@ -10,7 +10,7 @@ Follow every step; background in `docs/spec/module.md` 2.1.1–2.1.2 and `docs/d
 ## 0. Before writing code
 
 - Read `docs/games/README.md` (game list, "Code conventions by category") and the spec file of similar games the game will join (`docs/games/<file>.md`). Pick its category from the one-level list there (by what you do in the game; never a "classic" or "world" style category).
-- Check it is not similar to an existing game. The count is kept at 90: decide which similar or boring game it replaces, and tell the user which one before removing it.
+- Check it is not similar to an existing game. The count is kept at 80: decide which similar or boring game it replaces, and tell the user which one before removing it.
 - Decide the seat count (2-player duo game with CPU, or 2–4 / 3–4 party game without CPU) and the play style:
   - take turns (`turnRules`) → `defineGame({ ...rules, Board })`, `Board` built with `GameFrame` / `turnFrame`
   - everyone picks at once (`roundsRules`) → `roundsGame(rules, { label })` (picks are kept secret by the server already). A game of its own where everyone picks at once in secret adds `secretChoices` and counts the board's `held` seats as picked (`docs/spec/module.md`)

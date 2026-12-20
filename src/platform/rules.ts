@@ -4,7 +4,6 @@
  * ゲームを足したら、ここにも1行足す（tests/rules-registry.test.ts が、registry.ts と同じゲームがそろっているか確かめる）
  */
 import type { AnyGameModule, GameRules } from "./types";
-import { rules as amida } from "../games/amida/rules";
 import { rules as anagram } from "../games/anagram/rules";
 import { rules as artillery } from "../games/artillery/rules";
 import { rules as auction } from "../games/auction/rules";
@@ -12,7 +11,6 @@ import { rules as babanuki } from "../games/babanuki/rules";
 import { rules as backgammon } from "../games/backgammon/rules";
 import { rules as balance } from "../games/balance/rules";
 import { rules as battleship } from "../games/battleship/rules";
-import { rules as bingo } from "../games/bingo/rules";
 import { rules as buta } from "../games/buta/rules";
 import { rules as blocks } from "../games/blocks/rules";
 import { rules as boxes } from "../games/boxes/rules";
@@ -32,9 +30,7 @@ import { rules as dominoes } from "../games/dominoes/rules";
 import { rules as drawquiz } from "../games/drawquiz/rules";
 import { rules as fakeartist } from "../games/fakeartist/rules";
 import { rules as fukuwarai } from "../games/fukuwarai/rules";
-import { rules as garden } from "../games/garden/rules";
 import { rules as gems } from "../games/gems/rules";
-import { rules as gofish } from "../games/gofish/rules";
 import { rules as gomoku } from "../games/gomoku/rules";
 import { rules as goodbad } from "../games/goodbad/rules";
 import { rules as gunjin } from "../games/gunjin/rules";
@@ -43,11 +39,9 @@ import { rules as hasami } from "../games/hasami/rules";
 import { rules as hex } from "../games/hex/rules";
 import { rules as hitblow } from "../games/hitblow/rules";
 import { rules as hoi } from "../games/hoi/rules";
-import { rules as ice } from "../games/ice/rules";
 import { rules as inuneko } from "../games/inuneko/rules";
 import { rules as isutori } from "../games/isutori/rules";
 import { rules as juice } from "../games/juice/rules";
-import { rules as jungle } from "../games/jungle/rules";
 import { rules as kabuse } from "../games/kabuse/rules";
 import { rules as karuta } from "../games/karuta/rules";
 import { rules as kingyo } from "../games/kingyo/rules";
@@ -60,7 +54,6 @@ import { rules as mole } from "../games/mole/rules";
 import { rules as onecard } from "../games/onecard/rules";
 import { rules as pageone } from "../games/pageone/rules";
 import { rules as pairs } from "../games/pairs/rules";
-import { rules as pig } from "../games/pig/rules";
 import { rules as hata } from "../games/hata/rules";
 import { rules as quarto } from "../games/quarto/rules";
 import { rules as quickshed } from "../games/quickshed/rules";
@@ -76,15 +69,12 @@ import { rules as simon } from "../games/simon/rules";
 import { rules as snake } from "../games/snake/rules";
 import { rules as stopwatch } from "../games/stopwatch/rules";
 import { rules as stroop } from "../games/stroop/rules";
-import { rules as sumcapture } from "../games/sumcapture/rules";
-import { rules as surround } from "../games/surround/rules";
 import { rules as sushi } from "../games/sushi/rules";
 import { rules as takenoko } from "../games/takenoko/rules";
 import { rules as tataite } from "../games/tataite/rules";
 import { rules as thief } from "../games/thief/rules";
 import { rules as tower } from "../games/tower/rules";
 import { rules as tricks } from "../games/tricks/rules";
-import { rules as trust } from "../games/trust/rules";
 import { rules as tsunahiki } from "../games/tsunahiki/rules";
 import { rules as ultimate } from "../games/ultimate/rules";
 import { rules as bou } from "../games/bou/rules";
@@ -103,13 +93,13 @@ export const DEFAULT_GAME_ID = "reversi";
 
 /** 全部のゲームのルール（並びは関係ない） */
 export const RULES: AnyGameRules[] = [
-  amida, anagram, artillery, auction, babanuki, backgammon, balance, battleship, bingo, buta, blocks, boxes,
+  anagram, artillery, auction, babanuki, backgammon, balance, battleship, buta, blocks, boxes,
   cakecut, calc, cave, chain, cheat, checkers, chess, guriko, climb, connect, curling, daruma,
-  dominoes, drawquiz, fakeartist, fukuwarai, garden, gems, gofish, gomoku, goodbad, gunjin, halma, hasami,
-  hex, hitblow, hoi, ice, inuneko, isutori, juice, jungle, kabuse, karuta, kingyo, ludo, mancala, mill, mines,
-  mole, onecard, pageone, pairs, pig, hata, quarto, quickshed, rensa, reversi, rowcards,
-  rpscards, rummy, sevens, shiritori, silent, simon, snake, stopwatch, stroop, sumcapture, surround,
-  sushi, takenoko, tataite, thief, tower, tricks, trust, tsunahiki, ultimate, bou, vector, walls, whoisit,
+  dominoes, drawquiz, fakeartist, fukuwarai, gems, gomoku, goodbad, gunjin, halma, hasami,
+  hex, hitblow, hoi, inuneko, isutori, juice, kabuse, karuta, kingyo, ludo, mancala, mill, mines,
+  mole, onecard, pageone, pairs, hata, quarto, quickshed, rensa, reversi, rowcards,
+  rpscards, rummy, sevens, shiritori, silent, simon, snake, stopwatch, stroop,
+  sushi, takenoko, tataite, thief, tower, tricks, tsunahiki, ultimate, bou, vector, walls, whoisit,
   nazori, wordwolf, yacht, yubisuma,
 ];
 

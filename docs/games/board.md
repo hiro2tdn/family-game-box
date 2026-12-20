@@ -16,15 +16,6 @@ Grid boards use the shared `GridBoard` (`src/platform/ui/GridBoard.tsx`; square 
 - Ends when 1 or fewer remain, or after 99 steps. Ranked by steps moved without going out (the last survivor tops)
 - Auto-player (tests only): the direction leaving the most room to move. Avoids cells next to other snakes' heads
 
-<a id="surround"></a>
-## Surround (`surround`)
-
-- 7×7 board. The current player places a stone on an empty cell, or passes
-- After placing, an adjacent group of another player's stones (orthogonally connected) with no empty neighbors is captured
-- You can't place where your own group would have no empty neighbors (allowed if it captures and creates space)
-- Ends after 14 turns each (passes count), when everyone passes in a row, or when the board fills. Most stones on board + captured wins
-- Auto-player (tests only): moves that capture many stones, increase its liberties, or press others' endangered groups. Avoids moves leaving a single liberty
-
 <a id="mines"></a>
 ## Ghost Hunt (`mines`)
 
@@ -82,14 +73,6 @@ Grid boards use the shared `GridBoard` (`src/platform/ui/GridBoard.tsx`; square 
 - A line of 4 (vertical, horizontal, diagonal) sharing any one attribute wins for whoever placed it (regardless of who placed the others). Full board is a draw
 - Auto-player (tests only): completes a line if it can. When choosing, gives a piece the next player can't complete with
 
-<a id="ice"></a>
-## Ice Breaking (`ice`)
-
-- Penguins start in corners of 6×7 ice. 2–4 tiles are broken from the start (seeded)
-- On your turn step to one of the 8 surrounding (incl. diagonal) ice tiles, then break one unoccupied tile
-- If you can't move on your turn, you lose (drop out). The last one remaining wins
-- Auto-player (tests only): moves where it has the most moves afterward. Breaks the tile that most reduces others' moves
-
 <a id="artillery"></a>
 ## Snowball Fight (`artillery`)
 
@@ -115,14 +98,6 @@ Grid boards use the shared `GridBoard` (`src/platform/ui/GridBoard.tsx`; square 
 - When a cell's orbs reach its neighbor count (corner 2, edge 3, middle 4), it explodes, sending one orb to each neighbor and turning them your color. Full neighbors explode in turn (chain). Stops once every cell is your color
 - A player with no cells left after having placed at least once is out (turns skipped). The last one remaining wins. If it ends at 120 moves, most cells wins
 - Auto-player (tests only): the placement leaving it the most cells. Avoids cells next to another player's cell one orb from exploding
-
-<a id="garden"></a>
-## Garden Building (`garden`)
-
-- From a bag of tiles (14 each of 4 flower colors and 8 ponds; seeded shuffle), 4 are laid out in the middle. On your turn take one and place it on an empty cell of your garden (3×4). The bag refills the taken one
-- Orthogonally connected groups of same-colored flowers score 2 for 2, 4 for 3, 7 for 4, 10 for 5 (+3 per additional). A pond scores 2 per adjacent flower color
-- Ends when gardens are full. Most points wins. Others' gardens are shown small
-- Auto-player (tests only): the tile and spot that raise its score most
 
 <a id="thief"></a>
 ## Catch the Thief (`thief`)

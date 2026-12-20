@@ -47,17 +47,6 @@ Spec for 2-player games. Each game's category in game select is in [README.md](R
 - Reduce the opponent (including pieces in hand) to 2 pieces or leave them unable to move to win. Undecided after 200 moves: more pieces wins
 - CPU: 1 / 2 / 3 plies. Looks at piece count and lines one piece from complete
 
-<a id="jungle"></a>
-## Dou Shou Qi (`jungle`)
-
-- Dou Shou Qi. 7×9 board. 8 animals (strength: rat 1, cat 2, dog 3, wolf 4, leopard 5, tiger 6, lion 7, elephant 8). Pieces show strength and name
-- Two rivers in the middle (3×2 cells each). The center of your near edge is your den (★); the 3 cells around it are traps
-- Animals move one cell vertically or horizontally. Moving onto an opponent captures it, only if equal or weaker. The rat can capture the elephant; the elephant can't capture the rat
-- Only the rat can enter rivers. No captures between in-river and out-of-river. Lion and tiger can jump straight across a river (not if a rat is in the river along the way)
-- An opponent in your trap can be captured by any strength. You can't enter your own den
-- Entering the opponent's den wins. Also win if the opponent can't move. Undecided after 200 moves: higher total strength of remaining animals wins
-- CPU: 1 / 3 / 4 plies. Looks at remaining animals and closeness to the opponent's den
-
 <a id="hex"></a>
 ## Hex (`hex`)
 

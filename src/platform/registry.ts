@@ -15,16 +15,12 @@ import { yubisuma } from "../games/yubisuma";
 import { hoi } from "../games/hoi";
 import { whoisit } from "../games/whoisit";
 import { rpscards } from "../games/rpscards";
-import { pig } from "../games/pig";
 import { mancala } from "../games/mancala";
-import { gofish } from "../games/gofish";
 import { tricks } from "../games/tricks";
 import { sevens } from "../games/sevens";
 import { climb } from "../games/climb";
-import { sumcapture } from "../games/sumcapture";
 import { cheat } from "../games/cheat";
 import { snake } from "../games/snake";
-import { surround } from "../games/surround";
 import { mines } from "../games/mines";
 import { gems } from "../games/gems";
 import { halma } from "../games/halma";
@@ -41,12 +37,9 @@ import { rowcards } from "../games/rowcards";
 import { cave } from "../games/cave";
 import { sushi } from "../games/sushi";
 import { quarto } from "../games/quarto";
-import { ice } from "../games/ice";
 import { artillery } from "../games/artillery";
 import { vector } from "../games/vector";
 import { dominoes } from "../games/dominoes";
-import { trust } from "../games/trust";
-import { bingo } from "../games/bingo";
 import { hitblow } from "../games/hitblow";
 import { anagram } from "../games/anagram";
 import { nazori } from "../games/nazori";
@@ -63,16 +56,13 @@ import { buta } from "../games/buta";
 import { chain } from "../games/chain";
 import { gomoku } from "../games/gomoku";
 import { pageone } from "../games/pageone";
-import { amida } from "../games/amida";
 import { curling } from "../games/curling";
 import { drawquiz } from "../games/drawquiz";
 import { rummy } from "../games/rummy";
-import { garden } from "../games/garden";
 import { kabuse } from "../games/kabuse";
 import { hasami } from "../games/hasami";
 import { checkers } from "../games/checkers";
 import { mill } from "../games/mill";
-import { jungle } from "../games/jungle";
 import { hex } from "../games/hex";
 import { chess } from "../games/chess";
 import { ultimate } from "../games/ultimate";
@@ -95,19 +85,19 @@ import { CATEGORIES, type AnyGameModule, type GameCategory } from "./types";
 const ALL: AnyGameModule[] = [
   // 種類ごとに、ゲーム選択の一覧に出る順
   // 盤・コマ（ゲーム選択の一番左。最初に開くのもここ）
-  reversi, inuneko, chess, checkers, hasami, gunjin, jungle, goodbad, mancala,
+  reversi, inuneko, chess, checkers, hasami, gunjin, goodbad, mancala,
   // 並べる・つなぐ
   gomoku, connect, kabuse, ultimate, quarto, hex, mill,
   // 陣取り
-  boxes, blocks, surround, chain, garden, snake, ice, gems,
+  boxes, blocks, chain, snake, gems,
   // レース
   ludo, backgammon, halma, walls, vector, guriko,
   // カード
-  babanuki, buta, cheat, climb, gofish, pageone, rummy, sevens, tricks, sumcapture, dominoes, onecard, quickshed, rowcards, sushi,
+  babanuki, buta, cheat, climb, pageone, rummy, sevens, tricks, dominoes, onecard, quickshed, rowcards, sushi,
   // サイコロ・運
-  yacht, bou, pig,
+  yacht, bou,
   // かけひき
-  amida, auction, bingo, cave, rpscards, silent, trust, cakecut, yubisuma,
+  auction, cave, rpscards, silent, cakecut, yubisuma,
   // 推理・記憶
   hitblow, battleship, mines, thief, whoisit, pairs, simon,
   // 言葉・お絵かき
