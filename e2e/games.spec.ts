@@ -4,26 +4,25 @@
  * - 画面が横にはみ出さないこと（ゲーム選択も）
  * - エラーが起きないこと
  * 一人で部屋を作り、空いた席は CPU（e2e 用のビルドでは、どのゲームも CPU で席を埋められる：registry.ts）。「始める」を押せないゲームは飛ばす。
- * ゲームの種類ごとに1つのテストにして、並べて動かす
+ * 一覧の順で PARTS 個のテストに分けて、並べて動かす（E2E_GAMES=名前 でそのゲームだけ）
  */
 import { expect, test } from "@playwright/test";
-import { CATEGORIES } from "../src/platform/types";
-import { backToList, backToSelect, openCategory, collectErrors, enterRoom, expectFitsWidth, gameTiles, openSelectedGame, startButton } from "./helpers";
+import { backToList, backToSelect, collectErrors, enterRoom, expectFitsWidth, gamesOfPart, gameTile, openSelectedGame, startButton } from "./helpers";
 
-for (const category of CATEGORIES) {
-  test(`${category.name}のゲームを、一人で始められる`, async ({ page }) => {
+/** いくつのテストに分けるか */
+const PARTS = 6;
+
+for (let part = 0; part < PARTS; part++) {
+  test(`ゲームを、一人で始められる（${part + 1}/${PARTS}）`, async ({ page }) => {
     const errors = collectErrors(page);
     await enterRoom(page);
-    await openCategory(page, category);
-    await expectFitsWidth(page, `${category.name}のゲームの一覧`);
-    const games = gameTiles(page);
-    const count = await games.count();
-    expect(count).toBeGreaterThan(0);
+    await expectFitsWidth(page, "ゲームの一覧");
+    const names = await gamesOfPart(page, part, PARTS);
+    const count = names.length;
     const skipped: string[] = [];
 
-    for (let i = 0; i < count; i++) {
-      const button = games.nth(i);
-      const name = (await button.innerText()).split("\n")[0];
+    for (const name of names) {
+      const button = gameTile(page, name);
       await button.click();
       await expect(button).toHaveAttribute("aria-pressed", "true");
       await expect(page.locator(".lobby-dock-label")).toContainText(name);
@@ -47,6 +46,6 @@ for (const category of CATEGORIES) {
     }
     expect(errors).toEqual([]);
     test.info().annotations.push({ type: "games", description: `${count - skipped.length}/${count}個始めた（飛ばした：${skipped.join("・") || "なし"}）` });
-    expect(skipped.length, "一人で始められるゲームが1つもない").toBeLessThan(count);
+    if (count > 0) expect(skipped.length, "一人で始められるゲームが1つもない").toBeLessThan(count);
   });
 }

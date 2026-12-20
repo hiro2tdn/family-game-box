@@ -4,8 +4,8 @@
  */
 import type { ReactNode } from "react";
 import type { MemberId } from "../../shared/room-protocol";
-import { categoriesInUse, findGame, GAMES, gamesOf } from "../registry";
-import type { AnyGameModule, GameCategory } from "../types";
+import { DEFAULT_GAME, findGame, GAMES } from "../registry";
+import type { AnyGameModule } from "../types";
 import { GameGuide } from "../ui/GameGuide";
 import { GameList, GameSettings, MembersBox, MemberStates } from "./GameSelect";
 import type { ReadyState } from "./sync";
@@ -32,9 +32,6 @@ export function LobbyScreen(p: {
   onReady: (key: string, members: MemberId[]) => void;
   /** 一人のとき：すぐ始める */
   onStartAlone: (game: AnyGameModule) => void;
-  /** 見ているゲームの種類（自分の画面だけ） */
-  category: GameCategory;
-  onCategory: (c: GameCategory) => void;
   /** 見ている画面：ゲームの一覧／選んだゲームの説明と設定 */
   pickView: "list" | "detail";
   onPickView: (v: "list" | "detail") => void;
@@ -51,7 +48,7 @@ export function LobbyScreen(p: {
   stampBadge: (m: MemberId) => ReactNode;
 }) {
   const { lobby, roster, me, online, everConnected, reconnecting, message, ready, nameOf, colorOf, menuBar } = p;
-  const lobbyGame = findGame(lobby.gameId) ?? GAMES[0];
+  const lobbyGame = findGame(lobby.gameId) ?? DEFAULT_GAME;
   const labels = p.labelsOf(lobbyGame);
   const count = roster.length;
   const fits = fitsPlayers(lobbyGame, count);
@@ -89,9 +86,6 @@ export function LobbyScreen(p: {
     if (g.id !== lobby.gameId)
       change({ gameId: g.id, options: g.defaultOptions, hostSeat: lobby.hostSeat, ...(lobby.cpuLevel !== undefined && { cpuLevel: lobby.cpuLevel }) });
   };
-  // 種類の中は、ゲーム一覧（registry.ts）の順
-  const shownGames = gamesOf(p.category);
-  const tabs = categoriesInUse();
 
   // 上の枠（ゲームの一覧だけ）：自分の名前と色、その下に「部屋にいる人」
   const members = (
@@ -113,12 +107,12 @@ export function LobbyScreen(p: {
     />
   );
 
-  // ゲーム選択その1：ゲームの一覧（種類のタブで切りかえる。ゲームを押すとえらび、下に名前と説明。「次へ」でそのゲームの画面へ）
+  // ゲーム選択その1：ゲームの一覧（全部のゲームを名前の順に。ゲームを押すと選び、下に絵と名前と説明。「次へ」でそのゲームの画面へ）
   if (p.pickView === "list") {
     return (
       <section className="play lobby">
         {members}
-        <GameList tabs={tabs} category={p.category} onCategory={p.onCategory} games={shownGames} selected={lobbyGame} onPick={pick} />
+        <GameList games={GAMES} selected={lobbyGame} onPick={pick} />
         {/* 進むボタンは、ゲームの画面の「始める」と同じく、下のメニューの右 */}
         {menuBar(
           <button type="button" className="btn btn-primary menu-forward" onClick={() => p.onPickView("detail")}>

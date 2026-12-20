@@ -75,7 +75,7 @@ export interface GameModule<S = unknown, A = unknown, O = unknown> {
   id: string;
   name: string;
   description: string;
-  /** ゲームの種類（ゲーム選択で、種類ごとに分けて出す） */
+  /** ゲームの種類（画面には出さない。仕様書のまとめ方だけ。ゲーム選択は全部のゲームを名前の順に出す） */
   category: GameCategory;
   /** 遊び方（ゲーム選択のゲームの説明に箇条書きで出す。任意） */
   howToPlay?: string[];
@@ -150,7 +150,7 @@ export interface GameModule<S = unknown, A = unknown, O = unknown> {
 }
 
 /**
- * ゲームの種類（ゲーム選択のタブ）。分け方は1段だけで、遊びの中身で分ける。並びはこの順（左が最初）。
+ * ゲームの種類（画面には出さない。仕様書のまとめ方だけ）。分け方は1段だけで、遊びの中身で分ける。
  * 「昔からある遊び」「海外の遊び」のような、どこかに似た遊びがあると分かる分け方はしない
  */
 export const CATEGORIES = [

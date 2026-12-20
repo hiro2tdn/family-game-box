@@ -16,9 +16,9 @@ import { useBrowserBack } from "../back";
 import { reloadForUpdate } from "../build";
 import { roomUrl } from "../family";
 import { loadColor, loadName, storeColor, storeName } from "../name";
-import { categoryOf, findGame, GAMES } from "../registry";
+import { DEFAULT_GAME, findGame } from "../registry";
 import { sound } from "../sound";
-import type { AnyGameModule, GameCategory } from "../types";
+import type { AnyGameModule } from "../types";
 import { useReconnectWait, useResultTiming, useToast } from "./hooks";
 import { OnlineLink, type LinkPhase } from "./link";
 import { LobbyScreen } from "./LobbyScreen";
@@ -61,7 +61,7 @@ interface Props {
   labelsOf: (game: AnyGameModule) => string[];
 }
 
-const defaultLobby = (): Lobby => ({ gameId: GAMES[0].id, options: GAMES[0].defaultOptions, hostSeat: "random" });
+const defaultLobby = (): Lobby => ({ gameId: DEFAULT_GAME.id, options: DEFAULT_GAME.defaultOptions, hostSeat: "random" });
 
 
 export function OnlinePlay(props: Props) {
@@ -80,12 +80,6 @@ export function OnlinePlay(props: Props) {
       ? { gameId: initialMatch.gameId, options: initialMatch.options, hostSeat: "random", cpuLevel: initialMatch.cpuLevel }
       : defaultLobby(),
   );
-  // ゲーム選択で見ている種類（自分の画面だけ）。だれかが別の種類のゲームを選んだら、その種類に合わせる
-  const [category, setCategory] = useState<GameCategory>(() => categoryOf(findGame(lobby.gameId) ?? GAMES[0]));
-  useEffect(() => {
-    const g = findGame(lobby.gameId);
-    if (g) setCategory(categoryOf(g));
-  }, [lobby.gameId]);
   /** 短いお知らせ */
   const { message, toast } = useToast();
   /** 下のメニューで確かめている操作（部屋を出る／ゲームの途中で準備に戻る） */
@@ -435,8 +429,6 @@ export function OnlinePlay(props: Props) {
           share({ t: "ready", key });
         }}
         onStartAlone={() => share({ t: "start" })}
-        category={category}
-        onCategory={setCategory}
         pickView={pickView}
         onPickView={setPickView}
         myName={myName}

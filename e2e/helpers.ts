@@ -1,5 +1,4 @@
 import { expect, type Page } from "@playwright/test";
-import type { CATEGORIES } from "../src/platform/types";
 
 /** 見出し（legend）がちょうど name の、選ぶボタンの列 */
 export const choiceGroup = (page: Page, name: string) =>
@@ -10,18 +9,25 @@ export const startButton = (page: Page) => page.getByRole("button", { name: "始
 /** 2人以上のときの、ゲームのページの「準備OK」（みんなが押すと始まる） */
 export const readyButton = (page: Page) => page.locator(".play-menu").getByRole("button", { name: /準備OK|待っています/ });
 
-/** ゲーム選択の、ゲームの種類のタブ */
-export const categoryTab = (page: Page, name: string) =>
-  page.getByRole("group", { name: "ゲームの種類", exact: true }).getByRole("button", { name, exact: true });
-
-/** ゲーム選択で、その種類のゲームの一覧を開く */
-export async function openCategory(page: Page, category: (typeof CATEGORIES)[number]) {
-  await categoryTab(page, category.name).click();
-  await expect(categoryTab(page, category.name)).toHaveAttribute("aria-pressed", "true");
-}
+/** ゲーム選択の、ゲームの一覧（全部のゲーム。種類のタブはない） */
+export const gameList = (page: Page) => page.getByRole("group", { name: "ゲーム", exact: true });
 
 /** ゲーム選択の、ゲームの一覧のボタン */
-export const gameTiles = (page: Page) => page.getByRole("group", { name: "ゲーム", exact: true }).getByRole("button");
+export const gameTiles = (page: Page) => gameList(page).getByRole("button");
+
+/** ゲーム選択の、その名前のゲームのボタン */
+export const gameTile = (page: Page, name: string) => gameTiles(page).filter({ has: page.locator(".game-tile-name").getByText(name, { exact: true }) });
+
+/**
+ * 全部のゲームを確かめるテストで、part 番目（parts 個に分けたうちの）が受け持つゲームの名前（一覧の順で、parts 個おき）。
+ * 環境変数 E2E_GAMES（名前を「,」で区切る）があれば、そのゲームだけ（足したゲームだけを先に試すとき）
+ */
+export async function gamesOfPart(page: Page, part: number, parts: number): Promise<string[]> {
+  const only = process.env.E2E_GAMES?.split(",").map((s) => s.trim()).filter(Boolean);
+  const names = await gameList(page).locator(".game-tile-name").allInnerTexts();
+  expect(names.length).toBeGreaterThan(0);
+  return names.filter((name, i) => i % parts === part && (!only || only.includes(name)));
+}
 
 /** ゲーム選択で、選んでいるゲームの画面（説明と設定と「始める」）へ進む */
 export async function openSelectedGame(page: Page) {
@@ -32,7 +38,7 @@ export async function openSelectedGame(page: Page) {
 /** ゲームの画面から、ゲームの一覧へ戻る */
 export async function backToList(page: Page) {
   await page.getByRole("button", { name: "ゲーム選択に戻る", exact: true }).click();
-  await expect(page.getByRole("group", { name: "ゲームの種類", exact: true })).toBeVisible();
+  await expect(gameList(page)).toBeVisible();
 }
 
 /** テスト用の新しい部屋を作る（部屋コードを返す。テストごとに別の部屋） */

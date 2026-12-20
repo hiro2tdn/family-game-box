@@ -61,8 +61,8 @@ Game code lives in `src/games/<id>/`. Shared tools for 2–4 player games: [../s
 
 - `src/games/inuneko/`: Dog & Cat Shogi (rules `engine.ts`, pieces `pieces.json`, screen `Board.tsx`)
 - `src/games/reversi/`: Reversi (alone, you play against the CPU, with 3 strengths; CPU in `cpu.ts`, same for `inuneko`)
-- Categories (`category`, one level, by what you do; tab order in game select). The spec files below are only a way to group the docs and don't follow these categories:
-  - Board & Pieces (盤・コマ, `board`; the leftmost tab): `reversi`, `inuneko`, `chess`, `checkers`, `hasami`, `gunjin`, `goodbad`, `halma`
+- Categories (`category`, one level, by what you do; not shown on screen: game select lists all games by name. Used only to group the docs). The spec files below are only a way to group the docs and don't follow these categories:
+  - Board & Pieces (盤・コマ, `board`): `reversi`, `inuneko`, `chess`, `checkers`, `hasami`, `gunjin`, `goodbad`, `halma`
   - Lines & Territory (並べる・陣取り, `line`): `gomoku`, `connect`, `kabuse`, `hex`, `mill`, `boxes`, `blocks`
   - Cards (カード, `cards`): `cheat`, `climb`, `sevens`, `onecard`, `quickshed`, `rowcards`, `sushi`
   - Dice & Mind Games (サイコロ・かけひき, `mind`): `yacht`, `auction`, `cave`, `silent`
