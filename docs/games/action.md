@@ -118,6 +118,6 @@ ranked by the total over a fixed number of rounds. Played only by the people in 
 <a id="hata"></a>
 ## Flag Up, Flag Down (`hata`)
 
-- Category "Quick Tap" (早押し). Slap race (race kit), 2–4 players, 14 calls, 2.6 seconds each. A call appears: "赤上げて", "白下げて", a "don't" call ("赤上げないで") or a trick call ("白下げないで、赤上げて"; only the second part counts)
+- Category "Quick Tap" (早押し). Slap race (race kit), 2–4 players, 14 calls, 3 seconds each. A call appears: "赤上げて", "白下げて", a "don't" call ("赤上げないで") or a trick call ("白下げないで、赤上げて"; only the second part counts)
 - Four buttons with flag pictures: red up, white up, red down, white down. The first correct press gets 1 point; a wrong press loses 1. For a "don't" call alone the right answer is not pressing
 - Auto-player (tests only): right 80% of the time
