@@ -225,7 +225,19 @@ export function cpuSeatsOf(match: { seats: number[] }, players: number): number[
   return Array.from({ length: n }, (_, i) => i).filter((i) => !taken.has(i));
 }
 
-type SeatSpec = { seats?: number | { min: number; max: number } };
+type SeatSpec = { seats?: number | { min: number; max: number }; minPlayers?: number; maxPlayers?: number; cpuAction?: unknown };
+
+/**
+ * 席の決まり。一人のとき（デバッグ用）は、人だけで遊ぶゲームも、テスト用の CPU（cpuAction）で
+ * 足りない席を埋めて始められる（席の数を選べるゲームと同じ扱い。2人以上のときは今までどおり人だけ）
+ */
+function seatsFor(game: SeatSpec, humans: number): SeatSpec["seats"] {
+  const s = game.seats;
+  if (s !== undefined || humans !== 1 || !game.cpuAction) return s;
+  const max = game.maxPlayers ?? 0;
+  if (max < 2) return s;
+  return { min: Math.max(2, game.minPlayers ?? 2), max };
+}
 
 /**
  * ゲームの席の数。
@@ -234,7 +246,7 @@ type SeatSpec = { seats?: number | { min: number; max: number } };
  * - 席の数が決まっていないゲームは、遊ぶ人数
  */
 export function seatCountFor(game: SeatSpec, humans: number, cpus = 0): number {
-  const s = game.seats;
+  const s = seatsFor(game, humans);
   if (s === undefined) return humans;
   if (typeof s === "number") return s;
   // 届いたゲーム選択の値がおかしくても、範囲に収める
@@ -247,7 +259,7 @@ export function seatCountFor(game: SeatSpec, humans: number, cpus = 0): number {
  * それ以外のゲームは空（CPU を選ぶ欄を出さない）
  */
 export function cpuChoices(game: SeatSpec, humans: number): number[] {
-  const s = game.seats;
+  const s = seatsFor(game, humans);
   if (s === undefined || typeof s === "number") return [];
   const from = Math.max(0, s.min - humans);
   const to = Math.max(0, s.max - humans);
@@ -339,8 +351,9 @@ export function playersNote(game: SeatSpec & { minPlayers: number; maxPlayers: n
   return typeof s === "number" ? `${playersRange(game)}（1人なら CPU と対戦）` : `${playersRange(game)}（人が足りない分は CPU）`;
 }
 
-/** その人数で遊べるゲームか */
-export function fitsPlayers(game: { minPlayers: number; maxPlayers: number }, count: number): boolean {
+/** その人数で遊べるゲームか（一人なら、テスト用の CPU があるゲームはどれも CPU と遊べる：seatsFor） */
+export function fitsPlayers(game: { minPlayers: number; maxPlayers: number; seats?: SeatSpec["seats"]; cpuAction?: unknown }, count: number): boolean {
+  if (count === 1 && seatsFor(game, 1) !== undefined) return true;
   return count >= game.minPlayers && count <= game.maxPlayers;
 }
 
