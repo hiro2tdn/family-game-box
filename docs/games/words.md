@@ -23,15 +23,6 @@ Played only by the people in the room, 2–4 (no CPU). A game's "Auto-player (te
 - Each player's screen sends the seconds since the start once a second (`{ type: "tick", t }`). CPU seats (when the room fills seats with CPUs) think once per tick: they find at most one word per tick, with a chance by strength (weak 12% (about one word per 8 s, short words), normal 20% (about one per 5 s, any word), strong 28% (about one per 3–4 s, long words)), and otherwise send `{ type: "wait" }`. A waiting seat is not an actor until the next tick (`beat` in the state; when every seat still playing is waiting, as with CPUs only in the tests, the beat moves on by itself). CPUs stop at 60 s or when everyone else has stopped; with CPUs only (tests) they stop after 8 words
 - Hidden from the phones while the game runs (`view`): the seed
 
-<a id="hangman"></a>
-## Guess the Word (`hangman`)
-
-- Turn-based. There's a hidden word (4–5 characters; category shown as a hint). On your turn pick one of 12 characters below (the word's characters plus decoys)
-- If it's in the word, score 1 per revealed spot; otherwise 0. Either way the turn passes
-- When the word is fully revealed, whoever opened the last spot gets a 2-point bonus, then the next word. 3 words; most points wins
-- Auto-player (tests only): picks a character in the word about half the time
-- Hidden from the phones while the game runs (`view`): the current word's unopened characters and the later words and their characters (`？`, the length and category stay)
-
 <a id="fukuwarai"></a>
 ## Fukuwarai Face (`fukuwarai`)
 

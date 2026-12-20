@@ -4,10 +4,6 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
 import { rules as hex, N as HEX_N } from "../src/games/hex/rules";
-import { rules as neighbors, choicesOf, HEAD_START as NEIGHBORS_HEAD } from "../src/games/neighbors/rules";
-import { scoresOf } from "../src/games/paint/engine";
-import { rules as paint } from "../src/games/paint/rules";
-import { rules as pig, HEAD_START as PIG_HEAD } from "../src/games/pig/rules";
 import { rules as ultimate, FIRST_BAN, movesOf as ultMoves } from "../src/games/ultimate/rules";
 import { rules as vector, isOver as vectorOver } from "../src/games/vector/rules";
 import { rules as walls, WALLS, WALLS_DUO } from "../src/games/walls/rules";
@@ -35,22 +31,9 @@ test("ultimate：最初の1手は真ん中の小さな盤に打てない", () =>
   assert.equal(ultimate.applyAction(s, { type: "put", board: FIRST_BAN, cell: 0 }, 0).ok, false);
 });
 
-test("後の番の人ほど持ち点・サイコロ・壁が多い", () => {
-  for (const n of [2, 3, 4]) {
-    assert.deepEqual(pig.createInitialState({}, 1, n, []).totals, Array.from({ length: n }, (_, i) => i * PIG_HEAD));
-    assert.deepEqual(neighbors.createInitialState({}, 1, n, []).scores, NEIGHBORS_HEAD[n]);
-  }
+test("後の番の人ほど壁が多い", () => {
   assert.deepEqual(walls.createInitialState({}, 1, 2, []).wallsLeft, WALLS_DUO);
   assert.deepEqual(walls.createInitialState({}, 1, 3, []).wallsLeft, [WALLS, WALLS, WALLS]);
-  const p = paint.createInitialState({ size: "medium" }, 1, 2, []);
-  const cells = (seat: number) => p.owner.filter((o) => o === seat).length;
-  assert.deepEqual(scoresOf(p), [cells(0), cells(1) + 4]);
-});
-
-test("neighbors：最初の人はスタートの隣からしか取れない", () => {
-  const s = neighbors.createInitialState({}, 5, 2, []);
-  assert.equal(s.values[s.last], 0);
-  assert.ok(choicesOf(s).length <= 4 && !choicesOf(s).includes(s.last));
 });
 
 test("vector：ゴールした周りは最後の席までやる。車どうしはぶつからない", () => {

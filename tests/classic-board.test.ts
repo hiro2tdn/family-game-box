@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
 import { rules as mancala, pitOf, sow, storeOf, storesOf, SEEDS, PITS } from "../src/games/mancala/rules";
-import { rules as nim } from "../src/games/nim/rules";
 
 const kalah = () => mancala.createInitialState({}, 1, 2, ["a", "b"]);
 
@@ -49,13 +48,5 @@ test("カラハ：片方の穴が全部空になったら、残りはそれぞ�
   assert.ok(r.over);
   assert.deepEqual(storesOf(r), [1, SEEDS * PITS]);
   assert.equal(mancala.getResult(r)?.winner, 1);
-});
-
-test("ニム：最後の1個を取った人の勝ち", () => {
-  let s = nim.createInitialState({}, 3, 2, ["a", "b"]);
-  s = { ...s, piles: [0, 0, 2, 0] };
-  const r = nim.applyAction(s, { type: "take", pile: 2, n: 2 }, s.turn);
-  assert.ok(r.ok);
-  if (r.ok) assert.equal(nim.getResult(r.state)?.winner, s.turn);
 });
 

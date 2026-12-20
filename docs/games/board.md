@@ -1,6 +1,6 @@
 # Board/territory games spec
 
-Spec for 2–4 player board games (Dots and Boxes, Paint Territory and Four in a Row have their own specs; each game's category in game select is in [README.md](README.md)). Rooms, connection and screen flow: [../spec.md](../spec.md); shared tools for building games: [../spec/module.md](../spec/module.md) 2.1.1. All rules are checked automatically by `tests/games.test.ts`.
+Spec for 2–4 player board games (Dots and Boxes and Four in a Row have their own specs; each game's category in game select is in [README.md](README.md)). Rooms, connection and screen flow: [../spec.md](../spec.md); shared tools for building games: [../spec/module.md](../spec/module.md) 2.1.1. All rules are checked automatically by `tests/games.test.ts`.
 
 All are turn-based. Played only by the people in the room, 2–4 (no CPU). A game's "Auto-player (tests only)" line describes the `cpuAction` used only by the automated tests. Turn order is randomized at the start.
 The screen is the shared `GameFrame` (others' chips above the board, your area and resign button below it).
@@ -16,15 +16,6 @@ Grid boards use the shared `GridBoard` (`src/platform/ui/GridBoard.tsx`; square 
 - Ends when 1 or fewer remain, or after 99 steps. Ranked by steps moved without going out (the last survivor tops)
 - Auto-player (tests only): the direction leaving the most room to move. Avoids cells next to other snakes' heads
 
-<a id="surround"></a>
-## Surround (`surround`)
-
-- 7×7 board. The current player places a stone on an empty cell, or passes
-- After placing, an adjacent group of another player's stones (orthogonally connected) with no empty neighbors is captured
-- You can't place where your own group would have no empty neighbors (allowed if it captures and creates space)
-- Ends after 14 turns each (passes count), when everyone passes in a row, or when the board fills. Most stones on board + captured wins
-- Auto-player (tests only): moves that capture many stones, increase its liberties, or press others' endangered groups. Avoids moves leaving a single liberty
-
 <a id="mines"></a>
 ## Ghost Hunt (`mines`)
 
@@ -35,14 +26,6 @@ Grid boards use the shared `GridBoard` (`src/platform/ui/GridBoard.tsx`; square 
 - Auto-player (tests only): opens a cell proven safe by the numbers if any (preferring ones touching more known ghosts); otherwise random, avoiding proven ghosts
 - Hidden from the phones while the game runs (`view`): ghosts and numbers of unopened cells. The numbers are kept in the state (`nums`), so the board shows them without the ghosts
 
-<a id="neighbors"></a>
-## Neighbor Capture (`neighbors`)
-
-- 6×7 board. Cells hold numbers 1–9 (small numbers more common; seeded)
-- One seeded cell is the start (value 0, shown with the red frame). The current player takes an empty cell adjacent (orthogonally) to the cell the previous player took (the first player: adjacent to the start). If all neighbors are taken, anywhere. The start cell itself can be taken later (0 points)
-- Highest total of taken numbers wins. To offset the first player's advantage, later players start with points (2 players: 0, 3; 3: 0, 2, 3; 4: 0, 2, 4, 4)
-- Auto-player (tests only): the cell maximizing "taken number − 0.8 × the largest number the next player can take"
-
 <a id="halma"></a>
 ## Hop Moving (`halma`)
 
@@ -51,18 +34,6 @@ Grid boards use the shared `GridBoard` (`src/platform/ui/GridBoard.tsx`; square 
 - First to fill their destination with all 6 wins. If not over after 45 turns each, ranked by pieces in the destination
 - Screen: selecting a piece shows dots on reachable cells
 - Auto-player (tests only): the move advancing most toward the destination corner (avoids moving pieces already in it)
-
-<a id="stacks"></a>
-## Stack Capture (`stacks`)
-
-- 6×6 board. The middle 4×4 starts with one piece per cell: a 2×2 pattern turned 90° per quadrant, with the seat shifted by one each turn, so every seat has the same shape (2 players: seats 0+2 and 1+3 merged; 3 players: the 4th seat's cells are empty)
-- A stack belongs to whoever's piece is on top. On your turn lift the top k pieces (1 ≤ k ≤ height) of one of your stacks and move them exactly k cells straight (vertical/horizontal) onto that cell (empty or a stack). Or instead place one reserve piece on any cell
-- Stacks hold up to 3. Pieces pushed out at the bottom are taken: other players' pieces count as taken, your own go to your reserve
-- Players who can't move (no stack on top and no reserve) are skipped
-- Ends after 12 turns each, or when only one player can move. Score: pieces you hold (all pieces in stacks you top + reserve). Most wins. This is a points game on purpose: careful play rarely wipes anyone out, so the end is a fixed count, and the lead changes with almost every move
-- Balance: checked with a 2-ply CPU. 2–3 players come out even. With 4, later seats win a little more often (about 27% vs 19%); giving early seats a reserve piece over-corrects (the first seat then wins 35%), so there is no head start
-- Screen: selecting a stack lights the cells it can reach, each labelled with how many pieces it lifts. "Place a reserve piece" switches to placing (fixed-width button)
-- Auto-player (tests only): the move that raises its own count and lowers others' most, preferring captures
 
 <a id="gems"></a>
 ## Gem Dash (`gems`)
@@ -102,14 +73,6 @@ Grid boards use the shared `GridBoard` (`src/platform/ui/GridBoard.tsx`; square 
 - A line of 4 (vertical, horizontal, diagonal) sharing any one attribute wins for whoever placed it (regardless of who placed the others). Full board is a draw
 - Auto-player (tests only): completes a line if it can. When choosing, gives a piece the next player can't complete with
 
-<a id="ice"></a>
-## Ice Breaking (`ice`)
-
-- Penguins start in corners of 6×7 ice. 2–4 tiles are broken from the start (seeded)
-- On your turn step to one of the 8 surrounding (incl. diagonal) ice tiles, then break one unoccupied tile
-- If you can't move on your turn, you lose (drop out). The last one remaining wins
-- Auto-player (tests only): moves where it has the most moves afterward. Breaks the tile that most reduces others' moves
-
 <a id="artillery"></a>
 ## Snowball Fight (`artillery`)
 
@@ -135,14 +98,6 @@ Grid boards use the shared `GridBoard` (`src/platform/ui/GridBoard.tsx`; square 
 - When a cell's orbs reach its neighbor count (corner 2, edge 3, middle 4), it explodes, sending one orb to each neighbor and turning them your color. Full neighbors explode in turn (chain). Stops once every cell is your color
 - A player with no cells left after having placed at least once is out (turns skipped). The last one remaining wins. If it ends at 120 moves, most cells wins
 - Auto-player (tests only): the placement leaving it the most cells. Avoids cells next to another player's cell one orb from exploding
-
-<a id="garden"></a>
-## Garden Building (`garden`)
-
-- From a bag of tiles (14 each of 4 flower colors and 8 ponds; seeded shuffle), 4 are laid out in the middle. On your turn take one and place it on an empty cell of your garden (3×4). The bag refills the taken one
-- Orthogonally connected groups of same-colored flowers score 2 for 2, 4 for 3, 7 for 4, 10 for 5 (+3 per additional). A pond scores 2 per adjacent flower color
-- Ends when gardens are full. Most points wins. Others' gardens are shown small
-- Auto-player (tests only): the tile and spot that raise its score most
 
 <a id="thief"></a>
 ## Catch the Thief (`thief`)

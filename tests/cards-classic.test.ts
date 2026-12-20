@@ -1,10 +1,9 @@
 /**
- * ハーツ（tricks）・スコパ（sumcapture）・セブンブリッジ（rummy）の決まり
+ * ハーツ（tricks）・セブンブリッジ（rummy）の決まり
  */
 import assert from "node:assert/strict";
 import { test } from "vitest";
 import { rules as hearts, FIRST, QUEEN, playable, passShift, type TricksState } from "../src/games/tricks/rules";
-import { rules as scopa, captures, dealPoints, primiera, SETTEBELLO, type SumState } from "../src/games/sumcapture/rules";
 import { rules as bridge, canLayoff, isMeld, type RummyState } from "../src/games/rummy/rules";
 
 const ok = <S, A>(r: { applyAction: (s: S, a: A, p: number) => { ok: true; state: S } | { ok: false; reason: string } }, s: S, p: number, a: A): S => {
@@ -59,34 +58,6 @@ test("ハーツ：だれも100点にならなければ次の配りへ。渡す�
   assert.equal(s.hand, 1);
   assert.deepEqual([0, 1, 2, 3, 4].map((k) => passShift(4, k)), [1, 3, 2, 0, 1]);
   assert.deepEqual([0, 1, 2, 3].map((k) => passShift(3, k)), [1, 2, 0, 1]);
-});
-
-// ---- スコパ：カード番号 = マーク × 10 + (数 - 1)
-const c = (suit: number, rank: number) => suit * 10 + rank - 1;
-
-test("スコパ：同じ数があれば、その1枚しか取れない。取れるときは置けない", () => {
-  assert.deepEqual(captures([c(1, 7), c(1, 3), c(2, 4)], 7), [[c(1, 7)]]);
-  assert.deepEqual(captures([c(1, 3), c(2, 4)], 7), [[c(1, 3), c(2, 4)]]);
-  const s: SumState = { ...scopa.createInitialState({}, 1, 2, []), table: [c(1, 7), c(1, 3), c(2, 4)], hands: [[c(0, 7), c(0, 1), c(0, 2)], [c(3, 1), c(3, 2), c(3, 3)]], turn: 0 };
-  assert.equal(scopa.applyAction(s, { type: "play", id: c(0, 7), take: [c(1, 3), c(2, 4)] }, 0).ok, false);
-  assert.equal(scopa.applyAction(s, { type: "play", id: c(0, 7), take: [] }, 0).ok, false);
-  const t = ok(scopa, s, 0, { type: "play", id: c(0, 7), take: [c(1, 7)] });
-  assert.deepEqual(t.piles[0].sort(), [c(0, 7), c(1, 7)].sort());
-});
-
-test("スコパ：場を空にするとスコパ", () => {
-  const s: SumState = { ...scopa.createInitialState({}, 1, 2, []), table: [c(1, 3), c(2, 4)], hands: [[c(0, 7), c(0, 1)], [c(3, 1), c(3, 2)]], turn: 0 };
-  const t = ok(scopa, s, 0, { type: "play", id: c(0, 7), take: [c(1, 3), c(2, 4)] });
-  assert.equal(t.scopas[0], 1);
-});
-
-test("スコパ：配り終わりの点（枚数・★の枚数・★の7・プリミエラ、同じなら点なし）", () => {
-  const all = [0, 1, 2, 3].map((suit) => c(suit, 7));
-  assert.equal(primiera(all), 84);
-  assert.equal(primiera([c(0, 7)]), 0, "取っていないマークがあれば 0");
-  const { points } = dealPoints({ piles: [[...all, c(0, 1)], [c(1, 1), c(2, 2)]], scopas: [0, 2] });
-  assert.ok([...all].includes(SETTEBELLO));
-  assert.deepEqual(points, [4, 2]);
 });
 
 // ---- セブンブリッジ：カード番号 = マーク × 13 + (数 - 1)
