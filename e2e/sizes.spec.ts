@@ -144,7 +144,7 @@ CATEGORIES.forEach((category, c) => {
         }
         await test.step(name, async () => {
           await startButton(page).click();
-          await expect(page.locator(".play-menu").getByRole("button", { name: "ゲーム選択に戻る" })).toBeVisible();
+          await expect(page.locator(".play-menu").getByRole("button", { name: "準備に戻る" })).toBeVisible();
           await settle(page, 200, 800); // 盤が描かれるのを待つ
           let seed = Number(process.env.SIZES_SEED ?? 7) + i; // SIZES_SEED で押す順を変えて試せる
           const found = new Set<string>();

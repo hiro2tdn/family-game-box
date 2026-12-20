@@ -64,15 +64,22 @@ export async function expectFitsWidth(page: Page, what: string) {
   expect(scroll, `${what}：画面の幅 ${width}px に収まっていない（${scroll}px）`).toBeLessThanOrEqual(width);
 }
 
-/** ゲーム中から「ゲーム選択に戻る」（ゲームの途中なら「はい」で確かめる）。ゲームの一覧に戻る */
-export async function backToSelect(page: Page) {
-  await page.locator(".play-menu").getByRole("button", { name: "ゲーム選択に戻る" }).click();
+/** ゲーム中から「準備に戻る」（ゲームの途中なら「はい」で確かめる）。そのゲームのページ（設定と「始める」）に戻る */
+export async function backToSetup(page: Page) {
+  await page.locator(".play-menu").getByRole("button", { name: "準備に戻る" }).click();
   const yes = page.locator(".play-menu").getByRole("button", { name: "はい" });
   // ゲームの途中なら「はい」が出る（出るまで少しかかることがあるので、どちらかが出るまで待つ）
-  const list = page.getByRole("group", { name: "ゲームの種類", exact: true });
-  await expect(list.or(yes)).toBeVisible();
+  const setup = startButton(page).or(readyButton(page));
+  await expect(setup.or(yes)).toBeVisible();
   if (await yes.isVisible()) await yes.click();
-  await expect(list).toBeVisible();
+  await expect(setup).toBeVisible();
+  await expect(page.locator(".play-menu").getByRole("button", { name: "ゲーム選択に戻る", exact: true })).toBeVisible();
+}
+
+/** ゲーム中から、ゲームの一覧まで戻る（「準備に戻る」→「ゲーム選択に戻る」） */
+export async function backToSelect(page: Page) {
+  await backToSetup(page);
+  await backToList(page);
 }
 
 /** ページで起きたエラー（例外）を集める */

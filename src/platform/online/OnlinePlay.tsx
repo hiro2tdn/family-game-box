@@ -88,7 +88,7 @@ export function OnlinePlay(props: Props) {
   }, [lobby.gameId]);
   /** 短いお知らせ */
   const { message, toast } = useToast();
-  /** 下のメニューで確かめている操作（部屋を出る／ゲームの途中でゲーム選択に戻る） */
+  /** 下のメニューで確かめている操作（部屋を出る／ゲームの途中で準備に戻る） */
   const [confirm, setConfirm] = useState<Confirm>(null);
   /** ゲーム中に「遊び方」を開いているゲーム（id）。別のゲームになったら閉じる */
   const [guideId, setGuideId] = useState<number | null>(null);
@@ -340,29 +340,29 @@ export function OnlinePlay(props: Props) {
   const matchLabels = match && game ? seatLabels(props.labelsOf(game), match.names).slice(0, match.players) : [];
   /** ゲームをやめられるとき（自分が参加していて、まだ勝負がついていない） */
   const canQuit = match !== null && mySeat !== null && !!game && !result && goneInMatch === undefined && !timedOut;
-  /** ゲームした人は、下のメニューからゲーム選択に戻る（ゲームの画面からは部屋を出られない）。勝負がつく前は canQuit で確かめてから */
+  /** ゲームした人は、下のメニューからゲームの準備に戻る（ゲームの画面からは部屋を出られない）。勝負がつく前は canQuit で確かめてから */
   const canBack = match !== null && mySeat !== null && !canQuit;
 
-  /** ゲーム選択に戻る（みんなそろって、ゲームの一覧に戻る）。ゲームの途中なら by で誰がやめたかを伝える */
+  /** ゲームの準備に戻る（みんなそろって、そのゲームの説明と設定のページに戻る）。ゲームの途中なら by で誰がやめたかを伝える */
   const backToSetup = (quit = false) => {
     if (!online) return;
     share(quit ? { t: "setup", quit: true } : { t: "setup" });
     setConfirm(null);
     setMatch(null);
-    // ゲームのページではなく、ゲームを選ぶ画面（ゲームの一覧）に戻る
-    setPickView("list");
+    // ゲームの一覧ではなく、遊んでいたゲームのページ（人数などの設定と「準備OK」）に戻る
+    setPickView("detail");
   };
 
-  /** ゲーム中から、ゲーム選択に戻る（みんなそろって戻る） */
+  /** ゲーム中から、ゲームの準備に戻る（みんなそろって戻る） */
   const backToSelect = () => backToSetup();
   const canGoBack = online;
 
   /** 下のメニューの「‹」の戻るボタン。どの画面でも1つだけで、1つ前の画面に戻る（docs/spec/screens.md の 2.7）。
-   *  ゲーム中は部屋を直接出られない。まずゲーム選択に戻る */
+   *  ゲーム中は部屋を直接出られない。まずゲームの準備（そのゲームのページ）に戻る */
   const back: { label: string; run: () => void; disabled: boolean } = canQuit
-    ? { label: "ゲーム選択に戻る", run: () => setConfirm("quit"), disabled: !online }
+    ? { label: "準備に戻る", run: () => setConfirm("quit"), disabled: !online }
     : canBack
-      ? { label: "ゲーム選択に戻る", run: backToSelect, disabled: !canGoBack }
+      ? { label: "準備に戻る", run: backToSelect, disabled: !canGoBack }
       : !match && pickView === "detail"
         ? { label: "ゲーム選択に戻る", run: () => setPickView("list"), disabled: false }
         : { label: "部屋を出る", run: () => setConfirm("exit"), disabled: false };

@@ -9,7 +9,7 @@ import { collectErrors, enterRoom, openSelectedGame, startButton } from "./helpe
 
 /** ブラウザに残っている、遊んでいるゲーム（App.tsx の SAVE_KEY） */
 const saved = (p: Page) => p.evaluate(() => JSON.parse(localStorage.getItem("kazoku-game-box:play") ?? "null"));
-const inGame = (p: Page) => p.locator(".play-menu").getByText("ゲーム選択に戻る");
+const inGame = (p: Page) => p.locator(".play-menu").getByText("準備に戻る");
 
 test("一人で CPU と遊ぶ：CPU が先に指し、読み込み直しても同じゲームが続く", async ({ page }) => {
   const errors = collectErrors(page);

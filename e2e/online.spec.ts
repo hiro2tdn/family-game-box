@@ -3,9 +3,9 @@
  * ブラウザを分けるので、localStorage の入れかえはいらない
  */
 import { expect, test } from "@playwright/test";
-import { backToList, backToSelect, collectErrors, enterRoom, expectFitsWidth, openSelectedGame, readyButton } from "./helpers";
+import { backToList, backToSetup, collectErrors, enterRoom, expectFitsWidth, openSelectedGame, readyButton } from "./helpers";
 
-test("2人で同じ部屋に入り、一緒に始めて、そろってゲーム選択に戻れる", async ({ browser }) => {
+test("2人で同じ部屋に入り、一緒に始めて、そろって準備に戻れる", async ({ browser }) => {
   const a = await (await browser.newContext()).newPage();
   const b = await (await browser.newContext()).newPage();
   const errorsA = collectErrors(a);
@@ -43,7 +43,7 @@ test("2人で同じ部屋に入り、一緒に始めて、そろってゲーム�
   // みんなが「準備OK」を押すと、2人ともゲームの画面になる（最初に選ばれているゲーム）
   await readyButton(b).click();
   for (const p of [a, b]) {
-    await expect(p.locator(".play-menu").getByText("ゲーム選択に戻る")).toBeVisible({ timeout: 30_000 });
+    await expect(p.locator(".play-menu").getByText("準備に戻る")).toBeVisible({ timeout: 30_000 });
   }
 
   // ゲームの途中で「やり直す」→「はい」で、2人とも同じゲームを最初から。押していない人には、誰がやり直したかが出る
@@ -55,11 +55,8 @@ test("2人で同じ部屋に入り、一緒に始めて、そろってゲーム�
   await expect(a.locator(".toast-info")).toContainText("はなこがゲームをやり直しました", { timeout: 30_000 });
   for (const p of [a, b]) await expect(p.locator(".play-menu").getByRole("button", { name: "やり直す" })).toBeVisible();
 
-  // 「ゲーム選択に戻る」で、2人ともゲームを選ぶ画面（ゲームの一覧）に戻る
-  await backToSelect(a);
-  await expect(b.getByRole("group", { name: "ゲームの種類", exact: true })).toBeVisible({ timeout: 30_000 });
-  // 「次へ」でゲームのページを開くと、「準備OK」はまた押す前の状態
-  await openSelectedGame(a);
+  // 「準備に戻る」で、2人ともそのゲームのページ（ゲームの準備）に戻る。「準備OK」はまた押す前の状態
+  await backToSetup(a);
   await expect(readyButton(b)).toHaveAccessibleName("準備OK", { timeout: 30_000 });
   await expect(readyButton(b)).toBeEnabled();
 
@@ -82,7 +79,7 @@ test("2人で遊んで降参すると、盤の下に結果が出て、そろっ�
   await expect(readyButton(b)).toBeVisible({ timeout: 30_000 });
   await readyButton(a).click();
   await readyButton(b).click();
-  for (const p of [a, b]) await expect(p.locator(".play-menu").getByText("ゲーム選択に戻る")).toBeVisible({ timeout: 30_000 });
+  for (const p of [a, b]) await expect(p.locator(".play-menu").getByText("準備に戻る")).toBeVisible({ timeout: 30_000 });
 
   // 盤の大きさ（結果が出ても変わらない）
   const boardBox = async (p: typeof a) => (await p.locator(".board-area").boundingBox())!;
@@ -105,9 +102,9 @@ test("2人で遊んで降参すると、盤の下に結果が出て、そろっ�
   // 結果は閉じると1行になり、また開ける（盤の大きさはそのまま）
   await a.getByRole("button", { name: "結果を閉じる" }).click();
   await expect(a.getByRole("button", { name: "結果を開く" })).toBeVisible();
-  // 「もう一度」は結果の欄ではなく、下のメニューの右（左の「ゲーム選択に戻る」と並ぶ）
+  // 「もう一度」は結果の欄ではなく、下のメニューの右（左の「準備に戻る」と並ぶ）
   await expect(a.locator(".play-menu").getByRole("button", { name: /もう一度/ })).toBeVisible();
-  await expect(a.locator(".play-menu").getByText("ゲーム選択に戻る")).toBeVisible();
+  await expect(a.locator(".play-menu").getByText("準備に戻る")).toBeVisible();
   expect(await boardBox(a)).toEqual(before);
   await a.getByRole("button", { name: "結果を開く" }).click();
   await expect(a.getByRole("button", { name: "結果を閉じる" })).toBeVisible();
