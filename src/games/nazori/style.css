@@ -5,7 +5,7 @@
 .nazori .nz-left b { font-size: 1.1rem; margin: 0 2px; }
 .nazori .nz-left span { display: block; font-size: 0.8rem; word-spacing: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .nazori .nz-trace {
-  margin: 2px 0; height: 1.6em; line-height: 1.6em; font-size: 1.15rem; font-weight: 700; text-align: center;
+  margin: 2px 0; height: 1.84rem; line-height: 1.84rem; font-size: 1.15rem; font-weight: 700; text-align: center;
   white-space: nowrap; overflow: hidden; color: var(--ink);
 }
 /* 長い知らせ（お手付きなど）は小さい字で1行に収める（高さは変えない） */
