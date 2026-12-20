@@ -50,7 +50,7 @@ Spec index: [../spec.md](../spec.md). Section numbers match the index.
 - If someone disconnects during a game, others' screens show "Waiting for X to reconnect" (wait while even one participant is not connected)
 - The disconnected side automatically tries to reconnect using room info kept in the browser (room code and a re-entry token for re-entering with the same role). Reloading also returns to the same room and role
 - On reconnection, the room server sends the whole current state to restore it (2.2)
-- If not restored within 60s the game ends (remaining seconds are shown). Even after the end is shown, if the person comes back before anyone presses "Back to game select", play continues from where it was
+- If not restored within 60s the game ends (remaining seconds are shown). Even after the end is shown, if the person comes back before anyone presses "Back to setup", play continues from where it was
 - If everyone went back to game select while disconnected, the returning member gets game select from the server (the server's state is authoritative, so an old game never pulls everyone back)
 - The disconnected person's own screen shows "Connection lost. Reconnecting…" The same text is shown in game select
 - Phones can look "still connected" after the screen turns off or the app is switched, so liveness is checked (implemented in `src/platform/online/link.ts`)

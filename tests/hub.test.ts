@@ -264,7 +264,7 @@ describe("ゲームのあと", () => {
     expect(h.got(1, "again")).toHaveLength(0);
   });
 
-  test("「ゲーム選択に戻る」で、みんなゲーム選択に戻る", async () => {
+  test("「準備に戻る」で、みんなゲーム選択（ゲームのページ）に戻る", async () => {
     const h = await startReversi();
     await h.send(1, { t: "setup", quit: true });
     expect(h.got(0, "setup")[0]).toEqual({ t: "setup", by: 1 });

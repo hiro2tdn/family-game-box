@@ -98,7 +98,7 @@ export function MatchScreen(p: {
       やり直す
     </button>
   );
-  /** 「もう一度」は、ゲーム選択の「次へ」「始める」と同じく、下のメニューの右（左の「‹ ゲーム選択に戻る」と並べて、続けるかやめるかを選ぶ） */
+  /** 「もう一度」は、ゲーム選択の「次へ」「始める」と同じく、下のメニューの右（左の「‹ 準備に戻る」と並べて、続けるかやめるかを選ぶ） */
   const againButton = (
     <button type="button" className="btn btn-primary menu-forward menu-again" onClick={rematch} disabled={!canRematch || iWantAgain}>
       {againLabel}
@@ -176,7 +176,7 @@ export function MatchScreen(p: {
                 : "接続が戻らなかったため、ゲームを終わりにしました"}
             </p>
             <div className="button-row">
-              <button className="btn btn-primary" onClick={p.onBackToSelect} disabled={!p.canGoBack}>ゲーム選択に戻る</button>
+              <button className="btn btn-primary" onClick={p.onBackToSelect} disabled={!p.canGoBack}>準備に戻る</button>
             </div>
           </div>
         )}

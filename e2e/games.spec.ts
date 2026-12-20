@@ -38,7 +38,7 @@ for (const category of CATEGORIES) {
 
       await test.step(name, async () => {
         await startButton(page).click();
-        await expect(page.locator(".play-menu").getByRole("button", { name: "ゲーム選択に戻る" })).toBeVisible();
+        await expect(page.locator(".play-menu").getByRole("button", { name: "準備に戻る" })).toBeVisible();
         await page.waitForTimeout(500); // 盤が描かれるのを待つ
         await expectFitsWidth(page, `${name}のゲーム中`);
         expect(errors, `${name}でエラーが起きた`).toEqual([]);

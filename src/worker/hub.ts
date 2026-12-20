@@ -374,7 +374,7 @@ export class GameHub {
         this.sendSync(s, from);
         break;
       case "setup": {
-        // ゲーム選択に戻る：ゲームに参加した人だけ（途中から入ってきて待っている人は戻せない）
+        // ゲームの準備に戻る：ゲームに参加した人だけ（途中から入ってきて待っている人は戻せない）
         if (!s.match) return;
         if (seatOfMember(s.match, from) === null) {
           this.sendSync(s, from);

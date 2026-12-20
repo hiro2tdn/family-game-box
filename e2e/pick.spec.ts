@@ -36,7 +36,7 @@ test("種類の中はゲーム一覧の順で、遊ばれた回数は出ず、�
   await expect(level.getByRole("button", { name: "強い" })).toHaveAttribute("aria-pressed", "true");
 
   await startButton(page).click();
-  await expect(page.locator(".play-menu").getByRole("button", { name: "ゲーム選択に戻る" })).toBeVisible();
+  await expect(page.locator(".play-menu").getByRole("button", { name: "準備に戻る" })).toBeVisible();
   // ゲーム選択（ゲームの一覧）に戻ると、選んだゲームの種類のまま
   await backToSelect(page);
   await expect(categoryTab(page, "盤・コマ")).toHaveAttribute("aria-pressed", "true");

@@ -180,7 +180,7 @@ export function createServerHandler(deps: ServerHandlerDeps) {
         break;
       }
       case "setup":
-        // 誰かが「ゲーム選択に戻る」を押した。画面がゲーム選択に切り替わるので、お知らせは出さない
+        // 誰かが「準備に戻る」を押した。画面がゲームの準備に切り替わるので、お知らせは出さない
         showNow(null);
         break;
       case "stamp": {

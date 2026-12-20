@@ -5,7 +5,7 @@
 import { expect, test } from "@playwright/test";
 import { collectErrors, enterRoom, openSelectedGame, startButton } from "./helpers";
 
-/** ゲーム中だけにある「やり直す」（「ゲーム選択に戻る」はゲームのページにもあるので、こちらで確かめる） */
+/** ゲーム中だけにある「やり直す」（「やり直す」はゲーム中にしかないので、こちらで確かめる） */
 const restartButton = (page: import("@playwright/test").Page) =>
   page.locator(".play-menu").getByRole("button", { name: "やり直す" });
 

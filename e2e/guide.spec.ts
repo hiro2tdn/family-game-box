@@ -29,7 +29,7 @@ test("ゲーム中に「遊び方」を開いて閉じる", async ({ page }) => 
   await expect(sheet).toBeVisible();
   await page.goBack();
   await expect(sheet).toBeHidden();
-  await expect(menu.locator(".menu-back")).toHaveText("‹ ゲーム選択に戻る");
+  await expect(menu.locator(".menu-back")).toHaveText("‹ 準備に戻る");
   await expect(menu).not.toContainText("ゲームをやめる？");
   if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/guide-closed.png` });
   expect(errors).toEqual([]);
