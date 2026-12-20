@@ -1,6 +1,6 @@
 # Dice/luck games spec
 
-Spec for the 2–4 player "dice/luck" category (Yacht has its own spec; Yacht is in the "Classic" category, Ludo in "World Games"). Rooms, connection and screen flow: [../spec.md](../spec.md); shared tools for building games: [../spec/module.md](../spec/module.md) 2.1.1. All rules are checked automatically by `tests/games.test.ts`.
+Spec for 2–4 player dice and luck games (Yacht has its own spec; each game's category in game select is in [README.md](README.md)). Rooms, connection and screen flow: [../spec.md](../spec.md); shared tools for building games: [../spec/module.md](../spec/module.md) 2.1.1. All rules are checked automatically by `tests/games.test.ts`.
 
 All are turn-based. Played only by the people in the room, 2–4 (no CPU). A game's "Auto-player (tests only)" line describes the `cpuAction` used only by the automated tests. Turn order is randomized at the start.
 Die values are decided by the seed and the roll index (the same on every screen).

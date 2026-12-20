@@ -108,7 +108,7 @@ export function apply(s: StacksState, a: StacksAction, player: number): StacksSt
 export const rules = defineRules<StacksState, StacksAction, Record<string, never>>({
   id: "stacks",
   name: "重ね取り",
-  category: "board",
+  category: "territory",
   description: "山の上に重ねたら、その山はまるごと自分のもの。高くなりすぎたら、はみ出た下のコマを取る",
   howToPlay: [
     "一番上が自分のコマの山を動かせます。上から何個持ち上げるかで、動く距離が決まります（1個なら1マス、3個なら3マス。縦・横にまっすぐ）。",

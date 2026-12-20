@@ -73,7 +73,7 @@ function draw(s: PageState, seat: number, n: number): PageState {
 export const rules = defineRules<PageState, PageAction, Record<string, never>>({
   id: "pageone",
   name: "ページワン",
-  category: "classic",
+  category: "cards",
   description: "親と同じマークを順に出し、一番強い数を出した人が次の親。最初に手札がなくなった人の勝ち",
   howToPlay: [
     `手札は${HAND}枚。最初の親は好きなカードを1枚出します。`,

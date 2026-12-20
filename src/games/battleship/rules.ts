@@ -86,7 +86,7 @@ export const sunk = (s: ShipsState, p: number, ship: number) =>
 export const rules = defineRules<ShipsState, ShipsAction, Record<string, never>>({
   id: "battleship",
   name: "船探し",
-  category: "board",
+  category: "deduce",
   description: "自分の海に船をこっそり置いて、相手の海の船をうって見つける。船が最後まで残った人の勝ち",
   howToPlay: [
     `最初に、自分の海（${G.cols}×${G.rows}）に船を3そう（3マス・2マス・2マス）置きます。相手には見えません。みんなが置き終わったら始まります。`,

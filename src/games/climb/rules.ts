@@ -143,7 +143,7 @@ function finish(s: ClimbState, seat: number): ClimbState {
 export const rules = defineRules<ClimbState, ClimbAction, Record<string, never>>({
   id: "climb",
   name: "大富豪",
-  category: "classic",
+  category: "cards",
   description: "前の人より強いカードを同じ枚数で出していき、手札を早くなくす。8切り・革命あり。3回戦って順位の点で競う",
   howToPlay: [
     "トランプ52枚とジョーカー1枚を、全部配ります。",

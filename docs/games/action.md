@@ -1,6 +1,6 @@
 # Speed/action games spec
 
-Spec for the 2–4 player "speed/action" category. Rooms, connection and screen flow: [../spec.md](../spec.md); shared tools for building games (challenge style etc.): [../spec/module.md](../spec/module.md) 2.1.1. All rules are checked automatically by `tests/games.test.ts`.
+Spec for 2–4 player speed and action games (in game select: "Quick Tap" or "Action"; see [README.md](README.md)). Rooms, connection and screen flow: [../spec.md](../spec.md); shared tools for building games (challenge style etc.): [../spec/module.md](../spec/module.md) 2.1.1. All rules are checked automatically by `tests/games.test.ts`.
 
 All games here use the "everyone takes a challenge at once" style (`challengeRules`): everyone tackles the same task (seeded) on their own screen,
 ranked by the total over a fixed number of rounds. Played only by the people in the room, 2–4 (no CPU). A game's "Auto-player (tests only)" line describes the `cpuAction` used only by the automated tests.
@@ -41,7 +41,7 @@ ranked by the total over a fixed number of rounds. Played only by the people in 
 <a id="daruma"></a>
 ## Red Light, Green Light (`daruma`)
 
-- Category "Classic". Everyone acts at once (`getActors`: all), 2–4 players. One player is the "it" (oni); the it changes every round (round k: seat k), everyone is it once
+- Category "Quick Tap" (早押し). Everyone acts at once (`getActors`: all), 2–4 players. One player is the "it" (oni); the it changes every round (round k: seat k), everyone is it once
 - Runners hold "Go" (押して進む): while held the screen sends small steps (every 0.15 s, at most 5 per step; 100 to reach the it)
 - The it presses "Daruma-san-ga-koronda!" any time (at least 1.2 s after facing away): the it starts turning ("ころんだ！", 0.6 s grace for network delay), then looks ("見てる！"). A step that arrives while the it looks means that runner moved: caught, back to the start, and the it gets 1 point (once per runner per look). The it faces away again after 3 s
 - The first runner to reach the it gets 3 points and the round ends. Highest total after everyone was it wins
@@ -118,6 +118,6 @@ ranked by the total over a fixed number of rounds. Played only by the people in 
 <a id="hata"></a>
 ## Flag Up, Flag Down (`hata`)
 
-- Classic (定番). Slap race (race kit), 2–4 players, 14 calls, 2.6 seconds each. A call appears: "赤上げて", "白下げて", a "don't" call ("赤上げないで") or a trick call ("白下げないで、赤上げて"; only the second part counts)
+- Category "Quick Tap" (早押し). Slap race (race kit), 2–4 players, 14 calls, 2.6 seconds each. A call appears: "赤上げて", "白下げて", a "don't" call ("赤上げないで") or a trick call ("白下げないで、赤上げて"; only the second part counts)
 - Four buttons with flag pictures: red up, white up, red down, white down. The first correct press gets 1 point; a wrong press loses 1. For a "don't" call alone the right answer is not pressing
 - Auto-player (tests only): right 80% of the time

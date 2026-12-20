@@ -8,22 +8,16 @@ test("種類の中はゲーム一覧の順で、遊ばれた回数は出ず、�
   const errors = collectErrors(page);
   await enterRoom(page);
   await expect(categoryTab(page, "人気")).toHaveCount(0);
-  // 種類は「定番」が一番左で、はじめはそこが開いている
-  await expect(page.locator(".cat-tab").first()).toHaveText("定番");
-  await expect(categoryTab(page, "定番")).toHaveAttribute("aria-pressed", "true");
+  // 種類のタブは1列だけ（グループの段はない）。「盤・コマ」が一番左で、はじめはそこが開いている
+  await expect(page.locator(".group-tab")).toHaveCount(0);
+  await expect(page.locator(".cat-tab").first()).toHaveText("盤・コマ");
+  await expect(categoryTab(page, "盤・コマ")).toHaveAttribute("aria-pressed", "true");
   await expect(gameTiles(page).nth(0)).toContainText("リバーシ");
-  await expect(gameTiles(page).nth(1)).toContainText("チェス");
-  // 上の列はグループ（定番・世界の遊び・オリジナル）。オリジナルの中だけ、下の列で種類を選ぶ
-  await expect(page.locator(".group-tab")).toHaveText(["定番", "世界の遊び", "オリジナル"]);
-  await expect(page.locator(".cat-tabs")).toHaveCount(0);
-  await categoryTab(page, "世界の遊び").click();
-  await expect(gameTiles(page).nth(0)).toContainText("ナインメンズモリス");
-  await categoryTab(page, "オリジナル").click();
-  await expect(categoryTab(page, "2人で対戦")).toHaveAttribute("aria-pressed", "true");
-  await expect(gameTiles(page).nth(0)).toContainText("いぬねこ将棋");
+  await expect(gameTiles(page).nth(1)).toContainText("いぬねこ将棋");
   await categoryTab(page, "カード").click();
-  await expect(categoryTab(page, "オリジナル")).toHaveAttribute("aria-pressed", "true");
-  await categoryTab(page, "定番").click();
+  await expect(categoryTab(page, "カード")).toHaveAttribute("aria-pressed", "true");
+  await expect(gameTiles(page).nth(0)).toContainText("ババ抜き");
+  await categoryTab(page, "盤・コマ").click();
   await expect(page.locator(".game-tile-plays")).toHaveCount(0);
   await gameTiles(page).filter({ hasText: "リバーシ" }).click();
   // 選んだら、一覧のまま下にゲームの名前と説明が出る
@@ -45,7 +39,7 @@ test("種類の中はゲーム一覧の順で、遊ばれた回数は出ず、�
   await expect(page.locator(".play-menu").getByRole("button", { name: "ゲーム選択に戻る" })).toBeVisible();
   // ゲーム選択（ゲームの一覧）に戻ると、選んだゲームの種類のまま
   await backToSelect(page);
-  await expect(categoryTab(page, "定番")).toHaveAttribute("aria-pressed", "true");
+  await expect(categoryTab(page, "盤・コマ")).toHaveAttribute("aria-pressed", "true");
   await expect(gameTiles(page).filter({ hasText: "リバーシ" })).toHaveAttribute("aria-pressed", "true");
   expect(errors).toEqual([]);
 });

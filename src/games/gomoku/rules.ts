@@ -85,7 +85,7 @@ export const rules = defineRules<GomokuState, GomokuAction, Record<string, never
   id: "gomoku",
   name: "五目並べ",
   ...duoRules(),
-  category: "classic",
+  category: "line",
   description: "順番に石を置いて、縦・横・ななめのどれかに5つ並べたら勝ち",
   howToPlay: [
     `${N}×${N} の盤の空いているマスに、順番に石を1つずつ置きます。`,

@@ -57,7 +57,7 @@ export const canAsk = (s: GoFishState, p: number) => s.hands.some((h, q) => q !=
 export const rules = defineRules<GoFishState, GoFishAction, Record<string, never>>({
   id: "gofish",
   name: "ゴーフィッシュ",
-  category: "classic",
+  category: "cards",
   description: "ほかの人に「この数ある？」と聞いてカードをもらい、同じ数を4枚あつめる。そろえた組の多い人の勝ち",
   howToPlay: [
     `カードは4マーク × 1〜${RANKS}。最初に5枚ずつ配ります（2人なら7枚）。`,

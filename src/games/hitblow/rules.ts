@@ -59,7 +59,7 @@ export function candidates(s: HitBlowState): number[][] {
 export const rules = defineRules<HitBlowState, HitBlowAction, Record<string, never>>({
   id: "hitblow",
   name: "ヒット＆ブロー",
-  category: "classic",
+  category: "deduce",
   description: "かくれた3けたの数を、全員で交互に予想する。ほかの人の結果もヒントにして、先に当てた人の勝ち",
   howToPlay: [
     `0〜9 の数字を${DIGITS}つ並べた数がかくれています（同じ数字はありません）。答えは1つで、全員同じです。`,

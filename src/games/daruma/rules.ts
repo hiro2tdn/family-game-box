@@ -46,7 +46,7 @@ export const rules = defineRules<DarumaState, DarumaAction, Record<string, never
   id: "daruma",
   name: "だるまさんがころんだ",
   description: "1人がおに。ほかの人はおにが後ろを向いている間に近づき、ふりむいたらぴたっと止まる。おには交代",
-  category: "classic",
+  category: "speed",
   howToPlay: [
     "1人がおにで、ほかの人は下から近づきます。おには1回ずつ交代します。",
     "近づく人：「進む」を押している間だけ進みます。「ころんだ！」が出たら、すぐ指をはなしてね。おにが見ているときに進んだら、見つかってスタートに戻ります。",

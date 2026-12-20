@@ -29,7 +29,7 @@ Played only by the people in the room, 2–4 (no CPU). A game's "Auto-player (te
 <a id="fukuwarai"></a>
 ## Fukuwarai Face (`fukuwarai`)
 
-- Category "Classic". Everyone acts at once (`getActors`: all), 2–4 players. One player is blindfolded (the blind role changes every round; everyone once). Each round has its own face (seeded part positions)
+- Category "Words & Drawing". Everyone acts at once (`getActors`: all), 2–4 players. One player is blindfolded (the blind role changes every round; everyone once). Each round has its own face (seeded part positions)
 - The blind player sees a dark empty board and only the current part under their finger; they trace to choose a spot and press "Put it here" (ここに置く), 6 parts in order (eyebrows, eyes, nose, mouth)
 - The others see the face, the spot for the current part (dashed circle), the parts placed so far, and the blind player's finger live (`useGhosts`). They guide with buttons ↑ Up / ↓ Down / ← Left / → Right / "There!" (そこ！); the latest guide shows big on every screen
 - After the 6th part the face is scored for the blind player (100 minus 3 × the average distance, at least 0) and shown to everyone for 3.5 s with the correct spots. Highest score wins

@@ -56,7 +56,7 @@ function put(s: ButaState, id: number, player: number, from: "ring" | "hand", ri
 export const rules = defineRules<ButaState, ButaAction, Record<string, never>>({
   id: "buta",
   name: "ぶたのしっぽ",
-  category: "classic",
+  category: "cards",
   description: "輪に並べたカードを1枚ずつめくって出す。山の一番上と同じマークか同じ数なら、山を全部引き取る。手札の少ない人の勝ち",
   howToPlay: [
     `1〜10のトランプ${COUNT}枚を、裏向きで輪に並べます。`,

@@ -63,7 +63,7 @@ export const isOver = (s: ChainState) => alive(s).length <= 1 || s.moves >= MAX_
 export const rules = defineRules<ChainState, ChainAction, Record<string, never>>({
   id: "chain",
   name: "連鎖爆発",
-  category: "board",
+  category: "territory",
   description: "たまを置いて、いっぱいになったらばくはつ！ 隣のマスをうばいながら、れんさでどんどん広がる",
   howToPlay: [
     "自分の番に、空いているマスか自分の色のマスにたまを1つおきます。",

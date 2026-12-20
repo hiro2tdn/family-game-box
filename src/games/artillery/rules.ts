@@ -70,7 +70,7 @@ export const isOver = (s: ArtilleryState) => aliveSeats(s).length <= 1 || s.thro
 export const rules = defineRules<ArtilleryState, ArtilleryAction, Record<string, never>>({
   id: "artillery",
   name: "雪合戦",
-  category: "board",
+  category: "action",
   description: "向き・角度・強さを選んで雪玉を投げ合う。風に気をつけて。最後まで残った人の勝ち",
   howToPlay: [
     "自分の番には、投げる向き（左・右）と角度と強さを選んで、雪玉を投げます。風（上に出ます）で雪玉が流されます。",

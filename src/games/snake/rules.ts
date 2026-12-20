@@ -75,7 +75,7 @@ export function roomAfter(s: SnakeState, p: number, d: Dir): number {
 export const rules = defineRules<SnakeState, SnakeAction, Record<string, never>>({
   id: "snake",
   name: "へびの陣地",
-  category: "board",
+  category: "territory",
   description: "みんなのへびが同時に進み、通ったあとは壁になる。ぶつからずに最後まで残った人の勝ち",
   howToPlay: [
     "みんな同時に、へびの進む向き（うえ・右・した・左）を選びます。後ろには戻れません。",

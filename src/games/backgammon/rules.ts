@@ -158,7 +158,7 @@ export const rules = defineRules<BgState, BgAction, Record<string, never>>({
   id: "backgammon",
   name: "バックギャモン",
   ...duoRules(),
-  category: "world",
+  category: "race",
   description: "サイコロの目でコマを進め、全部ゴールから出したら勝ち。1つだけのコマは相手に飛ばされる",
   howToPlay: [
     "15個ずつのコマを、サイコロ2つの目の数だけ進めます（目ごとに別のコマでも、同じコマでも）。ぞろ目なら4回動けます。",

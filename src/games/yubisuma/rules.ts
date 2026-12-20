@@ -44,7 +44,7 @@ export const actorsOf = (s: YubiState): number[] => (isOver(s) ? [] : s.ups.flat
 export const rules = defineRules<YubiState, YubiAction, Record<string, never>>({
   id: "yubisuma",
   name: "指スマ",
-  category: "classic",
+  category: "mind",
   description: "「いっせーの」でみんな親指を上げる。上がる親指の合計をぴったり当てたら片手を下ろせる。両手とも下ろせたら勝ち",
   howToPlay: [
     "みんな同時に、上げる親指の数（0本・1本・2本）を選びます。言う番の人は、みんなの親指の合計が何本になるかも予想して言います。",

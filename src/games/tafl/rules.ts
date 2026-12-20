@@ -195,7 +195,7 @@ export const rules = defineRules<TaflState, TaflAction, Record<string, never>>({
   id: "tafl",
   name: "ブランダブ",
   ...duoRules(),
-  category: "world",
+  category: "board",
   playerNames: ["せめる側", "守る側"],
   description: "アイルランドの昔の盤ゲーム。守る側は王様を盤の隅へ逃がし、せめる側は王様をかこんで取る",
   howToPlay: [

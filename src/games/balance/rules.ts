@@ -66,7 +66,7 @@ function nextRound(s: BalanceState, fell: number | null, last: BalanceState["las
 export const rules = defineRules<BalanceState, BalanceAction, Record<string, never>>({
   id: "balance",
   name: "てんびん",
-  category: "brain",
+  category: "action",
   description: "1つのてんびんに順番におもりを置く。次の人が困る場所を残すのが作戦。傾けすぎて倒した人の負け",
   howToPlay: [
     "1つのてんびんに、順番におもりを置きます。置くおもりの重さ（1〜4）は決まっていて、今のと次のが見えます。",

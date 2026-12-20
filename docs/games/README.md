@@ -1,6 +1,6 @@
 # Game list
 
-Each game's rules, pieces and screen are specified in its own spec. Most 2–4 player games are grouped into one spec per category.
+Each game's rules, pieces and screen are specified in its own spec. Most 2–4 player games are grouped into shared spec files (the files don't follow the game select categories).
 
 | Game | id | Spec |
 |---|---|---|
@@ -111,20 +111,30 @@ Game code lives in `src/games/<id>/`. Shared tools for 2–4 player games: [../s
 
 - `src/games/inuneko/`: Dog & Cat Shogi (rules `engine.ts`, pieces `pieces.json`, screen `Board.tsx`)
 - `src/games/reversi/`: Reversi (alone, you play against the CPU, with 3 strengths; CPU in `cpu.ts`, same for `inuneko`)
-- Classic ("定番", category `classic`, the leftmost tab in game select): well-known traditional games under their usual name and with their usual rules. Only games most families in Japan know. 2-player with CPU (`...duoRules()` then `category: "classic"`): `reversi`, `chess`, `checkers`, `hasami`, `gomoku`, `gunjin`. 2–4 players: `boxes`, `connect`, `yacht`, `climb`, `cheat`, `sevens`, `rummy`, `tricks`, `gofish`, `babanuki`, `pageone`, `buta`, `hitblow`, `hoi`, `guriko`, `hata`, `yubisuma`, `daruma`, `fukuwarai`. Their specs stay in the files listed below
-- World Games ("世界の遊び", category `world`, the tab right after Classic): traditional games known mainly abroad, under their usual name and with their usual rules. 2-player with CPU (`...duoRules()` then `category: "world"`): `mill`, `jungle`, `hex`, `wolf`, `nim`, `mancala`, `backgammon`, `tafl`. 2–4 players: `sumcapture`, `cardgolf`, `dominoes`, `ludo`. Their specs stay in the files listed below
+- Categories (`category`, one level, by what you do; tab order in game select). The spec files below are only a way to group the docs and don't follow these categories:
+  - Board & Pieces (盤・コマ, `board`; the leftmost tab): `reversi`, `inuneko`, `chess`, `checkers`, `hasami`, `gunjin`, `jungle`, `tafl`, `wolf`, `goodbad`, `mancala`, `nim`
+  - Lines & Links (並べる・つなぐ, `line`): `gomoku`, `connect`, `kabuse`, `ultimate`, `quarto`, `hex`, `mill`
+  - Territory (陣取り, `territory`): `boxes`, `blocks`, `paint`, `surround`, `chain`, `stacks`, `garden`, `neighbors`, `snake`, `ice`, `gems`
+  - Race (レース, `race`): `ludo`, `backgammon`, `halma`, `walls`, `vector`, `guriko`
+  - Cards (カード, `cards`): `babanuki`, `buta`, `cheat`, `climb`, `gofish`, `pageone`, `rummy`, `sevens`, `tricks`, `cardgolf`, `sumcapture`, `dominoes`, `onecard`, `quickshed`, `rowcards`, `sushi`
+  - Dice & Luck (サイコロ・運, `dice`): `yacht`, `bou`, `pig`, `stock`, `dicegrid`
+  - Mind Games (かけひき, `mind`): `amida`, `auction`, `bingo`, `cave`, `rpscards`, `silent`, `trust`, `cakecut`, `yubisuma`
+  - Deduction & Memory (推理・記憶, `deduce`): `hitblow`, `battleship`, `mines`, `thief`, `whoisit`, `pairs`, `simon`
+  - Words & Drawing (言葉・お絵かき, `words`): `anagram`, `drawquiz`, `fakeartist`, `hangman`, `shiritori`, `wordsearch`, `wordwolf`, `fukuwarai`
+  - Quick Tap (早押し, `speed`): `karuta`, `kingyo`, `mole`, `hata`, `hoi`, `tataite`, `isutori`, `takenoko`, `daruma`, `calc`, `stroop`
+  - Action (アクション, `action`): `curling`, `juice`, `tower`, `artillery`, `stopwatch`, `tsunahiki`, `rensa`, `balance`
 - `src/games/boxes/`: Dots and Boxes (2–4 take turns drawing lines to claim boxes. Played by the 2–4 people in the room; `cpu.ts` is the automatic player for the tests)
 - 2–4 player turn-based games (all `minPlayers: 2`, `maxPlayers: 4`, `usesNames`, `PlayerPanel`; no CPU (`cpu.ts` is for the tests); portrait board):
   - `pairs`: flip 2 cards to match pictures (pictures in `art/`)
   - `paint`: pick colors to expand territory
   - `connect`: drop pieces to line up 4
   - `yacht`: make combinations with 5 dice for points
-- 2-player games ([duo.md](duo.md); category "2-player" holds `inuneko`, `kabuse`, `ultimate`, `whoisit`, `goodbad`; the others are "Classic" (`reversi`, `hasami`, `checkers`, `chess`, `gomoku`, `gunjin`) or "World Games" (`mill`, `jungle`, `hex`, `wolf`, `nim`, `mancala`, `backgammon`, `tafl`). `seats: 2`, `usesNames`, CPU with 3 strengths (weak / normal / strong). Shared settings `duoRules()` and CPU search `searchBest`/`levelSearch` in `src/platform/kit/duo.ts`. If the board has an orientation, seat 1 sees it rotated 180°): `kabuse`, `hasami`, `checkers`, `mill`, `jungle`, `hex`, `chess`, `wolf`, `nim`, `mancala`, `gomoku`, `gunjin`, `ultimate`, `whoisit`, `goodbad`, `backgammon`, `tafl`
-- 2–4 player games by category (spec in `docs/games/<category>.md`. Played only by the people in the room (no CPU; `cpuAction` is the automatic player for the tests). Games that don't work with 2 are for 3–4: `partyRules(3)`, `partyBase(…, 3)`; pick-at-once games `minSeats: 3`):
-  - Speed/action ([action.md](action.md)): `takenoko`, `stopwatch`, `mole`, `rensa`, `isutori`, `tataite`, `karuta`, `tower`, `tsunahiki`, `kingyo`, `curling`, `daruma` (Classic), `hata` (Classic), and the phone-only ones `juice` (tilt sensor via `useTilt` in `src/platform/sensor.ts`, `prepare: askSensor` in `index.ts`)
-  - Brain/memory ([brain.md](brain.md)): `calc`, `stroop`, `simon`, `hitblow` (Classic), `balance`
-  - Mind games ([mind.md](mind.md)): `yubisuma`, `hoi` (Classic), `rpscards`, `trust`, `bingo`, `silent` (cooperative), `amida`, `auction` (3–4), `cave` (3–4), `guriko` (Classic)
-  - Board/territory ([board.md](board.md)): `snake`, `surround`, `mines`, `neighbors`, `halma`, `stacks`, `gems`, `battleship`, `walls`, `quarto`, `ice`, `artillery`, `vector`, `dominoes` (World Games), `chain`, `garden`, `thief` (3–4; one hidden thief against the police), `blocks`
-  - Dice/luck ([dice.md](dice.md)): `pig`, `ludo` (World Games), `stock`, `dicegrid`, `bou`
-  - Words/drawing ([words.md](words.md); words in `src/platform/kit/words.ts`): `anagram`, `wordsearch`, `hangman`, `fukuwarai`, `fakeartist` (a drawing game with one hidden spy; 3–4), `shiritori`, `wordwolf` (3–4), `drawquiz` (3–4)
-  - Cards ([cards-party.md](cards-party.md)): `gofish`, `tricks`, `sevens`, `climb`, `cardgolf`, `sumcapture`, `cheat`, `babanuki`, `pageone`, `buta` (Classic), `rummy`, `cakecut`, `rowcards`, `sushi`, `quickshed`, `onecard`
+- 2-player games ([duo.md](duo.md); each sets its own category after `...duoRules()`. `seats: 2`, `usesNames`, CPU with 3 strengths (weak / normal / strong). Shared settings `duoRules()` and CPU search `searchBest`/`levelSearch` in `src/platform/kit/duo.ts`. If the board has an orientation, seat 1 sees it rotated 180°): `kabuse`, `hasami`, `checkers`, `mill`, `jungle`, `hex`, `chess`, `wolf`, `nim`, `mancala`, `gomoku`, `gunjin`, `ultimate`, `whoisit`, `goodbad`, `backgammon`, `tafl`
+- 2–4 player games by spec file (`docs/games/<file>.md`. Played only by the people in the room (no CPU; `cpuAction` is the automatic player for the tests). Games that don't work with 2 are for 3–4: `partyRules(3)`, `partyBase(…, 3)`; pick-at-once games `minSeats: 3`):
+  - Speed and action ([action.md](action.md)): `takenoko`, `stopwatch`, `mole`, `rensa`, `isutori`, `tataite`, `karuta`, `tower`, `tsunahiki`, `kingyo`, `curling`, `daruma`, `hata`, and the phone-only ones `juice` (tilt sensor via `useTilt` in `src/platform/sensor.ts`, `prepare: askSensor` in `index.ts`)
+  - Brain and memory ([brain.md](brain.md)): `calc`, `stroop`, `simon`, `hitblow`, `balance`
+  - Mind games ([mind.md](mind.md)): `yubisuma`, `hoi`, `rpscards`, `trust`, `bingo`, `silent` (cooperative), `amida`, `auction` (3–4), `cave` (3–4), `guriko`
+  - Board games ([board.md](board.md)): `snake`, `surround`, `mines`, `neighbors`, `halma`, `stacks`, `gems`, `battleship`, `walls`, `quarto`, `ice`, `artillery`, `vector`, `dominoes`, `chain`, `garden`, `thief` (3–4; one hidden thief against the police), `blocks`
+  - Dice and luck ([dice.md](dice.md)): `pig`, `ludo`, `stock`, `dicegrid`, `bou`
+  - Words and drawing ([words.md](words.md); words in `src/platform/kit/words.ts`): `anagram`, `wordsearch`, `hangman`, `fukuwarai`, `fakeartist` (a drawing game with one hidden spy; 3–4), `shiritori`, `wordwolf` (3–4), `drawquiz` (3–4)
+  - Cards ([cards-party.md](cards-party.md)): `gofish`, `tricks`, `sevens`, `climb`, `cardgolf`, `sumcapture`, `cheat`, `babanuki`, `pageone`, `buta`, `rummy`, `cakecut`, `rowcards`, `sushi`, `quickshed`, `onecard`

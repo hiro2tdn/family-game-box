@@ -78,7 +78,7 @@ export const dist = (a: number, b: number) => DIST[a][b];
 export const rules = defineRules<ThiefState, ThiefAction, Record<string, never>>({
   id: "thief",
   name: "ドロボウを探せ",
-  category: "board",
+  category: "deduce",
   description: "1人がドロボウ、ほかの人はけいさつ。ドロボウの場所はドロボウにしか見えない。けいさつは協力して追いつめよう",
   howToPlay: [
     "ゲームの最初に、だれか1人がドロボウになります。ほかの人はけいさつで、みんなで協力します。",

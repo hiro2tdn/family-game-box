@@ -1,6 +1,6 @@
 # Card games spec
 
-Spec for the 2–4 player "cards" category; Go Fish, Old Maid, Page One, Pig's Tail, Sevens, Daifugo, Doubt, Hearts and Seven Bridge are in the "Classic" category and Card Golf and Scopa in "World Games" (Card Shedding: [cards.md](cards.md)). Rooms, connection and screen flow: [../spec.md](../spec.md); shared tools for building games: [../spec/module.md](../spec/module.md) 2.1.1. All rules are checked automatically by `tests/games.test.ts`.
+Spec for 2–4 player card games, all in the "Cards" category. Rooms, connection and screen flow: [../spec.md](../spec.md); shared tools for building games: [../spec/module.md](../spec/module.md) 2.1.1. All rules are checked automatically by `tests/games.test.ts`.
 
 - Played only by the people in the room, 2–4 (no CPU). A game's "Auto-player (tests only)" line describes the `cpuAction` used only by the automated tests. Turn order is randomized at the start
 - Doubt, Daifugo and Hearts are for 3–4 people since with 2 there's no interplay (`partyRules(3)`; pick-at-once games `minSeats: 3`)
@@ -18,7 +18,7 @@ Spec for the 2–4 player "cards" category; Go Fish, Old Maid, Page One, Pig's T
 - Auto-player (tests only): 75% of the time asks for a number another player asked for earlier (they hold it). Otherwise a number it holds most of, to a random player
 
 <a id="tricks"></a>
-## Hearts (`tricks`, ハーツ, "Classic")
+## Hearts (`tricks`, ハーツ)
 
 - 3–4 players. 52 cards all dealt (3 players: the ●2 is removed, 17 each). ✿ is the heart suit; the ♣12 stands for the queen of spades
 - After each deal everyone picks 3 cards at once (`getActors`) and passes them, in the usual cycle: 4 players left (the next seat), right, across, no passing; 3 players left, right, no passing
@@ -30,7 +30,7 @@ Spec for the 2–4 player "cards" category; Go Fish, Old Maid, Page One, Pig's T
 - Auto-player (tests only): passes its highest point/strong cards. Leads its weakest card. Follows with the strongest card that still loses (dumping points), else its weakest
 
 <a id="sevens"></a>
-## Sevens (`sevens`, 七並べ, "Classic")
+## Sevens (`sevens`, 七並べ)
 
 - Cards: 4 suits × 1–13. The 7s start on the table; the rest are dealt
 - The current player plays one card next to a card of the same suit on the table (one number below or above). Each player may pass 3 times in all, whether or not they could play (holding back cards others need)
@@ -40,7 +40,7 @@ Spec for the 2–4 player "cards" category; Go Fish, Old Maid, Page One, Pig's T
 - Auto-player (tests only): plays toward directions where it holds the next cards first. If playing doesn't help it, passes 30% of the time (while 2+ passes remain)
 
 <a id="climb"></a>
-## Daifugo (`climb`, 大富豪, "Classic")
+## Daifugo (`climb`, 大富豪)
 
 - 3–4 players. 52 cards (4 suits × 1–13) and 1 joker, all dealt. Strength: 3 < 4 < … < 13 < 1 < 2 < joker
 - On an empty table, play any number of cards of the same number (the joker stands in for any number). Otherwise play the same count of a stronger number, or pass. When everyone else still in has passed, the table clears and the last player to play leads (if they have finished, the next player still in)
@@ -62,7 +62,7 @@ Spec for the 2–4 player "cards" category; Go Fish, Old Maid, Page One, Pig's T
 - Auto-player (tests only): counts face-down cards as 6 and swaps where the resulting points are lowest. Draws from the discard pile if it improves by 3 or more
 
 <a id="sumcapture"></a>
-## Scopa (`sumcapture`, スコパ, "World Games")
+## Scopa (`sumcapture`, スコパ)
 
 - 40 cards: 4 suits × 1–10. 4 on the table, 3 in each hand; when all hands are empty, 3 more each until the deck is used
 - The current player plays a card. If the table has a card of the same number, it must take one of those (not a sum). Otherwise it may take a group summing to the number. A card that can take must take; otherwise it stays on the table
@@ -73,7 +73,7 @@ Spec for the 2–4 player "cards" category; Go Fish, Old Maid, Page One, Pig's T
 - Auto-player (tests only): prefers a scopa, the ★7, then the most cards and ★ cards. Otherwise places its lowest card (never the ★7)
 
 <a id="cheat"></a>
-## Doubt (`cheat`, ダウト, "Classic")
+## Doubt (`cheat`, ダウト)
 
 - 3–4 players. 52 cards (4 suits × 1–13), all dealt. The number to play goes 1, 2, … 13, 1, …
 - The current player plays 1–4 cards face down as the current number (they may be other numbers)
@@ -104,7 +104,7 @@ Spec for the 2–4 player "cards" category; Go Fish, Old Maid, Page One, Pig's T
 - Auto-player (tests only): leads low, follows high half the time, says "Page One!" 90 % of the time
 
 <a id="rummy"></a>
-## Seven Bridge (`rummy`, セブンブリッジ, "Classic")
+## Seven Bridge (`rummy`, セブンブリッジ)
 
 - 52 cards, 7-card hands. On your turn, draw one card from the deck or the discard pile (top)
 - Melds: 3+ of the same number, 3+ consecutive numbers of the same suit (12-13-1 counts; 13-1-2 doesn't), or any number of 7s (even one). Lay down any number of melds
@@ -173,7 +173,7 @@ Spec for the 2–4 player "cards" category; Go Fish, Old Maid, Page One, Pig's T
 <a id="buta"></a>
 ## Pig's Tail (`buta`)
 
-- Classic (定番). Turn-based, 2–4 players. 40 cards (4 suits × 1–10, seeded) lie face down in a ring; a face-up pile in the middle starts empty
+- Turn-based, 2–4 players. 40 cards (4 suits × 1–10, seeded) lie face down in a ring; a face-up pile in the middle starts empty
 - On your turn flip any card of the ring onto the pile, or instead play one card from your hand (if you have any). If it has the same suit or the same number as the pile's top card, you take the whole pile (with the card you played) into your hand
 - The game ends when the ring is empty (or after 300 cards, so playing from hands can't go on forever). Fewest cards in hand wins
 - Hidden: the ring's cards and the other players' hands (their counts stay)

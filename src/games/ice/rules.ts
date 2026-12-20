@@ -50,7 +50,7 @@ function advance(s: IceState, from: number): IceState {
 export const rules = defineRules<IceState, IceAction, Record<string, never>>({
   id: "ice",
   name: "氷割り",
-  category: "board",
+  category: "territory",
   description: "1歩うごいて、氷を1枚わる。周りの氷がなくなってうごけなくなったら負け。最後まで残った人の勝ち",
   howToPlay: [
     "自分の番には、ペンギンを周り8マス（斜めも）のどこかの氷へ1歩うごかします。",

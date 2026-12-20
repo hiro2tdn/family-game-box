@@ -43,7 +43,7 @@ export const rules = raceRules({
   id: "hata",
   name: "旗揚げゲーム",
   description: "「赤上げて」「白下げないで」…指示どおりに旗のボタンを早く押す。ひっかけに注意",
-  category: "classic",
+  category: "speed",
   howToPlay: [
     "「赤上げて」「白下げて」のような指示が出ます。指示どおりのボタン（赤上げ・赤下げ・白上げ・白下げ）を押します。",
     "一番早く正しく押した人に1点。間違えたら1点へります。",

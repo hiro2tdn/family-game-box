@@ -60,7 +60,7 @@ function endTurn(s: LudoState, seat: number, die: number): LudoState {
 export const rules = defineRules<LudoState, LudoAction, Record<string, never>>({
   id: "ludo",
   name: "ルドー",
-  category: "world",
+  category: "race",
   description: "サイコロで駒を進めて盤を1周し、ゴールへ。相手の駒に止まるとふり出しに戻せる",
   howToPlay: [
     `駒は${PIECES}つずつ。はじめはみんなふり出しにいます。`,

@@ -19,7 +19,7 @@ const beats = (a: Hand, b: Hand) => (a === "gu" && b === "choki") || (a === "cho
 export const rules = roundsRules<null>({
   id: "guriko",
   name: "グリコ",
-  category: "classic",
+  category: "race",
   description: "みんなで同時にじゃんけん。グーで勝てば3段、チョキとパーで勝てば6段上る。先に一番上に着いた人の勝ち",
   howToPlay: [
     "みんなで同時にグー・チョキ・パーを1つ選びます。",

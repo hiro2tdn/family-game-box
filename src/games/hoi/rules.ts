@@ -17,7 +17,7 @@ export const pointerOf = (round: number, players: number) => round % players;
 export const rules = roundsRules({
   id: "hoi",
   name: "あっち向いてホイ",
-  category: "classic",
+  category: "speed",
   description: "指す人と同じ向きを向いたらつかまる。指す人は順番に交代。つかまえた数の多い人の勝ち",
   howToPlay: [
     "毎回ひとりが「指す人」になります（順番に交代します）。",

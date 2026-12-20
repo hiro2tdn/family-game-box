@@ -150,29 +150,22 @@ export interface GameModule<S = unknown, A = unknown, O = unknown> {
 }
 
 /**
- * ゲーム選択の大きな分け方（グループ）。並びはこの順。「定番」は日本でよく知られた昔からある遊び、「世界の遊び」は海外で昔から
- * 遊ばれている遊びを、どちらもふつうの名前とルールのまま入れたもの。「オリジナル」はこのサイトで作った遊びで、中をさらに種類で分ける
+ * ゲームの種類（ゲーム選択のタブ）。分け方は1段だけで、遊びの中身で分ける。並びはこの順（左が最初）。
+ * 「昔からある遊び」「海外の遊び」のような、どこかに似た遊びがあると分かる分け方はしない
  */
-export const GROUPS = [
-  { id: "classic", name: "定番" },
-  { id: "world", name: "世界の遊び" },
-  { id: "original", name: "オリジナル" },
-] as const;
-export type GameGroup = (typeof GROUPS)[number]["id"];
-
-/** ゲームの種類（ゲーム選択の分け方）。並びはこの順。どれも1つのグループに入る（定番と世界の遊びは、グループと種類が同じ） */
 export const CATEGORIES = [
-  { id: "classic", name: "定番", group: "classic" },
-  { id: "world", name: "世界の遊び", group: "world" },
-  { id: "duo", name: "2人で対戦", group: "original" },
-  { id: "board", name: "盤・陣取り", group: "original" },
-  { id: "cards", name: "カード", group: "original" },
-  { id: "dice", name: "サイコロ・運", group: "original" },
-  { id: "mind", name: "かけひき", group: "original" },
-  { id: "words", name: "言葉・お絵かき", group: "original" },
-  { id: "action", name: "速さ・アクション", group: "original" },
-  { id: "brain", name: "頭・記憶", group: "original" },
-] as const satisfies readonly { id: string; name: string; group: GameGroup }[];
+  { id: "board", name: "盤・コマ" },
+  { id: "line", name: "並べる・つなぐ" },
+  { id: "territory", name: "陣取り" },
+  { id: "race", name: "レース" },
+  { id: "cards", name: "カード" },
+  { id: "dice", name: "サイコロ・運" },
+  { id: "mind", name: "かけひき" },
+  { id: "deduce", name: "推理・記憶" },
+  { id: "words", name: "言葉・お絵かき" },
+  { id: "speed", name: "早押し" },
+  { id: "action", name: "アクション" },
+] as const satisfies readonly { id: string; name: string }[];
 export type GameCategory = (typeof CATEGORIES)[number]["id"];
 
 /**

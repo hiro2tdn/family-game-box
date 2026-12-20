@@ -103,29 +103,29 @@ import { CATEGORIES, type AnyGameModule, type GameCategory } from "./types";
 
 /** ゲーム一覧。新しいゲームはここに1行足すだけで追加できる。 */
 const ALL: AnyGameModule[] = [
-  // 定番（日本でよく知られた昔からある遊びを、ふつうの名前とルールのまま。ゲーム選択の一番左。最初に開くのもここ）
-  reversi, chess, checkers, hasami, gomoku, gunjin,
-  boxes, connect, yacht, climb, cheat, sevens, rummy, tricks, gofish, babanuki, pageone, buta, quickshed, hitblow, hoi, guriko, hata, yubisuma, daruma, fukuwarai,
-  // 世界の遊び（海外で昔から遊ばれている遊びを、ふつうの名前とルールのまま）
-  mill, jungle, hex, wolf, nim, mancala, tafl,
-  sumcapture, cardgolf, dominoes, ludo,
-  // 2人で対戦するゲーム
-  inuneko, kabuse, ultimate, whoisit,
-  // 2〜4人で遊ぶゲーム（種類ごとに分けて出る）
-  pairs, paint,
-  takenoko, stopwatch, mole, auction, calc, stroop, simon, rpscards, pig,
-  snake, surround, mines, neighbors, halma, stacks, gems, battleship, walls,
-  rensa, isutori, tataite, karuta, rowcards, cave, sushi,
-  quarto, ice, artillery, vector,
-  trust, bingo, anagram, wordsearch, hangman,
-  tower, tsunahiki, kingyo, balance,
-  stock, silent,
-  chain, amida,
-  curling, drawquiz, garden,
-  fakeartist, wordwolf,
-  dicegrid, cakecut, thief, shiritori,
-  // スマホならではの操作（傾ける・何本もの指）
-  juice, goodbad, blocks, backgammon, onecard, bou,
+  // 種類ごとに、ゲーム選択の一覧に出る順
+  // 盤・コマ（ゲーム選択の一番左。最初に開くのもここ）
+  reversi, inuneko, chess, checkers, hasami, gunjin, jungle, tafl, wolf, goodbad, mancala, nim,
+  // 並べる・つなぐ
+  gomoku, connect, kabuse, ultimate, quarto, hex, mill,
+  // 陣取り
+  boxes, blocks, paint, surround, chain, stacks, garden, neighbors, snake, ice, gems,
+  // レース
+  ludo, backgammon, halma, walls, vector, guriko,
+  // カード
+  babanuki, buta, cheat, climb, gofish, pageone, rummy, sevens, tricks, cardgolf, sumcapture, dominoes, onecard, quickshed, rowcards, sushi,
+  // サイコロ・運
+  yacht, bou, pig, stock, dicegrid,
+  // かけひき
+  amida, auction, bingo, cave, rpscards, silent, trust, cakecut, yubisuma,
+  // 推理・記憶
+  hitblow, battleship, mines, thief, whoisit, pairs, simon,
+  // 言葉・お絵かき
+  anagram, drawquiz, fakeartist, hangman, shiritori, wordsearch, wordwolf, fukuwarai,
+  // 早押し
+  karuta, kingyo, mole, hata, hoi, tataite, isutori, takenoko, daruma, calc, stroop,
+  // アクション
+  curling, juice, tower, artillery, stopwatch, tsunahiki, rensa, balance,
 ];
 
 export const GAMES: AnyGameModule[] = import.meta.env.MODE === "e2e" ? ALL.map((g) => forE2e(g)) : ALL;

@@ -36,7 +36,7 @@ export const isOver = (s: MinesState) => s.mines.every((m, i) => m || s.open[i] 
 export const rules = defineRules<MinesState, MinesAction, Record<string, never>>({
   id: "mines",
   name: "おばけ探し",
-  category: "board",
+  category: "deduce",
   description: "順番にマスを開けていく。開けたマスの数字が点。おばけの近くほど高い点。でも、おばけを開けたら点が減る",
   howToPlay: [
     `盤には${MINES}個、おばけがかくれています。自分の番に、マスを1つ開けます。`,

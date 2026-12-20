@@ -1,6 +1,6 @@
 # Mind games spec
 
-Spec for the 2–4 player "mind games" category. Rooms, connection and screen flow: [../spec.md](../spec.md); shared tools for building games: [../spec/module.md](../spec/module.md) 2.1.1. All rules are checked automatically by `tests/games.test.ts`.
+Spec for 2–4 player mind games (in game select mostly "Mind Games"; see [README.md](README.md) for each game's category). Rooms, connection and screen flow: [../spec.md](../spec.md); shared tools for building games: [../spec/module.md](../spec/module.md) 2.1.1. All rules are checked automatically by `tests/games.test.ts`.
 
 Most games here use the "everyone picks at once" style (`roundsRules`): each round everyone picks one thing simultaneously, and points are decided once all have picked.
 Others' picks are hidden until everyone has picked. The previous round's result (who picked what, how many points) is shown at the top.
@@ -63,7 +63,7 @@ Played only by the people in the room, 2–4 (no CPU). A game's "Auto-player (te
 <a id="hoi"></a>
 ## Look That Way (`hoi`)
 
-- あっち向いてホイ, everyone at once (category "Classic", pick-at-once). Each round one player is the pointer, in seat order; everyone is the pointer 3 times (rounds = players × 3)
+- あっち向いてホイ, everyone at once (category "Quick Tap", pick-at-once). Each round one player is the pointer, in seat order; everyone is the pointer 3 times (rounds = players × 3)
 - The pointer picks up / down / left / right; everyone else picks a direction to face. The pointer scores 1 for each player facing the same way
 - Highest total wins
 - Auto-player (tests only): a random direction
@@ -89,7 +89,7 @@ Played only by the people in the room, 2–4 (no CPU). A game's "Auto-player (te
 <a id="guriko"></a>
 ## Glico Stairs (`guriko`)
 
-- Classic (定番). Pick-at-once (`roundsRules`), 2–4 players. Everyone picks rock, scissors or paper at once
+- Category "Race" (レース). Pick-at-once (`roundsRules`), 2–4 players. Everyone picks rock, scissors or paper at once
 - If exactly two kinds were played, the winners climb: rock 3 steps (グ・リ・コ), scissors and paper 6 (チ・ヨ・コ・レ・イ・ト / パ・イ・ナ・ツ・プ・ル). Otherwise it's a draw and nobody moves
 - First to step 30 wins (steps past the top don't count, so two can arrive together); after 40 rounds the highest step wins
 - Screen: a staircase picture with each seat's piece; the buttons show the steps for each hand

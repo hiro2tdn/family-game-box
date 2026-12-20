@@ -8,7 +8,7 @@ const REASONS = { catch: "王を捕まえた", try: "トライ成功", repetitio
 export const rules = defineRules<InunekoState, InunekoAction, InunekoOptions>({
   id: "inuneko",
   name: "いぬねこ将棋",
-  category: "duo",
+  category: "board",
   description: "3×4マスの小さな盤で、犬と猫の駒を動かして相手の王を捕まえにいく2人対戦",
   minPlayers: 1,
   maxPlayers: 2,

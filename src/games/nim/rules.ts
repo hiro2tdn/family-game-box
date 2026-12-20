@@ -43,7 +43,7 @@ export const rules = defineRules<NimState, NimAction, Record<string, never>>({
   id: "nim",
   name: "ニム",
   ...duoRules(),
-  category: "world",
+  category: "board",
   description: "4つの山から、順番に1つの山を選んで好きな数だけ取る。最後の1個を取った人の勝ち",
   howToPlay: [
     `山が${PILES}つあります（それぞれ1〜${MAX}個）。`,

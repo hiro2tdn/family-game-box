@@ -58,7 +58,7 @@ export function togetherOf(order: readonly { seat: number; ms: number }[]): numb
 export const rules = defineRules<TakenokoState, TakenokoAction, Record<string, never>>({
   id: "takenoko",
   name: "たけのこニョッキ",
-  category: "action",
+  category: "speed",
   description: "好きなときに「ニョッキ！」。ほかの人と同時に押すか、最後まで残ったら負け",
   howToPlay: [
     "「たけのこたけのこニョッキッキ！」の合図のあと、好きなときに「ニョッキ！」を1回押します。押した順に 1ニョッキ、2ニョッキ…と伸びます。",
