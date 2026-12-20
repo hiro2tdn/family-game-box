@@ -1,4 +1,5 @@
 import { SHIRITORI_WORDS } from "../../platform/kit/words";
+import { JA_WORDS } from "./ja-words";
 
 /**
  * 言葉なぞりで使う言葉。ひらがな（日本語）・アルファベット（英語）・漢字（中国語）。
@@ -42,6 +43,39 @@ short:短い happy:うれしい sad:悲しい cute:かわいい funny:おもし�
 day:日 night:夜 week:週 year:年 time:時間 today:今日 baby:赤ちゃん boy:男の子 girl:女の子 man:男の人 king:王様 queen:女王
 mom:お母さん dad:お父さん friend:友だち family:家族 name:名前 school:学校 park:公園 shop:店 zoo:動物園 farm:農場 game:ゲーム
 song:歌 music:音楽 art:美術 word:言葉 city:都市 town:町 road:道 bridge:橋 garden:庭
+lamb:子ヒツジ puppy:子犬 kitten:子ねこ chick:ひよこ pony:子馬 hippo:カバ gorilla:ゴリラ parrot:オウム dolphin:イルカ octopus:タコ
+squid:イカ jelly:ゼリー lizard:トカゲ beetle:カブトムシ insect:昆虫 animal:動物 pet:ペット tail:しっぽ wing:つばさ horn:角 nest:巣
+food:食べ物 lunch:昼ご飯 dinner:夕ご飯 snack:おやつ salad:サラダ steak:ステーキ curry:カレー noodle:めん sushi:すし bacon:ベーコン
+sauce:ソース pepper:コショウ peanut:ピーナッツ grapes:ぶどう kiwi:キウイ mango:マンゴー coffee:コーヒー cola:コーラ donut:ドーナツ
+chips:ポテトチップス jelly:ゼリー toast:トースト
+body:体 finger:指 thumb:親指 elbow:ひじ chin:あご cheek:ほお skin:はだ bone:骨 blood:血 brain:脳 voice:声 smile:えがお
+clothes:服 shirt:シャツ pants:ズボン skirt:スカート dress:ドレス jacket:ジャケット boots:ブーツ scarf:マフラー glove:手ぶくろ
+button:ボタン pocket:ポケット watch:うで時計 umbrella:かさ wallet:さいふ money:お金 coin:コイン
+pencil:えんぴつ eraser:消しゴム ruler:じょうぎ notebook:ノート crayon:クレヨン paint:絵の具 glue:のり tape:テープ
+class:クラス lesson:授業 test:テスト homework:宿題 answer:答え question:質問 idea:考え story:物語 page:ページ
+math:算数 science:理科 english:英語 history:歴史 club:クラブ team:チーム teacher:先生 student:生徒 doctor:医者 nurse:看護師
+cook:料理人 farmer:農家 police:警察 pilot:パイロット singer:歌手 artist:画家 baker:パン屋さん
+sofa:ソファ shelf:たな mirror:かがみ pillow:まくら blanket:もうふ stairs:階段 floor:ゆか garage:ガレージ fence:さく gate:門
+radio:ラジオ robot:ロボット computer:コンピューター video:ビデオ movie:映画 picture:絵 poster:ポスター
+station:駅 airport:空港 hospital:病院 library:図書館 museum:博物館 bank:銀行 market:市場 store:店 hotel:ホテル church:教会
+temple:お寺 castle:城 tower:塔 street:通り corner:角 map:地図 country:国 world:世界 japan:日本
+beach:浜辺 ocean:海 desert:さばく jungle:ジャングル cave:どうくつ valley:谷 pond:池 field:野原 plant:植物 seed:種 root:根
+sunny:晴れ rainy:雨ふり cloudy:くもり windy:風が強い snowy:雪ふり spring:春 summer:夏 autumn:秋 fall:秋 winter:冬
+morning:朝 noon:正午 evening:夕方 month:月 hour:1時間 minute:分 second:秒 date:日付 birthday:誕生日 party:パーティー
+sport:スポーツ soccer:サッカー tennis:テニス golf:ゴルフ ski:スキー skate:スケート race:競走 goal:ゴール win:勝つ lose:負ける
+dance:おどる smile:ほほえむ laugh:笑う wash:洗う clean:きれいにする drink:飲む write:書く listen:聞く speak:話す look:見る
+climb:登る throw:投げる catch:つかまえる kick:ける push:押す pull:引く carry:運ぶ build:建てる grow:育つ plant:植える
+come:来る give:あげる take:取る find:見つける keep:持っておく think:考える know:知る learn:学ぶ study:勉強する teach:教える
+buy:買う sell:売る pay:はらう send:送る call:呼ぶ meet:会う visit:たずねる wait:待つ start:始める finish:終える
+close:閉める turn:回る move:動く ride:乗る drive:運転する sail:ほを上げて進む dream:夢 hope:希望 wish:願い
+nice:すてき great:すごい pretty:きれい ugly:みにくい young:若い rich:お金持ち poor:まずしい busy:いそがしい free:ひまな
+easy:かんたん hard:むずかしい quiet:静か loud:うるさい clean:清潔な dirty:よごれた full:いっぱい empty:からっぽ heavy:重い
+light:軽い strong:強い weak:弱い sweet:あまい sour:すっぱい bitter:にがい spicy:からい soft:やわらかい round:丸い
+angry:おこった sleepy:ねむい hungry:おなかがすいた thirsty:のどがかわいた tired:つかれた sick:病気の
+yellow:黄色 purple:むらさき silver:銀色 color:色 circle:円 square:四角 line:線 shape:形
+right:右 left:左 up:上 down:下 top:上 inside:中 near:近い far:遠い here:ここ there:そこ
+mother:母 father:父 sister:姉妹 brother:兄弟 aunt:おば uncle:おじ cousin:いとこ child:子ども people:人々 woman:女の人 lady:女の人
+prince:王子 princess:王女 ghost:おばけ monster:かいじゅう dragon:りゅう magic:まほう hero:ヒーロー
 `);
 
 const ZH = pairs(`
@@ -80,8 +114,8 @@ function dictOf(list: [string, string][], min: number, max: number): Dict {
   return { words: [...new Set(ok.map(([w]) => w))], meaning: new Map(ok), min, max };
 }
 export const DICTS: Record<Lang, Dict> = {
-  ja: dictOf(SHIRITORI_WORDS.map((w) => [w, ""]), 2, 6),
-  en: dictOf(EN.map(([w, m]) => [w.toUpperCase(), m]), 3, 6),
+  ja: dictOf([...SHIRITORI_WORDS, ...JA_WORDS.trim().split(/\s+/)].map((w) => [w, ""]), 2, 8),
+  en: dictOf(EN.map(([w, m]) => [w.toUpperCase(), m]), 3, 8),
   zh: dictOf(ZH, 2, 4),
 };
 export const langOf = (x: unknown): Lang => (LANGS.includes(x as Lang) ? (x as Lang) : "ja");

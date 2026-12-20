@@ -7,25 +7,28 @@ import { DICTS, LANG_NAMES, langOf, type Lang } from "./words";
 
 /**
  * 言葉なぞり：n×n のマス（SIZES から選ぶ）に文字が1つずつ（ひらがな・英語・中国語から選ぶ）。上下左右にとなり合うマスをなぞって言葉を作る（ななめはだめ）。
- * みんな同時。言葉の文字の数が点。なぞったマスは別の文字に変わる。同じ言葉は1回だけ。TIME 秒で終わり
+ * みんな同時。言葉の文字の数が点。なぞったマスは別の文字に変わる。同じ言葉は1回だけ。取れる言葉がなくなると新しい盤。TIME 秒で終わり
  */
-export const SIZES = [5, 6, 7] as const;
+export const SIZES = [8, 10, 12] as const;
 export type Size = (typeof SIZES)[number];
-export const DEFAULT_SIZE: Size = 6;
+export const DEFAULT_SIZE: Size = 8;
 const sizeOf = (x: unknown): Size => (SIZES.includes(x as Size) ? (x as Size) : DEFAULT_SIZE);
 /** 盤の1辺のマスの数（マスの数から） */
 export const sideOf = (grid: readonly unknown[]) => Math.round(Math.sqrt(grid.length));
 export const TIME = 90;
-/** 盤にいつも、見つけられる言葉がこれだけはあるようにする */
+/** 新しい盤には、見つけられる言葉がこれだけはあるようにする */
 export const MIN_WORDS = 4;
 /** 中国語は文字の種類が多く、たまたまできる言葉がほぼないので多めに埋める */
-const minWords = (lang: Lang, n: number) => MIN_WORDS + (n - 5) + (lang === "zh" ? 2 : 0);
+const minWords = (lang: Lang, n: number) => MIN_WORDS + Math.round((n * n) / 16) + (lang === "zh" ? 2 : 0);
 /** なぞれる一番長い言葉 */
-export const MAX_LEN = 6;
+export const MAX_LEN = 8;
+/** 言葉を埋めるときに試す回数 */
+const TOP_UP_TRIES = 80;
 const chars = (w: string) => [...w];
 /** 埋める文字（言葉に出てくる回数だけ多く出る） */
 const LETTERS: Record<Lang, string[]> = {
-  ja: chars(DICTS.ja.words.join("")),
+  // 小さい「ゃゅょっ」と「ー」は、言葉に出てくる回数の3分の1だけ（多いと読みにくい）
+  ja: chars(DICTS.ja.words.join("")).filter((c, i) => !/[ぁぃぅぇぉゃゅょっー]/.test(c) || i % 3 === 0),
   en: chars(DICTS.en.words.join("")),
   zh: chars(DICTS.zh.words.join("")),
 };
@@ -38,6 +41,8 @@ export interface NazoriOptions {
 export interface Found {
   word: string;
   seat: number;
+  /** 見つけたときの beat */
+  beat: number;
 }
 export interface NazoriState extends PartyBase {
   /** 乱数の種（ゲームの途中はスマホに送らない。view で隠す） */
@@ -50,11 +55,25 @@ export interface NazoriState extends PartyBase {
   found: Found[];
   /** 最後に文字が変わったマス */
   changed: number[];
+  /** 新しい盤にした回数（取れる言葉がなくなると新しい盤になる） */
+  boards: number;
   /** 時間切れを送った席 */
   done: boolean[];
+  /** 始まってからの秒（人のスマホが1秒ごとに tick で送る） */
+  tick: number;
+  /** CPU が考える区切りの番号（秒が進むか、残っている席がみんな待つと1つ進む） */
+  beat: number;
+  /** 席ごとの、待っている beat（待っていなければ -1。CPU だけが待つ） */
+  waiting: number[];
 }
-/** trace：なぞったマス（順に） */
-export type NazoriAction = { type: "trace"; cells: number[] } | { type: "stop" };
+/**
+ * trace：なぞったマス（順に）。tick：始まってからの秒（人のスマホが送る）。
+ * wait：次の tick まで待つ（CPU だけが使う。待っている席は、次の tick まで操作する人に入らない）
+ */
+export type NazoriAction = { type: "trace"; cells: number[] } | { type: "tick"; t: number } | { type: "wait" } | { type: "stop" };
+
+/** CPU が1秒ごとに言葉を取る見こみ（強さごと。弱い：約8秒に1つ・普通：約5秒に1つ・強い：約3〜4秒に1つ） */
+export const CPU_RATE = [0.12, 0.2, 0.28] as const;
 
 /** 上下左右にとなり合う（ななめはだめ） */
 export const isNext = (a: number, b: number, n: number) =>
@@ -96,8 +115,12 @@ export function pathOf(grid: readonly string[], text: string): number[] | null {
   return null;
 }
 /** 盤で見つけられる、まだ見つかっていない言葉 */
-export const findable = (lang: Lang, grid: readonly string[], found: readonly Found[]) =>
-  DICTS[lang].words.filter((w) => !found.some((f) => f.word === w) && pathOf(grid, w));
+export function findable(lang: Lang, grid: readonly string[], found: readonly Found[]): string[] {
+  // 盤にない文字をふくむ言葉は、道を探す前に外す（言葉がたくさんあっても速いように）
+  const has = new Set(grid);
+  const taken = new Set(found.map((f) => f.word));
+  return DICTS[lang].words.filter((w) => !taken.has(w) && chars(w).every((c) => has.has(c)) && pathOf(grid, w));
+}
 
 /** start から始まる、長さ len の道（ランダム。作れなければ null） */
 function randomPath(n: number, start: number, len: number, rand: () => number, ok: (i: number) => boolean): number[] | null {
@@ -120,21 +143,31 @@ const letter = (lang: Lang, rand: () => number, not = "") => {
   }
 };
 /** 見つけられる言葉が MIN_WORDS より少なければ、言葉を埋める（starts のどれかから始まる道に） */
-function topUp(lang: Lang, grid: string[], found: readonly Found[], rand: () => number, starts: readonly number[], keep: (i: number, c: string) => boolean) {
+function topUp(lang: Lang, grid: string[], found: readonly Found[], rand: () => number, starts: readonly number[]) {
+  const n = sideOf(grid);
+  const all = Array.from({ length: n * n }, (_, i) => i);
   const words = shuffled(DICTS[lang].words.filter((w) => chars(w).length >= 3 && chars(w).length <= 4), rand);
   const short = shuffled(DICTS[lang].words.filter((w) => chars(w).length < 3), rand);
-  for (let tries = 0; tries < 40 && findable(lang, grid, found).length < minWords(lang, sideOf(grid)); tries++) {
+  for (let tries = 0; tries < TOP_UP_TRIES; tries++) {
+    const now = findable(lang, grid, found);
+    if (now.length >= minWords(lang, n)) return;
+    // 今見つけられる言葉のマスは書きかえない（埋めるたびに言葉が減らないように）
+    const keepCells = new Set(now.flatMap((w) => pathOf(grid, w) ?? []));
     // 中国語は2文字の言葉が多いので、半分は短い言葉も埋める
     const w = chars(lang === "zh" && tries % 2 ? short[tries % short.length] : words[tries % words.length]);
-    if (found.some((f) => f.word === w.join(""))) continue;
-    const start = starts[Math.floor(rand() * starts.length)];
-    const path = randomPath(sideOf(grid), start, w.length, rand, () => true);
-    if (!path || !path.every((c, k) => keep(c, w[k]))) continue;
+    if (found.some((f) => f.word === w.join("")) || now.includes(w.join(""))) continue;
+    // はじめは入れかえたマスから。うまくいかなければ、どこからでも
+    const from = (tries < TOP_UP_TRIES / 2 ? starts : all).filter((i) => !keepCells.has(i));
+    if (!from.length) continue;
+    const start = from[Math.floor(rand() * from.length)];
+    const path = randomPath(n, start, w.length, rand, (i) => !keepCells.has(i));
+    if (!path) continue;
     path.forEach((c, k) => (grid[c] = w[k]));
   }
 }
 
-export function boardOf(lang: Lang, n: number, seed: number): string[] {
+/** 新しい盤（found の言葉は数えない） */
+export function boardOf(lang: Lang, n: number, seed: number, found: readonly Found[] = []): string[] {
   const rand = seededRandom(seed);
   const grid: string[] = Array(n * n).fill("");
   const all = Array.from({ length: n * n }, (_, i) => i);
@@ -151,19 +184,21 @@ export function boardOf(lang: Lang, n: number, seed: number): string[] {
     placed++;
   }
   for (const i of all) if (!grid[i]) grid[i] = letter(lang, rand);
-  topUp(lang, grid, [], rand, all, () => true);
+  topUp(lang, grid, found, rand, all);
   return grid;
 }
 
 /** cells を別の文字に入れかえた盤 */
-export function refill(lang: Lang, grid: readonly string[], cells: readonly number[], found: readonly Found[], seed: number): string[] {
+/** cells を別の文字に入れかえた盤（前と同じ文字にはしない。言葉は埋めない） */
+export function refill(lang: Lang, grid: readonly string[], cells: readonly number[], seed: number): string[] {
   const rand = seededRandom(seed);
   const next = [...grid];
   for (const c of cells) next[c] = letter(lang, rand, grid[c]);
-  // 入れかえたマスは、前と同じ文字にしない
-  topUp(lang, next, found, rand, cells, (i, ch) => !cells.includes(i) || ch !== grid[i]);
   return next;
 }
+
+/** まだ終わっていない席がみんな待っていたら（CPU だけのとき）、次の区切りに進む */
+const unblock = (s: NazoriState): NazoriState => (s.waiting.every((w, i) => s.done[i] || w === s.beat) ? { ...s, beat: s.beat + 1 } : s);
 
 export const isOver = (s: NazoriState) => s.done.every(Boolean);
 export const pointsOf = (s: NazoriState) =>
@@ -179,6 +214,7 @@ export const rules = defineRules<NazoriState, NazoriAction, NazoriOptions>({
     `文字は${Object.values(LANG_NAMES).join("・")}（漢字）から選べます。英語と中国語は、見つけた言葉の日本語訳が出ます。`,
     "上下左右のとなりのマスへ指でなぞって、言葉を作ります（ななめはだめ）。同じマスは1回だけ。",
     "言葉の文字の数が点。なぞったマスは別の文字に変わります。同じ言葉は1回だけ（見つけた言葉は下に残ります）。",
+    "盤の上に、今の盤で取れる言葉の残りの数と文字数が出ます。0個になったら新しい盤になります。",
     `${TIME}秒たったら終わり。点の多い人の勝ち。`,
     PARTY_HOWTO,
   ],
@@ -187,29 +223,50 @@ export const rules = defineRules<NazoriState, NazoriAction, NazoriOptions>({
   createInitialState: (o, seed, players, names) => {
     const base = partyBase(players, names);
     const lang = langOf(o?.lang);
-    return { ...base, seed, lang, grid: boardOf(lang, sizeOf(o?.size), seed), found: [], changed: [], done: Array(base.players).fill(false) };
+    return { ...base, seed, lang, grid: boardOf(lang, sizeOf(o?.size), seed), found: [], changed: [], boards: 0, done: Array(base.players).fill(false), tick: 0, beat: 0, waiting: Array(base.players).fill(-1) };
   },
   applyAction: (s, a, player) => {
     if (isOver(s)) return { ok: false, reason: "ゲームはもう終わっています" };
     if (s.done[player]) return { ok: false, reason: "時間切れです" };
-    if (a?.type === "stop") return { ok: true, state: { ...s, done: s.done.map((d, i) => d || i === player) } };
+    if (s.waiting[player] === s.beat) return { ok: false, reason: "次の秒まで待っています" };
+    if (a?.type === "stop") return { ok: true, state: unblock({ ...s, done: s.done.map((d, i) => d || i === player) }) };
+    if (a?.type === "tick") {
+      if (!Number.isInteger(a.t) || a.t < 0 || a.t > TIME) return { ok: false, reason: "その操作はできません" };
+      return { ok: true, state: a.t > s.tick ? { ...s, tick: a.t, beat: s.beat + 1 } : s };
+    }
+    if (a?.type === "wait") {
+      return { ok: true, state: unblock({ ...s, waiting: s.waiting.map((w, i) => (i === player ? s.beat : w)) }) };
+    }
     if (a?.type !== "trace" || !validPath(a.cells, DICTS[s.lang].min, sideOf(s.grid))) return { ok: false, reason: "その操作はできません" };
     const word = wordOf(s.grid, a.cells);
     if (!isWord(s.lang, word)) return { ok: false, reason: "その言葉はありません" };
     if (s.found.some((f) => f.word === word)) return { ok: false, reason: "その言葉はもう見つかっています" };
-    const found = [...s.found, { word, seat: player }];
-    const grid = refill(s.lang, s.grid, a.cells, found, mixSeed(s.seed, found.length));
-    return { ok: true, state: { ...s, grid, found, changed: [...a.cells] } };
+    const found = [...s.found, { word, seat: player, beat: s.beat }];
+    const grid = refill(s.lang, s.grid, a.cells, mixSeed(s.seed, found.length));
+    if (findable(s.lang, grid, found).length > 0) return { ok: true, state: { ...s, grid, found, changed: [...a.cells] } };
+    // 取れる言葉がなくなったら、新しい盤にする
+    const n = sideOf(grid);
+    const fresh = boardOf(s.lang, n, mixSeed(s.seed, 1000 + found.length), found);
+    return { ok: true, state: { ...s, grid: fresh, found, changed: fresh.map((_c, i) => i), boards: s.boards + 1 } };
   },
   view: (s) => hideSeed(s),
   getTurn: () => -1,
-  getActors: (s) => (isOver(s) ? [] : s.done.flatMap((d, p) => (d ? [] : [p]))),
+  getActors: (s) => (isOver(s) ? [] : s.done.flatMap((d, p) => (d || s.waiting[p] === s.beat ? [] : [p]))),
   getResult: (s) => (isOver(s) ? rankResult(pointsOf(s), (i) => labelOf(s.names, i), "点", "見つけた言葉の文字の数") : null),
-  // CPU（テスト用）：見つけられる言葉を1つなぞる。言葉が8つ見つかったら終わりにする
-  cpuAction: (s, _p, seed) => {
-    const words = s.found.length >= 8 ? [] : findable(s.lang, s.grid, s.found);
-    if (!words.length) return { type: "stop" };
-    const w = words[Math.floor(seededRandom(seed)() * words.length)];
+  // CPU：1秒（tick）に1回だけ、強さに合った見こみで言葉を1つなぞる（弱いと短い言葉・強いと長い言葉）。取らないときは次の秒まで待つ。
+  // 時間切れか、ほかの人がみんな終わったら終わり。CPU だけのとき（テスト）は秒が進まないので、言葉が8つ見つかったら終わり
+  cpuAction: (s, p, seed, level) => {
+    const others = s.done.every((d, i) => d || i === p);
+    if (s.tick >= TIME || (others && s.players > 1) || (s.tick === 0 && s.found.length >= 8)) return { type: "stop" };
+    const rand = seededRandom(seed);
+    const lv = level === 0 || level === 2 ? level : 1;
+    // 1つの区切りに取るのは1つまで
+    if (s.found.some((f) => f.seat === p && f.beat === s.beat) || rand() >= CPU_RATE[lv]) return { type: "wait" };
+    const words = findable(s.lang, s.grid, s.found).sort((a, b) => chars(a).length - chars(b).length);
+    if (!words.length) return { type: "wait" };
+    const third = Math.max(1, Math.ceil(words.length / 3));
+    const pool = lv === 0 ? words.slice(0, third) : lv === 2 ? words.slice(-third) : words;
+    const w = pool[Math.floor(rand() * pool.length)];
     return { type: "trace", cells: pathOf(s.grid, w)! };
   },
 });
