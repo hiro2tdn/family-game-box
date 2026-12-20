@@ -97,7 +97,7 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
     // 短すぎるなぞり方は送らない（お手付きにしない）
     if (path.length < DICTS[s.lang].min) return setNote(`${DICTS[s.lang].min}文字から言葉になります`);
     if (!isWord(s.lang, word)) {
-      setNote(`「${word}」はリストにない言葉です　お手付き −${MISS}点`);
+      setNote(`「${word}」はない言葉　お手付き −${MISS}点`);
       onAction({ type: "trace", cells: path });
       return;
     }
@@ -127,7 +127,7 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
       <p className="nz-left">
         残り<b>{left.length}</b>個<span>{lens.map(([len, c]) => `${len}字×${c}`).join(" ")}</span>
       </p>
-      <p className={"nz-trace" + (myPlayer !== null && myPlayer >= 0 ? ` seat-c${myPlayer}` : "")}>{trace || note || "\u00a0"}</p>
+      <p className={"nz-trace" + (myPlayer !== null && myPlayer >= 0 ? ` seat-c${myPlayer}` : "") + ([...(trace || note)].length > 15 ? " is-long" : "")}>{trace || note || "\u00a0"}</p>
       <div
         ref={box}
         className={`nz-grid nz-${s.lang}` + (can ? " can" : "")}

@@ -8,6 +8,8 @@
   margin: 2px 0; height: 1.6em; line-height: 1.6em; font-size: 1.15rem; font-weight: 700; text-align: center;
   white-space: nowrap; overflow: hidden; color: var(--ink);
 }
+/* 長い知らせ（お手付きなど）は小さい字で1行に収める（高さは変えない） */
+.nazori .nz-trace.is-long { font-size: 0.85rem; }
 .nazori .nz-grid {
   position: relative; width: min(100cqw, 64cqh); margin: 0 auto; aspect-ratio: 1 / 1;
   display: grid; grid-template-columns: repeat(var(--n, 8), 1fr); gap: 3px; padding: 5px;
