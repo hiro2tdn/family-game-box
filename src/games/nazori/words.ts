@@ -76,6 +76,44 @@ yellow:黄色 purple:むらさき silver:銀色 color:色 circle:円 square:四�
 right:右 left:左 up:上 down:下 top:上 inside:中 near:近い far:遠い here:ここ there:そこ
 mother:母 father:父 sister:姉妹 brother:兄弟 aunt:おば uncle:おじ cousin:いとこ child:子ども people:人々 woman:女の人 lady:女の人
 prince:王子 princess:王女 ghost:おばけ monster:かいじゅう dragon:りゅう magic:まほう hero:ヒーロー
+add:足す age:年れい air:空気 all:全部 and:そして any:どれでも ask:たずねる bad:悪い bit:少し boy:男の子 but:しかし can:できる
+cut:切る die:さいころ dig:ほる dot:点 dry:かわいた due:期限の end:終わり far:遠い fat:太った few:少し fit:合う fix:直す fun:楽しい
+gas:ガス get:手に入れる gum:ガム guy:男の人 hay:干し草 her:彼女 him:彼 his:彼の hit:打つ hop:はねる how:どうやって hug:だきしめる
+hut:小屋 ink:インク inn:宿 jar:びん jet:ジェット機 job:仕事 joy:よろこび kid:子ども kit:道具セット lab:実験室 lap:ひざ law:法 lay:置く
+let:させる lid:ふた lie:うそ log:丸太 lot:たくさん low:低い mad:おこった mat:マット may:かもしれない men:男の人たち mix:まぜる mop:モップ
+net:あみ nod:うなずく not:ない now:今 odd:奇数の off:はなれて our:私たちの out:外 own:自分の pan:フライパン pat:軽くたたく paw:足（動物）
+pay:はらう pea:エンドウ豆 pin:ピン pit:穴 pop:はじける put:置く ram:オスのヒツジ raw:生の ray:光線 rib:あばら骨 rim:ふち rob:ぬすむ
+rod:棒 row:列 rub:こする rug:じゅうたん sat:座った saw:のこぎり say:言う set:置く shy:はずかしがり sip:すする sir:だんな様 sky:空
+son:息子 sum:合計 tag:札 tan:日焼け tap:軽くたたく ten:10 tie:ネクタイ tin:ブリキ tip:先 tug:引っぱる use:使う
+van:バン vet:じゅう医 was:だった way:道 web:クモの巣 wet:ぬれた who:だれ why:なぜ wig:かつら yes:はい yet:まだ you:あなた zip:チャック
+able:できる also:また area:地いき aunt:おば away:はなれて baby:赤ちゃん band:バンド barn:納屋 base:土台 bath:おふろ beak:くちばし
+belt:ベルト best:一番よい bill:お札 bite:かむ blow:ふく boil:ゆでる bold:大たんな bowl:おわん bump:ぶつかる burn:燃える busy:いそがしい
+cage:鳥かご calm:おだやか camp:キャンプ care:世話 cart:カート case:箱 cash:現金 cell:細ぼう chat:おしゃべり chip:かけら city:都市
+coal:石炭 code:暗号 coin:コイン cone:コーン cool:すずしい copy:写す cord:ひも cost:ねだん crew:乗組員 crop:作物 cube:立方体 cute:かわいい
+dark:暗い dawn:夜明け deep:深い dirt:どろ dive:飛びこむ does:する done:終わった dose:一回の量 dust:ほこり duty:務め each:それぞれ
+east:東 edge:はし else:ほかに even:でさえ ever:いつか exit:出口 fact:事実 fail:失敗する fair:公平な fame:有名 farm:農場 feel:感じる
+file:ファイル fill:満たす film:フィルム fine:元気な firm:かたい flag:旗 flat:平らな flow:流れる fold:折る folk:人々 fond:好きな
+fuel:燃料 gain:得る gift:プレゼント glad:うれしい glow:光る gold:金 gone:行ってしまった grab:つかむ grin:にっこり grow:育つ gulf:湾
+half:半分 hall:ホール hang:かける harm:害 hate:きらう heat:熱 heel:かかと hero:ヒーロー hide:かくれる hint:ヒント hole:あな
+holy:神聖な hook:フック hunt:かり hurt:けがをする item:品物 join:参加する joke:じょうだん jump:跳ぶ junk:がらくた
+kick:ける kind:やさしい king:王様 kiss:キス knee:ひざ knit:あむ knot:結び目 lake:湖 lamp:ランプ land:陸 last:最後の late:おそい
+lazy:なまけた lead:みちびく leaf:葉っぱ lean:もたれる list:リスト live:住む load:荷物 loaf:パン一つ lock:かぎ lone:ひとりの loop:輪
+lord:主人 lose:なくす loss:損 lost:迷った loud:うるさい luck:運 lung:肺 mail:郵便 main:主な mask:お面 mass:かたまり meal:食事
+mean:意味する melt:とける menu:メニュー mess:散らかり mild:おだやか mile:マイル mind:心 mine:私のもの miss:のがす mist:きり
+mood:気分 most:一番多い much:たくさん nail:つめ neat:きちんとした need:必要 news:ニュース next:次 nice:すてき none:何もない
+note:メモ okay:オーケー once:一度 only:だけ pack:つめる pain:いたみ pair:一組 pale:青白い palm:手のひら part:部分 pass:通る past:過去
+path:小道 peak:頂上 pick:選ぶ pile:山積み pine:松 pink:ピンク pipe:パイプ plan:計画 plus:プラス poem:詩 pole:棒 pool:プール pour:注ぐ
+pray:いのる puff:ぷっとふく pump:ポンプ pure:純すいな quiz:クイズ rail:レール rank:順位 rare:めずらしい rate:割合 real:本物の rent:借りる
+rest:休む rice:ご飯 rich:お金持ち ripe:じゅくした rise:のぼる risk:危険 roar:ほえる rope:ロープ rude:失礼な rule:ルール rush:急ぐ
+safe:安全な sale:セール same:同じ save:救う seat:席 seek:さがす self:自分 send:送る shoe:くつ shop:店 shot:一げき show:見せる
+shut:閉める side:横 sign:合図 silk:絹 sing:歌う sink:しずむ size:大きさ skin:はだ slip:すべる snap:パチンと鳴る soap:せっけん
+sock:くつ下 soil:土 sort:種類 soul:魂 spot:点 step:一歩 stir:かきまぜる suit:スーツ sure:たしかな swan:白鳥 swim:泳ぐ tail:しっぽ
+tale:お話 tame:なれた tank:タンク task:仕事 team:チーム tear:なみだ tell:話す tent:テント term:期間 than:よりも that:あれ them:彼ら
+then:それから they:彼ら thin:うすい this:これ tide:しお tidy:きちんとした tile:タイル tiny:とても小さい toss:投げる tour:旅行
+town:町 trap:わな tray:おぼん trip:旅行 tune:曲 twin:ふたご type:種類 unit:単位 upon:の上に vase:花びん vast:広大な very:とても
+view:ながめ vote:投票 wake:目を覚ます wall:かべ want:ほしい warm:あたたかい wave:波 weed:雑草 well:井戸 west:西 what:何 when:いつ
+whip:むち wide:広い wild:野生の will:意志 wire:針金 wise:かしこい wish:願い with:といっしょに wolf:オオカミ wood:木材 wool:羊毛 yard:庭
+yarn:毛糸 zero:0 zone:地帯
 `);
 
 const ZH = pairs(`
@@ -98,6 +136,29 @@ const ZH = pairs(`
 画画:絵をかく 跑步:走る 上学:学校へ行く 回家:家に帰る 上车:車に乗る 下车:車を降りる 开门:ドアを開ける 关门:ドアを閉める
 今天:今日 明天:明日 昨天:昨日 早上:朝 晚上:夜 中午:昼 时间:時間 新年:新年 生日:誕生日 一天:1日 天天:毎日
 红色:赤 白色:白 黑色:黒 蓝色:青 绿色:緑 黄色:黄色 红花:赤い花 白天:昼間 一二三:1・2・3
+大学:大学 小学:小学校 中学:中学校 同学:クラスメート 学习:勉強する 上课:授業を受ける 下课:授業が終わる 作业:宿題 考试:テスト 问题:問題
+答案:答え 汉字:漢字 名字:名前 生活:生活 工作:仕事 休息:休む 运动:運動 比赛:試合 足球:サッカー 篮球:バスケットボール 打球:球技をする
+游戏:ゲーム 玩具:おもちゃ 音乐:音楽 电影:映画 照片:写真 图书:本 书店:本屋 超市:スーパー 饭店:レストラン 银行:銀行 机场:空港
+车站:駅 地铁:地下鉄 公交:バス 出租:レンタル 马路:道路 路口:交差点 东西:もの 南北:南と北 东方:東 西方:西 北方:北 南方:南
+前面:前 后面:後ろ 里面:中 外面:外 旁边:となり 中间:まん中 地方:場所 国家:国 世界:世界 城市:都市 农村:農村 山上:山の上
+水果:果物 蔬菜:野菜 米饭:ご飯 鸡肉:とり肉 牛肉:牛肉 猪肉:ぶた肉 鱼肉:魚の肉 早饭:朝ご飯 午饭:昼ご飯 晚饭:夕ご飯 点心:おやつ
+水杯:コップ 茶杯:湯のみ 牛排:ステーキ 汉堡:ハンバーガー 可乐:コーラ 白水:お湯 开水:お湯 热水:お湯 冷水:冷たい水
+米粉:ビーフン 豆腐:とうふ 豆浆:豆乳 酸奶:ヨーグルト 糖果:あめ 饼干:クッキー 花生:ピーナッツ 玉米:トウモロコシ 黄瓜:キュウリ
+大人:大人 男人:男の人 女人:女の人 男孩:男の子 女孩:女の子 孩子:子ども 儿子:息子 女儿:娘 先生:〜さん（男性） 小姐:〜さん（女性）
+同事:同僚 邻居:となりの人 客人:お客さん 主人:主人 病人:病人 工人:労働者 农民:農家の人 警察:警察 司机:運転手 歌手:歌手
+身体:体 头:頭 手脚:手足 心里:心の中 肚子:おなか 牙齿:歯 生病:病気になる 感冒:かぜ 发烧:熱が出る 吃药:薬を飲む
+衣服:服 裤子:ズボン 裙子:スカート 毛衣:セーター 外衣:上着 手套:手ぶくろ 袜子:くつ下 书桌:机 床上:ベッドの上 沙发:ソファ
+房间:部屋 厨房:台所 门口:入口 楼上:上の階 楼下:下の階 家里:家の中 花园:庭 院子:中庭 大门:正門 电灯:電灯 冰箱:冷蔵庫
+动物:動物 小狗:子犬 大狗:大きい犬 小鸡:ひよこ 鸡蛋:たまご 小马:子馬 马车:馬車 牛奶:牛乳 羊毛:羊毛 小羊:子ヒツジ 山羊:ヤギ
+天上:空 地上:地面 白天:昼間 黑天:夜 下午:午後 上午:午前 每天:毎日 今年:今年 明年:来年 去年:去年 星期:曜日 周末:週末
+一月:1月 二月:2月 三月:3月 四月:4月 五月:5月 六月:6月 七月:7月 八月:8月 九月:9月 十月:10月 月饼:月餅 春节:春節
+一个:1つ 三个:3つ 十个:10個 一半:半分 一点:少し 很多:たくさん 不少:少なくない 多少:いくつ 几个:いくつか 第一:第1
+大风:強い風 小雨:小雨 大雨:大雨 大雪:大雪 雪人:雪だるま 雨水:雨水 风雨:風雨 阳光:日光 晴天:晴れ 阴天:くもり 彩虹:にじ
+火车:汽車 汽水:サイダー 水车:水車 风筝:たこ 气球:風船 小船:小舟 大船:大きな船 船长:船長 飞行:飛ぶ 开车:車を運転する
+走路:歩く 跑车:スポーツカー 坐车:車に乗る 学车:運転を習う 买东西:買い物する 打电话:電話をかける 看电视:テレビを見る
+说话:話す 听说:聞くところでは 问好:あいさつする 对不起:ごめんなさい 没关系:大丈夫 不客气:どういたしまして 欢迎:ようこそ
+好人:いい人 好看:きれい 好听:聞いて心地よい 好玩:おもしろい 好事:いいこと 大事:大事なこと 小事:小さなこと 有名:有名
+快乐:楽しい 生气:おこる 害怕:こわがる 难过:悲しい 着急:あせる 放心:安心する 小心:気をつける 认真:まじめ 聪明:かしこい
 `);
 
 export interface Dict {

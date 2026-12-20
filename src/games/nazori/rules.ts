@@ -9,7 +9,7 @@ import { DICTS, LANG_NAMES, langOf, type Lang } from "./words";
  * 言葉なぞり：n×n のマス（SIZES から選ぶ）に文字が1つずつ（ひらがな・英語・中国語から選ぶ）。上下左右にとなり合うマスをなぞって言葉を作る（ななめはだめ）。
  * みんな同時。言葉の文字の数が点。なぞったマスは別の文字に変わる。同じ言葉は1回だけ。取れる言葉がなくなると新しい盤。TIME 秒で終わり
  */
-export const SIZES = [8, 10, 12] as const;
+export const SIZES = [6, 8, 10] as const;
 export type Size = (typeof SIZES)[number];
 export const DEFAULT_SIZE: Size = 8;
 const sizeOf = (x: unknown): Size => (SIZES.includes(x as Size) ? (x as Size) : DEFAULT_SIZE);
