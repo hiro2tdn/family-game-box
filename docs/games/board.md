@@ -7,15 +7,6 @@ The screen is the shared `GameFrame` (others' chips above the board, your area a
 
 Grid boards use the shared `GridBoard` (`src/platform/ui/GridBoard.tsx`; square cells fitting the remaining width and height).
 
-<a id="snake"></a>
-## Snake Territory (`snake`)
-
-- 9×11 board. Everyone's snake starts near a corner facing inward
-- Everyone simultaneously picks a direction (up, right, down, left; not backward) (`getActors`; players who are out don't pick). Once all have picked, all move one cell together. Cells passed become permanent walls
-- Leaving the board, entering anyone's trail, entering the same cell, or heads swapping is out
-- Ends when 1 or fewer remain, or after 99 steps. Ranked by steps moved without going out (the last survivor tops)
-- Auto-player (tests only): the direction leaving the most room to move. Avoids cells next to other snakes' heads
-
 <a id="mines"></a>
 ## Ghost Hunt (`mines`)
 
@@ -54,14 +45,6 @@ Grid boards use the shared `GridBoard` (`src/platform/ui/GridBoard.tsx`; square 
 - First to reach their goal edge wins. If not over after 40 turns each, fewest steps left wins
 - Auto-player (tests only): advances if it's closest. If someone is closer (or within 2 steps), places the wall that forces that player the longest detour
 
-<a id="quarto"></a>
-## Attribute Line-up (`quarto`)
-
-- 16 pieces, every combination of "color (red/blue)", "height (tall/short)", "shape (round/square)", "hole (yes/no)". 4×4 board
-- On your turn place the piece the previous player chose for you on an empty cell, then choose a piece from the rest for the next player (the first player only chooses). The 16 pieces to choose from stay in fixed places (used pieces leave an empty space)
-- A line of 4 (vertical, horizontal, diagonal) sharing any one attribute wins for whoever placed it (regardless of who placed the others). Full board is a draw
-- Auto-player (tests only): completes a line if it can. When choosing, gives a piece the next player can't complete with
-
 <a id="artillery"></a>
 ## Snowball Fight (`artillery`)
 
@@ -70,14 +53,6 @@ Grid boards use the shared `GridBoard` (`src/platform/ui/GridBoard.tsx`; square 
 - Landing near someone (within 5 horizontally and vertically) costs them one heart (yourself included). 3 hearts; at 0 you're out and your turns are skipped
 - The last one remaining wins. If it ends after 10 rounds, most hearts wins
 - Auto-player (tests only): simulates throws and picks one landing near the nearest other player; sometimes power is off by 1
-
-<a id="chain"></a>
-## Chain Reaction (`chain`)
-
-- 5×7 grid. On your turn place one orb on an empty cell or a cell of your color
-- When a cell's orbs reach its neighbor count (corner 2, edge 3, middle 4), it explodes, sending one orb to each neighbor and turning them your color. Full neighbors explode in turn (chain). Stops once every cell is your color
-- A player with no cells left after having placed at least once is out (turns skipped). The last one remaining wins. If it ends at 120 moves, most cells wins
-- Auto-player (tests only): the placement leaving it the most cells. Avoids cells next to another player's cell one orb from exploding
 
 <a id="thief"></a>
 ## Catch the Thief (`thief`)

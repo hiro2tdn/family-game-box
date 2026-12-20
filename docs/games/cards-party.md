@@ -63,16 +63,6 @@ Spec for 2–4 player card games, all in the "Cards" category. Rooms, connection
 - Screen: the hand you draw from is a fixed area of face-down small cards (2 rows of 7); your hand face up, sorted by number. The message tells the drawer which card they got and the drawn-from player which card they lost
 - Auto-player (tests only): a random card
 
-<a id="cakecut"></a>
-## Cake Split (`cakecut`)
-
-- Cards: 4 suits × 1–12 (shuffled by seed). The cutter rotates each round; everyone cuts twice
-- The cutter turns up (players + 2) cards and splits them into as many piles as there are players (empty piles allowed)
-- Starting from the player after the cutter, everyone takes one pile in turn. The cutter gets the last pile left
-- Score = sum of the numbers taken, plus +8 for each suit to the player with the most cards of it (no bonus on a tie)
-- Screen: when cutting, tap a card and then a pile to put it there, then "Cut like this". When choosing, tap a pile. Chips show each player's count per suit
-- Auto-player (tests only): cuts so the piles are as equal as possible by its own value; takes the pile worth most to it (bonus counted a little lighter)
-
 <a id="rowcards"></a>
 ## Row Cards (`rowcards`)
 
@@ -118,12 +108,3 @@ Spec for 2–4 player card games, all in the "Cards" category. Rooms, connection
 - First to 3 round wins (4 players: 2) wins the game
 - Auto-player (tests only): plays the lower card more often, never the 8 by choice, guesses among cards not yet seen
 
-<a id="buta"></a>
-## Pig's Tail (`buta`)
-
-- Turn-based, 2–4 players. 40 cards (4 suits × 1–10, seeded) lie face down in a ring; a face-up pile in the middle starts empty
-- On your turn flip any card of the ring onto the pile, or instead play one card from your hand (if you have any). If it has the same suit or the same number as the pile's top card, you take the whole pile (with the card you played) into your hand
-- The game ends when the ring is empty (or after 300 cards, so playing from hands can't go on forever). Fewest cards in hand wins
-- Hidden: the ring's cards and the other players' hands (their counts stay)
-- Screen: the ring of 40 small card backs around the pile (top card and count); your hand below in a fixed-height area that scrolls. Scores show each hand's size
-- Auto-player (tests only): plays a hand card that doesn't match the top card if it has one, otherwise flips a random ring card

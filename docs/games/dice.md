@@ -14,11 +14,3 @@ Die values are decided by the seed and the roll index (the same on every screen)
 - First to bring both pieces to the goal wins; the rest are ranked by progress
 - Auto-player (tests only): capture > reach the goal > bring a piece out > move the rear piece
 
-<a id="bou"></a>
-## Sand Stick (`bou`)
-
-- Turn-based, 2–4 players. A hill of 30 sand with a stick in it. On your turn take 1, 2 or 3 scoops; each scoop is a point for this hill
-- Each hill has a hidden fall point (seeded, 4–14). When the sand left drops below it, the stick falls: whoever made it fall loses the scoops they took on this hill; the others keep theirs and the next hill starts
-- The stick leans more as the sand nears the fall point (4 steps, shown as a picture and words; the fall point itself is hidden by `view`)
-- As many hills as players; the first to take turns changes every hill. Most points wins
-- Auto-player (tests only): takes 3 when the stick is straight, 2 when it leans a little, otherwise 1

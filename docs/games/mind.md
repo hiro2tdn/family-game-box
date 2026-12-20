@@ -16,16 +16,6 @@ Played only by the people in the room, 2–4 (no CPU). A game's "Auto-player (te
 - Screen: the previous round's thumbs for each seat (hand pictures; lowered hands dashed), the caller marked; below, the thumb count buttons, the call buttons (shown only to the caller; space always kept) and "Isse-no!"
 - Auto-player (tests only): random thumbs; as caller, calls its own thumbs plus about half of the others' hands
 
-<a id="rpscards"></a>
-## Rock-Paper-Scissors Cards (`rpscards`)
-
-- Everyone has 3 cards each of rock, scissors and paper. Everyone's remaining cards are always shown (a table: seat × hand)
-- 9 rounds; each round a prize appears (★1, 1, 1, 2, 2, 2, 3, 3, 3; order by seed). Everyone plays one card at once
-- If exactly 2 different hands were played, everyone who played the winning hand gets the prize. Otherwise (all the same, or all 3 hands) it's a tie and the prize is added to the next one; a tie in the last round goes to nobody
-- Used cards don't come back, so counting the others' remaining cards matters (the last rounds can be read exactly with 2 players)
-- Most ★ wins
-- Auto-player (tests only): from the others' remaining cards, the hand most likely to win (slightly prefers hands it has more of; some randomness)
-
 <a id="silent"></a>
 ## Silent Line-up (`silent`)
 
@@ -62,11 +52,3 @@ Played only by the people in the room, 2–4 (no CPU). A game's "Auto-player (te
 - Most banked gems after 5 expeditions wins. Screen: the path (last 16 cards), gems left on the path, each seat's note ("inside, carrying n" or "back"); when an expedition ends its path and reason are shown for 2.8 s
 - Auto-player (tests only): goes back more often the more traps are out and the more it carries
 
-<a id="guriko"></a>
-## Glico Stairs (`guriko`)
-
-- Category "Race" (レース). Pick-at-once (`roundsRules`), 2–4 players. Everyone picks rock, scissors or paper at once
-- If exactly two kinds were played, the winners climb: rock 3 steps (グ・リ・コ), scissors and paper 6 (チ・ヨ・コ・レ・イ・ト / パ・イ・ナ・ツ・プ・ル). Otherwise it's a draw and nobody moves
-- First to step 30 wins (steps past the top don't count, so two can arrive together); after 40 rounds the highest step wins
-- Screen: a staircase picture with each seat's piece; the buttons show the steps for each hand
-- Auto-player (tests only): almost random, slightly more scissors and paper

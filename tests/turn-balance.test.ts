@@ -4,7 +4,6 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
 import { rules as hex, N as HEX_N } from "../src/games/hex/rules";
-import { rules as ultimate, FIRST_BAN, movesOf as ultMoves } from "../src/games/ultimate/rules";
 import { rules as walls, WALLS, WALLS_DUO } from "../src/games/walls/rules";
 
 test("hex：入れかえルール。後の人は最初の石を、折り返した場所の自分の石にできる", () => {
@@ -22,12 +21,6 @@ test("hex：入れかえルール。後の人は最初の石を、折り返し�
   assert.equal(sw.state.turn, 0);
   assert.equal(hex.applyAction(sw.state, { type: "swap" }, 0).ok, false, "入れかえは1回だけ");
   assert.ok(hex.applyAction(sw.state, { type: "put", at: center }, 0).ok);
-});
-
-test("ultimate：最初の1手は真ん中の小さな盤に打てない", () => {
-  const s = ultimate.createInitialState({}, 1, 2, []);
-  assert.ok(ultMoves(s).every((m) => m.board !== FIRST_BAN));
-  assert.equal(ultimate.applyAction(s, { type: "put", board: FIRST_BAN, cell: 0 }, 0).ok, false);
 });
 
 test("後の番の人ほど壁が多い", () => {

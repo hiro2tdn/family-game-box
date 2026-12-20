@@ -67,16 +67,6 @@ Spec for 2-player games. Each game's category in game select is in [README.md](R
 - Chips and your area show remaining material. Reachable squares show a dot; capturable opponent pieces a round frame
 - CPU: 1 / 3 / 4 plies. Looks at material, center control and pawn advancement (when promoting it considers only queen and knight)
 
-<a id="ultimate"></a>
-## Ultimate Tic-Tac-Toe (`ultimate`)
-
-- A big 3×3 board with a small 3×3 tic-tac-toe in each cell. Seat 0 is ○, seat 1 is × (seat colors)
-- Three in a row in a small board takes that cell (a big ○ or × overlays it). A full small board without a line belongs to nobody
-- The position you play within a small board decides the small board the next player must play in (highlighted). If it's already decided, they may play anywhere undecided
-- The very first move of the game can't be in the center small board (to offset the first player's advantage)
-- Three in a row on the big board wins. If all are decided without a line, more cells wins (equal is a draw)
-- CPU: 1 / 2–3 / 4–5 plies (fewer when the next move may go anywhere). Looks at potential lines on big and small boards; avoids moves that let the opponent play anywhere
-
 <a id="whoisit"></a>
 ## Who Is It? (`whoisit`)
 
