@@ -1,26 +1,6 @@
 import { assert, test } from "vitest";
-import { legalMoves, rules as bg, type BgState } from "../src/games/backgammon/rules";
 import { canPlace, cellsAt, rules as blocks, type BlocksState } from "../src/games/blocks/rules";
 import { rules as goodbad, type GoodBadState } from "../src/games/goodbad/rules";
-
-test("バックギャモン：目は1つしか使えないなら大きい目。2つ使えるなら2つ使う並びだけ", () => {
-  const s0 = bg.createInitialState({}, 3, 2, ["あ", "い"]) as BgState;
-  // 席0のコマは 6 の点に1つだけ。相手が 0〜4 の点をふさいでいる（1の目は使えない）
-  const points = Array(24).fill(0);
-  points[6] = 1;
-  points[5] = -2;
-  points[4] = -2;
-  points[3] = -2;
-  points[2] = -2;
-  points[1] = -2;
-  points[0] = -2;
-  const s: BgState = { ...s0, points, bar: [0, 0], off: [14, 0], turn: 0, dice: [1, 6], rolled: [1, 6] };
-  // 6 の目で 6→0 はふさがれていて、1 の目で 6→5 もふさがれている：どちらも動けない
-  assert.deepEqual(legalMoves(s), []);
-  const t: BgState = { ...s, points: points.map((v, i) => (i === 5 ? 0 : v)) };
-  // 6 を先に使う手はない（6→0 はふさがれ、まだ全部陣地に入っていない）。1 で 6→5 へ進めば、6 でゴールへ出せる
-  assert.deepEqual(legalMoves(t), [{ type: "move", from: 6, die: 1 }]);
-});
 
 test("ブロック陣取り：最初は角、そのあとは自分のブロックと角だけでくっつく", () => {
   const s = blocks.createInitialState({}, 1, 2, ["あ", "い"]) as BlocksState;

@@ -22,18 +22,12 @@ Each game's rules, pieces and screen are specified in its own spec. Most 2–4 p
 | Exactly 10 Seconds | `stopwatch` | [games/action.md#stopwatch](action.md#stopwatch) |
 | Whack-a-Mole | `mole` | [games/action.md#mole](action.md#mole) |
 | Number Auction | `auction` | [games/mind.md#auction](mind.md#auction) |
-| Thumbs Up Call | `yubisuma` | [games/mind.md#yubisuma](mind.md#yubisuma) |
-| Look That Way (あっち向いてホイ) | `hoi` | [games/mind.md#hoi](mind.md#hoi) |
-| Kalah (カラハ) | `mancala` | [games/duo.md#mancala](duo.md#mancala) |
-| Hearts (ハーツ) | `tricks` | [games/cards-party.md#tricks](cards-party.md#tricks) |
 | Sevens (七並べ) | `sevens` | [games/cards-party.md#sevens](cards-party.md#sevens) |
 | Daifugo (大富豪) | `climb` | [games/cards-party.md#climb](cards-party.md#climb) |
 | Doubt (ダウト) | `cheat` | [games/cards-party.md#cheat](cards-party.md#cheat) |
 | Ghost Hunt | `mines` | [games/board.md#mines](board.md#mines) |
 | Hop Moving | `halma` | [games/board.md#halma](board.md#halma) |
 | Ship Hunt | `battleship` | [games/board.md#battleship](board.md#battleship) |
-| Wall Race | `walls` | [games/board.md#walls](board.md#walls) |
-| Ludo (ルドー) | `ludo` | [games/dice.md#ludo](dice.md#ludo) |
 | Chain Drop | `rensa` | [games/action.md#rensa](action.md#rensa) |
 | Red Light, Green Light | `daruma` | [games/action.md#daruma](action.md#daruma) |
 | Musical Chairs | `isutori` | [games/action.md#isutori](action.md#isutori) |
@@ -43,14 +37,11 @@ Each game's rules, pieces and screen are specified in its own spec. Most 2–4 p
 | Cave Explore | `cave` | [games/mind.md#cave](mind.md#cave) |
 | Conveyor Sushi | `sushi` | [games/cards-party.md#sushi](cards-party.md#sushi) |
 | Snowball Fight | `artillery` | [games/board.md#artillery](board.md#artillery) |
-| Dominoes (ドミノ) | `dominoes` | [games/board.md#dominoes](board.md#dominoes) |
 | Hit and Blow (ヒット＆ブロー) | `hitblow` | [games/brain.md#hitblow](brain.md#hitblow) |
 | Word Trace | `nazori` | [games/words.md#nazori](words.md#nazori) |
-| Fukuwarai Face | `fukuwarai` | [games/words.md#fukuwarai](words.md#fukuwarai) |
 | Stacking Tower | `tower` | [games/action.md#tower](action.md#tower) |
 | Goldfish Scooping | `kingyo` | [games/action.md#kingyo](action.md#kingyo) |
 | Quick Shed | `quickshed` | [games/cards-party.md#quickshed](cards-party.md#quickshed) |
-| Old Maid (ババ抜き) | `babanuki` | [games/cards-party.md#babanuki](cards-party.md#babanuki) |
 | Silent Line-up | `silent` | [games/mind.md#silent](mind.md#silent) |
 | Flag Up, Flag Down (旗揚げゲーム) | `hata` | [games/action.md#hata](action.md#hata) |
 | Gomoku (五目並べ) | `gomoku` | [games/duo.md#gomoku](duo.md#gomoku) |
@@ -62,7 +53,6 @@ Each game's rules, pieces and screen are specified in its own spec. Most 2–4 p
 | Juice Pour | `juice` | [games/action.md#juice](action.md#juice) |
 | Good Kid, Bad Kid | `goodbad` | [games/duo.md#goodbad](duo.md#goodbad) |
 | Block Territory | `blocks` | [games/board.md#blocks](board.md#blocks) |
-| Backgammon (バックギャモン) | `backgammon` | [games/duo.md#backgammon](duo.md#backgammon) |
 | Secret Card | `onecard` | [games/cards-party.md#onecard](cards-party.md#onecard) |
 
 ## Code conventions by category
@@ -72,23 +62,22 @@ Game code lives in `src/games/<id>/`. Shared tools for 2–4 player games: [../s
 - `src/games/inuneko/`: Dog & Cat Shogi (rules `engine.ts`, pieces `pieces.json`, screen `Board.tsx`)
 - `src/games/reversi/`: Reversi (alone, you play against the CPU, with 3 strengths; CPU in `cpu.ts`, same for `inuneko`)
 - Categories (`category`, one level, by what you do; tab order in game select). The spec files below are only a way to group the docs and don't follow these categories:
-  - Board & Pieces (盤・コマ, `board`; the leftmost tab): `reversi`, `inuneko`, `chess`, `checkers`, `hasami`, `gunjin`, `goodbad`, `mancala`, `halma`, `walls`
+  - Board & Pieces (盤・コマ, `board`; the leftmost tab): `reversi`, `inuneko`, `chess`, `checkers`, `hasami`, `gunjin`, `goodbad`, `halma`
   - Lines & Territory (並べる・陣取り, `line`): `gomoku`, `connect`, `kabuse`, `hex`, `mill`, `boxes`, `blocks`
-  - Cards (カード, `cards`): `babanuki`, `cheat`, `climb`, `sevens`, `tricks`, `dominoes`, `onecard`, `quickshed`, `rowcards`, `sushi`
-  - Dice & Mind Games (サイコロ・かけひき, `mind`): `yacht`, `ludo`, `backgammon`, `auction`, `cave`, `silent`, `yubisuma`
-  - Deduction & Words (推理・言葉, `deduce`): `hitblow`, `battleship`, `mines`, `thief`, `whoisit`, `pairs`, `drawquiz`, `fakeartist`, `nazori`, `wordwolf`, `fukuwarai`
-  - Quick Tap & Action (早押し・アクション, `speed`): `karuta`, `kingyo`, `mole`, `hata`, `hoi`, `tataite`, `isutori`, `takenoko`, `daruma`, `curling`, `juice`, `tower`, `artillery`, `stopwatch`, `rensa`
+  - Cards (カード, `cards`): `cheat`, `climb`, `sevens`, `onecard`, `quickshed`, `rowcards`, `sushi`
+  - Dice & Mind Games (サイコロ・かけひき, `mind`): `yacht`, `auction`, `cave`, `silent`
+  - Deduction & Words (推理・言葉, `deduce`): `hitblow`, `battleship`, `mines`, `thief`, `whoisit`, `pairs`, `drawquiz`, `fakeartist`, `nazori`, `wordwolf`
+  - Quick Tap & Action (早押し・アクション, `speed`): `karuta`, `kingyo`, `mole`, `hata`, `tataite`, `isutori`, `takenoko`, `daruma`, `curling`, `juice`, `tower`, `artillery`, `stopwatch`, `rensa`
 - `src/games/boxes/`: Dots and Boxes (2–4 take turns drawing lines to claim boxes. Played by the 2–4 people in the room; `cpu.ts` is the automatic player for the tests)
 - 2–4 player turn-based games (all `minPlayers: 2`, `maxPlayers: 4`, `usesNames`, `PlayerPanel`; no CPU (`cpu.ts` is for the tests); portrait board):
   - `pairs`: flip 2 cards to match pictures (pictures in `art/`)
   - `connect`: drop pieces to line up 4
   - `yacht`: make combinations with 5 dice for points
-- 2-player games ([duo.md](duo.md); each sets its own category after `...duoRules()`. `seats: 2`, `usesNames`, CPU with 3 strengths (weak / normal / strong). Shared settings `duoRules()` and CPU search `searchBest`/`levelSearch` in `src/platform/kit/duo.ts`. If the board has an orientation, seat 1 sees it rotated 180°): `kabuse`, `hasami`, `checkers`, `mill`, `hex`, `chess`, `mancala`, `gomoku`, `gunjin`, `whoisit`, `goodbad`, `backgammon`
+- 2-player games ([duo.md](duo.md); each sets its own category after `...duoRules()`. `seats: 2`, `usesNames`, CPU with 3 strengths (weak / normal / strong). Shared settings `duoRules()` and CPU search `searchBest`/`levelSearch` in `src/platform/kit/duo.ts`. If the board has an orientation, seat 1 sees it rotated 180°): `kabuse`, `hasami`, `checkers`, `mill`, `hex`, `chess`, `gomoku`, `gunjin`, `whoisit`, `goodbad`
 - 2–4 player games by spec file (`docs/games/<file>.md`. Played only by the people in the room (no CPU; `cpuAction` is the automatic player for the tests). Games that don't work with 2 are for 3–4: `partyRules(3)`, `partyBase(…, 3)`; pick-at-once games `minSeats: 3`):
   - Speed and action ([action.md](action.md)): `takenoko`, `stopwatch`, `mole`, `rensa`, `isutori`, `tataite`, `karuta`, `tower`, `kingyo`, `curling`, `daruma`, `hata`, and the phone-only ones `juice` (tilt sensor via `useTilt` in `src/platform/sensor.ts`, `prepare: askSensor` in `index.ts`)
   - Brain and memory ([brain.md](brain.md)): `hitblow`
-  - Mind games ([mind.md](mind.md)): `yubisuma`, `hoi`, `silent` (cooperative), `auction` (3–4), `cave` (3–4)
-  - Board games ([board.md](board.md)): `mines`, `halma`, `battleship`, `walls`, `artillery`, `dominoes`, `thief` (3–4; one hidden thief against the police), `blocks`
-  - Dice and luck ([dice.md](dice.md)): `ludo`
-  - Words and drawing ([words.md](words.md); words in `src/platform/kit/words.ts`): `nazori` (hiragana, English or Chinese), `fukuwarai`, `fakeartist` (a drawing game with one hidden spy; 3–4), `wordwolf` (a word game with one hidden spy; 3–4), `drawquiz` (3–4)
-  - Cards ([cards-party.md](cards-party.md)): `tricks`, `sevens`, `climb`, `cheat`, `babanuki`, `rowcards`, `sushi`, `quickshed`, `onecard`
+  - Mind games ([mind.md](mind.md)): `silent` (cooperative), `auction` (3–4), `cave` (3–4)
+  - Board games ([board.md](board.md)): `mines`, `halma`, `battleship`, `artillery`, `thief` (3–4; one hidden thief against the police), `blocks`
+  - Words and drawing ([words.md](words.md); words in `src/platform/kit/words.ts`): `nazori` (hiragana, English or Chinese), `fakeartist` (a drawing game with one hidden spy; 3–4), `wordwolf` (a word game with one hidden spy; 3–4), `drawquiz` (3–4)
+  - Cards ([cards-party.md](cards-party.md)): `sevens`, `climb`, `cheat`, `rowcards`, `sushi`, `quickshed`, `onecard`

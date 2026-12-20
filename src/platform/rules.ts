@@ -6,8 +6,6 @@
 import type { AnyGameModule, GameRules } from "./types";
 import { rules as artillery } from "../games/artillery/rules";
 import { rules as auction } from "../games/auction/rules";
-import { rules as babanuki } from "../games/babanuki/rules";
-import { rules as backgammon } from "../games/backgammon/rules";
 import { rules as battleship } from "../games/battleship/rules";
 import { rules as blocks } from "../games/blocks/rules";
 import { rules as boxes } from "../games/boxes/rules";
@@ -19,10 +17,8 @@ import { rules as climb } from "../games/climb/rules";
 import { rules as connect } from "../games/connect/rules";
 import { rules as curling } from "../games/curling/rules";
 import { rules as daruma } from "../games/daruma/rules";
-import { rules as dominoes } from "../games/dominoes/rules";
 import { rules as drawquiz } from "../games/drawquiz/rules";
 import { rules as fakeartist } from "../games/fakeartist/rules";
-import { rules as fukuwarai } from "../games/fukuwarai/rules";
 import { rules as gomoku } from "../games/gomoku/rules";
 import { rules as goodbad } from "../games/goodbad/rules";
 import { rules as gunjin } from "../games/gunjin/rules";
@@ -30,16 +26,13 @@ import { rules as halma } from "../games/halma/rules";
 import { rules as hasami } from "../games/hasami/rules";
 import { rules as hex } from "../games/hex/rules";
 import { rules as hitblow } from "../games/hitblow/rules";
-import { rules as hoi } from "../games/hoi/rules";
 import { rules as inuneko } from "../games/inuneko/rules";
 import { rules as isutori } from "../games/isutori/rules";
 import { rules as juice } from "../games/juice/rules";
 import { rules as kabuse } from "../games/kabuse/rules";
 import { rules as karuta } from "../games/karuta/rules";
 import { rules as kingyo } from "../games/kingyo/rules";
-import { rules as ludo } from "../games/ludo/rules";
 import { rules as nazori } from "../games/nazori/rules";
-import { rules as mancala } from "../games/mancala/rules";
 import { rules as mill } from "../games/mill/rules";
 import { rules as mines } from "../games/mines/rules";
 import { rules as mole } from "../games/mole/rules";
@@ -58,12 +51,9 @@ import { rules as takenoko } from "../games/takenoko/rules";
 import { rules as tataite } from "../games/tataite/rules";
 import { rules as thief } from "../games/thief/rules";
 import { rules as tower } from "../games/tower/rules";
-import { rules as tricks } from "../games/tricks/rules";
-import { rules as walls } from "../games/walls/rules";
 import { rules as whoisit } from "../games/whoisit/rules";
 import { rules as wordwolf } from "../games/wordwolf/rules";
 import { rules as yacht } from "../games/yacht/rules";
-import { rules as yubisuma } from "../games/yubisuma/rules";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type AnyGameRules = GameRules<any, any, any>;
@@ -73,14 +63,14 @@ export const DEFAULT_GAME_ID = "reversi";
 
 /** 全部のゲームのルール（並びは関係ない） */
 export const RULES: AnyGameRules[] = [
-  artillery, auction, babanuki, backgammon, battleship, blocks, boxes,
+  artillery, auction, battleship, blocks, boxes,
   cave, cheat, checkers, chess, climb, connect, curling, daruma,
-  dominoes, drawquiz, fakeartist, fukuwarai, gomoku, goodbad, gunjin, halma, hasami,
-  hex, hitblow, hoi, inuneko, isutori, juice, kabuse, karuta, kingyo, ludo, mancala, mill, mines,
+  drawquiz, fakeartist, gomoku, goodbad, gunjin, halma, hasami,
+  hex, hitblow, inuneko, isutori, juice, kabuse, karuta, kingyo, mill, mines,
   mole, onecard, pairs, hata, quickshed, rensa, reversi, rowcards,
   sevens, silent, stopwatch,
-  sushi, takenoko, tataite, thief, tower, tricks, walls, whoisit,
-  nazori, wordwolf, yacht, yubisuma,
+  sushi, takenoko, tataite, thief, tower, whoisit,
+  nazori, wordwolf, yacht,
 ];
 
 /**

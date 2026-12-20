@@ -16,7 +16,7 @@ test("種類の中はゲーム一覧の順で、遊ばれた回数は出ず、�
   await expect(gameTiles(page).nth(1)).toContainText("いぬねこ将棋");
   await categoryTab(page, "カード").click();
   await expect(categoryTab(page, "カード")).toHaveAttribute("aria-pressed", "true");
-  await expect(gameTiles(page).nth(0)).toContainText("ババ抜き");
+  await expect(gameTiles(page).nth(0)).toContainText("ダウト");
   await categoryTab(page, "盤・コマ").click();
   await expect(page.locator(".game-tile-plays")).toHaveCount(0);
   await gameTiles(page).filter({ hasText: "リバーシ" }).click();

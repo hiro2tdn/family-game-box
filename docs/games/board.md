@@ -37,14 +37,6 @@ Grid boards use the shared `GridBoard` (`src/platform/ui/GridBoard.tsx`; square 
 - Auto-player (tests only): places ships randomly. Shoots next to a hit but unsunk ship (along the line when 2 are hit). Otherwise checkerboard cells of the sea of the player with the most remaining
 - Hidden from the phones while the game runs (`view`): the unshot cells of others' seas (sent as -1, like water). Cells left and sunk ships are counted from the shot cells only, so they read the same from a view
 
-<a id="walls"></a>
-## Wall Race (`walls`)
-
-- 7×7 board. Everyone starts at the middle of an edge; the opposite edge is the goal
-- The current player moves one step (vertical/horizontal; may jump an adjacent piece) or places a wall on an empty cell (up to 4 each; with 2 players 8 for the first player and 9 for the second, to offset moving first). Walls that cut off anyone's path to their goal aren't allowed. "Wait" only when you can neither move nor place a wall
-- First to reach their goal edge wins. If not over after 40 turns each, fewest steps left wins
-- Auto-player (tests only): advances if it's closest. If someone is closer (or within 2 steps), places the wall that forces that player the longest detour
-
 <a id="artillery"></a>
 ## Snowball Fight (`artillery`)
 
@@ -65,15 +57,6 @@ Grid boards use the shared `GridBoard` (`src/platform/ui/GridBoard.tsx`; square 
 - A police officer entering the thief's cell catches it: the police win. The thief wins after 14 moves (2 police) or 10 moves (3 police)
 - Auto-player (tests only): thief moves away from the nearest police (prefers cells with more ways out); police move toward the cells where the thief could be, keeping a little apart
 - Hidden from the police phones while the game runs (`view`): the thief's place and the thief's last move (the last place seen is in `seen`)
-
-<a id="dominoes"></a>
-## Dominoes (`dominoes`)
-
-- The double-six set (28 tiles). 7 tiles each with 2 players, 6 with 3, 5 with 4; the rest is the stock (seeded)
-- The first player places any tile. Then play a tile matching the left or right end of the line onto that end (the tile is turned to match). Without a playable tile draw from the stock until you can; with no stock, pass
-- First to empty their hand wins; if everyone passes in a row the game is blocked. Either way the ranking is by the pip total left in hand (fewest wins)
-- Screen: the line wraps in a fixed area of small tiles (the two end tiles highlighted, with the end numbers above); your tiles below. Pick a tile, then "← left" or "right →"
-- Auto-player (tests only): plays the heaviest playable tile
 
 <a id="blocks"></a>
 ## Block Territory (`blocks`)
