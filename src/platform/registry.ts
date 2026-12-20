@@ -8,9 +8,6 @@ import { takenoko } from "../games/takenoko";
 import { stopwatch } from "../games/stopwatch";
 import { mole } from "../games/mole";
 import { auction } from "../games/auction";
-import { calc } from "../games/calc";
-import { stroop } from "../games/stroop";
-import { simon } from "../games/simon";
 import { yubisuma } from "../games/yubisuma";
 import { hoi } from "../games/hoi";
 import { whoisit } from "../games/whoisit";
@@ -22,7 +19,6 @@ import { climb } from "../games/climb";
 import { cheat } from "../games/cheat";
 import { snake } from "../games/snake";
 import { mines } from "../games/mines";
-import { gems } from "../games/gems";
 import { halma } from "../games/halma";
 import { battleship } from "../games/battleship";
 import { walls } from "../games/walls";
@@ -38,27 +34,22 @@ import { cave } from "../games/cave";
 import { sushi } from "../games/sushi";
 import { quarto } from "../games/quarto";
 import { artillery } from "../games/artillery";
-import { vector } from "../games/vector";
 import { dominoes } from "../games/dominoes";
 import { hitblow } from "../games/hitblow";
-import { anagram } from "../games/anagram";
 import { nazori } from "../games/nazori";
 import { fukuwarai } from "../games/fukuwarai";
 import { tower } from "../games/tower";
 import { hata } from "../games/hata";
 import { tsunahiki } from "../games/tsunahiki";
 import { kingyo } from "../games/kingyo";
-import { balance } from "../games/balance";
 import { babanuki } from "../games/babanuki";
 import { silent } from "../games/silent";
 import { quickshed } from "../games/quickshed";
 import { buta } from "../games/buta";
 import { chain } from "../games/chain";
 import { gomoku } from "../games/gomoku";
-import { pageone } from "../games/pageone";
 import { curling } from "../games/curling";
 import { drawquiz } from "../games/drawquiz";
-import { rummy } from "../games/rummy";
 import { kabuse } from "../games/kabuse";
 import { hasami } from "../games/hasami";
 import { checkers } from "../games/checkers";
@@ -72,7 +63,6 @@ import { guriko } from "../games/guriko";
 import { bou } from "../games/bou";
 import { cakecut } from "../games/cakecut";
 import { thief } from "../games/thief";
-import { shiritori } from "../games/shiritori";
 import { juice } from "../games/juice";
 import { goodbad } from "../games/goodbad";
 import { blocks } from "../games/blocks";
@@ -89,23 +79,23 @@ const ALL: AnyGameModule[] = [
   // 並べる・つなぐ
   gomoku, connect, kabuse, ultimate, quarto, hex, mill,
   // 陣取り
-  boxes, blocks, chain, snake, gems,
+  boxes, blocks, chain, snake,
   // レース
-  ludo, backgammon, halma, walls, vector, guriko,
+  ludo, backgammon, halma, walls, guriko,
   // カード
-  babanuki, buta, cheat, climb, pageone, rummy, sevens, tricks, dominoes, onecard, quickshed, rowcards, sushi,
+  babanuki, buta, cheat, climb, sevens, tricks, dominoes, onecard, quickshed, rowcards, sushi,
   // サイコロ・運
   yacht, bou,
   // かけひき
   auction, cave, rpscards, silent, cakecut, yubisuma,
   // 推理・記憶
-  hitblow, battleship, mines, thief, whoisit, pairs, simon,
+  hitblow, battleship, mines, thief, whoisit, pairs,
   // 言葉・お絵かき
-  anagram, drawquiz, fakeartist, shiritori, nazori, wordwolf, fukuwarai,
+  drawquiz, fakeartist, nazori, wordwolf, fukuwarai,
   // 早押し
-  karuta, kingyo, mole, hata, hoi, tataite, isutori, takenoko, daruma, calc, stroop,
+  karuta, kingyo, mole, hata, hoi, tataite, isutori, takenoko, daruma,
   // アクション
-  curling, juice, tower, artillery, stopwatch, tsunahiki, rensa, balance,
+  curling, juice, tower, artillery, stopwatch, tsunahiki, rensa,
 ];
 
 export const GAMES: AnyGameModule[] = import.meta.env.MODE === "e2e" ? ALL.map((g) => forE2e(g)) : ALL;
