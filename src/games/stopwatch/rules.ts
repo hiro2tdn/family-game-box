@@ -8,7 +8,7 @@ export const rules = challengeRules({
   id: "stopwatch",
   name: "ぴったり10秒",
   description: "見えなくなる時計を、10秒ちょうどで止める。ずれが一番小さい人の勝ち",
-  category: "action",
+  category: "speed",
   howToPlay: [`スタートすると時計が動きます。${VISIBLE}秒たつと見えなくなるので、心の中で数えて、${TARGET}秒ちょうどだと思ったら「止める」を押してね。`, "ずれ（はやすぎ・おそすぎ）が点になります。"],
   rounds: 3,
   min: 0,

@@ -89,7 +89,7 @@ export const wordOf = (s: WolfState, seat: number) => (seat === s.wolf ? s.wolfW
 export const rules = defineRules<WolfState, WolfAction, Record<string, never>>({
   id: "wordwolf",
   name: "ことばスパイ",
-  category: "words",
+  category: "deduce",
   description: "みんなにお題が出るけど、1人だけ少し違うお題の「スパイ」がいる。話し合ってスパイを見つけよう",
   howToPlay: [
     "みんなにお題が出ます（例：ラーメン）。でも1人だけ「スパイ」には少し違うお題（例：うどん）が出ます。自分がスパイかどうかは、だれにも分かりません。",

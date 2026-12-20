@@ -81,7 +81,7 @@ export const rules = defineRules<JuiceState, JuiceAction, Record<string, never>>
   id: "juice",
   name: "ジュースつぎ",
   description: "ひとり1つのコップに、あふれる寸前まで注ぐ。表面張力でぷくっと耐える。あふれさせずに一番多く入れた人の勝ち",
-  category: "action",
+  category: "speed",
   howToPlay: [
     "みんな同時に、自分のコップにジュースを注ぎます。スマホを水平に持って、ピッチャーのない側の端を下げるとジュースが出ます（ピッチャーが左なら右の端、右なら左の端。深く傾けるほど勢いよく）。",
     `注いだら「おしまい」。押しても、出ているジュースは少しのあいだ流れて入ります。${TIME}秒たつと「おしまい」を押したことになります。`,

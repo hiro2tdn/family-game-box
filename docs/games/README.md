@@ -72,17 +72,12 @@ Game code lives in `src/games/<id>/`. Shared tools for 2–4 player games: [../s
 - `src/games/inuneko/`: Dog & Cat Shogi (rules `engine.ts`, pieces `pieces.json`, screen `Board.tsx`)
 - `src/games/reversi/`: Reversi (alone, you play against the CPU, with 3 strengths; CPU in `cpu.ts`, same for `inuneko`)
 - Categories (`category`, one level, by what you do; tab order in game select). The spec files below are only a way to group the docs and don't follow these categories:
-  - Board & Pieces (盤・コマ, `board`; the leftmost tab): `reversi`, `inuneko`, `chess`, `checkers`, `hasami`, `gunjin`, `goodbad`, `mancala`
-  - Lines & Links (並べる・つなぐ, `line`): `gomoku`, `connect`, `kabuse`, `hex`, `mill`
-  - Territory (陣取り, `territory`): `boxes`, `blocks`
-  - Race (レース, `race`): `ludo`, `backgammon`, `halma`, `walls`
+  - Board & Pieces (盤・コマ, `board`; the leftmost tab): `reversi`, `inuneko`, `chess`, `checkers`, `hasami`, `gunjin`, `goodbad`, `mancala`, `halma`, `walls`
+  - Lines & Territory (並べる・陣取り, `line`): `gomoku`, `connect`, `kabuse`, `hex`, `mill`, `boxes`, `blocks`
   - Cards (カード, `cards`): `babanuki`, `cheat`, `climb`, `sevens`, `tricks`, `dominoes`, `onecard`, `quickshed`, `rowcards`, `sushi`
-  - Dice & Luck (サイコロ・運, `dice`): `yacht`
-  - Mind Games (かけひき, `mind`): `auction`, `cave`, `silent`, `yubisuma`
-  - Deduction & Memory (推理・記憶, `deduce`): `hitblow`, `battleship`, `mines`, `thief`, `whoisit`, `pairs`
-  - Words & Drawing (言葉・お絵かき, `words`): `drawquiz`, `fakeartist`, `nazori`, `wordwolf`, `fukuwarai`
-  - Quick Tap (早押し, `speed`): `karuta`, `kingyo`, `mole`, `hata`, `hoi`, `tataite`, `isutori`, `takenoko`, `daruma`
-  - Action (アクション, `action`): `curling`, `juice`, `tower`, `artillery`, `stopwatch`, `rensa`
+  - Dice & Mind Games (サイコロ・かけひき, `mind`): `yacht`, `ludo`, `backgammon`, `auction`, `cave`, `silent`, `yubisuma`
+  - Deduction & Words (推理・言葉, `deduce`): `hitblow`, `battleship`, `mines`, `thief`, `whoisit`, `pairs`, `drawquiz`, `fakeartist`, `nazori`, `wordwolf`, `fukuwarai`
+  - Quick Tap & Action (早押し・アクション, `speed`): `karuta`, `kingyo`, `mole`, `hata`, `hoi`, `tataite`, `isutori`, `takenoko`, `daruma`, `curling`, `juice`, `tower`, `artillery`, `stopwatch`, `rensa`
 - `src/games/boxes/`: Dots and Boxes (2–4 take turns drawing lines to claim boxes. Played by the 2–4 people in the room; `cpu.ts` is the automatic player for the tests)
 - 2–4 player turn-based games (all `minPlayers: 2`, `maxPlayers: 4`, `usesNames`, `PlayerPanel`; no CPU (`cpu.ts` is for the tests); portrait board):
   - `pairs`: flip 2 cards to match pictures (pictures in `art/`)

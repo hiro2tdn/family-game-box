@@ -90,7 +90,7 @@ function cleanPoints(p: unknown): number[] | null {
 export const rules = defineRules<FakeState, FakeAction, Record<string, never>>({
   id: "fakeartist",
   name: "お絵かきスパイ",
-  category: "words",
+  category: "deduce",
   description: "みんなで1枚の絵を1筆ずつかく。でも1人だけ、お題を知らない「スパイ」がいる。スパイを見つけよう",
   howToPlay: [
     "最初に、みんなにお題が出ます（例：場所「遊園地」）。でも1人だけ「スパイ」には、テーマ（場所）しか出ません。",

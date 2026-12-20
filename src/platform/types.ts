@@ -155,16 +155,11 @@ export interface GameModule<S = unknown, A = unknown, O = unknown> {
  */
 export const CATEGORIES = [
   { id: "board", name: "盤・コマ" },
-  { id: "line", name: "並べる・つなぐ" },
-  { id: "territory", name: "陣取り" },
-  { id: "race", name: "レース" },
+  { id: "line", name: "並べる・陣取り" },
   { id: "cards", name: "カード" },
-  { id: "dice", name: "サイコロ・運" },
-  { id: "mind", name: "かけひき" },
-  { id: "deduce", name: "推理・記憶" },
-  { id: "words", name: "言葉・お絵かき" },
-  { id: "speed", name: "早押し" },
-  { id: "action", name: "アクション" },
+  { id: "mind", name: "サイコロ・かけひき" },
+  { id: "deduce", name: "推理・言葉" },
+  { id: "speed", name: "早押し・アクション" },
 ] as const satisfies readonly { id: string; name: string }[];
 export type GameCategory = (typeof CATEGORIES)[number]["id"];
 

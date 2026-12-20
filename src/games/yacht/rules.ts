@@ -7,7 +7,7 @@ import { hideSeed } from "../../platform/kit/hide";
 export const rules = defineRules<YachtState, YachtAction, Record<string, never>>({
   id: "yacht",
   name: "ヨット",
-  category: "dice",
+  category: "mind",
   description: "5つのサイコロを1回の番に3回まで振って役を作り、表に点をつけていく。合計点が一番高い人の勝ち",
   minPlayers: 2,
   maxPlayers: 4,

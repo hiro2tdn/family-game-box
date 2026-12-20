@@ -146,7 +146,7 @@ export const rules = defineRules<CurlingState, CurlingAction, Record<string, nev
   id: "curling",
   name: "カーリング",
   description: "順番に石を滑らせて、奥の丸の真ん中に近づける。ほかの人の石をはじき出すのも作戦",
-  category: "action",
+  category: "speed",
   howToPlay: [
     "自分の番に、左右に動くやじるしをタップで止めて向きを決め、次に動くゲージを止めて強さを決めると、石が滑ります。",
     "奥の丸（ハウス）の真ん中に近いほどよい石です。ほかの人の石にぶつけて、はじき出すこともできます。手前の線まで届かない石と、外に出た石はなくなります。",

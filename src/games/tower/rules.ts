@@ -78,7 +78,7 @@ export function marginOf(blocks: readonly Block[]): number {
 export const rules = defineRules<TowerState, TowerAction, Record<string, never>>({
   id: "tower",
   name: "積み上げタワー",
-  category: "action",
+  category: "speed",
   description: "1つのタワーに順番につみきを積む。ずらして積むと、次の人が苦しくなる。崩した人の負け",
   howToPlay: [
     "1つのタワーに、順番につみきを積みます。つみきは左右に動いているので、ちょうどいいところでタップして落とします。",

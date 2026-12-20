@@ -223,7 +223,7 @@ export const rules = defineRules<RensaState, RensaAction, Record<string, never>>
   id: "rensa",
   name: "連鎖ドロップ",
   description: "同じ色を3つつなげて消すと、ほかの人の盤にじゃまドロップが落ちる。最後まで残った人の勝ち",
-  category: "action",
+  category: "speed",
   howToPlay: [
     "ドロップが1つずつ上から落ちてきます。◀ ▶ で動かし、「▼」で一気に落とします。みんなそれぞれの盤で同時に遊びます。",
     "同じ色が縦横に3つ以上つながると消えます。消えたあと上のドロップが落ちて、またそろうと「連鎖」。連鎖ほどたくさん、ほかの人の盤に灰色の「じゃまドロップ」が落ちます。",
