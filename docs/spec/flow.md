@@ -4,7 +4,7 @@ Spec index: [../spec.md](../spec.md). Section numbers match the index.
 
 ## 2.4 Game flow
 
-Play is online only (no mode for taking turns on one device). Even playing alone you enter your room and play a 2-player game against the CPU (only 2-player games have CPU; other games need 2 or more people in the room).
+Play is online only (no mode for taking turns on one device). Even playing alone you enter your room and play a 2-player game against the CPU (only 2-player games have real CPU; other games need 2 or more people in the room — for debugging, alone you can also start any other game, with its test CPUs filling the seats).
 
 1. One person makes a room on the top screen ("部屋を作る") and sends its invite link from game select; the others open the link or type the 6-character room code (2.9 in `docs/spec/online.md`). After the first time, opening the site enters the remembered room right away. Neither the game nor seats are decided on entering
 2. "Send" in game select (next to the room code; always shown regardless of head count) sends the room code and the invite link (in browsers without a share menu it opens LINE's send screen). Up to 4 in the room (a stalled member's slot may be handed over after 60s)

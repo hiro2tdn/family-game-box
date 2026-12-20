@@ -109,6 +109,17 @@ test("ゲームの人数：部屋にいる人数が範囲内なら遊べる", ()
   assert.equal(fitsPlayers({ minPlayers: 2, maxPlayers: 6 }, 1), false);
 });
 
+test("一人のとき（デバッグ用）：人だけのゲームも、テスト用の CPU で席を埋めて遊べる", () => {
+  const g = { minPlayers: 3, maxPlayers: 4, cpuAction: () => 0 };
+  assert.equal(fitsPlayers(g, 1), true);
+  assert.equal(fitsPlayers(g, 2), false, "2人なら今までどおり");
+  assert.equal(seatCountFor(g, 1), 3, "少なくとも最小の人数");
+  assert.equal(seatCountFor(g, 1, 3), 4);
+  assert.deepEqual(cpuChoices(g, 1), [2, 3]);
+  assert.equal(seatCountFor(g, 3), 3);
+  assert.deepEqual(cpuChoices(g, 3), []);
+});
+
 test("一人で2席のゲーム：自分の席は選んだ通り（ランダムも可）、残りの席が CPU", () => {
   assert.deepEqual(assignSeats([0], 0, 5, 2), [0]);
   assert.deepEqual(assignSeats([0], 1, 5, 2), [1]);
