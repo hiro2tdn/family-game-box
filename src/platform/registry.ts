@@ -11,13 +11,11 @@ import { auction } from "../games/auction";
 import { yubisuma } from "../games/yubisuma";
 import { hoi } from "../games/hoi";
 import { whoisit } from "../games/whoisit";
-import { rpscards } from "../games/rpscards";
 import { mancala } from "../games/mancala";
 import { tricks } from "../games/tricks";
 import { sevens } from "../games/sevens";
 import { climb } from "../games/climb";
 import { cheat } from "../games/cheat";
-import { snake } from "../games/snake";
 import { mines } from "../games/mines";
 import { halma } from "../games/halma";
 import { battleship } from "../games/battleship";
@@ -32,7 +30,6 @@ import { wordwolf } from "../games/wordwolf";
 import { rowcards } from "../games/rowcards";
 import { cave } from "../games/cave";
 import { sushi } from "../games/sushi";
-import { quarto } from "../games/quarto";
 import { artillery } from "../games/artillery";
 import { dominoes } from "../games/dominoes";
 import { hitblow } from "../games/hitblow";
@@ -40,13 +37,10 @@ import { nazori } from "../games/nazori";
 import { fukuwarai } from "../games/fukuwarai";
 import { tower } from "../games/tower";
 import { hata } from "../games/hata";
-import { tsunahiki } from "../games/tsunahiki";
 import { kingyo } from "../games/kingyo";
 import { babanuki } from "../games/babanuki";
 import { silent } from "../games/silent";
 import { quickshed } from "../games/quickshed";
-import { buta } from "../games/buta";
-import { chain } from "../games/chain";
 import { gomoku } from "../games/gomoku";
 import { curling } from "../games/curling";
 import { drawquiz } from "../games/drawquiz";
@@ -56,12 +50,8 @@ import { checkers } from "../games/checkers";
 import { mill } from "../games/mill";
 import { hex } from "../games/hex";
 import { chess } from "../games/chess";
-import { ultimate } from "../games/ultimate";
 import { gunjin } from "../games/gunjin";
 import { fakeartist } from "../games/fakeartist";
-import { guriko } from "../games/guriko";
-import { bou } from "../games/bou";
-import { cakecut } from "../games/cakecut";
 import { thief } from "../games/thief";
 import { juice } from "../games/juice";
 import { goodbad } from "../games/goodbad";
@@ -77,17 +67,17 @@ const ALL: AnyGameModule[] = [
   // 盤・コマ（ゲーム選択の一番左。最初に開くのもここ）
   reversi, inuneko, chess, checkers, hasami, gunjin, goodbad, mancala,
   // 並べる・つなぐ
-  gomoku, connect, kabuse, ultimate, quarto, hex, mill,
+  gomoku, connect, kabuse, hex, mill,
   // 陣取り
-  boxes, blocks, chain, snake,
+  boxes, blocks,
   // レース
-  ludo, backgammon, halma, walls, guriko,
+  ludo, backgammon, halma, walls,
   // カード
-  babanuki, buta, cheat, climb, sevens, tricks, dominoes, onecard, quickshed, rowcards, sushi,
+  babanuki, cheat, climb, sevens, tricks, dominoes, onecard, quickshed, rowcards, sushi,
   // サイコロ・運
-  yacht, bou,
+  yacht,
   // かけひき
-  auction, cave, rpscards, silent, cakecut, yubisuma,
+  auction, cave, silent, yubisuma,
   // 推理・記憶
   hitblow, battleship, mines, thief, whoisit, pairs,
   // 言葉・お絵かき
@@ -95,7 +85,7 @@ const ALL: AnyGameModule[] = [
   // 早押し
   karuta, kingyo, mole, hata, hoi, tataite, isutori, takenoko, daruma,
   // アクション
-  curling, juice, tower, artillery, stopwatch, tsunahiki, rensa,
+  curling, juice, tower, artillery, stopwatch, rensa,
 ];
 
 export const GAMES: AnyGameModule[] = import.meta.env.MODE === "e2e" ? ALL.map((g) => forE2e(g)) : ALL;

@@ -323,11 +323,11 @@ describe("部屋に入る・出る", () => {
 });
 
 describe("みんなが同時にこっそり選ぶゲーム", () => {
-  /** 3人で「じゃんけんカード」を始める */
+  /** 3人で「あっち向いてホイ」を始める */
   async function startPicks() {
     const h = setup([0, 1, 2]);
     for (const m of [0, 1, 2]) await h.hub.join(m);
-    const lobby = { gameId: "rpscards", options: {}, hostSeat: "random" as const };
+    const lobby = { gameId: "hoi", options: {}, hostSeat: "random" as const };
     await h.send(0, { t: "lobby", lobby });
     for (const m of [0, 1, 2]) await h.send(m, { t: "ready", key: lobbyKey(lobby) });
     const match = (h.got(0, "start")[0] as Msg<"start">).match;
@@ -339,22 +339,22 @@ describe("みんなが同時にこっそり選ぶゲーム", () => {
 
   test("選んだものは、みんなが選ぶまで配らず、選んだ席だけを知らせる", async () => {
     const h = await startPicks();
-    await h.pick(0, "gu");
+    await h.pick(0, "right");
     // 選んだ人には、自分の選んだものが入った見え方が届く
     const mine = (h.got(0, "step")[0] as Msg<"step">).match;
     expect(mine.step).toBe(1);
     expect(mine.held).toEqual([h.match.seats[0]]);
     for (const m of [1, 2]) expect(h.got(m, "step")).toHaveLength(0);
     expect(h.got(1, "held")).toEqual([{ t: "held", id: h.id, seats: [h.match.seats[0]] }]);
-    expect(JSON.stringify(h.got(1))).not.toContain("gu");
+    expect(JSON.stringify(h.got(1))).not.toContain("right");
     expect(h.stored()!.match!.session.log).toHaveLength(0);
 
-    await h.pick(1, "pa");
+    await h.pick(1, "down");
     expect((h.got(2, "held").at(-1) as Msg<"held">).seats).toEqual([h.match.seats[0], h.match.seats[1]].sort());
-    expect(JSON.stringify(h.got(2))).not.toContain("pa");
+    expect(JSON.stringify(h.got(2))).not.toContain("down");
 
     // 最後の人が選んだら、届いた順にまとめて足し、みんなに配る
-    await h.pick(2, "pa");
+    await h.pick(2, "down");
     for (const m of [0, 1, 2]) {
       const v = h.viewOf(m);
       expect(v.step).toBe(3);
@@ -363,13 +363,13 @@ describe("みんなが同時にこっそり選ぶゲーム", () => {
     const saved = h.stored()!;
     expect(saved.match!.session.log.map((x) => x.player)).toEqual([0, 1, 2].map((m) => h.match.seats[m]));
     expect(saved.held.entries).toHaveLength(0);
-    const st = replay(findRules("rpscards")!, saved.match!.session).state as { round: number };
+    const st = replay(findRules("hoi")!, saved.match!.session).state as { round: number };
     expect(st.round).toBe(1);
   });
 
   test("送り直してもらうと、自分の選んだものだけが入ったゲームが届く", async () => {
     const h = await startPicks();
-    await h.pick(0, "gu");
+    await h.pick(0, "right");
     await h.send(0, { t: "need-sync" });
     await h.send(1, { t: "need-sync" });
     const mine = (h.got(0, "sync")[0] as Msg<"sync">).match;
@@ -378,22 +378,22 @@ describe("みんなが同時にこっそり選ぶゲーム", () => {
     expect(mine.held).toEqual([h.match.seats[0]]);
     expect(other.step).toBe(0);
     expect(other.held).toEqual([h.match.seats[0]]);
-    expect(JSON.stringify(other)).not.toContain("gu");
+    expect(JSON.stringify(other)).not.toContain("right");
   });
 
   test("同じ操作を送り直しても1つだけ。もう選んだ人は選び直せない", async () => {
     const h = await startPicks();
-    await h.pick(0, "gu");
-    await h.pick(0, "gu");
+    await h.pick(0, "right");
+    await h.pick(0, "right");
     expect(h.got(1, "held")).toHaveLength(1);
-    await h.pick(0, "pa", 1);
+    await h.pick(0, "down", 1);
     expect(h.got(0, "reject")).toHaveLength(1);
     expect(h.stored()!.held.entries).toHaveLength(1);
   });
 
   test("選んでいる途中で降参したら、預かったものは配らずに捨てる", async () => {
     const h = await startPicks();
-    await h.pick(0, "gu");
+    await h.pick(0, "right");
     await h.send(1, { t: "resign", id: h.id });
     for (const m of [0, 1, 2]) {
       const v = h.viewOf(m);
@@ -407,7 +407,7 @@ describe("みんなが同時にこっそり選ぶゲーム", () => {
 
   test("サーバーが入れかわっても、預かったものは残る", async () => {
     const h = await startPicks();
-    await h.pick(0, "gu");
+    await h.pick(0, "right");
     const saved = h.stored()!;
     let stored: HubState | undefined;
     const hub2 = new GameHub({
@@ -419,15 +419,15 @@ describe("みんなが同時にこっそり選ぶゲーム", () => {
       },
       newSeed: () => 1,
     });
-    await hub2.message(1, { t: "act", id: h.id, step: 0, action: { type: "pick", value: "pa" } });
-    await hub2.message(2, { t: "act", id: h.id, step: 0, action: { type: "pick", value: "pa" } });
+    await hub2.message(1, { t: "act", id: h.id, step: 0, action: { type: "pick", value: "down" } });
+    await hub2.message(2, { t: "act", id: h.id, step: 0, action: { type: "pick", value: "down" } });
     expect(stored!.match!.session.log).toHaveLength(3);
   });
 
   test("CPU の選んだものも預かり、人には見せない（画面の確認用のサーバーで、一人と CPU 2人）", async () => {
     const h = setup([0], true);
     await h.hub.join(0);
-    await h.send(0, { t: "lobby", lobby: { gameId: "rpscards", options: {}, hostSeat: "random", cpus: 2 } });
+    await h.send(0, { t: "lobby", lobby: { gameId: "hoi", options: {}, hostSeat: "random", cpus: 2 } });
     await h.send(0, { t: "start" });
     const start = (h.got(0, "start")[0] as Msg<"start">).match;
     expect(start.players).toBe(3);
@@ -437,7 +437,7 @@ describe("みんなが同時にこっそり選ぶゲーム", () => {
     expect(h.stored()!.match!.session.log).toHaveLength(0);
     const picks = JSON.stringify(h.stored()!.held.entries.map((e) => e.entry));
     expect(picks).toContain("pick");
-    await h.send(0, { t: "act", id: start.id, step: 0, action: { type: "pick", value: "pa" } });
+    await h.send(0, { t: "act", id: start.id, step: 0, action: { type: "pick", value: "down" } });
     // 自分が選ぶと、みんなの選んだものがそろって配られ、CPU は次の回をまた選んで預ける
     expect(h.stored()!.match!.session.log).toHaveLength(3);
     expect(h.stored()!.held.entries).toHaveLength(2);
@@ -446,7 +446,7 @@ describe("みんなが同時にこっそり選ぶゲーム", () => {
 });
 
 describe("こっそり選ぶゲームを、サーバーを通して最後まで遊ぶ", () => {
-  const ids = ["auction", "hoi", "rowcards", "rpscards", "sushi", "cave", "yubisuma", "tataite", "wordwolf", "fakeartist"];
+  const ids = ["auction", "hoi", "rowcards", "sushi", "cave", "yubisuma", "tataite", "wordwolf", "fakeartist"];
   test.each(ids)("%s", async (id) => {
     const g = findRules(id)!;
     expect(g.secretChoices).toBeTypeOf("function");
