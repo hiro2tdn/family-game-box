@@ -47,7 +47,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
       <PlayerChips
         {...frame}
         scores={scores}
-        unit="個"
+        unit="箱"
       />
       <div className="board-area">
         <svg
@@ -99,7 +99,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
       <PlayerInfo
         {...frame}
         scores={scores}
-        unit="個"
+        unit="箱"
         hint="引きたい線をタップ"
       />
     </div>

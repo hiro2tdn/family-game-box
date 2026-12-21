@@ -58,7 +58,7 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
       actors={over ? [] : s.inCave.flatMap((c, i) => (c && !picked(i) ? [i] : []))}
       scores={s.bank}
       unit="個"
-      notes={s.inCave.map((c, i) => (over ? undefined : c ? `中・${s.carried[i]}個${picked(i) ? "・選んだ" : ""}` : "戻った"))}
+      notes={s.inCave.map((c, i) => (over ? undefined : c ? `探検中・${s.carried[i]}個${picked(i) ? "・選んだ" : ""}` : "戻った"))}
       hint={showingEnd && !over ? "次の探検の用意をしています" : canPick ? "進むか戻るか選んでね" : inside && mine !== null ? "みんなを待っています" : over ? "" : "戻った人は見る番です"}
       canResign={!disabled && !over}
       onResign={() => myPlayer !== null && onResign(myPlayer)}

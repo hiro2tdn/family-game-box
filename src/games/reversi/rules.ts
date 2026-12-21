@@ -20,6 +20,7 @@ export const rules = defineRules<ReversiState, ReversiAction, ReversiOptions>({
     "挟んだ相手の石は、全て自分の色に裏返ります。",
     "置けるところがないときは自動でパスになり、相手がもう一度打ちます。",
     "どちらも置けなくなったら終わり。石の多い方が勝ちです（同じ数なら引き分け）。",
+    "1人で遊ぶときは CPU と対戦します（強さは3段階から選べます）。",
   ],
   defaultOptions: {},
   createInitialState: () => createInitialState(),

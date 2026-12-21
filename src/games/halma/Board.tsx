@@ -21,7 +21,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
       className="halma"
       {...frame}
       scores={Array.from({ length: state.players }, (_, p) => homeCount(state, p))}
-      unit="個"
+      unit="個ゴール"
       hint={sel === null ? "動かすコマを選んでね" : "行き先を選んでね"}
     >
       <p className="kit-sub">残り {Math.max(0, Math.ceil((MAX_MOVES * state.players - state.moves) / state.players))} 回ずつ　色のついたすみが行き先</p>

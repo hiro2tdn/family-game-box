@@ -12,7 +12,7 @@ export const auction = roundsGame(rules, {
     return (
       <div className="au-area">
         <div className={"kit-table-area au-prize" + (prize !== null && prize < 0 ? " is-minus" : "")}>
-          <p className="kit-sub">{prize === null ? "点数カード" : prize < 0 ? "一番小さい数がもらう" : "一番大きい数がもらう"}</p>
+          <p className="kit-sub">{prize === null ? "点数カード" : prize < 0 ? "一番小さい数を出した人がもらう" : "一番大きい数を出した人がもらう"}</p>
           <p className="kit-big">{prize === null ? "—" : prize > 0 ? `+${prize}` : prize}</p>
           <p className="kit-sub">{!over && s.extra.carry.length ? `（持ちこし ${s.extra.carry.join("・")} を含む）` : "\u00a0"}</p>
         </div>

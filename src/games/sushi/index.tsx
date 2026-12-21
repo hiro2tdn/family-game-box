@@ -1,6 +1,6 @@
 import { roundsGame } from "../../platform/ui/RoundsBoard";
 import { SushiIcon } from "./art";
-import { dishOf, handSizeOf, KIND_NAMES, rules, type Kind } from "./rules";
+import { DISHES, dishOf, handSizeOf, KIND_NAMES, rules, type Kind } from "./rules";
 import "./style.css";
 
 export const sushi = roundsGame(rules, {
@@ -11,6 +11,7 @@ export const sushi = roundsGame(rules, {
     </span>
   ),
   columns: 3,
+  roundLabel: (s) => `${dishOf(s) + 1} / ${DISHES} 皿目・手札 ${s.extra.hands[0].length} 枚`,
   hint: () => "取るネタを選んでね",
   notes: (s, picked) => s.extra.puddings.map((v, i) => `プリン${v + s.extra.plates[i].filter((k) => k === "pudding").length}${picked[i] && s.round < s.rounds ? "・選んだ" : ""}`),
   extra: (s, me, labels) => {
@@ -19,9 +20,6 @@ export const sushi = roundsGame(rules, {
     const hand = me !== null && !over ? s.extra.hands[me] : [];
     return (
       <div className="su-area">
-        <p className="kit-sub">
-          {over ? "おしまい" : `${dishOf(s) + 1} / 3 皿目・手札 ${s.extra.hands[0].length} 枚`}
-        </p>
         <ul className="su-plates">
           {s.extra.plates.map((p, i) => (
             <li key={i} className={`seat-c${i}` + (i === me ? " is-me" : "")}>

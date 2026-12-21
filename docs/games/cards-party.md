@@ -55,8 +55,8 @@ Spec for 2–4 player card games, all in the "Cards" category. Rooms, connection
 
 - Pick-at-once (`roundsRules`). A deck of 88 cards (egg 8, salmon 10, tuna 6, shrimp 14, salmon roe 14, rolls ×1 6 / ×2 12 / ×3 8, pudding 10), shuffled by the seed. 3 dishes; each dish deals a new hand (2 players 10, 3 players 9, 4 players 7 cards)
 - Everyone takes one card from their hand onto their plate at once, then the rest of every hand passes to the next seat. When hands run out the dish is scored
-- Egg 1, salmon 2, tuna 3; shrimp 5 per pair; salmon roe 10 per three. Rolls: most roll icons on the plate 6 (ties split, rounded down), second 3 (3+ players, only without a tie for first). Pudding is kept to the end: after dish 3 the most gets +6, and with 3+ players the fewest gets −6 (not when everyone has the same)
-- Screen: everyone's plate this dish (fixed slots), your own hand on a wooden tray; the buttons are the kinds in your hand. Pictures are original SVG (`src/games/sushi/art.tsx`)
+- Egg 1, salmon 2, tuna 3; shrimp 5 per pair; salmon roe 10 per three. Rolls: most roll icons on the plate this dish 6 (ties split, rounded down), second 3 (3+ players, only without a tie for first). Pudding is kept to the end: after dish 3 the most gets +6, and with 3+ players the fewest gets −6 (not when everyone has the same)
+- Screen: the heading is "dish n / 3 · hand n cards" (`roundLabel`, instead of the generic round count), everyone's plate this dish (fixed slots), your own hand on a wooden tray; the buttons are the kinds in your hand. Pictures are original SVG (`src/games/sushi/art.tsx`)
 - Auto-player (tests only): favors high points and completing sets
 
 <a id="quickshed"></a>
