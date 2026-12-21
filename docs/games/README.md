@@ -75,7 +75,7 @@ Game code lives in `src/games/<id>/`. Shared tools for 2–4 player games: [../s
   - `yacht`: make combinations with 5 dice for points
 - 2-player games ([duo.md](duo.md); each sets its own category after `...duoRules()`. `seats: 2`, `usesNames`, CPU with 3 strengths (weak / normal / strong). Shared settings `duoRules()` and CPU search `searchBest`/`levelSearch` in `src/platform/kit/duo.ts`. If the board has an orientation, seat 1 sees it rotated 180°): `kabuse`, `hasami`, `checkers`, `mill`, `hex`, `chess`, `gomoku`, `gunjin`, `whoisit`, `goodbad`
 - 2–4 player games by spec file (`docs/games/<file>.md`. Played only by the people in the room (no CPU; `cpuAction` is the automatic player for the tests). Games that don't work with 2 are for 3–4: `partyRules(3)`, `partyBase(…, 3)`; pick-at-once games `minSeats: 3`):
-  - Speed and action ([action.md](action.md)): `takenoko`, `stopwatch`, `mole`, `rensa`, `isutori`, `tataite`, `karuta`, `pancake`, `kingyo`, `curling`, `daruma`, `hata`, and the phone-only ones `juice` (tilt sensor via `useTilt` in `src/platform/sensor.ts`, `prepare: askSensor` in `index.ts`)
+  - Speed and action ([action.md](action.md)): `takenoko`, `stopwatch`, `mole`, `rensa`, `isutori`, `tataite`, `karuta`, `kingyo`, `curling`, `daruma`, `hata`, and the phone-only ones `juice` and `pancake` (tilt sensor via `useTilt` in `src/platform/sensor.ts`, `prepare: askSensor` in `index.ts`)
   - Brain and memory ([brain.md](brain.md)): `hitblow`
   - Mind games ([mind.md](mind.md)): `silent` (cooperative), `auction` (3–4), `cave` (3–4)
   - Board games ([board.md](board.md)): `mines`, `halma`, `battleship`, `artillery`, `thief` (3–4; one hidden thief against the police), `blocks`

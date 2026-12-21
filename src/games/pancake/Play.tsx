@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useGhosts } from "../../platform/live";
+import { useTilt } from "../../platform/sensor";
 import type { ChallengePlayProps, ChallengeShotProps } from "../../platform/ui/ChallengeBoard";
 import { catches, COUNT, dropsOf, MISSES, PLATE_W, toppleAt, W, type Layer } from "./rules";
 import "./style.css";
@@ -9,12 +10,14 @@ const H = 140;
 /** パンケーキ1枚の厚さ */
 const LH = 5;
 /** お皿の上の面の高さ（画面の上から） */
-const PLATE_Y = 128;
+const PLATE_Y = 120;
 /** 積んだ山の一番上を、画面のこの高さより上に行かせない（それより高くなったら、見る位置を上げる） */
 const TOP_Y = 66;
 /** お皿の真ん中が動ける範囲 */
 const PLATE_MIN = 12;
 const PLATE_MAX = W - 12;
+/** この角度（度）まで傾けると、お皿が端まで行く */
+const FULL_TILT = 25;
 
 /** 落ちていくパンケーキ（受け止められなかった・崩れた）。高さはお皿の上からの高さ */
 interface Falling {
@@ -47,8 +50,10 @@ export function Play({ seed, onDone }: ChallengePlayProps) {
   const drops = useRef(dropsOf(seed)).current;
   const sim = useRef<Sim>({ t: 0, plate: W / 2, stack: [], next: 0, air: [], falling: [], misses: 0, cam: 0, oopsAt: -9, done: false });
   const [, setFrame] = useState(0);
-  const field = useRef<SVGSVGElement>(null);
-  const drag = useRef<{ id: number; x: number; plate: number } | null>(null);
+  // お皿の位置は、スマホの左右の傾き（センサーがないときは、指で引っぱると傾けたことになる）
+  const tilt = useTilt({ degPerPx: 0.2 });
+  const read = useRef(tilt.read);
+  read.current = tilt.read;
   const done = useRef(onDone);
   done.current = onDone;
 
@@ -60,6 +65,10 @@ export function Play({ seed, onDone }: ChallengePlayProps) {
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       const s = sim.current;
+      if (!s.done) {
+        const want = clampPlate(W / 2 + (read.current().gamma / FULL_TILT) * (PLATE_MAX - W / 2));
+        s.plate += (want - s.plate) * Math.min(1, dt * 14);
+      }
       step(s, dt, drops);
       if (s.done && !timer) {
         timer = window.setTimeout(() => done.current(s.stack.length, s.stack.map((l) => [Math.round(l.dx), l.w])), 1400);
@@ -73,12 +82,6 @@ export function Play({ seed, onDone }: ChallengePlayProps) {
       window.clearTimeout(timer);
     };
   }, [drops]);
-
-  /** 指の横の位置（遊ぶところの幅で） */
-  const unitX = (clientX: number) => {
-    const r = field.current?.getBoundingClientRect();
-    return r && r.width > 0 ? ((clientX - r.left) / r.width) * W : 0;
-  };
 
   const s = sim.current;
   const ghosts = useGhosts<{ n: number; m: number }>({ n: s.stack.length, m: s.misses });
@@ -98,21 +101,10 @@ export function Play({ seed, onDone }: ChallengePlayProps) {
         ))}
       </div>
       <svg
-        ref={field}
         className="pk-field"
         viewBox={`0 0 ${W} ${H}`}
         aria-label={`パンケーキ ${s.stack.length}枚`}
-        onPointerDown={(e) => {
-          e.currentTarget.setPointerCapture?.(e.pointerId);
-          drag.current = { id: e.pointerId, x: unitX(e.clientX), plate: s.plate };
-        }}
-        onPointerMove={(e) => {
-          const d = drag.current;
-          if (!d || d.id !== e.pointerId || s.done) return;
-          s.plate = clampPlate(d.plate + (unitX(e.clientX) - d.x) * 1.3);
-        }}
-        onPointerUp={() => (drag.current = null)}
-        onPointerCancel={() => (drag.current = null)}
+        {...tilt.drag}
       >
         <defs>
           <linearGradient id="pk-sky" x1="0" y1="0" x2="0" y2="1">
@@ -131,11 +123,12 @@ export function Play({ seed, onDone }: ChallengePlayProps) {
             </g>
           ) : null;
         })}
-        {/* テーブル */}
-        <rect x="0" y={PLATE_Y + 4 + s.cam} width={W} height={H} fill="#c98f5a" stroke="#26324f" strokeWidth="0.6" />
         {/* お皿と、積んだパンケーキ */}
         <g transform={`translate(${s.plate} 0)`}>
+          {/* 両手で持ったお皿（親指はお皿のふちの上） */}
+          <Hands y={yOf(0)} part="arms" />
           <Plate y={yOf(0)} />
+          <Hands y={yOf(0)} part="thumbs" />
           {s.stack.map((l, i) => (
             <Cake key={i} x={l.dx} y={yOf((i + 1) * LH)} w={l.w} top={i === s.stack.length - 1} />
           ))}
@@ -169,7 +162,7 @@ export function Play({ seed, onDone }: ChallengePlayProps) {
         </span>
         <span className="pk-left">残り {left}枚</span>
       </div>
-      <p className="kit-lead pk-hint">{s.done ? "おしまい！" : "指で左右に動かして、受け止めてね"}</p>
+      <p className="kit-lead pk-hint">{s.done ? "おしまい！" : "スマホを左右に傾けて、受け止めてね"}</p>
     </div>
   );
 }
@@ -240,6 +233,28 @@ function Cake({ x, y, w, top = false }: { x: number; y: number; w: number; top?:
       <rect x={x - w / 2} y={y} width={w} height={LH} rx={2.4} fill="#e3a752" stroke="#26324f" strokeWidth="0.6" />
       <rect x={x - w / 2 + 1.2} y={y + 0.7} width={w - 2.4} height={1.5} rx={0.75} fill="#f7d79a" />
       {top && <rect x={x - 3} y={y - 1.4} width={6} height={2.2} rx={0.6} fill="#fbe9a0" stroke="#26324f" strokeWidth="0.45" />}
+    </g>
+  );
+}
+
+/** お皿を持つ両手（y はお皿の上の面）。arms は腕と手（お皿の下）、thumbs は親指（お皿の上） */
+function Hands({ y, part }: { y: number; part: "arms" | "thumbs" }) {
+  const ink = "#26324f";
+  const skin = "#f4c9a2";
+  return (
+    <g>
+      {[-1, 1].map((side) => {
+        const x = side * (PLATE_W / 2 - 1);
+        return part === "arms" ? (
+          <g key={side}>
+            {/* 袖（画面の下の外へ） */}
+            <path d={`M${x - 4.5} ${y + 7} L${x + side * 6 - 5} ${y + 40} L${x + side * 6 + 5} ${y + 40} L${x + 4.5} ${y + 7} Z`} fill="#3f7fc8" stroke={ink} strokeWidth="0.6" />
+            <rect x={x - 5} y={y + 1.5} width={10} height={7} rx={3.2} fill={skin} stroke={ink} strokeWidth="0.6" />
+          </g>
+        ) : (
+          <ellipse key={side} cx={x - side * 1.5} cy={y + 1.6} rx={3} ry={1.6} fill={skin} stroke={ink} strokeWidth="0.55" />
+        );
+      })}
     </g>
   );
 }
