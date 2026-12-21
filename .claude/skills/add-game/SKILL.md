@@ -1,6 +1,6 @@
 ---
 name: add-game
-description: Add a new game to Family Game Box, or replace an existing one (the game count stays at 50). Use when asked to make, add or swap in a game.
+description: Add a new game to Family Game Box, or replace an existing one (no fixed game count; similar existing games are proposed for removal). Use when asked to make, add or swap in a game.
 ---
 
 # Add a game
@@ -10,7 +10,7 @@ Follow every step; background in `docs/spec/module.md` 2.1.1–2.1.2 and `docs/d
 ## 0. Before writing code
 
 - Read `docs/games/README.md` (game list, "Code conventions by category") and the spec file of similar games the game will join (`docs/games/<file>.md`). Pick its category from the one-level list there (by what you do in the game; never a "classic" or "world" style category).
-- Check it is not similar to an existing game. The count is kept at 50: decide which similar or boring game it replaces, and tell the user which one before removing it.
+- Look for existing games similar to it (same thing you do, same input such as tilt, same goal). There is no fixed game count: if any are similar, propose removing them to the user, saying which and why, and remove a game only once the user agrees. If none is similar, say so and just add it.
 - Decide the seat count (2-player duo game with CPU, or 2–4 / 3–4 party game without CPU) and the play style:
   - take turns (`turnRules`) → `defineGame({ ...rules, Board })`, `Board` built with `GameFrame` / `turnFrame`
   - everyone picks at once (`roundsRules`) → `roundsGame(rules, { label })` (picks are kept secret by the server already). A game of its own where everyone picks at once in secret adds `secretChoices` and counts the board's `held` seats as picked (`docs/spec/module.md`)
@@ -39,12 +39,12 @@ Follow every step; background in `docs/spec/module.md` 2.1.1–2.1.2 and `docs/d
 
 ## 3. Register
 
-- Add one line to `ALL` in `src/platform/registry.ts` with its name's reading (hiragana, write ー as the vowel) in `READINGS` (game select lists games in that order), and one to `RULES` in `src/platform/rules.ts` (the room server checks actions with it; `tests/rules-registry.test.ts` fails if they differ). Remove the replaced game's lines, folder, tests and docs.
+- Add one line to `ALL` in `src/platform/registry.ts` with its name's reading (hiragana, write ー as the vowel) in `READINGS` (game select lists games in that order), and one to `RULES` in `src/platform/rules.ts` (the room server checks actions with it; `tests/rules-registry.test.ts` fails if they differ). If the user agreed to remove a game, remove its lines, folder, tests and docs.
 
 ## 4. Docs
 
 - Add a `## <Name> {#<id>}`-style section to that spec file like the others there.
-- Make the game's picture for game select: `npx vite build --mode e2e`, run `npx wrangler dev --port 8787 --ip 127.0.0.1 --var E2E:1` in the background, then `node scripts/previews.mjs <id>` (writes `public/previews/<id>.webp`; look at it). Delete the replaced game's picture.
+- Make the game's picture for game select: `npx vite build --mode e2e`, run `npx wrangler dev --port 8787 --ip 127.0.0.1 --var E2E:1` in the background, then `node scripts/previews.mjs <id>` (writes `public/previews/<id>.webp`; look at it). Delete a removed game's picture.
 - Add the row to the table and the id to the category list in `docs/games/README.md`.
 
 ## 5. Check
