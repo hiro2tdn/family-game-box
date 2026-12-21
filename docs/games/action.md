@@ -73,14 +73,15 @@ ranked by the total over a fixed number of rounds. Played only by the people in 
 - Auto-player (tests only): mostly correct taps of 0.6–3 seconds, sometimes a wrong card or a pass
 - Hidden from the phones while the game runs (`view`): the cards still to be read (the order up to the current read is sent)
 
-<a id="tower"></a>
-## Stacking Tower (`tower`)
+<a id="pancake"></a>
+## Pancake Tower (`pancake`)
 
-- Turn-based (`turnRules`), 2–4 players. One shared tower on a base (width 44 of 100). On your turn a block (width 18–30, seeded) swings left and right above the tower (faster each level); tap (or "Drop") to drop it there. 10 seconds per turn, then it drops where it is
-- Blocks are not trimmed. Every level must hold the center of mass of everything above it (block width = weight): if any level doesn't, the tower falls. Offsetting a block on purpose makes it harder for the next player
-- The one who made it fall gets a "fall"; the fallen tower is shown tilting for 1.6 s, then a new tower starts with the next player (tower k starts with seat k). 4 towers with 2 players, otherwise as many as players. Fewest falls wins (ties share the win)
-- The swinging block of the player whose turn it is is shown live on everyone's screen (`useGhosts`)
-- Auto-player (tests only): aims at the spot with the most margin, off by up to 12 / 6 / 2.5 by strength
+- Everyone takes a challenge at once (`challengeGame`, with a round lineup `Shot`), 2–4 players, 2 rounds (replaced the turn-based Stacking Tower). Each round 30 pancakes fall from the top one after another (position, width 26–40 and speed seeded, the same for everyone; later ones come faster, closer together and thinner)
+- Drag left and right anywhere on the field to move the plate (width 44 of 100; the finger's movement is scaled ×1.3, so the finger needn't cover the plate). The stack moves with the plate. When a pancake reaches the top of the stack it lands if its center is over the top pancake (or the plate), at the offset where it lands; otherwise it falls off
+- Balance: every level must hold the center of mass of everything above it (width = weight). If a level doesn't, everything from that level up topples off toward the leaning side
+- A pancake falling off or a topple is one miss. The round ends after 3 misses or when all 30 have fallen; the pancakes left on the plate are the score. Highest total wins
+- When the stack gets high the view scrolls up so the top stays in the middle; marks every 10 pancakes show the height. The others' current counts are shown live above the field (`useGhosts`). The lineup shows each player's stack
+- The motion runs only on each screen; only the score (and the stack picture) is sent. Auto-player (tests only): a random score of 6–25
 
 <a id="kingyo"></a>
 ## Goldfish Scooping (`kingyo`)

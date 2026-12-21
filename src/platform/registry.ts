@@ -28,7 +28,7 @@ import { sushi } from "../games/sushi";
 import { artillery } from "../games/artillery";
 import { hitblow } from "../games/hitblow";
 import { nazori } from "../games/nazori";
-import { tower } from "../games/tower";
+import { pancake } from "../games/pancake";
 import { hata } from "../games/hata";
 import { kingyo } from "../games/kingyo";
 import { silent } from "../games/silent";
@@ -59,7 +59,7 @@ const ALL: AnyGameModule[] = [
   cheat, climb, sevens, onecard, quickshed, rowcards, sushi,
   yacht, auction, cave, silent,
   hitblow, battleship, mines, thief, whoisit, pairs, drawquiz, fakeartist, nazori, wordwolf,
-  karuta, kingyo, mole, hata, tataite, isutori, takenoko, daruma, curling, juice, tower, artillery, stopwatch, rensa,
+  karuta, kingyo, mole, hata, tataite, isutori, takenoko, daruma, curling, juice, pancake, artillery, stopwatch, rensa,
 ];
 
 /** ゲームの名前の読み（ひらがな）。ゲーム選択の一覧は、この五十音順に並べる */
@@ -99,6 +99,7 @@ export const READINGS: Record<string, string> = {
   nazori: "ことばなぞり",
   onecard: "ひみつのいちまい",
   pairs: "ぺあさがし",
+  pancake: "ぱんけえきたわあ",
   quickshed: "はやだし",
   rensa: "れんさどろっぷ",
   reversi: "りばあし",
@@ -110,7 +111,6 @@ export const READINGS: Record<string, string> = {
   takenoko: "たけのこにょっき",
   tataite: "たたいてかぶってじゃんけんぽん",
   thief: "どろぼうをさがせ",
-  tower: "つみあげたわあ",
   whoisit: "だれでしょう",
   wordwolf: "ことばすぱい",
   yacht: "よっと",

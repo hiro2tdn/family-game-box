@@ -39,7 +39,7 @@ Each game's rules, pieces and screen are specified in its own spec. Most 2–4 p
 | Snowball Fight | `artillery` | [games/board.md#artillery](board.md#artillery) |
 | Hit and Blow (ヒット＆ブロー) | `hitblow` | [games/brain.md#hitblow](brain.md#hitblow) |
 | Word Trace | `nazori` | [games/words.md#nazori](words.md#nazori) |
-| Stacking Tower | `tower` | [games/action.md#tower](action.md#tower) |
+| Pancake Tower | `pancake` | [games/action.md#pancake](action.md#pancake) |
 | Goldfish Scooping | `kingyo` | [games/action.md#kingyo](action.md#kingyo) |
 | Quick Shed | `quickshed` | [games/cards-party.md#quickshed](cards-party.md#quickshed) |
 | Silent Line-up | `silent` | [games/mind.md#silent](mind.md#silent) |
@@ -67,7 +67,7 @@ Game code lives in `src/games/<id>/`. Shared tools for 2–4 player games: [../s
   - Cards (カード, `cards`): `cheat`, `climb`, `sevens`, `onecard`, `quickshed`, `rowcards`, `sushi`
   - Dice & Mind Games (サイコロ・かけひき, `mind`): `yacht`, `auction`, `cave`, `silent`
   - Deduction & Words (推理・言葉, `deduce`): `hitblow`, `battleship`, `mines`, `thief`, `whoisit`, `pairs`, `drawquiz`, `fakeartist`, `nazori`, `wordwolf`
-  - Quick Tap & Action (早押し・アクション, `speed`): `karuta`, `kingyo`, `mole`, `hata`, `tataite`, `isutori`, `takenoko`, `daruma`, `curling`, `juice`, `tower`, `artillery`, `stopwatch`, `rensa`
+  - Quick Tap & Action (早押し・アクション, `speed`): `karuta`, `kingyo`, `mole`, `hata`, `tataite`, `isutori`, `takenoko`, `daruma`, `curling`, `juice`, `pancake`, `artillery`, `stopwatch`, `rensa`
 - `src/games/boxes/`: Dots and Boxes (2–4 take turns drawing lines to claim boxes. Played by the 2–4 people in the room; `cpu.ts` is the automatic player for the tests)
 - 2–4 player turn-based games (all `minPlayers: 2`, `maxPlayers: 4`, `usesNames`, `PlayerPanel`; no CPU (`cpu.ts` is for the tests); portrait board):
   - `pairs`: flip 2 cards to match pictures (pictures in `art/`)
@@ -75,7 +75,7 @@ Game code lives in `src/games/<id>/`. Shared tools for 2–4 player games: [../s
   - `yacht`: make combinations with 5 dice for points
 - 2-player games ([duo.md](duo.md); each sets its own category after `...duoRules()`. `seats: 2`, `usesNames`, CPU with 3 strengths (weak / normal / strong). Shared settings `duoRules()` and CPU search `searchBest`/`levelSearch` in `src/platform/kit/duo.ts`. If the board has an orientation, seat 1 sees it rotated 180°): `kabuse`, `hasami`, `checkers`, `mill`, `hex`, `chess`, `gomoku`, `gunjin`, `whoisit`, `goodbad`
 - 2–4 player games by spec file (`docs/games/<file>.md`. Played only by the people in the room (no CPU; `cpuAction` is the automatic player for the tests). Games that don't work with 2 are for 3–4: `partyRules(3)`, `partyBase(…, 3)`; pick-at-once games `minSeats: 3`):
-  - Speed and action ([action.md](action.md)): `takenoko`, `stopwatch`, `mole`, `rensa`, `isutori`, `tataite`, `karuta`, `tower`, `kingyo`, `curling`, `daruma`, `hata`, and the phone-only ones `juice` (tilt sensor via `useTilt` in `src/platform/sensor.ts`, `prepare: askSensor` in `index.ts`)
+  - Speed and action ([action.md](action.md)): `takenoko`, `stopwatch`, `mole`, `rensa`, `isutori`, `tataite`, `karuta`, `pancake`, `kingyo`, `curling`, `daruma`, `hata`, and the phone-only ones `juice` (tilt sensor via `useTilt` in `src/platform/sensor.ts`, `prepare: askSensor` in `index.ts`)
   - Brain and memory ([brain.md](brain.md)): `hitblow`
   - Mind games ([mind.md](mind.md)): `silent` (cooperative), `auction` (3–4), `cave` (3–4)
   - Board games ([board.md](board.md)): `mines`, `halma`, `battleship`, `artillery`, `thief` (3–4; one hidden thief against the police), `blocks`
