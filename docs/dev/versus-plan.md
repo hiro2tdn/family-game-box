@@ -6,7 +6,7 @@ Decided with the user (2026-12). Games where everyone plays alone and only the s
 
 - [x] `hitblow` Hit and Blow: one shared answer, everyone guesses in turn and sees all results; first to hit wins (as in Switch "Clubhouse Games")
 - [x] `juice` Juice Pour: one cup each, everyone pours at once and sees the others' cups; surface tension lets it bulge over the rim; most poured without spilling wins (changed after a user request)
-- [x] `tower` Stacking Tower: one shared tower, stack in turn; whoever makes it fall loses
+- [x] `tower` Stacking Tower: one shared tower, stack in turn; whoever makes it fall loses (later replaced by `pancake`)
 - [x] `balance` Balance Scale: one shared scale, place weights in turn; whoever tips it loses
 - [x] `stopwatch` Exactly 10 Seconds: kept as is, but everyone's past results are shown while playing
 - [x] `bowling` → Curling: slide stones in turn; stones can knock others out

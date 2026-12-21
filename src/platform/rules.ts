@@ -50,7 +50,7 @@ import { rules as sushi } from "../games/sushi/rules";
 import { rules as takenoko } from "../games/takenoko/rules";
 import { rules as tataite } from "../games/tataite/rules";
 import { rules as thief } from "../games/thief/rules";
-import { rules as tower } from "../games/tower/rules";
+import { rules as pancake } from "../games/pancake/rules";
 import { rules as whoisit } from "../games/whoisit/rules";
 import { rules as wordwolf } from "../games/wordwolf/rules";
 import { rules as yacht } from "../games/yacht/rules";
@@ -67,9 +67,9 @@ export const RULES: AnyGameRules[] = [
   cave, cheat, checkers, chess, climb, connect, curling, daruma,
   drawquiz, fakeartist, gomoku, goodbad, gunjin, halma, hasami,
   hex, hitblow, inuneko, isutori, juice, kabuse, karuta, kingyo, mill, mines,
-  mole, onecard, pairs, hata, quickshed, rensa, reversi, rowcards,
+  mole, onecard, pairs, pancake, hata, quickshed, rensa, reversi, rowcards,
   sevens, silent, stopwatch,
-  sushi, takenoko, tataite, thief, tower, whoisit,
+  sushi, takenoko, tataite, thief, whoisit,
   nazori, wordwolf, yacht,
 ];
 

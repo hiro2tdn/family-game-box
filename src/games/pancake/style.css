@@ -1,0 +1,19 @@
+/* ---- パンケーキタワー ---- */
+.pk-play { display: grid; justify-items: center; gap: 6px; width: 100%; }
+/* ほかの人の枚数（高さは決まった大きさ。いなくても場所を取っておく） */
+.pk-others { display: flex; justify-content: center; gap: 10px; min-height: 1.5em; font-size: 0.85rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.pk-other { display: inline-flex; align-items: center; gap: 4px; min-width: 3.6em; }
+.pk-other i { width: 0.8em; height: 0.8em; border-radius: 50%; background: var(--gloss), var(--seat); box-shadow: 0 0 0 1px var(--ink); }
+/* 遊ぶところ：指で左右に動かす */
+.pk-field {
+  display: block; width: min(92cqw, calc(60cqh * 100 / 140), 340px); height: auto; aspect-ratio: 100 / 140;
+  border-radius: 14px; box-shadow: var(--lift); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+.pk-status { display: grid; grid-template-columns: 5em auto 5.5em; align-items: center; gap: 10px; font-variant-numeric: tabular-nums; }
+.pk-count { text-align: right; }
+.pk-count strong { font-family: var(--display); font-size: 1.6rem; }
+.pk-left { font-size: 0.85rem; color: var(--ink-dim); }
+.pk-lives { display: inline-flex; gap: 4px; }
+.pk-lives svg { width: 26px; height: 18px; }
+.pk-lives .is-lost { opacity: 0.2; filter: grayscale(1); }
+.pk-hint { min-height: 1.5em; }
