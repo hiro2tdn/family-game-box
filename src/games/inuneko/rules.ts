@@ -24,6 +24,7 @@ export const rules = defineRules<InunekoState, InunekoAction, InunekoOptions>({
     "自分の王が相手の陣地の一番奥の段まで進み、次の相手の番に取られなければ、それでも勝ちです。",
     "子ども（前にだけ三角のある駒）は、相手の一番奥の段まで進むと、大人に成長して絵が変わり、動ける方向が増えます。",
     "同じ並び（駒の置き場所・持ち駒・番）が3回現れたら引き分けです。",
+    "1人で遊ぶときは CPU と対戦します（強さは3段階から選べます）。",
   ],
   defaultOptions: { first: "random" },
   createInitialState: (options, seed) => createInitialState(firstPlayer(options ?? { first: "dog" }, seed)),

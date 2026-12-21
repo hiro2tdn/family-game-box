@@ -20,7 +20,7 @@ export function Board(props: BoardProps<HasamiState, HasamiAction>) {
   });
   const caught = new Set(s.last?.caught ?? []);
   return (
-    <GameFrame className="hasami" {...frame} scores={s.taken} unit="個" hint={sel !== null ? "動かすマスをタップ" : "動かすコマをタップ"}>
+    <GameFrame className="hasami" {...frame} scores={s.taken} unit="個取った" hint={sel !== null ? "動かすマスをタップ" : "動かすコマをタップ"}>
       <p className="kit-sub">相手のコマをはさんで、先に{GOAL}個取ったら勝ち</p>
       <GridBoard
         cols={N}

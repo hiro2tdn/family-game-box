@@ -75,7 +75,7 @@ export const rules = defineRules<ArtilleryState, ArtilleryAction, Record<string,
   howToPlay: [
     "自分の番には、投げる向き（左・右）と角度と強さを選んで、雪玉を投げます。風（上に出ます）で雪玉が流されます。",
     `だれかの近くに落ちると、その人のハートが1つ減ります（自分の近くでも）。ハートは${HEARTS}つ。なくなったらおしまい。`,
-    `最後まで残った人の勝ち。${MAX_ROUNDS}周りで終わったときは、ハートの多い人の勝ちです。`,
+    `最後まで残った人の勝ち。${MAX_ROUNDS}周して決まらなかったときは、ハートの多い人の勝ちです。`,
     PARTY_HOWTO,
   ],
   ...partyRules(),

@@ -26,6 +26,7 @@ Spec for 2-player games. Each game's category in game select is in [README.md](R
 - On your turn move one piece any distance straight vertically or horizontally (no jumping over pieces)
 - After moving, opponent pieces (any number in a line) sandwiched vertically or horizontally between yours are captured. An opponent piece in a corner is captured by blocking its 2 neighbors. Moving into a gap between opponent pieces doesn't get you captured
 - First to capture 5 wins. Also win if the opponent can't move. Undecided after 200 moves: more captures wins (equal is a draw)
+- Chips and your area show the number captured (unit 個取った)
 - CPU: 1 / 2 / 3 plies. Looks at the capture difference
 
 <a id="checkers"></a>
@@ -64,7 +65,7 @@ Spec for 2-player games. Each game's category in game select is in [README.md](R
 - Standard moves, including castling (king and rook unmoved, squares between empty, king not in check and not passing through attacked squares) and en passant. A pawn reaching the far rank becomes a queen, rook, bishop or knight of the player's choice (the 4 choices appear stacked in that file from the far rank; tapping any other square cancels)
 - Moves leaving your king attacked are illegal (trying shows "You can't move: your king would be attacked"). In check, the king's square turns red and "Check!" appears
 - Checkmate wins. Draws: stalemate (no legal move while not in check), insufficient material (kings alone, a king with one bishop or knight, or only bishops all on one square color), the 50-move rule (50 moves each with no pawn move and no capture) and threefold repetition (the same position with the same side to move, castling rights and en passant square for the 3rd time)
-- Chips and your area show remaining material. Reachable squares show a dot; capturable opponent pieces a round frame
+- Chips and your area show remaining material (points: queen 9, rook 5, bishop 3, knight 3, pawn 1; explained in How to play). Reachable squares show a dot; capturable opponent pieces a round frame
 - CPU: 1 / 3 / 4 plies. Looks at material, center control and pawn advancement (when promoting it considers only queen and knight)
 
 <a id="whoisit"></a>

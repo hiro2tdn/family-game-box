@@ -8,6 +8,8 @@ export interface RoundsView<X> {
   label(p: Pick, s: RoundsState<X>): ReactNode;
   /** ボタンを何列に並べるか（省略は3） */
   columns?: number;
+  /** 上に出す今の回の見出し（任意。省略は「ラウンド 1 / 15」。ゲームが自分の数え方で出すとき） */
+  roundLabel?(s: RoundsState<X>): string;
   /** ゲームごとの状態の見せ方（場の数・手札など。任意） */
   extra?(s: RoundsState<X>, myPlayer: number | null, labels: string[]): ReactNode;
   /** 自分の欄に出す案内（任意） */
@@ -46,7 +48,7 @@ export function makeRoundsBoard<X>(spec: RoundsSpec<X>, view: RoundsView<X>) {
         onResign={() => myPlayer !== null && onResign(myPlayer)}
       >
         <p className="kit-sub">
-          {over ? "終わり" : `ラウンド ${state.round + 1} / ${state.rounds}`}
+          {over ? "終わり" : (view.roundLabel?.(state) ?? `ラウンド ${state.round + 1} / ${state.rounds}`)}
         </p>
         {last && (
           <div className="kit-panel rd-last" aria-live="polite">

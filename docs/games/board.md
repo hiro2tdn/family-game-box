@@ -23,7 +23,7 @@ Grid boards use the shared `GridBoard` (`src/platform/ui/GridBoard.tsx`; square 
 - 8×8 board. Everyone has 6 pieces in their corner's 6 cells (a 3-2-1 triangle). The destination is the opposite corner (seat 0 ⇔ 1, 2 ⇔ 3)
 - The current player moves one piece one step to an adjacent (incl. diagonal) empty cell, or jumps over an adjacent piece to the empty cell beyond (jumps may chain)
 - First to fill their destination with all 6 wins. If not over after 45 turns each, ranked by pieces in the destination
-- Screen: selecting a piece shows dots on reachable cells
+- Screen: selecting a piece shows dots on reachable cells. The score next to each name is the number of pieces already in the goal corner (unit 個ゴール)
 - Auto-player (tests only): the move advancing most toward the destination corner (avoids moving pieces already in it)
 
 <a id="battleship"></a>

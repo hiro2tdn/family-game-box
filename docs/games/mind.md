@@ -31,5 +31,5 @@ Played only by the people in the room, 2–4 (no CPU). A game's "Auto-player (te
 - A card is turned over; gem cards are split evenly between the people still inside, the remainder stays on the path. Then everyone inside picks "Go on" (進む) or "Go back" (戻る) at once (`{ type: "choose", go, expedition, step }`)
 - Those who go back bank what they carry, and split the gems left on the path evenly (the remainder stays). When nobody is left inside the expedition ends; otherwise the next card is turned
 - The second trap of the same kind ends the expedition: everyone still inside loses what they carry, and one card of that trap leaves the deck for the rest of the game. If the deck runs out, everyone inside banks what they carry
-- Most banked gems after 5 expeditions wins. Screen: the path (last 16 cards), gems left on the path, each seat's note ("inside, carrying n" or "back"); when an expedition ends its path and reason are shown for 2.8 s
+- Most banked gems after 5 expeditions wins. Screen: the path (last 16 cards), gems left on the path, each seat's note ("探検中・n個" (inside, carrying n) or "戻った" (back)); when an expedition ends its path and reason are shown for 2.8 s
 - Auto-player (tests only): goes back more often the more traps are out and the more it carries
