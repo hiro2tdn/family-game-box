@@ -43,7 +43,7 @@ export const rules = defineRules<CheatState, CheatAction, Record<string, never>>
   id: "cheat",
   name: "ダウト",
   category: "cards",
-  description: "1から順に数を言って、カードを裏向きで出す。うそでもいいけど、ダウトされたら場のカードを全部引き取り。手札を先になくした人の勝ち",
+  description: "数を言ってカードを伏せて出す。うそがばれたら場のカードを全部引き取り。先に手札をなくした人の勝ち",
   howToPlay: [
     "トランプ52枚を全部配ります。",
     `自分の番に、言う数のカードを1〜4枚、裏向きで出します。言う数は 1、2、3 … ${RANKS}、1 … の順に決まっています。持っていなければ、違う数を出してもかまいません（うそ）。`,
