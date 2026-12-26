@@ -17,6 +17,7 @@
  *
  * 料金を抑えるため、届いたメッセージを扱うときだけ動く（タイマーは使わない）。
  */
+import { cleanLook, cleanLooks, type Look } from "../shared/avatar";
 import type { MemberId } from "../shared/room-protocol";
 import { findRules, DEFAULT_GAME_ID, type AnyGameRules } from "../platform/rules";
 import { mixSeed } from "../platform/random";
@@ -61,6 +62,8 @@ export interface HubState {
   names: string[];
   /** 部屋にいる人の色（colors[人の番号]。決まっていなければ -1） */
   colors: number[];
+  /** 部屋にいる人の見た目（looks[人の番号]。届いていなければ null） */
+  looks: (Look | null)[];
   /** 預かっている操作（id のゲームの、まだ配っていない操作。届いた順。by は送ってきた人。CPU の操作は -1） */
   held: Held;
 }
@@ -98,6 +101,7 @@ export const emptyHub = (): HubState => ({
   votes: { id: -1, members: [] },
   names: [],
   colors: [],
+  looks: [],
   held: noHeld(),
 });
 
@@ -276,7 +280,7 @@ export class GameHub {
   }
 
   private rosterMsg(s: HubState): ServerMessage {
-    return { t: "roster", members: this.io.online(), names: s.names, colors: s.colors };
+    return { t: "roster", members: this.io.online(), names: s.names, colors: s.colors, looks: s.looks };
   }
 
   /** member が部屋につながった（つながり直した）：今の部屋の状態を全部送り、ほかの人に知らせる */
@@ -284,6 +288,7 @@ export class GameHub {
     const s = await this.state();
     s.names[member] ??= "";
     s.colors[member] ??= -1;
+    this.fillLooks(s, member);
     for (let i = 0; i < s.names.length; i++) s.names[i] ??= "";
     for (let i = 0; i < s.colors.length; i++) s.colors[i] ??= -1;
     this.io.send(member, {
@@ -291,6 +296,7 @@ export class GameHub {
       roster: this.io.online(),
       names: s.names,
       colors: s.colors,
+      looks: s.looks,
       lobby: s.lobby,
       ready: s.ready,
       match: this.viewFor(s, member),
@@ -299,12 +305,13 @@ export class GameHub {
     this.broadcast(this.rosterMsg(s), member);
   }
 
-  /** member の接続が切れた。final なら「部屋を出る」で出た（名前と色を空ける） */
+  /** member の接続が切れた。final なら「部屋を出る」で出た（名前・色・見た目を空ける） */
   async left(member: MemberId, final: boolean) {
     const s = await this.state();
     if (final) {
       s.names[member] = "";
       s.colors[member] = -1;
+      s.looks[member] = null;
       this.broadcast({ t: "gone", member });
     }
     this.broadcast(this.rosterMsg(s));
@@ -319,6 +326,8 @@ export class GameHub {
     switch (msg.t) {
       case "name": {
         this.setProfile(s, from, cleanName(msg.name), isColor(msg.color) ? msg.color : -1);
+        s.looks[from] = cleanLook(msg.look) ?? s.looks[from] ?? null;
+        this.fillLooks(s, from);
         this.broadcast(this.rosterMsg(s));
         await this.io.save(s);
         break;
@@ -636,6 +645,11 @@ export class GameHub {
     for (let i = 0; i < s.names.length; i++) s.names[i] ??= "";
     s.colors = colors;
   }
+
+  /** 見た目の一覧の、member までの抜けている所を null でうめる（JSON で送るため） */
+  private fillLooks(s: HubState, member: MemberId) {
+    for (let i = 0; i <= member || i < s.looks.length; i++) s.looks[i] ??= null;
+  }
 }
 
 /** 保存してあった状態を確かめる（形の違うものは捨てる） */
@@ -661,5 +675,6 @@ export function cleanHubState(v: unknown, e2e: boolean): HubState | undefined {
   }
   if (Array.isArray(x.names)) s.names = x.names.map(cleanName);
   if (Array.isArray(x.colors)) s.colors = x.colors.map((c) => (isColor(c) ? c : -1));
+  s.looks = cleanLooks(x.looks);
   return s;
 }

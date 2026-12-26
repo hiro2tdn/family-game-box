@@ -5,6 +5,7 @@
  * CPU の操作は、前の操作が画面に出てから少し間を置いて出す（すぐ出すと、何が起きたか追いにくいため）
  */
 import type { MutableRefObject } from "react";
+import { cleanLooks, type Look } from "../../shared/avatar";
 import type { MemberId } from "../../shared/room-protocol";
 import { findGame } from "../registry";
 import { sound } from "../sound";
@@ -42,7 +43,7 @@ export interface ServerHandlerDeps {
   namesRef: MutableRefObject<string[]>;
   liveListeners: MutableRefObject<Set<(seat: number, data: unknown) => void>>;
   setRoster: (members: MemberId[]) => void;
-  setProfiles: (names: string[], colors: number[]) => void;
+  setProfiles: (names: string[], colors: number[], looks: (Look | null)[]) => void;
   addGone: (member: MemberId) => void;
   setLobby: (l: Lobby) => void;
   setMatch: (m: MatchView | null) => void;
@@ -56,11 +57,12 @@ export interface ServerHandlerDeps {
 /** 部屋のサーバーから届いたメッセージを扱う関数を作る（dispose で、出すのを待っている CPU の操作を捨てる） */
 export function createServerHandler(deps: ServerHandlerDeps) {
   const { linkRef, matchRef, meRef, namesRef, liveListeners } = deps;
-  const profiles = (names: unknown, colors: unknown) => {
+  const profiles = (names: unknown, colors: unknown, looks: unknown) => {
     if (!Array.isArray(names) || !Array.isArray(colors)) return;
     deps.setProfiles(
       names.map(cleanName),
       colors.map((c) => (isColor(c) ? c : -1)),
+      cleanLooks(looks),
     );
   };
 
@@ -105,7 +107,7 @@ export function createServerHandler(deps: ServerHandlerDeps) {
       case "state": {
         // 部屋に入った（入り直した）：サーバーの部屋の状態に全部合わせる
         deps.setRoster(cleanMembers(msg.roster));
-        profiles(msg.names, msg.colors);
+        profiles(msg.names, msg.colors, msg.looks);
         if (findGame(msg.lobby?.gameId)) deps.setLobby(msg.lobby);
         deps.setReady({ key: String(msg.ready?.key ?? ""), members: cleanMembers(msg.ready?.members) });
         deps.setVotes({ id: typeof msg.votes?.id === "number" ? msg.votes.id : -1, members: cleanMembers(msg.votes?.members) });
@@ -114,7 +116,7 @@ export function createServerHandler(deps: ServerHandlerDeps) {
       }
       case "roster":
         deps.setRoster(cleanMembers(msg.members));
-        profiles(msg.names, msg.colors);
+        profiles(msg.names, msg.colors, msg.looks);
         break;
       case "gone":
         if (typeof msg.member === "number") deps.addGone(msg.member);

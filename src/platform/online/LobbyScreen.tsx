@@ -3,6 +3,7 @@
  * 通信や部屋の決まりは OnlinePlay が受け持ち、ここは画面と、押したときに OnlinePlay へ伝えることだけ
  */
 import type { ReactNode } from "react";
+import type { Look } from "../../shared/avatar";
 import type { MemberId } from "../../shared/room-protocol";
 import { DEFAULT_GAME, findGame, GAMES } from "../registry";
 import type { AnyGameModule } from "../types";
@@ -39,6 +40,9 @@ export function LobbyScreen(p: {
   memberColors: number[];
   nameOf: (m: MemberId) => string;
   colorOf: (m: MemberId) => number;
+  lookOf: (m: MemberId) => Look | null;
+  /** 見た目を作る画面を開く */
+  onEditLook: () => void;
   /** 自分の名前・色を変えた */
   onUpdateMe: (name: string, color: number) => void;
   /** 名前を入れ終わった */
@@ -99,6 +103,8 @@ export function LobbyScreen(p: {
       memberColors={p.memberColors}
       nameOf={nameOf}
       colorOf={colorOf}
+      lookOf={p.lookOf}
+      onEditLook={p.onEditLook}
       isReady={isReady}
       onName={(name) => p.onUpdateMe(name, myColor)}
       onNameDone={p.onNameDone}
@@ -149,7 +155,7 @@ export function LobbyScreen(p: {
       {/* 2人以上：「準備OK」を押した人（1人1行。届いたスタンプも）と、スタンプのボタン。結果の欄と同じ形 */}
       {online && count >= 2 && fits && (
         <div className="lobby-ready" role="region" aria-label="準備">
-          <MemberStates label="準備OKの人" members={roster} yes={isReady} yesText="準備OK" nameOf={nameOf} colorOf={colorOf} badge={p.stampBadge} />
+          <MemberStates label="準備OKの人" members={roster} yes={isReady} yesText="準備OK" nameOf={nameOf} colorOf={colorOf} lookOf={p.lookOf} badge={p.stampBadge} />
           <p className="again-note">みんなが「準備OK」を押すと始まります</p>
           {p.stampPicker("start")}
         </div>

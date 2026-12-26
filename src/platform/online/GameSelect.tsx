@@ -3,10 +3,11 @@
  * どれも見た目だけで、選んだものを伝えたり始めたりするのは OnlinePlay.tsx
  */
 import type { ReactNode } from "react";
+import type { Look } from "../../shared/avatar";
 import type { MemberId } from "../../shared/room-protocol";
 import { cleanCpuLevel, CPU_LEVEL_NAMES, CPU_LEVELS, type AnyGameModule, type CpuLevel } from "../types";
 import { ChoiceGroup } from "../ui/ChoiceGroup";
-import { dotStyle, InviteButton } from "./parts";
+import { dotStyle, InviteButton, MemberFace } from "./parts";
 import { COLOR_NAMES, DEFAULT_NAMES, NAME_MAX, nameWarning, playersNote, playersRange } from "./sync";
 
 /** 選ばれているゲームのボタンが、一覧をスクロールしても見えるようにする（ほかの人が選んだときも） */
@@ -16,7 +17,7 @@ const scrollTileIntoView = (el: HTMLButtonElement | null) => el?.scrollIntoView(
 export const previewSrc = (g: AnyGameModule) => `/previews/${g.id}.webp`;
 
 /**
- * 上の枠（ゲームの一覧だけ。ゲームのページには出さない）：自分の名前と色、その下に「部屋にいる人」
+ * 上の枠（ゲームの一覧だけ。ゲームのページには出さない）：自分の見た目・名前・色、その下に「部屋にいる人」
  * （自分も含めてみんな。見出しの右に招待のボタン）
  */
 export function MembersBox(p: {
@@ -31,10 +32,13 @@ export function MembersBox(p: {
   memberColors: number[];
   nameOf: (m: MemberId) => string;
   colorOf: (m: MemberId) => number;
+  lookOf: (m: MemberId) => Look | null;
   isReady: (m: MemberId) => boolean;
   onName: (name: string) => void;
   onNameDone: () => void;
   onColor: (color: number) => void;
+  /** 見た目を作る画面を開く */
+  onEditLook: () => void;
   /** つながっていないときに出す文 */
   offlineText: string;
 }) {
@@ -67,7 +71,12 @@ export function MembersBox(p: {
       {p.online && (
         <div className="lobby-section lobby-me">
           <div className="lobby-me-row">
-            <span className="lobby-label">名前と色</span>
+            <button type="button" className="look-open" onClick={p.onEditLook} aria-label="見た目を変える" title="見た目を変える">
+              <MemberFace look={p.lookOf(p.me)} color={p.myColor} />
+              <svg className="look-open-pen" viewBox="0 0 12 12" aria-hidden>
+                <path d="M1.5 10.5 L2.2 7.8 L8.2 1.8 L10.2 3.8 L4.2 9.8 Z" fill="#fff" />
+              </svg>
+            </button>
             <input
               className="name-input"
               type="text"
@@ -107,11 +116,7 @@ export function MembersBox(p: {
           <ul className="member-list member-chips" aria-label="部屋にいる人">
             {p.roster.map((m) => (
               <li key={m} className={"member-chip" + (m === p.me ? " is-me" : "")} title={p.isReady(m) ? "準備OK" : undefined}>
-                <span className={"member-dot" + (p.isReady(m) ? " is-ready" : "")} style={dotStyle(p.colorOf(m))} aria-hidden>
-                  <svg viewBox="0 0 12 12">
-                    <path d="M2.5 6.3 L5 8.6 L9.6 3.6" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                </span>
+                <MemberFace look={p.lookOf(m)} color={p.colorOf(m)} ready={p.isReady(m)} />
                 <span className="member-chip-name">{p.nameOf(m)}</span>
                 {m === p.me && <small>自分</small>}
               </li>
@@ -216,7 +221,7 @@ export function GameSettings(p: {
 }
 
 /**
- * 人の並び（1人1行。色の丸・名前・状態・届いたスタンプ）。ゲームのページの「準備OK」と、結果の「もう一度」で使う。
+ * 人の並び（1人1行。顔・名前・状態・届いたスタンプ）。ゲームのページの「準備OK」と、結果の「もう一度」で使う。
  * extra は人のあとに足す行（結果の CPU の席）
  */
 export function MemberStates(p: {
@@ -226,6 +231,7 @@ export function MemberStates(p: {
   yesText: string;
   nameOf: (m: MemberId) => string;
   colorOf: (m: MemberId) => number;
+  lookOf: (m: MemberId) => Look | null;
   badge: (m: MemberId) => ReactNode;
   extra?: ReactNode;
 }) {
@@ -235,7 +241,7 @@ export function MemberStates(p: {
         const yes = p.yes(m);
         return (
           <li key={m} className={yes ? "is-yes" : ""}>
-            <span className="member-dot" style={dotStyle(p.colorOf(m))} aria-hidden />
+            <MemberFace look={p.lookOf(m)} color={p.colorOf(m)} small />
             <span className="again-name">{p.nameOf(m)}</span>
             <span className="again-state">{yes ? p.yesText : "まだ"}</span>
             {p.badge(m)}

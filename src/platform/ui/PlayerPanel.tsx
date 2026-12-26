@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Marquee } from "./Marquee";
 import { ResignButton } from "./ResignButton";
 import { useHasResult, useResultSlot } from "./resultSlot";
+import { SeatFace } from "./SeatFace";
 import { useSeatNames } from "./seatNames";
 
 /**
@@ -66,7 +67,7 @@ export function PlayerChips({ labels, myPlayer, turn, scores, unit, actors, note
       {othersInTurnOrder(labels.length, myPlayer).map((s) => (
         <li key={s} className={`player-chip seat-c${s}` + (active(s) ? " is-turn" : "")}>
           <span className="player-chip-head">
-            <span className="seat-dot" aria-hidden />
+            <SeatFace seat={s} />
             <span className="player-chip-name">{names[s]}</span>
           </span>
           {/* 札の上に重ねる小さな札（名前が長くて切れても見えるように、名前とは別に置く） */}
@@ -102,7 +103,7 @@ export function MyBar({ labels, myPlayer, turn, scores, unit, actors, notes, hin
   if (status !== undefined) {
     return (
       <div className={`my-bar seat-c${myPlayer}`}>
-        <span className="seat-dot" aria-hidden />
+        <SeatFace seat={myPlayer} />
         <span className="my-bar-label" aria-live="polite">
           <strong>{status}</strong>
           <Marquee className="my-bar-sub">
@@ -129,7 +130,7 @@ export function MyBar({ labels, myPlayer, turn, scores, unit, actors, notes, hin
   );
   return (
     <div className={`my-bar seat-c${myPlayer}` + (myTurn ? " is-turn" : "")}>
-      <span className="seat-dot" aria-hidden />
+      <SeatFace seat={myPlayer} />
       <span className="my-bar-label" aria-live="polite">
         {/* key：自分の番になるたびに付け直して、「（自分の名前）の番」がぽんと出る動きをやり直す */}
         <strong key={myTurn ? "turn" : "wait"}>{myTurn ? `${names[myPlayer]}の番` : waiting}</strong>

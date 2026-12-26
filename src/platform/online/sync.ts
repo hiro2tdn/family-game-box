@@ -7,6 +7,7 @@
  * 部屋のサーバーがゲームの判定役で、サーバーの持っているものが正（src/worker/hub.ts）。
  * スマホからのメッセージはサーバーが確かめてから、部屋のみんなへ知らせる。
  */
+import type { Look } from "../../shared/avatar";
 import { cleanName, type MemberId } from "../../shared/room-protocol";
 import { seededRandom } from "../random";
 import type { Session } from "../session";
@@ -92,8 +93,8 @@ export interface ReadyState {
  * （src/worker/hub.ts）。ゲームの操作は、サーバーから届いた見え方で画面が変わる（ゲーム選択・スタンプなどは、送った人が先に自分の画面を変える）
  */
 export type ClientMessage =
-  /** 自分の名前・ほしい色（ほかの人が使っていたら、サーバーが空いている色にする） */
-  | { t: "name"; name: string; color?: number }
+  /** 自分の名前・ほしい色（ほかの人が使っていたら、サーバーが空いている色にする）・見た目（src/shared/avatar.ts） */
+  | { t: "name"; name: string; color?: number; look?: Look }
   /** ゲーム選択を変えた */
   | { t: "lobby"; lobby: Lobby }
   /** ゲームのページの「準備OK」（key はどのゲーム選択に対してか）。みんながそろったらサーバーが始める */
@@ -129,13 +130,14 @@ export type ServerMessage =
       roster: MemberId[];
       names: string[];
       colors: number[];
+      looks: (Look | null)[];
       lobby: Lobby;
       ready: ReadyState;
       match: MatchView | null;
       votes: Votes;
     }
-  /** 今部屋でつながっている人（members）と、部屋にいる人の名前（names[人の番号]）・色（colors[人の番号]。決まっていなければ -1） */
-  | { t: "roster"; members: MemberId[]; names: string[]; colors: number[] }
+  /** 今部屋でつながっている人（members）と、部屋にいる人の名前（names[人の番号]）・色（colors[人の番号]。決まっていなければ -1）・見た目（looks[人の番号]。なければ null） */
+  | { t: "roster"; members: MemberId[]; names: string[]; colors: number[]; looks: (Look | null)[] }
   /** member が「部屋を出る」で部屋を出た */
   | { t: "gone"; member: MemberId }
   | { t: "lobby"; lobby: Lobby }

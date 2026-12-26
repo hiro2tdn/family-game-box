@@ -11,17 +11,19 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { LiveChannel } from "../live";
+import type { Look } from "../../shared/avatar";
 import type { MemberId } from "../../shared/room-protocol";
 import { useBrowserBack } from "../back";
 import { reloadForUpdate } from "../build";
 import { roomUrl } from "../family";
-import { loadColor, loadName, storeColor, storeName } from "../name";
+import { loadColor, loadLook, loadName, storeColor, storeLook, storeName } from "../name";
 import { DEFAULT_GAME, findGame } from "../registry";
 import { sound } from "../sound";
 import type { AnyGameModule } from "../types";
 import { useReconnectWait, useResultTiming, useToast } from "./hooks";
 import { OnlineLink, type LinkPhase } from "./link";
 import { LobbyScreen } from "./LobbyScreen";
+import { LookEditor } from "./LookEditor";
 import { MatchScreen } from "./MatchScreen";
 import { MenuBar, StampBadge, StampPicker, type Confirm, type StampEntry } from "./parts";
 import { createServerHandler, validMatch } from "./peer";
@@ -91,6 +93,12 @@ export function OnlinePlay(props: Props) {
   const [myName, setMyName] = useState(loadName);
   /** 自分のほしい色（ゲーム選択で選ぶ。ほかの人が使っていたら、部屋のサーバーが空いている色にする） */
   const [myColorWant, setMyColorWant] = useState(loadColor);
+  /** 自分の見た目（ゲーム選択で作る） */
+  const [myLook, setMyLook] = useState(loadLook);
+  /** 見た目を作る画面を開いている */
+  const [lookOpen, setLookOpen] = useState(false);
+  /** 部屋にいる人の見た目（looks[人の番号]。届いていない人は null） */
+  const [memberLooks, setMemberLooks] = useState<(Look | null)[]>([]);
   /** 部屋にいる人の名前（names[人の番号]）。部屋のサーバーが集めて、みんなに知らせる */
   const [memberNames, setMemberNames] = useState<string[]>([]);
   /** 部屋にいる人の色（colors[人の番号]。決まっていない人は -1）。部屋のサーバーが決めて、みんなに知らせる */
@@ -127,6 +135,7 @@ export function OnlinePlay(props: Props) {
   const meRef = useRef<MemberId | null>(null);
   const myNameRef = useRef(cleanName(myName));
   const myColorRef = useRef(myColorWant);
+  const myLookRef = useRef(myLook);
   /** 部屋にいる人の名前（names[人の番号]。お知らせに使う） */
   const namesRef = useRef<string[]>([]);
 
@@ -203,10 +212,11 @@ export function OnlinePlay(props: Props) {
       namesRef,
       liveListeners,
       setRoster: (members) => setServerRoster((prev) => (prev.join(",") === members.join(",") ? prev : members)),
-      setProfiles: (names, colors) => {
+      setProfiles: (names, colors, looks) => {
         namesRef.current = names;
         setMemberNames(names);
         setMemberColors(colors);
+        setMemberLooks(looks);
         if (meRef.current !== null) adoptMyColor(colors[meRef.current]);
       },
       addGone: (m) => setGone((g) => (g.includes(m) ? g : [...g, m])),
@@ -226,8 +236,8 @@ export function OnlinePlay(props: Props) {
         setMe(w.member);
         setEverConnected(true);
         save();
-        // 自分の名前と色をサーバーに知らせる（つなぎ直したときも）
-        link.send({ t: "name", name: myNameRef.current, color: myColorRef.current });
+        // 自分の名前・色・見た目をサーバーに知らせる（つなぎ直したときも）
+        link.send({ t: "name", name: myNameRef.current, color: myColorRef.current, look: myLookRef.current });
       },
       onPhase: (p) => setPhase(p),
       onMessage: handler.onMessage,
@@ -279,6 +289,7 @@ export function OnlinePlay(props: Props) {
   const matchId = match?.id ?? -1;
   useEffect(() => {
     setStamps([]);
+    setLookOpen(false);
     setReady({ key: "", members: [] });
   }, [matchId, setReady]);
 
@@ -291,6 +302,16 @@ export function OnlinePlay(props: Props) {
     if (isColor(memberColors[m])) return memberColors[m];
     if (m !== me) return -1;
     return resolveColor(myColorWant, roster.filter((x) => x !== me).map((x) => memberColors[x]).filter(isColor));
+  };
+
+  const lookOfMember = (m: MemberId): Look | null => (m === me ? myLook : (memberLooks[m] ?? null));
+
+  /** 自分の見た目を変えた：ブラウザに残し、サーバーに伝える */
+  const updateLook = (look: Look) => {
+    setMyLook(look);
+    storeLook(look);
+    myLookRef.current = look;
+    share({ t: "name", name: myNameRef.current, color: myColorRef.current, look });
   };
 
   /** ゲーム選択で、自分の名前・色を変えた：ブラウザに残し、サーバーに伝える（サーバーがみんなに知らせる） */
@@ -363,7 +384,8 @@ export function OnlinePlay(props: Props) {
   // スマホの「戻る」：開いている確かめや欄があれば閉じる。なければ「‹」の戻るボタンと同じ
   const guideOpen = match !== null && guideId === match.id;
   backRef.current = () => {
-    if (confirm) setConfirm(null);
+    if (lookOpen) setLookOpen(false);
+    else if (confirm) setConfirm(null);
     else if (guideOpen) setGuideId(null);
     else if (!back.disabled) back.run();
   };
@@ -412,6 +434,7 @@ export function OnlinePlay(props: Props) {
   // ---- 画面：ゲーム選択（ゲーム・席・開始オプション） ----
   if (!match) {
     return (
+      <>
       <LobbyScreen
         code={props.code}
         lobby={lobby}
@@ -435,12 +458,16 @@ export function OnlinePlay(props: Props) {
         memberColors={memberColors}
         nameOf={nameOfMember}
         colorOf={colorOfMember}
+        lookOf={lookOfMember}
+        onEditLook={() => setLookOpen(true)}
         onUpdateMe={updateMe}
         onNameDone={() => setMyName(nameWarning(myName) ? myName : cleanName(myName))}
         menuBar={menuBar}
         stampPicker={stampPicker}
         stampBadge={stampBadge}
       />
+      {lookOpen && <LookEditor look={myLook} color={`var(--color${colorOfMember(me)})`} onChange={updateLook} onClose={() => setLookOpen(false)} />}
+      </>
     );
   }
 
@@ -492,6 +519,7 @@ export function OnlinePlay(props: Props) {
       me={me}
       nameOf={nameOfMember}
       colorOf={colorOfMember}
+      lookOf={lookOfMember}
       roster={roster}
       players={players}
       online={online}
