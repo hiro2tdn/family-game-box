@@ -37,7 +37,7 @@ function Shown({ tiles, extra }: { tiles: number[]; extra?: number | null }) {
 }
 
 /** 局の終わりに、盤の上に重ねて出す結果 */
-function RoundResult({ s, names, onNext }: { s: BambooState; names: string[]; onNext: (() => void) | null }) {
+function RoundResult({ s, names, me, onNext }: { s: BambooState; names: string[]; me: number; onNext: (() => void) | null }) {
   const end = s.end!;
   const last = s.round + 1 >= ROUNDS || s.points.some((p) => p <= 0);
   return (
@@ -60,7 +60,8 @@ function RoundResult({ s, names, onNext }: { s: BambooState; names: string[]; on
           </p>
         </>
       ) : (
-        [0, 1].map((p) => (
+        // 相手が奥（上）、自分が手前（下）
+        [1 - me, me].map((p) => (
           <div key={p} className={`bm-end-hand seat-c${p}`}>
             <span className="bm-river-name">
               {names[p]}（{waitsOf(s.hands[p]).length > 0 ? "テンパイ" : "ノーテン"}）
@@ -192,7 +193,7 @@ export function Board(props: BoardProps<BambooState, BambooAction>) {
           {asked ? "ロン" : "ツモ"}
         </button>
       </div>
-      {ended && !s.over && <RoundResult s={s} names={names} onNext={canAct && !s.ready[me] ? () => onAction({ type: "next" }) : null} />}
+      {ended && !s.over && <RoundResult s={s} names={names} me={me} onNext={canAct && !s.ready[me] ? () => onAction({ type: "next" }) : null} />}
     </GameFrame>
   );
 }
