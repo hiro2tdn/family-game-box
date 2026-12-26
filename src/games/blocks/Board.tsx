@@ -29,7 +29,7 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
   const ok = !!preview && myTurn && canPlace(s, me, preview);
   const n = s.size;
   // 自分の角がいつも手前（下）に来るように、奥の席は盤を180度回す（ブロックの絵も同じ向きに回す）
-  const turned = startsFar(me);
+  const turned = startsFar(me, s.players);
   const real = facingMe(turned ? 1 : 0, n * n);
   const lastCells = new Set(s.last?.cells ?? []);
   const set = (p: Partial<{ piece: number; o: number; at: number | null }>) =>
@@ -53,7 +53,7 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
           const i = real(k);
           const v = s.board[i];
           const inPrev = preview?.includes(i);
-          const corner = [0, 1, 2, 3].slice(0, s.players).find((p) => cornerOf(n, p) === i);
+          const corner = [0, 1, 2, 3].slice(0, s.players).find((p) => cornerOf(n, p, s.players) === i);
           return (
             <button
               key={i}

@@ -61,8 +61,10 @@ export type BlocksAction = { type: "place"; piece: number; o: number; at: number
 
 export const isOver = (s: BlocksState) => s.out.every(Boolean);
 /** 角が奥（上）にある席。画面では盤を180度回して、自分の角を手前に見せる */
-export const startsFar = (seat: number) => seat < 2;
-export const cornerOf = (size: number, seat: number) => [0, size - 1, size * size - 1, size * size - size][seat];
+export const startsFar = (seat: number, players: number) => seat < (players === 2 ? 1 : 2);
+/** 席の角のマス。2人のときは向かい合わせの角、3〜4人は左上から時計回り */
+export const cornerOf = (size: number, seat: number, players: number) =>
+  (players === 2 ? [0, size * size - 1] : [0, size - 1, size * size - 1, size * size - size])[seat];
 export const scoresOf = (s: BlocksState) => Array.from({ length: s.players }, (_, p) => s.board.filter((v) => v === p).length);
 
 /** at のマスに向き o で置いたときのマス（盤からはみ出したら null） */
@@ -86,7 +88,7 @@ export function canPlace(s: BlocksState, seat: number, cells: number[]): boolean
   if (cells.some((i) => s.board[i] !== -1)) return false;
   const mine = (r: number, c: number) => r >= 0 && c >= 0 && r < n && c < n && s.board[r * n + c] === seat;
   const first = !s.board.includes(seat);
-  if (first) return cells.includes(cornerOf(n, seat));
+  if (first) return cells.includes(cornerOf(n, seat, s.players));
   let corner = false;
   for (const i of cells) {
     const r = Math.floor(i / n);
