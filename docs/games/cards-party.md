@@ -84,4 +84,5 @@ Spec for 2–4 player card games, all in the "Cards" category. Rooms, connection
   - 8: playing or discarding it puts you out
 - If every other player is protected the card is played without effect. The round ends when one player is left, or when the deck is empty (highest card wins; a tie goes to the higher discard total, still tied both win). The winner starts the next round; everyone presses "次へ" between rounds
 - First to 3 round wins (4 players: 2) wins the game
+- Screen: on short phones the cards are smaller and the help text and "出す" sit to the right of the hand, so 4 players fit without scrolling from 375 × 553 (`e2e/fits.spec.ts`)
 - Auto-player (tests only): plays the lower card more often, never the 8 by choice, guesses among cards not yet seen

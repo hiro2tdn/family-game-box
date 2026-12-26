@@ -81,55 +81,57 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
           </li>
         ))}
       </ul>
-      <div className="oc-hand">
-        {[0, 1].map((k) => {
-          const c = s.hands[me]?.[k];
-          if (c === undefined) return <span key={k} className="oc-slot" />;
-          const can = playable.includes(c);
-          return (
-            <button key={k} type="button" className={"oc-slot" + (can ? " can" : "") + (card === c ? " is-picked" : "")} disabled={!can} onClick={() => set({ card: c, target: null, guess: null })}>
-              <OneCard c={c} name={CARD_NAMES[c]} />
-            </button>
-          );
-        })}
-      </div>
-      <p className="oc-help">{card !== null ? CARD_HELP[card] : " "}</p>
-      <div className="oc-choose">
-        <div className="oc-targets">
-          {seatsMeLast(s.players, myPlayer).map((i) => (
-            <button
-              key={i}
-              type="button"
-              className={`kit-btn oc-target seat-c${i}` + (target === i ? " is-picked" : "") + (needT ? "" : " is-hidden")}
-              disabled={!needT || !targets.includes(i)}
-              onClick={() => set({ target: i })}
-            >
-              {name(i)}
-            </button>
-          ))}
+      <div className="oc-play">
+        <div className="oc-hand">
+          {[0, 1].map((k) => {
+            const c = s.hands[me]?.[k];
+            if (c === undefined) return <span key={k} className="oc-slot" />;
+            const can = playable.includes(c);
+            return (
+              <button key={k} type="button" className={"oc-slot" + (can ? " can" : "") + (card === c ? " is-picked" : "")} disabled={!can} onClick={() => set({ card: c, target: null, guess: null })}>
+                <OneCard c={c} name={CARD_NAMES[c]} />
+              </button>
+            );
+          })}
         </div>
-        <div className={"oc-guesses" + (needG ? "" : " is-hidden")}>
-          {[2, 3, 4, 5, 6, 7, 8].map((g) => (
-            <button key={g} type="button" className={"kit-btn" + (cur.guess === g ? " is-picked" : "")} disabled={!needG} onClick={() => set({ guess: g })}>
-              {g}
-            </button>
-          ))}
+        <p className="oc-help">{card !== null ? CARD_HELP[card] : " "}</p>
+        <div className="oc-choose">
+          <div className="oc-targets">
+            {seatsMeLast(s.players, myPlayer).map((i) => (
+              <button
+                key={i}
+                type="button"
+                className={`kit-btn oc-target seat-c${i}` + (target === i ? " is-picked" : "") + (needT ? "" : " is-hidden")}
+                disabled={!needT || !targets.includes(i)}
+                onClick={() => set({ target: i })}
+              >
+                {name(i)}
+              </button>
+            ))}
+          </div>
+          <div className={"oc-guesses" + (needG ? "" : " is-hidden")}>
+            {[2, 3, 4, 5, 6, 7, 8].map((g) => (
+              <button key={g} type="button" className={"kit-btn" + (cur.guess === g ? " is-picked" : "")} disabled={!needG} onClick={() => set({ guess: g })}>
+                {g}
+              </button>
+            ))}
+          </div>
         </div>
+        {s.ended ? (
+          <button type="button" className="kit-btn is-primary oc-go" disabled={!canAct} onClick={() => onAction({ type: "next" })}>
+            次へ
+          </button>
+        ) : (
+          <button
+            type="button"
+            className="kit-btn is-primary oc-go"
+            disabled={!ready}
+            onClick={() => card !== null && onAction({ type: "play", card, target: target ?? undefined, guess: needG ? (cur.guess ?? undefined) : undefined })}
+          >
+            出す
+          </button>
+        )}
       </div>
-      {s.ended ? (
-        <button type="button" className="kit-btn is-primary oc-go" disabled={!canAct} onClick={() => onAction({ type: "next" })}>
-          次へ
-        </button>
-      ) : (
-        <button
-          type="button"
-          className="kit-btn is-primary oc-go"
-          disabled={!ready}
-          onClick={() => card !== null && onAction({ type: "play", card, target: target ?? undefined, guess: needG ? (cur.guess ?? undefined) : undefined })}
-        >
-          出す
-        </button>
-      )}
     </GameFrame>
   );
 }

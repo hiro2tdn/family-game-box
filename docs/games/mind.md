@@ -22,6 +22,7 @@ Played only by the people in the room, 2–4 (no CPU). A game's "Auto-player (te
 - Pick-at-once (`roundsRules`, `minSeats: 3`). Everyone holds number cards 1–15. 15 point cards (−5…−1, 1…10) are shuffled by the seed; one is shown each round
 - Everyone plays one number card at once. Numbers played by more than one person cancel out. Among the rest, the highest number takes a plus card and the lowest takes a minus card. If nobody is left, the card carries over and is added to the next one (a carry on the last round is lost)
 - Played cards are gone; everyone's remaining numbers are shown. Highest point total after 15 rounds wins
+- Screen: last round (two columns), the point card, everyone's remaining numbers, number buttons (5 columns). On short phones the point card is one row and the buttons are 8 columns, so everything fits without scrolling from 375 × 553 (`e2e/fits.spec.ts`)
 - Auto-player (tests only): plays a number close to the prize size
 
 <a id="cave"></a>

@@ -1,0 +1,46 @@
+/**
+ * 4人で遊ぶと縦に長くなるゲームで、背の低いスマホでも中身とボタンが全部入ること
+ * （中身の欄 .kit-body が縦にスクロールしない）
+ */
+import { expect, test, type Page } from "@playwright/test";
+import { choiceGroup, enterRoom, gameTile, openSelectedGame, startButton } from "./helpers";
+
+const HEIGHTS = [740, 667, 600, 553];
+
+async function startWith4(page: Page, name: string) {
+  await enterRoom(page);
+  await gameTile(page, name).click();
+  await openSelectedGame(page);
+  await choiceGroup(page, "CPU").getByRole("button", { name: "3人", exact: true }).click();
+  await startButton(page).click();
+}
+
+async function expectFits(page: Page, what: string) {
+  for (const height of HEIGHTS) {
+    await page.setViewportSize({ width: 375, height });
+    await page.waitForTimeout(150);
+    if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/${what}-${height}.png` });
+    const over = await page.locator(".kit-body").evaluate((e) => Math.max(e.scrollHeight - e.clientHeight, e.scrollWidth - e.clientWidth));
+    expect(over, `${what}：高さ ${height}px で中身がはみ出している`).toBeLessThanOrEqual(1);
+  }
+  await page.setViewportSize({ width: 375, height: HEIGHTS[0] });
+}
+
+test("数字オークションは、2ラウンド目からも数字のボタンが全部見える", async ({ page }) => {
+  await startWith4(page, "数字オークション");
+  await expectFits(page, "auction-1");
+  await page.locator(".rd-choices .kit-btn").nth(5).click();
+  await expect(page.locator(".rd-last")).toBeVisible({ timeout: 30_000 });
+  await expect(page.locator(".rd-choices .kit-btn")).toHaveCount(14);
+  await expectFits(page, "auction-2");
+});
+
+test("ひみつの1枚は、4人でも「出す」のボタンが全部見える", async ({ page }) => {
+  await startWith4(page, "ひみつの1枚");
+  // 自分の番か、回の終わりの「次へ」を待つ（自分の番の前にアウトになることがある）
+  const next = page.locator(".oc-go:enabled");
+  const card = page.locator(".oc-slot.can");
+  await expect(card.or(next).first()).toBeVisible({ timeout: 60_000 });
+  if (await card.count()) await card.first().click();
+  await expectFits(page, "onecard");
+});
