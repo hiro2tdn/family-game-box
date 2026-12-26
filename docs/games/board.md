@@ -62,7 +62,7 @@ Grid boards use the shared `GridBoard` (`src/platform/ui/GridBoard.tsx`; square 
 <a id="blocks"></a>
 ## Block Territory (`blocks`)
 
-- Turn-based, 2–4 players. Board 12×12 (2 players), 13×13 (3) or 14×14 (4); each seat owns one corner. Everyone has the same 12 pieces (sizes 1, 2, 3, 3, 4, 4, 4, 4, 4, 5, 5, 5)
+- Turn-based, 2–4 players. Board 12×12 (2 players), 13×13 (3) or 14×14 (4); each seat owns one corner (2 players: opposite corners). Everyone has the same 12 pieces (sizes 1, 2, 3, 3, 4, 4, 4, 4, 4, 5, 5, 5)
 - On your turn place one piece (rotated or flipped as you like). The first must cover your corner cell; later ones must touch one of your own pieces at a corner and never along an edge (touching other players' pieces is fine)
 - A player who can't place any piece is out (skipped automatically). When everyone is out, most cells covered wins
 - Screen: the board (turned 180° for the seats whose corner is at the top, `startsFar`, so your own corner is always at the near side; the pictures of your pieces are turned too), then "回す" (rotate), "裏返す" (flip), "置く" (place), then your 12 pieces (used ones hidden). Pick a piece, tap a cell (the preview is yellow when it fits, red when not), adjust, then "置く"

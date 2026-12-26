@@ -6,12 +6,17 @@ import * as blocks from "../src/games/blocks/rules";
 import * as halma from "../src/games/halma/rules";
 
 test("ブロックの陣取り：どの席でも、自分の角が一番手前の段に見える", () => {
-  for (const n of [12, 13, 14])
-    for (const seat of [0, 1, 2, 3]) {
-      const real = facingMe(blocks.startsFar(seat) ? 1 : 0, n * n);
-      const shown = Array.from({ length: n * n }, (_, v) => v).find((v) => real(v) === blocks.cornerOf(n, seat))!;
-      expect(Math.floor(shown / n), `${n} 席${seat}`).toBe(n - 1);
+  for (const players of [2, 3, 4])
+    for (let seat = 0; seat < players; seat++) {
+      const n = blocks.sizeOf(players);
+      const real = facingMe(blocks.startsFar(seat, players) ? 1 : 0, n * n);
+      const shown = Array.from({ length: n * n }, (_, v) => v).find((v) => real(v) === blocks.cornerOf(n, seat, players))!;
+      expect(Math.floor(shown / n), `${players}人 席${seat}`).toBe(n - 1);
     }
+});
+
+test("ブロックの陣取り：2人のときは、向かい合わせの角から始まる", () => {
+  expect([0, 1].map((seat) => blocks.cornerOf(12, seat, 2))).toEqual([0, 143]);
 });
 
 test("コマの引っこし：どの席でも、自分のコマが手前の3段から始まり、行き先は奥の3段", () => {
