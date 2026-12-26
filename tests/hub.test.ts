@@ -285,16 +285,31 @@ describe("部屋に入る・出る", () => {
     expect(st.roster).toEqual([0, 1]);
   });
 
-  test("ほしい色が使われていたら、空いている色になる", async () => {
-    const h = setup([0, 1]);
-    await h.hub.join(0);
+  test("色は入った順に決まり、接続が切れても変わらない。部屋を出た人の色は、次に入る人が使う", async () => {
+    const h = setup([0, 1, 2]);
+    for (const m of [0, 1, 2] as const) await h.hub.join(m);
+    await h.send(0, { t: "name", name: "あ" });
+    const colors = () => (h.got(0, "roster").at(-1) as Msg<"roster">).colors;
+    expect(colors()).toEqual([0, 1, 2]);
+
+    // 2人の接続が切れている間にほかの人が名前を変え、入った順と逆に戻ってきても、同じ色
+    for (const m of [1, 2]) {
+      h.online.delete(m);
+      await h.hub.left(m, false);
+    }
+    await h.send(0, { t: "name", name: "い" });
+    for (const m of [2, 1]) {
+      h.online.add(m);
+      await h.hub.join(m);
+    }
+    expect(colors()).toEqual([0, 1, 2]);
+
+    h.online.delete(1);
+    await h.hub.left(1, true);
+    expect(colors()).toEqual([0, -1, 2]);
+    h.online.add(1);
     await h.hub.join(1);
-    await h.send(0, { t: "name", name: "あ", color: 2 });
-    await h.send(1, { t: "name", name: "い", color: 2 });
-    const last = h.got(0, "roster").at(-1) as Msg<"roster">;
-    expect(last.colors[0]).toBe(2);
-    expect(last.colors[1]).toBe(0);
-    expect(last.names).toEqual(["あ", "い"]);
+    expect(colors()).toEqual([0, 1, 2]);
   });
 
   test("見た目をみんなに知らせ、部屋を出たら消す", async () => {

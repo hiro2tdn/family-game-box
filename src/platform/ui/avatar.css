@@ -17,7 +17,7 @@
 .member-face-ready { position: absolute; right: -4px; bottom: -3px; width: 15px; height: 15px; border-radius: 50%; background: #2f7a3b; border: 1.5px solid #fff; }
 
 /* 自分の見た目を変えるボタン（名前の左） */
-.look-open { position: relative; flex: none; width: 44px; height: 44px; padding: 0; border: 2px solid var(--ink); border-radius: 50%; background: var(--surface); }
+.look-open { position: relative; flex: none; width: 48px; height: 48px; padding: 2px; border: 2px solid var(--ink); border-radius: 50%; background: var(--surface); }
 .look-open-pen { position: absolute; right: -6px; bottom: -4px; width: 20px; height: 20px; padding: 3px; border-radius: 50%; background: var(--ink); }
 
 .look-editor { position: fixed; z-index: 30; inset: 0; display: grid; justify-items: center; background: var(--look-back, #eaf1f7); padding: calc(env(safe-area-inset-top, 0px) + 10px) 14px calc(env(safe-area-inset-bottom, 0px) + 10px); }

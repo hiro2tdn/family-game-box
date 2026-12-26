@@ -106,7 +106,7 @@ export function StampBadge({ entry }: { entry: StampEntry }) {
   );
 }
 
-/** 色の丸（選べる色 --color0〜7） */
+/** 色の丸（人の色 --color0〜7） */
 export const dotStyle = (c: number): CSSProperties => (isColor(c) ? { background: `var(--color${c})` } : {});
 
 /** 部屋の人の顔（背景はその人の色）。見た目がまだ届いていない間は、色の丸だけ。ready なら右下に「準備OK」のチェック */
@@ -123,7 +123,7 @@ export function MemberFace({ look, color, ready, small }: { look: Look | null; c
   );
 }
 
-/** ゲーム中の席の色：席 i の色（--seat{i}）を、その席の人が選んだ色にする。ゲームは席の色を使うだけでよい */
+/** ゲーム中の席の色：席 i の色（--seat{i}）を、その席の人の色にする。ゲームは席の色を使うだけでよい */
 export function seatColorStyle(colors: number[] | undefined): CSSProperties | undefined {
   if (!colors) return undefined;
   const style: Record<string, string> = {};

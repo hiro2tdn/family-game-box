@@ -29,13 +29,13 @@
 
 # Code map (short; full map in `docs/dev/code-map.md`)
 
-- `src/App.tsx`: top screen (name, make a room, join by room code). Rooms have 6-character codes and invite links `/?room=<code>` (`docs/spec/online.md` 2.9); every `/api/*` call goes through `apiFetch` (`src/platform/family.ts`)
+- `src/App.tsx`: top screen (name and look, make a room, join by room code). Rooms have 6-character codes and invite links `/?room=<code>` (`docs/spec/online.md` 2.9); every `/api/*` call goes through `apiFetch` (`src/platform/family.ts`)
 - `src/platform/`: game-independent platform: game contract `types.ts`, game list `registry.ts` (`GAMES`) and the same games' rules only `rules.ts` (`RULES`, for the server), shared screen parts `ui/`, shared game tools `kit/`, seeded random `random.ts`, ranking `ranking.ts`, replay `session.ts`
 - `src/platform/online/`: everything after entering a room (`OnlinePlay.tsx`: room state and moving between screens; screens `LobbyScreen.tsx` / `MatchScreen.tsx`; incoming messages `peer.ts`; result, stamps, "Play again"), connection `link.ts` (room WebSocket), messages and sync rules `sync.ts`
 - `src/worker/`: Cloudflare Worker and the room Durable Object (`room.ts`), with the game referee `hub.ts` (checks every action with the games' rules `src/platform/rules.ts`, starts games, picks seeds, plays the CPU seats, sends each person only their own view of the game — never the seed or history). Shared types `src/shared/`
 - `src/games/<id>/`: one folder per game (`rules.ts`, `index.ts(x)`, `Board.tsx`, `style.css`, `art/`). Game list and per-category conventions: `docs/games/README.md`
 - `src/characters/`: the family characters (`CHARACTER_ICONS`). All pictures are original SVG (no emoji), navy `#26324f` outlines; any dog/cat is a family character, shown only as いぬ／ねこ (never character or breed names)
-- Seat colors: use only `--seat0`–`--seat5` (`src/styles.css`); the platform swaps in each person's chosen color
+- Seat colors: use only `--seat0`–`--seat5` (`src/styles.css`); the platform swaps in each person's color, given in order of entering the room
 - Game pictures in game select: `public/previews/<id>.webp`, made by `scripts/previews.mjs` (redo after adding a game or changing its look)
 - Installable web app (home screen) and privacy policy: `public/manifest.webmanifest`, `public/icons/` (`scripts/icons.mjs`), `public/privacy.html` (`docs/dev/install.md`)
 - `tests/` (Vitest; `tests/games.test.ts` plays every game CPU vs CPU automatically), `e2e/` (Playwright at 375px; every game included automatically; split into 4 CI jobs by `e2e/shard.ts`)

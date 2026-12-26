@@ -37,14 +37,16 @@ export function LobbyScreen(p: {
   pickView: "list" | "detail";
   onPickView: (v: "list" | "detail") => void;
   myName: string;
-  memberColors: number[];
+  myLook: Look;
+  /** 自分の色（CSS の色。見た目の背景） */
+  myColor: string;
   nameOf: (m: MemberId) => string;
   colorOf: (m: MemberId) => number;
   lookOf: (m: MemberId) => Look | null;
   /** 見た目を作る画面を開く */
   onEditLook: () => void;
-  /** 自分の名前・色を変えた */
-  onUpdateMe: (name: string, color: number) => void;
+  /** 自分の名前を変えた */
+  onName: (name: string) => void;
   /** 名前を入れ終わった */
   onNameDone: () => void;
   menuBar: (forward?: ReactNode) => ReactNode;
@@ -85,30 +87,28 @@ export function LobbyScreen(p: {
     if (iAmReady) return;
     p.onReady(key, cleanMembers([...readyMembers, me]));
   };
-  const myColor = colorOf(me);
   const pick = (g: AnyGameModule) => {
     if (g.id !== lobby.gameId)
       change({ gameId: g.id, options: g.defaultOptions, hostSeat: lobby.hostSeat, ...(lobby.cpuLevel !== undefined && { cpuLevel: lobby.cpuLevel }) });
   };
 
-  // 上の枠（ゲームの一覧だけ）：自分の名前と色、その下に「部屋にいる人」
+  // 上の枠（ゲームの一覧だけ）：自分の見た目と名前、その下に「部屋にいる人」
   const members = (
     <MembersBox
       code={p.code}
       online={online}
       me={me}
       myName={p.myName}
-      myColor={myColor}
+      myLook={p.myLook}
+      myColor={p.myColor}
       roster={roster}
-      memberColors={p.memberColors}
       nameOf={nameOf}
       colorOf={colorOf}
       lookOf={p.lookOf}
       onEditLook={p.onEditLook}
       isReady={isReady}
-      onName={(name) => p.onUpdateMe(name, myColor)}
+      onName={p.onName}
       onNameDone={p.onNameDone}
-      onColor={(c) => p.onUpdateMe(p.myName, c)}
       offlineText={everConnected && reconnecting ? reconnecting : "部屋の人とつないでいます…"}
     />
   );

@@ -1,10 +1,10 @@
 /**
- * 見た目を作る画面（ゲーム選択の上に重ねる）。押すとすぐに変わり、部屋のみんなにも伝わる（「できた」は閉じるだけ）。
- * 保存や送るのは OnlinePlay.tsx
+ * 見た目を作る画面と、それを開く顔のボタン。トップとゲーム選択の、名前の左に置く。
+ * 押すとすぐに変わる（「できた」は閉じるだけ）。残したり、部屋のみんなに伝えたりするのは使う側
  */
 import { useState } from "react";
 import { LOOK_PARTS, lookIndex, randomLook, type Look, type LookKey } from "../../shared/avatar";
-import { Avatar, LOOK_COLORS } from "../ui/Avatar";
+import { Avatar, LOOK_COLORS } from "./Avatar";
 
 const TABS = [
   { group: "face", label: "顔" },
@@ -16,6 +16,21 @@ const TABS = [
 
 /** 顔のパーツだけを見比べるとき、隠してしまう物を外す */
 const HIDERS: Partial<Record<LookKey, LookKey[]>> = { hair: ["hat"], eyes: ["glasses"] };
+
+/** 部屋に入る前など、自分の色が決まっていないときの背景の色 */
+export const NO_COLOR = "#b9c6d6";
+
+/** 自分の顔のボタン（押すと、見た目を作る画面を開く） */
+export function LookButton({ look, color, onClick }: { look: Look; color: string; onClick: () => void }) {
+  return (
+    <button type="button" className="look-open" onClick={onClick} aria-label="見た目を変える" title="見た目を変える">
+      <Avatar look={look} color={color} />
+      <svg className="look-open-pen" viewBox="0 0 12 12" aria-hidden>
+        <path d="M1.5 10.5 L2.2 7.8 L8.2 1.8 L10.2 3.8 L4.2 9.8 Z" fill="#fff" />
+      </svg>
+    </button>
+  );
+}
 
 export function LookEditor({ look, color, onChange, onClose }: { look: Look; color: string; onChange: (look: Look) => void; onClose: () => void }) {
   const [tab, setTab] = useState<(typeof TABS)[number]["group"]>("face");
@@ -62,7 +77,7 @@ export function LookEditor({ look, color, onChange, onClose }: { look: Look; col
               </div>
             );
           })}
-          {tab === "back" && <p className="setup-note">背景の色は、ゲーム中の自分の色と同じです</p>}
+          {tab === "back" && <p className="setup-note">背景の色は、部屋に入ると自動で決まります。ゲーム中の自分の色と同じです</p>}
         </div>
         <button type="button" className="btn btn-primary" onClick={onClose}>
           できた

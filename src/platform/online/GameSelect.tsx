@@ -1,5 +1,5 @@
 /**
- * ゲーム選択の画面（docs/spec/screens.md の 2.7）の部品：名前と色・部屋にいる人、ゲームの一覧、ゲームの設定、準備OKの欄。
+ * ゲーム選択の画面（docs/spec/screens.md の 2.7）の部品：見た目と名前・部屋にいる人、ゲームの一覧、ゲームの設定、準備OKの欄。
  * どれも見た目だけで、選んだものを伝えたり始めたりするのは OnlinePlay.tsx
  */
 import type { ReactNode } from "react";
@@ -7,8 +7,9 @@ import type { Look } from "../../shared/avatar";
 import type { MemberId } from "../../shared/room-protocol";
 import { cleanCpuLevel, CPU_LEVEL_NAMES, CPU_LEVELS, type AnyGameModule, type CpuLevel } from "../types";
 import { ChoiceGroup } from "../ui/ChoiceGroup";
-import { dotStyle, InviteButton, MemberFace } from "./parts";
-import { COLOR_NAMES, DEFAULT_NAMES, NAME_MAX, nameWarning, playersNote, playersRange } from "./sync";
+import { LookButton } from "../ui/LookEditor";
+import { InviteButton, MemberFace } from "./parts";
+import { DEFAULT_NAMES, NAME_MAX, nameWarning, playersNote, playersRange } from "./sync";
 
 /** 選ばれているゲームのボタンが、一覧をスクロールしても見えるようにする（ほかの人が選んだときも） */
 const scrollTileIntoView = (el: HTMLButtonElement | null) => el?.scrollIntoView({ block: "nearest", inline: "nearest" });
@@ -17,7 +18,7 @@ const scrollTileIntoView = (el: HTMLButtonElement | null) => el?.scrollIntoView(
 export const previewSrc = (g: AnyGameModule) => `/previews/${g.id}.webp`;
 
 /**
- * 上の枠（ゲームの一覧だけ。ゲームのページには出さない）：自分の見た目・名前・色、その下に「部屋にいる人」
+ * 上の枠（ゲームの一覧だけ。ゲームのページには出さない）：自分の見た目と名前、その下に「部屋にいる人」
  * （自分も含めてみんな。見出しの右に招待のボタン）
  */
 export function MembersBox(p: {
@@ -26,57 +27,27 @@ export function MembersBox(p: {
   online: boolean;
   me: MemberId;
   myName: string;
-  myColor: number;
+  myLook: Look;
+  /** 自分の色（CSS の色。見た目の背景） */
+  myColor: string;
   roster: MemberId[];
-  /** 部屋にいる人の色（決まっていない人は -1） */
-  memberColors: number[];
   nameOf: (m: MemberId) => string;
   colorOf: (m: MemberId) => number;
   lookOf: (m: MemberId) => Look | null;
   isReady: (m: MemberId) => boolean;
   onName: (name: string) => void;
   onNameDone: () => void;
-  onColor: (color: number) => void;
   /** 見た目を作る画面を開く */
   onEditLook: () => void;
   /** つながっていないときに出す文 */
   offlineText: string;
 }) {
-  // 自分の色を選ぶ段（押して開く必要はない。ほかの人が使っている色は、その人の名前の1文字目を出して選べなくする）
-  const colorChoices = (
-    <div className="color-choices" role="group" aria-label="自分の色">
-      {COLOR_NAMES.map((name, c) => {
-        // 部屋のほかの人が使っている色（つなぎ直している間も、選べないままにする）
-        const owner = p.memberColors.findIndex((x, m) => m !== p.me && x === c);
-        const by = owner >= 0 ? owner : undefined;
-        return (
-          <button
-            key={c}
-            type="button"
-            className={"color-choice" + (c === p.myColor ? " is-selected" : "")}
-            style={dotStyle(c)}
-            disabled={by !== undefined}
-            aria-pressed={c === p.myColor}
-            aria-label={by !== undefined ? `${name}（${p.nameOf(by)}）` : name}
-            onClick={() => p.onColor(c)}
-          >
-            {by !== undefined ? [...p.nameOf(by)][0] : ""}
-          </button>
-        );
-      })}
-    </div>
-  );
   return (
     <div className="lobby-members">
       {p.online && (
         <div className="lobby-section lobby-me">
           <div className="lobby-me-row">
-            <button type="button" className="look-open" onClick={p.onEditLook} aria-label="見た目を変える" title="見た目を変える">
-              <MemberFace look={p.lookOf(p.me)} color={p.myColor} />
-              <svg className="look-open-pen" viewBox="0 0 12 12" aria-hidden>
-                <path d="M1.5 10.5 L2.2 7.8 L8.2 1.8 L10.2 3.8 L4.2 9.8 Z" fill="#fff" />
-              </svg>
-            </button>
+            <LookButton look={p.myLook} color={p.myColor} onClick={p.onEditLook} />
             <input
               className="name-input"
               type="text"
@@ -99,7 +70,6 @@ export function MembersBox(p: {
               {nameWarning(p.myName)}
             </p>
           )}
-          {colorChoices}
         </div>
       )}
       <div className="lobby-section lobby-who">
