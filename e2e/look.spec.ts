@@ -37,3 +37,24 @@ test("見た目を作ると、相手の画面にも出て、読み込み直し�
   await expect(gameList(a)).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test("トップ画面で作った見た目が、部屋でも使われる。「戻る」では作る画面だけを閉じる", async ({ page }) => {
+  await page.goto("/");
+  const open = page.getByRole("button", { name: "見た目を変える" });
+  const editor = page.getByRole("dialog", { name: "見た目を作る" });
+  await open.click();
+  await page.goBack();
+  await expect(editor).toBeHidden();
+  await expect(page.getByRole("button", { name: "部屋を作る" })).toBeVisible();
+
+  await open.click();
+  await editor.getByRole("button", { name: "小物" }).click();
+  await editor.getByRole("button", { name: "帽子 6", exact: true }).click();
+  await expectFitsWidth(page, "トップの、見た目を作る画面");
+  await editor.getByRole("button", { name: "できた" }).click();
+  await expect(editor).toBeHidden();
+  const picture = await open.locator(".avatar").innerHTML();
+  await page.getByRole("button", { name: "部屋を作る" }).click();
+  await expect(gameList(page)).toBeVisible({ timeout: 30_000 });
+  expect(await open.locator(".avatar").innerHTML()).toBe(picture);
+});

@@ -25,7 +25,7 @@
   --bevel: linear-gradient(180deg, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0.06) 25%, rgba(0, 0, 0, 0) 65%, rgba(0, 0, 0, 0.18));
   --lift: 0 2px 2px rgba(0, 0, 0, 0.28), 0 4px 6px rgba(0, 0, 0, 0.14);
   --board-lift: 0 5px 0 rgba(0, 0, 0, 0.28), 0 10px 18px rgba(38, 50, 79, 0.25);
-  /* 部屋の人がえらべる色（色0〜7。src/platform/online/sync.ts の COLOR_NAMES と同じならび） */
+  /* 部屋の人の色。入った順に決まる（色0〜7。src/platform/online/sync.ts の COLOR_NAMES と同じならび） */
   --color0: #ec9a22;
   --color1: #3f7fc8;
   --color2: #d0508e;
@@ -116,6 +116,10 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 .top-block { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 18px; margin-bottom: 16px; border-radius: 20px; background: var(--surface); border: 3px solid var(--ink); box-shadow: 0 5px 0 var(--ink); }
 .key-label { margin: 4px 0 -4px; font-weight: 700; font-size: 0.95rem; }
 .top-join { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin-top: 6px; padding-top: 12px; border-top: 2px dashed rgba(38, 50, 79, 0.15); }
+.top-me { display: flex; align-items: center; gap: 12px; }
+.top-me .look-open { width: 56px; height: 56px; }
+.top-me .name-input { flex: 1; min-width: 0; }
+.top-me .name-input::placeholder { font-size: 0.92rem; }
 .key-input { font-family: inherit; letter-spacing: 0.12em; text-transform: uppercase; }
 .setup-note.name-warn { margin: -4px 0 2px; font-size: 0.8rem; font-weight: 700; color: #d4463c; }
 
@@ -201,26 +205,8 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 .member-dot { display: inline-grid; place-items: center; }
 .member-dot > svg { width: 100%; height: 100%; visibility: hidden; }
 .member-dot.is-ready > svg { visibility: visible; }
-/* ゲーム選択の名前と色：上の枠の一番下で、自分の名前はいつも入力欄、その下に色の段 */
+/* ゲーム選択の見た目と名前：上の枠の一番上で、自分の名前はいつも入力欄 */
 .lobby-members .name-input { flex: 1; min-width: 0; max-width: 14em; min-height: 0; height: 38px; padding: 0 10px; border-radius: 12px; border-width: 2px; font-size: 1.1rem; }
-.color-choices { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 5px; padding: 4px 3px 2px; }
-.color-choice {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  border: 3px solid #fff;
-  box-shadow: 0 0 0 2px var(--ink);
-  color: #fff;
-  font-weight: 800;
-  font-size: 0.85rem;
-  display: grid;
-  place-items: center;
-  padding: 0;
-}
-.color-choice.is-selected { box-shadow: 0 0 0 4px var(--ink); }
-.color-choice.is-selected::after { content: "✓"; font-size: 1rem; }
-.color-choice:disabled { opacity: 0.35; cursor: default; }
-
 /* ---- 開始前の設定 ---- */
 .setup { display: flex; flex-direction: column; gap: 20px; }
 .setup-desc { margin: 0; color: var(--ink-dim); }

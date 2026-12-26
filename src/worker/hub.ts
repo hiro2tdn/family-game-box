@@ -37,7 +37,7 @@ import {
   lobbyKey,
   normalizeMatch,
   readyAll,
-  resolveColor,
+  freeColor,
   seatColorsFor,
   seatCountFor,
   seatNames,
@@ -287,7 +287,8 @@ export class GameHub {
   async join(member: MemberId) {
     const s = await this.state();
     s.names[member] ??= "";
-    s.colors[member] ??= -1;
+    // 色は、部屋に入ったときに空いているものに決め、「部屋を出る」まで変えない（接続が切れても、ほかの人には回さない）
+    if (!isColor(s.colors[member])) s.colors[member] = freeColor(s.colors);
     this.fillLooks(s, member);
     for (let i = 0; i < s.names.length; i++) s.names[i] ??= "";
     for (let i = 0; i < s.colors.length; i++) s.colors[i] ??= -1;
@@ -325,7 +326,8 @@ export class GameHub {
     const s = await this.state();
     switch (msg.t) {
       case "name": {
-        this.setProfile(s, from, cleanName(msg.name), isColor(msg.color) ? msg.color : -1);
+        s.names[from] = cleanName(msg.name);
+        for (let i = 0; i < s.names.length; i++) s.names[i] ??= "";
         s.looks[from] = cleanLook(msg.look) ?? s.looks[from] ?? null;
         this.fillLooks(s, from);
         this.broadcast(this.rosterMsg(s));
@@ -630,20 +632,6 @@ export class GameHub {
     s.held = noHeld();
     s.ready = { key: "", members: [] };
     s.votes = { id: -1, members: [] };
-  }
-
-  /**
-   * その人の名前と色を覚える。色はほしい色（want）がほかの人に使われていなければそれ、使われていたら空いている色。
-   * 部屋につながっていない人の色は空ける
-   */
-  private setProfile(s: HubState, member: MemberId, name: string, want: number) {
-    const online = new Set(this.io.online());
-    s.names[member] = name;
-    const colors = s.colors.map((c, m) => (online.has(m) || m === member ? c : -1));
-    colors[member] = resolveColor(want, colors.filter((c, m) => m !== member && isColor(c)));
-    for (let i = 0; i < colors.length; i++) colors[i] ??= -1;
-    for (let i = 0; i < s.names.length; i++) s.names[i] ??= "";
-    s.colors = colors;
   }
 
   /** 見た目の一覧の、member までの抜けている所を null でうめる（JSON で送るため） */

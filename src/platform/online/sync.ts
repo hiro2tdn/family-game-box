@@ -38,7 +38,7 @@ export interface Lobby {
 /**
  * 進行中のゲーム（部屋のサーバーだけが持つ。スマホには送らない）。id はどのゲームかを表す番号（seed とは別の乱数。
  * スマホに送るのはこちら）。seats[人の番号] がその人の席（参加していない人は -1 か、なし）。
- * colors[席] はその席の色（COLOR_NAMES の番号。人の席はその人が選んだ色、CPU の席は残りの色）
+ * colors[席] はその席の色（COLOR_NAMES の番号。人の席はその人の色、CPU の席は残りの色）
  */
 export interface Match {
   id: number;
@@ -93,8 +93,8 @@ export interface ReadyState {
  * （src/worker/hub.ts）。ゲームの操作は、サーバーから届いた見え方で画面が変わる（ゲーム選択・スタンプなどは、送った人が先に自分の画面を変える）
  */
 export type ClientMessage =
-  /** 自分の名前・ほしい色（ほかの人が使っていたら、サーバーが空いている色にする）・見た目（src/shared/avatar.ts） */
-  | { t: "name"; name: string; color?: number; look?: Look }
+  /** 自分の名前と見た目（src/shared/avatar.ts） */
+  | { t: "name"; name: string; look?: Look }
   /** ゲーム選択を変えた */
   | { t: "lobby"; lobby: Lobby }
   /** ゲームのページの「準備OK」（key はどのゲーム選択に対してか）。みんながそろったらサーバーが始める */
@@ -429,7 +429,7 @@ export function cleanMembers(v: unknown): MemberId[] {
   return Array.isArray(v) ? [...new Set(v.filter((m): m is number => Number.isInteger(m) && m >= 0))].sort((a, b) => a - b) : [];
 }
 
-/** 選べる色の名前（色の番号の順。styles.css の --color0〜7 と同じならび） */
+/** 人の色の名前（色の番号の順。styles.css の --color0〜7 と同じならび） */
 export const COLOR_NAMES = ["オレンジ", "青", "ピンク", "緑", "紫", "水色", "赤", "茶色"] as const;
 
 /** 色の番号か */
@@ -437,12 +437,8 @@ export function isColor(c: unknown): c is number {
   return typeof c === "number" && Number.isInteger(c) && c >= 0 && c < COLOR_NAMES.length;
 }
 
-/**
- * その人の色を決める：ほしい色（want）がほかの人に使われていなければそれ、使われていたら（またはまだ決めていなければ）
- * 空いている色のうち番号の小さいもの。taken はほかの人の色
- */
-export function resolveColor(want: unknown, taken: readonly number[]): number {
-  if (isColor(want) && !taken.includes(want)) return want;
+/** 空いている色のうち番号の小さいもの（taken は使われている色）。部屋の人の色は、これで入った順に決まる */
+export function freeColor(taken: readonly number[]): number {
   for (let c = 0; c < COLOR_NAMES.length; c++) if (!taken.includes(c)) return c;
   return 0;
 }
@@ -457,6 +453,6 @@ export function seatColorsFor(seats: number[], memberColors: readonly number[], 
     const c = memberColors[m];
     if (s >= 0 && s < seatCount && isColor(c) && !colors.includes(c)) colors[s] = c;
   });
-  for (let s = 0; s < seatCount; s++) if (colors[s] < 0) colors[s] = resolveColor(-1, colors.filter((c) => c >= 0));
+  for (let s = 0; s < seatCount; s++) if (colors[s] < 0) colors[s] = freeColor(colors);
   return colors;
 }

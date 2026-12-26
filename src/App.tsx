@@ -5,7 +5,8 @@ import { apiFetch, createRoom, rememberedRoom, rememberRoom, roomFromUrl, roomUr
 import type { OnlineSave } from "./platform/online/OnlinePlay";
 import type { AnyGameModule } from "./platform/types";
 import { CODE_LENGTH, normalizeCode } from "./shared/family";
-import { loadName, storeName } from "./platform/name";
+import { loadLook, loadName, storeLook, storeName } from "./platform/name";
+import { LookButton, LookEditor, NO_COLOR } from "./platform/ui/LookEditor";
 import { cleanName, isRoomCode, NAME_MAX, nameWarning } from "./shared/room-protocol";
 
 /**
@@ -165,13 +166,26 @@ function TopScreen({ last, onEnter }: { last: string; onEnter: (code: string) =>
 
 /**
  * 名前を入れて、新しい部屋を作るか、部屋コードを入れて入る（このスマホが部屋を覚えて、そのままゲーム選択へ）。
- * 名前は入れなくてもよい（あとからゲーム選択でも変えられる）。部屋を作ったら、ゲーム選択の「送る」で招待リンクを送る
+ * 見た目（顔の絵）もここで作れる。名前は入れなくてもよい（どちらも、あとからゲーム選択でも変えられる）。部屋を作ったら、ゲーム選択の「送る」で招待リンクを送る
  */
 function RoomForm({ last, onOk }: { last: string; onOk: (code: string) => void }) {
   const [name, setName] = useState(loadName);
+  const [look, setLook] = useState(loadLook);
+  const [lookOpen, setLookOpen] = useState(false);
   const [code, setCode] = useState(last);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
+  // 見た目を作る画面を開いている間は、ブラウザの履歴を1つ重ねておき、スマホの「戻る」でサイトを出ずに閉じる
+  useEffect(() => {
+    if (!lookOpen) return;
+    const close = () => setLookOpen(false);
+    window.addEventListener("popstate", close);
+    return () => window.removeEventListener("popstate", close);
+  }, [lookOpen]);
+  const openLook = () => {
+    history.pushState(null, "");
+    setLookOpen(true);
+  };
   // 使えない言葉の入った名前は、注意を出して、直すまで入れない（消さずに残して、どこがだめかわかるように）
   const warn = nameWarning(name);
   const roomCode = normalizeCode(code);
@@ -195,6 +209,8 @@ function RoomForm({ last, onOk }: { last: string; onOk: (code: string) => void }
       <label className="key-label" htmlFor="top-name">
         名前
       </label>
+      <div className="top-me">
+      <LookButton look={look} color={NO_COLOR} onClick={openLook} />
       <input
         id="top-name"
         className="name-input"
@@ -208,6 +224,18 @@ function RoomForm({ last, onOk }: { last: string; onOk: (code: string) => void }
         enterKeyHint="done"
         aria-invalid={warn ? true : undefined}
       />
+      </div>
+      {lookOpen && (
+        <LookEditor
+          look={look}
+          color={NO_COLOR}
+          onChange={(l) => {
+            setLook(l);
+            storeLook(l);
+          }}
+          onClose={() => history.back()}
+        />
+      )}
       {warn && (
         <p className="setup-note name-warn" role="alert">
           {warn}

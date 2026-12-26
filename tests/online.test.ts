@@ -4,7 +4,7 @@ import {
   playersRange,
   againReady,
   assignSeats,
-  resolveColor,
+  freeColor,
   seatColorsFor,
   cleanName,
   cleanStamp,
@@ -229,11 +229,9 @@ test("スタンプ：ゲームの前とあとで別のものを6つずつ（結�
 });
 
 test("色：ほしい色がほかの人に使われていなければその色、使われていたら空いている色", () => {
-  assert.equal(resolveColor(3, [0, 1]), 3);
-  assert.equal(resolveColor(1, [0, 1]), 2, "使われているので、空いている色のうち番号の小さいもの");
-  assert.equal(resolveColor(-1, []), 0, "まだ決めていない");
-  assert.equal(resolveColor(9, [0]), 1, "ない色");
-  assert.equal(resolveColor("2", []), 0);
+  assert.equal(freeColor([]), 0);
+  assert.equal(freeColor([0, 1]), 2);
+  assert.equal(freeColor([2, 0, -1]), 1, "空いている色のうち番号の小さいもの");
 });
 
 test("席の色：人の席はその人の色、CPU の席は残りの色", () => {
