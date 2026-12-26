@@ -23,7 +23,7 @@ Grid boards use the shared `GridBoard` (`src/platform/ui/GridBoard.tsx`; square 
 - 8×8 board. Everyone has 6 pieces in their corner's 6 cells (a 3-2-1 triangle). The destination is the opposite corner (seat 0 ⇔ 1, 2 ⇔ 3)
 - The current player moves one piece one step to an adjacent (incl. diagonal) empty cell, or jumps over an adjacent piece to the empty cell beyond (jumps may chain)
 - First to fill their destination with all 6 wins. If not over after 45 turns each, ranked by pieces in the destination
-- Screen: selecting a piece shows dots on reachable cells. The score next to each name is the number of pieces already in the goal corner (unit 個ゴール)
+- Screen: the board is turned 180° for the seats whose corner is at the top (`startsFar`), so everyone's own pieces start at the near side. Selecting a piece shows dots on reachable cells. The score next to each name is the number of pieces already in the goal corner (unit 個ゴール)
 - Auto-player (tests only): the move advancing most toward the destination corner (avoids moving pieces already in it)
 
 <a id="battleship"></a>
@@ -65,6 +65,6 @@ Grid boards use the shared `GridBoard` (`src/platform/ui/GridBoard.tsx`; square 
 - Turn-based, 2–4 players. Board 12×12 (2 players), 13×13 (3) or 14×14 (4); each seat owns one corner. Everyone has the same 12 pieces (sizes 1, 2, 3, 3, 4, 4, 4, 4, 4, 5, 5, 5)
 - On your turn place one piece (rotated or flipped as you like). The first must cover your corner cell; later ones must touch one of your own pieces at a corner and never along an edge (touching other players' pieces is fine)
 - A player who can't place any piece is out (skipped automatically). When everyone is out, most cells covered wins
-- Screen: the board, then "回す" (rotate), "裏返す" (flip), "置く" (place), then your 12 pieces (used ones hidden). Pick a piece, tap a cell (the preview is yellow when it fits, red when not), adjust, then "置く"
+- Screen: the board (turned 180° for the seats whose corner is at the top, `startsFar`, so your own corner is always at the near side; the pictures of your pieces are turned too), then "回す" (rotate), "裏返す" (flip), "置く" (place), then your 12 pieces (used ones hidden). Pick a piece, tap a cell (the preview is yellow when it fits, red when not), adjust, then "置く"
 - Action `{ type: "place", piece, o, at }` (orientation 0–7, `at` = the cell under the piece's middle cell)
 - Auto-player (tests only): prefers big pieces placed toward the middle

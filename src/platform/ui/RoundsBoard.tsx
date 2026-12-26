@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { roundsOver, type Pick, type RoundsAction, type RoundsSpec, type RoundsState, roundsRules } from "../kit/rounds";
 import { defineGame, type BoardProps } from "../types";
 import { GameFrame } from "./GameFrame";
+import { seatsMeLast } from "./PlayerPanel";
 
 export interface RoundsView<X> {
   /** 選ぶものの見せ方（ボタンの中身・結果の表） */
@@ -54,11 +55,11 @@ export function makeRoundsBoard<X>(spec: RoundsSpec<X>, view: RoundsView<X>) {
           <div className="kit-panel rd-last" aria-live="polite">
             <p className="kit-sub">前のラウンド</p>
             <ul className="rd-picks">
-              {last.picks.map((p, i) => (
+              {seatsMeLast(last.picks.length, myPlayer).map((i) => (
                 <li key={i} className={`seat-c${i}`}>
                   <span className="seat-dot" aria-hidden />
                   <span className="rd-name">{playerLabels[i]}</span>
-                  <span className="rd-pick">{view.label(p, state)}</span>
+                  <span className="rd-pick">{view.label(last.picks[i], state)}</span>
                   <span className="rd-pts">{last.points[i] > 0 ? `+${last.points[i]}` : last.points[i] < 0 ? last.points[i] : ""}</span>
                 </li>
               ))}

@@ -13,4 +13,5 @@
 .bk-piece.is-picked { border-color: #26324f; box-shadow: 0 0 0 2px #f1c40f; }
 .bk-piece.is-used { visibility: hidden; }
 .bk-mini { width: 100%; height: 100%; display: block; }
+.bk-mini.is-turned { transform: rotate(180deg); }
 .bk-mini rect { fill: var(--seat); stroke: #26324f; stroke-width: 0.08; }

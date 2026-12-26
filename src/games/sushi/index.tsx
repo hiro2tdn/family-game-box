@@ -1,3 +1,4 @@
+import { seatsMeLast } from "../../platform/ui/PlayerPanel";
 import { roundsGame } from "../../platform/ui/RoundsBoard";
 import { SushiIcon } from "./art";
 import { DISHES, dishOf, handSizeOf, KIND_NAMES, rules, type Kind } from "./rules";
@@ -21,13 +22,13 @@ export const sushi = roundsGame(rules, {
     return (
       <div className="su-area">
         <ul className="su-plates">
-          {s.extra.plates.map((p, i) => (
+          {seatsMeLast(s.players, me).map((i) => (
             <li key={i} className={`seat-c${i}` + (i === me ? " is-me" : "")}>
               <span className="su-name">{labels[i]}</span>
               <span className="su-row" style={{ gridTemplateColumns: `repeat(${size}, 1fr)` }}>
                 {Array.from({ length: size }, (_, k) => (
                   <span key={k} className="su-slot">
-                    {p[k] && <SushiIcon kind={p[k]} size={22} />}
+                    {s.extra.plates[i][k] && <SushiIcon kind={s.extra.plates[i][k]} size={22} />}
                   </span>
                 ))}
               </span>

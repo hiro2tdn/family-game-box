@@ -60,6 +60,8 @@ export interface BlocksState extends PartyBase {
 export type BlocksAction = { type: "place"; piece: number; o: number; at: number };
 
 export const isOver = (s: BlocksState) => s.out.every(Boolean);
+/** 角が奥（上）にある席。画面では盤を180度回して、自分の角を手前に見せる */
+export const startsFar = (seat: number) => seat < 2;
 export const cornerOf = (size: number, seat: number) => [0, size - 1, size * size - 1, size * size - size][seat];
 export const scoresOf = (s: BlocksState) => Array.from({ length: s.players }, (_, p) => s.board.filter((v) => v === p).length);
 

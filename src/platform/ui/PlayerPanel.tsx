@@ -47,6 +47,11 @@ export function othersInTurnOrder(count: number, me: number | null): number[] {
   return Array.from({ length: count }, (_, i) => (start + 1 + i + count) % count).filter((s) => s !== me);
 }
 
+/** 人ごとの列を縦に並べる順：ほかの人（自分の次の人から番の順）が上、自分がいつも一番下（自分の手札の側） */
+export function seatsMeLast(count: number, me: number | null): number[] {
+  return me === null ? othersInTurnOrder(count, null) : [...othersInTurnOrder(count, me), me];
+}
+
 /**
  * ほかの人の札（盤の上に、人数分を横1列に並べる。自分の次の人から番の順）。名前・点数・メモ。
  * 番の人の札は席の色でぬって「今の番」の札を付け、ほかの札は薄くする。ゲームが終わったら、だれの番でもない

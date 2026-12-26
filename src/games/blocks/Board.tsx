@@ -1,14 +1,15 @@
 import { useState } from "react";
 import type { BoardProps } from "../../platform/types";
+import { facingMe } from "../../platform/kit/grid";
 import { GameFrame } from "../../platform/ui/GameFrame";
-import { canPlace, cellsAt, cornerOf, isOver, orient, PIECES, scoresOf, type BlocksAction, type BlocksState } from "./rules";
+import { canPlace, cellsAt, cornerOf, isOver, orient, PIECES, scoresOf, startsFar, type BlocksAction, type BlocksState } from "./rules";
 import "./style.css";
 
 /** ブロックの小さな絵 */
-function Mini({ piece, o, seat }: { piece: number; o: number; seat: number }) {
+function Mini({ piece, o, seat, turned }: { piece: number; o: number; seat: number; turned: boolean }) {
   const cells = orient(piece, o);
   return (
-    <svg viewBox="0 0 5 5" className={`bk-mini seat-c${seat}`} aria-hidden>
+    <svg viewBox="0 0 5 5" className={`bk-mini seat-c${seat}` + (turned ? " is-turned" : "")} aria-hidden>
       {cells.map(([r, c], k) => {
         const h = Math.max(...cells.map(([rr]) => rr)) + 1;
         const w = Math.max(...cells.map(([, cc]) => cc)) + 1;
@@ -27,6 +28,9 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
   const preview = cur && cur.at !== null ? cellsAt(s.size, cur.piece, cur.o, cur.at) : null;
   const ok = !!preview && myTurn && canPlace(s, me, preview);
   const n = s.size;
+  // 自分の角がいつも手前（下）に来るように、奥の席は盤を180度回す（ブロックの絵も同じ向きに回す）
+  const turned = startsFar(me);
+  const real = facingMe(turned ? 1 : 0, n * n);
   const lastCells = new Set(s.last?.cells ?? []);
   const set = (p: Partial<{ piece: number; o: number; at: number | null }>) =>
     setPick({ piece: cur?.piece ?? p.piece ?? 0, o: cur?.o ?? 0, at: cur?.at ?? null, key: s.moves, ...p });
@@ -45,7 +49,9 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
       onResign={() => myPlayer !== null && onResign(myPlayer)}
     >
       <div className="bk-board" style={{ gridTemplateColumns: `repeat(${n}, 1fr)` }} aria-label="盤">
-        {s.board.map((v, i) => {
+        {s.board.map((_, k) => {
+          const i = real(k);
+          const v = s.board[i];
           const inPrev = preview?.includes(i);
           const corner = [0, 1, 2, 3].slice(0, s.players).find((p) => cornerOf(n, p) === i);
           return (
@@ -97,7 +103,7 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
               onClick={() => setPick({ piece: p, o: cur?.piece === p ? cur.o : 0, at: cur?.at ?? null, key: s.moves })}
               aria-label={`${PIECES[p].length}マスのブロック`}
             >
-              <Mini piece={p} o={cur?.piece === p ? cur.o : 0} seat={me} />
+              <Mini piece={p} o={cur?.piece === p ? cur.o : 0} seat={me} turned={turned} />
             </button>
           );
         })}
