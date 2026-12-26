@@ -110,3 +110,20 @@ Spec for 2-player games. Each game's category in game select is in [README.md](R
 - Screen: the board faces you (seat 1 sees it turned 180°); your pieces show a halo (good) or horns (bad), the opponent's show a plain face until the game ends. Corners you can leave from are green, the opponent's are red. Taken pieces in a row above (taken by the opponent) and below (taken by you)
 - Data: `board` (seat and good/bad per cell), `taken` per seat, turn, last move. Action `{ type: "move", from, to }` (`to = -1` leaves the board)
 - CPU: does not look at the opponent's hidden pieces (it only knows how many of each are left). Leaves when it can, takes a piece standing on its own exit corner, moves good pieces toward the exits and keeps them away from the opponent, sends bad pieces toward the opponent; more random when weaker
+
+<a id="bamboo"></a>
+## Bamboo Mahjong (`bamboo`, バンブー麻雀)
+
+- 2-player mahjong with only the 36 bamboo tiles (1–9, 4 of each), so every win is a full flush (清一色). 13 tiles each, 10 left in the wall: each player draws at most 5 times per round
+- On your turn you draw a tile, then discard one or win by ツモ. When the opponent's discard completes your hand you choose ロン or 見送る (pass). No calls (ポン・チー・カン), no dora, no riichi sticks, no payment for テンパイ in a drawn round
+- Winning shapes: 4 melds + a pair, or 七対子 (7 different pairs)
+- リーチ: discard a tile that leaves you テンパイ, with at least 2 tiles left in the wall. After it you can only discard the tile you drew
+- フリテン: no ロン while one of your waits is among your own discards, or after passing on a winning tile (until your next discard; for the rest of the round if in リーチ). ツモ is still allowed
+- Scoring (`hand.ts`; the best way to split the hand is used): 清一色 6, plus リーチ 1 / ダブルリーチ 2 (on your first discard), 一発, ツモ, 海底 / 河底, タンヤオ, 平和, 一盃口 1 each, 一気通貫, 対々和, 三暗刻, 七対子 2 each, 二盃口, 純全帯么九 3 each. 役満: 天和 / 地和 (ツモ on the first draw), 九蓮宝燈, 緑一色 (only 2, 3, 4, 6, 8), 四暗刻; several at once still count as one
+- Points: 6–7 翻 12000, 8–10 16000, 11–12 24000, 13+ or 役満 32000; ×1.5 for the dealer. The loser pays all of it, for ロン and ツモ alike
+- 100000 points each at the start. 6 rounds, the dealer (who draws first) changes every round. More points wins; the game ends early when someone has 0 or less
+- Start option `hints` (待ちのヒント, on at first, the same for both players): on, tiles whose discard leaves you テンパイ have a yellow dot and a line shows the waits (and フリテン). Off, neither is shown. The ロン and ツモ buttons light up only when you can win in both cases
+- Screen: the opponent's hand face down, both rows of discards (a リーチ tile lies sideways, the latest discard has a yellow frame), your hand in 2 rows of 7 with the drawn tile last, then リーチ / 捨てる / ツモ (見送る / ロン when you can ロン). Tap a tile to pick it, tap it again or press 捨てる to discard. After each round the winning hand and its 役 (or both hands, if drawn) cover the board until both players press "次の局へ". Scores are shown with the last 3 digits small
+- Data: `wall`, `hands`, `drawn`, `discards`, `riichi`, `missed`, `phase` (`discard` / `ron` / `end`), `end`, `points`. Actions `discard` (`tile`, `riichi`), `tsumo`, `ron`, `pass`, `next`
+- Hidden from the phones while the game runs (`view`): the seed, the wall, the opponent's hand and drawn tile, that the opponent passed, and that the opponent is deciding on a ロン (it looks as if they drew a tile). Hands are shown at the end of a round
+- CPU: always wins when it can. Discards for the widest wait, or the best chance of one, counting only the tiles it can see. Weak discards at random 35% of the time and calls リーチ half the time; normal discards at random 15% of the time; strong never does, also weighs the points of each wait, avoids フリテン and plays safe tiles against リーチ when not テンパイ
