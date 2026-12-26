@@ -3,6 +3,7 @@
  * 通信や部屋の決まりは OnlinePlay が受け持ち、ここは画面と、押したときに OnlinePlay へ伝えることだけ
  */
 import type { ReactNode } from "react";
+import type { Look } from "../../shared/avatar";
 import type { MemberId } from "../../shared/room-protocol";
 import type { LiveChannel } from "../live";
 import { LiveContext } from "../live";
@@ -10,6 +11,8 @@ import type { AnyGameModule, GameResult } from "../types";
 import "../ui/landscape.css";
 import { GameGuide } from "../ui/GameGuide";
 import { ResultSlotContext } from "../ui/resultSlot";
+import { CpuAvatar } from "../ui/Avatar";
+import { SeatLooksContext, type SeatLook } from "../ui/SeatFace";
 import { SeatNamesContext } from "../ui/seatNames";
 import { MemberStates } from "./GameSelect";
 import type { useResultTiming } from "./hooks";
@@ -29,6 +32,7 @@ export function MatchScreen(p: {
   me: MemberId;
   nameOf: (m: MemberId) => string;
   colorOf: (m: MemberId) => number;
+  lookOf: (m: MemberId) => Look | null;
   /** 今部屋でつながっている人（自分を含む） */
   roster: MemberId[];
   /** このゲームに参加している人 */
@@ -70,6 +74,12 @@ export function MatchScreen(p: {
   // ゲームの画面では、自分の席は自分の名前で呼ぶ（「黒」「いぬ」など席の呼び名のゲームでも、自分だけは名前）
   const boardLabels = labels.map((l, i) => (i === seat && !game.usesNames ? nameOf(me) : l));
   const Board = game.Board;
+  /** 席ごとの顔（人の席はその人の見た目、CPU の席はロボット） */
+  const cpuSeats = cpuSeatsOf(match, match.players);
+  const seatLooks: SeatLook[] = labels.map((_, s) => {
+    const m = match.seats.indexOf(s);
+    return cpuSeats.includes(s) ? "cpu" : m >= 0 ? p.lookOf(m) : null;
+  });
 
   /** 再戦：同じゲーム・同じ設定で、今部屋にいる人ともう一度始める。ゲームに参加したみんなが「もう一度」を押したら、部屋のサーバーが始める */
   const canRematch = online && fitsPlayers(game, roster.length);
@@ -81,7 +91,7 @@ export function MatchScreen(p: {
   /** 「もう一度」を待つ人（参加していて、今部屋にいる人） */
   const againPlayers = players.filter((m) => roster.includes(m));
   /** CPU の席。結果の欄では、はじめから「もう一度！」の人として並べる（スタンプは押さない） */
-  const againCpus = cpuSeatsOf(match, match.players);
+  const againCpus = cpuSeats;
   const againTotal = againPlayers.length + againCpus.length;
   const againCount =
     againPlayers.filter((m) => votes.id === match.id && votes.members.includes(m)).length + againCpus.length;
@@ -126,10 +136,13 @@ export function MatchScreen(p: {
                 yesText="もう一度！"
                 nameOf={nameOf}
                 colorOf={p.colorOf}
+                lookOf={p.lookOf}
                 badge={p.stampBadge}
                 extra={againCpus.map((seat) => (
                   <li key={`cpu${seat}`} className="is-yes">
-                    <span className="member-dot" style={{ background: `var(--seat${seat})` }} aria-hidden />
+                    <span className="member-face is-small" aria-hidden>
+                      <CpuAvatar color={`var(--seat${seat})`} />
+                    </span>
                     <span className="again-name">{labels[seat]}</span>
                     <span className="again-state">もう一度！</span>
                   </li>
@@ -147,6 +160,7 @@ export function MatchScreen(p: {
     <section className={"play" + (game.landscape ? " is-landscape" : "")}>
       <div className="play-board" style={seatColorStyle(match.colors)}>
         <SeatNamesContext.Provider value={boardLabels}>
+        <SeatLooksContext.Provider value={seatLooks}>
         <ResultSlotContext.Provider value={{ node: resultPanel, register: resultTiming.registerSlot }}>
         <LiveContext.Provider value={p.liveChannel}>
         <Board
@@ -164,6 +178,7 @@ export function MatchScreen(p: {
         />
         </LiveContext.Provider>
         </ResultSlotContext.Provider>
+        </SeatLooksContext.Provider>
         </SeatNamesContext.Provider>
 
         {resultPanel && resultTiming.slots === 0 && <div className="result-dock result-fallback">{resultPanel}</div>}

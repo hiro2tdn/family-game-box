@@ -3,6 +3,7 @@
  * 届いたメッセージを確かめてから知らせること、ゲームを始めるのがサーバーだけであること、
  * スマホに送るのはその人の見え方だけ（乱数の種や履歴は送らない）であること、CPU の手をサーバーが指すことを確かめる
  */
+import { LOOK_PARTS } from "../src/shared/avatar";
 import { describe, expect, test } from "vitest";
 import { GameHub, type HubState } from "../src/worker/hub";
 import { findRules } from "../src/platform/rules";
@@ -294,6 +295,20 @@ describe("部屋に入る・出る", () => {
     expect(last.colors[0]).toBe(2);
     expect(last.colors[1]).toBe(0);
     expect(last.names).toEqual(["あ", "い"]);
+  });
+
+  test("見た目をみんなに知らせ、部屋を出たら消す", async () => {
+    const h = setup([0, 1]);
+    await h.hub.join(0);
+    await h.hub.join(1);
+    const look = LOOK_PARTS.map(() => 1);
+    await h.send(1, { t: "name", name: "い", look });
+    // 見た目のない（前の版の）名前の知らせでは、見た目は変わらない
+    await h.send(1, { t: "name", name: "う" });
+    expect((h.got(0, "roster").at(-1) as Msg<"roster">).looks).toEqual([null, look]);
+    h.online.delete(1);
+    await h.hub.left(1, true);
+    expect((h.got(0, "roster").at(-1) as Msg<"roster">).looks).toEqual([null, null]);
   });
 
   test("保存したものから、サーバーが入れかわっても続きから遊べる", async () => {

@@ -2,8 +2,10 @@
  * 部屋の画面（OnlinePlay.tsx）の小さな部品：下のメニュー、スタンプ、招待のボタン、色の丸。
  * どれも見た目だけで、通信や部屋の決まりは OnlinePlay が受け持つ
  */
+import type { Look } from "../../shared/avatar";
 import type { CSSProperties, ReactNode } from "react";
 import { inviteLink } from "../family";
+import { Avatar } from "../ui/Avatar";
 import { STAMP_ICONS } from "../ui/stamps";
 import { isColor, STAMPS, stampsFor } from "./sync";
 
@@ -106,6 +108,20 @@ export function StampBadge({ entry }: { entry: StampEntry }) {
 
 /** 色の丸（選べる色 --color0〜7） */
 export const dotStyle = (c: number): CSSProperties => (isColor(c) ? { background: `var(--color${c})` } : {});
+
+/** 部屋の人の顔（背景はその人の色）。見た目がまだ届いていない間は、色の丸だけ。ready なら右下に「準備OK」のチェック */
+export function MemberFace({ look, color, ready, small }: { look: Look | null; color: number; ready?: boolean; small?: boolean }) {
+  return (
+    <span className={"member-face" + (small ? " is-small" : "")} aria-hidden>
+      {look ? <Avatar look={look} color={isColor(color) ? `var(--color${color})` : "#c9c2a9"} /> : <span className="member-dot" style={dotStyle(color)} />}
+      {ready && (
+        <svg className="member-face-ready" viewBox="0 0 12 12">
+          <path d="M2.5 6.3 L5 8.6 L9.6 3.6" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      )}
+    </span>
+  );
+}
 
 /** ゲーム中の席の色：席 i の色（--seat{i}）を、その席の人が選んだ色にする。ゲームは席の色を使うだけでよい */
 export function seatColorStyle(colors: number[] | undefined): CSSProperties | undefined {
