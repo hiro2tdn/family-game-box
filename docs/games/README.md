@@ -58,6 +58,8 @@ Each game's rules, pieces and screen are specified in its own spec. Most 2–4 p
 
 ## Code conventions by category
 
+Played with the phone sideways (`landscape: true`, `docs/spec/module.md` 2.1): `sevens`, `bamboo`, `artillery`. All others are portrait.
+
 Game code lives in `src/games/<id>/`. Shared tools for 2–4 player games: [../spec/module.md](../spec/module.md) 2.1.1.
 
 - `src/games/inuneko/`: Dog & Cat Shogi (rules `engine.ts`, pieces `pieces.json`, screen `Board.tsx`)

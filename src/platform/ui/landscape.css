@@ -1,0 +1,66 @@
+/* ---- 横持ちで遊ぶゲーム（GameModule の landscape）のゲーム中の画面 ----
+ * 縦長の画面（スマホの向きのロックがかかっているときなど）では、画面全体を右に90度回して横長にする。
+ * スマホを左に倒すと（上の端が左に来る）ちょうど正しい向きになる。画面が自分で横を向いたときは、回さずそのまま使う。
+ * --lw と --lh が、横長にした画面の幅と高さ。--it / --ir / --ib / --il は、その向きで見た画面の端の余白（ノッチなど）
+ */
+.play.is-landscape {
+  --lw: 100dvw; --lh: 100dvh;
+  --it: env(safe-area-inset-top, 0px); --ir: env(safe-area-inset-right, 0px); --ib: env(safe-area-inset-bottom, 0px); --il: env(safe-area-inset-left, 0px);
+  /* 右下に置く下のメニューの幅 */
+  --menu-w: 296px;
+  position: fixed; z-index: 1; top: 0; left: 0; width: var(--lw); height: var(--lh); gap: 0;
+  padding: calc(var(--it) + 4px) calc(var(--ir) + 14px) calc(var(--ib) + 8px) calc(var(--il) + 14px);
+}
+@media (orientation: portrait) {
+  .play.is-landscape {
+    --lw: 100dvh; --lh: 100dvw;
+    --it: env(safe-area-inset-right, 0px); --ir: env(safe-area-inset-bottom, 0px); --ib: env(safe-area-inset-left, 0px); --il: env(safe-area-inset-top, 0px);
+    transform-origin: 0 0; transform: translateX(100dvw) rotate(90deg);
+  }
+}
+/* パソコンなどの大きな画面では、広がりすぎないように真ん中に置く */
+@media (orientation: landscape) and (min-height: 560px) {
+  .play.is-landscape { --lw: min(100dvw, 960px); --lh: 540px; left: calc((100dvw - var(--lw)) / 2); top: calc((100dvh - var(--lh)) / 2); }
+}
+
+/* 高さが足りないので、自分の欄（左）と下のメニュー（右）を1つの段に並べる */
+.is-landscape .kit { gap: 6px; }
+.is-landscape > .play-menu { position: absolute; right: calc(var(--ir) + 14px); bottom: calc(var(--ib) + 8px); width: var(--menu-w); height: 48px; }
+.is-landscape .player-info { margin-right: calc(var(--menu-w) + 10px); }
+.is-landscape .my-bar { height: 48px; padding: 2px 10px; }
+.is-landscape .my-bar .seat-dot { width: 18px; height: 18px; }
+.is-landscape .my-bar-waiting .seat-dot { width: 11px; height: 11px; }
+.is-landscape .my-bar.is-turn .my-bar-label strong { font-size: 1.1rem; }
+.is-landscape .my-bar-score { font-size: 1.3rem; }
+
+/* ほかの人の札は1段（名前の右に点数とメモ） */
+.is-landscape .player-chips { padding-top: 7px; }
+.is-landscape .player-chip { display: flex; align-items: center; gap: 8px; padding: 1px 8px; }
+.is-landscape .player-chip-head { flex: 0 1 auto; }
+.is-landscape .player-chip-body { flex: 1 0 auto; max-width: 75%; align-items: center; }
+/* 下のメニューの「やり直す？ はい いいえ」は1行で */
+.is-landscape > .play-menu .btn-small { flex: none; padding: 0 12px; white-space: nowrap; }
+.is-landscape > .play-menu > span { white-space: nowrap; }
+
+/* 結果：開いているときは、自分の欄の上に、広い幅で盤に重ねる。閉じたときは自分の欄の場所に1行 */
+.is-landscape .result-panel:not(.is-closed) {
+  position: absolute; left: 0; bottom: 0; width: min(460px, var(--lw) - var(--menu-w) - 38px); max-height: calc(var(--lh) - var(--it) - var(--ib) - 16px);
+}
+.is-landscape .result-panel.is-closed { height: 48px; }
+.is-landscape .result-panel .result-title { font-size: 1.25rem; }
+.is-landscape .result-panel.is-closed .result-title { font-size: 1.05rem; }
+.is-landscape .guide-sheet { left: 8%; right: 8%; }
+/* お知らせ・ゲーム終了・遊び方は、下の段に重ならないように */
+.is-landscape .result { max-height: calc(100% - 4px); }
+
+/* 小さいスマホ：下のメニューを詰めて、自分の欄を広く */
+@media (max-width: 619px) and (orientation: landscape), (max-height: 619px) and (orientation: portrait) {
+  .play.is-landscape { --menu-w: 238px; }
+  .is-landscape > .play-menu { gap: 5px; font-size: 0.8rem; }
+  .is-landscape > .play-menu .menu-again { padding: 0 10px; font-size: 0.8rem; }
+  .is-landscape > .play-menu .btn-small { padding: 0 8px; }
+  .is-landscape .my-bar { gap: 6px; padding: 2px 8px; }
+  .is-landscape .my-bar-score { font-size: 1.05rem; }
+  .is-landscape .result-panel .stamp-btn { font-size: 0.6rem; }
+  .is-landscape .result-panel .stamp-btn img { width: 15px; height: 15px; }
+}

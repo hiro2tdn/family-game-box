@@ -155,7 +155,7 @@ export function GameList(p: { games: readonly AnyGameModule[]; selected: AnyGame
         <div className="lobby-dock-text">
           <p className="lobby-dock-label">
             <strong>{p.selected.name}</strong>
-            <small>{playersNote(p.selected)}</small>
+            <small>{playersNote(p.selected)}{p.selected.landscape && "・横持ち"}</small>
           </p>
           <p className="lobby-dock-desc">{p.selected.description}</p>
         </div>

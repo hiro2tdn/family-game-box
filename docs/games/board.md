@@ -44,6 +44,7 @@ Grid boards use the shared `GridBoard` (`src/platform/ui/GridBoard.tsx`; square 
 - Wind changes each turn (seeded; 0–8 left or right). The snowball's path is computed deterministically, the same on every screen
 - Landing near someone (within 5 horizontally and vertically) costs them one heart (yourself included). 3 hearts; at 0 you're out and your turns are skipped
 - The last one remaining wins. If it ends after 10 rounds, most hearts wins
+- Screen (played with the phone sideways, `landscape`): the hill on the left, the direction, angle, power and throw buttons on the right
 - Auto-player (tests only): simulates throws and picks one landing near the nearest other player; sometimes power is off by 1
 
 <a id="thief"></a>

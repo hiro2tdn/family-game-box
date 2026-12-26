@@ -31,14 +31,16 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
           </div>
         ))}
       </div>
-      {myTurn && myPlayer !== null && isActive(state, myPlayer) && (
-        <button type="button" className="kit-btn" style={{ minWidth: 200 }} disabled={options.length > 0 && state.passes[myPlayer] <= 0} onClick={() => onAction({ type: "pass" })}>
+      {myPlayer !== null && (
+        // 自分の番でない間も場所は取っておく（盤が動かないように）
+        <button type="button" className="kit-btn sv-pass" style={{ visibility: myTurn && isActive(state, myPlayer) ? "visible" : "hidden" }} disabled={options.length > 0 && state.passes[myPlayer] <= 0} onClick={() => onAction({ type: "pass" })}>
           {state.passes[myPlayer] > 0 ? `パス（残り${state.passes[myPlayer]}回）` : options.length ? "パスはもうできません" : "失格（手札を並べる）"}
         </button>
       )}
       <CardRow
         ids={myPlayer !== null ? sortHand(state.hands[myPlayer], card) : []}
         cardOf={card}
+        oneRow
         can={(id) => myTurn && options.includes(id)}
         onPick={(id) => onAction({ type: "play", id })}
       />

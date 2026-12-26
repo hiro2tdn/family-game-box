@@ -7,6 +7,7 @@ import type { MemberId } from "../../shared/room-protocol";
 import type { LiveChannel } from "../live";
 import { LiveContext } from "../live";
 import type { AnyGameModule, GameResult } from "../types";
+import "../ui/landscape.css";
 import { GameGuide } from "../ui/GameGuide";
 import { ResultSlotContext } from "../ui/resultSlot";
 import { SeatNamesContext } from "../ui/seatNames";
@@ -143,7 +144,7 @@ export function MatchScreen(p: {
     ) : null;
 
   return (
-    <section className="play">
+    <section className={"play" + (game.landscape ? " is-landscape" : "")}>
       <div className="play-board" style={seatColorStyle(match.colors)}>
         <SeatNamesContext.Provider value={boardLabels}>
         <ResultSlotContext.Provider value={{ node: resultPanel, register: resultTiming.registerSlot }}>

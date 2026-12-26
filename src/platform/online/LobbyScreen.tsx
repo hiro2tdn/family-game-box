@@ -129,7 +129,7 @@ export function LobbyScreen(p: {
   return (
     <section className="play lobby">
       <div className="lobby-body">
-        <GameGuide key={lobbyGame.id} game={lobbyGame} note={playersNote(lobbyGame)} />
+        <GameGuide key={lobbyGame.id} game={lobbyGame} note={playersNote(lobbyGame) + (lobbyGame.landscape ? "・スマホを横にして遊ぶ" : "")} />
         <GameSettings
           game={lobbyGame}
           labels={labels}

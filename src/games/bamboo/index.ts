@@ -3,4 +3,4 @@ import { Board } from "./Board";
 import { HintsEditor } from "./OptionsEditor";
 import { rules } from "./rules";
 
-export const bamboo = defineGame({ ...rules, Board, OptionsEditor: HintsEditor });
+export const bamboo = defineGame({ ...rules, Board, landscape: true, OptionsEditor: HintsEditor });

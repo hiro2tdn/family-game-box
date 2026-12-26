@@ -1,41 +1,47 @@
-/* ---- バンブー麻雀 ---- */
-.bamboo .kit-body { gap: min(8px, 1.4cqh); }
+/* ---- バンブー麻雀（横持ち）：左に相手の手牌と捨て牌、右にボタン、下に自分の手牌を1列 ---- */
+.bamboo .kit-body {
+  --tile: min(52px, (100cqw - 13 * 4px - 14px) / 14, 21cqh);
+  display: grid; grid-template-columns: minmax(0, 1fr) clamp(96px, 18cqw, 150px); align-content: safe center; justify-items: center; align-items: center; gap: min(8px, 2cqh) 12px;
+}
+.bamboo .kit-msg { grid-column: 1; grid-row: 1; justify-self: start; min-height: 0; line-height: 1.4; white-space: nowrap; }
 .bm-tile { display: block; width: 100%; height: auto; }
-.bm-back { display: grid; grid-template-columns: repeat(13, 1fr) 6px 1fr; gap: 1px; width: min(82cqw, 60cqh); }
+.bm-back { grid-column: 1; grid-row: 1; justify-self: end; display: grid; grid-template-columns: repeat(13, 1fr) 4px 1fr; gap: 1px; width: min(100cqw - 390px, 110cqh); }
 .bm-back > span { aspect-ratio: 40 / 54; }
 .bm-back > .is-extra { grid-column: 15; }
-.bm-table { gap: min(10px, 1.6cqh); min-height: 0; padding: min(12px, 2cqh) 10px; }
-.bm-river { display: grid; grid-template-columns: 5em repeat(5, min(40px, 8.4cqh)); gap: 6px; align-items: center; }
-.bm-river-name { font-size: 0.8rem; font-weight: 700; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+/* 捨て牌：相手が左、自分が右 */
+.bm-table { grid-column: 1; grid-row: 2; display: grid; grid-template-columns: 1fr 1fr; justify-items: center; gap: 10px; min-height: 0; padding: min(10px, 2.4cqh) 10px; }
+.bm-river { display: grid; grid-template-columns: repeat(5, min(44px, 17cqh, (100cqw - 260px) / 10 - 5px)); gap: 2px 4px; align-items: center; }
+.bm-river-name { grid-column: 1 / -1; font-size: 0.8rem; line-height: 1.3; font-weight: 700; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .bm-put { aspect-ratio: 40 / 54; border-radius: 6px; background: rgba(255, 255, 255, 0.1); }
 /* リーチの牌は横向き（場所の大きさは変えない） */
 .bm-put.is-riichi .bm-tile { transform: rotate(90deg) scale(0.9); }
 .bm-put.is-last { box-shadow: 0 0 0 3px #f1c40f; }
-.bm-wait { margin: 0; height: 1.5em; line-height: 1.5; font-size: 0.9rem; font-weight: 700; white-space: nowrap; }
-.bm-hand { display: grid; grid-template-columns: repeat(7, min(44px, 9.6cqh)); justify-content: center; gap: 8px 4px; padding-top: 4px; }
+.bm-wait { grid-column: 1 / -1; grid-row: 3; margin: 0; height: 1.3em; line-height: 1.3; font-size: 0.85rem; font-weight: 700; white-space: nowrap; }
+.bm-hand { grid-column: 1 / -1; grid-row: 4; display: grid; grid-template-columns: repeat(14, var(--tile)); justify-content: center; gap: 4px; padding: 2px 10px 0 0; }
 .bm-slot { position: relative; padding: 0; border: 0; border-radius: 7px; background: transparent; cursor: pointer; }
 .bm-slot:disabled { cursor: default; }
-.bm-slot.is-drawn { transform: translateX(4px); }
+.bm-slot.is-drawn { transform: translateX(8px); }
 .bm-slot.is-picked { transform: translateY(-6px); box-shadow: 0 0 0 3px var(--alert); }
+.bm-slot.is-drawn.is-picked { transform: translate(8px, -6px); }
 .bm-slot.is-empty { visibility: hidden; }
 .bm-slot.is-tenpai::after { content: ""; position: absolute; top: -4px; right: -3px; width: 11px; height: 11px; border-radius: 50%; background: #f1c40f; border: 2px solid var(--ink); }
-.bm-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: min(100%, 340px); }
-.bm-actions .kit-btn { padding: 6px 4px; }
+.bm-actions { grid-column: 2; grid-row: 1 / 3; width: 100%; display: grid; gap: min(8px, 2.4cqh); }
+.bm-actions .kit-btn { min-height: 0; height: clamp(32px, 17cqh, 52px); padding: 0 4px; }
 .bm-win.is-on { background: var(--alert); color: #fff; }
 /* 局の終わり：盤の上に重ねる */
 .kit-body > .bm-end {
-  position: absolute; inset: 0; z-index: 4; max-width: none; overflow-y: auto; padding: 12px 8px; border-radius: 14px;
-  display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: 12px;
+  position: absolute; inset: 0; z-index: 4; max-width: none; overflow-y: auto; padding: 6px 8px; border-radius: 14px;
+  display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: min(12px, 2.4cqh);
   background: #fffdf4; box-shadow: inset 0 0 0 2px var(--ink);
 }
 .bm-end p { margin: 0; }
-.bm-end-title { font-family: var(--display); font-size: 1.5rem; text-align: center; }
-.bm-end-points { font-family: var(--display); font-size: 1.6rem; color: var(--alert); }
+.bm-end-title { font-family: var(--display); font-size: 1.25rem; line-height: 1.2; text-align: center; }
+.bm-end-points { font-family: var(--display); font-size: 1.4rem; line-height: 1.2; color: var(--alert); }
 .bm-end-points small { font-size: 0.9rem; }
-.bm-end-hand { width: 100%; display: grid; gap: 4px; }
-.bm-shown { display: grid; grid-template-columns: repeat(13, 1fr) 4px 1fr; gap: 1px; width: 100%; }
+.bm-end-hand { width: min(100%, 460px); display: grid; gap: 4px; }
+.bm-shown { display: grid; grid-template-columns: repeat(13, 1fr) 4px 1fr; gap: 1px; width: min(100%, 460px); }
 .bm-shown > .is-extra { grid-column: 15; }
 .bm-yaku { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
 .bm-yaku li { padding: 3px 10px; border-radius: 10px; background: #e3f1dd; font-weight: 700; font-size: 0.95rem; }
 .bm-yaku small { margin-left: 4px; color: var(--ink-dim); }
-.bm-next { min-width: 11em; }
+.bm-end .bm-next { min-width: 11em; min-height: 0; height: 40px; padding: 0 14px; margin-bottom: 3px; }
