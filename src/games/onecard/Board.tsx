@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { BoardProps } from "../../platform/types";
 import { GameFrame } from "../../platform/ui/GameFrame";
+import { seatsMeLast } from "../../platform/ui/PlayerPanel";
 import { OneCard } from "./art";
 import { actorsOf, CARD_HELP, CARD_NAMES, needsTarget, playableOf, targetsOf, winsToWin, type OneCardAction, type OneCardState } from "./rules";
 import "./style.css";
@@ -68,12 +69,12 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
         </div>
       )}
       <ul className="oc-seats">
-        {s.discards.map((d, i) => (
+        {seatsMeLast(s.players, myPlayer).map((i) => (
           <li key={i} className={`seat-c${i}` + (s.out[i] ? " is-out" : "")}>
             <span className="oc-name">{name(i)}</span>
             <span className="oc-discards">
               {s.ended && s.hands[i][0] !== undefined && <OneCard c={s.hands[i][0]} name={CARD_NAMES[s.hands[i][0]]} small />}
-              {d.map((c, k) => (
+              {s.discards[i].map((c, k) => (
                 <OneCard key={k} c={c} name={CARD_NAMES[c]} small />
               ))}
             </span>
@@ -95,7 +96,7 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
       <p className="oc-help">{card !== null ? CARD_HELP[card] : " "}</p>
       <div className="oc-choose">
         <div className="oc-targets">
-          {Array.from({ length: s.players }, (_, i) => (
+          {seatsMeLast(s.players, myPlayer).map((i) => (
             <button
               key={i}
               type="button"

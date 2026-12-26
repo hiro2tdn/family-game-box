@@ -1,3 +1,4 @@
+import { seatsMeLast } from "../../platform/ui/PlayerPanel";
 import { roundsGame } from "../../platform/ui/RoundsBoard";
 import { CARDS, prizeOf, rules } from "./rules";
 import "./style.css";
@@ -18,12 +19,12 @@ export const auction = roundsGame(rules, {
         </div>
         {/* みんなの残りの数字（使ったカードはみんなに見えている） */}
         <ul className="au-hands">
-          {s.extra.hands.map((h, i) => (
+          {seatsMeLast(s.players, me).map((i) => (
             <li key={i} className={`seat-c${i}` + (i === me ? " is-me" : "")}>
               <span className="au-name">{labels[i]}</span>
               <span className="au-nums">
                 {CARDS.map((v) => (
-                  <span key={v} className={h.includes(v) ? "" : "is-used"}>
+                  <span key={v} className={s.extra.hands[i].includes(v) ? "" : "is-used"}>
                     {v}
                   </span>
                 ))}

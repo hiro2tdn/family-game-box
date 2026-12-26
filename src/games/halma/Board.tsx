@@ -1,8 +1,9 @@
 import type { BoardProps } from "../../platform/types";
+import { facingMe } from "../../platform/kit/grid";
 import { GameFrame, turnFrame } from "../../platform/ui/GameFrame";
 import { GridBoard } from "../../platform/ui/GridBoard";
 import { usePieceMove } from "../../platform/ui/usePieceMove";
-import { G, goalOf, homeCount, isOver, MAX_MOVES, reachOf, type HalmaAction, type HalmaState } from "./rules";
+import { G, goalOf, homeCount, isOver, MAX_MOVES, reachOf, startsFar, type HalmaAction, type HalmaState } from "./rules";
 import "./style.css";
 
 export function Board({ state, myPlayer, onAction, onResign, disabled, playerLabels }: BoardProps<HalmaState, HalmaAction>) {
@@ -15,6 +16,8 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
   });
   const goalSeat = new Map<number, number>();
   for (let p = 0; p < state.players; p++) for (const i of goalOf(p)) goalSeat.set(i, p);
+  // 自分のコマがいつも手前（下）から始まるように、奥から始まる席は盤を180度回す
+  const real = facingMe(myPlayer !== null && startsFar(myPlayer) ? 1 : 0, G.cols * G.rows);
   const last = state.last;
   return (
     <GameFrame
@@ -30,7 +33,8 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
         rows={G.rows}
         fit="78cqh"
         className="hm-board"
-        cell={(i) => {
+        cell={(v) => {
+          const i = real(v);
           const p = state.cells[i];
           const g = goalSeat.get(i);
           return {
@@ -40,7 +44,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
             content: p >= 0 ? <span className={`kit-piece seat-c${p}` + (sel === i ? " hm-sel" : "")} /> : reach.has(i) ? <span className="kit-dot" /> : null,
           };
         }}
-        onCell={tap}
+        onCell={(v) => tap(real(v))}
       />
     </GameFrame>
   );

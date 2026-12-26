@@ -24,6 +24,8 @@ export function campOf(corner: number): number[] {
   }
   return out;
 }
+/** 自分のコマが奥（上）から始まる席。画面では盤を180度回して、手前から奥へ進むように見せる */
+export const startsFar = (seat: number) => seat === 1 || seat === 2;
 /** 席の行き先（むかいのすみ） */
 export const goalOf = (seat: number) => campOf([1, 0, 3, 2][seat]);
 const goalCorner = (seat: number) => {
