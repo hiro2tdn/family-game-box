@@ -15,7 +15,7 @@ Spec for 2–4 player card games, all in the "Cards" category. Rooms, connection
 - The current player plays one card next to a card of the same suit on the table (one number below or above). Each player may pass 3 times in all, whether or not they could play (holding back cards others need)
 - A player who can't play and has no passes left is out: their whole hand is laid on the table in place (cards may then be played next to those cards too)
 - Players who empty their hand finish in order. Ends when at most one player is left. Ranking: finish order, then the player still in, then those out (the later out ranks higher)
-- Screen: a row of 1–13 per suit; played cards are marked. The pass button shows the passes left ("Pass (n left)" / "No more passes" / "Out (lay down your hand)"), fixed width
+- Screen (played with the phone sideways, `landscape`): the message and the pass button on top, then a row of 1–13 per suit; played cards are marked. The hand is one row, overlapping when there are many cards. The pass button shows the passes left ("Pass (n left)" / "No more passes" / "Out (lay down your hand)"), fixed width
 - Auto-player (tests only): plays toward directions where it holds the next cards first. If playing doesn't help it, passes 30% of the time (while 2+ passes remain)
 
 <a id="climb"></a>

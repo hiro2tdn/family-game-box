@@ -140,6 +140,11 @@ export interface GameModule<S = unknown, A = unknown, O = unknown> {
   getResult(state: S): GameResult | null;
   /** ゲーム中に出す盤 */
   Board: ComponentType<BoardProps<S, A>>;
+  /**
+   * 横持ちで遊ぶゲーム（任意）。true なら、ゲーム中の画面（下のメニューや結果も）を横長で出す。スマホの向きのロックが
+   * かかっていても遊べるように、縦長の画面では基盤が全体を90度回す（src/platform/ui/landscape.css）
+   */
+  landscape?: boolean;
   /** 開始オプションの選択UI（任意） */
   OptionsEditor?: ComponentType<OptionsEditorProps<O>>;
   /**
@@ -167,7 +172,7 @@ export type GameCategory = (typeof CATEGORIES)[number]["id"];
  * ゲームのルールの部分（画面を除いたもの）。React も CSS も使わないので、テストからそのまま読める。
  * ゲームは src/games/<id>/rules.ts にこれを書き、index.ts で画面とあわせる（defineGame({ ...rules, Board })）
  */
-export type GameRules<S = unknown, A = unknown, O = unknown> = Omit<GameModule<S, A, O>, "Board" | "OptionsEditor">;
+export type GameRules<S = unknown, A = unknown, O = unknown> = Omit<GameModule<S, A, O>, "Board" | "OptionsEditor" | "landscape">;
 
 /** 型引数を保ったままルールを定義するためのヘルパー */
 export function defineRules<S, A, O>(r: GameRules<S, A, O>): GameRules<S, A, O> {

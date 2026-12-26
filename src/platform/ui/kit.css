@@ -113,6 +113,13 @@ button.pcard.can { cursor: pointer; box-shadow: 0 0 0 3px #f1c40f, 0 4px 8px rgb
 .pcard-hand.is-fluid .pcard { width: var(--pcw); height: calc(var(--pcw) * 1.44); border-radius: calc(var(--pcw) * 0.17); }
 .pcard-hand.is-fluid .pcard-rank { font-size: calc(var(--pcw) * 0.45); }
 .pcard-hand.is-fluid .pcard-mark { font-size: calc(var(--pcw) * 0.33); margin-top: calc(var(--pcw) * 0.07); }
+/* 横持ちのゲームの手札（CardRow の oneRow）：--per-row 枚を1段に。--step はカードごとにずらす幅（入りきらなければ重なる） */
+.pcard-hand.is-row { --pcw: clamp(34px, 21cqh, 58px); --step: min(var(--pcw) + 5px, (100cqw - 8px - var(--pcw)) / (var(--per-row) - 1)); flex-wrap: nowrap; gap: 0; }
+.pcard-hand.is-row .pcard { width: var(--pcw); height: calc(var(--pcw) * 1.4); border-radius: calc(var(--pcw) * 0.16); align-items: flex-start; }
+.pcard-hand.is-row .pcard + .pcard { margin-left: calc(var(--step) - var(--pcw)); }
+.pcard-hand.is-row .pcard > * { width: min(var(--step) - 3px, var(--pcw) - 4px); text-align: center; }
+.pcard-hand.is-row .pcard-rank { font-size: min(var(--pcw) * 0.42, var(--step) * 0.6); letter-spacing: -0.04em; }
+.pcard-hand.is-row .pcard-mark { font-size: calc(var(--pcw) * 0.34); }
 
 /* 同時にえらぶゲーム（RoundsBoard） */
 .rd-picks { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }

@@ -17,8 +17,8 @@ export function Board(props: BoardProps<ArtilleryState, ArtilleryAction>) {
   const land = s.last?.path[s.last.path.length - 1];
   return (
     <GameFrame className="artillery" {...frame} scores={s.hearts} unit="ハート" hint="向き・角度・強さを選んで投げよう">
-      <p className="kit-sub">風：{s.wind === 0 ? "なし" : `${s.wind > 0 ? "右へ" : "左へ"} ${Math.abs(s.wind)}`}　ハートは1人{HEARTS}つ</p>
-      <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100cqw", maxHeight: "34cqh", background: "#dcedf8", borderRadius: 12 }}>
+      <p className="kit-sub art-wind">風：{s.wind === 0 ? "なし" : `${s.wind > 0 ? "右へ" : "左へ"} ${Math.abs(s.wind)}`}　ハートは1人{HEARTS}つ</p>
+      <svg viewBox={`0 0 ${W} ${H}`} className="art-field">
         <path d={ground} fill="#f3f6fa" stroke="#9fb3c8" strokeWidth="0.6" />
         {path && <polyline points={path} fill="none" stroke="#26324f" strokeWidth="0.5" strokeDasharray="1.2 1" />}
         {land && <circle cx={land[0]} cy={H - land[1]} r="2.2" fill="#fff" stroke="#26324f" strokeWidth="0.5" />}
@@ -38,8 +38,8 @@ export function Board(props: BoardProps<ArtilleryState, ArtilleryAction>) {
           );
         })}
       </svg>
-      <div className="kit-panel art-ctl" style={{ width: "min(100cqw, 360px)", display: "grid", gap: 4 }}>
-        <div className="kit-row">
+      <div className="kit-panel art-ctl">
+        <div className="art-row">
           <span className="kit-sub">向き</span>
           {([-1, 1] as const).map((d) => (
             <button key={d} type="button" className={"kit-btn" + (dir === d ? " is-selected" : "")} onClick={() => setDir(d)} disabled={!myTurn}>
@@ -47,7 +47,7 @@ export function Board(props: BoardProps<ArtilleryState, ArtilleryAction>) {
             </button>
           ))}
         </div>
-        <div className="kit-row">
+        <div className="art-row">
           <span className="kit-sub">角度</span>
           {ANGLES.map((a) => (
             <button key={a} type="button" className={"kit-btn" + (angle === a ? " is-selected" : "")} onClick={() => setAngle(a)} disabled={!myTurn}>
@@ -55,7 +55,7 @@ export function Board(props: BoardProps<ArtilleryState, ArtilleryAction>) {
             </button>
           ))}
         </div>
-        <div className="kit-row">
+        <div className="art-row">
           <span className="kit-sub">強さ</span>
           {POWERS.map((p) => (
             <button key={p} type="button" className={"kit-btn" + (power === p ? " is-selected" : "")} onClick={() => setPower(p)} disabled={!myTurn}>

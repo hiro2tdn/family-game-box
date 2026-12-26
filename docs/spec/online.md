@@ -41,7 +41,7 @@ Spec index: [../spec.md](../spec.md). Section numbers match the index.
 - Language: TypeScript
 - Frontend: Vite + React + TypeScript, chosen for abundant information and strong Claude Code support
 - Workers / Durable Objects: TypeScript (managed with wrangler)
-- Devices: phone first (portrait, tap input). Responsive so it's playable on PC too
+- Devices: phone first (portrait, tap input; a few games are played sideways: `landscape` in [module.md](module.md) 2.1). Responsive so it's playable on PC too
 - Installing: the site is an installable web app (`public/manifest.webmanifest`, icons in `public/icons/`), so it can be added to the home screen and opens full screen. No store apps for now (`docs/dev/install.md`)
 - Sound: only simple effects generated with the Web Audio API (no audio files). No BGM
 
