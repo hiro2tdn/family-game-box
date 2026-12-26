@@ -6,6 +6,7 @@
 import type { AnyGameModule, GameRules } from "./types";
 import { rules as artillery } from "../games/artillery/rules";
 import { rules as auction } from "../games/auction/rules";
+import { rules as bamboo } from "../games/bamboo/rules";
 import { rules as battleship } from "../games/battleship/rules";
 import { rules as blocks } from "../games/blocks/rules";
 import { rules as boxes } from "../games/boxes/rules";
@@ -63,7 +64,7 @@ export const DEFAULT_GAME_ID = "reversi";
 
 /** 全部のゲームのルール（並びは関係ない） */
 export const RULES: AnyGameRules[] = [
-  artillery, auction, battleship, blocks, boxes,
+  artillery, auction, bamboo, battleship, blocks, boxes,
   cave, cheat, checkers, chess, climb, connect, curling, daruma,
   drawquiz, fakeartist, gomoku, goodbad, gunjin, halma, hasami,
   hex, hitblow, inuneko, isutori, juice, kabuse, karuta, kingyo, mill, mines,

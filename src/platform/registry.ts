@@ -48,6 +48,7 @@ import { juice } from "../games/juice";
 import { goodbad } from "../games/goodbad";
 import { blocks } from "../games/blocks";
 import { onecard } from "../games/onecard";
+import { bamboo } from "../games/bamboo";
 import { DEFAULT_GAME_ID, forE2e } from "./rules";
 import type { AnyGameModule } from "./types";
 
@@ -56,7 +57,7 @@ const ALL: AnyGameModule[] = [
   // 並びは関係ない（画面では名前の読みの順）
   reversi, inuneko, chess, checkers, hasami, gunjin, goodbad, halma,
   gomoku, connect, kabuse, hex, mill, boxes, blocks,
-  cheat, climb, sevens, onecard, quickshed, rowcards, sushi,
+  cheat, climb, sevens, onecard, quickshed, rowcards, sushi, bamboo,
   yacht, auction, cave, silent,
   hitblow, battleship, mines, thief, whoisit, pairs, drawquiz, fakeartist, nazori, wordwolf,
   karuta, kingyo, mole, hata, tataite, isutori, takenoko, daruma, curling, juice, pancake, artillery, stopwatch, rensa,
@@ -66,6 +67,7 @@ const ALL: AnyGameModule[] = [
 export const READINGS: Record<string, string> = {
   artillery: "ゆきがっせん",
   auction: "すうじおおくしょん",
+  bamboo: "ばんぶうまあじゃん",
   battleship: "ふねさがし",
   blocks: "ぶろっくじんとり",
   boxes: "どっとあんどぼっくす",
