@@ -118,7 +118,7 @@ button.pcard.can { cursor: pointer; box-shadow: 0 0 0 3px #f1c40f, 0 4px 8px rgb
 .pcard-hand.is-row .pcard { width: var(--pcw); height: calc(var(--pcw) * 1.4); border-radius: calc(var(--pcw) * 0.16); align-items: flex-start; }
 .pcard-hand.is-row .pcard + .pcard { margin-left: calc(var(--step) - var(--pcw)); }
 .pcard-hand.is-row .pcard > * { width: min(var(--step) - 3px, var(--pcw) - 4px); text-align: center; }
-.pcard-hand.is-row .pcard-rank { font-size: min(var(--pcw) * 0.42, var(--step) * 0.6); letter-spacing: -0.04em; }
+.pcard-hand.is-row .pcard-rank { font-size: min(var(--pcw) * 0.42, var(--step) * 0.52); letter-spacing: -0.04em; }
 .pcard-hand.is-row .pcard-mark { font-size: calc(var(--pcw) * 0.34); }
 
 /* 同時にえらぶゲーム（RoundsBoard） */
