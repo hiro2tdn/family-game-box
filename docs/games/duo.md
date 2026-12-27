@@ -144,8 +144,8 @@ Spec for 2-player games. Each game's category in game select is in [README.md](R
 | Anti-air gun 対空砲 | 1 | One target, air only, by far the strongest shots |
 | Wall 壁 | 25 | Ground units go through a gap when one is near, and break the wall when the way round is longer than `WALL_COST` cells, so a gap left on purpose leads them where you want |
 | Magic tower 魔法の塔 (Wizard Tower) | 2 | Hits an area (1.1 cells), ground and air, short range |
-| Fan 送風機 (Air Sweeper) | 2 | No damage: every 5 s it blows all flying units in front of it (120°, 4 cells) 2.4 cells away. Its direction is chosen: it starts facing away from the castle, and each tap turns it by 90° (item numbers 8 and 11–13; all count as the same piece). While it is the chosen piece, the area it covers is shown |
-| Bomb 爆弾 | 3 | Trap: explodes when a ground unit comes near, hits an area (1.6 cells) |
+| Fan 送風機 (Air Sweeper) | 2 | No damage: every 3 s it blows all flying units in front of it (120°, 4.5 cells) 4.2 cells away. Its direction is chosen: it starts facing away from the castle, and each tap turns it by 90° (item numbers 8 and 11–13; all count as the same piece). While it is the chosen piece, the area it covers is shown |
+| Bomb 爆弾 | 3 | Trap: explodes when a ground unit comes near, hits an area (1.6 cells) hard enough to break a whole bunch of swordsmen, archers or moles at once |
 | Air bomb 対空爆弾 | 3 | Trap: the same for flying units, wider (1.9 cells) |
 
 - **Based on Clash of Clans** (the user's request: people who know it should understand attack and defense at once; simpler is fine, different behavior is not). So single target or area, ground or air, who goes for defenses first, blind spots and what is hidden follow it; don't add effects of our own. Health and damage are scaled to our small village and the 90 s battle. Taken out for this: the area hits of the cannon and anti-air gun, `crowd`, the golem's armor, the swordsman's bonus against walls
@@ -163,9 +163,9 @@ Spec for 2-player games. Each game's category in game select is in [README.md](R
 | Bat コウモリ (Minion) | 2 | Flies, shoots from a little away, nearest building first; fast and frail |
 | Balloon バルーン | 5 | Flies, goes for defenses first; slow, very heavy hits |
 | Dragon ドラゴン | 8 | Flies, tough and strong, nearest building first. Chosen by the user over a flying shield like the Lava Hound |
-| Lightning 雷 | 1 | Spell: hits every defense in 3 × 3 cells (not the castle or walls). About 5 on the same place break them |
+| Lightning 雷 | 1 | Spell: hits every defense in 3 × 3 cells (not the castle or walls). 4 or 5 on the same place break them |
 | Heal 回復 | 2 | Spell: heals the units inside 3 × 3 cells for 5 s |
-| Freeze 氷 | 1 | Spell: stops the defenses inside 3 × 3 cells for 6 s. Spell costs are 1 / 2 / 1, as in Clash of Clans, so that every mix fills the limit exactly (the user's request: 4 / 3 / 2 out of 8 left few mixes) |
+| Freeze 氷 | 1 | Spell: stops the defenses inside 3 × 3 cells for 8 s. Spell costs are 1 / 2 / 1, as in Clash of Clans, so that every mix fills the limit exactly (the user's request: 4 / 3 / 2 out of 8 left few mixes) |
 
 - **3. Battle** (90 s, `phase: "battle"`): choose a unit and tap around the village to send it in from the nearest edge cell; it then walks to the nearest building it can reach and fights by itself. Spells are dropped on any cell inside the village and work 0.6 s later. A dashed frame shows where the chosen one can go. The small picture at the top right is your own village being attacked (tap to watch it large)
 - Score: castle 40%, the other 60% split evenly between the defenses (castle 100% if there are none). Equal: if both broke everything, the faster one wins; otherwise more damage. Ends early when both sides are finished (everything broken, or no units and no usable lightning left)
@@ -173,6 +173,12 @@ Spec for 2-player games. Each game's category in game select is in [README.md](R
 - **Time in the battle**: the game's clock is `tick` in the state (10 a second). The server has no timer: every action carries the phone's time (`at`), and the rules first move the battle on to that time (`advance`, at most 3 s per action; time never goes back; a late action happens now). When nobody does anything, the phones send `{ type: "tick", at }` about once a second (seat 0; seat 1 only steps in a little later if it doesn't arrive). `advance` depends only on the state, so each phone shows the time in between by the same calculation (`useBattleClock.ts`) and corrects itself when the server's state arrives; it never runs more than 2.8 s ahead, so the battle pauses when the connection does
 - **No luck in the battle** (the user's request): the same village attacked with the same units and spells at the same places and times always ends the same. Only the auto buttons, the first village and the CPU's choices are random
 - **Balance** (the user's requests: everything has a use; a thought-out attack or village beats a careless one; choosing units and spells to fit the village matters; land only, air only and mixed armies are about equally strong, mixed may be a little better; full breaks, and so near-draws, are rare). Measured with many thousands of automatic battles; measure again when changing numbers:
+  - **Second round** (the user's requests: make the weak ones stronger, and a bunch that misjudges where the traps are must pay for it): fan, traps, balloon, mole, lightning and freeze stronger, dragon and heal weaker. Units sent to the middle of a side, random armies, from one / four spots (before → after):
+    - Traps take off 16.5 / 7 points → 24 / 12, and 42 / 19 → 55 / 31 in the third of attacks they hurt most. Swordsmen alone: 31–35% / 53–55% → 19% / 44–48%, so spreading out, or sending one cheap unit ahead to set the traps off, pays
+    - Dragon alone from one spot 68% → 46%, balloon 42–44% → 42–47%, although the air bombs hit nearly twice as hard. In the best tenth of armies the dragon was 1.4–1.7 times as common as in all of them, now 1.2; heal 1.3–1.6 → 1.1
+    - The fan takes 5 points off an air attack from the side it faces (0.2 before)
+    - All attacks 36–37% → 35%, everything broken under 1%
+  - The numbers from here on were measured before the second round
   - Attack: a careless one breaks 39%, the best of 6 tries 66%. Village: against the same attacks, pieces scattered at random lose 39%, well improved villages 26% (65% / 48% against the best of 6 tries). "おまかせ" is no better than scattered, so building it yourself pays off
   - Fitting the village: the 3 best of 24 armies break 53%, the 3 worst 26%. The best army for each village breaks 57%, the single army that is best on average 49%
   - Everything broken: 0–1% of careless attacks, 1–6% of the best of 6 tries, about a third when an attack is improved step by step for hundreds of tries. Both players have the same percentage in 12–15% of games (then who damaged more wins); real draws practically never happen
