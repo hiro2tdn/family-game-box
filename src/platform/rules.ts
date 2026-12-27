@@ -53,6 +53,7 @@ import { rules as tataite } from "../games/tataite/rules";
 import { rules as thief } from "../games/thief/rules";
 import { rules as tower } from "../games/tower/rules";
 import { rules as pancake } from "../games/pancake/rules";
+import { rules as pi } from "../games/pi/rules";
 import { rules as whoisit } from "../games/whoisit/rules";
 import { rules as wordwolf } from "../games/wordwolf/rules";
 import { rules as yacht } from "../games/yacht/rules";
@@ -72,7 +73,7 @@ export const RULES: AnyGameRules[] = [
   mole, onecard, pairs, pancake, hata, quickshed, rensa, reversi, rowcards,
   sevens, silent, stopwatch,
   sushi, takenoko, tataite, thief, tower, whoisit,
-  nazori, wordwolf, yacht,
+  nazori, pi, wordwolf, yacht,
 ];
 
 /**

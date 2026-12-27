@@ -13,3 +13,15 @@ Played only by the people in the room, 2–4 (no CPU). A game's "Auto-player (te
 - The first to guess it wins. To keep the turn order fair, when someone guesses it the lap still goes on to its last player; everyone who guessed it in that lap wins together. Nobody in 10 laps: a draw (the answer is shown)
 - The guess log has a fixed height (scrolls inside, newest at the bottom); the digit input keeps its space on others' turns
 - Auto-player (tests only): picks a number that fits every result so far (weaker ones sometimes pick at random)
+
+
+<a id="pi"></a>
+## How Far in Pi (`pi`)
+
+- On screen 「円周率どこまで」 (category "Deduction & Words"): a game for memorizing pi by playing it again and again. Everyone tackles the same questions at once (`challengeRules`), 2–4 players, 3 rounds
+- Each question shows two 5-digit numbers; pick the one that continues pi. Right: go on to the next 5 digits. Wrong, or 10 seconds without an answer: your round ends and the right digits are shown for 3 seconds. Score: the decimals passed (5 per right answer), added up over the 3 rounds; the most wins
+- Every round starts again right after "3.", so the same digits are recalled several times per game. The wrong numbers and left/right positions change each round (from the round's seed); the right digits don't
+- The wrong number is the right one with one digit changed, or two neighboring digits swapped, or one of the real next 5-digit blocks of pi
+- The digits passed so far are shown in rows of 10 (the last 3 rows, fixed height). After each round everyone's card shows the right 5 digits where they missed and what they picked
+- 200 questions (1,000 decimals); passing them all ends the round. The digits are calculated in `src/games/pi/digits.ts`, not typed in
+- Auto-player (tests only): goes on with a 75% chance at each question
