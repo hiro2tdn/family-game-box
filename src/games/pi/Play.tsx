@@ -50,7 +50,7 @@ export function Play({ seed, settings, onDone }: ChallengePlayProps) {
         小数点以下 <strong>{(step + (hit ? 1 : 0)) * size}</strong> 桁
       </p>
       <Trail step={step} size={size} state={pick === null ? "ask" : hit ? "hit" : "miss"} />
-      <div className={"pi-choices" + (size > HALF ? " is-long" : "")}>
+      <div className="pi-choices">
         {options.map((o, i) => (
           <button
             key={i}

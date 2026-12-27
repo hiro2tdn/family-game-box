@@ -104,6 +104,6 @@ test("円周率どこまでは、10桁ずつでも全部入る", async ({ page }
   await openSelectedGame(page);
   await page.getByRole("button", { name: "10桁ずつ", exact: true }).click();
   await startButton(page).click();
-  await expect(page.locator(".pi-choices.is-long .pi-choice")).toHaveCount(2, { timeout: 15_000 });
+  await expect(page.locator(".pi-choice")).toHaveCount(2, { timeout: 15_000 });
   await expectFits(page, "pi-10");
 });
