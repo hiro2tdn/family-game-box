@@ -15,7 +15,7 @@ type Pick = 0 | 1 | null;
 /** 読みやすいように5桁ずつに分ける */
 const halves = (digits: string): string[] => digits.match(/.{1,5}/g) ?? [];
 
-export function Play({ seed, settings, onDone }: ChallengePlayProps) {
+export function Play({ seed, settings, onDone, onProgress }: ChallengePlayProps) {
   const size = settings?.size ?? SIZE;
   const differ = settings?.differ ?? DIFFER;
   const steps = DIGITS / size;
@@ -25,6 +25,10 @@ export function Play({ seed, settings, onDone }: ChallengePlayProps) {
   const hit = pick === answer;
   const done = useRef(onDone);
   done.current = onDone;
+
+  // どこまで進んだかを、みんなの札に出す
+  const reach = (step + (hit ? 1 : 0)) * size;
+  useEffect(() => onProgress(reach), [onProgress, reach]);
 
   /** 選ぶ：当たったら、間をあけずに次の問題へ */
   const choose = (i: 0 | 1) => {
@@ -47,7 +51,7 @@ export function Play({ seed, settings, onDone }: ChallengePlayProps) {
   return (
     <>
       <p className="kit-lead pi-count">
-        小数点以下 <strong>{(step + (hit ? 1 : 0)) * size}</strong> 桁
+        小数点以下 <strong>{reach}</strong> 桁
       </p>
       <Trail step={step} size={size} state={pick === null ? "ask" : hit ? "hit" : "miss"} />
       <div className="pi-choices">

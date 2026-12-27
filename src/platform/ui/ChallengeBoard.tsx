@@ -1,7 +1,7 @@
-import { useContext, useEffect, useMemo, useRef, useState, type ComponentType } from "react";
+import { useCallback, useContext, useEffect, useMemo, useRef, useState, type ComponentType } from "react";
 import { useCountdown } from "./Countdown";
 import { challengeRules, roundSeed, settingsOf, shotOf, totalsOf, type ChallengeAction, type ChallengeOptions, type ChallengeSpec, type ChallengeState } from "../kit/challenge";
-import { LiveContext, type LiveChannel } from "../live";
+import { LiveContext, useGhosts, type LiveChannel } from "../live";
 import { defineGame, type BoardProps, type OptionsEditorProps } from "../types";
 import { ChoiceGroup } from "./ChoiceGroup";
 import { GameFrame } from "./GameFrame";
@@ -16,6 +16,8 @@ export interface ChallengePlayProps {
   /** ゲームの準備で選んだ設定（spec.settings のあるゲームだけ。設定の key ごとの値） */
   settings?: ChallengeOptions;
   onDone: (score: number, shot?: unknown) => void;
+  /** 今のラウンドの、ここまでの点を知らせる（spec.liveScore のゲームだけ。みんなの札に出る） */
+  onProgress: (score: number) => void;
 }
 
 /**
@@ -65,6 +67,16 @@ export function makeChallengeBoard(spec: ChallengeSpec, Play: ComponentType<Chal
     // ゴースト用の道は、ラウンドごとに分ける（前のラウンドの様子が混ざらないように）
     const parentLive = useContext(LiveContext);
     const live = useMemo(() => roundLive(parentLive, state.round), [parentLive, state.round]);
+    // 挑戦の途中の点（spec.liveScore のゲームだけ）。ラウンドの番号をつけて、前のラウンドのものは使わない
+    const [progress, setProgress] = useState<Progress | null>(null);
+    const ghosts = useGhosts<Progress>(playing ? progress : null, !!spec.liveScore);
+    const onProgress = useCallback((score: number) => setProgress({ round: state.round, score }), [state.round]);
+    /** 席 p の、今のラウンドのここまでの点（終わっていれば、その点） */
+    const nowOf = (p: number): number => {
+      if (!spec.liveScore || !row) return 0;
+      const live = p === myPlayer ? progress : ghosts[p];
+      return row[p] ?? (live && live.round === state.round && Number.isFinite(live.score) ? Math.max(spec.min, Math.min(spec.max, live.score)) : 0);
+    };
     /** 最後に終わったラウンド（ゲームの終わりにも、その絵を並べる） */
     const lastRound = over ? state.rounds - 1 : lineup;
 
@@ -77,7 +89,7 @@ export function makeChallengeBoard(spec: ChallengeSpec, Play: ComponentType<Chal
         myPlayer={myPlayer}
         turn={-1}
         actors={actors}
-        scores={totals.map(fmt)}
+        scores={totals.map((t, p) => fmt(t + nowOf(p)))}
         unit={spec.unit}
         notes={totals.map((_, i) => (row && row[i] !== null ? "終わった" : undefined))}
         hint="チャレンジ中！"
@@ -101,6 +113,7 @@ export function makeChallengeBoard(spec: ChallengeSpec, Play: ComponentType<Chal
               seed={roundSeed(state)}
               round={state.round}
               settings={state.settings}
+              onProgress={onProgress}
               onDone={(v, shot) => onAction(shot === undefined ? { type: "score", value: v } : { type: "score", value: v, shot })}
             />
           </LiveContext.Provider>
@@ -125,6 +138,12 @@ export function makeChallengeBoard(spec: ChallengeSpec, Play: ComponentType<Chal
       </GameFrame>
     );
   };
+}
+
+/** ほかの人の画面へ送る、挑戦の途中の点 */
+interface Progress {
+  round: number;
+  score: number;
 }
 
 /** ゴースト用の道を、ラウンドごとに分ける（送るときにラウンドをつけ、受け取るときは同じラウンドのものだけ） */
