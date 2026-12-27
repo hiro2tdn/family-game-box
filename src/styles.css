@@ -339,12 +339,12 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 .play-menu:has(.menu-back) { justify-content: space-between; }
 .play-menu .menu-back { padding: 6px 8px 6px 0; font-weight: 700; color: var(--ink); text-decoration: none; }
 .play-menu .menu-back:disabled { opacity: 0.4; }
-/* 進むボタン（「次へ」「始める」）は右に大きく */
-.play-menu .menu-forward { flex: 0 1 180px; min-width: 0; min-height: 52px; font-size: 1.05rem; }
-/* ゲーム中の「やり直す」・ゲームのあとの「もう一度」：下のメニューの高さのまま（出ても盤の大きさが変わらない） */
-.play-menu .menu-again { flex: 0 1 auto; min-height: 40px; padding: 0 14px; font-size: 0.9rem; }
-/* ゲーム中の「遊び方」（戻るボタンと「やり直す」の間の真ん中に小さく。「やり直す」と押し間違えないよう離す） */
-.play-menu .menu-guide { flex: none; margin: 0 auto; width: 32px; height: 32px; padding: 0; display: grid; place-items: center; border-radius: 50%; border: 2px solid var(--line); background: var(--surface); font-weight: 700; font-size: 1rem; color: var(--ink); text-decoration: none; }
+/* 進むボタン（「次へ」「始める」）は右。下のメニューの高さのまま（「部屋を出る？」などでボタンが消えても、画面がずれない） */
+.play-menu .menu-forward { flex: 0 1 160px; min-width: 0; min-height: 40px; padding: 0 14px; font-size: 0.95rem; }
+/* ゲーム中の「やり直す」・ゲームのあとの「もう一度」：文字の幅だけ */
+.play-menu .menu-again { flex: 0 1 auto; font-size: 0.9rem; }
+/* ゲーム中の「遊び方」（小さく。「やり直す」と押し間違えないよう離す）。戻るボタンからの間を決めておき、右のボタンが消えたり幅が変わったりしても動かない */
+.play-menu .menu-guide { flex: none; margin: 0 auto 0 clamp(0px, 100% - 300px, 24px); width: 32px; height: 32px; padding: 0; display: grid; place-items: center; border-radius: 50%; border: 2px solid var(--line); background: var(--surface); font-weight: 700; font-size: 1rem; color: var(--ink); text-decoration: none; }
 
 /* 指せない手などのお知らせ：上下両向きに出して、少しで消える */
 .toast {
