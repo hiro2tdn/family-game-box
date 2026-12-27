@@ -10,7 +10,7 @@
 .cv-card.is-trap { background: #f3d6cf; }
 .cv-card.is-hot { box-shadow: 0 0 0 3px #fff4b8; }
 .cv-card.is-trap.is-hot { box-shadow: 0 0 0 3px #ff8a7a; }
-.cv-num { font-family: var(--display); font-weight: 800; font-size: 13px; fill: #26324f; }
+.cv-num { font-family: var(--display); font-weight: 800; font-size: 15px; letter-spacing: -0.5px; stroke: #f6ead2; stroke-width: 3px; paint-order: stroke; fill: #26324f; }
 .cv-floor { margin: 0; text-align: center; font-size: 0.9rem; }
 .cv-btns { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .cv-btns .kit-btn.is-picked:disabled { opacity: 1; outline: 3px solid #f2a33a; }

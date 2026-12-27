@@ -3,17 +3,17 @@
 /* 上：自分の子と、相手の推理（相手から見た残りの子） */
 .wi-top { width: 100%; display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 6px; }
 .wi-panel { min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 6px; border-radius: 12px; background: #fff; border: 2px solid var(--ink-dim); }
-.wi-cap { width: 100%; font-size: 0.72rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; }
+.wi-cap { width: 100%; font-size: 0.75rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; }
 .wi-num { font-variant-numeric: tabular-nums; color: var(--alert); }
 .wi-mine { border-style: dashed; }
 .wi-foe { border-color: var(--seat); }
 .wi-foe.is-thinking { box-shadow: 0 0 0 2px var(--seat); }
 .wi-foe-cap { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
 .wi-foe-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.wi-state { flex: none; width: 3.6em; border-radius: 8px; background: var(--seat); color: #fff; font-size: 0.64rem; line-height: 1.6; text-align: center; }
+.wi-state { flex: none; width: 3.6em; border-radius: 8px; background: var(--seat); color: #fff; font-size: 0.75rem; line-height: 1.6; text-align: center; }
 .wi-state:empty { visibility: hidden; }
 .wi-mine-art { width: min(56px, 8cqh); aspect-ratio: 1; flex: none; }
-.wi-mine-desc { width: 100%; min-height: 2.4em; font-size: 0.7rem; line-height: 1.2; text-align: center; }
+.wi-mine-desc { width: 100%; min-height: 2.4em; font-size: 0.75rem; line-height: 1.2; text-align: center; }
 .wi-mini { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1px; width: min(100%, 20cqh); }
 .wi-mini-who { aspect-ratio: 1; border-radius: 4px; }
 .wi-mini-who.is-gone { opacity: 0.15; filter: grayscale(1); }
@@ -35,5 +35,5 @@
 .wi-q { position: relative; min-width: 0; min-height: 32px; padding: 2px 4px; font-size: 0.82rem; white-space: nowrap; display: flex; align-items: center; justify-content: center; gap: 3px; }
 .wi-q.is-pending { background: #ffe08a; box-shadow: inset 0 0 0 3px var(--alert); opacity: 1; }
 .wi-dot { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--line); flex: none; }
-.wi-ans { position: absolute; top: 1px; right: 4px; font-size: 0.7rem; font-weight: 700; color: var(--alert); }
+.wi-ans { position: absolute; top: 1px; right: 4px; font-size: 0.75rem; font-weight: 700; color: var(--alert); }
 .wi-go { align-self: center; min-width: 9em; }

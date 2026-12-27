@@ -76,7 +76,7 @@ export function makeChallengeBoard(spec: ChallengeSpec, Play: ComponentType<Chal
         actors={actors}
         scores={totals.map(fmt)}
         unit={spec.unit}
-        notes={row ? row.map((x) => (x !== null ? "終わった" : undefined)) : undefined}
+        notes={totals.map((_, i) => (row && row[i] !== null ? "終わった" : undefined))}
         hint="チャレンジ中！"
         countdown={{
           count,

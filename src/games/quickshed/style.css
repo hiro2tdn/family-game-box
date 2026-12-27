@@ -13,7 +13,7 @@
 .qs-pile.can.is-last { box-shadow: 0 0 0 3px #ffc21a; }
 .qs-pile .pcard { width: 68px; height: 96px; }
 .qs-pile .pcard-rank { font-size: 2rem; }
-.qs-spare { position: absolute; bottom: 4px; right: 10px; font-size: 0.7rem; color: #d9f0e2; }
+.qs-spare { position: absolute; bottom: 4px; right: 10px; font-size: 0.75rem; color: #d9f0e2; }
 .qs-mine { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: 100%; }
 .qs-myslot { display: flex; justify-content: center; min-height: 1px; }
 .qs-myslot .pcard { width: 64px; height: 90px; }

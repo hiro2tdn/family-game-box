@@ -5,7 +5,7 @@
 .kb-cell.is-selected { box-shadow: inset 0 0 0 4px var(--ink); background: #fff; }
 .kb-cell.is-last { box-shadow: inset 0 0 0 3px var(--alert); }
 .kb-cell.is-win { background: #ffe7a8; }
-.kb-depth { position: absolute; right: 6px; bottom: 2px; font-size: 0.7rem; color: var(--ink-dim); }
+.kb-depth { position: absolute; right: 6px; bottom: 2px; font-size: 0.75rem; color: var(--ink-dim); }
 .kb-piece { display: block; border-radius: 50%; background: var(--gloss), var(--seat); border: 3px solid rgba(38, 50, 79, 0.15); box-shadow: var(--lift); }
 .kb-cell .kb-s0 { width: 34%; aspect-ratio: 1; }
 .kb-cell .kb-s1 { width: 58%; aspect-ratio: 1; }

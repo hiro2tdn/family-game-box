@@ -8,7 +8,7 @@
 .gb-board .kit-cell.is-last { outline: 2px dashed rgba(38, 50, 79, 0.45); outline-offset: -4px; }
 .gb-kid { width: 88%; height: 88%; display: block; }
 .gb-tray { display: grid; grid-template-columns: 6.5em repeat(7, 1fr); gap: 2px; align-items: center; width: min(100%, 62cqh); }
-.gb-tray-label { font-size: 0.7rem; color: var(--ink-dim); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.gb-tray-label { font-size: 0.75rem; color: var(--ink-dim); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .gb-slot { aspect-ratio: 1; border-radius: 6px; background: rgba(38, 50, 79, 0.06); display: grid; place-items: center; }
 .gb-slot .gb-kid { width: 92%; height: 92%; }
 .gb-out { min-width: 12em; }
