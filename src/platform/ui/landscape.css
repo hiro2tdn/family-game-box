@@ -58,6 +58,8 @@
   .play.is-landscape { --menu-w: 238px; }
   .is-landscape > .play-menu { gap: 5px; font-size: 0.8rem; }
   .is-landscape > .play-menu .menu-again { padding: 0 10px; font-size: 0.8rem; }
+  /* 「待っています 1/4」がボタンに収まるように */
+  .is-landscape > .play-menu .menu-again:has(.again-label) { padding: 0 2px; }
   .is-landscape > .play-menu .btn-small { padding: 0 8px; }
   .is-landscape .my-bar { gap: 6px; padding: 2px 8px; }
   .is-landscape .my-bar-score { font-size: 1.05rem; }

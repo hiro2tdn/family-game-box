@@ -14,7 +14,7 @@ export type Confirm = "exit" | "quit" | "restart" | null;
 
 /**
  * 下のメニュー。左に「‹」の戻るボタン、右に進むボタン（forward。ゲーム選択の「次へ」「始める」、ゲーム中の「やり直す」、
- * ゲームのあとの「もう一度」）。ゲーム中は戻るボタンの右に「？」（遊び方。「やり直す」と押し間違えないよう離す）。
+ * ゲームのあとの「もう一度」）。ゲーム中は右の端に「？」（遊び方）を置き、進むボタンはその左。
  * 確かめている操作（confirm）があれば、その「はい」「いいえ」に置きかわる
  */
 export function MenuBar(p: {
@@ -52,6 +52,7 @@ export function MenuBar(p: {
             <span aria-hidden="true">‹ </span>
             {p.back.label}
           </button>
+          {p.forward}
           {p.guide && (
             <button
               type="button"
@@ -64,7 +65,6 @@ export function MenuBar(p: {
               ？
             </button>
           )}
-          {p.forward}
         </>
       )}
     </div>

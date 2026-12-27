@@ -30,6 +30,10 @@ test("下のメニューの右のボタンが消えても、画面がずれな�
   // 結果が出る前のように「やり直す」がなくなっても、「？」は動かない
   const guide = menu(page).getByRole("button", { name: "遊び方" });
   const before = await guide.boundingBox();
+  // 「？」は右の端（自分の欄の右の端とそろう）。「やり直す」はその左に、間をあけて並ぶ
+  const right = (b: { x: number; width: number } | null) => b!.x + b!.width;
+  expect(right(before)).toBeCloseTo(right(await page.locator(".player-info").boundingBox()), 0);
+  expect(before!.x - right(await restart.boundingBox())).toBeGreaterThanOrEqual(12);
   await restart.evaluate((el) => (el.style.display = "none"));
   expect(await guide.boundingBox()).toEqual(before);
   expect(await place(page)).toEqual(playing);
