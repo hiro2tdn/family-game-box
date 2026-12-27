@@ -11,9 +11,9 @@
   width: min(100cqw, 360px); padding: 10px 12px; border-radius: 18px; background: #fff; box-shadow: var(--soft);
   font-family: var(--display); font-weight: 700; font-size: 1.45rem; font-variant-numeric: tabular-nums;
 }
-.piv-row { display: grid; grid-template-columns: 1.4em repeat(10, 1fr); height: 1.6em; line-height: 1.6em; text-align: center; }
-/* 5桁ごとに少しあける */
-.piv-row > :nth-child(7) { margin-left: 4px; }
+.piv-row { display: grid; grid-template-columns: 1.4em repeat(5, 1fr) 16px repeat(5, 1fr); height: 1.6em; line-height: 1.6em; text-align: center; }
+/* 5桁ずつのまとまりに見えるように、6桁目は間の列（16px）をとばして置く */
+.piv-row > :nth-child(7) { grid-column-start: 8; }
 .piv-row .is-next { border-radius: 8px; background: #e9f1fb; color: var(--ink-dim); }
 .piv-msg { width: 100%; white-space: nowrap; }
 /* マイクでも数字のボタンでも、同じ場所をとる */
