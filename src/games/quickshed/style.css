@@ -8,9 +8,9 @@
 .qs-stock { text-align: right; color: var(--ink-dim); font-variant-numeric: tabular-nums; }
 .qs-table { flex-direction: row; justify-content: center; gap: 18px; position: relative; padding: 14px 10px 22px; }
 .qs-pile { padding: 4px; border: 0; border-radius: 12px; background: transparent; }
-.qs-pile.can { box-shadow: 0 0 0 3px #f1c40f; background: rgba(255, 255, 255, 0.15); }
+.qs-pile.can { box-shadow: 0 0 0 3px #ffc21a; background: rgba(255, 255, 255, 0.15); }
 .qs-pile.is-last { box-shadow: 0 0 0 3px var(--seat); }
-.qs-pile.can.is-last { box-shadow: 0 0 0 3px #f1c40f; }
+.qs-pile.can.is-last { box-shadow: 0 0 0 3px #ffc21a; }
 .qs-pile .pcard { width: 68px; height: 96px; }
 .qs-pile .pcard-rank { font-size: 2rem; }
 .qs-spare { position: absolute; bottom: 4px; right: 10px; font-size: 0.7rem; color: #d9f0e2; }

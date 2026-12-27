@@ -117,6 +117,7 @@ export function GameList(p: { games: readonly AnyGameModule[]; selected: AnyGame
                 ref={on ? scrollTileIntoView : undefined}
                 onClick={() => p.onPick(g)}
               >
+                <img className="game-tile-shot" src={previewSrc(g)} alt="" width={192} height={160} loading="lazy" draggable={false} />
                 <span className="game-tile-name">{g.name}</span>
                 <span className="game-tile-note">{playersRange(g)}</span>
               </button>

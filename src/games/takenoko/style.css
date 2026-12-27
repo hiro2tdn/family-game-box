@@ -1,6 +1,6 @@
 /* ---- たけのこニョッキ：みんなの畑（1人1列）と、大きな「ニョッキ！」 ---- */
 .tk-line { display: grid; justify-items: center; min-height: 3.2em; align-content: center; }
-.tk-main { font-family: var(--display); font-size: 1.2rem; font-weight: 700; }
+.tk-main { font-family: var(--display); font-weight: 800; font-size: 1.2rem; }
 .tk-sub { font-size: 0.85rem; color: var(--ink-dim); }
 .tk-field { display: grid; gap: 6px; width: min(94cqw, 380px); }
 .tk-lane { display: grid; justify-items: center; border-bottom: 4px solid var(--seat); padding-bottom: 2px; min-width: 0; }

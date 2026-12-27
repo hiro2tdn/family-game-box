@@ -113,7 +113,7 @@ export const dotStyle = (c: number): CSSProperties => (isColor(c) ? { background
 export function MemberFace({ look, color, ready, small }: { look: Look | null; color: number; ready?: boolean; small?: boolean }) {
   return (
     <span className={"member-face" + (small ? " is-small" : "")} aria-hidden>
-      {look ? <Avatar look={look} color={isColor(color) ? `var(--color${color})` : "#c9c2a9"} /> : <span className="member-dot" style={dotStyle(color)} />}
+      {look ? <Avatar look={look} color={isColor(color) ? `var(--color${color})` : "#d3dbe8"} /> : <span className="member-dot" style={dotStyle(color)} />}
       {ready && (
         <svg className="member-face-ready" viewBox="0 0 12 12">
           <path d="M2.5 6.3 L5 8.6 L9.6 3.6" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />

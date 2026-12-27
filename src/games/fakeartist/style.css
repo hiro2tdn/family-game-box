@@ -10,22 +10,22 @@
   padding: 8px 12px;
   border-radius: 14px;
   background: #fff;
-  border: 3px solid var(--ink);
+  border: 3px solid var(--line);
   font-size: 0.85rem;
   text-align: center;
 }
-.fa-role strong { font-family: var(--display); font-weight: 400; font-size: 1.5rem; line-height: 1.2; }
+.fa-role strong { font-family: var(--display); font-weight: 800; font-size: 1.5rem; line-height: 1.2; }
 .fa-role.is-fake { background: #fde3e0; border-color: var(--alert); }
 .fa-role.is-fake strong { color: var(--alert); font-size: 1.2rem; }
 .fa-paper {
   width: min(100cqw, 62cqh);
   aspect-ratio: 1 / 1;
-  background: #fffdf6;
+  background: #fff;
   border-radius: 14px;
-  border: 3px solid var(--ink);
+  border: 3px solid var(--line);
   touch-action: none;
 }
-.fa-paper.can { border-color: #f1c40f; box-shadow: 0 0 0 3px #f1c40f; }
+.fa-paper.can { border-color: #ffc21a; box-shadow: 0 0 0 3px #ffc21a; }
 .fa-line { fill: none; stroke: var(--seat); stroke-width: 14; stroke-linecap: round; stroke-linejoin: round; }
 .fa-line.is-last { stroke-width: 18; }
 .fa-line.is-pending { stroke-dasharray: 30 18; opacity: 0.85; }

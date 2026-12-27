@@ -2,10 +2,10 @@
 .sevens .kit-body { --cell: clamp(17px, 8.8cqh, 46px); display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: safe center; gap: min(8px, 2cqh) 10px; }
 .sevens .kit-msg { text-align: left; align-self: center; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .sevens .sv-pass { grid-column: 2; grid-row: 1; width: 184px; min-height: 0; height: clamp(32px, 15cqh, 44px); padding: 0 4px; font-size: 0.85rem; white-space: nowrap; }
-.sv-rows { grid-column: 1 / -1; width: 100%; display: grid; gap: 3px; padding: 5px 6px; border-radius: 14px; background: #2f7a55; }
+.sv-rows { grid-column: 1 / -1; width: 100%; display: grid; gap: 3px; padding: 5px 6px; border-radius: 14px; background: var(--felt); }
 .sv-row { display: grid; grid-template-columns: 0.7fr repeat(13, 1fr); gap: 3px; align-items: center; }
 .sv-mark { color: #fff; text-align: center; font-size: 1rem; line-height: 1; }
 .sv-cell { height: var(--cell); border-radius: 5px; background: rgba(255, 255, 255, 0.15); display: grid; place-items: center; font-size: min(1.15rem, var(--cell) * 0.72); line-height: 1; font-weight: 700; color: var(--suit); }
 .sv-cell.is-on { background: #fff; }
-.sv-cell.is-last { box-shadow: 0 0 0 2px #f1c40f; }
+.sv-cell.is-last { box-shadow: 0 0 0 2px #ffc21a; }
 .sevens .pcard-hand { grid-column: 1 / -1; padding-top: 4px; min-height: calc(clamp(34px, 21cqh, 58px) * 1.4 + 8px); }

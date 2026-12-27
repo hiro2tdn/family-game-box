@@ -4,9 +4,16 @@
 .seat-face { position: relative; flex: none; display: grid; place-items: center; }
 .seat-face.has-look { border-radius: 50%; box-shadow: 0 0 0 2px var(--seat); }
 .seat-face.has-look .seat-dot { display: none; }
-/* 札の左の端まで寄せて、名前の幅を色の丸だけのときと同じに保つ。下の段の点数にかぶらないよう、少し上に置く */
-.player-chip .seat-face.has-look { width: 24px; height: 24px; margin: -8px 0 0 -11px; }
-.is-landscape .player-chip .seat-face.has-look { margin: -3px 0 -3px -9px; }
+/* 札の左に、2段分の高さで置く。3人以上のときは名前の幅が要るので小さく */
+.player-chip:has(.seat-face.has-look) { padding-left: 50px; }
+.player-chip .seat-face.has-look { position: absolute; left: 9px; top: 50%; translate: 0 -50%; width: 32px; height: 32px; }
+/* 点数もメモもない1段の札 */
+.player-chip:not(:has(.player-chip-body)):has(.seat-face.has-look) { padding-left: 40px; }
+.player-chip:not(:has(.player-chip-body)) .seat-face.has-look { width: 24px; height: 24px; }
+.player-chips:has(> :nth-child(3)) .player-chip:has(.seat-face.has-look) { padding-left: 32px; padding-right: 4px; }
+.player-chips:has(> :nth-child(3)) .player-chip .seat-face.has-look { left: 4px; width: 23px; height: 23px; }
+.is-landscape .player-chips .player-chip:has(.seat-face.has-look) { padding-left: 34px; }
+.is-landscape .player-chips .player-chip .seat-face.has-look { left: 6px; width: 22px; height: 22px; }
 .my-bar > .seat-face { width: 40px; height: 40px; }
 .is-landscape .my-bar > .seat-face { width: 34px; height: 34px; }
 
@@ -17,20 +24,20 @@
 .member-face-ready { position: absolute; right: -4px; bottom: -3px; width: 15px; height: 15px; border-radius: 50%; background: #2f7a3b; border: 1.5px solid #fff; }
 
 /* 自分の見た目を変えるボタン（名前の左） */
-.look-open { position: relative; flex: none; width: 48px; height: 48px; padding: 2px; border: 2px solid var(--ink); border-radius: 50%; background: var(--surface); }
+.look-open { position: relative; flex: none; width: 48px; height: 48px; padding: 2px; border: 2px solid var(--line); border-radius: 50%; background: var(--surface); }
 .look-open-pen { position: absolute; right: -6px; bottom: -4px; width: 20px; height: 20px; padding: 3px; border-radius: 50%; background: var(--ink); }
 
-.look-editor { position: fixed; z-index: 30; inset: 0; display: grid; justify-items: center; background: var(--look-back, #eaf1f7); padding: calc(env(safe-area-inset-top, 0px) + 10px) 14px calc(env(safe-area-inset-bottom, 0px) + 10px); }
+.look-editor { position: fixed; z-index: 30; inset: 0; display: grid; justify-items: center; background: var(--look-back, var(--page)); padding: calc(env(safe-area-inset-top, 0px) + 10px) 14px calc(env(safe-area-inset-bottom, 0px) + 10px); }
 .look-sheet { width: 100%; max-width: 460px; min-height: 0; height: 100%; display: flex; flex-direction: column; gap: 10px; }
 .look-head { flex: none; display: flex; align-items: center; justify-content: center; gap: 18px; }
-.look-big { width: 116px; height: 116px; border: 3px solid var(--ink); }
+.look-big { width: 116px; height: 116px; border: 3px solid var(--line); }
 .look-tabs { flex: none; display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
-.look-tab { min-height: 42px; padding: 0; border: 2px solid rgba(38, 50, 79, 0.2); border-radius: 12px; background: var(--surface); font-weight: 700; }
+.look-tab { min-height: 42px; padding: 0; border: 2px solid var(--line); border-radius: 12px; background: var(--surface); font-weight: 700; }
 .look-tab.is-selected { background: var(--ink); border-color: var(--ink); color: #fff; }
 .look-body { flex: 1; min-height: 0; overflow-y: auto; display: grid; align-content: start; gap: 14px; padding: 12px; border-radius: 16px; background: var(--surface); }
 .look-choices { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 6px; }
 .look-choice { aspect-ratio: 1; padding: 3px; border: 3px solid transparent; border-radius: 18px; background: rgba(38, 50, 79, 0.05); }
-.look-choice.is-selected { border-color: var(--ink); background: #fff; }
+.look-choice.is-selected { border-color: var(--brand); background: #fff7dc; }
 .look-colors { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; margin-top: 8px; padding: 0 3px 3px; }
 .look-color { width: 100%; max-width: 36px; aspect-ratio: 1; padding: 0; border: 3px solid #fff; border-radius: 50%; box-shadow: 0 0 0 2px rgba(38, 50, 79, 0.35); }
 .look-color.is-selected { box-shadow: 0 0 0 4px var(--ink); }
