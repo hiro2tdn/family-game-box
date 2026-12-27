@@ -174,11 +174,12 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 .game-tile.is-selected { border-color: var(--brand); background: #fff7dc; }
 .game-tile-name { max-width: 100%; font-weight: 700; font-size: 0.76rem; letter-spacing: -0.04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .game-tile-note { font-size: 0.75rem; color: var(--ink-dim); }
-/* 選んでいるゲーム：左に画面の絵（大きさは決まっている）、右に名前と説明 */
-.lobby-dock { flex: none; display: grid; grid-template-columns: 96px minmax(0, 1fr); align-items: start; column-gap: 12px; min-height: 148px; padding: 10px 12px 10px 10px; border-radius: 20px; background: var(--surface); box-shadow: var(--soft); }
-.lobby-dock-shot { width: 96px; height: 128px; object-fit: cover; object-position: center top; border-radius: 10px; border: 2px solid var(--line); background: #eef3f8; }
+/* 選んでいるゲーム：名前と説明（どのゲームでも高さが変わらないだけ空けておく） */
+.lobby-dock { flex: none; min-height: 100px; padding: 8px 14px; border-radius: 20px; background: var(--surface); box-shadow: var(--soft); }
+/* 幅の狭いスマホでは行が増える */
+@media (max-width: 411px) { .lobby-dock { min-height: 116px; } }
 .lobby-dock-text { min-width: 0; display: grid; gap: 4px; }
-.lobby-dock-desc { margin: 0; color: var(--ink-dim); font-size: 0.85rem; line-height: 1.5; }
+.lobby-dock-desc { margin: 0; color: var(--ink-dim); font-size: 0.85rem; line-height: 1.4; }
 .lobby-dock-label { min-width: 0; margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 8px; line-height: 1.3; }
 .lobby-dock-label small { font-size: 0.75rem; font-weight: 700; color: var(--ink-dim); }
 .lobby-dock-label strong { font-family: var(--display); font-weight: 800; font-size: 1.05rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }

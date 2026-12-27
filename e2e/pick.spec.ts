@@ -1,10 +1,10 @@
 /**
- * ゲーム選択：種類のタブはなく、全部のゲームが名前の読みの順に並び、選ぶとゲームの画面の絵が出る。そこから選んで遊べる（docs/spec/screens.md の 2.7）
+ * ゲーム選択：種類のタブはなく、全部のゲームが名前の読みの順に並び、選ぶと下に説明が出る。そこから選んで遊べる（docs/spec/screens.md の 2.7）
  */
 import { expect, test } from "@playwright/test";
 import { backToSelect, choiceGroup, collectErrors, enterRoom, gameTile, gameTiles, openSelectedGame, startButton } from "./helpers";
 
-test("全部のゲームが名前の順に並び、選ぶと画面の絵が出て、そこからゲームを始められる", async ({ page }) => {
+test("全部のゲームが名前の順に並び、選ぶと説明が出て、そこからゲームを始められる", async ({ page }) => {
   const errors = collectErrors(page);
   await enterRoom(page);
   // 種類のタブはなく、全部のゲームが1つの一覧に、名前の読みの順で並ぶ
@@ -21,13 +21,13 @@ test("全部のゲームが名前の順に並び、選ぶと画面の絵が出�
   // 部屋ができたときはリバーシが選ばれていて、一覧の下のほうでも見えている
   await expect(gameTile(page, "リバーシ")).toHaveAttribute("aria-pressed", "true");
   await expect(gameTile(page, "リバーシ")).toBeInViewport();
-  // 選んだら、一覧のまま下にゲームの画面の絵と、名前と説明が出る
+  // 選んだら、一覧のまま下に名前と説明が出る（絵は一覧のボタンにだけある）
   await gameTile(page, "いぬねこ将棋").click();
   await expect(page.locator(".lobby-dock-label")).toContainText("いぬねこ将棋");
-  await expect(page.locator(".lobby-dock-shot")).toHaveAttribute("src", "/previews/inuneko.webp");
+  await expect(page.locator(".lobby-dock img")).toHaveCount(0);
   await gameTile(page, "リバーシ").click();
   await expect(page.locator(".lobby-dock-label")).toContainText("リバーシ");
-  const shot = page.locator(".lobby-dock-shot");
+  const shot = gameTile(page, "リバーシ").locator(".game-tile-shot");
   await expect(shot).toHaveAttribute("src", "/previews/reversi.webp");
   await expect(shot).toBeInViewport();
   // 絵が読みこめている
