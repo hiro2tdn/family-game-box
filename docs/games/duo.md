@@ -127,3 +127,46 @@ Spec for 2-player games. Each game's category in game select is in [README.md](R
 - Data: `wall`, `hands`, `drawn`, `discards`, `riichi`, `missed`, `phase` (`discard` / `ron` / `end`), `end`, `points`. Actions `discard` (`tile`, `riichi`), `tsumo`, `ron`, `pass`, `next`
 - Hidden from the phones while the game runs (`view`): the seed, the wall, the opponent's hand and drawn tile, that the opponent passed, and that the opponent is deciding on a ロン (it looks as if they drew a tile). Hands are shown at the end of a round
 - CPU: always wins when it can. Discards for the widest wait, or the best chance of one, counting only the tiles it can see. Weak discards at random 35% of the time and calls リーチ half the time; normal discards at random 15% of the time; strong never does, also weighs the points of each wait, avoids フリテン and plays safe tiles against リーチ when not テンパイ
+
+<a id="village"></a>
+## Village Raid (`village`, 村攻めバトル)
+
+- Each player builds a village, then both attack each other's at the same time. Whoever breaks more wins. One round, about 4–5 minutes. Replaced the 2–4 player tower defense game Tower Battle (`tower`) in 2026-12 at the user's request
+- **1. Build** (150 s, `phase: "build"`): an 8 × 8 cell village. Everyone gets the same pieces (`count` in `ITEMS`) and only decides where they go; there is no cost. The opponent can't see it (`view`). It starts filled in at random, so just pressing "完成" (Done) is fine; "おまかせ" (auto) makes another random one each time, and everything can be changed afterwards. Drag a placed defense or the castle to move it (it swaps with whatever is there); a tap without moving replaces a defense with the chosen piece. Starting anywhere else, drag a finger to place the chosen piece in a row. "完成" needs all defenses placed (walls may be left over)
+- "保存した村" (saved villages): the last finished village (kept automatically) and up to 5 favorites, chosen by picture; erasing takes two taps. Kept only on that phone (`saved.ts`, localStorage), because the village must stay hidden and the server keeps nothing per person
+
+| Piece | Number | What it does |
+|---|---|---|
+| Castle 城 | 1 | 40% of the score |
+| Cannon 大砲 | 2 | Heavy single shots, good against golems; ground only |
+| Bow tower 弓やぐら | 2 | Ground and air; weak against golems (armor) |
+| Mortar 迫撃砲 | 1 | Long range, hits an area; ground only, can't hit anything close to it |
+| Anti-air gun 対空砲 | 1 | Very strong, air only |
+| Wall 壁 | 25 | Has to be broken to pass. Units rather walk around than break one (`WALL_COST`: how many cells of detour), so a gap left on purpose leads them where you want |
+
+  Rivers, rocks and forests were tried and taken out at the user's request (too many things to place)
+- **2. Choose the attack** (60 s, `phase: "army"`): look at the opponent's village and choose freely within two separate limits: units up to cost 22 (`UNIT_ROOM`) and spells up to cost 8 (`SPELL_ROOM`). What does best against that village has its name in red (`goodUnits`: the 2 units that do best when each kind really fights alone, and the bomb when 3 or more defenses fit in 3 × 3 cells). The opponent's choice stays hidden until the battle
+
+| Unit / spell | Cost | What it does |
+|---|---|---|
+| Swordsman 剣士 | 2 | Cheap, many; breaks walls 4 times as fast |
+| Archer 弓使い | 3 | Shoots 2.4 cells, also over walls; frail |
+| Golem ゴーレム | 8 | Very tough (every hit is 8 weaker); goes for defenses first; slow |
+| Mole モグラ | 4 | Goes under walls and can't be hit while moving |
+| Bat コウモリ | 4 | Flies over everything; goes for defenses first; only bow towers and anti-air guns can hit it |
+| Bomb 爆弾 | 4 | Spell: one big hit on every defense and wall in 3 × 3 cells (not the castle). Punishes defenses packed together |
+| Heal 回復 | 2 | Spell: heals the units inside 3 × 3 cells for 5 s |
+| Ice 氷 | 2 | Spell: stops the defenses inside 3 × 3 cells for 8 s |
+
+- **3. Battle** (90 s, `phase: "battle"`): choose a unit and tap around the village to send it in from the nearest edge cell; it then walks to the nearest building it can reach and fights by itself. Spells are dropped on any cell inside the village and work 0.6 s later. A dashed frame shows where the chosen one can go. The small picture at the top right is your own village being attacked (tap to watch it large)
+- Score: castle 40%, the other 60% split evenly between the defenses (castle 100% if there are none). Equal: if both broke everything, the faster one wins; otherwise more damage. Ends early when both sides are finished (everything broken, or no units and no usable bombs left)
+- When the time of 1 or 2 runs out, the phone sends what is there (nothing picked: an automatic pick). Unfinished work is sent now and then (`done: false`), so it survives a reload
+- **Time in the battle**: the game's clock is `tick` in the state (10 a second). The server has no timer: every action carries the phone's time (`at`), and the rules first move the battle on to that time (`advance`, at most 3 s per action; time never goes back; a late action happens now). When nobody does anything, the phones send `{ type: "tick", at }` about once a second (seat 0; seat 1 only steps in a little later if it doesn't arrive). `advance` depends only on the state, so each phone shows the time in between by the same calculation (`useBattleClock.ts`) and corrects itself when the server's state arrives; it never runs more than 2.8 s ahead, so the battle pauses when the connection does
+- **No luck in the battle** (the user's request): the same village attacked with the same units and spells at the same places and times always ends the same. Only the auto buttons, the first village and the CPU's choices are random
+- **Balance** (the user's requests: everything has a use, prices match the effect, and a good attack on a good village just about reaches 100% while a careless one doesn't). Measured with many thousands of automatic battles on villages improved step by step to defend well; measure again when changing numbers:
+  - Of these good villages, 95% could be fully broken by an attack improved step by step; random armies broke 43% on average and everything in about 5% of attacks
+  - What 1 more cost of each kind adds to an attack: 1.8–2.4 points for the units, 2.0 for the bomb, 1.3 for heal and 0.9 for ice (the automatic attacker uses these two less cleverly than a person can)
+  - What each piece takes off an attack: 19–21 points for each defense, 19 for 10 walls
+- Matchups are tested in `tests/village.test.ts`
+- CPU: tries armies by actually fighting them against your village and takes the best of 1 / 4 / 14; its own village is the best of 1 / 3 / 8 automatic ones. It sends units in from one side, golems first, and drops spells where they do the most
+- Screen: no chips on top (`hideChips`); the opponent's face, name and what they are doing are in the top row
