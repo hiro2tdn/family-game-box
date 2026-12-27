@@ -9,6 +9,7 @@ import type { LiveChannel } from "../live";
 import { LiveContext } from "../live";
 import type { AnyGameModule, GameResult } from "../types";
 import "../ui/landscape.css";
+import { ErrorBoundary } from "../ui/ErrorBoundary";
 import { GameGuide } from "../ui/GameGuide";
 import { ResultSlotContext } from "../ui/resultSlot";
 import { CpuAvatar } from "../ui/Avatar";
@@ -163,8 +164,8 @@ export function MatchScreen(p: {
         <SeatLooksContext.Provider value={seatLooks}>
         <ResultSlotContext.Provider value={{ node: resultPanel, register: resultTiming.registerSlot }}>
         <LiveContext.Provider value={p.liveChannel}>
+        <ErrorBoundary key={match.id /* 新しいゲーム（「もう一度」も）では画面を作り直し、ゲームの画面が持つ途中の状態を残さない */}>
         <Board
-          key={match.id /* 新しいゲーム（「もう一度」も）では画面を作り直し、ゲームの画面が持つ途中の状態を残さない */}
           state={match.state}
           myPlayer={seat}
           onAction={p.onAction}
@@ -176,6 +177,7 @@ export function MatchScreen(p: {
           onBusyChange={resultTiming.setBoardBusy}
           held={match.held}
         />
+        </ErrorBoundary>
         </LiveContext.Provider>
         </ResultSlotContext.Provider>
         </SeatLooksContext.Provider>

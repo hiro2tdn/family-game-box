@@ -74,6 +74,8 @@ export interface MatchView {
    * GameModule の secretChoices）。自分が選んだものは state に入っている
    */
   held?: number[];
+  /** この人から届いた操作の番号（act の n）のうち、一番新しいもの（まだなければ、なし）。pending.ts */
+  acked?: number;
 }
 
 /** 「もう一度」を押した人（id のゲームのあと） */
@@ -106,9 +108,9 @@ export type ClientMessage =
   | { t: "start"; restartOf?: number }
   /**
    * 自分の席の操作（id はどのゲームか、step は操作したときに見ていた見え方の step）。サーバーがルールで確かめて、
-   * みんなに新しい見え方を送る
+   * みんなに新しい見え方を送る。n は操作の番号（送るたびに大きくなる）。つなぎ直して同じ操作を送り直しても、2回数えないため
    */
-  | { t: "act"; id: number; step: number; action: unknown }
+  | { t: "act"; id: number; step: number; action: unknown; n?: number }
   /** 降参（自分の席） */
   | { t: "resign"; id: number }
   /** 手元のゲームが食い違ったので、全体を送ってほしい */
@@ -286,6 +288,9 @@ export function seatLabels(defaults: string[], names: string[] | undefined): str
   return Array.from({ length: n }, (_, i) => names?.[i] || defaults[i] || "");
 }
 
+/** 操作の番号（act の n）か */
+export const isActNumber = (v: unknown): v is number => Number.isSafeInteger(v) && (v as number) > 0;
+
 const isSeatList = (v: unknown): v is number[] => Array.isArray(v) && v.every((s) => typeof s === "number" && Number.isInteger(s));
 const isColorList = (v: unknown): v is number[] => Array.isArray(v) && v.every(isColor);
 
@@ -330,6 +335,7 @@ export function cleanView(m: unknown): MatchView | null {
   if (isColorList(x.colors)) view.colors = x.colors;
   const held = cleanSeats(x.held);
   if (held.length) view.held = held;
+  if (isActNumber(x.acked)) view.acked = x.acked;
   return view;
 }
 

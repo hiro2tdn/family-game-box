@@ -521,3 +521,41 @@ describe("こっそり選ぶゲームを、サーバーを通して最後まで�
     expect(secretSteps).toBeGreaterThan(0);
   });
 });
+
+describe("操作の番号（つなぎ直したときの送り直し）", () => {
+  test("届いた番号を見え方で知らせ、同じ番号の操作が送り直されても2回数えない", async () => {
+    const h = await startReversi();
+    const { turn, action } = firstMove(h.match);
+    await h.send(turn, { t: "act", id: h.match.id, step: 0, action, n: 7 });
+    expect(h.viewOf(turn)).toMatchObject({ step: 1, acked: 7 });
+    expect(h.viewOf(1 - turn)).not.toHaveProperty("acked");
+    h.clear();
+    await h.send(turn, { t: "act", id: h.match.id, step: 0, action, n: 7 });
+    expect(h.got(turn)).toEqual([]);
+    expect(h.stored()!.match!.session.log).toHaveLength(1);
+    // つなぎ直したときの見え方にも入る
+    await h.hub.join(turn);
+    expect((h.got(turn, "state")[0] as Msg<"state">).match).toMatchObject({ acked: 7 });
+  });
+
+  test("だめだった操作も届いたと数えて保存し、あとで送り直されても動かない", async () => {
+    const h = await startReversi();
+    const { turn, action } = firstMove(h.match);
+    const wait = 1 - turn;
+    await h.send(wait, { t: "act", id: h.match.id, step: 0, action, n: 5 });
+    expect(h.got(wait, "reject")).toHaveLength(1);
+    expect(h.stored()!.acks[wait]).toBe(5);
+    await h.send(turn, { t: "act", id: h.match.id, step: 0, action, n: 1 });
+    const reply = firstMove(h.viewOf(wait));
+    await h.send(wait, { t: "act", id: h.match.id, step: 1, action: reply.action, n: 5 });
+    expect(h.stored()!.match!.session.log).toHaveLength(1);
+  });
+
+  test("新しいゲームでは番号を数え直す", async () => {
+    const h = await startReversi();
+    const { turn, action } = firstMove(h.match);
+    await h.send(turn, { t: "act", id: h.match.id, step: 0, action, n: 7 });
+    await h.send(0, { t: "start", restartOf: h.match.id });
+    expect(h.stored()!.acks).toEqual([]);
+  });
+});
