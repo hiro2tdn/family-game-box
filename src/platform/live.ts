@@ -20,10 +20,12 @@ export const LIVE_INTERVAL_MS = 100;
 /**
  * ゴースト：自分の様子 mine を送り、ほかの人の様子（席 → 様子）を返す。
  * mine は毎回の描きかえで渡してよい（変わったときだけ、間をあけて送る）。null なら送らない。
+ * on が false なら、送りも受け取りもしない（使わないゲームのある共通の画面用）。
  * 受け取る様子は、送り主のゲームが同じ形で送ったものだが、念のため使う側で確かめること
  */
-export function useGhosts<T>(mine: T | null): Record<number, T> {
-  const live = useContext(LiveContext);
+export function useGhosts<T>(mine: T | null, on = true): Record<number, T> {
+  const channel = useContext(LiveContext);
+  const live = on ? channel : null;
   const [others, setOthers] = useState<Record<number, T>>({});
   useEffect(() => {
     if (!live) return;

@@ -29,6 +29,7 @@ Played only by the people in the room, 2–4 (no CPU); `pi` also by one person a
 - Every game starts again right after "3.", so the same digits are recalled again and again with "Play again". The wrong numbers and left/right positions change each game (from the seed); the right digits don't
 - Start option "digits per question" (一度に選ぶ桁の数): 5 (default) or 10. The two choices are stacked so the same places line up; 10 digits are split 5 + 5
 - Start option "digits that differ from the right answer" (正解と違う桁の数), 1–5, default 1: the wrong number differs from the right one in exactly that many places (fewer is harder). The question line shows the setting (「1桁違い」)
+- Everyone's decimals so far are shown live on the player chips (`liveScore`; asked for by the user), also in the voice mode
 - The digits passed so far are shown in rows of 10 (the last 3 rows, fixed height). After the game everyone's card shows the right digits where they missed and what they picked
 - 1,000 decimals (200 questions of 5 digits, or 100 of 10); passing them all ends the run. The digits are calculated in `src/games/pi/digits.ts`, not typed in
 - Auto-player (tests only): goes on with a 75% chance at each question

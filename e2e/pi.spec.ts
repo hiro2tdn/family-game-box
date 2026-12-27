@@ -1,5 +1,5 @@
 /**
- * 円周率チャレンジの「声で言う」：声の聞き取りをまねて（本物のマイクはテストで使えない）、一人で CPU なしで最後まで遊べることを確かめる
+ * 円周率チャレンジ：2人で同時に遊べて、お互いの進み具合が見えること。「声で言う」は、声の聞き取りをまねて（本物のマイクはテストで使えない）、一人で CPU なしで最後まで遊べることを確かめる
  */
 import { expect, test } from "@playwright/test";
 import { choiceGroup, collectErrors, enterRoom, gameTile, openSelectedGame, readyButton, startButton } from "./helpers";
@@ -94,5 +94,34 @@ test("円周率チャレンジの「声で言う」は、2人で同時に進め�
     await expect(p.locator(".result-title")).toBeVisible();
     await expect(p.locator(".pi-voice .kit-table")).toContainText("26535");
   }
+  expect(errors).toEqual([[], []]);
+});
+
+test("円周率チャレンジの「2つから選ぶ」は、お互いの進み具合がその場で見える", async ({ page, browser }) => {
+  const other = await (await browser.newContext()).newPage();
+  const errors = [collectErrors(page), collectErrors(other)];
+  const code = await enterRoom(page);
+  await enterRoom(other, code);
+  await gameTile(page, "円周率チャレンジ").click();
+  await openSelectedGame(page);
+  await readyButton(page).click();
+  await readyButton(other).click();
+  const pick = (p: typeof page, digits: string) => p.locator(".pi-choice").filter({ hasText: digits }).click();
+  const score = (p: typeof page) => p.locator(".player-chip-score");
+  await expect(page.locator(".pi-choice")).toHaveCount(2, { timeout: 15_000 });
+  await expect(score(page)).toHaveText("0桁");
+  await pick(other, "14159");
+  await expect(score(page)).toHaveText("5桁");
+  await pick(other, "26535");
+  await expect(score(page)).toHaveText("10桁");
+  await pick(page, "14159");
+  await expect(score(other)).toHaveText("5桁");
+  await expect(page.locator(".my-bar-score")).toHaveText("5桁");
+  // まちがえて終わっても、桁の数は残る
+  await page.locator(".pi-choice").filter({ hasNotText: "26535" }).click();
+  await expect(page.getByText("ほかの人が終わるのを待っています")).toBeVisible();
+  await expect(score(other)).toHaveText("5桁");
+  await pick(other, "89793");
+  await expect(score(page)).toHaveText("15桁");
   expect(errors).toEqual([[], []]);
 });

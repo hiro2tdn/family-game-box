@@ -83,6 +83,11 @@ export interface ChallengeSpec {
   format?(value: number): string;
   /** true なら、遊んでいる間も中身の上に、これまでのラウンドのみんなの点の表を出す（任意） */
   history?: boolean;
+  /**
+   * true なら、挑戦の途中の点を、みんなの札にその場で出す（任意。Play が onProgress で知らせる）。
+   * 先に終わった人の点も、みんなが終わる前に見える
+   */
+  liveScore?: boolean;
   /** ゲームの準備で選ぶ設定（任意。難しさなど）。選んだ値は Play の settings に渡る */
   settings?: ChallengeSetting[];
 }
