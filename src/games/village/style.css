@@ -5,12 +5,12 @@
 .vl-foe, .vl-scores { flex: 1; min-width: 0; }
 .vl-foe { display: grid; grid-template-columns: auto 1fr; align-content: center; column-gap: 8px; padding: 2px 8px; border: 2px solid var(--seat); border-radius: 12px; background: #fff; line-height: 1.25; }
 .vl-foe .seat-face { grid-row: 1 / 3; align-self: center; width: 30px; height: 30px; }
-.vl-foe-name { font-weight: 800; font-size: 0.85rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.vl-foe-status { font-size: 0.75rem; color: var(--ink-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.vl-time, .vl-coins { flex: none; width: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 2px solid var(--line); border-radius: 12px; background: #fff; font-size: 0.75rem; line-height: 1.25; color: var(--ink-dim); }
+.vl-foe-name { font-weight: 800; font-size: 0.875rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vl-foe-status { font-size: 0.875rem; color: var(--ink-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vl-time, .vl-coins { flex: none; width: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 2px solid var(--line); border-radius: 12px; background: #fff; font-size: 0.875rem; line-height: 1.25; color: var(--ink-dim); }
 .vl-time b, .vl-coins b, .vl-coins .vl-price { font-size: 0.95rem; font-weight: 800; color: var(--ink); }
 .vl-scores { display: grid; grid-template-rows: 1fr 1fr; padding: 2px 8px; border: 2px solid var(--line); border-radius: 12px; background: #fff; }
-.vl-score { display: grid; grid-template-columns: 4.5em minmax(0, 1fr) 2.9em; align-items: center; gap: 4px; font-size: 0.8rem; }
+.vl-score { display: grid; grid-template-columns: 4.5em minmax(0, 1fr) 2.9em; align-items: center; gap: 4px; font-size: 0.875rem; }
 .vl-score b { text-align: right; }
 .vl-bar { height: 10px; border-radius: 5px; background: #e3e8f1; overflow: hidden; }
 .vl-bar i { display: block; height: 100%; border-radius: 5px; background: var(--seat); }
@@ -23,9 +23,9 @@
 /* 盤のほかの段の高さの合計 */
 .village { --rest: 252px; }
 .village:has(.vl-stock) { --rest: 180px; }
-.vl-note { margin: 0; width: min(100cqw, 420px); height: 34px; font-size: 0.8rem; line-height: 17px; font-weight: 700; display: flex; align-items: center; justify-content: center; text-align: center; }
+.vl-note { margin: 0; width: min(100cqw, 420px); height: 34px; font-size: 0.875rem; line-height: 17px; font-weight: 700; display: flex; align-items: center; justify-content: center; text-align: center; }
 .vl-palette { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 48px; gap: 4px; width: min(100cqw, 420px); }
-.vl-item { min-width: 0; min-height: 0; padding: 1px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 0.75rem; line-height: 1.2; touch-action: manipulation; }
+.vl-item { min-width: 0; min-height: 0; padding: 1px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 0.875rem; line-height: 1.2; touch-action: manipulation; }
 .vl-item b { white-space: nowrap; }
 .vl-item-top { display: flex; align-items: center; gap: 3px; }
 .vl-pic { width: 26px; height: 26px; flex: none; overflow: visible; }
@@ -39,7 +39,7 @@
 .vl-unit.is-spell, .vl-stock .is-spell, .vl-coins.is-spell { background: #f1ebfd; }
 .vl-unit.is-in { background: #fff1bf; border-color: #ffc21a; }
 .vl-unit .kit-btn { min-width: 0; min-height: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
-.vl-unit-add { grid-row: 1 / 3; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0; font-size: 0.75rem; }
+.vl-unit-add { grid-row: 1 / 3; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0; font-size: 0.875rem; }
 .vl-unit-add b { white-space: nowrap; letter-spacing: -0.04em; }
 .vl-unit .vl-pic { width: 22px; height: 22px; }
 .vl-unit .vl-item-top { gap: 1px; }
@@ -55,13 +55,13 @@
 .vl-panel { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 8px; border-radius: 16px; background: #fff; box-shadow: 0 0 0 2px var(--line); }
 .vl-panel-title { margin: 0; font-weight: 700; font-size: 0.9rem; }
 .vl-panel-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: 100%; }
-.vl-saved { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; font-size: 0.8rem; line-height: 1.2; }
+.vl-saved { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; font-size: 0.875rem; line-height: 1.2; }
 .vl-saved-use { width: min(100%, 24cqh); aspect-ratio: 1; min-height: 0; padding: 3px; }
 .vl-saved-use svg { display: block; width: 100%; height: 100%; border-radius: 6px; }
-.vl-saved-none { color: var(--ink-dim); font-size: 0.8rem; }
-.vl-saved-foot { width: 100%; min-height: 0; height: 32px; padding: 0; font-size: 0.8rem; white-space: nowrap; }
+.vl-saved-none { color: var(--ink-dim); font-size: 0.875rem; }
+.vl-saved-foot { width: 100%; min-height: 0; height: 32px; padding: 0; font-size: 0.875rem; white-space: nowrap; }
 .vl-saved-foot.is-erase { background: #d63a30; color: #fff; }
-.vl-saved-auto { height: 32px; font-size: 0.75rem; color: var(--ink-dim); line-height: 32px; white-space: nowrap; }
+.vl-saved-auto { height: 32px; font-size: 0.875rem; color: var(--ink-dim); line-height: 32px; white-space: nowrap; }
 /* 背の低い画面：ボタンの段を少し低くして、村を大きく見せる */
 @media (max-height: 620px) {
   .village { --rest: 228px; }

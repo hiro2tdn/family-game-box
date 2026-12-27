@@ -58,7 +58,7 @@ export function TileArt({ tile }: { tile: number }) {
           <g transform="translate(1.6 0) translate(20 27) scale(0.88) translate(-20 -27)">
             {tile === 1 ? <Bird /> : art.list.map(([x, y, turn, red], i) => <Bamboo key={i} x={x} y={y} turn={turn} red={red} len={art.len} />)}
           </g>
-          <text x="3" y="13" fontSize="13" stroke="#fffdf4" strokeWidth="2.4" paintOrder="stroke" fontWeight="700" fill={INK}>
+          <text x="3" y="13.5" fontSize="13.8" stroke="#fffdf4" strokeWidth="2.4" paintOrder="stroke" fontWeight="700" fill={INK}>
             {tile}
           </text>
         </>

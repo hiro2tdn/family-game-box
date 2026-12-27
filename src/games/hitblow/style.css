@@ -2,7 +2,7 @@
 .hb-log { display: grid; align-content: start; gap: 3px; height: max(84px, 100cqh - 284px); overflow-y: auto; width: 100%; }
 .hb-row { display: flex; align-items: center; gap: 4px; }
 .hb-who { flex: none; width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid var(--line); }
-.hb-name { width: 5em; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 0.85rem; }
+.hb-name { width: 5em; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 0.875rem; }
 .hb-result { margin-left: 6px; font-weight: 700; white-space: nowrap; }
 .hb-result.is-win { color: #c2410c; }
 .hb-tile { display: inline-grid; place-items: center; width: 40px; height: 48px; border-radius: 8px; border: 2px solid var(--line); background: #fff; font-family: var(--display); font-weight: 800; font-size: 1.5rem; color: #26324f; }

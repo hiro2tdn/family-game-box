@@ -18,12 +18,12 @@
 .hand.waiting { opacity: 0.6; }
 .hand-p0 { --owner-ink: var(--p0-ink); --owner-soft: #ffe2b3; }
 .hand-p1 { --owner-ink: var(--p1-ink); --owner-soft: #cfe3fb; }
-.hand-label { flex: none; font-size: 0.78rem; font-weight: 700; color: var(--ink-dim); }
+.hand-label { flex: none; font-size: 0.875rem; font-weight: 700; color: var(--ink-dim); }
 .hand-label strong { font-family: var(--display); font-weight: 800; font-size: 1.05rem; color: var(--ink); }
-.hand-label span { font-size: 0.75rem; }
+.hand-label span { font-size: 0.875rem; }
 .hand.active .hand-label strong { font-size: 1.3rem; color: var(--owner-ink); }
 .hand-pieces { flex: 1; min-width: 0; display: flex; gap: 6px; flex-wrap: nowrap; align-items: center; overflow: hidden; }
-.hand-empty { color: var(--ink-dim); font-size: 0.85rem; opacity: 0.7; }
+.hand-empty { color: var(--ink-dim); font-size: 0.875rem; opacity: 0.7; }
 .hand-piece { position: relative; width: 46px; height: 46px; padding: 2px; border-radius: 12px; border: 2px solid transparent; background: none; }
 .hand-piece:disabled { cursor: default; }
 .hand-piece.selected { border-color: #e0a800; background: #ffe27a; }
@@ -36,7 +36,7 @@
   min-width: 22px;
   padding: 0 5px;
   border-radius: 11px;
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   font-weight: 700;
   background: var(--ink);
   color: #fff;

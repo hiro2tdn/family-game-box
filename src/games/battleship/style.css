@@ -13,6 +13,6 @@
 .bs-sea .kit-cell.bs-ship.is-picked { background: #5b6678; box-shadow: inset 0 0 0 3px #ffd84a; }
 /* 船と「向きを変える」「おまかせ」は1段に（盤を大きくするため） */
 .bs-tools { width: 100%; flex-wrap: nowrap; gap: 5px; }
-.bs-tools .kit-btn { min-width: 0; padding-left: 7px; padding-right: 7px; font-size: 0.8rem; white-space: nowrap; }
+.bs-tools .kit-btn { min-width: 0; padding-left: 7px; padding-right: 7px; font-size: 0.875rem; white-space: nowrap; }
 .bs-tools .bs-pick { flex: 1; }
 .bs-done { align-self: center; min-width: 9em; }

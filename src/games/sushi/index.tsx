@@ -23,7 +23,7 @@ export const sushi = roundsGame(rules, {
   lastInRow: true,
   roundLabel: (s) => `${dishOf(s) + 1} / ${DISHES} 皿目・手札 ${s.extra.hands[0].length} 枚`,
   hint: () => "取るネタを選んでね",
-  notes: (s, picked) => s.extra.puddings.map((v, i) => `プリン${v + s.extra.plates[i].filter((k) => k === "pudding").length}${picked[i] && s.round < s.rounds ? "・選んだ" : ""}`),
+  notes: (s, picked) => s.extra.puddings.map((v, i) => `プリン${v + s.extra.plates[i].filter((k) => k === "pudding").length}${picked[i] && s.round < s.rounds ? " 選んだ" : ""}`),
   extra: (s, me, labels) => {
     const size = handSizeOf(s.players);
     return (

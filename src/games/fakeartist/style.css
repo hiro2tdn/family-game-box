@@ -11,14 +11,14 @@
   border-radius: 14px;
   background: #fff;
   border: 3px solid var(--line);
-  font-size: 0.85rem;
+  font-size: 0.875rem;
   text-align: center;
 }
 .fa-role strong { font-family: var(--display); font-weight: 800; font-size: 1.5rem; line-height: 1.2; }
 .fa-role.is-fake { background: #fde3e0; border-color: var(--alert); }
 .fa-role.is-fake strong { color: var(--alert); font-size: 1.2rem; }
 .fa-paper {
-  width: min(100cqw - 6px, max(62cqh, 100cqh - 168px));
+  width: min(100cqw - 6px, max(62cqh, 100cqh - 170px));
   aspect-ratio: 1 / 1;
   background: #fff;
   border-radius: 14px;
@@ -35,8 +35,8 @@
 /* 背の低い画面：「この線でOK」まで入るようにする */
 @media (max-height: 600px) {
   .fakeartist .kit-body { gap: 5px; }
-  .fa-role { padding: 3px 8px; font-size: 0.75rem; }
+  .fa-role { padding: 3px 8px; font-size: 0.875rem; }
   .fa-actions { min-height: 48px; }
   /* スパイの説明が2行になっても入る大きさ */
-  .fa-paper { width: min(100cqw - 6px, 100cqh - 139px); }
+  .fa-paper { width: min(100cqw - 6px, 100cqh - 144px); }
 }

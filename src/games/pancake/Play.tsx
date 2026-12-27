@@ -119,7 +119,7 @@ export function Play({ seed, onDone }: ChallengePlayProps) {
           return y > 0 && y < H ? (
             <g key={n}>
               <line x1="0" x2="6" y1={y} y2={y} stroke="#c9a57a" strokeWidth="0.6" />
-              <text x="1" y={y - 1.2} fontSize="5.5" fill="#a07a50">{n}</text>
+              <text x="1" y={y - 1.2} fontSize="6" fill="#a07a50">{n}</text>
             </g>
           ) : null;
         })}

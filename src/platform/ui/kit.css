@@ -11,9 +11,9 @@
 .kit-center { align-items: center; text-align: center; }
 .kit-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; }
 .kit-lead { margin: 0; font-size: 1rem; line-height: 1.5; }
-.kit-sub { margin: 0; font-size: 0.8rem; color: var(--ink-dim); }
+.kit-sub { margin: 0; font-size: 0.875rem; color: var(--ink-dim); }
 .kit-big { margin: 0; font-family: var(--display); font-weight: 800; font-size: 2.6rem; line-height: 1.1; }
-.kit-msg { margin: 0; min-height: 1.5em; font-size: 0.85rem; font-weight: 700; color: var(--ink); text-align: center; }
+.kit-msg { margin: 0; min-height: 1.5em; font-size: 0.875rem; font-weight: 700; color: var(--ink); text-align: center; }
 /* ゲームの始まりの 3・2・1（Countdown.tsx の CountdownOverlay。全部のゲームで同じ見た目）。中身の上に暗い幕をかぶせる（下の中身はかすかに見える） */
 .kit-countdown-overlay {
   position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
@@ -107,7 +107,7 @@
 .pcard.is-back { background: repeating-linear-gradient(45deg, #4d78d6 0 6px, #5a84de 6px 12px); }
 .pcard.is-small { width: 38px; height: 54px; border-radius: 7px; }
 .pcard.is-small .pcard-rank { font-size: 1.05rem; }
-.pcard.is-small .pcard-mark { font-size: 0.8rem; margin-top: 2px; }
+.pcard.is-small .pcard-mark { font-size: 0.875rem; margin-top: 2px; }
 button.pcard:disabled { cursor: default; }
 button.pcard.can { cursor: pointer; box-shadow: 0 0 0 3px #ffc21a, 0 4px 8px rgba(38, 50, 79, 0.18); }
 .pcard.is-picked { transform: translateY(-10px); box-shadow: 0 0 0 3px var(--alert), 0 10px 14px rgba(38, 50, 79, 0.25); }
@@ -136,7 +136,7 @@ button.pcard.can { cursor: pointer; box-shadow: 0 0 0 3px #ffc21a, 0 4px 8px rgb
 
 /* 同時にえらぶゲーム（RoundsBoard） */
 .rd-picks { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
-.rd-picks li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto 3em; align-items: center; gap: 6px; font-size: 0.85rem; }
+.rd-picks li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto 3em; align-items: center; gap: 6px; font-size: 0.875rem; }
 .rd-name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .rd-pick { font-weight: 700; display: flex; align-items: center; }
 .rd-pts { font-family: var(--display); font-weight: 800; text-align: right; color: var(--p0-ink); }
@@ -144,7 +144,7 @@ button.pcard.can { cursor: pointer; box-shadow: 0 0 0 3px #ffc21a, 0 4px 8px rgb
 /* 前のラウンドの結果を横1列に（lastInRow）：人ごとに、上に名前、下に選んだものと点 */
 .rd-last.is-row { padding: 6px 10px; gap: 2px; border-radius: 14px; }
 .rd-last.is-row .rd-picks { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
-.rd-last.is-row .rd-picks li { display: grid; grid-template-columns: 1fr auto minmax(0, auto) 1fr; gap: 2px 4px; font-size: 0.75rem; }
+.rd-last.is-row .rd-picks li { display: grid; grid-template-columns: 1fr auto minmax(0, auto) 1fr; gap: 2px 4px; font-size: 0.875rem; }
 .rd-last.is-row .rd-pick { grid-row: 2; grid-column: 1 / 5; justify-self: center; }
 /* 点は、選んだもののすぐ右に（名前の長さで場所が変わらない） */
 .rd-last.is-row .rd-picks li { position: relative; }
@@ -156,12 +156,12 @@ button.pcard.can { cursor: pointer; box-shadow: 0 0 0 3px #ffc21a, 0 4px 8px rgb
 .rd-choices .kit-btn { min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 6px; }
 
 /* チャレンジ：のこり時間の棒 */
-.kit-timebar { position: relative; width: 100%; height: 14px; border-radius: 7px; background: rgba(38, 50, 79, 0.15); overflow: hidden; }
+.kit-timebar { position: relative; width: 100%; height: 16px; border-radius: 8px; background: rgba(38, 50, 79, 0.15); overflow: hidden; }
 .kit-timebar span { position: absolute; inset: 0 auto 0 0; background: var(--p1); transition: width 0.1s linear; }
 .kit-timebar span.is-low { background: var(--alert); }
-.kit-timebar em { position: absolute; right: 6px; top: -2px; font-style: normal; font-size: 0.75rem; font-weight: 700; color: var(--ink); }
+.kit-timebar em { position: absolute; right: 6px; top: 0; line-height: 16px; font-style: normal; font-size: 0.875rem; font-weight: 700; color: var(--ink); }
 .pcard.is-joker { background: #fff; }
-.pcard-joker { white-space: nowrap; font-size: 0.75rem; line-height: 1; letter-spacing: -0.04em; text-align: center; font-weight: 700; color: var(--ink); }
+.pcard-joker { white-space: nowrap; font-size: 0.875rem; line-height: 1; letter-spacing: -0.04em; text-align: center; font-weight: 700; color: var(--ink); }
 /* 場：カードを置くところ */
 .kit-table-area { width: 100%; min-height: 96px; padding: 10px; border-radius: 18px; background: var(--felt); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: #fff; }
 .kit-table-area .kit-sub { color: #d9f0e2; }
@@ -173,4 +173,4 @@ button.pcard.can { cursor: pointer; box-shadow: 0 0 0 3px #ffc21a, 0 4px 8px rgb
 .race-line { width: min(100%, 340px); height: 58px; display: grid; grid-template-rows: 1fr auto; place-items: center; padding: 4px 10px; border-radius: 14px; background: #fff; border: 2px solid var(--line); box-shadow: var(--lift); }
 .race-line.is-taken { border-color: var(--seat); background: color-mix(in srgb, var(--seat) 18%, #fff); }
 .race-main { font-family: var(--display); font-weight: 800; font-size: 1.2rem; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-.race-sub { font-size: 0.75rem; font-weight: 700; color: var(--ink-dim); min-height: 1.3em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.race-sub { font-size: 0.875rem; font-weight: 700; color: var(--ink-dim); min-height: 1.3em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }

@@ -83,9 +83,8 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
               <svg viewBox="0 0 60 120" preserveAspectRatio="xMidYMax meet" aria-label={`${playerLabels[p]}のたけのこ`}>
                 <rect y="104" width="60" height="16" fill="#9a6a3c" />
                 <Shoot up={sh ? 1 : 0} bad={!!sh?.bad} />
-                {late && <text x="30" y="96" textAnchor="middle" className="tk-late">のこり</text>}
               </svg>
-              <span className="tk-num">{sh ? `${sh.n}ニョッキ` : " "}</span>
+              <span className={"tk-num" + (late ? " is-late" : "")}>{sh ? `${sh.n}ニョッキ` : late ? "のこり" : " "}</span>
               <span className="tk-name">{playerLabels[p]}</span>
             </div>
           );

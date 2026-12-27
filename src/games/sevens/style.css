@@ -1,7 +1,7 @@
 /* ---- 七並べ（横持ち）：上にお知らせとパス、マークごとに 1〜13 の行、下に手札を1段 ---- */
 .sevens .kit-body { --cell: clamp(17px, 8.8cqh, 46px); display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: safe center; gap: min(8px, 2cqh) 10px; }
 .sevens .kit-msg { text-align: left; align-self: center; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.sevens .sv-pass { grid-column: 2; grid-row: 1; width: 184px; min-height: 0; height: clamp(32px, 15cqh, 44px); padding: 0 4px; font-size: 0.85rem; white-space: nowrap; }
+.sevens .sv-pass { grid-column: 2; grid-row: 1; width: 184px; min-height: 0; height: clamp(32px, 15cqh, 44px); padding: 0 4px; font-size: 0.875rem; white-space: nowrap; }
 .sv-rows { grid-column: 1 / -1; width: 100%; display: grid; gap: 3px; padding: 5px 6px; border-radius: 14px; background: var(--felt); }
 .sv-row { display: grid; grid-template-columns: 0.7fr repeat(13, 1fr); gap: 3px; align-items: center; }
 .sv-mark { color: #fff; text-align: center; font-size: 1rem; line-height: 1; }

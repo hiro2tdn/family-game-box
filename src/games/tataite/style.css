@@ -2,12 +2,12 @@
 .tataite .kit-body > * { --btn: clamp(64px, 18cqh, 120px); }
 .tt-line { display: grid; justify-items: center; min-height: 3em; align-content: center; }
 .tt-main { font-family: var(--display); font-weight: 800; font-size: 1.25rem; }
-.tt-sub { font-size: 0.85rem; color: var(--ink-dim); }
+.tt-sub { font-size: 0.875rem; color: var(--ink-dim); }
 .tt-stage { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: min(100cqw, 440px); }
 .tt-side { display: grid; justify-items: center; border-bottom: 4px solid var(--seat); min-width: 0; }
 .tt-side svg { width: 100%; height: min(54cqw, 100cqh - 158px - var(--btn)); overflow: visible; }
 .tt-hand { font-family: var(--display); font-weight: 800; font-size: 1.1rem; line-height: 1.4em; }
-.tt-name { font-size: 0.85rem; font-weight: 700; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tt-name { font-size: 0.875rem; font-weight: 700; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tt-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: min(100cqw, 440px); }
 .tt-btn { min-height: var(--btn); font-size: 1.3rem; touch-action: manipulation; user-select: none; }
 .tt-pad .tt-hit, .tt-pad .tt-cover { grid-column: span 1; }
