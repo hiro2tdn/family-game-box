@@ -1,5 +1,5 @@
 /**
- * Worker の入口。/api/* だけここで処理し、それ以外は静的ファイル（ゲーム画面）を返す。
+ * Worker の入口。/api/* と、見つからない住所だけここで処理する（ある静的ファイルは、ここを通らずに返る）。
  *
  * - POST /api/rooms             新しい部屋を作る（部屋コードを返す。src/shared/family.ts）
  * - GET  /api/rooms/:code/ws   部屋に WebSocket で入る（Durable Object へ転送。作られていない部屋コードは断る）
@@ -77,6 +77,19 @@ async function createRoom(env: Env, request: Request): Promise<Response> {
   return Response.json({ error: "busy" }, { status: 503 });
 }
 
+/**
+ * 見つからない住所：ファイル（名前に「.」がある）なら 404 を「残さない」で返す。
+ * 新しい版の公開直後は、まだ届いていないファイルがあるので、別の中身や長いキャッシュを返してはいけない。
+ * それ以外の住所は、トップの画面（index.html）を返す
+ */
+async function missingFile(env: Env, request: Request): Promise<Response> {
+  const url = new URL(request.url);
+  if (/\.[^/]+$/.test(url.pathname)) {
+    return new Response("Not found", { status: 404, headers: { "Cache-Control": "no-store" } });
+  }
+  return env.ASSETS.fetch(new Request(new URL("/", url), request));
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
@@ -103,7 +116,7 @@ export default {
     }
 
     if (path.startsWith("/api/")) return Response.json({ error: "not found" }, { status: 404 });
-    return env.ASSETS.fetch(request);
+    return missingFile(env, request);
   },
 } satisfies ExportedHandler<Env>;
 
