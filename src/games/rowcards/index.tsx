@@ -7,7 +7,7 @@ function NumCard({ v, hit, empty }: { v?: number; hit?: boolean; empty?: boolean
   if (empty || v === undefined) return <span className="rw-card is-empty" aria-hidden />;
   const p = penaltyOf(v);
   return (
-    <span className={`rw-card p${Math.min(p, 5)}` + (hit ? " is-new" : "")}>
+    <span className={`rw-card p${Math.min(p, 5)}` + (p > 5 ? " is-many" : "") + (hit ? " is-new" : "")}>
       <span className="rw-num">{v}</span>
       <span className="rw-pips" aria-label={`失点${p}`}>
         {"●".repeat(Math.min(p, 7))}
