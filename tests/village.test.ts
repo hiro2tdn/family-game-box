@@ -131,6 +131,27 @@ describe("相性", () => {
     expect(hurt("a", BAT)).toBe(3);
     expect(hurt("b", SWORD)).toBe(1);
   });
+  test("迫撃砲と対空砲は、一緒に当たった人数が多いほど1発が強い。大砲は変わらない", () => {
+    /** n 人を同じところに出したときの、最初の1発で1人が受けた攻撃 */
+    const first = (gun: string, kind: number, n: number) => {
+      const v = map(["........", `...${gun}....`, ...Array(5).fill("........"), "C......."]);
+      let s = toBattle(v, only(kind));
+      for (let i = 0; i < n; i++) s = act(s, 0, { type: "drop", at: 0, kind, cell: 4 });
+      for (let t = 1; t < 60; t++) {
+        s = advance(s, t);
+        const lost = UNITS[kind].hp - s.sides[0].units[0].hp;
+        if (lost) return lost;
+      }
+      return 0;
+    };
+    for (const [gun, item, kind] of [["m", 4, SWORD], ["a", 5, BAT], ["c", 2, SWORD]] as const) {
+      expect(first(gun, kind, 1)).toBe(ITEMS[item].damage);
+      expect(first(gun, kind, 4)).toBe(ITEMS[item].damage + ITEMS[item].crowd * 3);
+    }
+    expect(ITEMS[4].crowd).toBeGreaterThan(0);
+    expect(ITEMS[5].crowd).toBeGreaterThan(0);
+    expect(ITEMS[2].crowd).toBe(0);
+  });
   test("おすすめの部隊は、村に合ったもの", () => {
     // 施設を固めた村では、爆弾も得意
     expect(goodUnits(map(["........", "..bcm...", "..aC....", ...Array(5).fill("........")]))).toContain(BOMB);

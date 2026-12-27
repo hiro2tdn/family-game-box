@@ -28,18 +28,20 @@ export interface ItemKind {
   min: number;
   /** まわりにも当たる広さ */
   splash: number;
+  /** 一緒に当たった部隊が1人ふえるごとに、1発が強くなる量（固まった部隊ほど痛い） */
+  crowd: number;
   ground: boolean;
   air: boolean;
 }
-const land = { hp: 0, damage: 0, wait: 0, range: 0, min: 0, splash: 0, ground: false, air: false };
+const land = { hp: 0, damage: 0, wait: 0, range: 0, min: 0, splash: 0, crowd: 0, ground: false, air: false };
 /** 置けるもの（番号は上の定数。0 は空き） */
 export const ITEMS: readonly ItemKind[] = [
   { ...land, name: "空き", note: "", count: 0 },
   { ...land, name: "城", note: "一番大事。こわされると40%。必ず1つ置く", count: 1, hp: 1400 },
-  { name: "大砲", note: "一発が重く、まわりにも少し当たる。空には撃てない", count: 2, hp: 460, damage: 42, wait: 10, range: 250, min: 0, splash: 90, ground: true, air: false },
-  { name: "弓やぐら", note: "地上にも空にも撃てる。固いゴーレムは苦手", count: 2, hp: 450, damage: 16, wait: 5, range: 280, min: 0, splash: 0, ground: true, air: true },
-  { name: "迫撃砲", note: "遠くの集まった敵にまとめて当たる。すぐ近くと空には撃てない", count: 2, hp: 420, damage: 34, wait: 20, range: 380, min: 150, splash: 170, ground: true, air: false },
-  { name: "対空砲", note: "コウモリの群れにまとめて当たる。地上には撃てない", count: 1, hp: 420, damage: 36, wait: 8, range: 300, min: 0, splash: 130, ground: false, air: true },
+  { name: "大砲", note: "一発が重く、まわりにも少し当たる。空には撃てない", count: 2, hp: 460, damage: 42, wait: 10, range: 250, min: 0, splash: 90, crowd: 0, ground: true, air: false },
+  { name: "弓やぐら", note: "地上にも空にも撃てる。固いゴーレムは苦手", count: 2, hp: 450, damage: 16, wait: 5, range: 280, min: 0, splash: 0, crowd: 0, ground: true, air: true },
+  { name: "迫撃砲", note: "まとめて当たり、敵が固まっているほど強い。すぐ近くと空には撃てない", count: 2, hp: 420, damage: 26, wait: 20, range: 380, min: 150, splash: 170, crowd: 10, ground: true, air: false },
+  { name: "対空砲", note: "コウモリにまとめて当たり、群れているほど強い。地上には撃てない", count: 1, hp: 420, damage: 32, wait: 8, range: 300, min: 0, splash: 130, crowd: 5, ground: false, air: true },
   { ...land, name: "壁", note: "敵を足止めし、空いている道へ誘導する。剣士にはすぐこわされる", count: 25, hp: 300 },
 ];
 /** こわされると点になるもの（城と施設） */
