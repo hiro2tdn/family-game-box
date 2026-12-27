@@ -8,7 +8,7 @@ import { cardOf, deal, makeDeck, shuffledIds, sortHand } from "../src/platform/k
 import { pick, pickBest, randInt } from "../src/platform/kit/cpu";
 import { duoBase, duoRules, levelSearch, other, searchBest, slips } from "../src/platform/kit/duo";
 import { cornerOf, DIRS8, facingMe, floodFrom, gridOf, idxOf, inGrid, neighborsOf, rcOf } from "../src/platform/kit/grid";
-import { clampSeats, labelOf, nextSeat, othersOf, partyBase, partyRules, SEAT_NAMES } from "../src/platform/kit/party";
+import { clampSeats, labelOf, mostVoted, nextSeat, othersOf, partyBase, partyRules, SEAT_NAMES } from "../src/platform/kit/party";
 import { roundsRules, type RoundsState } from "../src/platform/kit/rounds";
 import { turnRules } from "../src/platform/kit/turns";
 import { diceRoll, dieRoll, mixSeed, seededRandom, shuffled } from "../src/platform/random";
@@ -332,4 +332,11 @@ test("roundsRules：決まった回数で終わり、合計点で順位", () => 
   assert.equal(highest.getResult(s)?.winner, 0);
   assert.deepEqual(highest.getActors!(s), []);
   assert.equal(highest.applyAction(s, { type: "pick", value: 1 }, 0).ok, false);
+});
+
+test("mostVoted：一番票を集めた席。同じ票数なら -1", () => {
+  assert.equal(mostVoted([1, 2, 1]), 1);
+  assert.equal(mostVoted([1, 0, 3, 2]), -1);
+  assert.equal(mostVoted([2, 2, 1, -1]), 2, "まだ選んでいない席は数えない");
+  assert.equal(mostVoted([-1, -1, -1]), -1);
 });

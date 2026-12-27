@@ -140,10 +140,6 @@ button.pcard.can { cursor: pointer; box-shadow: 0 0 0 3px #ffc21a, 0 4px 8px rgb
 /* 場：カードを置くところ */
 .kit-table-area { width: 100%; min-height: 96px; padding: 10px; border-radius: 18px; background: var(--felt); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: #fff; }
 .kit-table-area .kit-sub { color: #d9f0e2; }
-/* 出したカードと、出した人の名前 */
-.kit-played { display: flex; flex-direction: column; align-items: center; gap: 3px; max-width: 64px; }
-.kit-played > span { display: flex; align-items: center; gap: 3px; max-width: 64px; font-size: 0.65rem; font-weight: 700; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.kit-played .seat-dot { width: 8px; height: 8px; }
 /* マス目の盤のこま：席の色の四角（陣地）・小さな点 */
 .kit-cell.is-wall { background: #8391ad; }
 .kit-cell.is-hole { background: #46557a; }

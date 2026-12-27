@@ -29,6 +29,14 @@ export function partyBase(players: number, names: readonly string[], min = 2, ma
  */
 export const partlyChosen = (chosen: readonly boolean[]): boolean => chosen.some(Boolean) && !chosen.every(Boolean);
 
+/** 投票で一番票を集めた席（同じ票数がいたら -1）。votes[i] は席 i が選んだ席（まだなら -1） */
+export function mostVoted(votes: readonly number[]): number {
+  const count = votes.map((_, seat) => votes.filter((v) => v === seat).length);
+  const max = Math.max(...count);
+  const top = count.flatMap((c, i) => (c === max ? [i] : []));
+  return top.length === 1 ? top[0] : -1;
+}
+
 /** 次の席（番を回す） */
 export const nextSeat = (s: { players: number }, seat: number): number => (seat + 1) % s.players;
 
