@@ -4,14 +4,12 @@ import { BLOCK, blockOf, STEPS } from "./digits";
 import { choiceOf, DIFFER } from "./rules";
 import "./style.css";
 
-/** 当たったあと、次の問題までの時間 */
-const NEXT_MS = 450;
 /** まちがえたあと、正しい数字を見せる時間 */
 const MISS_MS = 3000;
 /** 一度に見せる行（1行は10桁） */
 const ROWS = 3;
 
-/** 選んだもの（null はまだ） */
+/** 選んだもの（null はまだ。当たったらすぐ次の問題に進むので、残るのはまちがえたときと、最後の問題のあとだけ） */
 type Pick = 0 | 1 | null;
 
 export function Play({ seed, option = DIFFER, onDone }: ChallengePlayProps) {
@@ -22,18 +20,18 @@ export function Play({ seed, option = DIFFER, onDone }: ChallengePlayProps) {
   const done = useRef(onDone);
   done.current = onDone;
 
+  /** 選ぶ：当たったら、間をあけずに次の問題へ */
+  const choose = (i: 0 | 1) => {
+    if (i === answer && step + 1 < STEPS) setStep(step + 1);
+    else setPick(i);
+  };
+
+  // 終わり：まちがえたら、正しい数字を少し見せてから点を送る（全部当たったら、すぐ送る）
   useEffect(() => {
     if (pick === null) return;
     const id = window.setTimeout(
-      () => {
-        if (!hit) done.current(step * BLOCK, { step, pick: options[pick] });
-        else if (step + 1 >= STEPS) done.current(STEPS * BLOCK, { step: STEPS, pick: null });
-        else {
-          setStep(step + 1);
-          setPick(null);
-        }
-      },
-      hit ? NEXT_MS : MISS_MS,
+      () => (hit ? done.current(STEPS * BLOCK, { step: STEPS, pick: null }) : done.current(step * BLOCK, { step, pick: options[pick] })),
+      hit ? 0 : MISS_MS,
     );
     return () => window.clearTimeout(id);
     // options は seed と step と option で決まる
@@ -53,7 +51,7 @@ export function Play({ seed, option = DIFFER, onDone }: ChallengePlayProps) {
             type="button"
             className={"kit-btn pi-choice" + (pick === null ? "" : i === answer ? " is-right" : i === pick ? " is-wrong" : "")}
             disabled={pick !== null}
-            onClick={() => setPick(i as 0 | 1)}
+            onClick={() => choose(i as 0 | 1)}
           >
             {o}
           </button>
@@ -75,7 +73,7 @@ function Trail({ step, state }: { step: number; state: "ask" | "hit" | "miss" })
         <div key={row} className="pi-row">
           <span className="pi-head">{row === 0 ? "3." : ""}</span>
           {[row * 2, row * 2 + 1].map((b) => (
-            <span key={b} className={"pi-block" + (b === step ? ` is-${state}` : "")}>
+            <span key={b} className={"pi-block" + (b === step ? ` is-${state}` : b === step - 1 && state === "ask" ? " is-new" : "")}>
               {b < step || (b === step && state !== "ask") ? blockOf(b) : b === step ? "?????" : ""}
             </span>
           ))}
