@@ -3,11 +3,11 @@ import { useGhosts } from "../../platform/live";
 import { canListen, listen } from "../../platform/speech";
 import type { BoardProps } from "../../platform/types";
 import { GameFrame, turnFrame } from "../../platform/ui/GameFrame";
-import { DECIMALS, DIGITS } from "../pi/digits";
+import { DECIMALS, DIGITS } from "./digits";
 import { loadBest, saveBest, type Best } from "./best";
 import { judge, judgeAll } from "./hear";
-import { isOver, MISSES, type PiVoiceAction, type PiVoiceState, type Run } from "./rules";
-import "./style.css";
+import { isOver, MISSES, type PiVoiceAction, type PiVoiceState, type Run } from "./voice";
+import "./voice.css";
 
 /** 声が聞こえないまま、この回数だけ聞き直す（思い出している間に、マイクを押し直さなくてよいように） */
 const SILENT_RETRY = 2;
@@ -24,7 +24,7 @@ interface Ghost {
   reach: number;
 }
 
-export function Board(props: BoardProps<PiVoiceState, PiVoiceAction>) {
+export function VoiceBoard(props: BoardProps<PiVoiceState, PiVoiceAction>) {
   const { state, myPlayer, onAction, playerLabels } = props;
   const over = isOver(state);
   const { myTurn, frame } = turnFrame(props, over ? -1 : state.turn);
@@ -42,7 +42,7 @@ export function Board(props: BoardProps<PiVoiceState, PiVoiceAction>) {
 
   return (
     <GameFrame
-      className="pivoice"
+      className="pi-voice"
       {...frame}
       scores={seats.map((r) => r?.reach ?? 0)}
       unit="桁"
@@ -133,7 +133,7 @@ function Reciter({
     n.typed ||= typed;
     saveBest(n.reach, n.typed);
     n.done = n.misses >= MISSES || n.reach >= DIGITS;
-    cb.current.onAction({ type: "say", to: n.reach, wrong, typed });
+    cb.current.onAction({ type: "say", to: n.reach, wrong, misses: n.misses, typed });
     if (n.done) silence();
     return n.done;
   };

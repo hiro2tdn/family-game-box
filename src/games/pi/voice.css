@@ -1,4 +1,4 @@
-/* ---- 円周率ボイス：言えた数字と、マイク（または数字のボタン） ---- */
+/* ---- 「声で言う」：言えた数字と、マイク（または数字のボタン） ---- */
 .piv-top { width: min(100cqw, 360px); display: flex; justify-content: space-between; align-items: center; }
 .piv-count strong { display: inline-block; min-width: 2.2em; text-align: center; font-family: var(--display); font-size: 1.6rem; line-height: 1; }
 .piv-best { margin: 0; font-size: 0.875rem; line-height: 1.2; text-align: center; white-space: nowrap; color: var(--ink-dim); }

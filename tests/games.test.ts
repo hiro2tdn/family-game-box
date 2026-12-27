@@ -24,7 +24,7 @@ type R = GameRules<any, any, any>;
 const dir = join(import.meta.dirname, "../src/games");
 const MAX_STEPS = 6000;
 /** 一人でも（CPU なしで）遊べるゲーム */
-const SOLO = ["pi", "pivoice"];
+const SOLO = ["pi"];
 
 /**
  * JSON で送ると変わってしまう値の場所（なければ null）。undefined（配列の中は null に、オブジェクトの中は消える）、

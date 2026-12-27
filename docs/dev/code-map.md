@@ -8,7 +8,7 @@ Where things live in the code. Read the part you need; the short version is in `
   - `registry.ts`: game list `GAMES` (add one line per new game). `rules.ts`: the same games' rules only (`RULES`, no screens; the room server checks actions with it. Add one line there too)
   - `ui/`: shared parts for game screens (resign button `ResignButton`, choice button row `ChoiceGroup`, die picture `Die`, stamp pictures `stamps/` (one picture per stamp), player area usable with 3+ players `PlayerPanel` (`PlayerChips`: others in one row above the board; `PlayerInfo`/`MyBar`: your area below it; names from `seatNames.ts`, faces from `SeatFace.tsx`), the look (face picture) `Avatar.tsx` and its editor `LookEditor.tsx` (data in `src/shared/avatar.ts`)). Seat colors are `--seat0`–`--seat5` in `styles.css`. During a game the platform replaces them with the color each seat's person chose (`--color0`–`7`), so games just use the seat-number colors
   - `random.ts`: seeded random `seededRandom`, `mixSeed`, shuffle `shuffled`, die roll `dieRoll` (all deterministic)
-  - `speech.ts`: speech recognition through the browser (`canListen`, `listen`; used by `pivoice`)
+  - `speech.ts`: speech recognition through the browser (`canListen`, `listen`; used by the voice mode of `pi`)
   - `sensor.ts`: the phone's tilt sensor for tilt games (`useTilt`; finger drag stands in on a PC) and the iPhone permission `askSensor` (set as the game's `prepare`)
   - `ranking.ts`: result and ranking for most (or fewest) points wins, `rankResult`
   - `back.ts`: makes the phone/browser "back" act like the "‹" back button in the bottom menu (never leaves the site while in a room)

@@ -56,8 +56,7 @@ const FILLED = [
   ["村攻めバトル", "village"],
   ["だまって数ならべ", "silent"],
   ["ぴったり10秒", "stopwatch"],
-  ["円周率にたく", "pi"],
-  ["円周率ボイス", "pivoice"],
+  ["円周率チャレンジ", "pi"],
   ["パンケーキタワー", "pancake"],
   ["たけのこニョッキ", "takenoko"],
   ["ドロボウを探せ", "thief"],
@@ -99,12 +98,25 @@ test("早出しは、4人でも自分のカードが全部見える", async ({ p
   await expectFits(page, "quickshed");
 });
 
-test("円周率にたくは、10桁ずつでも全部入る", async ({ page }) => {
+test("円周率チャレンジは、10桁ずつでも全部入る", async ({ page }) => {
   await enterRoom(page);
-  await gameTile(page, "円周率にたく").click();
+  await gameTile(page, "円周率チャレンジ").click();
   await openSelectedGame(page);
   await page.getByRole("button", { name: "10桁ずつ", exact: true }).click();
   await startButton(page).click();
   await expect(page.locator(".pi-choice")).toHaveCount(2, { timeout: 15_000 });
   await expectFits(page, "pi-10");
+});
+
+test("円周率チャレンジは、「声で言う」のマイクでも数字のボタンでも全部入る", async ({ page }) => {
+  await enterRoom(page);
+  await gameTile(page, "円周率チャレンジ").click();
+  await openSelectedGame(page);
+  await choiceGroup(page, "答え方").getByRole("button", { name: "声で言う", exact: true }).click();
+  await startButton(page).click();
+  await expect(page.locator(".pi-voice")).toBeVisible();
+  await expect(page.locator(".kit-countdown-overlay")).toHaveCount(0, { timeout: 15_000 });
+  await expectFits(page, "pi-voice");
+  await page.locator(".piv-swap").click();
+  await expectFits(page, "pi-voice-swapped");
 });

@@ -21,7 +21,7 @@ export const HALF = 5;
 /** 問題にする桁の数（ここまで全部当てたら終わり） */
 export const DIGITS = 1000;
 
-/** 小数点以下の数字の全部（円周率ボイスでも使う） */
+/** 小数点以下の数字の全部（「2つから選ぶ」でも「声で言う」でも使う） */
 export const DECIMALS = piDecimals(DIGITS);
 
 /** size 桁ずつに区切ったときの、step 番目（0 から） */
