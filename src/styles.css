@@ -313,8 +313,9 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 .play-menu .menu-forward { flex: 0 1 160px; min-width: 0; min-height: 40px; padding: 0 14px; font-size: 0.95rem; }
 /* ゲーム中の「やり直す」・ゲームのあとの「もう一度」：文字の幅だけ */
 .play-menu .menu-again { flex: 0 1 auto; font-size: 0.9rem; }
-/* ゲーム中の「遊び方」（小さく。「やり直す」と押し間違えないよう離す）。戻るボタンからの間を決めておき、右のボタンが消えたり幅が変わったりしても動かない */
-.play-menu .menu-guide { flex: none; margin: 0 auto 0 clamp(0px, 100% - 300px, 24px); width: 32px; height: 32px; padding: 0; display: grid; place-items: center; border-radius: 50%; border: 2px solid var(--line); background: var(--surface); font-weight: 700; font-size: 1rem; color: var(--ink); text-decoration: none; }
+/* ゲーム中の「遊び方」：いつも右の端（盤や自分の欄の右の端とそろう）。左の進むボタンが消えたり幅が変わったりしても動かない */
+.play-menu .menu-forward:has(+ .menu-guide) { margin-left: auto; }
+.play-menu .menu-guide { flex: none; margin: 0 0 0 clamp(0px, 100% - 300px, 8px); width: 32px; height: 32px; padding: 0; display: grid; place-items: center; border-radius: 50%; border: 2px solid var(--line); background: var(--surface); font-weight: 700; font-size: 1rem; color: var(--ink); text-decoration: none; }
 
 /* 指せない手などのお知らせ：上下両向きに出して、少しで消える */
 .toast {
