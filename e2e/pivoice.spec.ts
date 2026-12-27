@@ -27,6 +27,7 @@ test("円周率となえは、一人で声で遊べる（CPU は入らない）"
   await openSelectedGame(page);
   await expect(page.getByText("CPU")).toHaveCount(0);
   await startButton(page).click();
+  await expect(page.locator(".piv-best")).toHaveText("最高記録0桁");
   await page.locator(".piv-mic").click();
   await expect(page.locator(".piv-count strong")).toHaveText("7");
   await expect(page.locator(".piv-hearts .is-lost")).toHaveCount(1);
@@ -40,4 +41,12 @@ test("円周率となえは、一人で声で遊べる（CPU は入らない）"
   await page.locator(".piv-key", { hasText: "0" }).click();
   await expect(page.locator(".result-title")).toHaveText("ゲーム終了");
   await expect(page.locator(".pivoice .kit-table")).toContainText("35897");
+  // 声の記録とボタンの記録は別に残り、次のゲームで見える
+  await expect(page.locator(".piv-mine")).toHaveText("新記録！ボタンでの最高記録 8桁");
+  await page.getByRole("button", { name: "もう一度" }).click();
+  await expect(page.locator(".piv-best")).toHaveText("最高記録7桁");
+  await page.getByRole("button", { name: "数字のボタンで答える" }).click();
+  await expect(page.locator(".piv-best")).toHaveText("ボタン最高8桁");
+  for (let i = 0; i < 3; i++) await page.locator(".piv-key", { hasText: "0" }).click();
+  await expect(page.locator(".piv-mine")).toHaveText("ボタンでの最高記録 8桁");
 });

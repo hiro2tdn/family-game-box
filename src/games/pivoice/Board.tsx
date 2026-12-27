@@ -4,8 +4,9 @@ import { canListen, listen } from "../../platform/speech";
 import type { BoardProps } from "../../platform/types";
 import { GameFrame, turnFrame } from "../../platform/ui/GameFrame";
 import { DECIMALS, DIGITS } from "../pi/digits";
+import { loadBest, saveBest, type Best } from "./best";
 import { judge, judgeAll } from "./hear";
-import { isOver, MISSES, type PiVoiceAction, type PiVoiceState } from "./rules";
+import { isOver, MISSES, type PiVoiceAction, type PiVoiceState, type Run } from "./rules";
 import "./style.css";
 
 /** 声が聞こえないまま、この回数だけ聞き直す（思い出している間に、マイクを押し直さなくてよいように） */
@@ -35,6 +36,8 @@ export function Board(props: BoardProps<PiVoiceState, PiVoiceAction>) {
   const watched = ghost && ghost.run === run && Number.isInteger(ghost.reach) ? Math.max(state.reach, Math.min(DIGITS, ghost.reach)) : state.reach;
   /** 自分の、終わった挑戦（つまずいた続きは、自分の画面にだけ出す） */
   const myRun = myPlayer === null ? undefined : state.runs[myPlayer];
+  /** このゲームを始める前の、自分の最高記録 */
+  const [before] = useState(loadBest);
   const progress = useCallback((reach: number) => setMine({ run, reach }), [run]);
 
   return (
@@ -47,9 +50,9 @@ export function Board(props: BoardProps<PiVoiceState, PiVoiceAction>) {
       hint="円周率の続きを、声に出そう"
     >
       {over ? (
-        <Records state={state} labels={playerLabels} />
+        <Records state={state} labels={playerLabels} mine={myRun} before={before} />
       ) : myTurn ? (
-        <Reciter state={state} onAction={onAction} onProgress={progress} />
+        <Reciter state={state} before={before} onAction={onAction} onProgress={progress} />
       ) : (
         <div className="kit-panel kit-center">
           <p className="kit-lead">{playerLabels[state.turn]}が挑戦中</p>
@@ -84,10 +87,12 @@ function Hearts({ misses }: { misses: number }) {
 /** 自分の挑戦：マイク（使えなければ数字のボタン）で、円周率の続きを言う */
 function Reciter({
   state,
+  before,
   onAction,
   onProgress,
 }: {
   state: PiVoiceState;
+  before: Best;
   onAction: (a: PiVoiceAction) => void;
   onProgress: (reach: number) => void;
 }) {
@@ -97,7 +102,7 @@ function Reciter({
   const [on, setOn] = useState(false);
   const [msg, setMsg] = useState(canListen() ? "「いち、よん、いち、ご…」と続けよう" : "マイクを使えないので、数字のボタンで");
   // 聞き取りの知らせは描きかえを待たずに届くので、今の値は ref で持つ
-  const now = useRef({ reach: state.reach, sent: state.reach, misses: state.misses, done: false });
+  const now = useRef({ reach: state.reach, sent: state.reach, misses: state.misses, typed: state.typed, done: false });
   const stopRef = useRef<(() => void) | null>(null);
   const cb = useRef({ onAction, onProgress });
   cb.current = { onAction, onProgress };
@@ -125,6 +130,8 @@ function Reciter({
     }
     if (wrong === null && n.reach === n.sent) return false;
     n.sent = n.reach;
+    n.typed ||= typed;
+    saveBest(n.reach, n.typed);
     n.done = n.misses >= MISSES || n.reach >= DIGITS;
     cb.current.onAction({ type: "say", to: n.reach, wrong, typed });
     if (n.done) silence();
@@ -178,12 +185,19 @@ function Reciter({
     setMsg("");
   };
   const done = now.current.done;
+  // 一度でもボタンを使った挑戦は、ボタンの記録とくらべる
+  const typed = keys || now.current.typed;
+  const best = Math.max(typed ? before.typed : before.voice, reach);
 
   return (
     <>
       <div className="piv-top">
         <p className="kit-lead piv-count">
           小数点以下 <strong>{reach}</strong> 桁
+        </p>
+        <p className="piv-best">
+          {typed ? "ボタン最高" : "最高記録"}
+          <strong>{best}桁</strong>
         </p>
         <Hearts misses={misses} />
       </div>
@@ -255,8 +269,9 @@ function Trail({ reach }: { reach: number }) {
   );
 }
 
-/** ゲームの終わり：みんなの記録と、つまずいた続きの数字 */
-function Records({ state, labels }: { state: PiVoiceState; labels: string[] }) {
+/** ゲームの終わり：みんなの記録と、つまずいた続きの数字、自分の最高記録 */
+function Records({ state, labels, mine, before }: { state: PiVoiceState; labels: string[]; mine: Run | undefined; before: Best }) {
+  const old = mine?.typed ? before.typed : before.voice;
   return (
     <div className="kit-panel kit-center">
       <table className="kit-table" aria-label="みんなの記録">
@@ -285,6 +300,12 @@ function Records({ state, labels }: { state: PiVoiceState; labels: string[] }) {
           })}
         </tbody>
       </table>
+      {mine && (
+        <p className="kit-lead piv-mine">
+          {mine.reach > old && <strong className="piv-new">新記録！</strong>}
+          {mine.typed ? "ボタンでの最高記録" : "自分の最高記録"} <strong>{Math.max(old, mine.reach)}桁</strong>
+        </p>
+      )}
       <p className="kit-sub piv-note">「続き」は、言えなかったところの数字です</p>
     </div>
   );
