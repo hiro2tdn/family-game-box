@@ -2,7 +2,7 @@
  * 円周率チャレンジの「声で言う」：声の聞き取りをまねて（本物のマイクはテストで使えない）、一人で CPU なしで最後まで遊べることを確かめる
  */
 import { expect, test } from "@playwright/test";
-import { choiceGroup, enterRoom, gameTile, openSelectedGame, startButton } from "./helpers";
+import { choiceGroup, collectErrors, enterRoom, gameTile, openSelectedGame, readyButton, startButton } from "./helpers";
 
 test("円周率チャレンジの「声で言う」は、一人で声で遊べる（CPU は入らない）", async ({ page }) => {
   await page.addInitScript(() => {
@@ -56,4 +56,43 @@ test("円周率チャレンジの「声で言う」は、一人で声で遊べ�
   await expect(page.locator(".piv-best")).toHaveText("ボタン最高8桁");
   for (let i = 0; i < 3; i++) await page.locator(".piv-key", { hasText: "0" }).click();
   await expect(page.locator(".piv-mine")).toHaveText("ボタンでの最高記録 8桁");
+});
+
+test("円周率チャレンジの「声で言う」は、2人で同時に進められる", async ({ page, browser }) => {
+  const other = await (await browser.newContext()).newPage();
+  const errors = [collectErrors(page), collectErrors(other)];
+  const code = await enterRoom(page);
+  await enterRoom(other, code);
+  await gameTile(page, "円周率チャレンジ").click();
+  await openSelectedGame(page);
+  await choiceGroup(page, "答え方").getByRole("button", { name: "声で言う", exact: true }).click();
+  await expect(choiceGroup(other, "答え方").getByRole("button", { name: "声で言う", exact: true })).toHaveClass(/is-selected/);
+  await readyButton(page).click();
+  await readyButton(other).click();
+  const key = (p: typeof page, d: string) => p.locator(".piv-key", { hasText: d });
+  for (const p of [page, other]) {
+    await expect(p.locator(".piv-swap")).toBeVisible();
+    if ((await p.locator(".piv-key").count()) === 0) await p.locator(".piv-swap").click();
+  }
+  // 交互に押しても、それぞれの続きから進む
+  for (const d of "141") {
+    await key(page, d).click();
+    await key(other, d).click();
+  }
+  // 途中の桁の数は、相手の画面にも出る
+  await expect(page.locator(".player-chips")).toContainText("3");
+  await key(other, "5").click();
+  await expect(page.locator(".player-chips")).toContainText("4");
+  await expect(page.locator(".piv-count strong")).toHaveText("3");
+  // 先に終わった人は待ち、もう1人はそのまま続けられる
+  for (let i = 0; i < 3; i++) await key(page, "0").click();
+  await expect(page.getByText("ほかの人が終わるのを待っています")).toBeVisible();
+  await key(other, "9").click();
+  await expect(other.locator(".piv-count strong")).toHaveText("5");
+  for (let i = 0; i < 3; i++) await key(other, "0").click();
+  for (const p of [page, other]) {
+    await expect(p.locator(".result-title")).toBeVisible();
+    await expect(p.locator(".pi-voice .kit-table")).toContainText("26535");
+  }
+  expect(errors).toEqual([[], []]);
 });

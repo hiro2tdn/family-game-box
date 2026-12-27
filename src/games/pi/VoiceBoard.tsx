@@ -2,11 +2,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useGhosts } from "../../platform/live";
 import { canListen, listen } from "../../platform/speech";
 import type { BoardProps } from "../../platform/types";
-import { GameFrame, turnFrame } from "../../platform/ui/GameFrame";
+import { GameFrame } from "../../platform/ui/GameFrame";
 import { DECIMALS, DIGITS } from "./digits";
 import { loadBest, saveBest, type Best } from "./best";
 import { judge, judgeAll } from "./hear";
-import { isOver, MISSES, type PiVoiceAction, type PiVoiceState, type Run } from "./voice";
+import { isOver, MISSES, runDone, type PiVoiceAction, type PiVoiceState, type Run } from "./voice";
 import "./voice.css";
 
 /** 声が聞こえないまま、この回数だけ聞き直す（思い出している間に、マイクを押し直さなくてよいように） */
@@ -20,49 +20,57 @@ const SEND_EVERY = 5;
 
 /** ほかの人の画面へ送る、今の様子（言えた桁の数だけ。数字は見せない） */
 interface Ghost {
-  run: number;
   reach: number;
 }
 
-export function VoiceBoard(props: BoardProps<PiVoiceState, PiVoiceAction>) {
-  const { state, myPlayer, onAction, playerLabels } = props;
+export function VoiceBoard({ state, myPlayer, onAction, playerLabels, disabled, onResign }: BoardProps<PiVoiceState, PiVoiceAction>) {
   const over = isOver(state);
-  const { myTurn, frame } = turnFrame(props, over ? -1 : state.turn);
-  const run = state.runs.length;
-  const [mine, setMine] = useState<Ghost | null>(null);
-  const others = useGhosts<Ghost>(myTurn ? mine : null);
-  const seats = Array.from({ length: state.players }, (_, p) => state.runs[p]);
-  const ghost = over ? undefined : others[state.turn];
-  const watched = ghost && ghost.run === run && Number.isInteger(ghost.reach) ? Math.max(state.reach, Math.min(DIGITS, ghost.reach)) : state.reach;
-  /** 自分の、終わった挑戦（つまずいた続きは、自分の画面にだけ出す） */
   const myRun = myPlayer === null ? undefined : state.runs[myPlayer];
+  const playing = !disabled && !!myRun && !runDone(myRun);
+  const [mine, setMine] = useState<Ghost | null>(null);
+  const others = useGhosts<Ghost>(playing ? mine : null);
+  /** 席 p の、今言えた桁の数（届いた記録より先の様子が分かっていれば、それ） */
+  const reachOf = (p: number): number => {
+    const run = state.runs[p];
+    const live = p === myPlayer ? mine : others[p];
+    return !runDone(run) && live && Number.isInteger(live.reach) ? Math.max(run.reach, Math.min(DIGITS, live.reach)) : run.reach;
+  };
   /** このゲームを始める前の、自分の最高記録 */
   const [before] = useState(loadBest);
-  const progress = useCallback((reach: number) => setMine({ run, reach }), [run]);
+  const progress = useCallback((reach: number) => setMine({ reach }), []);
 
   return (
     <GameFrame
       className="pi-voice"
-      {...frame}
-      scores={seats.map((r) => r?.reach ?? 0)}
+      labels={playerLabels}
+      myPlayer={myPlayer}
+      turn={-1}
+      actors={state.runs.flatMap((r, p) => (runDone(r) ? [] : [p]))}
+      canResign={!disabled && !over}
+      onResign={() => myPlayer !== null && onResign(myPlayer)}
+      scores={state.runs.map((_, p) => reachOf(p))}
       unit="桁"
-      notes={seats.map((r) => (r ? "終わった" : undefined))}
+      notes={state.runs.map((r) => (runDone(r) ? "終わった" : undefined))}
       hint="円周率の続きを、声に出そう"
     >
       {over ? (
         <Records state={state} labels={playerLabels} mine={myRun} before={before} />
-      ) : myTurn ? (
-        <Reciter state={state} before={before} onAction={onAction} onProgress={progress} />
+      ) : playing ? (
+        <Reciter run={myRun} before={before} onAction={onAction} onProgress={progress} />
       ) : (
         <div className="kit-panel kit-center">
-          <p className="kit-lead">{playerLabels[state.turn]}が挑戦中</p>
-          <p className="kit-big piv-watch">
-            {watched}
-            <small>桁</small>
-          </p>
-          <Hearts misses={state.misses} />
-          <p className="kit-sub">声が混ざらないように、静かに聞こう</p>
-          <p className="kit-msg">{myRun && myRun.reach < DIGITS ? `${playerLabels[myPlayer!]}の続きは ${nextOf(myRun.reach)}` : ""}</p>
+          {myRun && (
+            <>
+              <p className="kit-lead">{playerLabels[myPlayer!]}の記録</p>
+              <p className="kit-big piv-watch">
+                {myRun.reach}
+                <small>桁</small>
+              </p>
+              {myRun.reach < DIGITS && <p className="kit-msg">続きは {nextOf(myRun.reach)}</p>}
+            </>
+          )}
+          <p className="kit-sub">ほかの人が終わるのを待っています…</p>
+          <p className="kit-sub">声が混ざらないように、静かに待とう</p>
         </div>
       )}
     </GameFrame>
@@ -86,23 +94,23 @@ function Hearts({ misses }: { misses: number }) {
 
 /** 自分の挑戦：マイク（使えなければ数字のボタン）で、円周率の続きを言う */
 function Reciter({
-  state,
+  run,
   before,
   onAction,
   onProgress,
 }: {
-  state: PiVoiceState;
+  run: Run;
   before: Best;
   onAction: (a: PiVoiceAction) => void;
   onProgress: (reach: number) => void;
 }) {
-  const [reach, setReach] = useState(state.reach);
-  const [misses, setMisses] = useState(state.misses);
-  const [keys, setKeys] = useState(state.typed || !canListen());
+  const [reach, setReach] = useState(run.reach);
+  const [misses, setMisses] = useState(run.misses);
+  const [keys, setKeys] = useState(run.typed || !canListen());
   const [on, setOn] = useState(false);
   const [msg, setMsg] = useState(canListen() ? "「いち、よん、いち、ご…」と続けよう" : "マイクを使えないので、数字のボタンで");
   // 聞き取りの知らせは描きかえを待たずに届くので、今の値は ref で持つ
-  const now = useRef({ reach: state.reach, sent: state.reach, misses: state.misses, typed: state.typed, done: false });
+  const now = useRef({ reach: run.reach, sent: run.reach, misses: run.misses, typed: run.typed, done: false });
   const stopRef = useRef<(() => void) | null>(null);
   const cb = useRef({ onAction, onProgress });
   cb.current = { onAction, onProgress };

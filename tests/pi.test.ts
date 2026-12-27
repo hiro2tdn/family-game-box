@@ -60,10 +60,11 @@ test("pi: saying it aloud can be played to the end by 1 to 4 players", () => {
       let s: PiState = rules.createInitialState({ mode: "voice" }, seed, players, []);
       for (let step = 0; !rules.getResult(s); step++) {
         expect(step).toBeLessThan(2000);
-        const [p] = rules.getActors!(s);
-        expect(p).toBe(rules.getTurn(s));
+        const actors = rules.getActors!(s);
+        const p = actors[step % actors.length];
         const a = rules.cpuAction!(s, p, mixSeed(seed, step), 1);
-        if (players > 1) expect(rules.applyAction(s, a, (p + 1) % players).ok).toBe(false);
+        // someone whose run is over can do nothing more
+        for (let q = 0; q < players; q++) if (!actors.includes(q)) expect(rules.applyAction(s, a, q).ok).toBe(false);
         const r = rules.applyAction(s, a, p);
         if (!r.ok) throw new Error(r.reason);
         expect(JSON.parse(JSON.stringify(r.state))).toEqual(r.state);

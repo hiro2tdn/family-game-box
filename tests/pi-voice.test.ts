@@ -47,32 +47,38 @@ test("pi voice: the best of the candidates is used, and progress is never taken 
   expect(judgeAll(3, [])).toEqual({ reach: 3, wrong: null });
 });
 
-const say = (s: PiVoiceState, to: number, wrong: string | null = null) => {
-  const r = rules.applyAction(s, { type: "say", to, wrong, misses: s.misses + (wrong === null ? 0 : 1), typed: false }, s.turn);
+const say = (s: PiVoiceState, p: number, to: number, wrong: string | null = null) => {
+  const r = rules.applyAction(s, { type: "say", to, wrong, misses: s.runs[p].misses + (wrong === null ? 0 : 1), typed: false }, p);
   if (!r.ok) throw new Error(r.reason);
   return r.state;
 };
 /** goes to the given decimal, then makes mistakes until the run ends */
-const finish = (s: PiVoiceState, to: number) => {
-  for (let i = 0; i < MISSES; i++) s = say(s, to, "0");
+const finish = (s: PiVoiceState, p: number, to: number) => {
+  for (let i = 0; i < MISSES; i++) s = say(s, p, to, "0");
   return s;
 };
 
-test("pi voice: a run ends at the third mistake; one run each, the most decimals win", () => {
+test("pi voice: everyone recites at the same time; a run ends at the third mistake, and the most decimals win", () => {
   let s = rules.createInitialState(1, 2, ["A", "B"]);
-  s = say(s, 10);
-  for (let i = 1; i < MISSES; i++) s = say(s, 10 + i, "0");
-  expect(s.turn).toBe(0);
-  s = say(s, 15, "0");
-  expect(s.turn).toBe(1);
-  expect(s.reach).toBe(0);
-  s = finish(s, 20);
-  expect(s.runs.map((r) => r.reach)).toEqual([15, 20]);
+  expect(rules.getActors(s)).toEqual([0, 1]);
+  s = say(s, 1, 7);
+  s = say(s, 0, 10);
+  s = say(s, 1, 8, "0");
+  for (let i = 1; i <= MISSES; i++) s = say(s, 0, 10 + i, "0");
+  // A is done; B goes on from where they were
+  expect(rules.getActors(s)).toEqual([1]);
+  expect(rules.getResult(s)).toBeNull();
+  expect(rules.applyAction(s, { type: "say", to: 20, wrong: null, misses: MISSES, typed: false }, 0).ok).toBe(false);
+  expect(s.runs[1]).toEqual({ reach: 8, misses: 1, typed: false });
+  s = say(s, 1, 20, "0");
+  s = say(s, 1, 20, "1");
+  expect(s.runs.map((r) => r.reach)).toEqual([13, 20]);
+  expect(rules.getActors(s)).toEqual([]);
   expect(rules.getResult(s)!.winner).toBe(1);
 });
 
 test("pi voice: can't go back or past the end", () => {
-  const s = say(rules.createInitialState(1, 2, []), 10);
+  const s = say(rules.createInitialState(1, 2, []), 0, 10);
   for (const to of [9, 1001, 10.5]) expect(rules.applyAction(s, { type: "say", to, wrong: null, misses: 0, typed: false }, 0).ok).toBe(false);
 });
 
@@ -83,13 +89,13 @@ test("pi voice: the same wrong digit twice counts twice, but the same action sen
   const once = rules.applyAction(s, miss(1), 0);
   if (!once.ok) throw new Error(once.reason);
   expect(rules.applyAction(once.state, miss(1), 0).ok).toBe(false);
-  expect(rules.applyAction(once.state, miss(2), 0)).toMatchObject({ ok: true, state: { misses: 2 } });
+  expect(rules.applyAction(once.state, miss(2), 0)).toMatchObject({ ok: true, state: { runs: [{ misses: 2 }] } });
 });
 
 test("pi voice: alone there is one seat, and the result is only the record", () => {
   let s = rules.createInitialState(1, 1, ["A"]);
   expect(s.players).toBe(1);
-  s = finish(s, 12);
+  s = finish(s, 0, 12);
   expect(rules.getResult(s)).toMatchObject({ winner: null, details: ["A　12桁"] });
 });
 
