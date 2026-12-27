@@ -3,8 +3,8 @@
 .bx-board {
   /* 幅と縦横比は Board.tsx で盤の大きさに合わせて決める */
   border-radius: 16px;
-  background: #fffdf6;
-  box-shadow: 0 4px 0 rgba(38, 50, 79, 0.25);
+  background: #fff;
+  box-shadow: var(--board-lift);
   touch-action: manipulation;
 }
 .bx-dot { fill: var(--ink); }
@@ -13,7 +13,7 @@
 .bx-line { stroke: var(--seat); stroke-width: 12; stroke-linecap: round; }
 .bx-line.is-last { animation: bx-draw 0.4s ease-out; }
 .bx-box rect { fill: var(--seat); opacity: 0.35; }
-.bx-box text { fill: var(--ink); font-family: var(--display); font-size: 40px; }
+.bx-box text { fill: var(--ink); font-family: var(--display); font-weight: 800; font-size: 40px; }
 .bx-box.is-new rect { animation: bx-fill 0.5s ease-out; }
 
 @keyframes bx-draw { from { stroke-width: 22; } to { stroke-width: 12; } }

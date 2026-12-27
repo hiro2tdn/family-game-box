@@ -105,7 +105,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
           );
         })}
         <button
-          className="btn btn-primary yc-roll"
+          className="kit-btn is-primary yc-roll"
           disabled={!myTurn || left <= 0 || (rolled && dice.every((_, i) => hold[i]))}
           onClick={() => myTurn && onAction({ type: "roll", hold: dice.map((_, i) => !!hold[i]) })}
         >

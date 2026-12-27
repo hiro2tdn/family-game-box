@@ -13,14 +13,14 @@
 .nazori .nz-grid {
   position: relative; width: min(100cqw, 64cqh); margin: 0 auto; aspect-ratio: 1 / 1;
   display: grid; grid-template-columns: repeat(var(--n, 8), 1fr); gap: 3px; padding: 5px;
-  border-radius: 14px; background: var(--ink); box-shadow: var(--board-lift);
+  border-radius: 14px; background: var(--frame); box-shadow: var(--board-lift);
   touch-action: none; user-select: none; -webkit-user-select: none;
 }
 .nazori .nz-cell {
-  display: grid; place-items: center; border-radius: 5px; background: #f3efe2; color: var(--ink);
+  display: grid; place-items: center; border-radius: 5px; background: #fff; color: var(--ink);
   font-weight: 700; font-size: calc(min(100cqw, 64cqh) / var(--n, 8) * 0.55);
 }
-.nazori .nz-grid.can .nz-cell { background: #fff8d6; }
+.nazori .nz-grid.can .nz-cell { background: #fff4cc; }
 .nazori .nz-cell.is-on { background: #ffd66b; box-shadow: inset 0 0 0 3px #e08a00; }
 .nazori .nz-cell.is-new { animation: nz-pop 0.5s ease-out; }
 @keyframes nz-pop { from { transform: scale(0.5); opacity: 0.2; } to { transform: scale(1); opacity: 1; } }

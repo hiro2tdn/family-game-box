@@ -1,5 +1,5 @@
 /* ---- 椅子取りゲーム：まん中に椅子、まわりにみんな ---- */
-.is-line { font-family: var(--display); font-size: 1.15rem; font-weight: 700; min-height: 1.6em; margin: 0; text-align: center; }
+.is-line { font-family: var(--display); font-weight: 800; font-size: 1.15rem; min-height: 1.6em; margin: 0; text-align: center; }
 .is-line.is-stop { color: #e0473d; }
 .is-field { width: min(92cqw, 56cqh); height: auto; touch-action: manipulation; user-select: none; }
 .is-chair.is-can { cursor: pointer; }

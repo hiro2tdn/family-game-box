@@ -50,7 +50,7 @@ export function Shot({ shot }: ChallengeShotProps) {
   const x = at === null ? null : 50 + Math.max(-1, Math.min(1, (at - TARGET) / SPAN)) * 42;
   return (
     <svg viewBox="0 0 100 70" aria-label={at === null ? "記録なし" : `${at.toFixed(2)}秒で止めた`}>
-      <text x="50" y="24" textAnchor="middle" fontSize="20" fontWeight="700" fill="#26324f" fontFamily="var(--display)">
+      <text x="50" y="24" textAnchor="middle" fontSize="20" fontWeight="800" fill="#26324f" fontFamily="var(--display)">
         {at === null ? "－" : at.toFixed(2)}
       </text>
       <line x1="8" y1="46" x2="92" y2="46" stroke="#26324f" strokeWidth="1.5" />

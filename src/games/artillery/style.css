@@ -1,7 +1,7 @@
 /* ---- 雪合戦（横持ち）：左に丘、右に投げ方のボタン ---- */
 .artillery .kit-body { --ctl: clamp(236px, 40cqw, 330px); --btn: clamp(30px, 17cqh, 48px); display: grid; grid-template-columns: auto var(--ctl); align-content: center; justify-content: center; align-items: center; gap: 4px 12px; }
 .art-wind { grid-column: 1; text-align: center; line-height: 1.3; }
-.artillery .art-field { grid-column: 1; width: min(100cqw - var(--ctl) - 12px, (100cqh - 24px) / 0.7); aspect-ratio: 100 / 70; background: #dcedf8; border-radius: 12px; }
+.artillery .art-field { grid-column: 1; width: min(100cqw - var(--ctl) - 12px, (100cqh - 24px) / 0.7); aspect-ratio: 100 / 70; background: #d3e8fb; border-radius: 12px; }
 .artillery .art-ctl { grid-column: 2; grid-row: 1 / 3; display: grid; gap: min(8px, 2.4cqh); padding: min(10px, 2cqh) 10px; }
 /* 見出しのあとのボタンは、同じ幅で1列に */
 .art-row { display: grid; grid-template-columns: 2.4em; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: center; gap: 5px; }

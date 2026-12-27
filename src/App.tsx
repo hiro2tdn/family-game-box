@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState, type CSSProperties } from "react";
 import { leaveBrowserBack } from "./platform/back";
 import { loadOrReload } from "./platform/lazy";
 import { apiFetch, createRoom, rememberedRoom, rememberRoom, roomFromUrl, roomUrl } from "./platform/family";
@@ -149,12 +149,29 @@ export function App() {
   );
 }
 
+/** トップの上に並べる、ゲームの画面の絵（public/previews/<id>.webp） */
+const TOP_SHOTS = ["pairs", "connect", "inuneko", "reversi", "chess"];
+
 /** トップ：名前を聞いて、部屋を作るか、部屋コードで入る（はじめて開いたとき・部屋を出たあと） */
 function TopScreen({ last, onEnter }: { last: string; onEnter: (code: string) => void }) {
   return (
     <section className="top">
-      <h1 className="wordmark">ファミリーゲームボックス</h1>
-      <p className="top-lead">小さなゲームの詰め合わせ。それぞれのスマホから、オンラインで一緒に遊べます。</p>
+      <div className="top-hero">
+        <h1 className="wordmark">ファミリーゲームボックス</h1>
+        <p className="top-lead">小さなゲームの詰め合わせ。それぞれのスマホから、オンラインで一緒に遊べます。</p>
+        <div className="top-shots" aria-hidden>
+          {TOP_SHOTS.map((id, i) => (
+            <img
+              key={id}
+              src={`/previews/${id}.webp`}
+              alt=""
+              width={88}
+              height={118}
+              style={{ "--r": `${(i - 2) * 6}deg`, "--y": `${(i - 2) ** 2 * 5}px` } as CSSProperties}
+            />
+          ))}
+        </div>
+      </div>
       <RoomForm last={last} onOk={onEnter} />
       {/* プライバシーポリシー（public/privacy.html。別のページなので、ふつうのリンクで開く） */}
       <p className="top-foot">
