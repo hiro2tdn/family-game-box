@@ -1,8 +1,9 @@
 import { useContext, useEffect, useMemo, useRef, useState, type ComponentType } from "react";
 import { useCountdown } from "./Countdown";
-import { challengeRules, roundSeed, shotOf, totalsOf, type ChallengeAction, type ChallengeSpec, type ChallengeState } from "../kit/challenge";
+import { challengeRules, roundSeed, shotOf, totalsOf, type ChallengeAction, type ChallengeOptions, type ChallengeSpec, type ChallengeState } from "../kit/challenge";
 import { LiveContext, type LiveChannel } from "../live";
-import { defineGame, type BoardProps } from "../types";
+import { defineGame, type BoardProps, type OptionsEditorProps } from "../types";
+import { ChoiceGroup } from "./ChoiceGroup";
 import { GameFrame } from "./GameFrame";
 
 /**
@@ -12,6 +13,8 @@ import { GameFrame } from "./GameFrame";
 export interface ChallengePlayProps {
   seed: number;
   round: number;
+  /** ゲームの準備で選んだ設定（spec.option のあるゲームだけ） */
+  option?: number;
   onDone: (score: number, shot?: unknown) => void;
 }
 
@@ -82,7 +85,7 @@ export function makeChallengeBoard(spec: ChallengeSpec, Play: ComponentType<Chal
           count,
           note: (
             <>
-              ラウンド {state.round + 1} / {state.rounds}
+              {state.rounds === 1 ? "1回勝負" : `ラウンド ${state.round + 1} / ${state.rounds}`}
               <small>{spec.howToPlay[0]}</small>
             </>
           ),
@@ -97,6 +100,7 @@ export function makeChallengeBoard(spec: ChallengeSpec, Play: ComponentType<Chal
               key={state.round}
               seed={roundSeed(state)}
               round={state.round}
+              option={state.option}
               onDone={(v, shot) => onAction(shot === undefined ? { type: "score", value: v } : { type: "score", value: v, shot })}
             />
           </LiveContext.Provider>
@@ -192,14 +196,15 @@ function ScoreTable({ state, labels, fmt, unit, compact }: { state: ChallengeSta
       <tbody>
         {state.scores.map((row, r) => (
           <tr key={r}>
-            <th>{r + 1}回め</th>
+            <th>{state.rounds === 1 ? "結果" : `${r + 1}回め`}</th>
             {row.map((x, p) => (
               <td key={p}>{r < state.round ? `${fmt(x ?? 0)}` : r === state.round && x !== null ? "✓" : "－"}</td>
             ))}
           </tr>
         ))}
       </tbody>
-      <tfoot>
+      {/* 1回だけのゲームは、合計の行はいらない */}
+      {state.rounds > 1 && <tfoot>
         <tr>
           <th>合計</th>
           {/* 合計は、みんなが終わったラウンドの分だけ（今のラウンドの点は、みんなが終わるまで見せない） */}
@@ -210,7 +215,7 @@ function ScoreTable({ state, labels, fmt, unit, compact }: { state: ChallengeSta
             </td>
           ))}
         </tr>
-      </tfoot>
+      </tfoot>}
     </table>
   );
 }
@@ -221,7 +226,13 @@ export function challengeGame(
   Play: ComponentType<ChallengePlayProps>,
   Shot?: ComponentType<ChallengeShotProps>,
 ) {
-  return defineGame({ ...rules, Board: makeChallengeBoard(rules.spec, Play, Shot) });
+  const { option } = rules.spec;
+  const Board = makeChallengeBoard(rules.spec, Play, Shot);
+  if (!option) return defineGame({ ...rules, Board });
+  const OptionsEditor = ({ options, onChange }: OptionsEditorProps<ChallengeOptions>) => (
+    <ChoiceGroup legend={option.legend} choices={option.choices} value={options.option ?? option.initial} onChange={(v) => onChange({ option: v })} />
+  );
+  return defineGame({ ...rules, Board, OptionsEditor });
 }
 
 /** 経過時間（秒）。running の間だけ進む（画面の書きかえごとに増える） */

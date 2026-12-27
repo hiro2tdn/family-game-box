@@ -1,0 +1,21 @@
+/* ---- 円周率どこまで：ここまでの数字と、二択 ---- */
+.pi-count strong { display: inline-block; min-width: 2.2em; text-align: center; font-family: var(--display); font-size: 1.6rem; line-height: 1; }
+.pi-trail {
+  width: min(100cqw, 360px); padding: 10px 12px; border-radius: 18px; background: #fff; box-shadow: var(--soft);
+  font-family: var(--display); font-weight: 700; font-size: 1.45rem; font-variant-numeric: tabular-nums;
+}
+.pi-row { display: grid; grid-template-columns: 1.4em 1fr 1fr; gap: 6px; height: 1.6em; line-height: 1.6em; }
+.pi-head { text-align: right; }
+.pi-block { border-radius: 8px; text-align: center; letter-spacing: 0.08em; }
+.pi-block.is-ask { background: #e9f1fb; color: var(--ink-dim); }
+/* 正しい数字は、まちがえたときもいつも緑 */
+.pi-block.is-hit, .pi-block.is-miss { background: #d9f2e1; color: #2b7d49; }
+.pi-choices { width: min(100cqw, 360px); display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.kit-btn.pi-choice {
+  min-width: 0; min-height: clamp(56px, 20cqh, 96px); padding: 6px 2px; touch-action: manipulation;
+  font-family: var(--display); font-weight: 800; font-size: 1.9rem; letter-spacing: 0.06em; font-variant-numeric: tabular-nums;
+}
+.kit-btn.pi-choice.is-right { --lip: #2b7d49; background: #d9f2e1; border-color: #3a9a5c; opacity: 1; }
+.kit-btn.pi-choice.is-wrong { --lip: #a02f27; background: #fbe0dd; border-color: var(--alert); opacity: 1; }
+/* 背の低い画面：数字の行を詰める */
+@container (max-height: 420px) { .pi-trail { padding: 6px 10px; font-size: 1.15rem; } }

@@ -56,6 +56,7 @@ const FILLED = [
   ["村攻めバトル", "village"],
   ["だまって数ならべ", "silent"],
   ["ぴったり10秒", "stopwatch"],
+  ["円周率どこまで", "pi"],
   ["パンケーキタワー", "pancake"],
   ["たけのこニョッキ", "takenoko"],
   ["ドロボウを探せ", "thief"],

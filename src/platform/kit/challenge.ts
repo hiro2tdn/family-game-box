@@ -26,6 +26,13 @@ export interface ChallengeState extends PartyBase {
    * 前の版の状態にはない
    */
   shots?: unknown[][];
+  /** ゲームの準備で選んだ設定（spec.option のあるゲームだけ） */
+  option?: number;
+}
+
+/** 開始オプション（spec.option のあるゲームだけ使う） */
+export interface ChallengeOptions {
+  option?: number;
 }
 
 /** shot は終わったときの様子（任意。ゲームごとの形。JSON で SHOT_MAX 文字まで） */
@@ -68,6 +75,8 @@ export interface ChallengeSpec {
   format?(value: number): string;
   /** true なら、遊んでいる間も中身の上に、これまでのラウンドのみんなの点の表を出す（任意） */
   history?: boolean;
+  /** ゲームの準備で選ぶ設定（任意。難しさなど、1つだけ）。選んだ値は Play の option に渡る */
+  option?: { legend: string; choices: { value: number; label: string }[]; initial: number };
 }
 
 /** ラウンドごとの課題の種（どの画面でも同じ課題になる） */
@@ -80,7 +89,7 @@ export const totalsOf = (s: ChallengeState): number[] =>
 
 export const challengeOver = (s: ChallengeState): boolean => s.round >= s.rounds;
 
-export function challengeRules(spec: ChallengeSpec): GameRules<ChallengeState, ChallengeAction, Record<string, never>> & { spec: ChallengeSpec } {
+export function challengeRules(spec: ChallengeSpec): GameRules<ChallengeState, ChallengeAction, ChallengeOptions> & { spec: ChallengeSpec } {
   const fmt = spec.format ?? ((v: number) => String(v));
   return {
     spec,
@@ -88,13 +97,16 @@ export function challengeRules(spec: ChallengeSpec): GameRules<ChallengeState, C
     name: spec.name,
     description: spec.description,
     category: spec.category,
-    howToPlay: [...spec.howToPlay, `${spec.rounds}回チャレンジして、合計で${spec.lowerWins ? "一番少ない" : "一番多い"}人の勝ち。みんな同じ課題に、同時に挑みます。`],
+    howToPlay: [...spec.howToPlay, `${spec.rounds === 1 ? "" : `${spec.rounds}回チャレンジして、合計で`}${spec.lowerWins ? "一番少ない" : "一番多い"}人の勝ち。みんな同じ課題に、同時に挑みます。`],
     ...partyRules(),
     cpuAction: (s, _p, seed) => ({ type: "score", value: clamp(spec.cpuScore(seededRandom(seed), s.round), spec) }),
-    defaultOptions: {},
-    createInitialState: (_o, seed, players, names) => {
+    defaultOptions: spec.option ? { option: spec.option.initial } : {},
+    createInitialState: (o, seed, players, names) => {
       const base = partyBase(players, names);
-      return { ...base, seed, rounds: spec.rounds, round: 0, roundSeeds: [seedOfRound(seed, 0)], scores: Array.from({ length: spec.rounds }, () => Array(base.players).fill(null)) };
+      const state: ChallengeState = { ...base, seed, rounds: spec.rounds, round: 0, roundSeeds: [seedOfRound(seed, 0)], scores: Array.from({ length: spec.rounds }, () => Array(base.players).fill(null)) };
+      // 知らない値が送られてきたら、はじめの設定にする
+      if (spec.option) state.option = spec.option.choices.find((c) => c.value === o?.option)?.value ?? spec.option.initial;
+      return state;
     },
     applyAction: (s, a, player) => {
       if (challengeOver(s)) return { ok: false, reason: "ゲームはもう終わっています" };
@@ -116,7 +128,7 @@ export function challengeRules(spec: ChallengeSpec): GameRules<ChallengeState, C
     getActors: (s) => (challengeOver(s) ? [] : s.scores[s.round].map((x, p) => (x === null ? p : -1)).filter((p) => p >= 0)),
     view: (s) => hideSeed(s),
     getResult: (s): GameResult | null =>
-      challengeOver(s) ? rankResult(totalsOf(s).map(round2), (i) => labelOf(s.names, i), spec.unit, `${spec.rounds}回の合計`, spec.lowerWins, fmt) : null,
+      challengeOver(s) ? rankResult(totalsOf(s).map(round2), (i) => labelOf(s.names, i), spec.unit, spec.rounds === 1 ? "1回勝負" : `${spec.rounds}回の合計`, spec.lowerWins, fmt) : null,
   };
 }
 
