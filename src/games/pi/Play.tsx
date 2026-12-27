@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { ChallengePlayProps, ChallengeShotProps } from "../../platform/ui/ChallengeBoard";
 import { BLOCK, blockOf, STEPS } from "./digits";
-import { choiceOf } from "./rules";
+import { choiceOf, DIFFER } from "./rules";
 import "./style.css";
 
 /** 当たったあと、次の問題までの時間 */
@@ -14,10 +14,10 @@ const ROWS = 3;
 /** 選んだもの（null はまだ） */
 type Pick = 0 | 1 | null;
 
-export function Play({ seed, onDone }: ChallengePlayProps) {
+export function Play({ seed, option = DIFFER, onDone }: ChallengePlayProps) {
   const [step, setStep] = useState(0);
   const [pick, setPick] = useState<Pick>(null);
-  const { options, answer } = choiceOf(seed, step);
+  const { options, answer } = choiceOf(seed, step, option);
   const hit = pick === answer;
   const done = useRef(onDone);
   done.current = onDone;
@@ -36,9 +36,9 @@ export function Play({ seed, onDone }: ChallengePlayProps) {
       hit ? NEXT_MS : MISS_MS,
     );
     return () => window.clearTimeout(id);
-    // options は seed と step で決まる
+    // options は seed と step と option で決まる
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pick, hit, step, seed]);
+  }, [pick, hit, step, seed, option]);
 
   return (
     <>
@@ -60,7 +60,7 @@ export function Play({ seed, onDone }: ChallengePlayProps) {
         ))}
       </div>
       <p className="kit-msg" aria-live="polite">
-        {pick === null ? "続きはどっち？" : hit ? "正解！" : `残念… 正しいのは ${blockOf(step)}`}
+        {pick === null ? `続きはどっち？（${option}桁違い）` : hit ? "正解！" : `残念… 正しいのは ${blockOf(step)}`}
       </p>
     </>
   );
