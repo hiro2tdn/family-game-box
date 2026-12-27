@@ -53,6 +53,7 @@ const FILLED = [
   ["ヘックス", "hex"],
   ["絵合わせかるた", "karuta"],
   ["連鎖ドロップ", "rensa"],
+  ["タワーバトル", "tower"],
   ["だまって数ならべ", "silent"],
   ["ぴったり10秒", "stopwatch"],
   ["パンケーキタワー", "pancake"],

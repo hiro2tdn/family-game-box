@@ -9,7 +9,7 @@ test("全部のゲームが名前の順に並び、選ぶと画面の絵が出�
   await enterRoom(page);
   // 種類のタブはなく、全部のゲームが1つの一覧に、名前の読みの順で並ぶ
   await expect(page.locator(".cat-tab")).toHaveCount(0);
-  await expect(gameTiles(page)).toHaveCount(51);
+  await expect(gameTiles(page)).toHaveCount(52);
   await expect(gameTiles(page).nth(0)).toContainText("いい子わるい子");
   await expect(gameTiles(page).nth(1)).toContainText("椅子取りゲーム");
   await expect(gameTiles(page).nth(2)).toContainText("いぬねこ将棋");
