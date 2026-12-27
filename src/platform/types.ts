@@ -79,6 +79,8 @@ export interface GameModule<S = unknown, A = unknown, O = unknown> {
   category: GameCategory;
   /** 遊び方（ゲーム選択のゲームの説明に箇条書きで出す。任意） */
   howToPlay?: string[];
+  /** コツ（遊び方の下に、見出しごとにたたんで出す。任意。例：村攻めバトルの「守りのコツ」） */
+  tips?: { title: string; lines: string[] }[];
   /** 席ごとの呼び名（任意。省略時は「先手」「後手」。例：いぬねこ将棋は「いぬ」「ねこ」） */
   playerNames?: string[];
   /** ゲーム選択で、自分の席を選ぶ欄の見出し（任意。「（自分の名前）の」に続けて出す。省略時は「チーム」。例：リバーシは「色」） */

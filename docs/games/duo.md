@@ -171,6 +171,12 @@ Spec for 2-player games. Each game's category in game select is in [README.md](R
   - Heal rewards bunching, which is natural (the user agrees); strong defenses against a bunch balance it (the user's request): `crowd` on the mortar and the anti-air gun, with a weaker shot against a single unit so that spreading out doesn't get harder. From one / two / four spots: 2 heals and 1 ice break 42% / 38% / 34% (48% / 38% / 32% before `crowd`), 2 bombs 31% / 35% / 35%. Swordsmen and archers got more health so that they stay useful. Heal costs 3 (at most 2 fit), because 4 of them were the clear best
   - The mole was the strongest unit when used without much thought, so its hits are weaker now. One kind alone from one spot, with spells: mole 41% (was 54%), bat 35%, golem 32%, archer 32%, swordsman 20% (31% from three spots)
   - The red names include the unit that really does best in 77% of villages and the worst in 12%. Measure this again too when changing numbers: a cost that lets one more unit fit can make the same name red every time
+- **Tips** (`tips`: 守りのコツ / 攻めのコツ, at the user's request, because it was hard to see which layout is strong against what). Only things measured with automatic battles on random villages of each layout; average broken:
+  - Defenses packed around the castle: 4–12% for each single unit kind (20–49% for the usual spread layout), but 64% with 2 bombs (46%). All at the rim: golem and mole up to 57%
+  - Castle in a corner (instead of the middle): mole 64% (47%), swordsman from three spots 54% (38%)
+  - In the middle / at the rim: both mortars, all attacks 27% / 37%. In the middle / in a corner: anti-air gun, bats 23% / 36% (gun in a corner: bats sent from near it 21%, from the far side 40%)
+  - Walls around the castle / only along the outside / none: all attacks 36% / 42% / 47%; archers 26% / 29% / 37%; bats the same with or without
+  - One spot / three spots: swordsman 20% / 38%, golem 38% / 49%, archer 32% / 24%, mole 47% / 41%, bat 31% / 22%
 - Matchups are tested in `tests/village.test.ts`
 - CPU: tries armies by actually fighting them against your village and takes the best of 1 / 4 / 14; its own village is the best of 1 / 3 / 8 automatic ones. It sends units in from one side, golems first, and drops spells where they do the most
 - Screen: no chips on top (`hideChips`); the opponent's face, name and what they are doing are in the top row
