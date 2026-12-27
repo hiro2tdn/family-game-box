@@ -182,7 +182,7 @@ function Lineup({
 
 function ScoreTable({ state, labels, fmt, unit, compact }: { state: ChallengeState; labels: string[]; fmt: (v: number) => string; unit: string; compact?: boolean }) {
   return (
-    <table className={"kit-table" + (compact ? " is-compact" : "")} aria-label="これまでのみんなの結果">
+    <table className={"kit-table is-scores" + (compact ? " is-compact" : "")} aria-label="これまでのみんなの結果">
       <thead>
         <tr>
           <th />

@@ -285,7 +285,7 @@ function Records({ state, labels }: { state: PiVoiceState; labels: string[] }) {
           })}
         </tbody>
       </table>
-      <p className="kit-sub">「続き」は、言えなかったところの数字です</p>
+      <p className="kit-sub piv-note">「続き」は、言えなかったところの数字です</p>
     </div>
   );
 }

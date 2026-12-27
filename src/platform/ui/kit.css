@@ -64,25 +64,32 @@
 .kit-piece.is-small { width: 45%; height: 45%; }
 
 /* 表 */
-.kit-table { border-collapse: collapse; font-size: 0.8rem; background: #fff; border-radius: 12px; overflow: hidden; }
-.kit-table th, .kit-table td { padding: 5px 7px; border-bottom: 1px solid #e8edf5; text-align: center; white-space: nowrap; }
-.kit-table thead th { font-size: 0.75rem; max-width: 5.5em; overflow: hidden; text-overflow: ellipsis; }
+.kit-table { border-collapse: collapse; font-size: 1rem; background: #fff; border-radius: 12px; overflow: hidden; }
+.kit-table th, .kit-table td { padding: 5px 7px; border-bottom: 1px solid #e8edf5; line-height: 1.35; text-align: center; white-space: nowrap; }
+/* 名前が長いときは、小さくせずに2行に分ける */
+.kit-table thead th { font-size: 0.875rem; line-height: 1.25; white-space: normal; word-break: break-all; }
 .kit-table thead .seat-dot { display: inline-block; width: 9px; height: 9px; }
-.kit-table tfoot td { font-family: var(--display); font-weight: 800; font-size: 1rem; }
-.kit-table small { font-family: var(--body); font-size: 0.75rem; }
-.kit-table.is-compact th, .kit-table.is-compact td { padding: 3px 6px; }
-.kit-table.is-compact tfoot td { font-size: 0.85rem; }
+.kit-table tfoot td { font-family: var(--display); font-weight: 800; font-size: 1.15rem; }
+.kit-table small { font-family: var(--body); font-size: 0.875rem; }
+/* 人ごとの点の表：人の列を同じ幅にそろえる */
+.kit-table.is-scores { width: 100%; table-layout: fixed; }
+.kit-table.is-scores th, .kit-table.is-scores td { padding: 2px 3px; }
+.kit-table.is-scores tr > :first-child { width: 3.4rem; }
+.kit-table.is-scores tfoot td { font-size: 1.05rem; }
+.kit-table.is-scores thead .seat-dot { width: 8px; height: 8px; }
+.kit-table.is-compact { font-size: 0.875rem; }
+.kit-table.is-scores.is-compact tfoot td { font-size: 0.95rem; }
 
 /* チャレンジ：ラウンドの結果の絵を並べる（どのカードも同じ大きさ。絵は決まった枠の中に収める） */
 .ch-lineup { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, 150px); gap: 8px; justify-content: center; }
 .ch-card { display: grid; grid-template-rows: auto 110px auto; gap: 3px; padding: 6px; background: #fff; border-radius: 12px; border: 2px solid var(--seat); box-shadow: var(--lift); }
 .ch-lineup.is-many .ch-card { grid-template-rows: auto 84px auto; }
-.ch-card-name { display: flex; align-items: center; gap: 4px; font-size: 0.75rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ch-card-name { display: flex; align-items: center; gap: 4px; font-size: 0.875rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ch-card-name .seat-dot { width: 10px; height: 10px; }
 .ch-shot { display: grid; place-items: center; overflow: hidden; min-height: 0; }
 .ch-shot > svg { width: 100%; height: 100%; }
 .ch-card-score { font-family: var(--display); font-weight: 800; font-size: 1.05rem; text-align: center; white-space: nowrap; }
-.ch-card-score small { font-family: var(--body); font-size: 0.75rem; margin-left: 2px; }
+.ch-card-score small { font-family: var(--body); font-size: 0.875rem; margin-left: 2px; }
 /* ゴースト：ほかの人の今の様子（半透明。席の色） */
 .ch-ghost { opacity: 0.45; pointer-events: none; }
 

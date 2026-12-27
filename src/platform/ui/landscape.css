@@ -63,6 +63,5 @@
   .is-landscape > .play-menu .btn-small { padding: 0 8px; }
   .is-landscape .my-bar { gap: 6px; padding: 2px 8px; }
   .is-landscape .my-bar-score { font-size: 1.05rem; }
-  .is-landscape .result-panel .stamp-btn { font-size: 0.66rem; }
-  .is-landscape .result-panel .stamp-btn img { width: 15px; height: 15px; }
+  .is-landscape .result-panel .stamp-btn { font-size: 0.75rem; letter-spacing: -0.09em; }
 }
