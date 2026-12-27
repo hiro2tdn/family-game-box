@@ -2,7 +2,7 @@
  * 村攻めバトルの戦い：部隊と、1つの村が攻められる様子の計算。
  * 状態だけで決まり、乱数は使わない（サーバーと画面が同じ計算をする。rules.ts の advance）。場所は 1マス = CELL の整数
  */
-import { CASTLE, GRID, isBuilding, isDefense, ITEMS, SIZE, WALL, type ItemKind, type Village } from "./village";
+import { CASTLE, GRID, dirOf, isBuilding, isDefense, isSweeper, isTrap, ITEMS, SIZE, WALL, type ItemKind, type Village } from "./village";
 
 export const CELL = 100;
 /** 1秒に進める回数 */
@@ -10,33 +10,38 @@ export const TICKS_PER_SEC = 10;
 /** 戦いの時間（90秒） */
 export const BATTLE_TICKS = 900;
 /** 攻めに連れていける部隊のコストの合計と、魔法のコストの合計（別々の枠） */
-export const UNIT_ROOM = 22;
-export const SPELL_ROOM = 8;
+export const UNIT_ROOM = 24;
+export const SPELL_ROOM = 6;
 /** 城をこわしたときの割合（％）。残りは、ほかの施設で同じずつ分ける */
 export const CASTLE_SHARE = 40;
 
-export const SWORD = 0;
+export const BARBARIAN = 0;
 export const ARCHER = 1;
-export const GOLEM = 2;
-export const MOLE = 3;
+export const GIANT = 2;
+export const MINER = 3;
 export const BAT = 4;
+export const BALLOON = 5;
+export const DRAGON = 6;
+/** 空を飛ぶ部隊か */
+export const isFlying = (kind: number) => kind >= BAT && kind <= DRAGON;
 /** ここからは魔法：部隊と同じようにコインで持っていき、村の中の好きなマスに落とす。効くのは、そのマスと、まわりの8マス */
-export const BOMB = 5;
-export const HEAL = 6;
-export const ICE = 7;
-export const isSpell = (kind: number) => kind >= BOMB;
+export const LIGHTNING = 7;
+export const HEAL = 8;
+export const FREEZE = 9;
+export const isSpell = (kind: number) => kind >= LIGHTNING;
 /** 魔法を落としてから、効きはじめるまでの時間 */
 export const SPELL_FALL = 6;
-/** 効いている時間（爆弾は一度だけで、残りは画面に見せる時間） */
-export const SPELL_TIME: Record<number, number> = { [BOMB]: 6, [HEAL]: 50, [ICE]: 80 };
+/** 効いている時間（雷は一度だけで、残りは画面に見せる時間） */
+export const SPELL_TIME: Record<number, number> = { [LIGHTNING]: 6, [HEAL]: 50, [FREEZE]: 60 };
 /** 回復が効く間かく */
 const HEAL_EVERY = 5;
 
-/** 剣士が壁に与える攻撃の倍率 */
-export const WALL_BREAK = 4;
+/** 送風機が押す時間と、1ティックに押す長さ（合わせて2.4マス） */
+const PUSH_TIME = 8;
+const PUSH_SPEED = 30;
 
 /** 部隊の種類ごとの、壁をこわして進む手間（何マス分の遠回りまでなら、こわさず回り道をするか） */
-export const WALL_COST = [5, 16, 12, 1, 1];
+export const WALL_COST = [3, 5, 4, 1, 1, 1, 1];
 
 export interface UnitKind {
   name: string;
@@ -49,20 +54,20 @@ export interface UnitKind {
   speed: number;
   /** 届く長さ（となりのマスまでなら CELL） */
   range: number;
-  /** 受ける攻撃が1発ごとに減る量 */
-  armor: number;
 }
-const spell = { hp: 0, damage: 0, wait: 0, speed: 0, range: 0, armor: 0 };
-/** 部隊と魔法（番号は上の定数）。魔法の damage は、爆弾は攻撃、回復は1回に回復する量 */
+const spell = { hp: 0, damage: 0, wait: 0, speed: 0, range: 0 };
+/** 部隊と魔法（番号は上の定数）。魔法の damage は、雷は攻撃、回復は1回に回復する量 */
 export const UNITS: readonly UnitKind[] = [
-  { name: "剣士", note: "安くてたくさん出せ、壁をすぐこわす", cost: 2, hp: 175, damage: 20, wait: 8, speed: 12, range: CELL, armor: 0 },
-  { name: "弓使い", note: "壁の向こうから攻撃できるが、打たれ弱い", cost: 3, hp: 105, damage: 17, wait: 8, speed: 12, range: 240, armor: 0 },
-  { name: "ゴーレム", note: "とても固く、施設を先にねらう。大砲が苦手", cost: 7, hp: 600, damage: 40, wait: 14, speed: 7, range: CELL, armor: 8 },
-  { name: "モグラ", note: "壁の下を通り、進む間は攻撃されない", cost: 4, hp: 190, damage: 28, wait: 8, speed: 10, range: CELL, armor: 0 },
-  { name: "コウモリ", note: "空を飛び、施設を先にねらう。対空砲が苦手", cost: 4, hp: 115, damage: 20, wait: 8, speed: 14, range: CELL, armor: 0 },
-  { ...spell, name: "爆弾", note: "3×3マスの施設と壁に、まとめて大きな攻撃。城には効かない", cost: 4, damage: 230 },
-  { ...spell, name: "回復", note: "3×3マスの中の味方を、5秒間ずっと回復する", cost: 3, damage: 52 },
-  { ...spell, name: "氷", note: "3×3マスの中の施設を、8秒間止める", cost: 2 },
+  { name: "剣士", note: "安くてたくさん出せる。近くの建物から順に攻撃", cost: 2, hp: 195, damage: 20, wait: 8, speed: 12, range: CELL },
+  { name: "弓使い", note: "壁の向こうから攻撃できるが、打たれ弱い", cost: 3, hp: 118, damage: 17, wait: 8, speed: 12, range: 240 },
+  { name: "巨人", note: "体力が多く、施設を先にねらう。ほかの部隊の盾になる", cost: 5, hp: 680, damage: 31, wait: 14, speed: 9, range: CELL },
+  { name: "モグラ", note: "壁の下を通り、もぐっている間は攻撃されない", cost: 4, hp: 165, damage: 25, wait: 8, speed: 10, range: CELL },
+  { name: "コウモリ", note: "空を飛び、近くの建物から順に、少し離れて攻撃。速いが打たれ弱い", cost: 2, hp: 57, damage: 10, wait: 8, speed: 15, range: 180 },
+  { name: "バルーン", note: "空を飛び、施設を先にねらう。ゆっくりだが一発が重い", cost: 5, hp: 175, damage: 85, wait: 25, speed: 10, range: 70 },
+  { name: "ドラゴン", note: "空の主力。体力が多く攻撃も強い。近くの建物から順に攻撃", cost: 8, hp: 300, damage: 29, wait: 12, speed: 9, range: 140 },
+  { ...spell, name: "雷", note: "3×3マスの施設に、まとめて攻撃。重ねると大きい。城と壁には効かない", cost: 1, damage: 90 },
+  { ...spell, name: "回復", note: "3×3マスの中の味方を、5秒間ずっと回復する", cost: 2, damage: 42 },
+  { ...spell, name: "氷", note: "3×3マスの中の施設を、6秒間止める", cost: 1 },
 ];
 /** 部隊（種類ごとの数） */
 export type Army = number[];
@@ -94,6 +99,10 @@ export interface Unit {
   ready: number;
   /** 最後に攻撃した時刻（画面で見せる） */
   hit: number;
+  /** 送風機に押されている残りの時間と、1ティックに動く長さ */
+  push: number;
+  px: number;
+  py: number;
   /** 行ける建物がなくて動けない */
   stuck: boolean;
 }
@@ -104,6 +113,10 @@ export interface Side {
   hp: number[];
   /** 施設の、次に撃てる時刻と、最後に撃った場所（land が施設のマスだけ使う） */
   guns: { cell: number; ready: number; shot: number; x: number; y: number }[];
+  /** まだはたらいていない罠（攻めている人には送らない。rules.ts の view） */
+  hidden: { cell: number; item: number }[];
+  /** はたらいた罠と、その時刻（画面で見せる） */
+  sprung: { cell: number; item: number; at: number }[];
   units: Unit[];
   /** 落とした魔法：マスと、効きはじめる時刻（効きおわるまで残す） */
   spells: { kind: number; cell: number; at: number }[];
@@ -131,12 +144,18 @@ export const isEdge = (c: number) => {
 
 export function startSide(v: Village, army: Army): Side {
   const land = Array(GRID * GRID).fill(0);
-  v.forEach((item, c) => (land[toGrid(c)] = item));
+  const hidden: Side["hidden"] = [];
+  v.forEach((item, c) => {
+    if (isTrap(item)) hidden.push({ cell: toGrid(c), item });
+    else land[toGrid(c)] = item;
+  });
   const hp = land.map((item) => ITEMS[item].hp);
   return {
     land,
     hp,
     guns: land.flatMap((item, cell) => (isDefense(item) ? [{ cell, ready: 0, shot: -100, x: 0, y: 0 }] : [])),
+    hidden,
+    sprung: [],
     units: [],
     spells: [],
     stock: [...army],
@@ -151,6 +170,8 @@ export const copySide = (s: Side): Side => ({
   land: s.land.slice(),
   hp: s.hp.slice(),
   guns: s.guns.map((g) => ({ ...g })),
+  hidden: s.hidden.slice(),
+  sprung: s.sprung.slice(),
   units: s.units.map((u) => ({ ...u, path: u.path.slice() })),
   spells: s.spells.slice(),
   stock: s.stock.slice(),
@@ -170,7 +191,7 @@ export const damageShare = (s: Side) => Math.floor(((s.full - s.land.reduce((sum
 function stepCost(land: number[], kind: number, c: number): number {
   const item = land[c];
   if (isBuilding(item)) return Infinity;
-  if (kind === BAT) return 1;
+  if (isFlying(kind)) return 1;
   if (item === WALL) return WALL_COST[kind];
   return 1;
 }
@@ -190,10 +211,10 @@ const dist2 = (ax: number, ay: number, bx: number, by: number) => (ax - bx) * (a
 /** マス from にいる部隊がねらう建物と、そこまでの道（届く場所がなければ null） */
 export function findTarget(land: number[], kind: number, from: number): { target: number; path: number[]; cost: number } | null {
   const all = land.flatMap((item, c) => (isBuilding(item) ? [c] : []));
-  // ゴーレムとコウモリは、施設（城のほか）を先に
-  const first = kind === GOLEM || kind === BAT ? all.filter((c) => land[c] !== CASTLE) : all;
+  // 巨人とバルーンは、施設（城のほか）を先に
+  const first = kind === GIANT || kind === BALLOON ? all.filter((c) => land[c] !== CASTLE) : all;
   const range = UNITS[kind].range;
-  if (kind === BAT) {
+  if (isFlying(kind)) {
     let best = -1;
     let bestD = Infinity;
     for (const c of first.length ? first : all) {
@@ -254,7 +275,7 @@ function moveTo(u: Unit, x: number, y: number, speed: number): boolean {
 }
 
 /** 地下にいて攻撃されないモグラか */
-export const isUnder = (u: Unit) => u.kind === MOLE && u.path.length > 0;
+export const isUnder = (u: Unit) => u.kind === MINER && u.path.length > 0;
 
 /** 出せる場所（魔法は村の中、部隊は村のまわり） */
 export const canDrop = (kind: number, cell: number) => isSpell(kind) !== isEdge(cell);
@@ -266,20 +287,26 @@ export function dropUnit(s: Side, kind: number, cell: number, tick: number) {
     s.spells.push({ kind, cell, at: tick + SPELL_FALL });
     return;
   }
-  s.units.push({ id: s.nextId++, kind, hp: UNITS[kind].hp, x: xOf(cell), y: yOf(cell), target: -1, path: [], ready: tick + 3, hit: -100, stuck: false });
+  s.units.push({ id: s.nextId++, kind, hp: UNITS[kind].hp, x: xOf(cell), y: yOf(cell), target: -1, path: [], ready: tick + 3, hit: -100, push: 0, px: 0, py: 0, stuck: false });
 }
 
 /** マス b と c が、同じか、となり（ななめも）か */
 export const isNear = (b: number, c: number) => Math.abs((b % GRID) - (c % GRID)) <= 1 && Math.abs(Math.floor(b / GRID) - Math.floor(c / GRID)) <= 1;
 /** 氷で止まっている施設か */
-export const isFrozen = (s: Side, cell: number, tick: number) => s.spells.some((b) => b.kind === ICE && tick >= b.at && isNear(b.cell, cell));
+export const isFrozen = (s: Side, cell: number, tick: number) => s.spells.some((b) => b.kind === FREEZE && tick >= b.at && isNear(b.cell, cell));
 
 /** その施設が、その部隊を撃てるか（場所は見ない） */
-const canHit = (item: ItemKind, u: Unit) => u.hp > 0 && !isUnder(u) && (u.kind === BAT ? item.air : item.ground);
+const canHit = (item: ItemKind, u: Unit) => u.hp > 0 && !isUnder(u) && (isFlying(u.kind) ? item.air : item.ground);
+/** その向きの前、左右60度まで（合わせて120度）に入っているか */
+function isAhead(dir: number, dx: number, dy: number): boolean {
+  const front = [-dy, dx, dy, -dx][dir];
+  return front > 0 && 4 * front * front >= dx * dx + dy * dy;
+}
 /** 施設 g の届くところに、撃てる部隊 u がいるか */
 export function inRange(s: Side, g: { cell: number }, u: Unit): boolean {
   const item = ITEMS[s.land[g.cell]];
   const d = dist2(u.x, u.y, xOf(g.cell), yOf(g.cell));
+  if (isSweeper(s.land[g.cell]) && !isAhead(dirOf(s.land[g.cell]), u.x - xOf(g.cell), u.y - yOf(g.cell))) return false;
   return canHit(item, u) && d <= item.range * item.range && d >= item.min * item.min;
 }
 
@@ -299,16 +326,33 @@ export function stepSide(s: Side, tick: number) {
     const k = UNITS[u.kind];
     u.ready = tick + k.wait;
     u.hit = tick;
-    hurt(cell, k.damage * (u.kind === SWORD && s.land[cell] === WALL ? WALL_BREAK : 1));
+    hurt(cell, k.damage);
   };
   s.spells = s.spells.filter((b) => tick < b.at + SPELL_TIME[b.kind]);
   for (const b of s.spells) {
     if (tick < b.at) continue;
     const power = UNITS[b.kind].damage;
-    if (b.kind === BOMB && tick === b.at) for (const d of AROUND) if (s.land[b.cell + d] !== CASTLE) hurt(b.cell + d, power);
+    if (b.kind === LIGHTNING && tick === b.at) for (const d of AROUND) if (isDefense(s.land[b.cell + d])) hurt(b.cell + d, power);
     if (b.kind === HEAL && (tick - b.at) % HEAL_EVERY === 0) for (const u of s.units) if (isNear(b.cell, cellAt(u.x, u.y))) u.hp = Math.min(UNITS[u.kind].hp, u.hp + power);
   }
+  const close = (cell: number, range: number, item: ItemKind) => s.units.filter((u) => canHit(item, u) && dist2(u.x, u.y, xOf(cell), yOf(cell)) <= range * range);
+  // 罠：敵が近づいたとき、1回だけ
+  for (const h of s.hidden) {
+    const item = ITEMS[h.item];
+    if (!close(h.cell, item.range, item).length) continue;
+    s.hidden = s.hidden.filter((x) => x !== h);
+    s.sprung.push({ ...h, at: tick });
+    for (const u of close(h.cell, item.splash, item)) u.hp -= item.damage;
+  }
+  s.units = s.units.filter((u) => u.hp > 0);
+  const last = (GRID - 1) * CELL;
   for (const u of s.units) {
+    if (u.push > 0) {
+      u.push--;
+      u.x = Math.max(0, Math.min(last, u.x + u.px));
+      u.y = Math.max(0, Math.min(last, u.y + u.py));
+      continue;
+    }
     if (u.stuck) continue;
     const k = UNITS[u.kind];
     if (u.target < 0 || !isBuilding(s.land[u.target])) {
@@ -321,16 +365,16 @@ export function stepSide(s: Side, tick: number) {
       u.target = found.target;
       u.path = found.path;
     }
-    if (u.kind === BAT) {
+    if (isFlying(u.kind)) {
       const tx = xOf(u.target);
       const ty = yOf(u.target);
-      if (dist2(u.x, u.y, tx, ty) <= 70 * 70) strike(u, u.target);
+      if (dist2(u.x, u.y, tx, ty) <= k.range * k.range) strike(u, u.target);
       else moveTo(u, tx, ty, k.speed);
       continue;
     }
     if (u.path.length) {
       const next = u.path[0];
-      if (s.land[next] === WALL && u.kind !== MOLE) {
+      if (s.land[next] === WALL && u.kind !== MINER) {
         strike(u, next);
         continue;
       }
@@ -358,14 +402,24 @@ export function stepSide(s: Side, tick: number) {
     g.shot = tick;
     g.x = best.x;
     g.y = best.y;
-    const target = best;
-    const struck = s.units.filter((u) => u === target || (item.splash > 0 && canHit(item, u) && dist2(u.x, u.y, g.x, g.y) <= item.splash * item.splash));
-    const damage = item.damage + item.crowd * (struck.length - 1);
-    for (const u of struck) u.hp -= Math.max(3, damage - UNITS[u.kind].armor);
+    if (isSweeper(s.land[g.cell])) {
+      // 届く範囲の空の敵を、送風機から遠ざかる向きへ
+      for (const u of s.units) {
+        if (!inRange(s, g, u)) continue;
+        const dx = u.x - xOf(g.cell);
+        const dy = u.y - yOf(g.cell);
+        const d = Math.sqrt(dx * dx + dy * dy);
+        u.push = PUSH_TIME;
+        u.px = Math.round((dx * PUSH_SPEED) / d);
+        u.py = Math.round((dy * PUSH_SPEED) / d);
+      }
+      continue;
+    }
+    for (const u of s.units) if (u === best || (item.splash > 0 && canHit(item, u) && dist2(u.x, u.y, g.x, g.y) <= item.splash * item.splash)) u.hp -= item.damage;
   }
   s.units = s.units.filter((u) => u.hp > 0);
-  // 部隊がもういなくて、使える爆弾もなければ終わり
-  const bombs = s.spells.some((b) => b.kind === BOMB && b.at > tick) || (s.stock[BOMB] > 0 && s.guns.length > 0);
+  // 部隊がもういなくて、使える雷もなければ終わり
+  const bombs = s.spells.some((b) => b.kind === LIGHTNING && b.at > tick) || (s.stock[LIGHTNING] > 0 && s.guns.length > 0);
   if (!s.land.some(isBuilding) || (!bombs && s.stock.every((n, k) => n === 0 || isSpell(k)) && s.units.every((u) => u.stuck))) s.doneAt = tick;
 }
 

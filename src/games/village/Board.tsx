@@ -1,18 +1,18 @@
-import { memo, useEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode } from "react";
+import { memo, useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import type { BoardProps } from "../../platform/types";
 import { useCountdown } from "../../platform/ui/Countdown";
 import { GameFrame } from "../../platform/ui/GameFrame";
 import { SeatFace } from "../../platform/ui/SeatFace";
 import { CoinIcon, ItemArt, RubbleArt, UnitArt } from "./art/Art";
-import { BATTLE_TICKS, BAT, BOMB, brokenPercent, canAdd, CELL, HEAL, isFrozen, isSpell, isUnder, nearestEdge, nearestInside, SPELL_ROOM, spellCost, TICKS_PER_SEC, toGrid, UNIT_ROOM, unitCost, UNITS, type Army, type Side, type Unit } from "./battle";
-import { autoArmy, goodUnits } from "./cpu";
+import { BATTLE_TICKS, LIGHTNING, brokenPercent, canAdd, CELL, HEAL, isEdge, isFlying, isFrozen, isSpell, isUnder, nearestEdge, nearestInside, SPELL_ROOM, spellCost, TICKS_PER_SEC, toGrid, UNIT_ROOM, unitCost, UNITS, type Army, type Side, type Unit } from "./battle";
+import { autoArmy } from "./cpu";
 import { ARMY_SECONDS, BUILD_SECONDS, isOver, type VillageAction, type VillageState } from "./rules";
 import { SavedPanel } from "./SavedPanel";
 import { loadVillages, saveVillages, type SavedVillages } from "./saved";
 import "./style.css";
 import { useBattleClock } from "./useBattleClock";
 import {
-  AIRGUN, autoVillage, BOW, CANNON, CASTLE, EMPTY, fillVillage, GRID, isBuilding, isReady, ITEMS, MORTAR, put, restOf, SIZE, WALL, type Village,
+  AIR_BOMB, AIRGUN, autoVillage, ARCHER_TOWER, BOMB_TRAP, CANNON, CASTLE, dirOf, EMPTY, fillVillage, GRID, isBuilding, isReady, isSweeper, isTrap, ITEMS, MORTAR, outward, put, restOf, SIZE, toCell, toCells, sweeperOf, SWEEPER, WALL, WIZARD_TOWER, type Village,
 } from "./village";
 
 type Props = BoardProps<VillageState, VillageAction>;
@@ -107,7 +107,7 @@ const Price = ({ value }: { value: number }) => (
 // ---- ① 村作り ----
 
 /** 選んで置くもの（城は、はじめから1つある。指で動かせる） */
-const PALETTE = [CANNON, BOW, MORTAR, AIRGUN, WALL, EMPTY];
+const PALETTE = [CANNON, ARCHER_TOWER, MORTAR, AIRGUN, WIZARD_TOWER, SWEEPER, WALL, BOMB_TRAP, AIR_BOMB, EMPTY];
 
 function BuildScreen(props: Props) {
   const { state: s, myPlayer, onAction, disabled, playerLabels } = props;
@@ -149,24 +149,28 @@ function BuildScreen(props: Props) {
 
   const paint = (e: PointerEvent<SVGSVGElement>, start: boolean) => {
     if (!active || (!start && last.current < 0)) return;
-    const cell = cellOf(e, SIZE);
-    if (cell === null || cell === last.current) return;
+    // 外側の1マスは、相手の部隊が出てくるところなので、置けない
+    const at = cellOf(e);
+    if (at === null || isEdge(at)) return;
+    const cell = toCell(at);
+    if (cell === last.current) return;
     last.current = cell;
-    // 置いてある施設から引っぱると、動かす（着いた先にあるものとは入れかえる）。動かさずに離したら、選んだものに置きかえる
-    if (start && item !== EMPTY && isBuilding(now.current[cell])) return setMoving({ base: now.current, from: cell, to: cell });
+    // 置いてある施設や罠から引っぱると、動かす（着いた先にあるものとは入れかえる）。動かさずに離したら、選んだものに置きかえる（送風機は向きを変える）
+    if (start && item !== EMPTY && (isBuilding(now.current[cell]) || isTrap(now.current[cell]))) return setMoving({ base: now.current, from: cell, to: cell });
     if (moving) {
       const { base, from } = moving;
       setMoving({ base, from, to: cell });
       return change(base.map((x, c) => (c === cell ? base[from] : c === from ? base[cell] : x)));
     }
-    const v = put(now.current, cell, item);
+    const v = put(now.current, cell, item === SWEEPER ? sweeperOf(outward(cell, now.current.indexOf(CASTLE))) : item);
     if (v) change(v);
   };
   const release = (tap: boolean) => {
     last.current = -1;
     if (!moving) return;
     setMoving(null);
-    const v = tap && active && draft === moving.base ? put(draft, moving.from, item) : null;
+    const here = draft[moving.from];
+    const v = tap && active && draft === moving.base ? put(draft, moving.from, isSweeper(here) ? sweeperOf(dirOf(here) + 1) : item) : null;
     if (v) change(v);
   };
   const kind = ITEMS[item];
@@ -174,7 +178,7 @@ function BuildScreen(props: Props) {
     <GameFrame {...frameOf(props, false)} actors={[0, 1].filter((p) => !s.done[p])} hint={done ? `${playerLabels[foe]}を待っています` : isReady(draft) ? "置いた施設は、指で動かせます" : "施設を全部置こう"}>
       <Top seat={foe} name={playerLabels[foe]} status={s.done[foe] ? "村ができた！" : "村を作っています"} left={done ? "−" : clock(left)} />
       <svg
-        viewBox={`${S} ${S} ${SIZE * S} ${SIZE * S}`}
+        viewBox={BOARD}
         className="vl-board is-paint"
         role="img"
         aria-label="自分の村"
@@ -187,7 +191,9 @@ function BuildScreen(props: Props) {
         onPointerUp={() => release(true)}
         onPointerCancel={() => release(false)}
       >
+        <Outside />
         <Land village={draft} seat={seat} />
+        {item === SWEEPER && draft.map((x, c) => isSweeper(x) && <WindArea key={c} cell={toGrid(c)} dir={dirOf(x)} />)}
         {moving && <rect x={gx(toGrid(moving.to)) - S / 2} y={gy(toGrid(moving.to)) - S / 2} width={S} height={S} rx="1.5" fill="none" stroke="#ffc21a" strokeWidth="1" />}
       </svg>
       <p className="vl-note">{item === EMPTY ? "消す：置いたものを外す。また別の場所に置ける" : `${kind.name}：${kind.note}`}</p>
@@ -260,9 +266,6 @@ function ArmyScreen(props: Props) {
     onAction({ type: "army", army: some, done: true });
   };
   const left = useDeadline(ARMY_SECONDS, active, finish);
-  // 毎回届く状態は新しい配列なので、中身が同じ間は計算し直さない
-  const key = s.villages[foe].join("");
-  const good = useMemo(() => goodUnits([...key].map(Number)), [key]);
   const add = (k: number, n: number) => {
     if (n > 0 && !canAdd(army, k)) return;
     setAbout(k);
@@ -280,10 +283,11 @@ function ArmyScreen(props: Props) {
           <b>{spellCost(army)}/{SPELL_ROOM}</b>
         </div>
       </Top>
-      <svg viewBox={`${S} ${S} ${SIZE * S} ${SIZE * S}`} className="vl-board" role="img" aria-label={`${playerLabels[foe]}の村`}>
+      <svg viewBox={BOARD} className="vl-board" role="img" aria-label={`${playerLabels[foe]}の村`}>
+        <Outside />
         <Land village={s.villages[foe]} seat={foe} />
       </svg>
-      <p className="vl-note">{about === null ? "名前が赤いものは、この村が得意。よく見て選ぼう" : `${UNITS[about].name}：${UNITS[about].note}`}</p>
+      <p className="vl-note">{about !== null && `${UNITS[about].name}：${UNITS[about].note}`}</p>
       <div className="vl-army">
         {UNITS.map((u, k) => (
           <div key={u.name} className={"vl-unit" + (army[k] > 0 ? " is-in" : "") + (isSpell(k) ? " is-spell" : "")}>
@@ -292,7 +296,7 @@ function ArmyScreen(props: Props) {
                 <Pic><UnitArt kind={k} /></Pic>
                 <Price value={u.cost} />
               </span>
-              <b className={good.includes(k) ? "vl-good" : ""}>{u.name}</b>
+              <b>{u.name}</b>
             </button>
             <button type="button" className="kit-btn vl-unit-less" aria-label={`${u.name}を減らす`} disabled={!active || army[k] === 0} onClick={() => add(k, -1)}>
               −
@@ -337,7 +341,7 @@ function BattleScreen(props: Props) {
   const kind = mine.stock[picked] > 0 ? picked : mine.stock.findIndex((n) => n > 0);
   const playing = me !== null && ready && !over && mine.doneAt < 0;
   const drop = (e: PointerEvent<SVGSVGElement>) => {
-    const cell = cellOf(e, GRID);
+    const cell = cellOf(e);
     if (!playing || home || kind < 0 || cell === null) return;
     onAction({ type: "drop", at: now(), kind, cell: isSpell(kind) ? nearestInside(cell) : nearestEdge(cell) });
   };
@@ -372,8 +376,8 @@ function BattleScreen(props: Props) {
           </svg>
         </button>
       </div>
-      <svg viewBox={`0 0 ${GRID * S} ${GRID * S}`} className="vl-field" role="group" aria-label={`${playerLabels[owner]}の村`} onPointerDown={drop}>
-        <rect width={GRID * S} height={GRID * S} rx="3" fill="#8fc56f" />
+      <svg viewBox={BOARD} className="vl-field" role="group" aria-label={`${playerLabels[owner]}の村`} onPointerDown={drop}>
+        <Outside />
         <Land village={state.villages[owner]} seat={owner} side={home ? theirs : mine} />
         <SideView side={home ? theirs : mine} prev={prev.sides[by] ?? null} by={by} tick={state.tick} part={part} />
         {!home && playing && kind >= 0 && <DropFrame inside={isSpell(kind)} />}
@@ -415,18 +419,24 @@ function DropFrame({ inside }: { inside: boolean }) {
 }
 
 /** 押したマス（size×size の盤のうち。外なら null） */
-function cellOf(e: PointerEvent<SVGSVGElement>, size: number): number | null {
+function cellOf(e: PointerEvent<SVGSVGElement>): number | null {
   const r = e.currentTarget.getBoundingClientRect();
-  const x = Math.floor(((e.clientX - r.left) / r.width) * size);
-  const y = Math.floor(((e.clientY - r.top) / r.height) * size);
-  return x < 0 || y < 0 || x >= size || y >= size ? null : y * size + x;
+  const x = Math.floor(((e.clientX - r.left) / r.width) * GRID);
+  const y = Math.floor(((e.clientY - r.top) / r.height) * GRID);
+  return x < 0 || y < 0 || x >= GRID || y >= GRID ? null : y * GRID + x;
 }
+
+/** 村と、そのまわりの1マス（部隊が出てくるところ。何も置けない） */
+const BOARD = `0 0 ${GRID * S} ${GRID * S}`;
+const Outside = () => <rect width={GRID * S} height={GRID * S} rx="3" fill="#8fc56f" />;
 
 /** 地面と、置いてあるもの。side があれば、こわれたものはがれきにする */
 function Land({ village, seat, side }: { village: Village; seat: number; side?: Side }) {
-  return <LandView village={village} seat={seat} gone={side ? village.map((x, c) => (x !== EMPTY && side.land[toGrid(c)] === 0 ? "1" : "0")).join("") : ""} />;
+  const hidden = side ? toCells(side.hidden) : [];
+  const mark = (x: number, c: number) => (hidden.includes(c) ? "2" : x !== EMPTY && side && side.land[toGrid(c)] === 0 ? "1" : "0");
+  return <LandView village={village} seat={seat} gone={village.map(mark).join("")} />;
 }
-/** gone は、こわれたマスの印（同じなら描き直さない） */
+/** gone は、こわれたマス（1）と、まだはたらいていない罠（2）の印（同じなら描き直さない） */
 const LandView = memo(function LandView({ village, seat, gone }: { village: Village; seat: number; gone: string }) {
   return (
     <g pointerEvents="none">
@@ -435,7 +445,7 @@ const LandView = memo(function LandView({ village, seat, gone }: { village: Vill
       {village.map((item, c) =>
         item === EMPTY ? null : (
           <g key={c} transform={`translate(${gx(toGrid(c))} ${gy(toGrid(c))})`}>
-            {gone[c] === "1" ? isBuilding(item) && <RubbleArt /> : <ItemArt kind={item} color={`var(--seat${seat})`} />}
+            {gone[c] === "1" ? isBuilding(item) && <RubbleArt /> : <g opacity={gone[c] === "2" ? 0.55 : 1}><ItemArt kind={item} color={`var(--seat${seat})`} /></g>}
           </g>
         ),
       )}
@@ -453,10 +463,10 @@ function SideView({ side, prev, by, tick, part }: { side: Side; prev: Side | nul
   };
   return (
     <g pointerEvents="none">
-      {side.spells.map((b) => (time < b.at || b.kind === BOMB ? null : <SpellArea key={`${b.cell} ${b.at} ${b.kind}`} heal={b.kind === HEAL} x={gx(b.cell)} y={gy(b.cell)} />))}
+      {side.spells.map((b) => (time < b.at || b.kind === LIGHTNING ? null : <SpellArea key={`${b.cell} ${b.at} ${b.kind}`} heal={b.kind === HEAL} x={gx(b.cell)} y={gy(b.cell)} />))}
       {side.units.map((u) => {
         const { x, y } = where(u);
-        const flying = u.kind === BAT;
+        const flying = isFlying(u.kind);
         const hit = Math.max(0, 1 - Math.abs(time - u.hit - 1) / 1.5);
         return (
           <g key={u.id} transform={`translate(${x.toFixed(2)} ${y.toFixed(2)})`}>
@@ -478,7 +488,18 @@ function SideView({ side, prev, by, tick, part }: { side: Side; prev: Side | nul
       {side.guns.map((g) => {
         if (isFrozen(side, g.cell, tick)) return <path key={g.cell} transform={`translate(${gx(g.cell)} ${gy(g.cell)})`} d="M-4.4 4 V-2 L-2 -4.4 H2 L4.4 -2 V4Z" fill="#c9ecff" stroke="#fff" strokeWidth="0.7" opacity="0.75" />;
         const age = time - g.shot;
+        const land = side.land[g.cell];
+        if (isSweeper(land)) return age >= 0 && age < 9 ? <Wind key={g.cell} x={gx(g.cell)} y={gy(g.cell)} dir={dirOf(land)} f={age / 9} /> : null;
         return age >= 0 && age < 3 ? <Shot key={g.cell} kind={side.land[g.cell]} x1={gx(g.cell)} y1={gy(g.cell) - 2} x2={at(g.x)} y2={at(g.y)} f={age / 3} /> : null;
+      })}
+      {side.sprung.map((t) => {
+        const f = (time - t.at) / 6;
+        return f >= 0 && f < 1 ? (
+          <g key={`${t.cell}`} transform={`translate(${gx(t.cell)} ${gy(t.cell)})`}>
+            <circle r={(ITEMS[t.item].splash / CELL) * S * (0.4 + 0.6 * f)} fill={t.item === AIR_BOMB ? "#f5a3c0" : "#ff9d3c"} stroke="#fff" strokeWidth="1" opacity={(1 - f) * 0.8} />
+            <g opacity={1 - f}><ItemArt kind={t.item} /></g>
+          </g>
+        ) : null;
       })}
       {side.spells.map((b) => {
         const key = `${b.cell} ${b.at} ${b.kind}`;
@@ -490,7 +511,12 @@ function SideView({ side, prev, by, tick, part }: { side: Side; prev: Side | nul
             </g>
           );
         const f = (time - b.at) / 6;
-        return b.kind === BOMB && f < 1 ? <circle key={key} cx={x} cy={y} r={5 + f * 11} fill="#ff9d3c" stroke="#fff" strokeWidth="1.2" opacity={(1 - f) * 0.85} /> : null;
+        return b.kind === LIGHTNING && f < 1 ? (
+          <g key={key} transform={`translate(${x} ${y})`} opacity={1 - f}>
+            <circle r={5 + f * 11} fill="#fff3b0" stroke="#ffc21a" strokeWidth="1" opacity="0.8" />
+            <path d="M4 -30 L-3 -12 H2 L-2 2 L6 -15 H1 L8 -30Z" fill="#ffc21a" stroke="#26324f" strokeWidth="0.6" strokeLinejoin="round" />
+          </g>
+        ) : null;
       })}
     </g>
   );
@@ -509,26 +535,29 @@ const HpBar = ({ rate, color, y }: { rate: number; color: string; y: number }) =
 );
 
 /** 施設の攻撃の見た目。f は 0（撃った）〜1（消える） */
+/** 送風機の風が届く広さ（前の120度） */
+function WindArea({ cell, dir }: { cell: number; dir: number }) {
+  const r = (ITEMS[SWEEPER].range / CELL) * S;
+  const x = r * Math.sin(Math.PI / 3);
+  return <path d={`M0 0 L${-x} ${-r / 2} A${r} ${r} 0 0 1 ${x} ${-r / 2}Z`} transform={`translate(${gx(cell)} ${gy(cell)}) rotate(${dir * 90})`} fill="#7fd1f5" stroke="#3aa0e0" strokeWidth="0.5" opacity="0.35" pointerEvents="none" />;
+}
+/** 送風機の風（前へ広がる弧） */
+function Wind({ x, y, dir, f }: { x: number; y: number; dir: number; f: number }) {
+  const r = (ITEMS[SWEEPER].range / CELL) * S * (0.25 + 0.75 * f);
+  return (
+    <g transform={`translate(${x} ${y}) rotate(${dir * 90})`} fill="none" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" opacity={(1 - f) * 0.9}>
+      {[1, 0.8, 0.6].map((k) => <path key={k} d={`M${-r * k * 0.8} ${-r * k * 0.6} A${r * k} ${r * k} 0 0 1 ${r * k * 0.8} ${-r * k * 0.6}`} />)}
+    </g>
+  );
+}
 function Shot({ kind, x1, y1, x2, y2, f }: { kind: number; x1: number; y1: number; x2: number; y2: number; f: number }) {
   const x = x1 + (x2 - x1) * f;
   const y = y1 + (y2 - y1) * f;
-  // まとめて当たる施設は、当たる広さのまま爆発を見せる
-  const blast = ITEMS[kind].splash > 0 ? <circle cx={x2} cy={y2} r={(ITEMS[kind].splash / CELL) * S * (0.4 + 0.6 * f)} fill={kind === AIRGUN ? "#f5a3c0" : "#ff9d3c"} opacity={(1 - f) * 0.6} /> : null;
-  if (kind === MORTAR) return blast;
-  if (kind === CANNON)
-    return (
-      <>
-        {blast}
-        <circle cx={x} cy={y} r="1.3" fill="#26324f" />
-      </>
-    );
+  // 範囲攻撃は、当たる広さのまま爆発を見せる
+  if (ITEMS[kind].splash > 0) return <circle cx={x2} cy={y2} r={(ITEMS[kind].splash / CELL) * S * (0.4 + 0.6 * f)} fill={kind === MORTAR ? "#ff9d3c" : "#9b6bf0"} opacity={(1 - f) * 0.6} />;
+  if (kind === CANNON) return <circle cx={x} cy={y} r="1.3" fill="#26324f" />;
   const tail = Math.max(0, f - 0.35);
-  return (
-    <>
-      {blast}
-      <line x1={x1 + (x2 - x1) * tail} y1={y1 + (y2 - y1) * tail} x2={x} y2={y} stroke={kind === AIRGUN ? "#d6336c" : "#26324f"} strokeWidth="0.9" strokeLinecap="round" />
-    </>
-  );
+  return <line x1={x1 + (x2 - x1) * tail} y1={y1 + (y2 - y1) * tail} x2={x} y2={y} stroke={kind === AIRGUN ? "#d6336c" : "#26324f"} strokeWidth={kind === AIRGUN ? 1.4 : 0.9} strokeLinecap="round" />;
 }
 
 /** 小さい村（もう1つの戦い） */

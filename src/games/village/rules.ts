@@ -8,7 +8,7 @@ import {
   type Army, type Side,
 } from "./battle";
 import { cpuArmy, cpuVillage, nextDrop } from "./cpu";
-import { autoVillage, GRID, isReady, villageError, type Village } from "./village";
+import { autoVillage, EMPTY, GRID, isReady, ITEMS, seenVillage, toCells, villageError, type Village } from "./village";
 
 /**
  * 村攻めバトル：2人が自分の村（地形・壁・施設）を作り、相手の村を見て部隊を選び、同時に攻め合う。多くこわした人の勝ち。
@@ -75,38 +75,18 @@ export const rules = defineRules<VillageState, VillageAction, Record<string, nev
   ...duoRules(),
   realtime: true,
   howToPlay: [
-    "① 村作り：施設と壁を好きな場所に置きます。数はみんな同じで、置き方が勝負です。相手には見えません。「おまかせ」で自動でも作れ、置いた施設はあとから指で引っぱって動かせます。",
-    `② 攻め手選び：相手の村を見て、何で攻めるか決めます。部隊はコスト${UNIT_ROOM}まで、魔法は別にコスト${SPELL_ROOM}まで自由に選べます。その村が得意なものは、名前が赤くなります。`,
-    `③ 戦い：2人同時に、相手の村を攻めます（${BATTLE_TICKS / TICKS_PER_SEC}秒）。部隊を選んで村のまわりを押すと、そこから出て、あとは自動で戦います。運はなく、同じ村に同じ攻め方をすれば結果も同じです。`,
-    `多くこわした人の勝ち。城が${CASTLE_SHARE}%、残りはほかの施設の分です。2人とも全部こわしたら、早かった人の勝ち。`,
-    "部隊は、壁をこわすより空いている道を通ろうとします。わざとすき間を空けて、施設の前へ誘導できます。",
-    "魔法は、村の中の好きな場所に落とします。爆弾は固まった施設をまとめて攻撃、回復は味方を治し、氷は施設を止めます。",
+    "① 村作り：施設・壁・罠を好きな場所に置きます。一番外側の1マスは部隊が出てくるところなので、何も置けません。数はみんな同じで、置き方が勝負です。相手には見えません。「おまかせ」で自動でも作れ、置いた施設はあとから指で引っぱって動かせます。",
+    `② 攻め手選び：相手の村を見て、何で攻めるか決めます。部隊はコスト${UNIT_ROOM}まで、魔法は別にコスト${SPELL_ROOM}まで自由に選べます。`,
+    `③ 戦い：2人同時に、相手の村を攻めます（${BATTLE_TICKS / TICKS_PER_SEC}秒）。部隊を選んで一番外側のマス（どこでも）を押すと、そこから出て、あとは自動で戦います。魔法は、村の中の好きな場所に落とします。運はなく、同じ村に同じ攻め方をすれば結果も同じです。`,
+    `多くこわした人の勝ち。城が${CASTLE_SHARE}%、残りはほかの施設の分です。同じ割合なら、施設を多く傷つけた人の勝ち。2人とも全部こわしたら、早かった人の勝ち。`,
+    "地上の部隊は、近くに空いている道があればそこを通り、なければ壁をこわします。わざとすき間を空けて、施設の前へ誘導できます。",
+    "罠（爆弾・対空爆弾）は、相手には見えません。敵が近づくと1回だけ爆発します。",
     DUO_HOWTO,
   ],
-  // 置き方ごとに、いろいろな攻め方の自動対戦で確かめたことだけを書く（docs/games/duo.md の Tips。数字を変えたら測り直す）
-  tips: [
-    {
-      title: "守りのコツ",
-      lines: [
-        "施設は、城のまわり（村の真ん中）に集めるのが基本です。どの部隊にも強くなります。外側に置くほど弱くなります。",
-        "ただし、集めすぎると爆弾に弱くなります。爆弾は3×3マスにまとめて当たり、2つで施設をこわします。同じ3×3マスに入れる施設を減らすと、被害が小さくなります。",
-        "真ん中に一番置きたいのは迫撃砲です。外側に出すと、守りが一番弱くなります。すぐ近くの敵は撃てないので、ほかの施設を近くに置きます。",
-        "外側に出すなら、一番影響が小さい大砲から。対空砲を外側に出すと、遠い側からコウモリに攻めこまれます。",
-        "壁は、村の外側に並べるより、城のまわりに置く方が役に立ちます。特に弓使いに強くなります。コウモリは壁では止められません。",
-        "大砲はゴーレムに、迫撃砲は集まった剣士や弓使いに強い施設です。弓やぐらは空にも撃てますが、固いゴーレムは苦手です。",
-      ],
-    },
-    {
-      title: "攻めのコツ",
-      lines: [
-        "施設が固まっている村には、爆弾2つ。",
-        "迫撃砲が外側にある村には、剣士をたくさん。",
-        "コウモリは、対空砲から遠い側から出します。",
-        "壁が少ない村や、外側にしかない村には、剣士やゴーレム。",
-        "剣士とゴーレムは、何か所かに分けて出す方が強くなります。弓使い・モグラ・コウモリは、1か所に集める方が強くなります。",
-        "1か所に集めると、回復がまとめて効きます。でも迫撃砲と対空砲は、一緒に当たった人数が多いほど1発が強くなります。",
-      ],
-    },
+  // 説明は ITEMS と UNITS の note から作る（性能を変えても、ここは直さなくてよい）
+  parts: [
+    { title: "施設と罠", lines: [...new Set(ITEMS)].filter((x) => x.note).map((x) => `${x.name}（${x.count}つ）：${x.note}`) },
+    { title: "部隊と魔法", lines: UNITS.map((x) => `${x.name}（コスト${x.cost}）：${x.note}`) },
   ],
   defaultOptions: {},
   createInitialState: (_o, seed, _players, names) => ({
@@ -155,8 +135,17 @@ export const rules = defineRules<VillageState, VillageAction, Record<string, nev
   view: (s, seat) => {
     const hide = <T>(list: T[], blank: T) => list.map((x, p) => (p === seat ? x : blank));
     if (s.phase === "build") return { ...s, villages: hide(s.villages, s.villages[0].map(() => 0)) };
-    if (s.phase === "army") return { ...s, armies: hide(s.armies, noArmy()) };
-    return s;
+    // 相手の村の罠は、はたらくまで見えない（終わったら見せる）
+    if (s.phase === "army") return { ...s, villages: s.villages.map((v, p) => (p === seat ? v : seenVillage(v))), armies: hide(s.armies, noArmy()) };
+    if (isOver(s)) return s;
+    return {
+      ...s,
+      villages: s.villages.map((v, p) => {
+        const secret = toCells(s.sides[other(p)].hidden);
+        return p === seat ? v : v.map((x, c) => (secret.includes(c) ? EMPTY : x));
+      }),
+      sides: s.sides.map((x, p) => (other(p) === seat ? x : { ...x, hidden: [] })),
+    };
   },
   getTurn: () => -1,
   getActors: (s) => (isOver(s) ? [] : [0, 1].filter((p) => s.phase === "battle" || !s.done[p])),
@@ -166,7 +155,7 @@ export const rules = defineRules<VillageState, VillageAction, Record<string, nev
     isOver(s) ? rankResult(s.sides.map(scoreOf), (i) => labelOf(s.names, i), "", "相手の村をこわした割合", false, scoreText) : null,
   cpuAction: (s, p, seed, level) => {
     if (s.phase === "build") return { type: "village", village: cpuVillage(seed, level), done: true };
-    if (s.phase === "army") return { type: "army", army: cpuArmy(s.villages[other(p)], seed, level), done: true };
+    if (s.phase === "army") return { type: "army", army: cpuArmy(seenVillage(s.villages[other(p)]), seed, level), done: true };
     const side = s.sides[p];
     // 一度に全部は出さず、少しずつ出す
     const next = side.doneAt < 0 && side.nextId * 6 <= s.tick ? nextDrop(side, s.armies[p]) : null;

@@ -1,14 +1,14 @@
 import { describe, expect, test, vi } from "vitest";
-import { ARCHER, armyError, BAT, BATTLE_TICKS, BOMB, brokenPercent, CELL, GOLEM, HEAL, ICE, isEdge, isSpell, isUnder, MOLE, nearestEdge, startSide, SWORD, spellCost, SPELL_ROOM, toGrid, UNIT_ROOM, unitCost, UNITS, type Army } from "../src/games/village/battle";
+import { ARCHER, armyError, BALLOON, BAT, BATTLE_TICKS, DRAGON, LIGHTNING, brokenPercent, canAdd, CELL, GIANT, HEAL, FREEZE, isEdge, isSpell, isUnder, MINER, nearestEdge, startSide, BARBARIAN, spellCost, SPELL_ROOM, toGrid, UNIT_ROOM, unitCost, UNITS, type Army } from "../src/games/village/battle";
 import { autoArmy, cpuArmy, cpuVillage, goodUnits, trialArmy, trialScore, tryAttack } from "../src/games/village/cpu";
 import { advance, isOver, LEAD_MAX, rules, type VillageAction, type VillageState } from "../src/games/village/rules";
 import { loadVillages } from "../src/games/village/saved";
-import { autoVillage, CASTLE, EMPTY, fillVillage, GRID, isReady, ITEMS, put, restOf, SIZE, villageError, WALL, type Village } from "../src/games/village/village";
+import { autoVillage, CASTLE, dirOf, EMPTY, fillVillage, GRID, isTrap, isReady, ITEMS, put, restOf, seenVillage, SIZE, SWEEPER, sweeperOf, villageError, WALL, type Village } from "../src/games/village/village";
 import { seededRandom } from "../src/platform/random";
 import { GameHub, type HubState } from "../src/worker/hub";
 
-/** 文字で村を作る：C 城 c 大砲 b 弓やぐら m 迫撃砲 a 対空砲 W 壁 */
-const map = (rows: string[]): Village => [...rows.join("")].map((ch) => ".CcbmaW".indexOf(ch));
+/** 文字で村を作る：C 城 c 大砲 b 弓やぐら m 迫撃砲 a 対空砲 W 壁 t 魔法の塔 w 送風機（上向き） x 爆弾 y 対空爆弾 */
+const map = (rows: string[]): Village => [...rows.join("")].map((ch) => ".CcbmaWtwxy".indexOf(ch));
 /** まわりを t で囲んだ、施設3つの村 */
 const ringed = (t: string) =>
   map([t.repeat(8), ...["......", ".c..b.", "......", "..C...", "......", ".m...."].map((r) => t + r + t), t.repeat(8)]);
@@ -67,94 +67,87 @@ describe("保存した村", () => {
 });
 
 describe("相性", () => {
-  test("壁は剣士が、ほかの歩く部隊より早くこわす。すき間があれば、壁をこわさずに回り道をする", () => {
+  test("歩く部隊は、ふさがっていれば壁をこわす。すき間があれば、壁をこわさずに回り道をする", () => {
     const at = (rows: string[], kind: number, ticks: number) => advance(act(toBattle(map(rows), only(kind)), 0, { type: "drop", at: 0, kind, cell: 4 }), ticks).sides[0];
-    const rest = ["........", "...C....", ...Array(5).fill("........")];
-    const walls = (kind: number, ticks: number) => at(["WWWWWWWW", ...rest], kind, ticks).land.filter((x) => x === WALL).length;
-    expect(walls(SWORD, 50)).toBe(7);
-    for (const k of [ARCHER, GOLEM]) expect(walls(k, 50)).toBe(8);
-    const boxed = ["WWWWWWW.", ".......W", "...C....", ...Array(5).fill("........")];
-    const detour = at([boxed[0].replace(/.$/, "."), "........", ...boxed.slice(2)], GOLEM, 300);
+    for (const k of [BARBARIAN, GIANT]) expect(tryAttack(ringed("W"), only(k)).side.land.filter((x) => x === WALL).length).toBeLessThan(28);
+    const detour = at(["WWWW.WWW", "........", "...C....", ...Array(5).fill("........")], GIANT, 300);
     expect(detour.land.filter((x) => x === WALL)).toHaveLength(7);
     expect(detour.hp[toGrid(19)]).toBeLessThan(ITEMS[CASTLE].hp);
   });
-  test("モグラとコウモリは、壁をこわさずに通る", () => {
-    for (const k of [MOLE, BAT]) {
+  test("モグラと空の部隊は、壁をこわさずに通る", () => {
+    for (const k of [MINER, BAT, BALLOON, DRAGON]) {
       const r = tryAttack(ringed("W"), only(k)).side;
       expect(r.land.filter((x) => x === WALL)).toHaveLength(28);
       expect(brokenPercent(r)).toBeGreaterThanOrEqual(40);
     }
   });
-  test("爆弾は、3×3マスの施設と壁にまとめて当たり、城には効かない", () => {
+  test("雷は、3×3マスの施設にまとめて当たり、城と壁には効かない", () => {
     const v = map(["........", ".bcm....", ".aCW....", "........", ".....b..", "........", "........", "........"]);
-    let s = toBattle(v, [1, 0, 0, 0, 0, 2, 0, 0]);
-    expect(rules.applyAction(s, { type: "drop", at: 0, kind: BOMB, cell: 0 }, 0).ok).toBe(false);
-    for (let i = 0; i < 2; i++) s = act(s, 0, { type: "drop", at: 0, kind: BOMB, cell: toGrid(18) });
+    let s = toBattle(v, [1, 0, 0, 0, 0, 0, 0, 6, 0, 0]);
+    expect(rules.applyAction(s, { type: "drop", at: 0, kind: LIGHTNING, cell: 0 }, 0).ok).toBe(false);
+    for (let i = 0; i < 6; i++) s = act(s, 0, { type: "drop", at: 0, kind: LIGHTNING, cell: toGrid(18) });
     const side = advance(s, 20).sides[0];
     expect(side.guns.map((g) => g.cell)).toEqual([toGrid(37)]);
-    expect(side.land[toGrid(19)]).toBe(EMPTY);
+    expect(side.hp[toGrid(19)]).toBe(ITEMS[WALL].hp);
     expect(side.hp[toGrid(18)]).toBe(ITEMS[CASTLE].hp);
   });
   test("回復は範囲の中の部隊を治し、氷は範囲の中の施設を止める", () => {
     const v = map(["........", "...b....", ...Array(5).fill("........"), "C......."]);
     const play = (kind: number | null) => {
-      let s = toBattle(v, [0, 0, 1, 0, 0, 0, 1, 1]);
-      s = act(s, 0, { type: "drop", at: 0, kind: GOLEM, cell: 4 });
+      let s = toBattle(v, [0, 0, 1, 0, 0, 0, 0, 0, 1, 1]);
+      s = act(s, 0, { type: "drop", at: 0, kind: GIANT, cell: 4 });
       if (kind !== null) s = act(s, 0, { type: "drop", at: 5, kind, cell: toGrid(11) });
       return advance(s, 45).sides[0].units[0].hp;
     };
     expect(play(HEAL)).toBeGreaterThan(play(null));
-    expect(play(ICE)).toBeGreaterThan(play(null));
+    expect(play(FREEZE)).toBeGreaterThan(play(null));
   });
-  test("対空砲はコウモリに、大砲はゴーレムに、迫撃砲は弓使いに強い", () => {
+  test("対空砲は空の部隊に、迫撃砲は弓使いに強い。大砲は空に撃てない", () => {
     const six = (g: string) => map(["........", "........", `..${g}..${g}..`, "........", `..${g}C.${g}..`, "........", `..${g}..${g}..`, "........"]);
-    expect(attack(six("a"), SWORD)).toBe(100);
-    expect(attack(six("a"), BAT)).toBeLessThan(40);
-    expect(attack(six("c"), BAT)).toBe(100);
-    expect(attack(six("b"), GOLEM)).toBeGreaterThan(attack(six("c"), GOLEM));
+    expect(attack(six("a"), BARBARIAN)).toBe(100);
+    expect(attack(six("a"), BALLOON)).toBeLessThan(40);
+    expect(attack(six("c"), BALLOON)).toBe(100);
     expect(attack(six("b"), ARCHER)).toBeGreaterThan(attack(six("m"), ARCHER));
   });
-  test("固まった部隊には、大砲・迫撃砲・対空砲がまとめて当たる。弓やぐらは1人だけ", () => {
+  test("範囲攻撃は、迫撃砲・魔法の塔・罠だけ。ほかの施設は1人だけに当たる", () => {
+    /** 3人を同じところに出したとき、最初の攻撃を受けた人数 */
     const hurt = (gun: string, kind: number) => {
-      const v = map(["........", `...${gun}....`, ...Array(5).fill("........"), "C......."]);
-      let s = toBattle(v, only(kind).map((n, k) => (k === kind ? 3 : n)));
+      const v = map(["........", gun === "m" ? "........" : `...${gun}....`, "........", "........", gun === "m" ? "...m...." : "........", "........", "........", "...C...."]);
+      let s = toBattle(v, UNITS.map((_, k) => (k === kind ? 3 : 0)));
       for (let i = 0; i < 3; i++) s = act(s, 0, { type: "drop", at: 0, kind, cell: 4 });
-      for (let t = 1; t < 60; t++) {
+      for (let t = 1; t < 90; t++) {
         s = advance(s, t);
         const n = s.sides[0].units.filter((u) => u.hp < UNITS[kind].hp).length + 3 - s.sides[0].units.length;
         if (n) return n;
       }
       return 0;
     };
-    expect(hurt("c", SWORD)).toBe(3);
-    expect(hurt("m", SWORD)).toBe(3);
-    expect(hurt("a", BAT)).toBe(3);
-    expect(hurt("b", SWORD)).toBe(1);
+    for (const [gun, kind] of [["c", BARBARIAN], ["b", BARBARIAN], ["b", BAT], ["a", BALLOON]] as const) expect(hurt(gun, kind)).toBe(1);
+    for (const [gun, kind] of [["m", BARBARIAN], ["t", BARBARIAN], ["t", BAT], ["x", BARBARIAN], ["y", BAT]] as const) expect(hurt(gun, kind)).toBe(3);
+    // 地上用と空用は、相手が違えばはたらかない
+    for (const [gun, kind] of [["c", BAT], ["m", BAT], ["x", BAT], ["a", BARBARIAN], ["y", BARBARIAN]] as const) expect(hurt(gun, kind)).toBe(0);
   });
-  test("迫撃砲と対空砲は、一緒に当たった人数が多いほど1発が強い。大砲は変わらない", () => {
-    /** n 人を同じところに出したときの、最初の1発で1人が受けた攻撃 */
-    const first = (gun: string, kind: number, n: number) => {
-      const v = map(["........", `...${gun}....`, ...Array(5).fill("........"), "C......."]);
-      let s = toBattle(v, only(kind));
-      for (let i = 0; i < n; i++) s = act(s, 0, { type: "drop", at: 0, kind, cell: 4 });
-      for (let t = 1; t < 60; t++) {
-        s = advance(s, t);
-        const lost = UNITS[kind].hp - s.sides[0].units[0].hp;
-        if (lost) return lost;
-      }
-      return 0;
+  test("送風機は、向いている側の空の部隊だけを押し戻す。攻撃はしない", () => {
+    const far = (dir: number, kind: number) => {
+      const v = map(["........", "........", "........", "...w....", ...Array(3).fill("........"), "...C...."]).map((x) => (x === SWEEPER ? sweeperOf(dir) : x));
+      let s = act(toBattle(v, only(kind)), 0, { type: "drop", at: 0, kind, cell: 4 });
+      s = advance(s, 12);
+      const u = s.sides[0].units[0];
+      expect(u.hp).toBe(UNITS[kind].hp);
+      return u.y;
     };
-    for (const [gun, item, kind] of [["m", 4, SWORD], ["a", 5, BAT], ["c", 2, SWORD]] as const) {
-      expect(first(gun, kind, 1)).toBe(ITEMS[item].damage);
-      expect(first(gun, kind, 4)).toBe(ITEMS[item].damage + ITEMS[item].crowd * 3);
-    }
-    expect(ITEMS[4].crowd).toBeGreaterThan(0);
-    expect(ITEMS[5].crowd).toBeGreaterThan(0);
-    expect(ITEMS[2].crowd).toBe(0);
+    expect(far(0, DRAGON)).toBeLessThan(far(2, DRAGON));
+    expect(far(1, DRAGON)).toBe(far(2, DRAGON));
+    expect(far(0, BARBARIAN)).toBe(far(2, BARBARIAN));
+    // 向きが違っても、合わせて2つまで。4回まわすと元の向き
+    expect([0, 1, 2, 3].map((d) => dirOf(sweeperOf(d)))).toEqual([0, 1, 2, 3]);
+    expect(sweeperOf(4)).toBe(SWEEPER);
+    expect(villageError(map(["Cww.....", ...Array(7).fill("........")]).map((x, c) => (c === 2 ? sweeperOf(1) : x)))).toBeNull();
+    expect(villageError(map(["Cwww....", ...Array(7).fill("........")]).map((x, c) => (c === 2 ? sweeperOf(1) : x)))).not.toBeNull();
   });
-  test("おすすめの部隊は、村に合ったもの", () => {
-    // 施設を固めた村では、爆弾も得意
-    expect(goodUnits(map(["........", "..bcm...", "..aC....", ...Array(5).fill("........")]))).toContain(BOMB);
+  test("「おまかせ」の部隊は、村に合ったもの", () => {
+    // 施設を固めた村では、雷も得意
+    expect(goodUnits(map(["........", "..bcm...", "..aC....", ...Array(5).fill("........")]))).toContain(LIGHTNING);
     for (let i = 0; i < 20; i++) {
       const v = autoVillage(seededRandom(i + 40));
       const good = goodUnits(v);
@@ -170,20 +163,23 @@ describe("相性", () => {
       const a = autoArmy(autoVillage(seededRandom(i)), seededRandom(i + 99));
       expect(armyError(a)).toBeNull();
       expect(unitCost(a)).toBeGreaterThan(UNIT_ROOM - 2);
-      expect(spellCost(a)).toBeGreaterThan(SPELL_ROOM - 3);
+      expect(spellCost(a)).toBe(SPELL_ROOM);
     }
   });
-  test("回復は2つまで（1か所に固めて回復を重ねるのが、一番にならないように）。ゴーレムは3体まで", () => {
-    const max = (kind: number) => Math.floor((isSpell(kind) ? SPELL_ROOM : UNIT_ROOM) / UNITS[kind].cost);
-    expect(max(HEAL)).toBe(2);
-    expect(max(GOLEM)).toBe(3);
+  test("魔法は、どう組み合わせても枠をちょうど使い切れる", () => {
+    const room = (a: Army) => SPELL_ROOM - spellCost(a);
+    for (const kind of [LIGHTNING, HEAL, FREEZE])
+      for (let n = 0; n * UNITS[kind].cost <= SPELL_ROOM; n++) {
+        const a = UNITS.map((_, k) => (k === kind ? n : 0));
+        expect(room(a) === 0 || canAdd(a, LIGHTNING)).toBe(true);
+      }
   });
   test("モグラは進む間は攻撃されない", () => {
-    const s = toBattle(ringed("W"), only(MOLE));
-    const after = advance(act(s, 0, { type: "drop", at: 0, kind: MOLE, cell: 4 }), 10);
+    const s = toBattle(ringed("W"), only(MINER));
+    const after = advance(act(s, 0, { type: "drop", at: 0, kind: MINER, cell: 4 }), 10);
     const u = after.sides[0].units[0];
     expect(isUnder(u)).toBe(true);
-    expect(u.hp).toBe(UNITS[MOLE].hp);
+    expect(u.hp).toBe(UNITS[MINER].hp);
   });
 });
 
@@ -199,30 +195,38 @@ describe("ゲームの流れ", () => {
     expect(rules.applyAction(s, { type: "village", village: v, done: true }, 0).ok).toBe(false);
     s = act(s, 1, { type: "village", village: v, done: true });
     expect(s.phase).toBe("army");
-    expect(rules.view!(s, 1).villages[0]).toEqual(v);
+    // 相手の罠は見えない。自分の分は見える
+    expect(rules.view!(s, 1).villages[0]).toEqual(seenVillage(v));
+    expect(v.filter(isTrap)).toHaveLength(6);
+    expect(rules.view!(s, 1).villages[0].some(isTrap)).toBe(false);
+    expect(rules.view!(s, 0).villages[0]).toEqual(v);
     expect(rules.applyAction(s, { type: "army", army: UNITS.map(() => 0), done: true }, 0).ok).toBe(false);
     expect(rules.applyAction(s, { type: "army", army: UNITS.map(() => 9), done: true }, 0).ok).toBe(false);
-    s = act(s, 0, { type: "army", army: only(SWORD), done: true });
+    s = act(s, 0, { type: "army", army: only(BARBARIAN), done: true });
     expect(rules.view!(s, 1).armies[0].every((n) => n === 0)).toBe(true);
-    s = act(s, 1, { type: "army", army: only(BAT), done: true });
+    s = act(s, 1, { type: "army", army: only(BALLOON), done: true });
     expect(s.phase).toBe("battle");
-    expect(s.sides[0].stock).toEqual(only(SWORD));
+    expect(s.sides[0].stock).toEqual(only(BARBARIAN));
+    // 戦いの間も、見つかるまで見えない（席1の村を攻めるのは席0）
+    const seen = rules.view!(s, 0);
+    expect([seen.sides[0].hidden, seen.villages[1].some(isTrap)]).toEqual([[], false]);
+    expect([seen.sides[1].hidden.length, seen.villages[0]]).toEqual([6, v]);
   });
 
   test("部隊は村のまわりからだけ出せて、持っている数まで", () => {
-    let s = toBattle(ringed("W"), [1, 0, 0, 0, 0, 0, 0, 0]);
-    expect(rules.applyAction(s, { type: "drop", at: 0, kind: SWORD, cell: toGrid(0) }, 0).ok).toBe(false);
-    expect(rules.applyAction(s, { type: "drop", at: 0, kind: BAT, cell: 0 }, 0).ok).toBe(false);
-    s = act(s, 0, { type: "drop", at: 0, kind: SWORD, cell: 0 });
+    let s = toBattle(ringed("W"), [1, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+    expect(rules.applyAction(s, { type: "drop", at: 0, kind: BARBARIAN, cell: toGrid(0) }, 0).ok).toBe(false);
+    expect(rules.applyAction(s, { type: "drop", at: 0, kind: BALLOON, cell: 0 }, 0).ok).toBe(false);
+    s = act(s, 0, { type: "drop", at: 0, kind: BARBARIAN, cell: 0 });
     expect(s.sides[0].units).toHaveLength(1);
     expect(s.sides[1].units).toHaveLength(0);
-    expect(rules.applyAction(s, { type: "drop", at: 1, kind: SWORD, cell: 0 }, 0).ok).toBe(false);
+    expect(rules.applyAction(s, { type: "drop", at: 1, kind: BARBARIAN, cell: 0 }, 0).ok).toBe(false);
     for (let c = 0; c < GRID * GRID; c++) expect(isEdge(nearestEdge(c))).toBe(true);
   });
 
   test("何回に分けて進めても同じ状態になり、一度に進むのは LEAD_MAX まで", () => {
-    let s = toBattle(ringed("W"), [1, 1, 1, 1, 1, 0, 1, 1]);
-    for (const k of [0, 1, 2, 3, 4, 6, 7]) s = act(s, 0, { type: "drop", at: 0, kind: k, cell: isSpell(k) ? toGrid(k) : k });
+    let s = toBattle(ringed("W"), [1, 1, 1, 1, 1, 1, 0, 0, 1, 1]);
+    for (const k of [0, 1, 2, 3, 4, 5, 8, 9]) s = act(s, 0, { type: "drop", at: 0, kind: k, cell: isSpell(k) ? toGrid(k) : k });
     let steps = s;
     for (let t = 1; t <= 300; t += 3) steps = advance(steps, t);
     expect(advance(steps, 300)).toEqual(advance(s, 300));
@@ -233,7 +237,7 @@ describe("ゲームの流れ", () => {
   });
 
   test("運はない：同じ村に、同じ部隊を同じ場所・同じ時刻に出せば、席や種やほかの人の操作が違っても結果は同じ", () => {
-    const army = [1, 1, 1, 1, 1, 0, 1, 1];
+    const army = [1, 1, 1, 0, 1, 1, 0, 0, 1, 1];
     for (let n = 0; n < 5; n++) {
       const v = autoVillage(seededRandom(n + 7));
       const play = (seed: number, seat: number, noise: boolean) => {
@@ -256,8 +260,8 @@ describe("ゲームの流れ", () => {
   });
 
   test("多くこわした人の勝ち。時間がきたら終わる。部隊がいなくなった人は、相手を待つ", () => {
-    let s = toBattle(ringed("W"), only(SWORD));
-    for (let i = 0; s.sides[0].stock[SWORD] > 0; i++) s = act(s, 0, { type: "drop", at: i * 5, kind: SWORD, cell: i % GRID });
+    let s = toBattle(ringed("W"), only(BARBARIAN));
+    for (let i = 0; s.sides[0].stock[BARBARIAN] > 0; i++) s = act(s, 0, { type: "drop", at: i * 5, kind: BARBARIAN, cell: i % GRID });
     s = advance(s, BATTLE_TICKS + 50);
     expect(s.sides[0].doneAt).toBeGreaterThan(0);
     expect(s.tick).toBe(BATTLE_TICKS);
@@ -266,7 +270,7 @@ describe("ゲームの流れ", () => {
   });
 
   test("城だけの村は、城をこわすと100%", () => {
-    const side = startSide(map(["C.......", ...Array(SIZE - 1).fill("........")]), only(SWORD));
+    const side = startSide(map(["C.......", ...Array(SIZE - 1).fill("........")]), only(BARBARIAN));
     expect(brokenPercent(side)).toBe(0);
     side.land[toGrid(0)] = 0;
     expect(brokenPercent(side)).toBe(100);
@@ -300,7 +304,7 @@ describe("CPU", () => {
     const send = (action: VillageAction) => hub.message(0, { t: "act", id, step: log().length, action });
     expect(log()).toHaveLength(1);
     await send({ type: "village", village: autoVillage(seededRandom(1)), done: true });
-    await send({ type: "army", army: only(SWORD), done: true });
+    await send({ type: "army", army: only(BARBARIAN), done: true });
     for (let t = 10; t <= 200; t += 10) await send({ type: "tick", at: t });
     const ats = log().flatMap((a) => (a?.type === "tick" ? [a.at] : []));
     expect(ats).toEqual(Array.from({ length: 20 }, (_, i) => (i + 1) * 10));

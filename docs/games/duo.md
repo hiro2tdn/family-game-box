@@ -132,52 +132,57 @@ Spec for 2-player games. Each game's category in game select is in [README.md](R
 ## Village Raid (`village`, 村攻めバトル)
 
 - Each player builds a village, then both attack each other's at the same time. Whoever breaks more wins. One round, about 4–5 minutes. Replaced the 2–4 player tower defense game Tower Battle (`tower`) in 2026-12 at the user's request
-- **1. Build** (150 s, `phase: "build"`): an 8 × 8 cell village. Everyone gets the same pieces (`count` in `ITEMS`) and only decides where they go; there is no cost. The opponent can't see it (`view`). It starts filled in at random, so just pressing "完成" (Done) is fine; "おまかせ" (auto) makes another random one each time, and everything can be changed afterwards. Drag a placed defense or the castle to move it (it swaps with whatever is there); a tap without moving replaces a defense with the chosen piece. Starting anywhere else, drag a finger to place the chosen piece in a row. "完成" needs all defenses placed (walls may be left over)
+- **1. Build** (150 s, `phase: "build"`): an 8 × 8 cell village, with a ring of 1 cell around it where nothing can be placed: units come out anywhere on that ring. All three screens show the ring. Everyone gets the same pieces (`count` in `ITEMS`) and only decides where they go; there is no cost. The opponent can't see it (`view`). It starts filled in at random, so just pressing "完成" (Done) is fine; "おまかせ" (auto) makes another random one each time, and everything can be changed afterwards. Drag a placed defense or the castle to move it (it swaps with whatever is there); a tap without moving replaces a defense with the chosen piece. Starting anywhere else, drag a finger to place the chosen piece in a row. "完成" needs all defenses placed (walls and traps may be left over)
 - "保存した村" (saved villages): the last finished village (kept automatically) and up to 5 favorites, chosen by picture; erasing takes two taps. Kept only on that phone (`saved.ts`, localStorage), because the village must stay hidden and the server keeps nothing per person. If the numbers of pieces grow later, a saved village opens without them and the player places the missing ones
 
 | Piece | Number | What it does |
 |---|---|---|
 | Castle 城 | 1 | 40% of the score |
-| Cannon 大砲 | 2 | Heavy shots with a small blast (0.9 cells), good against golems; ground only |
-| Bow tower 弓やぐら | 2 | Ground and air; weak against golems (armor) |
-| Mortar 迫撃砲 | 2 | Long range, hits a wide area (1.7 cells), and each shot is stronger the more units it hits (+10 for each one after the first, `crowd`): the answer to a bunch kept alive by heals; ground only, can't hit anything close to it |
-| Anti-air gun 対空砲 | 1 | Very strong, hits an area (1.3 cells), also stronger the more it hits (+5 each), air only |
-| Wall 壁 | 25 | Has to be broken to pass. Units rather walk around than break one (`WALL_COST`: how many cells of detour), so a gap left on purpose leads them where you want |
+| Cannon 大砲 | 2 | One target, ground only |
+| Bow tower 弓やぐら | 2 | One target, ground and air, longer range than the cannon, weaker shots |
+| Mortar 迫撃砲 | 2 | Hits a wide area (1.5 cells): the answer to a bunch. Slow (a shell every 5 s), longest range, ground only, can't hit anything close to it |
+| Anti-air gun 対空砲 | 1 | One target, air only, by far the strongest shots |
+| Wall 壁 | 25 | Ground units go through a gap when one is near, and break the wall when the way round is longer than `WALL_COST` cells, so a gap left on purpose leads them where you want |
+| Magic tower 魔法の塔 (Wizard Tower) | 2 | Hits an area (1.1 cells), ground and air, short range |
+| Fan 送風機 (Air Sweeper) | 2 | No damage: every 5 s it blows all flying units in front of it (120°, 4 cells) 2.4 cells away. Its direction is chosen: it starts facing away from the castle, and each tap turns it by 90° (item numbers 8 and 11–13; all count as the same piece). While it is the chosen piece, the area it covers is shown |
+| Bomb 爆弾 | 3 | Trap: explodes when a ground unit comes near, hits an area (1.6 cells) |
+| Air bomb 対空爆弾 | 3 | Trap: the same for flying units, wider (1.9 cells) |
+
+- **Based on Clash of Clans** (the user's request: people who know it should understand attack and defense at once; simpler is fine, different behavior is not). So single target or area, ground or air, who goes for defenses first, blind spots and what is hidden follow it; don't add effects of our own. Health and damage are scaled to our small village and the 90 s battle. Taken out for this: the area hits of the cannon and anti-air gun, `crowd`, the golem's armor, the swordsman's bonus against walls
+- **Hidden traps**: the traps are left out of the opponent's `view` until they go off (`seenVillage`, `Side.hidden`). "おまかせ" and the CPU also decide from the village as the opponent sees it. Traps work once, can't be attacked and score nothing; a mole under the ground doesn't set them off. You see your own ones faded until they go off. A hidden Tesla was tried and taken out at the user's request
 
   Rivers, rocks and forests were tried and taken out at the user's request (too many things to place)
-- **2. Choose the attack** (60 s, `phase: "army"`): look at the opponent's village and choose freely within two separate limits: units up to cost 22 (`UNIT_ROOM`) and spells up to cost 8 (`SPELL_ROOM`). What does best against that village has its name in red (`goodUnits`: the 2 units that do best when each kind really fights alone, with 2 heals and 1 ice, once from each of the 4 sides (`trialArmy`), and the bomb when 3 or more defenses fit in 3 × 3 cells). The opponent's choice stays hidden until the battle
+- **2. Choose the attack** (60 s, `phase: "army"`): look at the opponent's village and choose freely within two separate limits: units up to cost 24 (`UNIT_ROOM`) and spells up to cost 6 (`SPELL_ROOM`). "おまかせ" picks around what does well against that village (`goodUnits`: the 2 units that do best when each kind really fights alone, with 2 heals and 2 freezes, once from each of the 4 sides (`trialArmy`), and the lightning when 3 or more defenses fit in 3 × 3 cells). Nothing is marked as recommended (red names were taken out at the user's request). The opponent's choice stays hidden until the battle
 
 | Unit / spell | Cost | What it does |
 |---|---|---|
-| Swordsman 剣士 | 2 | Cheap, many; breaks walls 4 times as fast |
+| Swordsman 剣士 (Barbarian) | 2 | Cheap, many; nearest building first |
 | Archer 弓使い | 3 | Shoots 2.4 cells, also over walls; frail |
-| Golem ゴーレム | 7 | Very tough (every hit is 8 weaker); goes for defenses first; slow |
-| Mole モグラ | 4 | Goes under walls and can't be hit while moving |
-| Bat コウモリ | 4 | Flies over everything; goes for defenses first; only bow towers and anti-air guns can hit it |
-| Bomb 爆弾 | 4 | Spell: one big hit on every defense and wall in 3 × 3 cells (not the castle). Punishes defenses packed together |
-| Heal 回復 | 3 | Spell: heals the units inside 3 × 3 cells for 5 s. At most 2 fit: with 4 (cost 2), healing one bunch over and over was the clear best |
-| Ice 氷 | 2 | Spell: stops the defenses inside 3 × 3 cells for 8 s |
+| Giant 巨人 | 5 | Tough, goes for defenses first; slow |
+| Mole モグラ (Miner) | 4 | Goes under walls and can't be hit while moving |
+| Bat コウモリ (Minion) | 2 | Flies, shoots from a little away, nearest building first; fast and frail |
+| Balloon バルーン | 5 | Flies, goes for defenses first; slow, very heavy hits |
+| Dragon ドラゴン | 8 | Flies, tough and strong, nearest building first. Chosen by the user over a flying shield like the Lava Hound |
+| Lightning 雷 | 1 | Spell: hits every defense in 3 × 3 cells (not the castle or walls). About 5 on the same place break them |
+| Heal 回復 | 2 | Spell: heals the units inside 3 × 3 cells for 5 s |
+| Freeze 氷 | 1 | Spell: stops the defenses inside 3 × 3 cells for 6 s. Spell costs are 1 / 2 / 1, as in Clash of Clans, so that every mix fills the limit exactly (the user's request: 4 / 3 / 2 out of 8 left few mixes) |
 
 - **3. Battle** (90 s, `phase: "battle"`): choose a unit and tap around the village to send it in from the nearest edge cell; it then walks to the nearest building it can reach and fights by itself. Spells are dropped on any cell inside the village and work 0.6 s later. A dashed frame shows where the chosen one can go. The small picture at the top right is your own village being attacked (tap to watch it large)
-- Score: castle 40%, the other 60% split evenly between the defenses (castle 100% if there are none). Equal: if both broke everything, the faster one wins; otherwise more damage. Ends early when both sides are finished (everything broken, or no units and no usable bombs left)
+- Score: castle 40%, the other 60% split evenly between the defenses (castle 100% if there are none). Equal: if both broke everything, the faster one wins; otherwise more damage. Ends early when both sides are finished (everything broken, or no units and no usable lightning left)
 - When the time of 1 or 2 runs out, the phone sends what is there (nothing picked: an automatic pick). Unfinished work is sent now and then (`done: false`), so it survives a reload
 - **Time in the battle**: the game's clock is `tick` in the state (10 a second). The server has no timer: every action carries the phone's time (`at`), and the rules first move the battle on to that time (`advance`, at most 3 s per action; time never goes back; a late action happens now). When nobody does anything, the phones send `{ type: "tick", at }` about once a second (seat 0; seat 1 only steps in a little later if it doesn't arrive). `advance` depends only on the state, so each phone shows the time in between by the same calculation (`useBattleClock.ts`) and corrects itself when the server's state arrives; it never runs more than 2.8 s ahead, so the battle pauses when the connection does
 - **No luck in the battle** (the user's request): the same village attacked with the same units and spells at the same places and times always ends the same. Only the auto buttons, the first village and the CPU's choices are random
-- **Balance** (the user's requests: everything has a use, prices match the effect, and a good attack on a good village just about reaches 100% while a careless one doesn't). Measured with many thousands of automatic battles on villages improved step by step to defend well; measure again when changing numbers:
-  - Of these good villages, 95% could be fully broken by an attack improved step by step; random armies broke 41% on average and everything in about 4% of attacks
-  - What 1 more cost of each kind adds to an attack (before the later changes to heal, golem, mole and `crowd`): 1.2–1.7 points for the units, 1.5 for the bomb, 1.9 for heal and 1.1 for ice
-  - What each piece takes off an attack: 15–20 points for each defense, 13 for 10 walls
-  - Sending everyone in at one spot should not be the clear best. The same army broke 21% on average from one spot, 18% from two sides and 17% from all around (34%, 22% and 20% before most defenses hit an area)
-  - Heal rewards bunching, which is natural (the user agrees); strong defenses against a bunch balance it (the user's request): `crowd` on the mortar and the anti-air gun, with a weaker shot against a single unit so that spreading out doesn't get harder. From one / two / four spots: 2 heals and 1 ice break 42% / 38% / 34% (48% / 38% / 32% before `crowd`), 2 bombs 31% / 35% / 35%. Swordsmen and archers got more health so that they stay useful. Heal costs 3 (at most 2 fit), because 4 of them were the clear best
-  - The mole was the strongest unit when used without much thought, so its hits are weaker now. One kind alone from one spot, with spells: mole 41% (was 54%), bat 35%, golem 32%, archer 32%, swordsman 20% (31% from three spots)
-  - The red names include the unit that really does best in 77% of villages and the worst in 12%. Measure this again too when changing numbers: a cost that lets one more unit fit can make the same name red every time
-- **Tips** (`tips`: 守りのコツ / 攻めのコツ, at the user's request, because it was hard to see which layout is strong against what). Only things measured with automatic battles on random villages of each layout; average broken:
-  - Defenses packed around the castle: 4–12% for each single unit kind (20–49% for the usual spread layout), but 64% with 2 bombs (46%). All at the rim: golem and mole up to 57%
-  - Written as what to put in the middle first, not as tips for corners (the user's point: everyone wants the middle, and only what matters least ends up outside). Corners and the rim have no advantage except against bombs
-  - One kind in the middle / at the rim, the rest anywhere, all attacks: mortar 26% / 39%, anti-air gun 30% / 34%, bow tower 30% / 34%, cannon 32% / 33%. Everything in the middle 15%; then only the mortars at the rim 31%, bow towers 24%, anti-air gun 22%, cannons 22%
-  - Mortars at the rim: swordsman from three spots 40% (19% in the middle). Anti-air gun at the rim: bats 32% (23%). Bats sent from near the anti-air gun 18%, from the far side 35%
-  - Walls around the castle / only along the outside / none: all attacks 36% / 42% / 47%; archers 26% / 29% / 37%; bats the same with or without
-  - One spot / three spots: swordsman 20% / 38%, golem 38% / 49%, archer 32% / 24%, mole 47% / 41%, bat 31% / 22%
+- **Balance** (the user's requests: everything has a use; a thought-out attack or village beats a careless one; choosing units and spells to fit the village matters; land only, air only and mixed armies are about equally strong, mixed may be a little better; full breaks, and so near-draws, are rare). Measured with many thousands of automatic battles; measure again when changing numbers:
+  - Attack: a careless one breaks 39%, the best of 6 tries 66%. Village: against the same attacks, pieces scattered at random lose 39%, well improved villages 26% (65% / 48% against the best of 6 tries). "おまかせ" is no better than scattered, so building it yourself pays off
+  - Fitting the village: the 3 best of 24 armies break 53%, the 3 worst 26%. The best army for each village breaks 57%, the single army that is best on average 49%
+  - Everything broken: 0–1% of careless attacks, 1–6% of the best of 6 tries, about a third when an attack is improved step by step for hundreds of tries. Both players have the same percentage in 12–15% of games (then who damaged more wins); real draws practically never happen
+  - Land only 35%, air only 35%, mixed 34%; improved step by step 93% / 91% / 95%
+  - Where things stand matters most for the traps (none: +10 points, at random +1) and which defense stands where (kinds shuffled: +7). Walls: none +4, at random +2 over all attacks; against ground units on a walled-in village with one gap: 21%, the same walls at random 28%, none 34% (best of 10 tries: 46 / 62 / 72%). That is why units break a wall when the way round is long (`WALL_COST`), as in Clash of Clans; before, they practically never did
+  - What one of each takes off an attack: anti-air gun 7 points, mortar 7, bow tower 5, magic tower 5, cannon 3, bomb 2, air bomb 1, fan 0.6 (it only matters against flying armies), 10 walls 2.5
+  - Spells, from one / three spots: 2 heals and 2 freezes 42% / 31%, 3 heals 42% / 30%, a mix of all three 39% / 32%, 6 lightnings 31% / 30%, 6 freezes 32% / 30%
+  - One kind alone from one spot, with spells: dragon 47%, mole 41%, swordsman, archer and giant 35%, bat 34%, balloon 32%
+  - CPU: "normal" beats "easy" in 76%, "strong" beats "normal" in 72%
+- **No tips in the guide** (the user's request: checking them again after every change is too much work). The guide lists what each piece, unit and spell does (`parts`), made from the `note` texts in `ITEMS` and `UNITS`
 - Matchups are tested in `tests/village.test.ts`
-- CPU: tries armies by actually fighting them against your village and takes the best of 1 / 4 / 14; its own village is the best of 1 / 3 / 8 automatic ones. It sends units in from one side, golems first, and drops spells where they do the most
+- CPU: tries armies by actually fighting them against your village and takes the best of 1 / 4 / 14; its own village is the best of 1 / 3 / 8 automatic ones. It sends units in from one side, giants first, and drops spells where they do the most
 - Screen: no chips on top (`hideChips`); the opponent's face, name and what they are doing are in the top row
