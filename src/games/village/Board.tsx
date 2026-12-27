@@ -512,10 +512,23 @@ const HpBar = ({ rate, color, y }: { rate: number; color: string; y: number }) =
 function Shot({ kind, x1, y1, x2, y2, f }: { kind: number; x1: number; y1: number; x2: number; y2: number; f: number }) {
   const x = x1 + (x2 - x1) * f;
   const y = y1 + (y2 - y1) * f;
-  if (kind === MORTAR) return <circle cx={x2} cy={y2} r={3 + f * 10} fill="#ff9d3c" opacity={(1 - f) * 0.6} />;
-  if (kind === CANNON) return <circle cx={x} cy={y} r="1.3" fill="#26324f" />;
+  // まとめて当たる施設は、当たる広さのまま爆発を見せる
+  const blast = ITEMS[kind].splash > 0 ? <circle cx={x2} cy={y2} r={(ITEMS[kind].splash / CELL) * S * (0.4 + 0.6 * f)} fill={kind === AIRGUN ? "#f5a3c0" : "#ff9d3c"} opacity={(1 - f) * 0.6} /> : null;
+  if (kind === MORTAR) return blast;
+  if (kind === CANNON)
+    return (
+      <>
+        {blast}
+        <circle cx={x} cy={y} r="1.3" fill="#26324f" />
+      </>
+    );
   const tail = Math.max(0, f - 0.35);
-  return <line x1={x1 + (x2 - x1) * tail} y1={y1 + (y2 - y1) * tail} x2={x} y2={y} stroke={kind === AIRGUN ? "#d6336c" : "#26324f"} strokeWidth="0.9" strokeLinecap="round" />;
+  return (
+    <>
+      {blast}
+      <line x1={x1 + (x2 - x1) * tail} y1={y1 + (y2 - y1) * tail} x2={x} y2={y} stroke={kind === AIRGUN ? "#d6336c" : "#26324f"} strokeWidth="0.9" strokeLinecap="round" />
+    </>
+  );
 }
 
 /** 小さい村（もう1つの戦い） */

@@ -55,13 +55,13 @@ export interface UnitKind {
 const spell = { hp: 0, damage: 0, wait: 0, speed: 0, range: 0, armor: 0 };
 /** 部隊と魔法（番号は上の定数）。魔法の damage は、爆弾は攻撃、回復は1回に回復する量 */
 export const UNITS: readonly UnitKind[] = [
-  { name: "剣士", note: "安くてたくさん出せ、壁をすぐこわす", cost: 2, hp: 135, damage: 20, wait: 8, speed: 12, range: CELL, armor: 0 },
+  { name: "剣士", note: "安くてたくさん出せ、壁をすぐこわす", cost: 2, hp: 155, damage: 20, wait: 8, speed: 12, range: CELL, armor: 0 },
   { name: "弓使い", note: "壁の向こうから攻撃できるが、打たれ弱い", cost: 3, hp: 85, damage: 17, wait: 8, speed: 12, range: 240, armor: 0 },
   { name: "ゴーレム", note: "とても固く、施設を先にねらう。大砲が苦手", cost: 8, hp: 600, damage: 40, wait: 14, speed: 7, range: CELL, armor: 8 },
   { name: "モグラ", note: "壁の下を通り、進む間は攻撃されない", cost: 4, hp: 190, damage: 32, wait: 8, speed: 10, range: CELL, armor: 0 },
   { name: "コウモリ", note: "空を飛び、施設を先にねらう。対空砲が苦手", cost: 4, hp: 115, damage: 20, wait: 8, speed: 14, range: CELL, armor: 0 },
   { ...spell, name: "爆弾", note: "3×3マスの施設と壁に、まとめて大きな攻撃。城には効かない", cost: 4, damage: 230 },
-  { ...spell, name: "回復", note: "3×3マスの中の味方を、5秒間ずっと回復する", cost: 2, damage: 60 },
+  { ...spell, name: "回復", note: "3×3マスの中の味方を、5秒間ずっと回復する", cost: 2, damage: 52 },
   { ...spell, name: "氷", note: "3×3マスの中の施設を、8秒間止める", cost: 2 },
 ];
 /** 部隊（種類ごとの数） */

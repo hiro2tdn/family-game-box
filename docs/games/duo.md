@@ -133,15 +133,15 @@ Spec for 2-player games. Each game's category in game select is in [README.md](R
 
 - Each player builds a village, then both attack each other's at the same time. Whoever breaks more wins. One round, about 4–5 minutes. Replaced the 2–4 player tower defense game Tower Battle (`tower`) in 2026-12 at the user's request
 - **1. Build** (150 s, `phase: "build"`): an 8 × 8 cell village. Everyone gets the same pieces (`count` in `ITEMS`) and only decides where they go; there is no cost. The opponent can't see it (`view`). It starts filled in at random, so just pressing "完成" (Done) is fine; "おまかせ" (auto) makes another random one each time, and everything can be changed afterwards. Drag a placed defense or the castle to move it (it swaps with whatever is there); a tap without moving replaces a defense with the chosen piece. Starting anywhere else, drag a finger to place the chosen piece in a row. "完成" needs all defenses placed (walls may be left over)
-- "保存した村" (saved villages): the last finished village (kept automatically) and up to 5 favorites, chosen by picture; erasing takes two taps. Kept only on that phone (`saved.ts`, localStorage), because the village must stay hidden and the server keeps nothing per person
+- "保存した村" (saved villages): the last finished village (kept automatically) and up to 5 favorites, chosen by picture; erasing takes two taps. Kept only on that phone (`saved.ts`, localStorage), because the village must stay hidden and the server keeps nothing per person. If the numbers of pieces grow later, a saved village opens without them and the player places the missing ones
 
 | Piece | Number | What it does |
 |---|---|---|
 | Castle 城 | 1 | 40% of the score |
-| Cannon 大砲 | 2 | Heavy single shots, good against golems; ground only |
+| Cannon 大砲 | 2 | Heavy shots with a small blast (0.9 cells), good against golems; ground only |
 | Bow tower 弓やぐら | 2 | Ground and air; weak against golems (armor) |
-| Mortar 迫撃砲 | 1 | Long range, hits an area; ground only, can't hit anything close to it |
-| Anti-air gun 対空砲 | 1 | Very strong, air only |
+| Mortar 迫撃砲 | 2 | Long range, hits a wide area (1.7 cells); ground only, can't hit anything close to it |
+| Anti-air gun 対空砲 | 1 | Very strong, hits an area (1.3 cells), air only |
 | Wall 壁 | 25 | Has to be broken to pass. Units rather walk around than break one (`WALL_COST`: how many cells of detour), so a gap left on purpose leads them where you want |
 
   Rivers, rocks and forests were tried and taken out at the user's request (too many things to place)
@@ -164,9 +164,10 @@ Spec for 2-player games. Each game's category in game select is in [README.md](R
 - **Time in the battle**: the game's clock is `tick` in the state (10 a second). The server has no timer: every action carries the phone's time (`at`), and the rules first move the battle on to that time (`advance`, at most 3 s per action; time never goes back; a late action happens now). When nobody does anything, the phones send `{ type: "tick", at }` about once a second (seat 0; seat 1 only steps in a little later if it doesn't arrive). `advance` depends only on the state, so each phone shows the time in between by the same calculation (`useBattleClock.ts`) and corrects itself when the server's state arrives; it never runs more than 2.8 s ahead, so the battle pauses when the connection does
 - **No luck in the battle** (the user's request): the same village attacked with the same units and spells at the same places and times always ends the same. Only the auto buttons, the first village and the CPU's choices are random
 - **Balance** (the user's requests: everything has a use, prices match the effect, and a good attack on a good village just about reaches 100% while a careless one doesn't). Measured with many thousands of automatic battles on villages improved step by step to defend well; measure again when changing numbers:
-  - Of these good villages, 95% could be fully broken by an attack improved step by step; random armies broke 43% on average and everything in about 5% of attacks
-  - What 1 more cost of each kind adds to an attack: 1.8–2.4 points for the units, 2.0 for the bomb, 1.3 for heal and 0.9 for ice (the automatic attacker uses these two less cleverly than a person can)
-  - What each piece takes off an attack: 19–21 points for each defense, 19 for 10 walls
+  - Of these good villages, 95% could be fully broken by an attack improved step by step; random armies broke 41% on average and everything in about 4% of attacks
+  - What 1 more cost of each kind adds to an attack: 1.2–1.7 points for the units, 1.5 for the bomb, 1.9 for heal and 1.1 for ice
+  - What each piece takes off an attack: 15–20 points for each defense, 13 for 10 walls
+  - Sending everyone in at one spot should not be the clear best. The same army broke 21% on average from one spot, 18% from two sides and 17% from all around (34%, 22% and 20% before most defenses hit an area)
 - Matchups are tested in `tests/village.test.ts`
 - CPU: tries armies by actually fighting them against your village and takes the best of 1 / 4 / 14; its own village is the best of 1 / 3 / 8 automatic ones. It sends units in from one side, golems first, and drops spells where they do the most
 - Screen: no chips on top (`hideChips`); the opponent's face, name and what they are doing are in the top row

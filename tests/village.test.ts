@@ -1,7 +1,8 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import { ARCHER, armyError, BAT, BATTLE_TICKS, BOMB, brokenPercent, CELL, GOLEM, HEAL, ICE, isEdge, isSpell, isUnder, MOLE, nearestEdge, startSide, SWORD, spellCost, SPELL_ROOM, toGrid, UNIT_ROOM, unitCost, UNITS, type Army } from "../src/games/village/battle";
 import { autoArmy, cpuArmy, cpuVillage, goodUnits, tryAttack } from "../src/games/village/cpu";
 import { advance, isOver, LEAD_MAX, rules, type VillageAction, type VillageState } from "../src/games/village/rules";
+import { loadVillages } from "../src/games/village/saved";
 import { autoVillage, CASTLE, EMPTY, fillVillage, GRID, isReady, ITEMS, put, restOf, SIZE, villageError, WALL, type Village } from "../src/games/village/village";
 import { seededRandom } from "../src/platform/random";
 import { GameHub, type HubState } from "../src/worker/hub";
@@ -52,6 +53,19 @@ describe("村作り", () => {
   });
 });
 
+describe("保存した村", () => {
+  test("施設の数が増える前に保存した村は、足りないまま使える（足りない分は自分で置く）。こわれたデータは消える", () => {
+    const v = autoVillage(seededRandom(4));
+    const old = v.map((x, c) => (c === v.indexOf(4) ? EMPTY : x));
+    expect(isReady(old)).toBe(false);
+    vi.stubGlobal("localStorage", { getItem: () => JSON.stringify({ last: old, slots: [v, [1, 2], null, "x"] }) });
+    const saved = loadVillages();
+    vi.unstubAllGlobals();
+    expect(saved.last).toEqual(old);
+    expect(saved.slots).toEqual([v, null, null, null, null]);
+  });
+});
+
 describe("相性", () => {
   test("壁は剣士が、ほかの歩く部隊より早くこわす。すき間があれば、壁をこわさずに回り道をする", () => {
     const at = (rows: string[], kind: number, ticks: number) => advance(act(toBattle(map(rows), only(kind)), 0, { type: "drop", at: 0, kind, cell: 4 }), ticks).sides[0];
@@ -99,6 +113,23 @@ describe("相性", () => {
     expect(attack(six("c"), BAT)).toBe(100);
     expect(attack(six("b"), GOLEM)).toBeGreaterThan(attack(six("c"), GOLEM));
     expect(attack(six("b"), ARCHER)).toBeGreaterThan(attack(six("m"), ARCHER));
+  });
+  test("固まった部隊には、大砲・迫撃砲・対空砲がまとめて当たる。弓やぐらは1人だけ", () => {
+    const hurt = (gun: string, kind: number) => {
+      const v = map(["........", `...${gun}....`, ...Array(5).fill("........"), "C......."]);
+      let s = toBattle(v, only(kind).map((n, k) => (k === kind ? 3 : n)));
+      for (let i = 0; i < 3; i++) s = act(s, 0, { type: "drop", at: 0, kind, cell: 4 });
+      for (let t = 1; t < 60; t++) {
+        s = advance(s, t);
+        const n = s.sides[0].units.filter((u) => u.hp < UNITS[kind].hp).length + 3 - s.sides[0].units.length;
+        if (n) return n;
+      }
+      return 0;
+    };
+    expect(hurt("c", SWORD)).toBe(3);
+    expect(hurt("m", SWORD)).toBe(3);
+    expect(hurt("a", BAT)).toBe(3);
+    expect(hurt("b", SWORD)).toBe(1);
   });
   test("おすすめの部隊は、村に合ったもの", () => {
     // 施設を固めた村では、爆弾も得意
