@@ -117,7 +117,7 @@ export function GameList(p: { games: readonly AnyGameModule[]; selected: AnyGame
                 ref={on ? scrollTileIntoView : undefined}
                 onClick={() => p.onPick(g)}
               >
-                <img className="game-tile-shot" src={previewSrc(g)} alt="" width={192} height={160} loading="lazy" draggable={false} />
+                <img className="game-tile-shot" src={previewSrc(g)} alt="" width={192} height={120} loading="lazy" draggable={false} />
                 <span className="game-tile-name">{g.name}</span>
                 <span className="game-tile-note">{playersRange(g)}</span>
               </button>
@@ -127,7 +127,7 @@ export function GameList(p: { games: readonly AnyGameModule[]; selected: AnyGame
       </div>
       {/* 選んでいるゲーム：左にゲームの画面の絵、右に名前と人数、その下に説明 */}
       <div className="lobby-dock">
-        <img key={p.selected.id} className="lobby-dock-shot" src={previewSrc(p.selected)} alt="" width={96} height={128} />
+        <img key={p.selected.id} className="lobby-dock-shot" src={previewSrc(p.selected)} alt="" width={78} height={104} />
         <div className="lobby-dock-text">
           <p className="lobby-dock-label">
             <strong>{p.selected.name}</strong>
