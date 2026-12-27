@@ -12,3 +12,12 @@
 /* 投票・答え・知らせを同じ場所に重ねる（一番大きいものに合わせた大きさのまま） */
 .kit-panel.ww-stack { display: grid; }
 .ww-layer { grid-area: 1 / 1; display: flex; flex-direction: column; align-items: center; gap: inherit; width: 100%; }
+/* 背の低い画面：お題と投票の欄を詰めて、ボタンが全部入るようにする */
+@container (max-height: 420px) {
+  .ww-word { padding: 5px 10px; gap: 0; }
+  .ww-word strong { font-size: 1.5rem; }
+  .kit-panel.ww-stack { padding: 8px 10px; }
+  .ww-stack .kit-lead { font-size: 0.9rem; line-height: 1.35; }
+  .ww-guess { gap: 6px; }
+  .ww-guess .kit-btn { min-height: 40px; padding: 4px 6px; }
+}

@@ -57,6 +57,15 @@ const FILLED = [
   ["ぴったり10秒", "stopwatch"],
   ["パンケーキタワー", "pancake"],
   ["たけのこニョッキ", "takenoko"],
+  ["ドロボウを探せ", "thief"],
+  ["ことばスパイ", "wordwolf"],
+  ["だれでしょう？", "whoisit"],
+  ["ダウト", "cheat"],
+  ["大富豪", "climb"],
+  ["言葉なぞり", "nazori"],
+  ["お絵かきクイズ", "drawquiz"],
+  ["お絵かきスパイ", "fakeartist"],
+  ["いい子わるい子", "goodbad"],
 ] as const;
 
 for (const [name, id] of FILLED) {
@@ -70,3 +79,19 @@ for (const [name, id] of FILLED) {
     await expectFits(page, id);
   });
 }
+
+for (const [name, id] of [["列カード", "rowcards"], ["回転ずし", "sushi"]] as const) {
+  test(`${name}は、4人で2ラウンド目からも、選ぶボタンが全部見える`, async ({ page }) => {
+    await startWith4(page, name);
+    await page.locator(".rd-choices .kit-btn").first().click();
+    await expect(page.locator(".rd-last")).toBeVisible({ timeout: 30_000 });
+    await expect(page.locator(".rd-choices .kit-btn").first()).toBeEnabled({ timeout: 30_000 });
+    await expectFits(page, id);
+  });
+}
+
+test("早出しは、4人でも自分のカードが全部見える", async ({ page }) => {
+  await startWith4(page, "早出し");
+  await expect(page.locator(".qs-others.is-many")).toBeVisible();
+  await expectFits(page, "quickshed");
+});

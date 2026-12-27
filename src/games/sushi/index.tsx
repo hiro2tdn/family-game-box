@@ -11,14 +11,21 @@ export const sushi = roundsGame(rules, {
       <span>{KIND_NAMES[p as Kind]}</span>
     </span>
   ),
+  // 手札は、選ぶボタンに枚数を付けて見せる
+  choice: (p, s, me) => (
+    <span className="su-pick">
+      <SushiIcon kind={p as Kind} size={30} />
+      <span className="su-kind">{KIND_NAMES[p as Kind]}</span>
+      <strong className="su-count">×{s.extra.hands[me].filter((k) => k === p).length}</strong>
+    </span>
+  ),
   columns: 3,
+  lastInRow: true,
   roundLabel: (s) => `${dishOf(s) + 1} / ${DISHES} 皿目・手札 ${s.extra.hands[0].length} 枚`,
   hint: () => "取るネタを選んでね",
   notes: (s, picked) => s.extra.puddings.map((v, i) => `プリン${v + s.extra.plates[i].filter((k) => k === "pudding").length}${picked[i] && s.round < s.rounds ? "・選んだ" : ""}`),
   extra: (s, me, labels) => {
     const size = handSizeOf(s.players);
-    const over = s.round >= s.rounds;
-    const hand = me !== null && !over ? s.extra.hands[me] : [];
     return (
       <div className="su-area">
         <ul className="su-plates">
@@ -35,13 +42,6 @@ export const sushi = roundsGame(rules, {
             </li>
           ))}
         </ul>
-        <div className="su-hand" aria-label="自分の手札">
-          {Array.from({ length: size }, (_, k) => (
-            <span key={k} className="su-slot is-hand">
-              {hand[k] && <SushiIcon kind={hand[k]} size={26} />}
-            </span>
-          ))}
-        </div>
       </div>
     );
   },

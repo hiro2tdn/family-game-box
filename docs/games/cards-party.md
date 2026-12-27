@@ -47,7 +47,7 @@ Spec for 2–4 player card games, all in the "Cards" category. Rooms, connection
 - Pick-at-once (`roundsRules`). Number cards 1–60, shuffled by the seed: 4 start the 4 rows, 8 go to each player
 - Everyone plays one card at once. Cards are placed from lowest to highest: each goes after the row whose last card is the highest one below it. The 6th card in a row takes the 5 cards (penalty) and starts the row anew. A card lower than every row's end takes the row with the fewest penalty points (first such row on a tie)
 - Penalty per card: 1; multiples of 5: 2; multiples of 10: 3; 11, 22, 33, 44: 5; 55: 7. Lowest penalty total after 8 rounds wins
-- Screen: the 4 rows with 5 slots each (cards just placed are outlined); cards show their number and penalty dots
+- Screen: last round in one row (`lastInRow`), then the 4 rows with 5 slots each (cards just placed are outlined); cards show their number and penalty dots
 - Auto-player (tests only): plays the card that takes the least penalty and follows a row closely
 
 <a id="sushi"></a>
@@ -56,7 +56,7 @@ Spec for 2–4 player card games, all in the "Cards" category. Rooms, connection
 - Pick-at-once (`roundsRules`). A deck of 88 cards (egg 8, salmon 10, tuna 6, shrimp 14, salmon roe 14, rolls ×1 6 / ×2 12 / ×3 8, pudding 10), shuffled by the seed. 3 dishes; each dish deals a new hand (2 players 10, 3 players 9, 4 players 7 cards)
 - Everyone takes one card from their hand onto their plate at once, then the rest of every hand passes to the next seat. When hands run out the dish is scored
 - Egg 1, salmon 2, tuna 3; shrimp 5 per pair; salmon roe 10 per three. Rolls: most roll icons on the plate this dish 6 (ties split, rounded down), second 3 (3+ players, only without a tie for first). Pudding is kept to the end: after dish 3 the most gets +6, and with 3+ players the fewest gets −6 (not when everyone has the same)
-- Screen: the heading is "dish n / 3 · hand n cards" (`roundLabel`, instead of the generic round count), everyone's plate this dish (fixed slots), your own hand on a wooden tray; the buttons are the kinds in your hand. Pictures are original SVG (`src/games/sushi/art.tsx`)
+- Screen: the heading is "dish n / 3 · hand n cards" (`roundLabel`, instead of the generic round count), everyone's plate this dish (fixed slots), last round in one row (`lastInRow`); the buttons are the kinds in your hand, each with how many you hold (×n). Pictures are original SVG (`src/games/sushi/art.tsx`)
 - Auto-player (tests only): favors high points and completing sets
 
 <a id="quickshed"></a>
@@ -66,7 +66,7 @@ Spec for 2–4 player card games, all in the "Cards" category. Rooms, connection
 - Play one of your face-up cards onto a pile whose top is one higher or lower (13 and 1 connect); then your empty slot refills from your stock. The action names the pile top it was aimed at (`{ type: "play", card, pile, top }`), so if someone else changed that pile first the play is rejected (first come wins)
 - Whenever nobody can play, two new pile cards are turned from the spare stack (automatically, as part of the rules). If the spare stack runs out, the game ends
 - First to play out all their cards wins; otherwise fewest cards left
-- Screen: the others' face-up cards small at the top, the two big piles, your 4 cards below. Tap a card: if it fits only one pile it goes there, otherwise tap the pile
+- Screen: the others' face-up cards small at the top (with 3–4 players side by side, numbers only), the two big piles, your 4 cards below. Tap a card: if it fits only one pile it goes there, otherwise tap the pile
 - Auto-player (tests only): plays a random playable card
 
 <a id="onecard"></a>

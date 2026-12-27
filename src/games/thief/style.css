@@ -1,5 +1,7 @@
 /* ---- ドロボウを探せ ---- */
-.tf-info { min-height: 1.3em; }
+.tf-bar { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.tf-bar .kit-msg { text-align: left; }
+.tf-info { min-height: 1.3em; font-size: 0.75rem; white-space: nowrap; }
 .tf-board .kit-cell.tf-house { background: #8391ad; box-shadow: inset 0 -6px 0 rgba(38, 50, 79, 0.18); }
 .tf-board .kit-cell.tf-maybe { background: #ffe9a8; }
 .tf-board .kit-cell.tf-maybe.can { box-shadow: inset 0 0 0 3px #ffc21a; }
@@ -9,5 +11,5 @@
 .tf-thief.is-ghost { opacity: 0.35; }
 .tf-cop { width: 62%; height: 62%; font-size: 0.8em; }
 .tf-cop + .tf-cop { transform: translate(18%, 18%); }
-.tf-stay { min-width: 160px; }
+.tf-stay { flex: none; padding: 8px 12px; }
 .tf-stay.is-off { visibility: hidden; }

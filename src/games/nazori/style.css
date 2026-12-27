@@ -1,5 +1,5 @@
 /* 盤の大きさ：ほかの段（合わせて約 204px）を除いた残りの高さいっぱい */
-.nazori .kit-body > * { --nz-w: min(100cqw, max(60cqh, 100cqh - 205px)); }
+.nazori .kit-body > * { --nz-w: min(100cqw, 100cqh - 205px); }
 .nazori .nz-left {
   margin: 2px 0 0; height: 2.7em; line-height: 1.3em; text-align: center; font-size: 0.9rem;
   overflow: hidden; font-variant-numeric: tabular-nums;
@@ -39,3 +39,9 @@
 }
 .nazori .nz-word small { font-size: 0.75em; font-weight: 600; margin-left: 4px; }
 .nazori .nz-en .nz-cell { font-family: system-ui, sans-serif; }
+/* 背の低い画面：盤と見つけた言葉まで1画面に入るようにする */
+@media (max-height: 700px) {
+  .nazori .kit-body { gap: 5px; }
+  .nazori .kit-body > * { --nz-w: min(100cqw, 100cqh - 152px); }
+  .nazori .nz-found { height: 1.9em; margin-top: 0; }
+}

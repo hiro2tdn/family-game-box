@@ -133,6 +133,16 @@ button.pcard.can { cursor: pointer; box-shadow: 0 0 0 3px #ffc21a, 0 4px 8px rgb
 .rd-name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .rd-pick { font-weight: 700; display: flex; align-items: center; }
 .rd-pts { font-family: var(--display); font-weight: 800; text-align: right; color: var(--p0-ink); }
+.rd-choices .kit-btn.is-selected:disabled { opacity: 1; }
+/* 前のラウンドの結果を横1列に（lastInRow）：人ごとに、上に名前、下に選んだものと点 */
+.rd-last.is-row { padding: 6px 10px; gap: 2px; border-radius: 14px; }
+.rd-last.is-row .rd-picks { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
+.rd-last.is-row .rd-picks li { display: grid; grid-template-columns: 1fr auto minmax(0, auto) 1fr; gap: 2px 4px; font-size: 0.75rem; }
+.rd-last.is-row .rd-pick { grid-row: 2; grid-column: 1 / 5; justify-self: center; }
+.rd-last.is-row .rd-pts { grid-row: 2; grid-column: 4; justify-self: start; width: 0; margin-left: 8px; white-space: nowrap; }
+.rd-last.is-row .rd-name { grid-column: 3; }
+.rd-last.is-row .seat-dot { grid-column: 2; width: 10px; height: 10px; align-self: center; }
+.rd-last.is-row .rd-pts:empty { display: none; }
 .rd-choices { width: 100%; display: grid; gap: 8px; }
 .rd-choices .kit-btn { min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 6px; }
 

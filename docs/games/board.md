@@ -58,6 +58,7 @@ Grid boards use the shared `GridBoard` (`src/platform/ui/GridBoard.tsx`; square 
 - A police officer entering the thief's cell catches it: the police win. The thief wins after 14 moves (2 police) or 10 moves (3 police)
 - Auto-player (tests only): thief moves away from the nearest police (prefers cells with more ways out); police move toward the cells where the thief could be, keeping a little apart
 - Hidden from the police phones while the game runs (`view`): the thief's place and the thief's last move (the last place seen is in `seen`)
+- Screen: the board on top; under it one row with the goal and turns left (left) and "止まる" (stay, right)
 
 <a id="blocks"></a>
 ## Block Territory (`blocks`)

@@ -12,3 +12,8 @@
 .dq-choice { min-height: 40px; padding: 2px; font-size: 0.85rem; white-space: nowrap; overflow: hidden; }
 .dq-choice.is-right:disabled { opacity: 1; background: #d8f0c8; box-shadow: 0 0 0 3px #3a9a5c; }
 .dq-choice.is-wrong:disabled { opacity: 1; background: #fde3e0; box-shadow: 0 0 0 3px var(--alert); }
+/* 背の低い画面：答えのボタンが全部入るようにする */
+@media (max-height: 600px) {
+  .drawquiz .kit-body { gap: 5px; }
+  .dq-choice { min-height: 36px; }
+}

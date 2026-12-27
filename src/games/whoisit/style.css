@@ -37,3 +37,16 @@
 .wi-dot { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--line); flex: none; }
 .wi-ans { position: absolute; top: 1px; right: 4px; font-size: 0.75rem; font-weight: 700; color: var(--alert); }
 .wi-go { align-self: center; min-width: 9em; }
+/* 背の低い画面：「この子だ！」まで全部入るように、少しずつ詰める */
+@media (max-height: 600px) {
+  .whoisit .kit-body { gap: 3px; }
+  .wi-panel { gap: 0; padding: 2px 6px; }
+  .wi-mine-desc { min-height: 1.2em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .wi-mini { width: min(100%, 17cqh); }
+  .wi-log { height: 2.6em; font-size: 0.75rem; line-height: 1.3; }
+  .wi-cast { gap: 2px; }
+  .wi-who { width: min(100%, 8.6cqh); }
+  .wi-questions { gap: 3px 5px; }
+  .wi-q { min-height: 30px; }
+  .wi-go { min-height: 38px; padding: 4px 14px; }
+}

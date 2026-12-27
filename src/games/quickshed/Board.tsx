@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from "react";
+import { useState } from "react";
 import type { BoardProps } from "../../platform/types";
 import { GameFrame } from "../../platform/ui/GameFrame";
 import { PlayingCard } from "../../platform/ui/PlayingCard";
@@ -20,8 +20,6 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
     else if (ok.length === 2) setSel(picked === c ? null : { card: c, plays: s.plays });
   };
   const last = s.last;
-  /** カードの大きさを決める、ほかの人の段の数（style.css の --ch） */
-  const fit = { "--others": s.players - 1 } as CSSProperties;
   return (
     <GameFrame
       className="quickshed"
@@ -35,7 +33,7 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
       canResign={!disabled && !s.over}
       onResign={() => myPlayer !== null && onResign(myPlayer)}
     >
-      <div className="qs-others">
+      <div className={"qs-others" + (s.players > 2 ? " is-many" : "")}>
         {s.slots.map((sl, i) =>
           i === me ? null : (
             <div key={i} className={`qs-other seat-c${i}`}>
@@ -55,7 +53,7 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
       <p className="kit-msg" aria-live="polite">
         {s.over ? "おしまい！" : last ? `${playerLabels[last.seat]}が出した` : s.flips ? "場札をめくり直した" : "スタート！"}
       </p>
-      <div className="kit-table-area qs-table" style={fit}>
+      <div className="kit-table-area qs-table">
         {([0, 1] as const).map((p) => {
           const can = live && picked !== null && fits(picked, s.piles[p]);
           return (
@@ -73,7 +71,7 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
         })}
         <span className="qs-spare">場札の山 {s.spare.length}</span>
       </div>
-      <div className="qs-mine" style={fit}>
+      <div className="qs-mine">
         {Array.from({ length: SLOTS }, (_, k) => {
           const c = s.slots[me]?.[k] ?? null;
           const can = live && c !== null && (fits(c, s.piles[0]) || fits(c, s.piles[1]));
