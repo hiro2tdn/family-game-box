@@ -37,4 +37,6 @@
   .fakeartist .kit-body { gap: 5px; }
   .fa-role { padding: 3px 8px; font-size: 0.75rem; }
   .fa-actions { min-height: 48px; }
+  /* スパイの説明が2行になっても入る大きさ */
+  .fa-paper { width: min(100cqw - 6px, 100cqh - 139px); }
 }

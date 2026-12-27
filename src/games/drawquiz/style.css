@@ -16,4 +16,5 @@
 @media (max-height: 600px) {
   .drawquiz .kit-body { gap: 5px; }
   .dq-choice { min-height: 36px; }
+  .dq-paper { width: min(100cqw - 6px, 100cqh - 190px); }
 }
