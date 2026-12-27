@@ -4,6 +4,10 @@
  * 押せるものは、うすい枠と下のふち（--lip）でキーのように見せる。画面を進むボタンは黄色（--brand）、ゲームの中の決定は紺。
  * いぬは琥珀、ねこは青。
  */
+/* 数字だけの書体：LINE Seed JP は数字ごとに幅が違い、点や時間が変わるとボタンや欄の大きさが動くので、幅のそろう Figtree の数字を使う（html の tabular-nums と組で効く） */
+@font-face { font-family: "Digits"; font-weight: 400; font-display: swap; size-adjust: 106%; unicode-range: U+30-39; src: url("@fontsource/figtree/files/figtree-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Digits"; font-weight: 700; font-display: swap; size-adjust: 106%; unicode-range: U+30-39; src: url("@fontsource/figtree/files/figtree-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Digits"; font-weight: 800; font-display: swap; size-adjust: 106%; unicode-range: U+30-39; src: url("@fontsource/figtree/files/figtree-latin-800-normal.woff2") format("woff2"); }
 :root {
   --page: #e9f1fb;       /* 背景 */
   --brand: #ffc933;      /* 進むボタン・トップの上の面・選んでいる印 */
@@ -53,11 +57,12 @@
   --seat4: var(--color4);
   --seat5: var(--color5);
 
-  --display: "LINE Seed JP", "Hiragino Sans", "Noto Sans JP", sans-serif;
-  --body: "LINE Seed JP", "Hiragino Sans", "Noto Sans JP", sans-serif;
+  --display: "Digits", "LINE Seed JP", "Hiragino Sans", "Noto Sans JP", sans-serif;
+  --body: "Digits", "LINE Seed JP", "Hiragino Sans", "Noto Sans JP", sans-serif;
 }
 
 * { box-sizing: border-box; }
+html { font-variant-numeric: tabular-nums; }
 html, body, #root { min-height: 100%; margin: 0; }
 body {
   color: var(--ink);
