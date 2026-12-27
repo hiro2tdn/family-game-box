@@ -15,7 +15,7 @@ import { chromium } from "playwright";
 
 const BASE = process.env.PREVIEW_BASE ?? "http://127.0.0.1:8787";
 const OUT = new URL("../public/previews/", import.meta.url);
-/** できあがりの大きさ（画面では 78×104 で出す。くっきり見えるように2倍） */
+/** できあがりの大きさ（画面では 96×128 で出す。くっきり見えるように2倍） */
 const W = 192;
 const H = 256;
 /** 始めてから写すまで（CPU が少し進めて、3, 2, 1 も終わるくらい） */

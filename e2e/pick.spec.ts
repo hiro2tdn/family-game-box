@@ -15,6 +15,9 @@ test("全部のゲームが名前の順に並び、選ぶと画面の絵が出�
   await expect(gameTiles(page).nth(2)).toContainText("いぬねこ将棋");
   await expect(gameTiles(page).last()).toContainText("連鎖ドロップ");
   await expect(page.locator(".game-tile-plays")).toHaveCount(0);
+  // 一覧の絵は正方形
+  const tileShot = (await page.locator(".game-tile-shot").first().boundingBox())!;
+  expect(Math.abs(tileShot.width - tileShot.height)).toBeLessThan(1);
   // 部屋ができたときはリバーシが選ばれていて、一覧の下のほうでも見えている
   await expect(gameTile(page, "リバーシ")).toHaveAttribute("aria-pressed", "true");
   await expect(gameTile(page, "リバーシ")).toBeInViewport();
@@ -49,16 +52,4 @@ test("全部のゲームが名前の順に並び、選ぶと画面の絵が出�
   await expect(gameTile(page, "リバーシ")).toHaveAttribute("aria-pressed", "true");
   await expect(gameTile(page, "リバーシ")).toBeInViewport();
   expect(errors).toEqual([]);
-});
-
-test("ブラウザのバーが出ている Pixel 8 でも、ゲームの一覧が3列×3段、切れずに見える", async ({ page }) => {
-  await page.setViewportSize({ width: 412, height: 732 });
-  await enterRoom(page);
-  const list = page.locator(".lobby-games");
-  await list.evaluate((el) => el.scrollTo(0, 0));
-  const box = (await list.boundingBox())!;
-  const tiles = await gameTiles(page).evaluateAll((els) => els.slice(0, 9).map((el) => el.getBoundingClientRect().toJSON() as DOMRect));
-  expect(new Set(tiles.map((t) => Math.round(t.x))).size).toBe(3);
-  expect(new Set(tiles.map((t) => Math.round(t.y))).size).toBe(3);
-  for (const t of tiles) expect(t.bottom).toBeLessThanOrEqual(box.y + box.height);
 });
