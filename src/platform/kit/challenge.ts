@@ -88,7 +88,7 @@ export function challengeRules(spec: ChallengeSpec): GameRules<ChallengeState, C
     name: spec.name,
     description: spec.description,
     category: spec.category,
-    howToPlay: [...spec.howToPlay, `${spec.rounds}回チャレンジして、合計で${spec.lowerWins ? "一番少ない" : "一番多い"}人の勝ち。みんな同じ課題に、同時に挑みます。`],
+    howToPlay: [...spec.howToPlay, `${spec.rounds === 1 ? "" : `${spec.rounds}回チャレンジして、合計で`}${spec.lowerWins ? "一番少ない" : "一番多い"}人の勝ち。みんな同じ課題に、同時に挑みます。`],
     ...partyRules(),
     cpuAction: (s, _p, seed) => ({ type: "score", value: clamp(spec.cpuScore(seededRandom(seed), s.round), spec) }),
     defaultOptions: {},
@@ -116,7 +116,7 @@ export function challengeRules(spec: ChallengeSpec): GameRules<ChallengeState, C
     getActors: (s) => (challengeOver(s) ? [] : s.scores[s.round].map((x, p) => (x === null ? p : -1)).filter((p) => p >= 0)),
     view: (s) => hideSeed(s),
     getResult: (s): GameResult | null =>
-      challengeOver(s) ? rankResult(totalsOf(s).map(round2), (i) => labelOf(s.names, i), spec.unit, `${spec.rounds}回の合計`, spec.lowerWins, fmt) : null,
+      challengeOver(s) ? rankResult(totalsOf(s).map(round2), (i) => labelOf(s.names, i), spec.unit, spec.rounds === 1 ? "1回勝負" : `${spec.rounds}回の合計`, spec.lowerWins, fmt) : null,
   };
 }
 

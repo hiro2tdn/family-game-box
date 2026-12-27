@@ -3,11 +3,9 @@ import { mixSeed, seededRandom } from "../../platform/random";
 import { BLOCK, blockOf, DIGITS, STEPS } from "./digits";
 
 /**
- * 円周率どこまで：円周率の続きの5桁を、2つから選ぶ。まちがえるか時間切れで、そのラウンドは終わり。正しく進んだ桁の数が点。
- * 毎回「3.」のすぐあとから始めるので、くり返すうちに覚える
+ * 円周率どこまで：円周率の続きの5桁を、2つから選ぶ。まちがえるまで、それぞれのペースで進む（時間の制限はない）。
+ * 正しく進んだ桁の数が点。毎回「3.」のすぐあとから始めるので、くり返すうちに覚える
  */
-/** 1問の時間（秒） */
-export const LIMIT = 10;
 
 export interface Choice {
   options: [string, string];
@@ -47,10 +45,10 @@ export const rules = challengeRules({
   category: "deduce",
   howToPlay: [
     "3.14159… の続きを、5桁ずつ2つから選びます。",
-    `まちがえるか、${LIMIT}秒たつと、そのラウンドは終わり。正しく進んだ桁の数が点になります。`,
-    "正しい数字は、終わったときに出ます。次のラウンドも最初から始まるので、覚えて先へ進もう。",
+    "まちがえるまで、自分のペースで続けられます。時間の制限はありません。",
+    "まちがえたら正しい数字が出ます。覚えて、もう一度挑戦しよう。",
   ],
-  rounds: 3,
+  rounds: 1,
   min: 0,
   max: DIGITS,
   unit: "桁",

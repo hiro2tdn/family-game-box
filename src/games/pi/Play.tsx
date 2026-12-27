@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { TimeBar, useClock, type ChallengePlayProps, type ChallengeShotProps } from "../../platform/ui/ChallengeBoard";
+import type { ChallengePlayProps, ChallengeShotProps } from "../../platform/ui/ChallengeBoard";
 import { BLOCK, blockOf, STEPS } from "./digits";
-import { choiceOf, LIMIT } from "./rules";
+import { choiceOf } from "./rules";
 import "./style.css";
 
 /** 当たったあと、次の問題までの時間 */
@@ -11,8 +11,8 @@ const MISS_MS = 3000;
 /** 一度に見せる行（1行は10桁） */
 const ROWS = 3;
 
-/** 選んだもの（-1 は時間切れ、null はまだ） */
-type Pick = 0 | 1 | -1 | null;
+/** 選んだもの（null はまだ） */
+type Pick = 0 | 1 | null;
 
 export function Play({ seed, onDone }: ChallengePlayProps) {
   const [step, setStep] = useState(0);
@@ -26,7 +26,7 @@ export function Play({ seed, onDone }: ChallengePlayProps) {
     if (pick === null) return;
     const id = window.setTimeout(
       () => {
-        if (!hit) done.current(step * BLOCK, { step, pick: pick === -1 ? null : options[pick] });
+        if (!hit) done.current(step * BLOCK, { step, pick: options[pick] });
         else if (step + 1 >= STEPS) done.current(STEPS * BLOCK, { step: STEPS, pick: null });
         else {
           setStep(step + 1);
@@ -46,7 +46,6 @@ export function Play({ seed, onDone }: ChallengePlayProps) {
         小数点以下 <strong>{(step + (hit ? 1 : 0)) * BLOCK}</strong> 桁
       </p>
       <Trail step={step} state={pick === null ? "ask" : hit ? "hit" : "miss"} />
-      <Timer key={step} running={pick === null} onEnd={() => setPick(-1)} />
       <div className="pi-choices">
         {options.map((o, i) => (
           <button
@@ -61,19 +60,10 @@ export function Play({ seed, onDone }: ChallengePlayProps) {
         ))}
       </div>
       <p className="kit-msg" aria-live="polite">
-        {pick === null ? "続きはどっち？" : hit ? "正解！" : `${pick === -1 ? "時間切れ" : "残念"}… 正しいのは ${blockOf(step)}`}
+        {pick === null ? "続きはどっち？" : hit ? "正解！" : `残念… 正しいのは ${blockOf(step)}`}
       </p>
     </>
   );
-}
-
-/** 1問の残り時間（問題ごとに付け直す） */
-function Timer({ running, onEnd }: { running: boolean; onEnd: () => void }) {
-  const t = useClock(running);
-  useEffect(() => {
-    if (running && t >= LIMIT) onEnd();
-  });
-  return <TimeBar left={LIMIT - t} total={LIMIT} />;
 }
 
 /** ここまでの数字（10桁で1行。今の行が一番下になるように、3行だけ見せる）。今の5桁は、答えるまで「?」 */
@@ -95,7 +85,7 @@ function Trail({ step, state }: { step: number; state: "ask" | "hit" | "miss" })
   );
 }
 
-/** ラウンドの結果の絵：まちがえた所の正しい5桁と、選んだ5桁 */
+/** 結果の絵：まちがえた所の正しい5桁と、選んだ5桁 */
 export function Shot({ shot }: ChallengeShotProps) {
   const s = shot as { step?: unknown; pick?: unknown } | null;
   const step = s && typeof s.step === "number" && Number.isInteger(s.step) && s.step >= 0 && s.step <= STEPS ? s.step : null;
@@ -107,12 +97,12 @@ export function Shot({ shot }: ChallengeShotProps) {
       </svg>
     );
   }
-  const picked = typeof s!.pick === "string" ? s!.pick.slice(0, BLOCK) : null;
+  const picked = typeof s!.pick === "string" ? s!.pick.slice(0, BLOCK) : "";
   return (
     <svg viewBox="0 0 100 70" aria-label={`正しいのは${blockOf(step)}`}>
       <text x="50" y="13" textAnchor="middle" fontSize="11" fill="#5b6787">正しい続き</text>
       <text x="50" y="36" textAnchor="middle" fontSize="23" fontWeight="800" fill="#2b7d49" fontFamily="var(--display)">{blockOf(step)}</text>
-      <text x="50" y="59" textAnchor="middle" fontSize="13" fontWeight="700" fill="#d4463c" fontFamily="var(--display)">{picked === null ? "時間切れ" : `✕ ${picked}`}</text>
+      <text x="50" y="59" textAnchor="middle" fontSize="13" fontWeight="700" fill="#d4463c" fontFamily="var(--display)">{`✕ ${picked}`}</text>
     </svg>
   );
 }

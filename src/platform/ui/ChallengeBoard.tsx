@@ -82,7 +82,7 @@ export function makeChallengeBoard(spec: ChallengeSpec, Play: ComponentType<Chal
           count,
           note: (
             <>
-              ラウンド {state.round + 1} / {state.rounds}
+              {state.rounds === 1 ? "1回勝負" : `ラウンド ${state.round + 1} / ${state.rounds}`}
               <small>{spec.howToPlay[0]}</small>
             </>
           ),
@@ -192,14 +192,15 @@ function ScoreTable({ state, labels, fmt, unit, compact }: { state: ChallengeSta
       <tbody>
         {state.scores.map((row, r) => (
           <tr key={r}>
-            <th>{r + 1}回め</th>
+            <th>{state.rounds === 1 ? "結果" : `${r + 1}回め`}</th>
             {row.map((x, p) => (
               <td key={p}>{r < state.round ? `${fmt(x ?? 0)}` : r === state.round && x !== null ? "✓" : "－"}</td>
             ))}
           </tr>
         ))}
       </tbody>
-      <tfoot>
+      {/* 1回だけのゲームは、合計の行はいらない */}
+      {state.rounds > 1 && <tfoot>
         <tr>
           <th>合計</th>
           {/* 合計は、みんなが終わったラウンドの分だけ（今のラウンドの点は、みんなが終わるまで見せない） */}
@@ -210,7 +211,7 @@ function ScoreTable({ state, labels, fmt, unit, compact }: { state: ChallengeSta
             </td>
           ))}
         </tr>
-      </tfoot>
+      </tfoot>}
     </table>
   );
 }
