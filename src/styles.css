@@ -142,7 +142,7 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 .lobby-who-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
 .lobby-who-head .lobby-label { min-width: 0; white-space: nowrap; }
 .lobby-who-head .lobby-room-code { margin-left: auto; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; color: var(--ink-dim); white-space: nowrap; }
-.lobby-who-head .invite-send { flex: none; min-height: 26px; min-width: 0; padding: 0 10px; font-size: 0.72rem; white-space: nowrap; }
+.lobby-who-head .invite-send { flex: none; min-height: 26px; min-width: 0; padding: 0 10px; font-size: 0.75rem; white-space: nowrap; }
 .lobby-section { display: grid; gap: 3px; }
 .lobby-me + .lobby-who { padding-top: 6px; border-top: 2px solid var(--line); }
 .lobby-label { margin: 0; font-size: 0.78rem; font-weight: 700; color: var(--ink-dim); }
@@ -153,7 +153,7 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 .member-chip { display: flex; align-items: center; gap: 5px; min-width: 0; max-width: 100%; padding: 2px 9px 2px 5px; border-radius: 999px; background: var(--surface); border: 2px solid var(--line); }
 .member-chip.is-me { border-color: var(--ink); }
 .member-chip-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.member-chip small { flex: none; font-size: 0.7rem; font-weight: 700; color: var(--ink-dim); }
+.member-chip small { flex: none; font-size: 0.75rem; font-weight: 700; color: var(--ink-dim); }
 .member-chip .member-dot { flex: none; }
 /* ゲーム選択の種類のタブ：1列で、多いときは横にスクロール */
 .lobby-games { gap: 0; padding-top: 2px; }
@@ -173,7 +173,7 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 .game-tile-shot { width: 100%; aspect-ratio: 6 / 5; height: auto; margin-bottom: 5px; border-radius: 12px; object-fit: cover; background: var(--page); }
 .game-tile.is-selected { border-color: var(--brand); background: #fff7dc; }
 .game-tile-name { max-width: 100%; font-weight: 700; font-size: 0.76rem; letter-spacing: -0.04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.game-tile-note { font-size: 0.68rem; color: var(--ink-dim); }
+.game-tile-note { font-size: 0.75rem; color: var(--ink-dim); }
 /* 選んでいるゲーム：左に画面の絵（大きさは決まっている）、右に名前と説明 */
 .lobby-dock { flex: none; display: grid; grid-template-columns: 96px minmax(0, 1fr); align-items: start; column-gap: 12px; min-height: 148px; padding: 10px 12px 10px 10px; border-radius: 20px; background: var(--surface); box-shadow: var(--soft); }
 .lobby-dock-shot { width: 96px; height: 128px; object-fit: cover; object-position: center top; border-radius: 10px; border: 2px solid var(--line); background: #eef3f8; }
@@ -288,7 +288,7 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 .again-list li.is-yes .again-state { color: #2f7a3b; }
 .again-stamp {
   margin-left: auto; min-width: 0; display: inline-flex; align-items: center; gap: 3px; padding: 1px 7px 1px 2px; border-radius: 999px;
-  background: #fff; border: 1.5px solid var(--line); font-size: 0.72rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  background: #fff; border: 1.5px solid var(--line); font-size: 0.75rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   animation: stamp-pop 400ms ease-out;
 }
 .again-stamp img { flex: none; width: 22px; height: 22px; }
@@ -296,7 +296,7 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 .stamp-picker { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 0 0 14px; }
 .stamp-btn {
   display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 2px; border-radius: 12px;
-  border: 2px solid var(--line); background: #fff; font: inherit; font-size: 0.72rem; font-weight: 700; color: var(--ink); cursor: pointer;
+  border: 2px solid var(--line); background: #fff; font: inherit; font-size: 0.75rem; font-weight: 700; color: var(--ink); cursor: pointer;
 }
 .stamp-btn img { width: 30px; height: 30px; }
 .stamp-btn:active { transform: scale(0.95); }
@@ -387,10 +387,10 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 /* ゲームのページの「準備OK」の欄も、結果と同じ詰めた形 */
 .result-panel .again-list, .lobby-ready .again-list { margin: 0 0 6px; gap: 3px; }
 .result-panel .again-list li, .lobby-ready .again-list li { min-height: 30px; padding: 2px 8px; gap: 6px; }
-.result-panel .again-note, .lobby-ready .again-note { margin: 0 0 6px; font-size: 0.72rem; }
+.result-panel .again-note, .lobby-ready .again-note { margin: 0 0 6px; font-size: 0.75rem; }
 .result-panel .stamp-picker, .lobby-ready .stamp-picker { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin-bottom: 8px; }
-.result-panel .stamp-btn, .lobby-ready .stamp-btn { flex-direction: row; justify-content: center; gap: 1px; min-height: 0; height: 36px; padding: 0 2px; border-width: 1.5px; border-radius: 10px; font-size: 0.66rem; letter-spacing: -0.06em; white-space: nowrap; }
-.result-panel .stamp-btn img, .lobby-ready .stamp-btn img { flex: none; width: 20px; height: 20px; }
+.result-panel .stamp-btn, .lobby-ready .stamp-btn { flex-direction: row; justify-content: center; gap: 1px; min-height: 0; height: 36px; padding: 0 2px; border-width: 1.5px; border-radius: 10px; font-size: 0.75rem; letter-spacing: -0.09em; white-space: nowrap; }
+.result-panel .stamp-btn img, .lobby-ready .stamp-btn img { flex: none; width: 18px; height: 18px; }
 .result-panel .stamp-text, .lobby-ready .stamp-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .lobby-ready { flex: none; padding: 8px 10px 0; border-radius: 20px; background: var(--surface); box-shadow: var(--soft); }
 .lobby-ready .stamp-picker { margin-bottom: 10px; }
@@ -419,19 +419,19 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 /* 名前は1行（長いときは…） */
 .player-chip-name { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 0.85rem; font-weight: 700; }
 /* 2段めは1行（メモが出ても札の高さが変わらない） */
-.player-chip-body { display: flex; align-items: baseline; gap: 6px; min-width: 0; height: 1.4rem; white-space: nowrap; }
+.player-chip-body { display: flex; align-items: baseline; gap: 4px; min-width: 0; height: 1.4rem; white-space: nowrap; }
 .player-chip-score { flex: none; font-family: var(--display); font-weight: 800; font-size: 1.05rem; }
-.player-chip-score small, .my-bar-score small { font-family: var(--body); font-size: 0.7rem; margin-left: 1px; }
+.player-chip-score small, .my-bar-score small { font-family: var(--body); font-size: 0.75rem; margin-left: 1px; }
 .player-chip-turn {
   position: absolute;
-  top: -10px;
-  right: 6px;
-  padding: 1px 7px;
+  top: -11px;
+  right: 0;
+  padding: 0 7px;
   border-radius: 999px;
   background: var(--seat);
   color: #fff;
   font-family: var(--body);
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   font-weight: 800;
   line-height: 1.4;
   white-space: nowrap;
@@ -484,7 +484,7 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 /* 待っている間の「〇〇の番です」：その人の色の丸つきで、少し大きく */
 .my-bar-waiting { display: inline-flex; align-items: center; gap: 4px; font-family: var(--body); font-size: 0.95rem; font-weight: 700; color: var(--ink); }
 .my-bar-waiting .seat-dot { width: 11px; height: 11px; }
-.player-chip-note { min-width: 0; font-size: 0.7rem; color: var(--ink-dim); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.player-chip-note { min-width: 0; font-size: 0.75rem; color: var(--ink-dim); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .my-bar-note { font-style: normal; font-weight: 700; color: var(--ink); }
 .my-bar-note { margin-left: 6px; }
 .my-bar-score { flex: none; font-family: var(--display); font-weight: 800; font-size: 1.6rem; line-height: 1; }

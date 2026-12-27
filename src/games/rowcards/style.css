@@ -7,7 +7,7 @@
 .rw-card.is-empty { background: rgba(255, 255, 255, 0.12); border: 2px dashed rgba(255, 255, 255, 0.35); }
 .rw-card.is-new { box-shadow: 0 0 0 3px #fff4b8; }
 .rw-num { font-family: var(--display); font-weight: 800; font-size: 1.05rem; font-variant-numeric: tabular-nums; }
-.rw-pips { font-size: 0.45rem; letter-spacing: -0.5px; color: #c0392b; height: 0.6rem; overflow: hidden; }
+.rw-pips { font-size: 0.55rem; letter-spacing: -0.5px; color: #c0392b; height: 0.6rem; overflow: hidden; }
 .rw-card.p2 { background: #eef6ff; }
 .rw-card.p3 { background: #fff1d6; }
 .rw-card.p5 { background: #ffe1dc; }

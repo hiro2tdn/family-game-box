@@ -39,7 +39,11 @@ export function PlayingCard({
         <circle cx="20" cy="5" r="3" fill="#3f7fc8" />
         <circle cx="30" cy="9" r="3" fill="#3a9a5c" />
       </svg>
-      <span className="pcard-joker">ジョーカー</span>
+      <span className="pcard-joker">
+        ジョー
+        <br />
+        カー
+      </span>
     </>
   ) : null;
   const style = suit ? ({ "--suit": suit.color } as React.CSSProperties) : undefined;

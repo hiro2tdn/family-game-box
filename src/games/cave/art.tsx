@@ -64,7 +64,7 @@ export function CaveCard({ card, hot }: { card?: Card; hot?: boolean }) {
           <>
             <path d="M7 12 L12 6 H22 L27 12 L17 25 Z" fill="#59c3d9" stroke={INK} strokeWidth="2" strokeLinejoin="round" />
             <path d="M7 12 H27 M12 6 L15 12 L17 25 M22 6 L19 12 L17 25" fill="none" stroke={INK} strokeWidth="1.2" strokeLinejoin="round" />
-            <text x="31" y="31" textAnchor="middle" className="cv-num">
+            <text x="36.5" y="31.5" textAnchor="end" className="cv-num">
               {card}
             </text>
           </>

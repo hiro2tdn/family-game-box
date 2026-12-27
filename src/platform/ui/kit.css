@@ -66,10 +66,10 @@
 /* 表 */
 .kit-table { border-collapse: collapse; font-size: 0.8rem; background: #fff; border-radius: 12px; overflow: hidden; }
 .kit-table th, .kit-table td { padding: 5px 7px; border-bottom: 1px solid #e8edf5; text-align: center; white-space: nowrap; }
-.kit-table thead th { font-size: 0.72rem; max-width: 5.5em; overflow: hidden; text-overflow: ellipsis; }
+.kit-table thead th { font-size: 0.75rem; max-width: 5.5em; overflow: hidden; text-overflow: ellipsis; }
 .kit-table thead .seat-dot { display: inline-block; width: 9px; height: 9px; }
 .kit-table tfoot td { font-family: var(--display); font-weight: 800; font-size: 1rem; }
-.kit-table small { font-family: var(--body); font-size: 0.65rem; }
+.kit-table small { font-family: var(--body); font-size: 0.75rem; }
 .kit-table.is-compact th, .kit-table.is-compact td { padding: 3px 6px; }
 .kit-table.is-compact tfoot td { font-size: 0.85rem; }
 
@@ -82,7 +82,7 @@
 .ch-shot { display: grid; place-items: center; overflow: hidden; min-height: 0; }
 .ch-shot > svg { width: 100%; height: 100%; }
 .ch-card-score { font-family: var(--display); font-weight: 800; font-size: 1.05rem; text-align: center; white-space: nowrap; }
-.ch-card-score small { font-family: var(--body); font-size: 0.65rem; margin-left: 2px; }
+.ch-card-score small { font-family: var(--body); font-size: 0.75rem; margin-left: 2px; }
 /* ゴースト：ほかの人の今の様子（半透明。席の色） */
 .ch-ghost { opacity: 0.45; pointer-events: none; }
 
@@ -134,9 +134,9 @@ button.pcard.can { cursor: pointer; box-shadow: 0 0 0 3px #ffc21a, 0 4px 8px rgb
 .kit-timebar { position: relative; width: 100%; height: 14px; border-radius: 7px; background: rgba(38, 50, 79, 0.15); overflow: hidden; }
 .kit-timebar span { position: absolute; inset: 0 auto 0 0; background: var(--p1); transition: width 0.1s linear; }
 .kit-timebar span.is-low { background: var(--alert); }
-.kit-timebar em { position: absolute; right: 6px; top: -2px; font-style: normal; font-size: 0.72rem; font-weight: 700; color: var(--ink); }
+.kit-timebar em { position: absolute; right: 6px; top: -2px; font-style: normal; font-size: 0.75rem; font-weight: 700; color: var(--ink); }
 .pcard.is-joker { background: #fff; }
-.pcard-joker { font-size: 0.5rem; font-weight: 700; color: var(--ink); }
+.pcard-joker { white-space: nowrap; font-size: 0.75rem; line-height: 1; letter-spacing: -0.04em; text-align: center; font-weight: 700; color: var(--ink); }
 /* 場：カードを置くところ */
 .kit-table-area { width: 100%; min-height: 96px; padding: 10px; border-radius: 18px; background: var(--felt); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: #fff; }
 .kit-table-area .kit-sub { color: #d9f0e2; }

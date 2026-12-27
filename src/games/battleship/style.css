@@ -3,6 +3,8 @@
 .bs-sea .kit-cell { background: #a9d6f8; border-radius: 3px; color: #fff; }
 .bs-sea .kit-cell.can { background: #c2e3fb; box-shadow: none; }
 .bs-sea .bs-ship { background: #7a8698; }
+/* 自分の海は小さいので、✕ をマスいっぱいに */
+.bs-sea.is-small .kit-cell { font-size: calc(17cqh / var(--rows) * 0.85); line-height: 1; }
 .bs-sea .bs-hit { background: #ec9a22; }
 .bs-sea .bs-sunk { background: #d4463c; }
 .bs-sea .bs-miss { background: #6ba8e2; }
