@@ -103,7 +103,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
           return (
             <g key={r} transform={`translate(${x} ${y})`}>
               <circle r="5" fill={`var(--seat${r})`} stroke="#26324f" strokeWidth={r === me ? 2.2 : 1.4} />
-              <text y="-7" textAnchor="middle" fontSize="5.5" fill="#26324f">
+              <text y="-7" textAnchor="middle" fontSize="6" fill="#26324f">
                 {playerLabels[r]}
               </text>
             </g>

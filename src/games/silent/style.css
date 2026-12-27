@@ -6,7 +6,7 @@
   display: flex; align-items: center; justify-content: center;
   font-family: var(--display); font-weight: 800; font-size: 1.1rem; color: var(--ink); box-shadow: 0 2px 0 var(--lip);
 }
-.sl-card.is-big { --h: clamp(110px, 100cqh - 285px, 230px); width: calc(var(--h) * 0.73); height: var(--h); font-size: calc(var(--h) * 0.4); background: #fff4cc; }
+.sl-card.is-big { --h: clamp(110px, 100cqh - 297px, 230px); width: calc(var(--h) * 0.73); height: var(--h); font-size: calc(var(--h) * 0.4); background: #fff4cc; }
 .sl-card.is-empty { background: rgba(255, 255, 255, 0.5); border-style: dashed; box-shadow: none; }
 .sl-card.is-gone { display: none; }
 .sl-card.is-next { background: #ffe08a; }
@@ -14,7 +14,7 @@
 .sl-go { width: min(100%, 320px); }
 /* 背の低い画面：カードを小さくして、「出す」まで入るようにする */
 @container (max-height: 420px) {
-  .sl-card.is-big { --h: 66px; width: 60px; }
+  .sl-card.is-big { --h: 58px; width: 54px; }
   .sl-card { width: 42px; height: 52px; }
   .sl-hand { min-height: 56px; }
 }

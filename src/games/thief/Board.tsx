@@ -65,8 +65,8 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
             {myPlayer === null ? "" : iAmThief ? "ドロボウ：にげきろう！" : "けいさつ：ドロボウをつかまえよう"}
           </p>
           <p className="kit-sub tf-info">
-            にげきりまで あと{left}回
-            {nextReveal && nextReveal <= ESCAPE[s.players] ? `・${nextReveal - s.moves}回うごいたら見える` : ""}
+            あと{left}回で逃げきり
+            {nextReveal && nextReveal <= ESCAPE[s.players] ? `・${nextReveal - s.moves}回で姿が見える` : ""}
           </p>
         </div>
         <button

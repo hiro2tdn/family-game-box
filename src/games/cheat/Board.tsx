@@ -29,7 +29,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
       <p className="kit-msg" aria-live="polite">
         {last
           ? last.caller >= 0
-            ? `${playerLabels[last.caller]}「ダウト！」→ ${last.lie ? "うそだった！" : "本当だった！"} ${playerLabels[last.taker]}が引き取り`
+            ? `${playerLabels[last.caller]}「ダウト！」${last.lie ? "うそだった！" : "本当だった！"}${playerLabels[last.taker]}が引き取り`
             : "ダウトなし"
           : "1から順に、その数だと言って出す"}
       </p>

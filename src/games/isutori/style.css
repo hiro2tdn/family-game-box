@@ -6,4 +6,4 @@
 .is-notes { animation: is-bob 0.5s ease-in-out infinite alternate; }
 @keyframes is-bob { from { transform: translateY(0); } to { transform: translateY(-4px); } }
 .is-names { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; min-height: 1.8em; }
-.is-name { font-size: 0.8rem; font-weight: 700; padding: 1px 8px; border-radius: 999px; border: 2px solid var(--seat); }
+.is-name { font-size: 0.875rem; font-weight: 700; padding: 1px 8px; border-radius: 999px; border: 2px solid var(--seat); }
