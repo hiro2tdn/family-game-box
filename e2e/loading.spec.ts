@@ -26,7 +26,7 @@ test("部屋の画面のファイルが見つからないときは、1回だけ�
   const code = await enterRoom(page);
   // 前の版の画面を開いたまま新しい版が出た、ということにする（最初の1回だけ部屋の画面のファイルが見つからない）
   let requests = 0;
-  await page.route(/\/assets\/OnlinePlay-[^/]+\.js$/, (route) =>
+  await page.route(/\/static\/OnlinePlay-[^/]+\.js$/, (route) =>
     requests++ === 0 ? route.fulfill({ status: 404, body: "" }) : route.continue(),
   );
   await page.goto(`/?room=${code}`);
@@ -37,9 +37,22 @@ test("部屋の画面のファイルが見つからないときは、1回だけ�
 
 test("名前にハッシュの付いたファイルは、ブラウザに長く残す", async ({ page, request }) => {
   await page.goto("/");
-  const src = await page.locator("script[type=module][src^='/assets/']").first().getAttribute("src");
+  const src = await page.locator("script[type=module][src^='/static/']").first().getAttribute("src");
   expect(src).toBeTruthy();
   const res = await request.get(src!);
   expect(res.ok()).toBe(true);
   expect(res.headers()["cache-control"]).toContain("immutable");
+});
+
+test("見つからないファイルは、トップの画面で代わりをせず「ない」と答え、ブラウザに残さない", async ({ request }) => {
+  // 公開直後、新しいファイルがまだ届いていないときと同じ（前の置き場所 /assets/ も）
+  for (const path of ["/static/nothing-abc123.woff2", "/static/nothing-abc123.js", "/assets/old-abc123.js", "/previews/nothing.webp"]) {
+    const res = await request.get(path);
+    expect(res.status(), path).toBe(404);
+    expect(res.headers()["cache-control"], path).toBe("no-store");
+  }
+  // ファイルではない知らない住所は、これまでどおりトップの画面
+  const page = await request.get("/unknown", { headers: { Accept: "text/html" } });
+  expect(page.status()).toBe(200);
+  expect(await page.text()).toContain('id="root"');
 });

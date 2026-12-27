@@ -46,7 +46,7 @@ Back/forward controls have the same form on every screen:
     - On the result, a stamp appears (picture and words) in the sender's row of the "Play again" list (it pops in), not as a bubble over the board. Stamps can be sent while waiting for others after pressing "Play again"
   - When the game ended because someone left or a connection didn't return: "Game over" with the reason, and "Back to setup"
 - Room code, re-entry token and the game (start options, seed, head count, names, history, seats, seat colors) are saved in the browser (localStorage) so a reload continues play. Cleared on leaving the room (own name and look are kept; the remembered room is forgotten)
-- Loading: to show the top fast, the screens after entering a room (including all games) are a separate file loaded in idle time after the top is shown (`src/platform/lazy.ts`). If a new version was published and the old version's file is missing, the page reloads once. Hashed files (`/assets/*`) are cached long in the browser (`public/_headers`)
+- Loading: to show the top fast, the screens after entering a room (including all games) are a separate file loaded in idle time after the top is shown (`src/platform/lazy.ts`). If a new version was published and the old version's file is missing, the page reloads once. Hashed files (`/static/*`) are cached long in the browser (`public/_headers`). A file that is missing (e.g. not delivered yet right after a deploy) gets a 404 with `no-store` from the Worker (`missingFile`), never the top page, so a phone can't keep a broken font or script
 
 ## 2.8 Removed features
 

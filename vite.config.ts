@@ -18,5 +18,7 @@ const versionFile = (): Plugin => ({
 
 export default defineConfig({
   plugins: [react(), versionFile()],
+  // ハッシュ付きのファイルの置き場所（public/_headers と src/worker/index.ts も同じ名前を使う）
+  build: { assetsDir: "static" },
   define: { __BUILD_ID__: JSON.stringify(BUILD_ID) },
 });

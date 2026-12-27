@@ -5,8 +5,10 @@
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
-    "not_found_handling": "single-page-application",
-    // /api/* だけ Worker（部屋管理）で処理し、それ以外はゲーム画面のファイルを返す
+    // 見つからないファイルは Worker（src/worker/index.ts の missingFile）が答える。ここで "single-page-application" にすると、
+    // 公開直後にまだ届いていない文字や画面のファイルの代わりに index.html が返り、ブラウザに長く残ってしまう
+    "not_found_handling": "none",
+    // /api/* は必ず Worker（部屋管理）で処理し、それ以外はゲーム画面のファイルを返す
     "run_worker_first": ["/api/*"]
   },
   // 部屋 = Durable Object（部屋コードごとに1つ）。部屋の一覧（トップに出す）も Durable Object（全体で1つ）。
