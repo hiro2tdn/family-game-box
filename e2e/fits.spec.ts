@@ -108,11 +108,11 @@ test("円周率チャレンジは、10桁ずつでも全部入る", async ({ pag
   await expectFits(page, "pi-10");
 });
 
-test("円周率チャレンジは、「声で言う」のマイクでも数字のボタンでも全部入る", async ({ page }) => {
+test("円周率チャレンジは、「1桁ずつ答える」のマイクでも数字のボタンでも全部入る", async ({ page }) => {
   await enterRoom(page);
   await gameTile(page, "円周率チャレンジ").click();
   await openSelectedGame(page);
-  await choiceGroup(page, "答え方").getByRole("button", { name: "声で言う", exact: true }).click();
+  await choiceGroup(page, "答え方").getByRole("button", { name: "1桁ずつ答える", exact: true }).click();
   await startButton(page).click();
   await expect(page.locator(".pi-voice")).toBeVisible();
   await expect(page.locator(".kit-countdown-overlay")).toHaveCount(0, { timeout: 15_000 });

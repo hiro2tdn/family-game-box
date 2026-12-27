@@ -17,7 +17,7 @@ const STEPS = Number(process.env.SIZES_STEPS ?? 16);
 /** いくつのテストに分けるか */
 const PARTS = 18;
 /** 準備で選ぶものによって画面が別になるゲーム：はじめの設定のほかに、これを選んだときも確かめる */
-const ALSO: Record<string, string[]> = { 円周率チャレンジ: ["声で言う"] };
+const ALSO: Record<string, string[]> = { 円周率チャレンジ: ["1桁ずつ答える"] };
 
 /** 画面の部品の大きさを、場所（盤からの道筋）ごとに測る（ページの中で動く） */
 function measureAll(page: Page) {

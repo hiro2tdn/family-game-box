@@ -5,7 +5,7 @@ import type { ApplyResult, GameResult } from "../../platform/types";
 import { DIGITS } from "./digits";
 
 /**
- * 「声で言う」（円周率チャレンジ）：円周率の続きを声に出して言い、何桁まで言えるかを競う。
+ * 「1桁ずつ答える」（円周率チャレンジ）：円周率の続きを、数字のボタン（はじめ）かマイクで1桁ずつ答え、何桁まで言えるかを競う。
  * みんな同時に、それぞれのペースで言う（時間の制限はない）。挑戦は1人1回。
  * 声の聞き取りと判定はその人のスマホでして（hear.ts）、言い終わるごとに、どこまで合っていたかを送る
  */
@@ -19,7 +19,7 @@ export interface Run {
   reach: number;
   /** まちがえた回数 */
   misses: number;
-  /** 数字のボタンを使った（マイクを使えないとき） */
+  /** 数字のボタンを使った */
   typed: boolean;
 }
 export interface PiVoiceState extends PartyBase {
@@ -44,7 +44,7 @@ export const isOver = (s: PiVoiceState): boolean => s.runs.every(runDone);
 
 const REFUSED = { ok: false, reason: "その操作はできません" } as const;
 
-/** 選んだ答え方が「声で言う」のときのルール（rules.ts から呼ぶ） */
+/** 選んだ答え方が「1桁ずつ答える」のときのルール（rules.ts から呼ぶ） */
 export const voiceRules = {
   createInitialState: (_seed: number, players: number, names: string[]): PiVoiceState => {
     const base = partyBase(players, names, 1);

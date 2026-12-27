@@ -1,10 +1,10 @@
 /**
- * 円周率チャレンジ：2人で同時に遊べて、お互いの進み具合が見えること。「声で言う」は、声の聞き取りをまねて（本物のマイクはテストで使えない）、一人で CPU なしで最後まで遊べることを確かめる
+ * 円周率チャレンジ：2人で同時に遊べて、お互いの進み具合が見えること。「1桁ずつ答える」は、声の聞き取りをまねて（本物のマイクはテストで使えない）、一人で CPU なしで最後まで遊べることを確かめる
  */
 import { expect, test } from "@playwright/test";
 import { choiceGroup, collectErrors, enterRoom, gameTile, openSelectedGame, readyButton, startButton } from "./helpers";
 
-test("円周率チャレンジの「声で言う」は、一人で声で遊べる（CPU は入らない）", async ({ page }) => {
+test("円周率チャレンジの「1桁ずつ答える」は、一人で声で遊べる（CPU は入らない）", async ({ page }) => {
   await page.addInitScript(() => {
     // 押すたびに、次のことばが聞こえる。なくなったら、何も聞こえない
     const words = ["3.1415", "９二六", "おほん", "7"];
@@ -25,12 +25,15 @@ test("円周率チャレンジの「声で言う」は、一人で声で遊べ�
   await enterRoom(page);
   await gameTile(page, "円周率チャレンジ").click();
   await openSelectedGame(page);
-  // 「2つから選ぶ」の設定は、「声で言う」にすると消える
+  // 「2つから選ぶ」の設定は、「1桁ずつ答える」にすると消える
   await expect(choiceGroup(page, "一度に選ぶ桁の数")).toBeVisible();
-  await choiceGroup(page, "答え方").getByRole("button", { name: "声で言う", exact: true }).click();
+  await choiceGroup(page, "答え方").getByRole("button", { name: "1桁ずつ答える", exact: true }).click();
   await expect(choiceGroup(page, "一度に選ぶ桁の数")).toHaveCount(0);
   await expect(page.getByText("CPU")).toHaveCount(0);
   await startButton(page).click();
+  // はじめは数字のボタン。マイクには、自分で変える
+  await expect(page.locator(".piv-key")).toHaveCount(10);
+  await page.getByRole("button", { name: "マイクで話す" }).click();
   await expect(page.locator(".piv-best")).toHaveText("最高記録0桁");
   await page.locator(".piv-mic").click();
   await expect(page.locator(".piv-count strong")).toHaveText("7");
@@ -51,28 +54,28 @@ test("円周率チャレンジの「声で言う」は、一人で声で遊べ�
   // 声の記録とボタンの記録は別に残り、次のゲームで見える
   await expect(page.locator(".piv-mine")).toHaveText("新記録！ボタンでの最高記録 8桁");
   await page.getByRole("button", { name: "もう一度" }).click();
+  await expect(page.locator(".piv-best")).toHaveText("ボタン最高8桁");
+  await page.getByRole("button", { name: "マイクで話す" }).click();
   await expect(page.locator(".piv-best")).toHaveText("最高記録7桁");
   await page.getByRole("button", { name: "数字のボタンで答える" }).click();
-  await expect(page.locator(".piv-best")).toHaveText("ボタン最高8桁");
   for (let i = 0; i < 3; i++) await page.locator(".piv-key", { hasText: "0" }).click();
   await expect(page.locator(".piv-mine")).toHaveText("ボタンでの最高記録 8桁");
 });
 
-test("円周率チャレンジの「声で言う」は、2人で同時に進められる", async ({ page, browser }) => {
+test("円周率チャレンジの「1桁ずつ答える」は、2人で同時に進められる", async ({ page, browser }) => {
   const other = await (await browser.newContext()).newPage();
   const errors = [collectErrors(page), collectErrors(other)];
   const code = await enterRoom(page);
   await enterRoom(other, code);
   await gameTile(page, "円周率チャレンジ").click();
   await openSelectedGame(page);
-  await choiceGroup(page, "答え方").getByRole("button", { name: "声で言う", exact: true }).click();
-  await expect(choiceGroup(other, "答え方").getByRole("button", { name: "声で言う", exact: true })).toHaveClass(/is-selected/);
+  await choiceGroup(page, "答え方").getByRole("button", { name: "1桁ずつ答える", exact: true }).click();
+  await expect(choiceGroup(other, "答え方").getByRole("button", { name: "1桁ずつ答える", exact: true })).toHaveClass(/is-selected/);
   await readyButton(page).click();
   await readyButton(other).click();
   const key = (p: typeof page, d: string) => p.locator(".piv-key", { hasText: d });
   for (const p of [page, other]) {
-    await expect(p.locator(".piv-swap")).toBeVisible();
-    if ((await p.locator(".piv-key").count()) === 0) await p.locator(".piv-swap").click();
+    await expect(p.locator(".piv-key")).toHaveCount(10);
   }
   // 交互に押しても、それぞれの続きから進む
   for (const d of "141") {
