@@ -57,8 +57,8 @@ export function bestSpell(s: Side, kind: number): { cell: number; value: number 
 /** この値打ちになったら落とす */
 const SPELL_WHEN: Record<number, number> = { [BOMB]: 1, [HEAL]: 200, [ICE]: 2 };
 
-/** 次に出すものと場所（今はなければ null）。よいところがあれば魔法、次に固いゴーレム、あとは順に、行ける一番近い場所へ */
-export function nextDrop(s: Side, army: Army): { kind: number; cell: number } | null {
+/** 次に出すものと場所（今はなければ null）。よいところがあれば魔法、次に固いゴーレム、あとは順に、向き from の行ける一番近い場所へ */
+export function nextDrop(s: Side, army: Army, from = sideOf(army)): { kind: number; cell: number } | null {
   for (let kind = BOMB; kind < UNITS.length; kind++) {
     if (!(s.stock[kind] > 0)) continue;
     const { cell, value } = bestSpell(s, kind);
@@ -69,7 +69,7 @@ export function nextDrop(s: Side, army: Army): { kind: number; cell: number } | 
   let best = { cell: 0, cost: Infinity };
   // 向きを決めた辺から。そこから行けなければ、ほかの辺も見る
   for (let k = 0; k < 4 && best.cost === Infinity; k++) {
-    for (const cell of EDGES[(sideOf(army) + k) % 4]) {
+    for (const cell of EDGES[(from + k) % 4]) {
       if ((cell + s.nextId) % 2) continue; // 同じところに固まらないように、1つおき
       const cost = findTarget(s.land, kind, cell)?.cost ?? Infinity;
       if (cost < best.cost) best = { cell, cost };
@@ -78,13 +78,13 @@ export function nextDrop(s: Side, army: Army): { kind: number; cell: number } | 
   return { kind, cell: best.cell };
 }
 
-/** その部隊でその村を攻めた結果（大きいほどよく攻めた）。every ごとに1つ出す */
-export function tryAttack(v: Village, army: Army, every = 8): { score: number; side: Side; tick: number } {
+/** その部隊でその村を攻めた結果（大きいほどよく攻めた）。every ごとに1つ、向き from から出す */
+export function tryAttack(v: Village, army: Army, every = 8, from = sideOf(army)): { score: number; side: Side; tick: number } {
   const s = copySide(startSide(v, army));
   let tick = 0;
   while (tick < BATTLE_TICKS && s.doneAt < 0) {
     if (tick % every === 0) {
-      const d = nextDrop(s, army);
+      const d = nextDrop(s, army, from);
       if (d) dropUnit(s, d.kind, d.cell, tick);
     }
     stepSide(s, ++tick);
@@ -92,9 +92,13 @@ export function tryAttack(v: Village, army: Army, every = 8): { score: number; s
   return { score: brokenPercent(s) * 1000 + damageShare(s), side: s, tick };
 }
 
-/** その村に相性のよいもの（部隊選びで名前を赤くする）：1種類だけで攻めてみて、よくこわした部隊2種類。3×3マスに施設が3つ以上固まっていれば、爆弾も */
+/** おすすめを決めるときの、試しの部隊：1種類だけを枠いっぱいと、回復2つ・氷1つ（魔法なしだと、魔法があるときの強さとずれる） */
+export const trialArmy = (kind: number): Army => UNITS.map((u, k) => (k === kind ? Math.floor(UNIT_ROOM / u.cost) : k === HEAL ? 2 : k === ICE ? 1 : 0));
+/** その部隊で、4つの向きから1回ずつ攻めた結果の合計 */
+export const trialScore = (v: Village, kind: number) => EDGES.reduce((sum, _, from) => sum + tryAttack(v, trialArmy(kind), 8, from).score, 0);
+/** その村に相性のよいもの（部隊選びで名前を赤くする）：1種類ずつ4つの向きから攻めてみて、合わせて一番よくこわした部隊2種類。3×3マスに施設が3つ以上固まっていれば、爆弾も */
 export function goodUnits(v: Village): number[] {
-  const scores = UNITS.map((u, k) => (isSpell(k) ? -1 : tryAttack(v, UNITS.map((_, i) => (i === k ? Math.floor(UNIT_ROOM / u.cost) : 0))).score));
+  const scores = UNITS.map((_, k) => (isSpell(k) ? -1 : trialScore(v, k)));
   const good = UNITS.map((_, k) => k)
     .sort((a, b) => scores[b] - scores[a] || a - b)
     .slice(0, 2);
