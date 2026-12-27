@@ -173,8 +173,9 @@ Spec for 2-player games. Each game's category in game select is in [README.md](R
   - The red names include the unit that really does best in 77% of villages and the worst in 12%. Measure this again too when changing numbers: a cost that lets one more unit fit can make the same name red every time
 - **Tips** (`tips`: 守りのコツ / 攻めのコツ, at the user's request, because it was hard to see which layout is strong against what). Only things measured with automatic battles on random villages of each layout; average broken:
   - Defenses packed around the castle: 4–12% for each single unit kind (20–49% for the usual spread layout), but 64% with 2 bombs (46%). All at the rim: golem and mole up to 57%
-  - Castle in a corner (instead of the middle): mole 64% (47%), swordsman from three spots 54% (38%)
-  - In the middle / at the rim: both mortars, all attacks 27% / 37%. In the middle / in a corner: anti-air gun, bats 23% / 36% (gun in a corner: bats sent from near it 21%, from the far side 40%)
+  - Written as what to put in the middle first, not as tips for corners (the user's point: everyone wants the middle, and only what matters least ends up outside). Corners and the rim have no advantage except against bombs
+  - One kind in the middle / at the rim, the rest anywhere, all attacks: mortar 26% / 39%, anti-air gun 30% / 34%, bow tower 30% / 34%, cannon 32% / 33%. Everything in the middle 15%; then only the mortars at the rim 31%, bow towers 24%, anti-air gun 22%, cannons 22%
+  - Mortars at the rim: swordsman from three spots 40% (19% in the middle). Anti-air gun at the rim: bats 32% (23%). Bats sent from near the anti-air gun 18%, from the far side 35%
   - Walls around the castle / only along the outside / none: all attacks 36% / 42% / 47%; archers 26% / 29% / 37%; bats the same with or without
   - One spot / three spots: swordsman 20% / 38%, golem 38% / 49%, archer 32% / 24%, mole 47% / 41%, bat 31% / 22%
 - Matchups are tested in `tests/village.test.ts`
