@@ -77,7 +77,7 @@ function Placing({ state, myPlayer, onAction, disabled, playerLabels }: BoardPro
       <GridBoard
         cols={G.cols}
         rows={G.rows}
-        fit="46cqh"
+        fit="(100cqh - 180px)"
         className="bs-sea"
         cell={(i) => {
           const k = sea?.[i] ?? -1;
@@ -91,6 +91,14 @@ function Placing({ state, myPlayer, onAction, disabled, playerLabels }: BoardPro
     </>
   );
 }
+
+/**
+ * うつ画面の、相手の海（大）と自分の海（小）の高さ：文字などを除いた残りをほぼ 3:1 に分ける。
+ * 3人以上では、上に相手を選ぶボタンの段が入る。背の低い画面では小さくなりすぎないようにする
+ */
+const BIG_FIT = "max(46cqh, (100cqh - 116px) * 0.74)";
+const BIG_FIT_PICK = "max(46cqh, (100cqh - 176px) * 0.74)";
+const SMALL_FIT = "17cqh";
 
 export function Board(props: BoardProps<ShipsState, ShipsAction>) {
   const { state, myPlayer, onAction, onResign, disabled, playerLabels } = props;
@@ -106,7 +114,7 @@ export function Board(props: BoardProps<ShipsState, ShipsAction>) {
     <GridBoard
       cols={G.cols}
       rows={G.rows}
-      fit={small ? "17cqh" : "46cqh"}
+      fit={small ? SMALL_FIT : state.players > 2 ? BIG_FIT_PICK : BIG_FIT}
       className={"bs-sea" + (small ? " is-small" : "")}
       cell={(i) => {
         const shot = state.shots[p][i];

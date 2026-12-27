@@ -51,7 +51,7 @@ Spec for 2-player games. Each game's category in game select is in [README.md](R
 <a id="hex"></a>
 ## Hex (`hex`)
 
-- Hex. Hexagonal cells in a 7×7 rhombus (displayed upright)
+- Hex. Hexagonal cells in a 7×7 rhombus (displayed upright, using the full height; the goal text and "Swap" sit in the empty left corners)
 - On your turn place one stone on an empty cell
 - Swap rule (the usual way to offset the first player's advantage): right after the first stone, the second player may press "Swap" (入れかえる) instead of placing. The first stone becomes theirs, moved to its mirror cell across the long diagonal (so it serves their edges the same way), and the first player moves next. The button keeps its space when hidden
 - Seat 0 owns the top-right and bottom-left edges, seat 1 the top-left and bottom-right (edge lines in seat colors). Connecting your two edges with adjacent stones wins. No draws. The connecting stones change color

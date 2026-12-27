@@ -64,7 +64,7 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
       <svg
         ref={svg}
         viewBox="0 0 100 120"
-        style={{ height: "52cqh", maxWidth: "92cqw", aspectRatio: "100 / 120", background: "#7cc0e8", borderRadius: "50%", border: "4px solid #3f7fc8", touchAction: "none" }}
+        style={{ width: "min(100cqw, (100cqh - 92px) / 1.2)", aspectRatio: "100 / 120", background: "#7cc0e8", borderRadius: "50%", border: "4px solid #3f7fc8", touchAction: "none" }}
         onPointerDown={scoop}
         aria-label="池"
       >

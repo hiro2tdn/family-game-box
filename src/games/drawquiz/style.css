@@ -3,7 +3,7 @@
 .dq-main { font-family: var(--display); font-weight: 800; font-size: 1.15rem; }
 .dq-line.is-word .dq-main { color: var(--alert); }
 .dq-sub { font-size: 0.8rem; color: var(--ink-dim); }
-.dq-paper { width: min(100cqw, 46cqh); aspect-ratio: 1 / 1; background: #fff; border-radius: 14px; border: 3px solid var(--line); touch-action: none; }
+.dq-paper { width: min(100cqw - 6px, max(46cqh, 100cqh - 210px)); aspect-ratio: 1 / 1; background: #fff; border-radius: 14px; border: 3px solid var(--line); touch-action: none; }
 .dq-paper.can { border-color: #ffc21a; box-shadow: 0 0 0 3px #ffc21a; }
 .dq-line-path { fill: none; stroke: var(--seat); stroke-width: 14; stroke-linecap: round; stroke-linejoin: round; }
 .dq-line-path.is-ghost { opacity: 0.6; }

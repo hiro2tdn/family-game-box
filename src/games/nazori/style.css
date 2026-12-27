@@ -1,3 +1,5 @@
+/* 盤の大きさ：ほかの段（合わせて約 204px）を除いた残りの高さいっぱい */
+.nazori .kit-body > * { --nz-w: min(100cqw, max(60cqh, 100cqh - 205px)); }
 .nazori .nz-left {
   margin: 2px 0 0; height: 2.7em; line-height: 1.3em; text-align: center; font-size: 0.9rem;
   overflow: hidden; font-variant-numeric: tabular-nums;
@@ -11,14 +13,14 @@
 /* 長い知らせ（お手付きなど）は小さい字で1行に収める（高さは変えない） */
 .nazori .nz-trace.is-long { font-size: 0.85rem; }
 .nazori .nz-grid {
-  position: relative; width: min(100cqw, 64cqh); margin: 0 auto; aspect-ratio: 1 / 1;
+  position: relative; width: var(--nz-w); margin: 0 auto; aspect-ratio: 1 / 1;
   display: grid; grid-template-columns: repeat(var(--n, 8), 1fr); gap: 3px; padding: 5px;
   border-radius: 14px; background: var(--frame); box-shadow: var(--board-lift);
   touch-action: none; user-select: none; -webkit-user-select: none;
 }
 .nazori .nz-cell {
   display: grid; place-items: center; border-radius: 5px; background: #fff; color: var(--ink);
-  font-weight: 700; font-size: calc(min(100cqw, 64cqh) / var(--n, 8) * 0.55);
+  font-weight: 700; font-size: calc(var(--nz-w) / var(--n, 8) * 0.55);
 }
 .nazori .nz-grid.can .nz-cell { background: #fff4cc; }
 .nazori .nz-cell.is-on { background: #ffd66b; box-shadow: inset 0 0 0 3px #e08a00; }

@@ -1,5 +1,5 @@
 /**
- * 4人で遊ぶと縦に長くなるゲームで、背の低いスマホでも中身とボタンが全部入ること
+ * 4人で遊ぶと縦に長くなるゲームや、盤を画面いっぱいに大きくするゲームで、背の低いスマホでも中身とボタンが全部入ること
  * （中身の欄 .kit-body が縦にスクロールしない）
  */
 import { expect, test, type Page } from "@playwright/test";
@@ -44,3 +44,29 @@ test("ひみつの1枚は、4人でも「出す」のボタンが全部見える
   if (await card.count()) await card.first().click();
   await expectFits(page, "onecard");
 });
+
+/** 盤の大きさを「残りの高さいっぱい」で決めているゲーム（ほかの段が増えたら、はみ出して分かる） */
+const FILLED = [
+  ["船探し", "battleship"],
+  ["ブロック陣取り", "blocks"],
+  ["カーリング", "curling"],
+  ["ヘックス", "hex"],
+  ["絵合わせかるた", "karuta"],
+  ["連鎖ドロップ", "rensa"],
+  ["だまって数ならべ", "silent"],
+  ["ぴったり10秒", "stopwatch"],
+  ["パンケーキタワー", "pancake"],
+  ["たけのこニョッキ", "takenoko"],
+] as const;
+
+for (const [name, id] of FILLED) {
+  test(`${name}は、盤を大きくしても全部入る`, async ({ page }) => {
+    await enterRoom(page);
+    await gameTile(page, name).click();
+    await openSelectedGame(page);
+    await startButton(page).click();
+    await expect(page.locator(".kit-body")).toBeVisible();
+    await expect(page.locator(".kit-countdown-overlay")).toHaveCount(0, { timeout: 15_000 });
+    await expectFits(page, id);
+  });
+}

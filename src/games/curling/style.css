@@ -1,5 +1,12 @@
-/* ---- カーリング ---- */
-.cu-sheet { width: min(60cqw, 38cqh); height: auto; aspect-ratio: 100 / 180; border-radius: 10px; box-shadow: var(--lift); touch-action: manipulation; }
-.cu-ctl { display: grid; justify-items: center; gap: 6px; width: min(88cqw, 300px); }
-.cu-gauge { width: 100%; height: 16px; border-radius: 8px; border: 2px solid var(--line); background: linear-gradient(90deg, #8bc46a, #f2c230 55%, #d4463c); position: relative; overflow: hidden; }
-.cu-gauge > span { position: absolute; top: -2px; bottom: -2px; width: 4px; margin-left: -2px; background: #26324f; }
+/* ---- カーリング：左に縦長のシート（高さいっぱい）、右に案内・強さのゲージ・ボタン ---- */
+.curling .kit-body { display: grid; grid-template-columns: auto auto; justify-content: center; align-content: center; align-items: start; gap: 8px 10px; }
+/* --cw：シートの幅、--side：右の欄の幅（cq 単位は .kit-body の中でだけ正しいので、子に付ける） */
+.curling .kit-body > * { --side: 92px; --msg: 4.5rem; --cw: min(100cqw - var(--side) - 10px, (100cqh - 30px) / 1.8); }
+.curling .kit-body > .kit-sub { grid-column: 1 / 3; text-align: center; }
+.cu-sheet { grid-column: 1; grid-row: 2 / 4; width: var(--cw); height: auto; aspect-ratio: 100 / 180; border-radius: 10px; box-shadow: var(--lift); touch-action: manipulation; }
+.curling .cu-msg { grid-column: 2; grid-row: 2; width: var(--side); height: var(--msg); font-size: 0.8rem; line-height: 1.4; overflow: hidden; }
+.cu-ctl { grid-column: 2; grid-row: 3; width: var(--side); height: calc(var(--cw) * 1.8 - var(--msg) - 8px); display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; gap: 10px; }
+/* 強さのゲージ：下が弱く、上が強い */
+.cu-gauge { width: 30px; height: 100%; border-radius: 10px; border: 2px solid var(--line); background: linear-gradient(0deg, #8bc46a, #f2c230 55%, #d4463c); position: relative; overflow: hidden; }
+.cu-gauge > span { position: absolute; left: -2px; right: -2px; height: 4px; margin-bottom: -2px; background: #26324f; }
+.cu-ctl .kit-btn { width: 100%; padding: 14px 4px; font-size: 1.15rem; line-height: 1.3; }

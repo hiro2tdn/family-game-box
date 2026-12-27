@@ -27,7 +27,7 @@ Spec for 2–4 player card games, all in the "Cards" category. Rooms, connection
 - Revolution: playing 4 cards (the joker may be one of them) reverses the strength of numbers until the next revolution. A single joker is always strongest
 - Players finish in order: 大富豪, 富豪, 貧民, 大貧民 (3 players: 大富豪, 平民, 大貧民). A round ends when one player is left. Points per round: 3 / 2 / 1 / 0 (3 players: 2 / 1 / 0)
 - 3 rounds. Round 1 starts with whoever holds the ★3. From round 2 the cards are exchanged automatically before play: 大貧民 gives their 2 strongest cards to 大富豪, 大富豪 gives their 2 weakest to 大貧民 (4 players: 貧民 and 富豪 swap 1 the same way). 大貧民 leads. Highest total wins
-- Screen: round and a "revolution" note (space always kept), the cards on the table, "Play" / "Pass", your hand sorted weakest first. After an exchange the message shows the cards you received. Chips show hand size and points (finished players show their title)
+- Screen: round and a "revolution" note (space always kept), the cards on the table, "Play" / "Pass", your hand sorted weakest first (17+ cards: two overlapping rows of large cards, `is-stacked` in `kit.css`). After an exchange the message shows the cards you received. Chips show hand size and points (finished players show their title)
 - Auto-player (tests only): on an empty table plays its weakest number (whole group, keeping the joker). Otherwise the weakest playable number without breaking a group (may break strong ones). Else pass
 
 <a id="cheat"></a>

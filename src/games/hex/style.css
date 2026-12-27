@@ -1,5 +1,8 @@
 /* つなぎばし */
-.hx-board { width: min(100cqw, 72cqh * 1.15); max-height: 72cqh; }
+/* ひし形の盤を高さいっぱいに。説明と「入れかえる」は、盤のない左上と左下のすみに重ねる */
+.hx-board { width: 100cqw; height: 100cqh; }
+.hx-goal { position: absolute; top: 0; left: 0; width: 8.6em; line-height: 1.4; }
+.hx-swap { position: absolute; bottom: 0; left: 0; }
 .hx-cell { fill: #fff; stroke: #b9c5d9; stroke-width: 0.8; }
 .hx-can .hx-cell { fill: #fff4cc; cursor: pointer; }
 .hx-cell.is-last { stroke: var(--alert); stroke-width: 1.8; }

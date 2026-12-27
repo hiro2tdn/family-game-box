@@ -11,11 +11,12 @@
 .qs-pile.can { box-shadow: 0 0 0 3px #ffc21a; background: rgba(255, 255, 255, 0.15); }
 .qs-pile.is-last { box-shadow: 0 0 0 3px var(--seat); }
 .qs-pile.can.is-last { box-shadow: 0 0 0 3px #ffc21a; }
-.qs-pile .pcard { width: 68px; height: 96px; }
-.qs-pile .pcard-rank { font-size: 2rem; }
+/* 場札と自分のカード：ほかの人の段（--others 人）と文字を除いた残りの高さを、2段で分ける */
+.qs-table, .qs-mine { --ch: clamp(76px, (100cqh - 132px - var(--others) * 57px) / 2, 106px); }
+.qs-pile .pcard, .qs-myslot .pcard { width: calc(var(--ch) * 0.7); height: var(--ch); }
+.qs-pile .pcard-rank, .qs-myslot .pcard-rank { font-size: calc(var(--ch) * 0.33); }
+.qs-pile .pcard-mark, .qs-myslot .pcard-mark { font-size: calc(var(--ch) * 0.2); }
 .qs-spare { position: absolute; bottom: 4px; right: 10px; font-size: 0.75rem; color: #d9f0e2; }
 .qs-mine { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: 100%; }
 .qs-myslot { display: flex; justify-content: center; min-height: 1px; }
-.qs-myslot .pcard { width: 64px; height: 90px; }
-.qs-myslot .pcard-rank { font-size: 1.8rem; }
 .qs-left { margin: 0; text-align: center; font-size: 0.85rem; color: var(--ink-dim); }

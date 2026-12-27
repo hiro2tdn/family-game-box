@@ -3,7 +3,7 @@
 .rw-row { display: grid; grid-template-columns: repeat(5, 1fr) 1.4em 1.8em; gap: 3px; align-items: center; }
 .rw-out { color: #ffb3a8; font-weight: 800; text-align: center; }
 .rw-sum { color: #e8f3ea; font-size: 0.75rem; text-align: right; font-variant-numeric: tabular-nums; }
-.rw-card { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 40px; border-radius: 6px; background: #fff; border: 2px solid var(--line); color: #26324f; line-height: 1; }
+.rw-card { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; height: clamp(40px, 7.8cqh, 54px); border-radius: 6px; background: #fff; border: 2px solid var(--line); color: #26324f; line-height: 1; }
 .rw-card.is-empty { background: rgba(255, 255, 255, 0.12); border: 2px dashed rgba(255, 255, 255, 0.35); }
 .rw-card.is-new { box-shadow: 0 0 0 3px #fff4b8; }
 .rw-num { font-family: var(--display); font-weight: 800; font-size: 1.05rem; font-variant-numeric: tabular-nums; }
@@ -15,5 +15,5 @@
 .rd-rowcards .rd-picks { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 16px; }
 .rd-rowcards .rd-picks li { grid-template-columns: auto minmax(0, 1fr) auto 1.8em; }
 .rd-rowcards .rd-choices .kit-btn { padding: 2px; min-height: 0; }
-.rd-rowcards .rd-choices .rw-card { height: 44px; width: 100%; border: 0; background: transparent; }
+.rd-rowcards .rd-choices .rw-card { height: clamp(44px, 9cqh, 56px); width: 100%; border: 0; background: transparent; }
 .rd-rowcards .rd-pick .rw-card, .rd-rowcards .kit-lead .rw-card { display: inline-flex; width: 2.6em; height: 30px; vertical-align: middle; }

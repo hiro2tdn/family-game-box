@@ -1,5 +1,5 @@
 /* ---- 軍人将棋：6×8 の盤。司令部は2マスで1つ ---- */
-.gj-board { position: relative; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); grid-template-rows: repeat(var(--rows), minmax(0, 1fr)); gap: 3px; --w: min(100cqw, max(48cqh, 100cqh - 120px) * var(--cols) / var(--rows)); width: var(--w); aspect-ratio: 6 / 8; padding: 4px; border-radius: 10px; background: #96d3a2; box-shadow: var(--board-lift); }
+.gj-board { position: relative; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); grid-template-rows: repeat(var(--rows), minmax(0, 1fr)); gap: 3px; --w: min(100cqw, max(48cqh, 100cqh - 92px) * var(--cols) / var(--rows)); width: var(--w); aspect-ratio: 6 / 8; padding: 4px; border-radius: 10px; background: #96d3a2; box-shadow: var(--board-lift); }
 .gj-cell { position: relative; display: grid; place-items: center; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 6px; background: #e6f7ea; font: inherit; color: #26324f; }
 .gj-cell.is-front { margin-bottom: 8px; }
 /* まん中の川と、2つの突入口（橋） */

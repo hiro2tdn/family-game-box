@@ -80,7 +80,7 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
           const late = revealing && s.last?.late.includes(p);
           return (
             <div key={p} className={`tk-lane seat-c${p}`}>
-              <svg viewBox="0 0 60 120" aria-label={`${playerLabels[p]}のたけのこ`}>
+              <svg viewBox="0 0 60 120" preserveAspectRatio="xMidYMax meet" aria-label={`${playerLabels[p]}のたけのこ`}>
                 <rect y="104" width="60" height="16" fill="#9a6a3c" />
                 <Shoot up={sh ? 1 : 0} bad={!!sh?.bad} />
                 {late && <text x="30" y="96" textAnchor="middle" className="tk-late">のこり</text>}

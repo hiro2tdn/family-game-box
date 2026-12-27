@@ -120,6 +120,12 @@ button.pcard.can { cursor: pointer; box-shadow: 0 0 0 3px #ffc21a, 0 4px 8px rgb
 .pcard-hand.is-row .pcard > * { width: min(var(--step) - 3px, var(--pcw) - 4px); text-align: center; }
 .pcard-hand.is-row .pcard-rank { font-size: min(var(--pcw) * 0.42, var(--step) * 0.52); letter-spacing: -0.04em; }
 .pcard-hand.is-row .pcard-mark { font-size: calc(var(--pcw) * 0.34); }
+/* 枚数の多い手札（17枚以上）：--per-row 枚ずつ2段に重ねる。重なっても見えるように、数字とマークは左に寄せる */
+.pcard-hand.is-stacked { --pcw: clamp(38px, 11cqh, 60px); --step: min(var(--pcw) + 4px, (100cqw - 8px - var(--pcw)) / (var(--per-row) - 1)); gap: 6px 0; padding-right: calc(var(--pcw) - var(--step)); }
+.pcard-hand.is-stacked .pcard { width: var(--pcw); height: calc(var(--pcw) * 1.42); margin-right: calc(var(--step) - var(--pcw)); border-radius: calc(var(--pcw) * 0.16); align-items: flex-start; }
+.pcard-hand.is-stacked .pcard > * { width: min(var(--step) - 3px, var(--pcw) - 4px); text-align: center; }
+.pcard-hand.is-stacked .pcard-rank { font-size: min(var(--pcw) * 0.42, var(--step) * 0.6); letter-spacing: -0.04em; }
+.pcard-hand.is-stacked .pcard-mark { font-size: calc(var(--pcw) * 0.32); }
 
 /* 同時にえらぶゲーム（RoundsBoard） */
 .rd-picks { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
