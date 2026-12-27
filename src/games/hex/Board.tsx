@@ -48,7 +48,13 @@ export function Board(props: BoardProps<HexState, HexAction>) {
       })}
       hint={myTurn && canSwap(s) ? "置くか「入れかえる」" : "空いているマスをタップ"}
     >
-      <p className="kit-sub">{me === 0 ? "右上と左下" : "左上と右下"}の、{props.playerLabels[me]}の色の辺どうしをつなごう。「あと」の数は、つながるまでにいる石の数</p>
+      <p className="kit-sub hx-goal">
+        {me === 0 ? "右上と左下" : "左上と右下"}の
+        <br />
+        {props.playerLabels[me]}の色の辺を
+        <br />
+        つなごう
+      </p>
       <svg className="hx-board" viewBox={`${minX} ${minY} ${w} ${h}`} role="img" aria-label="盤">
         {edge(row(0), 0, 1, -1)}
         {edge(row(N - 1), 0, -1, 1)}
@@ -65,7 +71,7 @@ export function Board(props: BoardProps<HexState, HexAction>) {
           );
         })}
       </svg>
-      <div className="kit-row" style={{ visibility: myTurn && canSwap(s) ? "visible" : "hidden" }}>
+      <div className="kit-row hx-swap" style={{ visibility: myTurn && canSwap(s) ? "visible" : "hidden" }}>
         <button type="button" className="kit-btn" onClick={() => props.onAction({ type: "swap" })}>
           入れかえる
         </button>

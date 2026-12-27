@@ -93,7 +93,7 @@ ranked by the total over a fixed number of rounds. Played only by the people in 
 <a id="curling"></a>
 ## Curling (`curling`)
 
-- Turn-based (`turnRules`), 2–4 players (replaced the solo Bowling). Top view of a sheet; the house (rings of radius 30, 20, 10, 4) is at the far end, the hog line (red) before it
+- Turn-based (`turnRules`), 2–4 players (replaced the solo Bowling). Top view of a sheet; the house (rings of radius 30, 20, 10, 4) is at the far end, the hog line (red) before it. On screen the sheet is on the left; the message, the upright power gauge and the button are in a column on its right
 - On your turn tap to stop a swinging arrow (direction), then tap to stop a moving gauge (power), and the stone slides. Stones slow down evenly and stop; they hit each other (equal mass, slightly less bouncy) and can knock others out. Stones over the side or back edge, and stones that stop before the hog line, are removed
 - The motion is a fixed-step simulation using only + − × ÷ and square root (no trig), so every screen gets the same result; positions are rounded to 0.01 after each throw. Everyone's screen replays the last throw's motion
 - An end is over when everyone has thrown (2 players: 3 stones each; 3–4 players: 2 each). The player with the stone closest to the center scores one point for each of their stones closer than every other player's closest (stones in the house only). The first thrower changes every end

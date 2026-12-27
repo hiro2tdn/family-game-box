@@ -1,6 +1,6 @@
 /* ---- もぐらたたき：3×3 のあな ---- */
 
-.ml-field { width: min(96cqw, 56cqh); display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 8px; border-radius: 20px; background: #a5dda0; box-shadow: var(--board-lift); }
+.ml-field { width: min(100cqw, 100cqh - 102px); display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 8px; border-radius: 20px; background: #a5dda0; box-shadow: var(--board-lift); }
 .ml-hole { padding: 0; border: 0; background: none; aspect-ratio: 1 / 1; touch-action: manipulation; }
 .ml-hole svg { width: 100%; height: 100%; display: block; overflow: hidden; }
 .ml-pop { animation: ml-up 0.15s ease-out; }

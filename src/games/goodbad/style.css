@@ -13,3 +13,5 @@
 .gb-slot .gb-kid { width: 92%; height: 92%; }
 .gb-out { min-width: 12em; }
 .gb-out.is-hidden { visibility: hidden; }
+/* 背の低い画面：「外へ出す」まで入るようにする */
+@media (max-height: 600px) { .goodbad .kit-body { gap: 5px; } }

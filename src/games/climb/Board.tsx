@@ -3,6 +3,7 @@ import { GameFrame, turnFrame } from "../../platform/ui/GameFrame";
 import { useCardPicks } from "../../platform/ui/useCardPicks";
 import { CardRow, PlayingCard } from "../../platform/ui/PlayingCard";
 import { canPlay, card, isJoker, powerOf, rankOf, ROUNDS, titlesOf, type ClimbAction, type ClimbState } from "./rules";
+import "./style.css";
 
 /** 手札の並び：弱い順（ジョーカーは最後） */
 const byPower = (hand: readonly number[]) => [...hand].sort((a, b) => powerOf(rankOf(a)) - powerOf(rankOf(b)) || a - b);
@@ -47,7 +48,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
       <p className="kit-sub">
         {Math.min(state.round + 1, ROUNDS)}回目 / {ROUNDS}回{state.revolution ? "　革命中（弱い数ほど強い）" : ""}
       </p>
-      <div className="kit-table-area" style={{ minHeight: 124 }}>
+      <div className="kit-table-area cb-table">
         {state.top ? (
           <>
             <p className="kit-sub">{playerLabels[state.top.seat]}が出したカード</p>

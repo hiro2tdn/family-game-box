@@ -6,7 +6,7 @@
 .pk-other i { width: 0.8em; height: 0.8em; border-radius: 50%; background: var(--gloss), var(--seat); box-shadow: 0 0 0 1px var(--ink); }
 /* 遊ぶところ：指で左右に動かす */
 .pk-field {
-  display: block; width: min(92cqw, calc(60cqh * 100 / 140), 340px); height: auto; aspect-ratio: 100 / 140;
+  display: block; width: min(100cqw, calc((100cqh - 108px) * 100 / 140)); height: auto; aspect-ratio: 100 / 140;
   border-radius: 14px; box-shadow: var(--lift); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
 }
 .pk-status { display: grid; grid-template-columns: 5em auto 5.5em; align-items: center; gap: 10px; font-variant-numeric: tabular-nums; }

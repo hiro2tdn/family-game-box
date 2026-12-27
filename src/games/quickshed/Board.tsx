@@ -33,7 +33,7 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
       canResign={!disabled && !s.over}
       onResign={() => myPlayer !== null && onResign(myPlayer)}
     >
-      <div className="qs-others">
+      <div className={"qs-others" + (s.players > 2 ? " is-many" : "")}>
         {s.slots.map((sl, i) =>
           i === me ? null : (
             <div key={i} className={`qs-other seat-c${i}`}>

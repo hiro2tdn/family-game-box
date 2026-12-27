@@ -31,16 +31,10 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
   const hint = iAmThief ? (opts.length ? "にげる道を選んでね" : "うごけない…") : "うごく道を選ぶか「止まる」";
   return (
     <GameFrame className="thief" {...frame} notes={roles} hint={hint}>
-      <p className="kit-msg" aria-live="polite">
-        {myPlayer === null ? "" : iAmThief ? "ドロボウ：にげきろう！" : "けいさつ：みんなでドロボウをつかまえよう"}
-      </p>
-      <p className="kit-sub tf-info">
-        にげきりまで あと{left}回{nextReveal && nextReveal <= ESCAPE[s.players] ? `・${nextReveal - s.moves}回うごいたら見える` : ""}
-      </p>
       <GridBoard
         cols={G.cols}
         rows={G.rows}
-        fit="72cqh"
+        fit="(100cqh - 62px)"
         className="tf-board"
         cell={(i) => {
           if (WALL[i]) return { className: "is-wall tf-house" };
@@ -64,14 +58,26 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
         }}
         onCell={(to) => onAction({ type: "move", to })}
       />
-      <button
-        type="button"
-        className={"kit-btn tf-stay" + (myTurn && (!iAmThief || opts.length === 0) ? "" : " is-off")}
-        disabled={!myTurn || (iAmThief && opts.length > 0)}
-        onClick={() => onAction({ type: "stay" })}
-      >
-        {iAmThief ? "うごけない" : "止まる"}
-      </button>
+      {/* 盤の下の1段に、案内（左）と「止まる」（右） */}
+      <div className="tf-bar">
+        <div>
+          <p className="kit-msg" aria-live="polite">
+            {myPlayer === null ? "" : iAmThief ? "ドロボウ：にげきろう！" : "けいさつ：ドロボウをつかまえよう"}
+          </p>
+          <p className="kit-sub tf-info">
+            にげきりまで あと{left}回
+            {nextReveal && nextReveal <= ESCAPE[s.players] ? `・${nextReveal - s.moves}回うごいたら見える` : ""}
+          </p>
+        </div>
+        <button
+          type="button"
+          className={"kit-btn tf-stay" + (myTurn && (!iAmThief || opts.length === 0) ? "" : " is-off")}
+          disabled={!myTurn || (iAmThief && opts.length > 0)}
+          onClick={() => onAction({ type: "stay" })}
+        >
+          {iAmThief ? "うごけない" : "止まる"}
+        </button>
+      </div>
     </GameFrame>
   );
 }

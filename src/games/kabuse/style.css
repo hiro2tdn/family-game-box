@@ -1,5 +1,5 @@
 /* かぶせて三目 */
-.kb-board { width: min(92cqw, 56cqh); aspect-ratio: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 6px; border-radius: 16px; background: var(--frame); box-shadow: var(--board-lift); }
+.kb-board { width: min(100cqw, 100cqh - 158px); aspect-ratio: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 6px; border-radius: 16px; background: var(--frame); box-shadow: var(--board-lift); }
 .kb-cell { position: relative; min-width: 0; min-height: 0; overflow: hidden; border: 0; border-radius: 10px; background: #fff; display: grid; place-items: center; padding: 0; }
 .kb-cell.can { background: #fff4cc; box-shadow: inset 0 0 0 4px #ffc21a; }
 .kb-cell.is-selected { box-shadow: inset 0 0 0 4px var(--ink); background: #fff; }

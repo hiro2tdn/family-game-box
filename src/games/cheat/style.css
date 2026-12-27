@@ -1,0 +1,8 @@
+/* ---- ダウト ---- */
+.ct-table { min-height: 150px; }
+/* 背の低い画面：場とボタンを低くして、手札が全部入るようにする */
+@media (max-height: 600px) {
+  .cheat .kit-body { gap: 5px; }
+  .ct-table { min-height: 122px; padding: 5px 10px; gap: 3px; }
+  .cheat .kit-btn.is-big { min-height: 48px; padding: 6px 32px; }
+}

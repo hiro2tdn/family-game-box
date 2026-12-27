@@ -7,6 +7,10 @@ import { seatsMeLast } from "./PlayerPanel";
 export interface RoundsView<X> {
   /** 選ぶものの見せ方（ボタンの中身・結果の表） */
   label(p: Pick, s: RoundsState<X>): ReactNode;
+  /** 選ぶボタンの中身（任意。省略は label と同じ。手札の枚数を付けるゲームなど） */
+  choice?(p: Pick, s: RoundsState<X>, myPlayer: number): ReactNode;
+  /** 前のラウンドの結果を横1列に小さく並べる（任意。場や手札に場所がいるゲーム用） */
+  lastInRow?: boolean;
   /** ボタンを何列に並べるか（省略は3） */
   columns?: number;
   /** 上に出す今の回の見出し（任意。省略は「ラウンド 1 / 15」。ゲームが自分の数え方で出すとき） */
@@ -44,7 +48,7 @@ export function makeRoundsBoard<X>(spec: RoundsSpec<X>, view: RoundsView<X>) {
         scores={state.scores}
         unit={spec.unit}
         notes={notes}
-        hint={myPlayer !== null ? (view.hint?.(state, myPlayer) ?? "1つ選んでね") : ""}
+        hint={myPlayer !== null ? (mine !== null && !over ? "みんなを待っています" : (view.hint?.(state, myPlayer) ?? "1つ選んでね")) : ""}
         canResign={!disabled && !over}
         onResign={() => myPlayer !== null && onResign(myPlayer)}
       >
@@ -52,8 +56,8 @@ export function makeRoundsBoard<X>(spec: RoundsSpec<X>, view: RoundsView<X>) {
           {over ? "終わり" : (view.roundLabel?.(state) ?? `ラウンド ${state.round + 1} / ${state.rounds}`)}
         </p>
         {last && (
-          <div className="kit-panel rd-last" aria-live="polite">
-            <p className="kit-sub">前のラウンド</p>
+          <div className={"kit-panel rd-last" + (view.lastInRow ? " is-row" : "")} aria-live="polite" aria-label="前のラウンド">
+            {!view.lastInRow && <p className="kit-sub">前のラウンド</p>}
             <ul className="rd-picks">
               {seatsMeLast(last.picks.length, myPlayer).map((i) => (
                 <li key={i} className={`seat-c${i}`}>
@@ -69,19 +73,21 @@ export function makeRoundsBoard<X>(spec: RoundsSpec<X>, view: RoundsView<X>) {
         )}
         {view.extra?.(state, myPlayer, playerLabels)}
         {!over && myPlayer !== null && (
-          mine !== null ? (
-            <p className="kit-lead">
-              <strong>{view.label(mine, state)}</strong> を選びました。みんなを待っています…
-            </p>
-          ) : (
-            <div className="rd-choices" style={{ gridTemplateColumns: `repeat(${view.columns ?? 3}, minmax(0, 1fr))` }}>
-              {choices.map((c) => (
-                <button key={c} type="button" className="kit-btn" disabled={!canPick} onClick={() => onAction({ type: "pick", value: c })}>
-                  {view.label(c, state)}
-                </button>
-              ))}
-            </div>
-          )
+          // 選んだあとも、ボタンはそのまま残して選んだものを光らせる（消すと画面全体がずれる）
+          <div className={"rd-choices" + (mine !== null ? " is-picked" : "")} style={{ gridTemplateColumns: `repeat(${view.columns ?? 3}, minmax(0, 1fr))` }}>
+            {choices.map((c) => (
+              <button
+                key={c}
+                type="button"
+                className={"kit-btn" + (mine === c ? " is-selected" : "")}
+                aria-pressed={mine === c}
+                disabled={!canPick}
+                onClick={() => onAction({ type: "pick", value: c })}
+              >
+                {(view.choice ?? view.label)(c, state, myPlayer)}
+              </button>
+            ))}
+          </div>
         )}
       </GameFrame>
     );

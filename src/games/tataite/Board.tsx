@@ -72,7 +72,7 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
           const a = actShown(j);
           return (
             <div key={j} className={`tt-side seat-c${p}` + (j === 1 ? " is-right" : "")}>
-              <svg viewBox="0 0 100 100" aria-label={playerLabels[p]}>
+              <svg viewBox="8 10 84 88" aria-label={playerLabels[p]}>
                 <Fighter act={a ?? null} flip={j === 1} />
               </svg>
               <span className="tt-hand">{h !== null && h !== undefined ? HANDS[h] : (s.hands[j] !== null || held.includes(pair[j])) && s.acts === null ? "出した" : " "}</span>

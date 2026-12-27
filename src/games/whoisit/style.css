@@ -24,7 +24,7 @@
 .wi-log p { margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .wi-log strong { color: var(--seat, inherit); margin-right: 2px; }
 .wi-cast { width: 100%; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; }
-.wi-who { aspect-ratio: 1; justify-self: center; width: min(100%, 8.8cqh); padding: 2px; border: 2px solid var(--line); border-radius: 10px; background: #fff; cursor: pointer; }
+.wi-who { aspect-ratio: 1; justify-self: center; width: min(100%, max(8.8cqh, (100cqh - 352px) / 4)); padding: 2px; border: 2px solid var(--line); border-radius: 10px; background: #fff; cursor: pointer; }
 .wi-who:disabled { cursor: default; }
 .wi-who.is-gone { opacity: 0.18; filter: grayscale(1); }
 .wi-who.is-selected { background: #ffe08a; box-shadow: inset 0 0 0 3px var(--alert); }
@@ -37,3 +37,16 @@
 .wi-dot { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--line); flex: none; }
 .wi-ans { position: absolute; top: 1px; right: 4px; font-size: 0.75rem; font-weight: 700; color: var(--alert); }
 .wi-go { align-self: center; min-width: 9em; }
+/* 背の低い画面：「この子だ！」まで全部入るように、少しずつ詰める */
+@media (max-height: 600px) {
+  .whoisit .kit-body { gap: 3px; }
+  .wi-panel { gap: 0; padding: 2px 6px; }
+  .wi-mine-desc { min-height: 1.2em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .wi-mini { width: min(100%, 17cqh); }
+  .wi-log { height: 2.6em; font-size: 0.75rem; line-height: 1.3; }
+  .wi-cast { gap: 2px; }
+  .wi-who { width: min(100%, 8.6cqh); }
+  .wi-questions { gap: 3px 5px; }
+  .wi-q { min-height: 30px; }
+  .wi-go { min-height: 38px; padding: 4px 14px; }
+}

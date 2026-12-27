@@ -5,17 +5,25 @@
 .qs-mini { display: flex; gap: 3px; }
 .qs-slot { display: inline-block; min-width: 1px; }
 .qs-slot.is-empty .pcard, .qs-slot.is-empty { visibility: hidden; }
+/* 3人以上：ほかの人を横に並べる（上に名前と山、下に4枚。カードは数字だけ：数字しか使わない） */
+.qs-others.is-many { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; }
+.is-many .qs-other { grid-template-columns: minmax(0, 1fr) auto; gap: 3px 4px; }
+.is-many .qs-mini { grid-row: 2; grid-column: 1 / 3; display: grid; grid-template-columns: repeat(4, minmax(0, 38px)); height: 38px; }
+.is-many .qs-slot, .is-many .qs-mini .pcard { width: 100%; height: 38px; }
+.is-many .qs-mini .pcard { border-width: 1.5px; }
+.is-many .qs-mini .pcard-mark { display: none; }
 .qs-stock { text-align: right; color: var(--ink-dim); font-variant-numeric: tabular-nums; }
 .qs-table { flex-direction: row; justify-content: center; gap: 18px; position: relative; padding: 14px 10px 22px; }
 .qs-pile { padding: 4px; border: 0; border-radius: 12px; background: transparent; }
 .qs-pile.can { box-shadow: 0 0 0 3px #ffc21a; background: rgba(255, 255, 255, 0.15); }
 .qs-pile.is-last { box-shadow: 0 0 0 3px var(--seat); }
 .qs-pile.can.is-last { box-shadow: 0 0 0 3px #ffc21a; }
-.qs-pile .pcard { width: 68px; height: 96px; }
-.qs-pile .pcard-rank { font-size: 2rem; }
+/* 場札と自分のカード：ほかの人の段と文字を除いた残りの高さを、2段で分ける */
+.qs-table, .qs-mine { --ch: clamp(66px, (100cqh - 196px) / 2, 106px); }
+.qs-pile .pcard, .qs-myslot .pcard { width: calc(var(--ch) * 0.7); height: var(--ch); }
+.qs-pile .pcard-rank, .qs-myslot .pcard-rank { font-size: calc(var(--ch) * 0.33); }
+.qs-pile .pcard-mark, .qs-myslot .pcard-mark { font-size: calc(var(--ch) * 0.2); }
 .qs-spare { position: absolute; bottom: 4px; right: 10px; font-size: 0.75rem; color: #d9f0e2; }
 .qs-mine { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: 100%; }
 .qs-myslot { display: flex; justify-content: center; min-height: 1px; }
-.qs-myslot .pcard { width: 64px; height: 90px; }
-.qs-myslot .pcard-rank { font-size: 1.8rem; }
 .qs-left { margin: 0; text-align: center; font-size: 0.85rem; color: var(--ink-dim); }

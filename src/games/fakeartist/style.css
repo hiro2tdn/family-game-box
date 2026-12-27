@@ -18,7 +18,7 @@
 .fa-role.is-fake { background: #fde3e0; border-color: var(--alert); }
 .fa-role.is-fake strong { color: var(--alert); font-size: 1.2rem; }
 .fa-paper {
-  width: min(100cqw, 62cqh);
+  width: min(100cqw - 6px, max(62cqh, 100cqh - 168px));
   aspect-ratio: 1 / 1;
   background: #fff;
   border-radius: 14px;
@@ -32,3 +32,11 @@
 .fa-actions { display: flex; justify-content: center; gap: 10px; min-height: 52px; align-items: center; }
 .fa-guess { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 100%; }
 .fa-guess .kit-btn { padding: 8px 6px; font-size: 0.95rem; }
+/* 背の低い画面：「この線でOK」まで入るようにする */
+@media (max-height: 600px) {
+  .fakeartist .kit-body { gap: 5px; }
+  .fa-role { padding: 3px 8px; font-size: 0.75rem; }
+  .fa-actions { min-height: 48px; }
+  /* スパイの説明が2行になっても入る大きさ */
+  .fa-paper { width: min(100cqw - 6px, 100cqh - 139px); }
+}

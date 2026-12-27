@@ -3,6 +3,7 @@ import { GameFrame } from "../../platform/ui/GameFrame";
 import { useCardPicks } from "../../platform/ui/useCardPicks";
 import { CardRow, PlayingCard } from "../../platform/ui/PlayingCard";
 import { actorsOf, card, rankOf, type CheatAction, type CheatState } from "./rules";
+import "./style.css";
 
 export function Board({ state, myPlayer, onAction, onResign, disabled, playerLabels }: BoardProps<CheatState, CheatAction>) {
   const over = state.winner >= 0;
@@ -32,7 +33,7 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
             : "ダウトなし"
           : "1から順に、その数だと言って出す"}
       </p>
-      <div className="kit-table-area" style={{ minHeight: 150 }}>
+      <div className="kit-table-area ct-table">
         <p className="kit-sub">場 {state.pile.length}枚</p>
         {claim ? (
           <>

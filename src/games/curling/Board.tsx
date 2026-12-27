@@ -125,16 +125,18 @@ function Turn({
           </g>
         )}
       </svg>
-      <p className="kit-msg" aria-live="polite">
+      <p className="kit-msg cu-msg" aria-live="polite">
         {msg}
       </p>
       {/* 操作の欄は、ほかの人の番でも場所を取っておく（大きさを変えない） */}
       <div className="cu-ctl" style={can && phase !== "sent" ? undefined : { visibility: "hidden" }}>
         <div className="cu-gauge" aria-label="強さ">
-          <span style={{ left: `${(phase === "power" ? gauge : 0) * 100}%` }} />
+          <span style={{ bottom: `${(phase === "power" ? gauge : 0) * 100}%` }} />
         </div>
         <button type="button" className="kit-btn is-primary is-big" disabled={!can || phase === "sent"} onPointerDown={tap}>
-          {phase === "power" ? "強さを決める" : "向きを決める"}
+          {phase === "power" ? "強さを" : "向きを"}
+          <br />
+          決める
         </button>
       </div>
     </>
