@@ -127,6 +127,20 @@ describe("相性", () => {
     // 地上用と空用は、相手が違えばはたらかない
     for (const [gun, kind] of [["c", BAT], ["m", BAT], ["x", BAT], ["a", BARBARIAN], ["y", BARBARIAN]] as const) expect(hurt(gun, kind)).toBe(0);
   });
+  test("罠は、固まって踏むとまとめてやられ、離れていれば1人だけですむ", () => {
+    const lost = (trap: string, kind: number, cells: number[]) => {
+      const v = map(["........", `...${trap}....`, ...Array(5).fill("........"), "...C...."]);
+      let s = toBattle(v, UNITS.map((_, k) => (k === kind ? 3 : 0)));
+      for (const cell of cells) s = act(s, 0, { type: "drop", at: 0, kind, cell });
+      s = advance(s, 60);
+      expect(s.sides[0].sprung.length).toBe(1);
+      return 3 - s.sides[0].units.length;
+    };
+    for (const [trap, kind] of [["x", BARBARIAN], ["y", BAT]] as const) {
+      expect(lost(trap, kind, [4, 4, 4])).toBe(3);
+      expect(lost(trap, kind, [4, 0, 9])).toBe(1);
+    }
+  });
   test("送風機は、向いている側の空の部隊だけを押し戻す。攻撃はしない", () => {
     const far = (dir: number, kind: number) => {
       const v = map(["........", "........", "........", "...w....", ...Array(3).fill("........"), "...C...."]).map((x) => (x === SWEEPER ? sweeperOf(dir) : x));

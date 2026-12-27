@@ -32,12 +32,12 @@ export const isSpell = (kind: number) => kind >= LIGHTNING;
 /** 魔法を落としてから、効きはじめるまでの時間 */
 export const SPELL_FALL = 6;
 /** 効いている時間（雷は一度だけで、残りは画面に見せる時間） */
-export const SPELL_TIME: Record<number, number> = { [LIGHTNING]: 6, [HEAL]: 50, [FREEZE]: 60 };
+export const SPELL_TIME: Record<number, number> = { [LIGHTNING]: 6, [HEAL]: 50, [FREEZE]: 80 };
 /** 回復が効く間かく */
 const HEAL_EVERY = 5;
 
-/** 送風機が押す時間と、1ティックに押す長さ（合わせて2.4マス） */
-const PUSH_TIME = 8;
+/** 送風機が押す時間と、1ティックに押す長さ（合わせて4.2マス） */
+const PUSH_TIME = 14;
 const PUSH_SPEED = 30;
 
 /** 部隊の種類ごとの、壁をこわして進む手間（何マス分の遠回りまでなら、こわさず回り道をするか） */
@@ -61,13 +61,13 @@ export const UNITS: readonly UnitKind[] = [
   { name: "剣士", note: "安くてたくさん出せる。近くの建物から順に攻撃", cost: 2, hp: 195, damage: 20, wait: 8, speed: 12, range: CELL },
   { name: "弓使い", note: "壁の向こうから攻撃できるが、打たれ弱い", cost: 3, hp: 118, damage: 17, wait: 8, speed: 12, range: 240 },
   { name: "巨人", note: "体力が多く、施設を先にねらう。ほかの部隊の盾になる", cost: 5, hp: 680, damage: 31, wait: 14, speed: 9, range: CELL },
-  { name: "モグラ", note: "壁の下を通り、もぐっている間は攻撃されない", cost: 4, hp: 165, damage: 25, wait: 8, speed: 10, range: CELL },
+  { name: "モグラ", note: "壁の下を通り、もぐっている間は攻撃されない", cost: 4, hp: 190, damage: 28, wait: 8, speed: 10, range: CELL },
   { name: "コウモリ", note: "空を飛び、近くの建物から順に、少し離れて攻撃。速いが打たれ弱い", cost: 2, hp: 57, damage: 10, wait: 8, speed: 15, range: 180 },
-  { name: "バルーン", note: "空を飛び、施設を先にねらう。ゆっくりだが一発が重い", cost: 5, hp: 175, damage: 85, wait: 25, speed: 10, range: 70 },
-  { name: "ドラゴン", note: "空の主力。体力が多く攻撃も強い。近くの建物から順に攻撃", cost: 8, hp: 300, damage: 29, wait: 12, speed: 9, range: 140 },
-  { ...spell, name: "雷", note: "3×3マスの施設に、まとめて攻撃。重ねると大きい。城と壁には効かない", cost: 1, damage: 90 },
-  { ...spell, name: "回復", note: "3×3マスの中の味方を、5秒間ずっと回復する", cost: 2, damage: 42 },
-  { ...spell, name: "氷", note: "3×3マスの中の施設を、6秒間止める", cost: 1 },
+  { name: "バルーン", note: "空を飛び、施設を先にねらう。ゆっくりだが一発が重い", cost: 5, hp: 260, damage: 85, wait: 25, speed: 11, range: 70 },
+  { name: "ドラゴン", note: "空の主力。体力が多く攻撃も強い。近くの建物から順に攻撃", cost: 8, hp: 260, damage: 26, wait: 12, speed: 9, range: 140 },
+  { ...spell, name: "雷", note: "3×3マスの施設に、まとめて攻撃。重ねると大きい。城と壁には効かない", cost: 1, damage: 110 },
+  { ...spell, name: "回復", note: "3×3マスの中の味方を、5秒間ずっと回復する", cost: 2, damage: 36 },
+  { ...spell, name: "氷", note: "3×3マスの中の施設を、8秒間止める", cost: 1 },
 ];
 /** 部隊（種類ごとの数） */
 export type Army = number[];
