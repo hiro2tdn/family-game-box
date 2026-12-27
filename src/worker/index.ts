@@ -13,12 +13,10 @@ import { isRoomCode, randomCode } from "../shared/family";
 import type { RoomToClient } from "../shared/room-protocol";
 
 export { Room } from "./room";
-export { RoomIndex } from "./room-index";
 
 interface Env {
   ASSETS: Fetcher;
   ROOMS: DurableObjectNamespace;
-  ROOM_INDEX: DurableObjectNamespace;
   /** 部屋に入る・出る回数の制限（wrangler.jsonc の ratelimits。なければ制限しない） */
   CONNECT_LIMIT?: RateLimit;
   /** 画面の確認（e2e）用に動かしているときだけ "1"（playwright.config.ts）。たくさんの画面が同時に入るので、回数は制限しない */
