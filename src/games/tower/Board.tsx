@@ -39,10 +39,10 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
   const selected = watching === null && playing ? cell : null;
   const others = othersOf(s.players, seat);
 
-  /** 下のボタンが敵を送るボタンに変わった時刻（塔のボタンの二度押しで、敵を送ってしまわないように） */
-  const closedAt = useRef(0);
-  const close = () => {
-    closedAt.current = performance.now();
+  /** 下のボタンが敵を送るボタンに変わったときに押した場所と時刻（塔のボタンの二度押しで、同じ場所の敵を送ってしまわないように） */
+  const closed = useRef({ slot: -1, time: 0 });
+  const close = (slot: number) => {
+    closed.current = { slot, time: performance.now() };
     setCell(null);
   };
   const live = useRef({ playing, watching });
@@ -137,13 +137,13 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
               className="kit-btn tw-card"
               onClick={() => {
                 send((t) => ({ type: "sell", at: t, cell: tower.cell }));
-                close();
+                close(2);
               }}
             >
               <b>売る</b>
               <Price value={sellPrice(tower)} plus />
             </button>
-            <button type="button" className="kit-btn tw-card" onClick={close}>
+            <button type="button" className="kit-btn tw-card" onClick={() => close(3)}>
               <b>閉じる</b>
             </button>
           </>
@@ -156,7 +156,7 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
               disabled={mine.coins < k.cost}
               onClick={() => {
                 send((t) => ({ type: "build", at: t, cell: selected, kind }));
-                close();
+                close(kind);
               }}
             >
               <Pic><TowerArt kind={kind} /></Pic>
@@ -173,7 +173,11 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
               className="kit-btn tw-card is-send"
               aria-label={`${k.name}を送る（${k.cost}コイン）`}
               disabled={!playing || mine.coins < k.cost || state.tick < mine.sendReady[kind]}
-              onClick={() => performance.now() - closedAt.current > DOUBLE_TAP_MS && send((t) => ({ type: "send", at: t, kind }))}
+              onClick={() => {
+                const { slot, time } = closed.current;
+                if (slot === kind && performance.now() - time < DOUBLE_TAP_MS) return;
+                send((t) => ({ type: "send", at: t, kind }));
+              }}
             >
               <Pic><EnemyArt kind={kind} /></Pic>
               <b>{k.name}</b>

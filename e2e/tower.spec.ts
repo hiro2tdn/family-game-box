@@ -45,8 +45,10 @@ test("タワーバトル：2人で塔を建てて敵を送り合える。時計�
 
   // 塔を建てると、自分のコインが減り、相手の画面の小さな陣地にも出る（どの道でも、左の列の真ん中あたりは空き）
   await page.getByRole("button", { name: "1列目6段目のマス", exact: true }).click();
-  await page.locator(".tw-card").filter({ hasText: "弓" }).click();
+  // 二度押ししても、同じ場所に出るスライムのボタンは押したことにならない（収入が増えないことを、下で確かめる）
+  await page.locator(".tw-card").filter({ hasText: "弓" }).dblclick();
   await expect(other.locator(".tw-mini rect")).toHaveCount(2);
+  await expect(page.locator(".tw-stats dd").nth(2)).toHaveText("+25");
   // 塔を押すと、強くしたり売ったりできる
   await page.getByRole("button", { name: "1列目6段目のマス", exact: true }).click();
   await expect(page.locator(".tw-card").filter({ hasText: "強さ1" })).toBeVisible();
