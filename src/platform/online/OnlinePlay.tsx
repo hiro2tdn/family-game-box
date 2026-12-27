@@ -27,6 +27,8 @@ import { LobbyScreen } from "./LobbyScreen";
 import { MatchScreen } from "./MatchScreen";
 import { MenuBar, StampBadge, StampPicker, type Confirm, type StampEntry } from "./parts";
 import { createServerHandler, validMatch } from "./peer";
+import { PendingActs } from "./pending";
+import { useWakeLock } from "./useWakeLock";
 import {
   cleanName,
   nameWarning,
@@ -127,6 +129,8 @@ export function OnlinePlay(props: Props) {
   const liveListeners = useRef(new Set<(seat: number, data: unknown) => void>());
   const linkRef = useRef<OnlineLink | null>(null);
   const matchRef = useRef<MatchView | null>(initialMatch);
+  /** 送った操作の控え（つなぎ直したら、届いていなかったものを送り直す） */
+  const [pending] = useState(() => new PendingActs());
   const lobbyRef = useRef<Lobby>(lobby);
   const tokenRef = useRef<string | null>(props.token);
   const meRef = useRef<MemberId | null>(null);
@@ -212,6 +216,7 @@ export function OnlinePlay(props: Props) {
       toast,
       addStamp,
       addVote,
+      resendActs: () => pending.resend(matchRef.current).forEach(share),
     });
 
     const link = new OnlineLink(props.code, props.token, {
@@ -245,6 +250,9 @@ export function OnlinePlay(props: Props) {
   const result = match?.result ?? null;
   const resultKey = result ? `${match?.id}:${match?.step}` : "";
   const resultTiming = useResultTiming(resultKey);
+
+  // 自分が参加しているゲームの途中は、画面が自動で消えないようにする
+  useWakeLock(match !== null && !result && me !== null && seatOfMember(match, me) !== null);
 
   /** 部屋のサーバーとつながっている */
   const online = phase === "connected" && me !== null;
@@ -479,8 +487,9 @@ export function OnlinePlay(props: Props) {
   /** 自分の席の操作をサーバーに送る（ルールで確かめた結果の見え方が届く。だめなら理由が届く） */
   const act = (action: unknown) => {
     const cur = matchRef.current;
-    if (!cur || !online || cur.result) return;
-    share({ t: "act", id: cur.id, step: cur.step, action });
+    if (!cur || cur.result) return;
+    // 通信が切れていて届かなくても、つなぎ直したときに送り直す（位置の知らせなど、あとから届いても困るものは送り直さない）
+    share(pending.make(cur, action, !game.quietAction?.(action)));
   };
   const resign = () => {
     const cur = matchRef.current;

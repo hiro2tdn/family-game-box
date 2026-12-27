@@ -9,6 +9,7 @@ import type { ClientMessage, MatchView, ServerMessage } from "../src/platform/on
 function setup(match: MatchView | null) {
   const sent: ClientMessage[] = [];
   const toasts: string[] = [];
+  const resentFor: (number | undefined)[] = [];
   const matchRef = { current: match };
   const noop = () => {};
   const deps: ServerHandlerDeps = {
@@ -29,9 +30,10 @@ function setup(match: MatchView | null) {
     toast: (t) => toasts.push(t),
     addStamp: noop,
     addVote: noop,
+    resendActs: () => resentFor.push(matchRef.current?.step),
   };
   const h = createServerHandler(deps);
-  return { sent, toasts, matchRef, handle: (m: ServerMessage) => h.onMessage(m), dispose: h.dispose };
+  return { sent, toasts, resentFor, matchRef, handle: (m: ServerMessage) => h.onMessage(m), dispose: h.dispose };
 }
 
 const view = (step: number, extra: Partial<MatchView> = {}): MatchView => ({
@@ -123,4 +125,20 @@ describe("だめだった操作", () => {
     h.handle({ t: "reject", id: 7, reason: "前のゲーム" });
     expect(h.toasts).toEqual(["そこには置けません"]);
   });
+});
+
+test("部屋に入り直したら、サーバーのゲームに合わせてから、届いていない操作を送り直す", () => {
+  const h = setup(view(3));
+  h.handle({
+    t: "state",
+    roster: [0],
+    names: [""],
+    colors: [0],
+    looks: [null],
+    lobby: { gameId: "reversi", options: {}, hostSeat: "random" },
+    ready: { key: "", members: [] },
+    match: view(5),
+    votes: { id: -1, members: [] },
+  });
+  expect(h.resentFor).toEqual([5]);
 });

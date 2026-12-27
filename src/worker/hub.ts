@@ -38,6 +38,7 @@ import {
   normalizeMatch,
   readyAll,
   freeColor,
+  isActNumber,
   seatColorsFor,
   seatCountFor,
   seatNames,
@@ -66,6 +67,8 @@ export interface HubState {
   looks: (Look | null)[];
   /** 預かっている操作（id のゲームの、まだ配っていない操作。届いた順。by は送ってきた人。CPU の操作は -1） */
   held: Held;
+  /** 今のゲームで届いた操作の番号のうち、一番新しいもの（acks[人の番号]。まだなければ 0） */
+  acks: number[];
 }
 
 export interface Held {
@@ -103,6 +106,7 @@ export const emptyHub = (): HubState => ({
   colors: [],
   looks: [],
   held: noHeld(),
+  acks: [],
 });
 
 const isMember = (m: unknown): m is MemberId => typeof m === "number" && Number.isInteger(m) && m >= 0 && m < 16;
@@ -262,6 +266,7 @@ export class GameHub {
     if (cur.colors) view.colors = cur.colors;
     const held = base.result ? [] : this.heldSeats(s);
     if (held.length) view.held = held;
+    if (s.acks[member]) view.acked = s.acks[member];
     return view;
   }
 
@@ -313,6 +318,7 @@ export class GameHub {
       s.names[member] = "";
       s.colors[member] = -1;
       s.looks[member] = null;
+      if (s.acks[member]) s.acks[member] = 0;
       this.broadcast({ t: "gone", member });
     }
     this.broadcast(this.rosterMsg(s));
@@ -427,7 +433,7 @@ export class GameHub {
    * 前の画面から送られた操作（step が古い）がだめなときは、何もしない（もう新しい見え方が届いている）。
    * 今の画面から送られた操作がだめなときは、理由を送り返す
    */
-  private async act(s: HubState, from: MemberId, msg: { id: number; step: number; action: unknown }) {
+  private async act(s: HubState, from: MemberId, msg: { id: number; step: number; action: unknown; n?: number }) {
     const cur = s.match;
     if (!cur) {
       this.io.send(from, { t: "setup" });
@@ -440,6 +446,13 @@ export class GameHub {
     if (base.result) return;
     const now = this.viewFor(s, from)?.step ?? 0;
     if (msg.step > now) return this.sendSync(s, from);
+    // つなぎ直して送り直された操作のうち、もう届いていたものは捨てる。ルールに合わなかった操作も「届いた」と数えて保存する
+    // （あとで送り直されたときに、合うようになっていて勝手に動くことがないように）
+    if (isActNumber(msg.n)) {
+      if (msg.n <= (s.acks[from] ?? 0)) return;
+      for (let i = 0; i <= from; i++) s.acks[i] ??= 0;
+      s.acks[from] = msg.n;
+    }
     // 二度押し：同じ画面から、同じ操作がもう一度届いた
     let key: string;
     try {
@@ -447,11 +460,12 @@ export class GameHub {
     } catch {
       return;
     }
-    if (this.lastAct.get(from) === key) return;
+    if (this.lastAct.get(from) === key) return this.io.save(s);
     this.lastAct.set(from, key);
     const r = this.apply(s, g, seat, msg.action, from);
     if (!r.ok) {
       if (msg.step === now) this.io.send(from, { t: "reject", id: cur.id, reason: r.reason });
+      await this.io.save(s);
       return;
     }
     this.runCpu(s, g);
@@ -630,6 +644,7 @@ export class GameHub {
   private endMatch(s: HubState) {
     s.match = null;
     s.held = noHeld();
+    s.acks = [];
     s.ready = { key: "", members: [] };
     s.votes = { id: -1, members: [] };
   }
@@ -664,5 +679,6 @@ export function cleanHubState(v: unknown, e2e: boolean): HubState | undefined {
   if (Array.isArray(x.names)) s.names = x.names.map(cleanName);
   if (Array.isArray(x.colors)) s.colors = x.colors.map((c) => (isColor(c) ? c : -1));
   s.looks = cleanLooks(x.looks);
+  if (Array.isArray(x.acks)) s.acks = x.acks.map((n) => (isActNumber(n) ? n : 0));
   return s;
 }

@@ -52,6 +52,8 @@ export interface ServerHandlerDeps {
   toast: (text: string, info?: boolean) => void;
   addStamp: (by: MemberId, stamp: number) => void;
   addVote: (id: number, by: MemberId) => void;
+  /** つなぎ直して、サーバーの今のゲームに合わせた：届いていなかった操作を送り直す */
+  resendActs: () => void;
 }
 
 /** 部屋のサーバーから届いたメッセージを扱う関数を作る（dispose で、出すのを待っている CPU の操作を捨てる） */
@@ -112,6 +114,7 @@ export function createServerHandler(deps: ServerHandlerDeps) {
         deps.setReady({ key: String(msg.ready?.key ?? ""), members: cleanMembers(msg.ready?.members) });
         deps.setVotes({ id: typeof msg.votes?.id === "number" ? msg.votes.id : -1, members: cleanMembers(msg.votes?.members) });
         showNow(msg.match ? validMatch(msg.match) : null);
+        deps.resendActs();
         break;
       }
       case "roster":
