@@ -575,6 +575,8 @@ export class GameHub {
       } catch {
         return;
       }
+      // 時計は人のスマホが進める（CPU も進めると、速く進みすぎる）
+      if (g.realtime && g.quietAction?.(action)) continue;
       if (!this.apply(s, g, turn, action, -1).ok) return;
     }
   }
