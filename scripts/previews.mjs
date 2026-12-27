@@ -1,5 +1,5 @@
 /**
- * ゲーム選択で、選んだゲームの下に出す「ゲームの画面の絵」（public/previews/<id>.webp）を作る。
+ * ゲーム選択で、ゲームのボタンに出す「ゲームの画面の絵」（public/previews/<id>.webp）を作る。
  * 一人で部屋を作ってゲームを始め（空いた席は CPU）、少し進んだところのゲームの画面を写し、縦長（3:4）に切って小さくする。
  *
  * 使い方（画面の確認と同じ、手元の部屋のサーバーを使う）：
@@ -15,7 +15,7 @@ import { chromium } from "playwright";
 
 const BASE = process.env.PREVIEW_BASE ?? "http://127.0.0.1:8787";
 const OUT = new URL("../public/previews/", import.meta.url);
-/** できあがりの大きさ（画面では 96×128 で出す。くっきり見えるように2倍） */
+/** できあがりの大きさ（ゲーム選択では真ん中を正方形に切って出す。くっきり見えるように大きめ） */
 const W = 192;
 const H = 256;
 /** 始めてから写すまで（CPU が少し進めて、3, 2, 1 も終わるくらい） */
@@ -41,7 +41,7 @@ const failed = [];
 for (const name of names) {
   await enter();
   await page.getByRole("group", { name: "ゲーム", exact: true }).getByRole("button").filter({ has: page.locator(".game-tile-name", { hasText: new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`) }) }).click();
-  const src = await page.locator(".lobby-dock-shot").getAttribute("src");
+  const src = await page.locator(".game-tile.is-selected .game-tile-shot").getAttribute("src");
   const id = src?.match(/previews\/(.+)\.webp$/)?.[1];
   if (!id || (only.length > 0 && !only.includes(id))) continue;
   await page.getByRole("button", { name: "次へ", exact: true }).click();

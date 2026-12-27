@@ -100,7 +100,7 @@ export function MembersBox(p: {
   );
 }
 
-/** ゲームの一覧（全部のゲームを名前の読みの順に。ゲームを押すと選び、下にゲームの画面の絵と名前と説明） */
+/** ゲームの一覧（全部のゲームを名前の読みの順に。ゲームを押すと選び、下に名前と説明） */
 export function GameList(p: { games: readonly AnyGameModule[]; selected: AnyGameModule; onPick: (g: AnyGameModule) => void }) {
   return (
     <>
@@ -117,7 +117,7 @@ export function GameList(p: { games: readonly AnyGameModule[]; selected: AnyGame
                 ref={on ? scrollTileIntoView : undefined}
                 onClick={() => p.onPick(g)}
               >
-                <img className="game-tile-shot" src={previewSrc(g)} alt="" width={192} height={160} loading="lazy" draggable={false} />
+                <img className="game-tile-shot" src={previewSrc(g)} alt="" width={192} height={192} loading="lazy" draggable={false} />
                 <span className="game-tile-name">{g.name}</span>
                 <span className="game-tile-note">{playersRange(g)}</span>
               </button>
@@ -125,9 +125,8 @@ export function GameList(p: { games: readonly AnyGameModule[]; selected: AnyGame
           })}
         </div>
       </div>
-      {/* 選んでいるゲーム：左にゲームの画面の絵、右に名前と人数、その下に説明 */}
+      {/* 選んでいるゲーム：名前と人数、その下に説明（絵は一覧のボタンにあるので出さない） */}
       <div className="lobby-dock">
-        <img key={p.selected.id} className="lobby-dock-shot" src={previewSrc(p.selected)} alt="" width={96} height={128} />
         <div className="lobby-dock-text">
           <p className="lobby-dock-label">
             <strong>{p.selected.name}</strong>
