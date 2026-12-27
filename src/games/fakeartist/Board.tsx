@@ -1,21 +1,9 @@
-import { useEffect, useRef, useState, type PointerEvent as RPointerEvent } from "react";
+import { useEffect } from "react";
 import type { BoardProps } from "../../platform/types";
 import { GameFrame } from "../../platform/ui/GameFrame";
+import { toPath, usePen } from "../../platform/ui/usePen";
 import { drawerOf, drawsTotal, MAX_POINTS, phaseOf, ROUNDS, SIZE, type FakeAction, type FakeState } from "./rules";
 import "./style.css";
-
-/** 点を足す間（これより近い点は足さない） */
-const MIN_STEP = 10;
-
-/** 点がふえすぎたら、1つおきに間引く */
-const thin = (p: number[]) => (p.length / 2 > MAX_POINTS ? p.filter((_, i) => Math.floor(i / 2) % 2 === 0 || i >= p.length - 2) : p);
-
-const toPath = (p: number[]) => {
-  if (p.length === 2) return `M${p[0]} ${p[1]} l0.1 0`;
-  let d = `M${p[0]} ${p[1]}`;
-  for (let i = 2; i < p.length; i += 2) d += ` L${p[i]} ${p[i + 1]}`;
-  return d;
-};
 
 export function Board({ state: s, myPlayer, onAction, onResign, disabled, playerLabels, held = [] }: BoardProps<FakeState, FakeAction>) {
   const phase = phaseOf(s);
@@ -23,37 +11,10 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
   const me = myPlayer ?? -1;
   const myDraw = !disabled && phase === "draw" && turn === me;
   const iAmFake = me >= 0 && me === s.fake;
-  const svgRef = useRef<SVGSVGElement>(null);
-  /** かいている途中・かきおえた（まだ送っていない）線 */
-  const [pending, setPending] = useState<number[] | null>(null);
-  const drawing = useRef(false);
+  // かいている途中・かきおえた（まだ送っていない）線は pending
+  const { pending, setPending, drawing, penProps } = usePen({ size: SIZE, maxPoints: MAX_POINTS, canDraw: myDraw });
   // 番が変わったら、かきかけの線は消す
-  useEffect(() => setPending(null), [s.strokes.length]);
-
-  const at = (e: RPointerEvent): [number, number] => {
-    const r = svgRef.current!.getBoundingClientRect();
-    const k = (v: number) => Math.max(0, Math.min(SIZE, Math.round(v)));
-    return [k(((e.clientX - r.left) / r.width) * SIZE), k(((e.clientY - r.top) / r.height) * SIZE)];
-  };
-  const down = (e: RPointerEvent<SVGSVGElement>) => {
-    if (!myDraw) return;
-    e.currentTarget.setPointerCapture(e.pointerId);
-    drawing.current = true;
-    setPending(at(e));
-  };
-  const move = (e: RPointerEvent<SVGSVGElement>) => {
-    if (!drawing.current) return;
-    const [x, y] = at(e);
-    setPending((p) => {
-      if (!p) return [x, y];
-      const lx = p[p.length - 2];
-      const ly = p[p.length - 1];
-      return Math.hypot(x - lx, y - ly) < MIN_STEP ? p : thin([...p, x, y]);
-    });
-  };
-  const up = () => {
-    drawing.current = false;
-  };
+  useEffect(() => setPending(null), [s.strokes.length, setPending]);
 
   const voted = me >= 0 && s.votes[me] >= 0;
   // 選んだ人（ほかの人は、サーバーが預かっている人。だれを選んだかは、みんなが選ぶまで見えない）
@@ -100,13 +61,9 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
       </div>
 
       <svg
-        ref={svgRef}
+        {...penProps}
         className={"fa-paper" + (myDraw ? " can" : "")}
         viewBox={`0 0 ${SIZE} ${SIZE}`}
-        onPointerDown={down}
-        onPointerMove={move}
-        onPointerUp={up}
-        onPointerCancel={up}
         role="img"
         aria-label="みんなの絵"
       >

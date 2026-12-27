@@ -1,8 +1,5 @@
 import { useLayoutEffect, useState, type RefObject } from "react";
 
-/** 色（--color0〜7 の番号）ごとの飲み物：オレンジ・ソーダ・いちごミルク・メロンソーダ・ぶどう・ミント・りんご・ココア */
-export const DRINKS = ["オレンジジュース", "ソーダ", "いちごミルク", "メロンソーダ", "ぶどうジュース", "ミントソーダ", "りんごジュース", "ココア"] as const;
-
 /**
  * 席ごとの色の番号（--seat{i} がどの --color{c} か）。席の色は画面の外側（プラットフォーム）が決めるので、
  * 絵の場所の CSS の値を見て調べる。分からないときは -1
@@ -22,7 +19,7 @@ export function useSeatColorIndex(ref: RefObject<Element | null>, players: numbe
 }
 
 /**
- * 飲み物のしるし（すべてオリジナル。ピッチャーに付ける）。kind は色の番号（DRINKS の順）。(x, y) が真ん中、幅は 16 くらい
+ * 飲み物のしるし（すべてオリジナル。ピッチャーに付ける）。kind は色の番号（--color0〜7：オレンジ・ソーダ・いちごミルク・メロンソーダ・ぶどう・ミント・りんご・ココア）。(x, y) が真ん中、幅は 16 くらい
  */
 export function DrinkArt({ kind, x, y }: { kind: number; x: number; y: number }) {
   return (

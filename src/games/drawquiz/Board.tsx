@@ -1,22 +1,15 @@
-import { useEffect, useRef, useState, type PointerEvent as RPointerEvent } from "react";
+import { useEffect, useState } from "react";
 import { useGhosts } from "../../platform/live";
 import type { BoardProps } from "../../platform/types";
 import { TimeBar } from "../../platform/ui/ChallengeBoard";
 import { GameFrame } from "../../platform/ui/GameFrame";
+import { toPath, usePen } from "../../platform/ui/usePen";
 import { useTimedRound } from "../../platform/ui/useTimedRound";
 import { CHOICES, drawerOf, isOver, MAX_POINTS, MAX_STROKES, ROUND_MS, SIZE, type QuizAction, type QuizState } from "./rules";
 import "./style.css";
 
 /** 前の回の答えを見せる時間（ms） */
 const REVEAL_MS = 3200;
-const MIN_STEP = 10;
-const thin = (p: number[]) => (p.length / 2 > MAX_POINTS ? p.filter((_, i) => Math.floor(i / 2) % 2 === 0 || i >= p.length - 2) : p);
-const toPath = (p: number[]) => {
-  if (p.length === 2) return `M${p[0]} ${p[1]} l0.1 0`;
-  let d = `M${p[0]} ${p[1]}`;
-  for (let i = 2; i < p.length; i += 2) d += ` L${p[i]} ${p[i + 1]}`;
-  return d;
-};
 
 export function Board({ state: s, myPlayer, onAction, onResign, disabled, playerLabels }: BoardProps<QuizState, QuizAction>) {
   const over = isOver(s);
@@ -48,39 +41,11 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
   const left = (live ? Math.max(0, ROUND_MS - elapsed()) : ROUND_MS) / 1000;
 
   // かく：指を離したら1本送る。かいている途中の線は、ほかの人にも見せる（ゴースト）
-  const svgRef = useRef<SVGSVGElement>(null);
-  const [pending, setPending] = useState<number[] | null>(null);
-  const drawing = useRef(false);
   const canDraw = live && iDraw && s.strokes.length < MAX_STROKES;
+  const { pending, penProps } = usePen({ size: SIZE, maxPoints: MAX_POINTS, canDraw, onStroke: (points) => onAction({ type: "stroke", points }) });
   const ghosts = useGhosts<{ round: number; pts: number[] } | null>(iDraw && pending ? { round: s.round, pts: pending } : iDraw ? { round: s.round, pts: [] } : null);
   const ghost = ghosts[drawer];
   const ghostPts = !iDraw && live && ghost && ghost.round === s.round && Array.isArray(ghost.pts) && ghost.pts.length >= 2 ? ghost.pts : null;
-  const at = (e: RPointerEvent): [number, number] => {
-    const r = svgRef.current!.getBoundingClientRect();
-    const k = (v: number) => Math.max(0, Math.min(SIZE, Math.round(v)));
-    return [k(((e.clientX - r.left) / r.width) * SIZE), k(((e.clientY - r.top) / r.height) * SIZE)];
-  };
-  const down = (e: RPointerEvent<SVGSVGElement>) => {
-    if (!canDraw) return;
-    e.currentTarget.setPointerCapture(e.pointerId);
-    drawing.current = true;
-    setPending(at(e));
-  };
-  const move = (e: RPointerEvent<SVGSVGElement>) => {
-    if (!drawing.current) return;
-    const [x, y] = at(e);
-    setPending((p) => {
-      if (!p) return [x, y];
-      return Math.hypot(x - p[p.length - 2], y - p[p.length - 1]) < MIN_STEP ? p : thin([...p, x, y]);
-    });
-  };
-  const up = () => {
-    if (!drawing.current) return;
-    drawing.current = false;
-    if (pending && canDraw) onAction({ type: "stroke", points: pending });
-    setPending(null);
-  };
-
   const name = (i: number) => playerLabels[i];
   let line: string;
   if (over) line = "おしまい！";
@@ -125,13 +90,9 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
       </div>
       <TimeBar left={left} total={ROUND_MS / 1000} />
       <svg
-        ref={svgRef}
+        {...penProps}
         className={"dq-paper" + (canDraw ? " can" : "")}
         viewBox={`0 0 ${SIZE} ${SIZE}`}
-        onPointerDown={down}
-        onPointerMove={move}
-        onPointerUp={up}
-        onPointerCancel={up}
         role="img"
         aria-label="絵"
       >

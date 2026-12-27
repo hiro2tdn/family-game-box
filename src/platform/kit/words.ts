@@ -16,12 +16,6 @@ export const WORDS: Word[] = [
   ...W("しぜん", "やま かわ うみ そら くも ゆき かぜ ほし つき たいよう はな もり いけ しま にじ"),
 ].filter((w) => !/[ゃゅょっー]/.test(w.word));
 
-/** ひらがなの表（まぜる文字に使う） */
-export const KANA = "あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをんがぎぐげござじずぜぞだぢづでどばびぶべぼぱぴぷぺぽ";
-
-/** 長さが min〜max のことば */
-export const wordsOfLength = (min: number, max: number) => WORDS.filter((w) => w.word.length >= min && w.word.length <= max);
-
 /** しりとりで使うことば（WORDS に足す、子どもにもわかることば。なかまは分けない） */
 const MORE = (
   "あさがお あひる あり あたま あし いかだ いのしし いわし うちわ うきわ うなぎ うめ えび えのぐ おかし おけ おなか おに おばけ おりがみ " +

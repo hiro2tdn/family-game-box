@@ -1,5 +1,5 @@
 import { pick } from "../../platform/kit/cpu";
-import { labelOf, partlyChosen } from "../../platform/kit/party";
+import { labelOf, mostVoted, partlyChosen } from "../../platform/kit/party";
 import { seededRandom, shuffled } from "../../platform/random";
 import { HIDDEN, hideAll } from "../../platform/kit/hide";
 import { defineRules } from "../../platform/types";
@@ -63,13 +63,7 @@ export const drawsTotal = (s: FakeState) => s.players * ROUNDS;
 export const drawerOf = (s: FakeState) => (s.strokes.length < drawsTotal(s) ? s.order[s.strokes.length % s.players] : -1);
 
 /** 一番票を集めた席（同じ票数がいたら -1：スパイは見つからなかった） */
-export function accused(s: FakeState): number {
-  const count = Array(s.players).fill(0);
-  for (const v of s.votes) if (v >= 0) count[v]++;
-  const max = Math.max(...count);
-  const top = count.flatMap((c, i) => (c === max ? [i] : []));
-  return top.length === 1 ? top[0] : -1;
-}
+export const accused = (s: FakeState) => mostVoted(s.votes);
 
 export function phaseOf(s: FakeState): Phase {
   if (s.strokes.length < drawsTotal(s)) return "draw";

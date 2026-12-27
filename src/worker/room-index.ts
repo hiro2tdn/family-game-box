@@ -44,6 +44,3 @@ export class RoomIndex {
     return new Response("Not found", { status: 404 });
   }
 }
-
-/** 一覧の Durable Object（全体で1つ） */
-export const indexStub = (ns: DurableObjectNamespace) => ns.get(ns.idFromName("index"));

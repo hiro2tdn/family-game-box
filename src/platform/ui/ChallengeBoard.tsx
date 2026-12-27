@@ -253,21 +253,6 @@ export function TimeBar({ left, total }: { left: number; total: number }) {
   );
 }
 
-/** 制限時間つきのチャレンジ：time 秒たったら onEnd を1回呼ぶ。残り秒を返す */
-export function useTimeLimit(time: number, onEnd: () => void, running = true): number {
-  const t = useClock(running);
-  const ended = useRef(false);
-  const end = useRef(onEnd);
-  end.current = onEnd;
-  useEffect(() => {
-    if (!ended.current && t >= time) {
-      ended.current = true;
-      end.current();
-    }
-  }, [t, time]);
-  return time - t;
-}
-
 /** 1コマごとに onFrame(前のコマからの秒) を呼ぶ（running の間だけ）。onFrame は毎回新しくてよい */
 export function useFrame(onFrame: (dt: number) => void, running = true) {
   const fn = useRef(onFrame);

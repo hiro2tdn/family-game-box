@@ -1,5 +1,5 @@
 import { pick } from "../../platform/kit/cpu";
-import { labelOf, partlyChosen } from "../../platform/kit/party";
+import { labelOf, mostVoted, partlyChosen } from "../../platform/kit/party";
 import { seededRandom, shuffled } from "../../platform/random";
 import { HIDDEN, hideAll } from "../../platform/kit/hide";
 import { defineRules } from "../../platform/types";
@@ -71,13 +71,7 @@ export type WolfAction = { type: "vote"; seat: number } | { type: "guess"; word:
 export type Phase = "talk" | "guess" | "over";
 
 /** 一番票を集めた席（同じ票数がいたら -1） */
-export function accused(s: WolfState): number {
-  const count = Array(s.players).fill(0);
-  for (const v of s.votes) if (v >= 0) count[v]++;
-  const max = Math.max(...count);
-  const top = count.flatMap((c, i) => (c === max ? [i] : []));
-  return top.length === 1 ? top[0] : -1;
-}
+export const accused = (s: WolfState) => mostVoted(s.votes);
 export function phaseOf(s: WolfState): Phase {
   if (s.votes.some((v) => v < 0)) return "talk";
   if (accused(s) === s.wolf && s.guess === null) return "guess";

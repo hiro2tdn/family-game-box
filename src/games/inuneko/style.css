@@ -18,8 +18,6 @@
 .hand.waiting { opacity: 0.6; }
 .hand-p0 { --owner-ink: var(--p0-ink); --owner-soft: #ffe2b3; }
 .hand-p1 { --owner-ink: var(--p1-ink); --owner-soft: #cfe3fb; }
-/* 向かいに座る人が読めるよう、奥側の持ち駒欄は上下逆さに */
-.hand-far { transform: rotate(180deg); }
 .hand-label { flex: none; font-size: 0.78rem; font-weight: 700; color: var(--ink-dim); }
 .hand-label strong { font-family: var(--display); font-weight: 800; font-size: 1.05rem; color: var(--ink); }
 .hand-label span { font-size: 0.75rem; }

@@ -140,32 +140,9 @@ button.pcard.can { cursor: pointer; box-shadow: 0 0 0 3px #ffc21a, 0 4px 8px rgb
 /* 場：カードを置くところ */
 .kit-table-area { width: 100%; min-height: 96px; padding: 10px; border-radius: 18px; background: var(--felt); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: #fff; }
 .kit-table-area .kit-sub { color: #d9f0e2; }
-/* 出したカードと、出した人の名前 */
-.kit-played { display: flex; flex-direction: column; align-items: center; gap: 3px; max-width: 64px; }
-.kit-played > span { display: flex; align-items: center; gap: 3px; max-width: 64px; font-size: 0.65rem; font-weight: 700; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.kit-played .seat-dot { width: 8px; height: 8px; }
 /* マス目の盤のこま：席の色の四角（陣地）・小さな点 */
 .kit-cell.is-wall { background: #8391ad; }
-.kit-cell.is-hole { background: #46557a; }
 .kit-dot { width: 30%; height: 30%; border-radius: 50%; background: var(--seat, var(--ink)); box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.3); }
-
-/* quizPlay（時間内にどんどん答えるチャレンジ） */
-.quiz-prompt { font-size: 1.5rem; font-weight: 700; text-align: center; min-height: 2.2em; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; }
-.quiz-prompt.is-miss { color: var(--alert); }
-.quiz-choices { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: 100%; }
-.quiz-choices.is-grid { display: grid; max-width: min(92cqw, 60cqh); }
-.quiz-choice { min-width: 64px; min-height: 56px; padding: 4px; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; }
-.quiz-choices.is-grid .quiz-choice { min-width: 0; aspect-ratio: 1; }
-.quiz-choice svg { width: 100%; height: 100%; max-width: 72px; max-height: 72px; }
-/* 正解・まちがいのマス */
-.kit-cell.is-ok { background: #cdeccd; box-shadow: inset 0 0 0 3px #3a9a5c; }
-.kit-cell.is-ng { background: #f6c9c4; box-shadow: inset 0 0 0 3px var(--alert); }
-
-/* 盤のマスを、ふくらんだタイル（押せる木のこまのような）に見せる：盤に kit-tiles を付ける */
-.kit-tiles .kit-cell:not(.is-hole) { background-image: var(--bevel); }
-.kit-tiles .kit-cell:not(.is-hole):not(.can):not(.is-last):not(.is-ok):not(.is-ng) { box-shadow: inset 0 -3px 0 rgba(38, 50, 79, 0.08); }
-.kit-tiles .kit-cell.is-dark { background-image: none; box-shadow: none; }
-.kit-tiles .kit-cell.is-hole { box-shadow: none; }
 
 /* ---- 早い者勝ち（RaceBoard）：結果の欄はいつも同じ高さ ---- */
 .race-line { width: min(100%, 340px); height: 58px; display: grid; grid-template-rows: 1fr auto; place-items: center; padding: 4px 10px; border-radius: 14px; background: #fff; border: 2px solid var(--line); box-shadow: var(--lift); }
