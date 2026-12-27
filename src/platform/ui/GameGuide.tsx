@@ -15,7 +15,7 @@ function Fold({ title, lines, open }: { title: string; lines: string[]; open?: b
 }
 
 /**
- * 選んでいるゲームの名前と説明、タップで開く遊び方・コツ（ゲーム選択と、ゲーム中の「遊び方」で使う）。open なら遊び方を開いておく。
+ * 選んでいるゲームの名前と説明、タップで開く遊び方・出てくるものの説明（ゲーム選択と、ゲーム中の「遊び方」で使う）。open なら遊び方を開いておく。
  */
 export function GameGuide({
   game,
@@ -34,7 +34,7 @@ export function GameGuide({
       </p>
       <p className="game-guide-desc">{game.description}</p>
       {game.howToPlay && <Fold title="遊び方" lines={game.howToPlay} open={open} />}
-      {game.tips?.map((t) => <Fold key={t.title} title={t.title} lines={t.lines} />)}
+      {game.parts?.map((t) => <Fold key={t.title} title={t.title} lines={t.lines} />)}
     </div>
   );
 }

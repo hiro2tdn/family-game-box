@@ -45,12 +45,12 @@ test("村攻めバトル：2人で村を作り、部隊を選び、同時に攻�
   await enterRoom(other, code);
   await gameTile(page, "村攻めバトル").click();
   await openSelectedGame(page);
-  // コツは、見出しを押すと開く
-  for (const title of ["守りのコツ", "攻めのコツ"]) {
-    const tips = page.locator(".game-guide-rules", { has: page.locator("summary", { hasText: title }) });
-    await expect(tips.locator("li").first()).toBeHidden();
-    await tips.locator("summary").click();
-    await expect(tips.locator("li").first()).toBeVisible();
+  // 施設や部隊の説明は、見出しを押すと開く
+  for (const title of ["施設と罠", "部隊と魔法"]) {
+    const parts = page.locator(".game-guide-rules", { has: page.locator("summary", { hasText: title }) });
+    await expect(parts.locator("li").first()).toBeHidden();
+    await parts.locator("summary").click();
+    await expect(parts.locator("li").first()).toBeVisible();
     await expectFitsWidth(page, title);
   }
   await expect(readyButton(other)).toBeVisible();
@@ -59,14 +59,16 @@ test("村攻めバトル：2人で村を作り、部隊を選び、同時に攻�
 
   // 村作り：全部外すと、まだ「完成」は押せない。大砲を1つ置くと残りが減り、読み込み直しても残っている
   const item = (name: string) => page.locator(".vl-palette").getByRole("button", { name: new RegExp(name) });
-  /** 横 cx・縦 cy のマスの真ん中 */
+  /** 横 cx・縦 cy のマスの真ん中（盤のまわりの1マスは、部隊が出てくるところ） */
   const spot = async (cx: number, cy: number) => {
     const b = (await page.locator(".vl-board").boundingBox())!;
-    return [b.x + (b.width * (cx + 0.5)) / 8, b.y + (b.height * (cy + 0.5)) / 8] as const;
+    return [b.x + (b.width * (cx + 1.5)) / 10, b.y + (b.height * (cy + 1.5)) / 10] as const;
   };
   await button(page, "全部外す").click();
   await expect(button(page, "完成")).toBeDisabled();
   await item("大砲").click();
+  await page.mouse.click(...(await spot(-1, 3)));
+  await expect(item("大砲")).toContainText("×2");
   await page.mouse.click(...(await spot(0, 0)));
   await expect(item("大砲")).toContainText("×1");
   await page.waitForTimeout(1000);
@@ -81,8 +83,17 @@ test("村攻めバトル：2人で村を作り、部隊を選び、同時に攻�
   await item("大砲").click();
   await page.mouse.click(...(await spot(0, 0)));
   await expect(item("大砲")).toContainText("×0");
+  // 送風機は、押すたびに向きが変わる
+  await item("送風機").click();
+  await page.mouse.click(...(await spot(4, 6)));
+  const facing = () => page.locator(".vl-board").innerHTML();
+  const first = await facing();
+  await page.mouse.click(...(await spot(4, 6)));
+  expect(await facing()).not.toBe(first);
+  await expect(item("送風機")).toContainText("×1");
   // 壁は、指でなぞると続けて置ける
   await item("壁").click();
+  await expectFits(page, "村作り");
   await page.mouse.move(...(await spot(1, 1)));
   await page.mouse.down();
   await page.mouse.move(...(await spot(6, 1)), { steps: 12 });
