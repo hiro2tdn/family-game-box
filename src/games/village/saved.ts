@@ -1,5 +1,5 @@
 /** 作った村を、このスマホの中だけに覚えておく（「保存した村」。村は相手に見せないので、サーバーには残さない） */
-import { isReady, villageError, type Village } from "./village";
+import { villageError, type Village } from "./village";
 
 const KEY = "kazoku-game-box:village";
 /** 気に入った村を残しておける数 */
@@ -11,8 +11,8 @@ export interface SavedVillages {
   slots: (Village | null)[];
 }
 
-/** 置ける数などの決まりが変わって使えなくなった村や、こわれたデータは、なかったことにする */
-const clean = (v: unknown): Village | null => (villageError(v) === null && isReady(v as Village) ? (v as Village) : null);
+/** こわれたデータや、今の決まりでは置けない村は、なかったことにする。施設の数が増えて足りない村はそのまま（選んだあと、足りない分を自分で置く） */
+const clean = (v: unknown): Village | null => (villageError(v) === null ? (v as Village) : null);
 
 export function loadVillages(): SavedVillages {
   let raw: { last?: unknown; slots?: unknown } | null = null;

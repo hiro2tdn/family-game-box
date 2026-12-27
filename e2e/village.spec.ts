@@ -98,6 +98,22 @@ test("村攻めバトル：2人で村を作り、部隊を選び、同時に攻�
   await expect(panel.getByRole("button", { name: "村2を使う" })).toBeDisabled();
   await panel.getByRole("button", { name: "村1を使う" }).click();
   expect(await look()).toBe(mine);
+  // 施設の数が増える前に保存した村は、足りないまま開く。自分で置くと「完成」を押せる
+  const hole = await page.evaluate(() => {
+    const all = JSON.parse(localStorage.getItem("kazoku-game-box:village")!);
+    const at = all.slots[0].indexOf(4);
+    all.slots[1] = all.slots[0].map((x: number, c: number) => (c === at ? 0 : x));
+    localStorage.setItem("kazoku-game-box:village", JSON.stringify(all));
+    return at;
+  });
+  await page.reload();
+  await button(page, "保存した村").click();
+  await panel.getByRole("button", { name: "村2を使う" }).click();
+  await expect(item("迫撃砲")).toContainText("×1");
+  await expect(button(page, "完成")).toBeDisabled();
+  await item("迫撃砲").click();
+  await page.mouse.click(...(await spot(hole % 8, Math.floor(hole / 8))));
+  await expect(item("迫撃砲")).toContainText("×0");
   await button(page, "完成").click();
   await button(other, "完成").click();
 
@@ -125,6 +141,6 @@ test("村攻めバトル：2人で村を作り、部隊を選び、同時に攻�
   // 完成した村は「前回の村」として、保存した村といっしょに残っている
   const kept = await page.evaluate(() => JSON.parse(localStorage.getItem("kazoku-game-box:village")!));
   expect(kept.last).toEqual(kept.slots[0]);
-  expect(kept.slots.slice(1)).toEqual([null, null, null, null]);
+  expect(kept.slots.slice(2)).toEqual([null, null, null]);
   expect(errors).toEqual([[], []]);
 });

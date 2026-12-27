@@ -36,10 +36,10 @@ const land = { hp: 0, damage: 0, wait: 0, range: 0, min: 0, splash: 0, ground: f
 export const ITEMS: readonly ItemKind[] = [
   { ...land, name: "空き", note: "", count: 0 },
   { ...land, name: "城", note: "一番大事。こわされると40%。必ず1つ置く", count: 1, hp: 1400 },
-  { name: "大砲", note: "一発が重く、ゴーレムに強い。空には撃てない", count: 2, hp: 460, damage: 48, wait: 10, range: 250, min: 0, splash: 0, ground: true, air: false },
+  { name: "大砲", note: "一発が重く、まわりにも少し当たる。空には撃てない", count: 2, hp: 460, damage: 42, wait: 10, range: 250, min: 0, splash: 90, ground: true, air: false },
   { name: "弓やぐら", note: "地上にも空にも撃てる。固いゴーレムは苦手", count: 2, hp: 450, damage: 16, wait: 5, range: 280, min: 0, splash: 0, ground: true, air: true },
-  { name: "迫撃砲", note: "遠くの集まった敵にまとめて当たる。すぐ近くと空には撃てない", count: 1, hp: 420, damage: 42, wait: 20, range: 380, min: 150, splash: 140, ground: true, air: false },
-  { name: "対空砲", note: "コウモリにとても強い。地上には撃てない", count: 1, hp: 420, damage: 48, wait: 8, range: 300, min: 0, splash: 0, ground: false, air: true },
+  { name: "迫撃砲", note: "遠くの集まった敵にまとめて当たる。すぐ近くと空には撃てない", count: 2, hp: 420, damage: 34, wait: 20, range: 380, min: 150, splash: 170, ground: true, air: false },
+  { name: "対空砲", note: "コウモリの群れにまとめて当たる。地上には撃てない", count: 1, hp: 420, damage: 36, wait: 8, range: 300, min: 0, splash: 130, ground: false, air: true },
   { ...land, name: "壁", note: "敵を足止めし、空いている道へ誘導する。剣士にはすぐこわされる", count: 25, hp: 300 },
 ];
 /** こわされると点になるもの（城と施設） */
@@ -84,7 +84,10 @@ export function fillVillage(village: Village, rand: () => number): Village {
   const cells = shuffled(Array.from({ length: SIZE * SIZE }, (_, c) => c), rand);
   // 施設：なるべく城の近くへ。爆弾でまとめてこわされないように、くっつけない
   const spots = [...cells.filter((c) => far(c) === 2 || far(c) === 3), ...cells];
-  for (const kind of [CANNON, BOW, MORTAR, AIRGUN, CANNON, BOW]) {
+  const kinds = [CANNON, BOW, MORTAR, AIRGUN];
+  // 1つずつ順番に。2つめからは、その次の回で置く
+  const order = Array.from({ length: Math.max(...kinds.map((k) => ITEMS[k].count)) }, () => kinds).flat();
+  for (const kind of order) {
     if (restOf(v, kind) <= 0) continue;
     const c = spots.find((x) => v[x] === EMPTY && !isCrowded(v, x)) ?? spots.find((x) => v[x] === EMPTY || v[x] === WALL);
     if (c !== undefined) v[c] = kind;
