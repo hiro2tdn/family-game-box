@@ -12,7 +12,9 @@ const ToggleIcon = () => (
 );
 
 /** 結果の見出し（「（自分の名前）の勝ち」など） */
-export function ResultTitle({ result, seat, labels, twoSeats }: { result: GameResult; seat: number; labels: string[]; twoSeats: boolean }) {
+export function ResultTitle({ result, seat, labels, twoSeats, solo }: { result: GameResult; seat: number; labels: string[]; twoSeats: boolean; solo: boolean }) {
+  // 一人で遊ぶゲーム（CPU もいない）には、勝ち負けがない
+  if (solo) return <p className="result-title">ゲーム終了</p>;
   /** 見出しの色（2席のゲームだけ席の色。3席以上は席の色が2つにおさまらないので付けない） */
   const color = (s: number | null) => (s === null || !twoSeats ? "" : ` result-p${s}`);
   if (result.winners) {

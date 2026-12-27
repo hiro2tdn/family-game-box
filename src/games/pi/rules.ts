@@ -46,6 +46,7 @@ export const rules = challengeRules({
     "まちがえたら正しい数字が出ます。覚えて、もう一度挑戦しよう。",
   ],
   rounds: 1,
+  solo: true,
   settings: [
     { key: "size", legend: "一度に選ぶ桁の数", choices: [5, 10].map((n) => ({ value: n, label: `${n}桁ずつ` })), initial: SIZE },
     { key: "differ", legend: "正解と違う桁の数（少ないほど難しい）", choices: [1, 2, 3, 4, 5].map((n) => ({ value: n, label: `${n}桁` })), initial: DIFFER },

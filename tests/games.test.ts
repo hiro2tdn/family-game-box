@@ -23,6 +23,8 @@ import { CPU_LEVELS, type CpuLevel, type GameRules } from "../src/platform/types
 type R = GameRules<any, any, any>;
 const dir = join(import.meta.dirname, "../src/games");
 const MAX_STEPS = 6000;
+/** 一人でも（CPU なしで）遊べるゲーム */
+const SOLO = ["pi", "pivoice"];
 
 /**
  * JSON で送ると変わってしまう値の場所（なければ null）。undefined（配列の中は null に、オブジェクトの中は消える）、
@@ -112,8 +114,8 @@ for (const id of ids) {
   test(`${id}: CPU が入るのは2人用のゲームだけ。ほかのゲームは部屋にいる人だけで遊ぶ（2人で成り立たないゲームは3人から）`, () => {
     if (g.seats !== undefined) {
       if (g.seats !== 2) throw new Error("CPU の入る席（seats）があるのは2人用のゲームだけ（seats: 2）");
-    } else if (g.minPlayers < 2) {
-      throw new Error(`一人では遊べないので minPlayers は2以上：${g.minPlayers}`);
+    } else if (g.minPlayers < 2 && !SOLO.includes(id)) {
+      throw new Error(`一人でも遊べるゲーム（SOLO）のほかは minPlayers は2以上：${g.minPlayers}`);
     }
   });
   if (g.seats === 2) {

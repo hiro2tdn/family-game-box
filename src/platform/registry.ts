@@ -51,6 +51,7 @@ import { onecard } from "../games/onecard";
 import { bamboo } from "../games/bamboo";
 import { village } from "../games/village";
 import { pi } from "../games/pi";
+import { pivoice } from "../games/pivoice";
 import { DEFAULT_GAME_ID, forE2e } from "./rules";
 import type { AnyGameModule } from "./types";
 
@@ -61,7 +62,7 @@ const ALL: AnyGameModule[] = [
   gomoku, connect, kabuse, hex, mill, boxes, blocks,
   cheat, climb, sevens, onecard, quickshed, rowcards, sushi, bamboo,
   yacht, auction, cave, silent,
-  hitblow, battleship, mines, thief, whoisit, pairs, drawquiz, fakeartist, nazori, wordwolf, pi,
+  hitblow, battleship, mines, thief, whoisit, pairs, drawquiz, fakeartist, nazori, wordwolf, pi, pivoice,
   karuta, kingyo, mole, hata, tataite, isutori, takenoko, daruma, curling, juice, pancake, artillery, stopwatch, rensa, village,
 ];
 
@@ -104,6 +105,7 @@ export const READINGS: Record<string, string> = {
   onecard: "ひみつのいちまい",
   pairs: "ぺあさがし",
   pi: "えんしゅうりつどこまで",
+  pivoice: "えんしゅうりつとなえ",
   pancake: "ぱんけえきたわあ",
   quickshed: "はやだし",
   rensa: "れんさどろっぷ",

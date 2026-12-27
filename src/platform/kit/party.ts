@@ -45,7 +45,7 @@ export const othersOf = (players: number, seat: number): number[] =>
   Array.from({ length: players - 1 }, (_, i) => (seat + 1 + i) % players);
 
 /**
- * パーティーゲームの共通の設定：部屋の min〜max 人で遊ぶ（CPU は入らない。2人だと成り立たないゲームは min を3にする）。
+ * パーティーゲームの共通の設定：部屋の min〜max 人で遊ぶ（CPU は入らない。2人だと成り立たないゲームは min を3に、一人でも遊べるゲームは1にする）。
  * 遊ぶ人の名前を呼び名に使う
  */
 export function partyRules(min = 2, max = 4) {

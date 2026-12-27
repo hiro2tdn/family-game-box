@@ -2,7 +2,7 @@
 
 Spec for 2–4 player brain and memory games (in game select: "Deduction & Words"; see [README.md](README.md)). Rooms, connection and screen flow: [../spec.md](../spec.md); shared tools for building games: [../spec/module.md](../spec/module.md) 2.1.1. All rules are checked automatically by `tests/games.test.ts`.
 
-Played only by the people in the room, 2–4 (no CPU). A game's "Auto-player (tests only)" line describes the `cpuAction` used only by the automated tests.
+Played only by the people in the room, 2–4 (no CPU); `pi` and `pivoice` also by one person alone (1–4, still no CPU). A game's "Auto-player (tests only)" line describes the `cpuAction` used only by the automated tests.
 
 
 <a id="hitblow"></a>
@@ -18,7 +18,7 @@ Played only by the people in the room, 2–4 (no CPU). A game's "Auto-player (te
 <a id="pi"></a>
 ## How Far in Pi (`pi`)
 
-- On screen 「円周率どこまで」 (category "Deduction & Words"): a game for memorizing pi by playing it again and again. Everyone tackles the same questions at once (`challengeRules`), 2–4 players, one run per game (`rounds: 1`)
+- On screen 「円周率どこまで」 (category "Deduction & Words"): a game for memorizing pi by playing it again and again. Everyone tackles the same questions at once (`challengeRules`), 1–4 players (alone there is no CPU: just your own record), one run per game (`rounds: 1`)
 - Each question shows two numbers of 5 digits (or 10, by the start option); pick the one that continues pi. Right: the next question appears at once, with no pause (the digits just passed flash green in the rows above). Everyone goes on at their own pace until their first mistake: no time limit, no waiting for the others between questions. A mistake ends your run and the right digits are shown for 3 seconds. Score: the decimals passed (5 or 10 per right answer); the most wins
 - Every game starts again right after "3.", so the same digits are recalled again and again with "Play again". The wrong numbers and left/right positions change each game (from the seed); the right digits don't
 - Start option "digits per question" (一度に選ぶ桁の数): 5 (default) or 10. The two choices are stacked so the same places line up; 10 digits are split 5 + 5
@@ -26,3 +26,18 @@ Played only by the people in the room, 2–4 (no CPU). A game's "Auto-player (te
 - The digits passed so far are shown in rows of 10 (the last 3 rows, fixed height). After the game everyone's card shows the right digits where they missed and what they picked
 - 1,000 decimals (200 questions of 5 digits, or 100 of 10); passing them all ends the run. The digits are calculated in `src/games/pi/digits.ts`, not typed in
 - Auto-player (tests only): goes on with a 75% chance at each question
+
+
+<a id="pivoice"></a>
+## Pi Out Loud (`pivoice`)
+
+- On screen 「円周率となえ」 (category "Deduction & Words"): recite pi into the microphone and see who gets furthest. Turn-based (`turnRules`), 1–4 players (alone there is no CPU: just your own record). Kept next to `pi` (choosing from two) on purpose: the user asked for a voice version
+- One person recites at a time, because voices would mix when everyone is in the same room. One run each (decided with the user), in seat order (random each game). Most decimals wins
+- On your turn press the microphone and say the digits one by one. Right digits appear as they are heard (rows of 10, the last 2 rows, fixed height). The browser stops listening at each pause; the game starts it again by itself, up to 2 silent times in a row, then the button has to be pressed again. No time limit and no give-up button (decided with the user): someone who can't remember just guesses until the third mistake
+- A clearly wrong digit costs a heart; the third (`MISSES`) ends the run. After the first two the screen shows which digit was heard and from which decimal to go on, not the right digit (speech recognition can mishear)
+- Judging (`src/games/pivoice/hear.ts`, on the phone of the person reciting): reads digits, kanji numbers, kana readings and common same-sound kanji, skips filler words; accepts going on from where you were, or repeating from a little before or from "3.14" (3 or more matching digits); uses the best of the recognition candidates; a part it can't read is never a mistake; progress is never taken back
+- Without speech recognition (e.g. Firefox) or without permission it switches to number buttons, which can also be chosen by hand (to play by tapping only; kept on the user's request). Runs that used them are marked 「ボタン」 in the final table
+- The others see only the number of decimals (live, through `useGhosts`) and the hearts, not the digits. The next 5 digits where your run ended are shown only to you; at the end the table shows them for everyone
+- The phone sends `{ type: "say", to, wrong, typed }` after each utterance (or every 5 button digits), so a reload keeps the run. The voice and its text are never sent to our server (`public/privacy.html`)
+- Uses the 1,000 decimals of `src/games/pi/digits.ts`
+- Auto-player (tests only): goes on 0–11 digits at a time, with a mistake half the time

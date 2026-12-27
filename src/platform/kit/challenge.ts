@@ -68,6 +68,8 @@ export interface ChallengeSpec {
   category: GameCategory;
   howToPlay: string[];
   rounds: number;
+  /** true なら、一人でも遊べる（CPU は入らない。任意） */
+  solo?: boolean;
   /** 点の範囲（送られた点はこの範囲に収める） */
   min: number;
   max: number;
@@ -108,11 +110,11 @@ export function challengeRules(spec: ChallengeSpec): GameRules<ChallengeState, C
     description: spec.description,
     category: spec.category,
     howToPlay: [...spec.howToPlay, `${spec.rounds === 1 ? "" : `${spec.rounds}回チャレンジして、合計で`}${spec.lowerWins ? "一番少ない" : "一番多い"}人の勝ち。みんな同じ課題に、同時に挑みます。`],
-    ...partyRules(),
+    ...partyRules(spec.solo ? 1 : 2),
     cpuAction: (s, _p, seed) => ({ type: "score", value: clamp(spec.cpuScore(seededRandom(seed), s.round, s.settings), spec) }),
     defaultOptions: settingsOf(spec.settings ?? [], {}),
     createInitialState: (o, seed, players, names) => {
-      const base = partyBase(players, names);
+      const base = partyBase(players, names, spec.solo ? 1 : 2);
       const state: ChallengeState = { ...base, seed, rounds: spec.rounds, round: 0, roundSeeds: [seedOfRound(seed, 0)], scores: Array.from({ length: spec.rounds }, () => Array(base.players).fill(null)) };
       // 知らない値が送られてきたら、はじめの設定にする
       if (spec.settings) state.settings = settingsOf(spec.settings, o);

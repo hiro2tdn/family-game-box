@@ -57,6 +57,7 @@ const FILLED = [
   ["だまって数ならべ", "silent"],
   ["ぴったり10秒", "stopwatch"],
   ["円周率どこまで", "pi"],
+  ["円周率となえ", "pivoice"],
   ["パンケーキタワー", "pancake"],
   ["たけのこニョッキ", "takenoko"],
   ["ドロボウを探せ", "thief"],

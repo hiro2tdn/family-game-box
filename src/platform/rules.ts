@@ -54,6 +54,7 @@ import { rules as thief } from "../games/thief/rules";
 import { rules as village } from "../games/village/rules";
 import { rules as pancake } from "../games/pancake/rules";
 import { rules as pi } from "../games/pi/rules";
+import { rules as pivoice } from "../games/pivoice/rules";
 import { rules as whoisit } from "../games/whoisit/rules";
 import { rules as wordwolf } from "../games/wordwolf/rules";
 import { rules as yacht } from "../games/yacht/rules";
@@ -73,15 +74,15 @@ export const RULES: AnyGameRules[] = [
   mole, onecard, pairs, pancake, hata, quickshed, rensa, reversi, rowcards,
   sevens, silent, stopwatch,
   sushi, takenoko, tataite, thief, village, whoisit,
-  nazori, pi, wordwolf, yacht,
+  nazori, pi, pivoice, wordwolf, yacht,
 ];
 
 /**
  * 画面の確認（e2e）のときだけ：人だけで遊ぶゲームも、一人で部屋を作って始められるように、
- * 足りない席を CPU（テスト用の cpuAction）で埋められるようにする。ふつうに作ったもの（本番・プレビュー）では使わない
+ * 足りない席を CPU（テスト用の cpuAction）で埋められるようにする（もともと一人で遊べるゲームはそのまま）。ふつうに作ったもの（本番・プレビュー）では使わない
  */
 export function forE2e<G extends AnyGameRules | AnyGameModule>(g: G): G {
-  return g.seats === undefined && g.cpuAction ? { ...g, minPlayers: 1, seats: { min: g.minPlayers, max: g.maxPlayers } } : g;
+  return g.seats === undefined && g.cpuAction && g.minPlayers > 1 ? { ...g, minPlayers: 1, seats: { min: g.minPlayers, max: g.maxPlayers } } : g;
 }
 
 /** id のゲームのルール。e2e なら画面の確認用に直したもの */

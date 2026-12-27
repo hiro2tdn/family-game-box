@@ -21,7 +21,8 @@ export const HALF = 5;
 /** 問題にする桁の数（ここまで全部当てたら終わり） */
 export const DIGITS = 1000;
 
-const PI = piDecimals(DIGITS);
+/** 小数点以下の数字の全部（円周率となえでも使う） */
+export const DECIMALS = piDecimals(DIGITS);
 
 /** size 桁ずつに区切ったときの、step 番目（0 から） */
-export const blockOf = (step: number, size: number): string => PI.slice(step * size, (step + 1) * size);
+export const blockOf = (step: number, size: number): string => DECIMALS.slice(step * size, (step + 1) * size);
