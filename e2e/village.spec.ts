@@ -3,7 +3,7 @@
  * 作っている途中の村が、読み込み直しても残ること、戦いの時計が本当の時間と同じ速さで、2人の画面でそろって進むこと
  */
 import { expect, test, type Page } from "@playwright/test";
-import { collectErrors, enterRoom, gameTile, openSelectedGame, readyButton } from "./helpers";
+import { collectErrors, enterRoom, expectFitsWidth, gameTile, openSelectedGame, readyButton } from "./helpers";
 
 /** 盤の、横 x・縦 y（0〜1）のところを押す */
 async function tapBoard(page: Page, x: number, y: number) {
@@ -45,6 +45,14 @@ test("村攻めバトル：2人で村を作り、部隊を選び、同時に攻�
   await enterRoom(other, code);
   await gameTile(page, "村攻めバトル").click();
   await openSelectedGame(page);
+  // コツは、見出しを押すと開く
+  for (const title of ["守りのコツ", "攻めのコツ"]) {
+    const tips = page.locator(".game-guide-rules", { has: page.locator("summary", { hasText: title }) });
+    await expect(tips.locator("li").first()).toBeHidden();
+    await tips.locator("summary").click();
+    await expect(tips.locator("li").first()).toBeVisible();
+    await expectFitsWidth(page, title);
+  }
   await expect(readyButton(other)).toBeVisible();
   await readyButton(page).click();
   await readyButton(other).click();
