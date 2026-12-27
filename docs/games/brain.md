@@ -19,9 +19,10 @@ Played only by the people in the room, 2–4 (no CPU). A game's "Auto-player (te
 ## How Far in Pi (`pi`)
 
 - On screen 「円周率どこまで」 (category "Deduction & Words"): a game for memorizing pi by playing it again and again. Everyone tackles the same questions at once (`challengeRules`), 2–4 players, one run per game (`rounds: 1`)
-- Each question shows two 5-digit numbers; pick the one that continues pi. Right: the next question appears at once, with no pause (the digits just passed flash green in the rows above). Everyone goes on at their own pace until their first mistake: no time limit, no waiting for the others between questions. A mistake ends your run and the right digits are shown for 3 seconds. Score: the decimals passed (5 per right answer); the most wins
+- Each question shows two numbers of 5 digits (or 10, by the start option); pick the one that continues pi. Right: the next question appears at once, with no pause (the digits just passed flash green in the rows above). Everyone goes on at their own pace until their first mistake: no time limit, no waiting for the others between questions. A mistake ends your run and the right digits are shown for 3 seconds. Score: the decimals passed (5 or 10 per right answer); the most wins
 - Every game starts again right after "3.", so the same digits are recalled again and again with "Play again". The wrong numbers and left/right positions change each game (from the seed); the right digits don't
+- Start option "digits per question" (一度に選ぶ桁の数): 5 (default) or 10. The two choices are stacked so the same places line up; 10 digits are split 5 + 5
 - Start option "digits that differ from the right answer" (正解と違う桁の数), 1–5, default 1: the wrong number differs from the right one in exactly that many places (fewer is harder). The question line shows the setting (「1桁違い」)
-- The digits passed so far are shown in rows of 10 (the last 3 rows, fixed height). After the game everyone's card shows the right 5 digits where they missed and what they picked
-- 200 questions (1,000 decimals); passing them all ends the run. The digits are calculated in `src/games/pi/digits.ts`, not typed in
+- The digits passed so far are shown in rows of 10 (the last 3 rows, fixed height). After the game everyone's card shows the right digits where they missed and what they picked
+- 1,000 decimals (200 questions of 5 digits, or 100 of 10); passing them all ends the run. The digits are calculated in `src/games/pi/digits.ts`, not typed in
 - Auto-player (tests only): goes on with a 75% chance at each question

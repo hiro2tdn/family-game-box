@@ -10,12 +10,14 @@
 .pi-block.is-ask { background: #e9f1fb; color: var(--ink-dim); }
 /* 正しい数字は、まちがえたときもいつも緑 */
 .pi-block.is-hit, .pi-block.is-miss { background: #d9f2e1; color: #2b7d49; }
-/* 今当たった5桁：緑に光って消える（次の問題は待たせない） */
+/* 今当たった数字：緑に光って消える（次の問題は待たせない） */
 .pi-block.is-new { animation: pi-new 0.7s ease-out; }
 @keyframes pi-new { from { background: #a9e3bc; color: #2b7d49; } }
-.pi-choices { width: min(100cqw, 360px); display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+/* 2つを上下に並べて、同じ位置の数字を見くらべやすくする */
+.pi-choices { width: min(100cqw, 360px); display: grid; gap: 10px; }
 .kit-btn.pi-choice {
-  min-width: 0; min-height: clamp(56px, 20cqh, 96px); padding: 6px 2px; touch-action: manipulation;
+  display: flex; justify-content: center; align-items: center; gap: 0.6em;
+  min-width: 0; min-height: clamp(48px, 15cqh, 76px); padding: 6px 2px; touch-action: manipulation;
   font-family: var(--display); font-weight: 800; font-size: 1.9rem; letter-spacing: 0.06em; font-variant-numeric: tabular-nums;
 }
 .kit-btn.pi-choice.is-right { --lip: #2b7d49; background: #d9f2e1; border-color: #3a9a5c; opacity: 1; }

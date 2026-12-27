@@ -1,6 +1,6 @@
 import { useContext, useEffect, useMemo, useRef, useState, type ComponentType } from "react";
 import { useCountdown } from "./Countdown";
-import { challengeRules, roundSeed, shotOf, totalsOf, type ChallengeAction, type ChallengeOptions, type ChallengeSpec, type ChallengeState } from "../kit/challenge";
+import { challengeRules, roundSeed, settingsOf, shotOf, totalsOf, type ChallengeAction, type ChallengeOptions, type ChallengeSpec, type ChallengeState } from "../kit/challenge";
 import { LiveContext, type LiveChannel } from "../live";
 import { defineGame, type BoardProps, type OptionsEditorProps } from "../types";
 import { ChoiceGroup } from "./ChoiceGroup";
@@ -13,8 +13,8 @@ import { GameFrame } from "./GameFrame";
 export interface ChallengePlayProps {
   seed: number;
   round: number;
-  /** ゲームの準備で選んだ設定（spec.option のあるゲームだけ） */
-  option?: number;
+  /** ゲームの準備で選んだ設定（spec.settings のあるゲームだけ。設定の key ごとの値） */
+  settings?: ChallengeOptions;
   onDone: (score: number, shot?: unknown) => void;
 }
 
@@ -100,7 +100,7 @@ export function makeChallengeBoard(spec: ChallengeSpec, Play: ComponentType<Chal
               key={state.round}
               seed={roundSeed(state)}
               round={state.round}
-              option={state.option}
+              settings={state.settings}
               onDone={(v, shot) => onAction(shot === undefined ? { type: "score", value: v } : { type: "score", value: v, shot })}
             />
           </LiveContext.Provider>
@@ -226,12 +226,19 @@ export function challengeGame(
   Play: ComponentType<ChallengePlayProps>,
   Shot?: ComponentType<ChallengeShotProps>,
 ) {
-  const { option } = rules.spec;
+  const { settings } = rules.spec;
   const Board = makeChallengeBoard(rules.spec, Play, Shot);
-  if (!option) return defineGame({ ...rules, Board });
-  const OptionsEditor = ({ options, onChange }: OptionsEditorProps<ChallengeOptions>) => (
-    <ChoiceGroup legend={option.legend} choices={option.choices} value={options.option ?? option.initial} onChange={(v) => onChange({ option: v })} />
-  );
+  if (!settings) return defineGame({ ...rules, Board });
+  const OptionsEditor = ({ options, onChange }: OptionsEditorProps<ChallengeOptions>) => {
+    const now = settingsOf(settings, options);
+    return (
+      <>
+        {settings.map((x) => (
+          <ChoiceGroup key={x.key} legend={x.legend} choices={x.choices} value={now[x.key]} onChange={(v) => onChange({ ...now, [x.key]: v })} />
+        ))}
+      </>
+    );
+  };
   return defineGame({ ...rules, Board, OptionsEditor });
 }
 
