@@ -32,8 +32,12 @@ test("円周率となえは、一人で声で遊べる（CPU は入らない）"
   await expect(page.locator(".piv-hearts .is-lost")).toHaveCount(1);
   // 声が聞こえないままなら、マイクは止まる
   await expect(page.locator(".piv-mic")).toHaveText("押して話す");
-  await page.getByRole("button", { name: "ここまで" }).click();
-  await expect(page.locator(".piv-msg")).toHaveText("前の回の続きは 53589");
-  await page.getByRole("button", { name: "ここまで" }).click();
+  // 数字のボタンでも続けられる。3回目の間違いで終わり
+  await page.getByRole("button", { name: "数字のボタンで答える" }).click();
+  await page.locator(".piv-key", { hasText: "5" }).click();
+  await expect(page.locator(".piv-count strong")).toHaveText("8");
+  await page.locator(".piv-key", { hasText: "0" }).click();
+  await page.locator(".piv-key", { hasText: "0" }).click();
   await expect(page.locator(".result-title")).toHaveText("ゲーム終了");
+  await expect(page.locator(".pivoice .kit-table")).toContainText("35897");
 });

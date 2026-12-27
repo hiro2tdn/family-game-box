@@ -5,7 +5,7 @@ import type { BoardProps } from "../../platform/types";
 import { GameFrame, turnFrame } from "../../platform/ui/GameFrame";
 import { DECIMALS, DIGITS } from "../pi/digits";
 import { judge, judgeAll } from "./hear";
-import { bestOf, isOver, MISSES, runsOf, TRIES, type PiVoiceAction, type PiVoiceState } from "./rules";
+import { isOver, MISSES, type PiVoiceAction, type PiVoiceState } from "./rules";
 import "./style.css";
 
 /** 声が聞こえないまま、この回数だけ聞き直す（思い出している間に、マイクを押し直さなくてよいように） */
@@ -30,26 +30,26 @@ export function Board(props: BoardProps<PiVoiceState, PiVoiceAction>) {
   const run = state.runs.length;
   const [mine, setMine] = useState<Ghost | null>(null);
   const others = useGhosts<Ghost>(myTurn ? mine : null);
-  const bests = Array.from({ length: state.players }, (_, p) => bestOf(state, p)?.reach ?? 0);
+  const seats = Array.from({ length: state.players }, (_, p) => state.runs[p]);
   const ghost = over ? undefined : others[state.turn];
   const watched = ghost && ghost.run === run && Number.isInteger(ghost.reach) ? Math.max(state.reach, Math.min(DIGITS, ghost.reach)) : state.reach;
-  /** 自分の、前の挑戦（つまずいた続きは、自分の画面にだけ出す） */
-  const myLast = myPlayer === null ? undefined : runsOf(state, myPlayer).at(-1);
+  /** 自分の、終わった挑戦（つまずいた続きは、自分の画面にだけ出す） */
+  const myRun = myPlayer === null ? undefined : state.runs[myPlayer];
   const progress = useCallback((reach: number) => setMine({ run, reach }), [run]);
 
   return (
     <GameFrame
       className="pivoice"
       {...frame}
-      scores={bests}
+      scores={seats.map((r) => r?.reach ?? 0)}
       unit="桁"
-      notes={bests.map((_, p) => `${Math.min(TRIES, runsOf(state, p).length + (state.turn === p ? 1 : 0))}/${TRIES}回目`)}
+      notes={seats.map((r) => (r ? "終わった" : undefined))}
       hint="円周率の続きを、声に出そう"
     >
       {over ? (
         <Records state={state} labels={playerLabels} />
       ) : myTurn ? (
-        <Reciter key={run} state={state} lastReach={myLast?.reach ?? null} onAction={onAction} onProgress={progress} />
+        <Reciter state={state} onAction={onAction} onProgress={progress} />
       ) : (
         <div className="kit-panel kit-center">
           <p className="kit-lead">{playerLabels[state.turn]}が挑戦中</p>
@@ -59,7 +59,7 @@ export function Board(props: BoardProps<PiVoiceState, PiVoiceAction>) {
           </p>
           <Hearts misses={state.misses} />
           <p className="kit-sub">声が混ざらないように、静かに聞こう</p>
-          <p className="kit-msg">{myLast && myLast.reach < DIGITS ? `前の回の続きは ${nextOf(myLast.reach)}` : ""}</p>
+          <p className="kit-msg">{myRun && myRun.reach < DIGITS ? `${playerLabels[myPlayer!]}の続きは ${nextOf(myRun.reach)}` : ""}</p>
         </div>
       )}
     </GameFrame>
@@ -84,12 +84,10 @@ function Hearts({ misses }: { misses: number }) {
 /** 自分の挑戦：マイク（使えなければ数字のボタン）で、円周率の続きを言う */
 function Reciter({
   state,
-  lastReach,
   onAction,
   onProgress,
 }: {
   state: PiVoiceState;
-  lastReach: number | null;
   onAction: (a: PiVoiceAction) => void;
   onProgress: (reach: number) => void;
 }) {
@@ -97,13 +95,7 @@ function Reciter({
   const [misses, setMisses] = useState(state.misses);
   const [keys, setKeys] = useState(state.typed || !canListen());
   const [on, setOn] = useState(false);
-  const [msg, setMsg] = useState(
-    lastReach !== null && lastReach < DIGITS
-      ? `前の回の続きは ${nextOf(lastReach)}`
-      : canListen()
-        ? "「いち、よん、いち、ご…」と続けよう"
-        : "マイクを使えないので、数字のボタンで",
-  );
+  const [msg, setMsg] = useState(canListen() ? "「いち、よん、いち、ご…」と続けよう" : "マイクを使えないので、数字のボタンで");
   // 聞き取りの知らせは描きかえを待たずに届くので、今の値は ref で持つ
   const now = useRef({ reach: state.reach, sent: state.reach, misses: state.misses, done: false });
   const stopRef = useRef<(() => void) | null>(null);
@@ -123,7 +115,7 @@ function Reciter({
     cb.current.onProgress(to);
   };
   /** 部屋に送る。この挑戦が終わったら true */
-  const send = (wrong: string | null, typed: boolean, stop = false): boolean => {
+  const send = (wrong: string | null, typed: boolean): boolean => {
     const n = now.current;
     if (n.done) return true;
     if (wrong !== null) {
@@ -131,10 +123,10 @@ function Reciter({
       setMisses(n.misses);
       setMsg(n.misses < MISSES ? `「${wrong}」と聞こえました。${n.reach + 1}桁目から、もう一度` : `「${wrong}」は違います。ここまで！`);
     }
-    if (wrong === null && !stop && n.reach === n.sent) return false;
+    if (wrong === null && n.reach === n.sent) return false;
     n.sent = n.reach;
-    n.done = stop || n.misses >= MISSES || n.reach >= DIGITS;
-    cb.current.onAction({ type: "say", to: n.reach, wrong, typed, stop });
+    n.done = n.misses >= MISSES || n.reach >= DIGITS;
+    cb.current.onAction({ type: "say", to: n.reach, wrong, typed });
     if (n.done) silence();
     return n.done;
   };
@@ -226,14 +218,9 @@ function Reciter({
           </button>
         )}
       </div>
-      <div className="piv-foot">
-        <button type="button" className="kit-btn" disabled={done || !canListen()} onClick={swap}>
-          {keys ? "マイクで話す" : "数字のボタン"}
-        </button>
-        <button type="button" className="kit-btn" disabled={done} onClick={() => send(null, keys, true)}>
-          ここまで
-        </button>
-      </div>
+      <button type="button" className="kit-btn piv-swap" disabled={done || !canListen()} onClick={swap}>
+        {keys ? "マイクで話す" : "数字のボタンで答える"}
+      </button>
     </>
   );
 }
@@ -268,7 +255,7 @@ function Trail({ reach }: { reach: number }) {
   );
 }
 
-/** ゲームの終わり：みんなの記録と、よい方の回でつまずいた続きの数字 */
+/** ゲームの終わり：みんなの記録と、つまずいた続きの数字 */
 function Records({ state, labels }: { state: PiVoiceState; labels: string[] }) {
   return (
     <div className="kit-panel kit-center">
@@ -276,33 +263,29 @@ function Records({ state, labels }: { state: PiVoiceState; labels: string[] }) {
         <thead>
           <tr>
             <th />
-            {Array.from({ length: TRIES }, (_, t) => (
-              <th key={t}>{t + 1}回目</th>
-            ))}
+            <th>記録</th>
             <th>続き</th>
           </tr>
         </thead>
         <tbody>
           {labels.map((l, p) => {
-            const best = bestOf(state, p);
+            const r = state.runs[p];
             return (
               <tr key={p}>
                 <th className={`seat-c${p} piv-name`}>
                   <span className="seat-dot" aria-hidden /> {l}
                 </th>
-                {runsOf(state, p).map((r, t) => (
-                  <td key={t}>
-                    {r.reach}
-                    <small>桁{r.typed ? "（ボタン）" : ""}</small>
-                  </td>
-                ))}
-                <td>{best && best.reach < DIGITS ? nextOf(best.reach) : "全部言えた！"}</td>
+                <td>
+                  {r.reach}
+                  <small>桁{r.typed ? "（ボタン）" : ""}</small>
+                </td>
+                <td>{r.reach < DIGITS ? nextOf(r.reach) : "全部言えた！"}</td>
               </tr>
             );
           })}
         </tbody>
       </table>
-      <p className="kit-sub">「続き」は、よい方の回で言えなかった数字</p>
+      <p className="kit-sub">「続き」は、言えなかったところの数字です</p>
     </div>
   );
 }
