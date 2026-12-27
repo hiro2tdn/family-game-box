@@ -1,6 +1,9 @@
 /* ---- 円周率となえ：言えた数字と、マイク（または数字のボタン） ---- */
 .piv-top { width: min(100cqw, 360px); display: flex; justify-content: space-between; align-items: center; }
 .piv-count strong { display: inline-block; min-width: 2.2em; text-align: center; font-family: var(--display); font-size: 1.6rem; line-height: 1; }
+.piv-best { margin: 0; font-size: 0.875rem; line-height: 1.2; text-align: center; white-space: nowrap; color: var(--ink-dim); }
+.piv-best strong { display: block; color: var(--ink); }
+.piv-new { margin-right: 6px; color: var(--alert); }
 .piv-hearts { margin: 0; display: flex; gap: 4px; }
 .piv-hearts path { fill: #d4463c; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
 .piv-hearts .is-lost path { fill: #dfe5ef; }

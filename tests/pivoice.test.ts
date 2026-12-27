@@ -1,4 +1,5 @@
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
+import { loadBest, saveBest } from "../src/games/pivoice/best";
 import { digitsIn, judge, judgeAll } from "../src/games/pivoice/hear";
 import { MISSES, rules, type PiVoiceState } from "../src/games/pivoice/rules";
 
@@ -80,4 +81,23 @@ test("pivoice: alone there is one seat, and the result is only the record", () =
   expect(s.players).toBe(1);
   s = finish(s, 12);
   expect(rules.getResult(s)).toMatchObject({ winner: null, details: ["A　12桁"] });
+});
+
+test("pivoice: the phone keeps the personal best, voice and buttons apart", () => {
+  const kept = new Map<string, string>();
+  vi.stubGlobal("localStorage", { getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => void kept.set(k, v) });
+  try {
+    expect(loadBest()).toEqual({ voice: 0, typed: 0 });
+    saveBest(12, false);
+    saveBest(5, false);
+    saveBest(30, true);
+    expect(loadBest()).toEqual({ voice: 12, typed: 30 });
+    // こわれたデータは、記録なしとして扱う
+    kept.forEach((_, k) => kept.set(k, '{"voice":"99","typed":100000}'));
+    expect(loadBest()).toEqual({ voice: 0, typed: 0 });
+    kept.forEach((_, k) => kept.set(k, "{"));
+    expect(loadBest()).toEqual({ voice: 0, typed: 0 });
+  } finally {
+    vi.unstubAllGlobals();
+  }
 });
