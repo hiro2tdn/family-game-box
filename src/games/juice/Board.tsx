@@ -5,8 +5,8 @@ import { useGhosts } from "../../platform/live";
 import { useTilt } from "../../platform/sensor";
 import type { BoardProps } from "../../platform/types";
 import { TimeBar, useFrame } from "../../platform/ui/ChallengeBoard";
-import { useCountdown } from "../../platform/ui/Countdown";
 import { GameFrame } from "../../platform/ui/GameFrame";
+import { useStartCountdown } from "../../platform/ui/useTimedRound";
 import { FULL_ML, isOver, mlText, pourOf, RATE, spilledOf, stepFlow, TIME, type JuiceAction, type JuiceState } from "./rules";
 import "./style.css";
 
@@ -58,9 +58,8 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
   const me = disabled ? null : myPlayer;
   const done = me !== null && state.amounts[me] !== null;
   const fresh = state.amounts.every((a) => a === null);
-  const [go, setGo] = useState(!fresh);
-  const count = useCountdown("start", fresh && !go && me !== null, () => setGo(true));
-  const playing = me !== null && !over && !done && (go || !fresh);
+  const { count, ready } = useStartCountdown(fresh, me !== null);
+  const playing = me !== null && !over && !done && ready;
 
   const tilt = useTilt({ degPerPx: 0.3 });
   const sim = useRef<Sim>({ t: 0, poured: 0, flow: 0, lean: 0, phase: "pour", spilledAt: null });

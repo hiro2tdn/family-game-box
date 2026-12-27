@@ -1,7 +1,6 @@
-import { useEffect, useRef, useState } from "react";
 import type { BoardProps } from "../../platform/types";
-import { useCountdown } from "../../platform/ui/Countdown";
 import { GameFrame } from "../../platform/ui/GameFrame";
+import { useStartCountdown, useTimedRound } from "../../platform/ui/useTimedRound";
 import { isOver, NOT_PRESSED, pressedAt, ROUND_MS, type TakenokoAction, type TakenokoState } from "./rules";
 import "./style.css";
 
@@ -13,39 +12,22 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
   const over = isOver(s);
   const me = disabled ? null : myPlayer;
   const fresh = s.round === 0 && s.presses.every((v) => v === null);
-  const [go, setGo] = useState(!fresh);
-  const count = useCountdown("start", fresh && !go && me !== null, () => setGo(true));
-  const ready = go || !fresh;
+  const { count, ready } = useStartCountdown(fresh, me !== null);
 
-  // 回ごとの時間の流れ：前の結果 → 合図 → 押せる（この画面の時計）
-  const [phase, setPhase] = useState<{ round: number; kind: "reveal" | "chant" | "live"; at: number }>({ round: -1, kind: "reveal", at: 0 });
-  useEffect(() => {
-    if (over || !ready) return;
-    const ids: number[] = [];
-    const first = s.last ? REVEAL_MS : 0;
-    setPhase({ round: s.round, kind: s.last ? "reveal" : "chant", at: performance.now() });
-    ids.push(window.setTimeout(() => setPhase({ round: s.round, kind: "chant", at: performance.now() }), first));
-    ids.push(window.setTimeout(() => setPhase({ round: s.round, kind: "live", at: performance.now() }), first + CHANT_MS));
-    return () => ids.forEach((id) => window.clearTimeout(id));
-  }, [s.round, over, ready]); // eslint-disable-line react-hooks/exhaustive-deps
-  const live = !over && phase.round === s.round && phase.kind === "live";
   const mine = me !== null ? s.presses[me] : NOT_PRESSED;
-  const canPress = live && me !== null && mine === null;
-
-  const sent = useRef(-1);
-  const send = (ms: number | null) => {
-    if (sent.current === s.round) return;
-    sent.current = s.round;
-    onAction({ type: "nyokki", ms: ms === null ? null : Math.round(ms) });
-  };
-  // 時間切れ：押さなかったことにする
-  useEffect(() => {
-    if (!canPress) return;
-    const id = window.setTimeout(() => send(null), Math.max(0, ROUND_MS - (performance.now() - phase.at)));
-    return () => window.clearTimeout(id);
+  // 回ごとの流れ：前の結果 → 合図 → 押せる（時間切れは、押さなかったことにする）
+  const { phase, canAnswer: canPress, answer: press } = useTimedRound<true>({
+    round: s.round,
+    active: !over && ready,
+    revealMs: s.last ? REVEAL_MS : 0,
+    leadMs: CHANT_MS,
+    limitMs: ROUND_MS,
+    mayAnswer: me !== null && mine === null,
+    onAnswer: (pressed, ms) => onAction({ type: "nyokki", ms: pressed ? ms : null }),
   });
+  const live = phase === "live";
 
-  const revealing = !live && s.last !== null && (over || phase.kind === "reveal" || phase.round !== s.round);
+  const revealing = s.last !== null && (over || phase === "reveal");
   // 伸びたたけのこ：結果を見せているときは前の回の順、今の回は押された順（届いた順）
   const shoots: { seat: number; n: number; bad: boolean }[] = [];
   if (revealing && s.last) {
@@ -61,7 +43,7 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
   else if (revealing && s.last) {
     const losers = [...s.last.together, ...s.last.late];
     line = losers.length ? `負け：${losers.map((p) => playerLabels[p]).join("・")}` : "負けなし！";
-  } else if (phase.kind === "chant" && phase.round === s.round) line = "たけのこたけのこ ニョッキッキ！";
+  } else if (phase === "lead") line = "たけのこたけのこ ニョッキッキ！";
   else if (live) line = mine === null ? "好きなときに押してね" : mine === NOT_PRESSED ? "押さなかった…" : "ニョッキ！ みんなを待っています";
   let sub = "";
   if (revealing && s.last) {
@@ -113,7 +95,7 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
         type="button"
         className="kit-btn is-primary is-big tk-btn"
         disabled={!canPress}
-        onPointerDown={() => canPress && send(performance.now() - phase.at)}
+        onPointerDown={() => press(true)}
       >
         ニョッキ！
       </button>
