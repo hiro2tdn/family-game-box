@@ -24,7 +24,8 @@
 @keyframes piv-listen { to { opacity: 0.45; } }
 .kit-btn.piv-swap { width: min(100cqw, 360px); }
 .piv-watch small { margin-left: 4px; font-size: 1rem; }
-.piv-name { max-width: 7em; overflow: hidden; text-overflow: ellipsis; }
+.kit-table .piv-name { text-align: left; }
+.piv-note { font-size: 0.875rem; }
 .piv-name .seat-dot { display: inline-block; width: 9px; height: 9px; }
 /* 背の低い画面：入力の欄と数字の行を詰める */
 @container (max-height: 420px) {
