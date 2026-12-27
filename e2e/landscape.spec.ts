@@ -39,6 +39,12 @@ const problemsOf = (page: Page) =>
     return out;
   });
 
+/** バンブー麻雀で、CPU が配られた牌だけであがると、局の結果の欄が盤に重なる。次の局に進んで、盤を見られるようにする */
+async function closeRoundResult(page: Page) {
+  const next = page.getByRole("button", { name: "次の局へ", exact: true });
+  if ((await next.isVisible()) && (await next.isEnabled())) await next.click();
+}
+
 for (const name of GAMES) {
   test(`${name}は、横持ちの画面で遊べる`, async ({ page }) => {
     const errors = collectErrors(page);
@@ -57,7 +63,11 @@ for (const name of GAMES) {
       await page.waitForTimeout(150);
       await shot("play", s);
       // CPU の番と重なって部品が動いている途中のことがあるので、落ち着くまで見る
-      await expect.poll(() => problemsOf(page), { message: `${name} ${s.width}x${s.height}` }).toEqual([]);
+      const look = async () => {
+        await closeRoundResult(page);
+        return problemsOf(page);
+      };
+      await expect.poll(look, { message: `${name} ${s.width}x${s.height}` }).toEqual([]);
       await expectFitsWidth(page, `${name} ${s.width}x${s.height}`);
     }
     // 降参すると結果が出て、「もう一度」が押せる
