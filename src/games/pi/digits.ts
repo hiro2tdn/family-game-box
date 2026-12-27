@@ -22,7 +22,8 @@ export const BLOCK = 5;
 export const STEPS = 200;
 export const DIGITS = BLOCK * STEPS;
 
-const PI = piDecimals(DIGITS);
+/** 小数点以下の数字の全部（円周率となえでも使う） */
+export const DECIMALS = piDecimals(DIGITS);
 
 /** step 番目（0 から）の5桁 */
-export const blockOf = (step: number): string => PI.slice(step * BLOCK, (step + 1) * BLOCK);
+export const blockOf = (step: number): string => DECIMALS.slice(step * BLOCK, (step + 1) * BLOCK);

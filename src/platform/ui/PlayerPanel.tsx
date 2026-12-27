@@ -37,7 +37,7 @@ export interface PlayerPanelProps {
    * あれば欄の大きな字はこれになり、hint はいつもその下に出る
    */
   status?: ReactNode;
-  /** 降参ボタンを出すか（勝負がついたあと・操作できない間は false） */
+  /** 降参ボタンを出すか（勝負がついたあと・操作できない間は false。一人で遊ぶときは、相手がいないので出さない） */
   canResign: boolean;
   onResign: () => void;
 }
@@ -116,7 +116,7 @@ export function MyBar({ labels, myPlayer, turn, scores, unit, actors, notes, hin
           </Marquee>
         </span>
         {score}
-        {canResign && <ResignButton onResign={onResign} />}
+        {canResign && labels.length > 1 && <ResignButton onResign={onResign} />}
       </div>
     );
   }
@@ -144,7 +144,7 @@ export function MyBar({ labels, myPlayer, turn, scores, unit, actors, notes, hin
         </Marquee>
       </span>
       {score}
-      {canResign && <ResignButton onResign={onResign} />}
+      {canResign && labels.length > 1 && <ResignButton onResign={onResign} />}
     </div>
   );
 }

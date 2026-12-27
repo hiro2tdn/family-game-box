@@ -1,0 +1,39 @@
+/**
+ * 円周率となえ：声の聞き取りをまねて（本物のマイクはテストで使えない）、一人で CPU なしで最後まで遊べることを確かめる
+ */
+import { expect, test } from "@playwright/test";
+import { enterRoom, gameTile, openSelectedGame, startButton } from "./helpers";
+
+test("円周率となえは、一人で声で遊べる（CPU は入らない）", async ({ page }) => {
+  await page.addInitScript(() => {
+    // 押すたびに、次のことばが聞こえる。なくなったら、何も聞こえない
+    const words = ["3.1415", "９二六", "おほん", "7"];
+    class Fake {
+      onresult: ((e: unknown) => void) | null = null;
+      onend: (() => void) | null = null;
+      start() {
+        const word = words.shift();
+        setTimeout(() => {
+          if (word) this.onresult?.({ results: [[{ transcript: word }]] });
+          this.onend?.();
+        }, 50);
+      }
+      abort() {}
+    }
+    Object.assign(window, { SpeechRecognition: Fake, webkitSpeechRecognition: Fake });
+  });
+  await enterRoom(page);
+  await gameTile(page, "円周率となえ").click();
+  await openSelectedGame(page);
+  await expect(page.getByText("CPU")).toHaveCount(0);
+  await startButton(page).click();
+  await page.locator(".piv-mic").click();
+  await expect(page.locator(".piv-count strong")).toHaveText("7");
+  await expect(page.locator(".piv-hearts .is-lost")).toHaveCount(1);
+  // 声が聞こえないままなら、マイクは止まる
+  await expect(page.locator(".piv-mic")).toHaveText("押して話す");
+  await page.getByRole("button", { name: "ここまで" }).click();
+  await expect(page.locator(".piv-msg")).toHaveText("前の回の続きは 53589");
+  await page.getByRole("button", { name: "ここまで" }).click();
+  await expect(page.locator(".result-title")).toHaveText("ゲーム終了");
+});

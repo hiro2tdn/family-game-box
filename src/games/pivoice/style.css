@@ -1,0 +1,33 @@
+/* ---- 円周率となえ：言えた数字と、マイク（または数字のボタン） ---- */
+.piv-top { width: min(100cqw, 360px); display: flex; justify-content: space-between; align-items: center; }
+.piv-count strong { display: inline-block; min-width: 2.2em; text-align: center; font-family: var(--display); font-size: 1.6rem; line-height: 1; }
+.piv-hearts { margin: 0; display: flex; gap: 4px; }
+.piv-hearts path { fill: #d4463c; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+.piv-hearts .is-lost path { fill: #dfe5ef; }
+.piv-trail {
+  width: min(100cqw, 360px); padding: 10px 12px; border-radius: 18px; background: #fff; box-shadow: var(--soft);
+  font-family: var(--display); font-weight: 700; font-size: 1.45rem; font-variant-numeric: tabular-nums;
+}
+.piv-row { display: grid; grid-template-columns: 1.4em repeat(10, 1fr); height: 1.6em; line-height: 1.6em; text-align: center; }
+/* 5桁ごとに少しあける */
+.piv-row > :nth-child(7) { margin-left: 4px; }
+.piv-row .is-next { border-radius: 8px; background: #e9f1fb; color: var(--ink-dim); }
+.piv-msg { width: 100%; white-space: nowrap; }
+/* マイクでも数字のボタンでも、同じ場所をとる */
+.piv-input { width: min(100cqw, 360px); height: 112px; display: grid; }
+.piv-keys { display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: 1fr 1fr; gap: 8px; }
+.kit-btn.piv-key { min-width: 0; min-height: 0; padding: 0; touch-action: manipulation; font-family: var(--display); font-weight: 800; font-size: 1.6rem; }
+.kit-btn.piv-mic { display: flex; align-items: center; justify-content: center; gap: 14px; font-family: var(--display); font-weight: 800; font-size: 1.3rem; }
+.piv-mic span { width: 7.5em; text-align: center; }
+.kit-btn.piv-mic.is-on { --lip: #a02f27; background: #fbe0dd; border-color: var(--alert); }
+.piv-mic.is-on svg { animation: piv-listen 1s ease-in-out infinite alternate; }
+@keyframes piv-listen { to { opacity: 0.45; } }
+.piv-foot { width: min(100cqw, 360px); display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.piv-watch small { margin-left: 4px; font-size: 1rem; }
+.piv-name { max-width: 7em; overflow: hidden; text-overflow: ellipsis; }
+.piv-name .seat-dot { display: inline-block; width: 9px; height: 9px; }
+/* 背の低い画面：入力の欄と数字の行を詰める */
+@container (max-height: 420px) {
+  .piv-trail { padding: 6px 10px; font-size: 1.2rem; }
+  .piv-input { height: 96px; }
+}

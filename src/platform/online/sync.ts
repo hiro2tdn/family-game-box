@@ -237,7 +237,8 @@ type SeatSpec = { seats?: number | { min: number; max: number }; minPlayers?: nu
  */
 function seatsFor(game: SeatSpec, humans: number): SeatSpec["seats"] {
   const s = game.seats;
-  if (s !== undefined || humans !== 1 || !game.cpuAction) return s;
+  // 一人でも遊べるゲーム（minPlayers: 1）は、CPU を入れずに一人で始める
+  if (s !== undefined || humans !== 1 || !game.cpuAction || game.minPlayers === 1) return s;
   const max = game.maxPlayers ?? 0;
   if (max < 2) return s;
   return { min: Math.max(2, game.minPlayers ?? 2), max };

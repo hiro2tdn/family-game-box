@@ -43,7 +43,7 @@
 # Game rules (details: `/add-game` skill, `docs/spec/module.md` 2.1.1–2.1.2)
 
 - Rules are deterministic (randomness only from the seed). No React or CSS in `rules.ts`. States are plain JSON (no `undefined`); hide what a seat must not know with `view(state, seat)`
-- CPU joins only 2-player games (3 strengths). Other games are played only by people in the room (2–4, or 3–4); for debugging, someone alone can start any game, with the test `cpuAction` filling the seats
+- CPU joins only 2-player games (3 strengths). Other games are played only by people in the room (2–4, or 3–4); for debugging, someone alone can start any game, with the test `cpuAction` filling the seats. `pi` and `pivoice` can be played alone (1–4) and never have a CPU
 - No fixed number of games (the 50-game limit was dropped in 2026-12). When adding a game, look for existing games similar to it and propose removing them to the user (the user decides; remove only with their OK). A game whose turn-order balance can't be fixed is replaced
 - Screens fit a 375px portrait phone (wide games can set `landscape: true` to be played sideways: `docs/spec/module.md` 2.1). Parts never change size during play (reserve space, hide instead of remove, fixed widths)
 - Never build a game's own start, result, stamps or "Play again": use the shared ones

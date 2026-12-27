@@ -120,6 +120,15 @@ test("一人のとき（デバッグ用）：人だけのゲームも、テス�
   assert.deepEqual(cpuChoices(g, 3), []);
 });
 
+test("一人でも遊べるゲーム（minPlayers: 1）は、一人なら CPU を入れずに1席で始める", () => {
+  const g = { minPlayers: 1, maxPlayers: 4, cpuAction: () => 0 };
+  assert.equal(fitsPlayers(g, 1), true);
+  assert.equal(seatCountFor(g, 1), 1);
+  assert.equal(seatCountFor(g, 1, 3), 1, "CPU の数が残っていても入れない");
+  assert.deepEqual(cpuChoices(g, 1), []);
+  assert.equal(seatCountFor(g, 2), 2);
+});
+
 test("一人で2席のゲーム：自分の席は選んだ通り（ランダムも可）、残りの席が CPU", () => {
   assert.deepEqual(assignSeats([0], 0, 5, 2), [0]);
   assert.deepEqual(assignSeats([0], 1, 5, 2), [1]);

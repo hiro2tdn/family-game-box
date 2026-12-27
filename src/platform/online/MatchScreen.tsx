@@ -124,7 +124,7 @@ export function MatchScreen(p: {
     result && !ended && resultTiming.ready ? (
       <ResultPanel
         result={result}
-        title={<ResultTitle result={result} seat={seat} labels={boardLabels} twoSeats={match.players === 2} />}
+        title={<ResultTitle result={result} seat={seat} labels={boardLabels} twoSeats={match.players === 2} solo={match.players === 1} />}
         open={resultTiming.open}
         onOpen={resultTiming.setOpen}
         again={

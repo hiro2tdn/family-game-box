@@ -21,6 +21,8 @@ export function rankResult(
   const top = scores.map((s, i) => (key(s) === best ? i : -1)).filter((i) => i >= 0);
   const order = scores.map((s, i) => ({ s, i })).sort((a, b) => key(b.s) - key(a.s) || a.i - b.i);
   const details = order.map(({ s, i }) => `${scores.filter((x) => key(x) > key(s)).length + 1}位　${label(i)}　${format(s)}${unit}`);
+  // 一人で遊んだとき：勝ち負けも順位もないので、記録だけ（見出しは ResultPanel.tsx が「ゲーム終了」にする）
+  if (scores.length === 1) return { winner: null, reason, details: [`${label(0)}　${format(scores[0])}${unit}`] };
   if (top.length === scores.length) return { winner: null, reason, details };
   if (top.length === 1) return { winner: top[0], reason, details };
   return { winner: null, winners: top, reason, details };
