@@ -1,0 +1,138 @@
+/** 村攻めバトルの CPU：村を選ぶ・部隊を選ぶ（実際に戦わせてみて比べる）・部隊を出す。どれも決定的 */
+import { seededRandom } from "../../platform/random";
+import type { CpuLevel } from "../../platform/types";
+import {
+  AROUND, BATTLE_TICKS, BOMB, brokenPercent, canAdd, cellAt, copySide, damageShare, dropUnit, findTarget, GOLEM, HEAL, ICE, inRange, isEdge, isNear, isSpell, startSide, stepSide, UNIT_ROOM, UNITS,
+  type Army, type Side,
+} from "./battle";
+import { autoVillage, GRID, type Village } from "./village";
+
+/** kinds の中からでたらめに、枠いっぱいまで足す（余れば、ほかの部隊も）。魔法も同じ */
+function fill(a: Army, kinds: number[], spells: number[], rand: () => number): Army {
+  const all = UNITS.map((_, k) => k);
+  for (const from of [kinds, all.filter((k) => !isSpell(k)), spells, all.filter(isSpell)])
+    for (;;) {
+      const can = from.filter((k) => canAdd(a, k));
+      if (!can.length) break;
+      a[can[Math.floor(rand() * can.length)]]++;
+    }
+  return a;
+}
+/** 部隊をランダムに選ぶ（部隊は2〜3種類を中心に、魔法は1〜2種類を中心に） */
+export function randomArmy(rand: () => number): Army {
+  const pick = (n: number, from: number, to: number) => Array.from({ length: n }, () => from + Math.floor(rand() * (to - from)));
+  return fill(UNITS.map(() => 0), pick(2 + Math.floor(rand() * 2), 0, BOMB), pick(1 + Math.floor(rand() * 2), BOMB, UNITS.length), rand);
+}
+
+/** 攻める向き（上・右・下・左）。選んだ部隊から決まるので、選ぶときに試したのと同じ向きから攻める */
+const sideOf = (army: Army) => army.reduce((sum, n, k) => sum + n * (k + 1), 0) % 4;
+const EDGES = [0, 1, 2, 3].map((d) =>
+  Array.from({ length: GRID * GRID }, (_, c) => c).filter((c) => {
+    const x = c % GRID;
+    const y = Math.floor(c / GRID);
+    return isEdge(c) && [y === 0, x === GRID - 1, y === GRID - 1, x === 0][d];
+  }),
+);
+/** 魔法を落とすとよいマスと、その値打ち（同じ魔法がもう効いている分は数えない） */
+export function bestSpell(s: Side, kind: number): { cell: number; value: number } {
+  const same = s.spells.filter((b) => b.kind === kind);
+  const power = UNITS[kind].damage;
+  /** マスごとの値打ち：爆弾は施設に与える攻撃、氷は部隊が届くところにいる施設、回復は減っている体力 */
+  const worth: number[] = Array(GRID * GRID).fill(0);
+  if (kind === HEAL) for (const u of s.units) worth[cellAt(u.x, u.y)] += same.some((b) => isNear(b.cell, cellAt(u.x, u.y))) ? 0 : UNITS[u.kind].hp - u.hp;
+  else
+    for (const g of s.guns) {
+      const on = same.filter((b) => isNear(b.cell, g.cell)).length;
+      if (kind === BOMB) worth[g.cell] = Math.min(power, Math.max(0, s.hp[g.cell] - on * power));
+      else if (on === 0 && s.units.some((u) => inRange(s, g, u))) worth[g.cell] = 1;
+    }
+  let best = { cell: GRID + 1, value: 0 };
+  for (let cell = 0; cell < GRID * GRID; cell++) {
+    if (isEdge(cell)) continue;
+    const value = AROUND.reduce((sum, d) => sum + worth[cell + d], 0);
+    if (value > best.value) best = { cell, value };
+  }
+  return best;
+}
+/** この値打ちになったら落とす */
+const SPELL_WHEN: Record<number, number> = { [BOMB]: 1, [HEAL]: 200, [ICE]: 2 };
+
+/** 次に出すものと場所（今はなければ null）。よいところがあれば魔法、次に固いゴーレム、あとは順に、行ける一番近い場所へ */
+export function nextDrop(s: Side, army: Army): { kind: number; cell: number } | null {
+  for (let kind = BOMB; kind < UNITS.length; kind++) {
+    if (!(s.stock[kind] > 0)) continue;
+    const { cell, value } = bestSpell(s, kind);
+    if (value >= SPELL_WHEN[kind]) return { kind, cell };
+  }
+  const kind = s.stock[GOLEM] > 0 ? GOLEM : s.stock.findIndex((n, k) => n > 0 && !isSpell(k));
+  if (kind < 0) return null;
+  let best = { cell: 0, cost: Infinity };
+  // 向きを決めた辺から。そこから行けなければ、ほかの辺も見る
+  for (let k = 0; k < 4 && best.cost === Infinity; k++) {
+    for (const cell of EDGES[(sideOf(army) + k) % 4]) {
+      if ((cell + s.nextId) % 2) continue; // 同じところに固まらないように、1つおき
+      const cost = findTarget(s.land, kind, cell)?.cost ?? Infinity;
+      if (cost < best.cost) best = { cell, cost };
+    }
+  }
+  return { kind, cell: best.cell };
+}
+
+/** その部隊でその村を攻めた結果（大きいほどよく攻めた）。every ごとに1つ出す */
+export function tryAttack(v: Village, army: Army, every = 8): { score: number; side: Side; tick: number } {
+  const s = copySide(startSide(v, army));
+  let tick = 0;
+  while (tick < BATTLE_TICKS && s.doneAt < 0) {
+    if (tick % every === 0) {
+      const d = nextDrop(s, army);
+      if (d) dropUnit(s, d.kind, d.cell, tick);
+    }
+    stepSide(s, ++tick);
+  }
+  return { score: brokenPercent(s) * 1000 + damageShare(s), side: s, tick };
+}
+
+/** その村に相性のよいもの（部隊選びで名前を赤くする）：1種類だけで攻めてみて、よくこわした部隊2種類。3×3マスに施設が3つ以上固まっていれば、爆弾も */
+export function goodUnits(v: Village): number[] {
+  const scores = UNITS.map((u, k) => (isSpell(k) ? -1 : tryAttack(v, UNITS.map((_, i) => (i === k ? Math.floor(UNIT_ROOM / u.cost) : 0))).score));
+  const good = UNITS.map((_, k) => k)
+    .sort((a, b) => scores[b] - scores[a] || a - b)
+    .slice(0, 2);
+  return bestSpell(startSide(v, []), BOMB).value >= UNITS[BOMB].damage * 3 ? [...good, BOMB] : good;
+}
+
+/** 強さごとの、試してみる部隊の数と、比べる村の数 */
+const ARMY_TRIES = [1, 4, 14] as const;
+const VILLAGE_TRIES = [1, 3, 8] as const;
+
+export function cpuArmy(v: Village, seed: number, level: CpuLevel): Army {
+  const rand = seededRandom(seed);
+  let best = randomArmy(rand);
+  if (ARMY_TRIES[level] === 1) return best;
+  let bestV = tryAttack(v, best).score;
+  for (let i = 1; i < ARMY_TRIES[level]; i++) {
+    const a = randomArmy(rand);
+    const value = tryAttack(v, a).score;
+    if (value > bestV) {
+      best = a;
+      bestV = value;
+    }
+  }
+  return best;
+}
+
+/** 村を選ぶ：いくつか作り、いろいろな部隊で攻めてみて、一番守れたもの */
+export function cpuVillage(seed: number, level: CpuLevel): Village {
+  const rand = seededRandom(seed);
+  const list = Array.from({ length: VILLAGE_TRIES[level] }, () => autoVillage(rand));
+  if (list.length === 1) return list[0];
+  const armies = Array.from({ length: 4 }, () => randomArmy(rand));
+  const weak = list.map((v) => armies.reduce((sum, a) => sum + tryAttack(v, a).score, 0));
+  return list[weak.indexOf(Math.min(...weak))];
+}
+
+/** 「おまかせ」の部隊：その村が得意なものを中心に */
+export function autoArmy(v: Village, rand: () => number): Army {
+  const good = goodUnits(v);
+  return fill(UNITS.map(() => 0), good.filter((k) => !isSpell(k)), good.filter(isSpell), rand);
+}

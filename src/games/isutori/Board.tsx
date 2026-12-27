@@ -79,7 +79,7 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
       onResign={() => myPlayer !== null && onResign(myPlayer)}
     >
       <p className="kit-sub">椅子 {shownChairs} 個・残り {shownAlive.length} 人</p>
-      <p className={"is-line" + (phase === "live" && !revealing ? " is-stop" : "")} aria-live="polite">
+      <p className={"is-music-line" + (phase === "live" && !revealing ? " is-stop" : "")} aria-live="polite">
         {line}
       </p>
       <svg className="is-field" viewBox="0 0 200 200" aria-label="椅子のまわり">
