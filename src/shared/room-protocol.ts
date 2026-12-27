@@ -35,13 +35,6 @@ export type ClientToRoom = { type: "game"; msg: unknown } | { type: "leave" };
 /** 1つのメッセージの長さの上限（文字数）。ゲームの全部の記録を送り直すときも、これより十分小さい */
 export const MESSAGE_MAX = 256 * 1024;
 
-/** 部屋の一覧に知らせていた、部屋にいる人（今は使っていない。room-index.ts） */
-export interface RoomSummary {
-  code: string;
-  /** 今つながっている人（番号と名前。名前を入れていない人は ""） */
-  members: { member: MemberId; name: string }[];
-}
-
 /** 名前の長さの上限（文字数） */
 export const NAME_MAX = 6;
 
