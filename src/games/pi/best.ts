@@ -1,6 +1,7 @@
 /** 自分の最高記録（言えた桁の数）を、このスマホの中だけに覚えておく。声だけの記録と、数字のボタンを使った記録は別 */
-import { DIGITS } from "../pi/digits";
+import { DIGITS } from "./digits";
 
+// 前は別のゲーム（pivoice）だった。それまでの記録が残るように、名前は変えない
 const KEY = "kazoku-game-box:pivoice";
 
 export interface Best {

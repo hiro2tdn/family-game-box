@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { ChallengePlayProps, ChallengeShotProps } from "../../platform/ui/ChallengeBoard";
 import { blockOf, DIGITS, HALF } from "./digits";
-import { choiceOf, DIFFER, SIZE } from "./rules";
+import { choiceOf, DIFFER, SIZE } from "./pick";
 import "./style.css";
 
 /** まちがえたあと、正しい数字を見せる時間 */

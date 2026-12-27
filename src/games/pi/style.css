@@ -1,4 +1,4 @@
-/* ---- 円周率どこまで：ここまでの数字と、二択 ---- */
+/* ---- 「2つから選ぶ」：ここまでの数字と、二択 ---- */
 .pi-count strong { display: inline-block; min-width: 2.2em; text-align: center; font-family: var(--display); font-size: 1.6rem; line-height: 1; }
 .pi-trail {
   width: min(100cqw, 360px); padding: 10px 12px; border-radius: 18px; background: #fff; box-shadow: var(--soft);

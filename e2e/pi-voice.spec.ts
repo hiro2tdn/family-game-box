@@ -1,10 +1,10 @@
 /**
- * 円周率となえ：声の聞き取りをまねて（本物のマイクはテストで使えない）、一人で CPU なしで最後まで遊べることを確かめる
+ * 円周率チャレンジの「声で言う」：声の聞き取りをまねて（本物のマイクはテストで使えない）、一人で CPU なしで最後まで遊べることを確かめる
  */
 import { expect, test } from "@playwright/test";
-import { enterRoom, gameTile, openSelectedGame, startButton } from "./helpers";
+import { choiceGroup, enterRoom, gameTile, openSelectedGame, startButton } from "./helpers";
 
-test("円周率となえは、一人で声で遊べる（CPU は入らない）", async ({ page }) => {
+test("円周率チャレンジの「声で言う」は、一人で声で遊べる（CPU は入らない）", async ({ page }) => {
   await page.addInitScript(() => {
     // 押すたびに、次のことばが聞こえる。なくなったら、何も聞こえない
     const words = ["3.1415", "９二六", "おほん", "7"];
@@ -23,8 +23,12 @@ test("円周率となえは、一人で声で遊べる（CPU は入らない）"
     Object.assign(window, { SpeechRecognition: Fake, webkitSpeechRecognition: Fake });
   });
   await enterRoom(page);
-  await gameTile(page, "円周率となえ").click();
+  await gameTile(page, "円周率チャレンジ").click();
   await openSelectedGame(page);
+  // 「2つから選ぶ」の設定は、「声で言う」にすると消える
+  await expect(choiceGroup(page, "一度に選ぶ桁の数")).toBeVisible();
+  await choiceGroup(page, "答え方").getByRole("button", { name: "声で言う", exact: true }).click();
+  await expect(choiceGroup(page, "一度に選ぶ桁の数")).toHaveCount(0);
   await expect(page.getByText("CPU")).toHaveCount(0);
   await startButton(page).click();
   await expect(page.locator(".piv-best")).toHaveText("最高記録0桁");
@@ -37,10 +41,13 @@ test("円周率となえは、一人で声で遊べる（CPU は入らない）"
   await page.getByRole("button", { name: "数字のボタンで答える" }).click();
   await page.locator(".piv-key", { hasText: "5" }).click();
   await expect(page.locator(".piv-count strong")).toHaveText("8");
-  await page.locator(".piv-key", { hasText: "0" }).click();
-  await page.locator(".piv-key", { hasText: "0" }).click();
+  // 同じ数字を続けて素早く押しても（前の操作がサーバーから返る前でも）、2回とも数える
+  await page.locator(".piv-key", { hasText: "0" }).evaluate((e: HTMLElement) => {
+    e.click();
+    e.click();
+  });
   await expect(page.locator(".result-title")).toHaveText("ゲーム終了");
-  await expect(page.locator(".pivoice .kit-table")).toContainText("35897");
+  await expect(page.locator(".pi-voice .kit-table")).toContainText("35897");
   // 声の記録とボタンの記録は別に残り、次のゲームで見える
   await expect(page.locator(".piv-mine")).toHaveText("新記録！ボタンでの最高記録 8桁");
   await page.getByRole("button", { name: "もう一度" }).click();

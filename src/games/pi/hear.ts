@@ -1,4 +1,4 @@
-import { DECIMALS } from "../pi/digits";
+import { DECIMALS } from "./digits";
 
 /**
  * 声の聞き取り（文字）から数字を読み取り、円周率のどこまで合っているかを調べる。

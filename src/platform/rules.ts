@@ -54,7 +54,6 @@ import { rules as thief } from "../games/thief/rules";
 import { rules as village } from "../games/village/rules";
 import { rules as pancake } from "../games/pancake/rules";
 import { rules as pi } from "../games/pi/rules";
-import { rules as pivoice } from "../games/pivoice/rules";
 import { rules as whoisit } from "../games/whoisit/rules";
 import { rules as wordwolf } from "../games/wordwolf/rules";
 import { rules as yacht } from "../games/yacht/rules";
@@ -74,7 +73,7 @@ export const RULES: AnyGameRules[] = [
   mole, onecard, pairs, pancake, hata, quickshed, rensa, reversi, rowcards,
   sevens, silent, stopwatch,
   sushi, takenoko, tataite, thief, village, whoisit,
-  nazori, pi, pivoice, wordwolf, yacht,
+  nazori, pi, wordwolf, yacht,
 ];
 
 /**

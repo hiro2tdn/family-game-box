@@ -16,6 +16,8 @@ import { backToList, backToSelect, collectErrors, enterRoom, gamesOfPart, gameTi
 const STEPS = Number(process.env.SIZES_STEPS ?? 16);
 /** いくつのテストに分けるか */
 const PARTS = 18;
+/** 準備で選ぶものによって画面が別になるゲーム：はじめの設定のほかに、これを選んだときも確かめる */
+const ALSO: Record<string, string[]> = { 円周率チャレンジ: ["声で言う"] };
 
 /** 画面の部品の大きさを、場所（盤からの道筋）ごとに測る（ページの中で動く） */
 function measureAll(page: Page) {
@@ -127,16 +129,18 @@ for (let part = 0; part < PARTS; part++) {
       const errors = collectErrors(page);
       await enterRoom(page);
       const names = await gamesOfPart(page, part, PARTS);
+      const runs = names.flatMap((name) => [{ name, option: "" }, ...(ALSO[name] ?? []).map((option) => ({ name, option }))]);
       const problems: string[] = [];
 
-      for (const [i, name] of names.entries()) {
+      for (const [i, { name, option }] of runs.entries()) {
         await gameTile(page, name).click();
         await openSelectedGame(page);
+        if (option) await page.getByRole("button", { name: option, exact: true }).click();
         if (await startButton(page).isDisabled()) {
           await backToList(page);
           continue;
         }
-        await test.step(name, async () => {
+        await test.step(name + option, async () => {
           await startButton(page).click();
           await expect(page.locator(".play-menu").getByRole("button", { name: "準備に戻る" })).toBeVisible();
           await settle(page, 200, 800); // 盤が描かれるのを待つ
@@ -153,7 +157,7 @@ for (let part = 0; part < PARTS; part++) {
             await settle(page, 150, 350);
             for (const c of compare(before, await measureAll(page))) found.add(c);
           }
-          for (const c of found) problems.push(`${name}：${c}`);
+          for (const c of found) problems.push(`${name}${option}：${c}`);
           // 最後の操作でゲームが決まっていたら、結果が出るのを待つ（「やめる？」を確かめている間に結果に変わると、
           // 下のメニューのボタンが入れかわって「はい」のつもりが別のボタンを押してしまう）
           await page.waitForTimeout(1000);
