@@ -51,7 +51,7 @@ export function VoiceBoard({ state, myPlayer, onAction, playerLabels, disabled, 
       scores={state.runs.map((_, p) => reachOf(p))}
       unit="桁"
       notes={state.runs.map((r) => (runDone(r) ? "終わった" : undefined))}
-      hint="円周率の続きを、声に出そう"
+      hint="円周率の続きを、1桁ずつ答えよう"
     >
       {over ? (
         <Records state={state} labels={playerLabels} mine={myRun} before={before} />
@@ -70,7 +70,6 @@ export function VoiceBoard({ state, myPlayer, onAction, playerLabels, disabled, 
             </>
           )}
           <p className="kit-sub">ほかの人が終わるのを待っています…</p>
-          <p className="kit-sub">声が混ざらないように、静かに待とう</p>
         </div>
       )}
     </GameFrame>
@@ -92,7 +91,7 @@ function Hearts({ misses }: { misses: number }) {
   );
 }
 
-/** 自分の挑戦：マイク（使えなければ数字のボタン）で、円周率の続きを言う */
+/** 自分の挑戦：数字のボタン（はじめ）かマイクで、円周率の続きを答える */
 function Reciter({
   run,
   before,
@@ -106,9 +105,9 @@ function Reciter({
 }) {
   const [reach, setReach] = useState(run.reach);
   const [misses, setMisses] = useState(run.misses);
-  const [keys, setKeys] = useState(run.typed || !canListen());
+  const [keys, setKeys] = useState(true);
   const [on, setOn] = useState(false);
-  const [msg, setMsg] = useState(canListen() ? "「いち、よん、いち、ご…」と続けよう" : "マイクを使えないので、数字のボタンで");
+  const [msg, setMsg] = useState("続きの数字を、1つずつ押そう");
   // 聞き取りの知らせは描きかえを待たずに届くので、今の値は ref で持つ
   const now = useRef({ reach: run.reach, sent: run.reach, misses: run.misses, typed: run.typed, done: false });
   const stopRef = useRef<(() => void) | null>(null);
@@ -141,7 +140,7 @@ function Reciter({
     n.typed ||= typed;
     saveBest(n.reach, n.typed);
     n.done = n.misses >= MISSES || n.reach >= DIGITS;
-    cb.current.onAction({ type: "say", to: n.reach, wrong, misses: n.misses, typed });
+    cb.current.onAction({ type: "say", to: n.reach, wrong, misses: n.misses, typed: n.typed });
     if (n.done) silence();
     return n.done;
   };
@@ -176,6 +175,8 @@ function Reciter({
   const press = (d: string) => {
     const n = now.current;
     if (n.done) return;
+    // 送る前にマイクに変えても、ボタンを使った記録として数える
+    n.typed = true;
     if (d !== DECIMALS[n.reach]) {
       send(d, true);
       if (n.misses < MISSES) setMsg(`「${d}」は違います。${n.reach + 1}桁目から、もう一度`);
@@ -190,7 +191,7 @@ function Reciter({
     if (on) send(null, false);
     silence();
     setKeys(!keys);
-    setMsg("");
+    setMsg(keys ? "マイクを押して「いち、よん、いち、ご…」" : "");
   };
   const done = now.current.done;
   // 一度でもボタンを使った挑戦は、ボタンの記録とくらべる

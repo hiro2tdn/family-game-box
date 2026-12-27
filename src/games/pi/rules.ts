@@ -7,13 +7,13 @@ import { MISSES, voiceRules, type PiVoiceAction, type PiVoiceState } from "./voi
 /**
  * 円周率チャレンジ：円周率の続きを、どこまで言えるか。答え方をゲームの準備で選ぶ。
  * - pick（2つから選ぶ）：みんな同時に、それぞれのペースで進む（pick.ts）
- * - voice（声で言う）：みんな同時に、マイクに向かって言う（voice.ts）
+ * - voice（1桁ずつ答える）：みんな同時に、数字のボタンかマイクで答える（voice.ts）
  * 送るもの（点を1回だけ／言うたびに）が違うので、状態も操作も別々に持ち、ここは選んだ方に渡すだけ
  */
 export type PiMode = "pick" | "voice";
 export const MODES: { value: PiMode; label: string }[] = [
   { value: "pick", label: "2つから選ぶ" },
-  { value: "voice", label: "声で言う" },
+  { value: "voice", label: "1桁ずつ答える" },
 ];
 
 /** mode のほかは、「2つから選ぶ」の設定（pick.ts） */
@@ -28,21 +28,20 @@ export const pickOptions = (o: PiOptions | null | undefined): ChallengeOptions =
   const { mode: _mode, ...rest } = o ?? {};
   return rest as ChallengeOptions;
 };
-/** 「声で言う」のゲームか */
+/** 「1桁ずつ答える」のゲームか */
 export const isVoice = (s: PiState): s is PiVoiceState => "runs" in s;
 
 export const rules = defineRules<PiState, PiAction, PiOptions>({
   id: "pi",
   name: "円周率チャレンジ",
-  description: "3.14159… の続きを、何桁まで言えるかな。答え方は、2つから選ぶか、声で言うか",
+  description: "3.14159… の続きを、何桁まで言えるかな。答え方は、2つから選ぶか、1桁ずつ答えるか",
   category: "deduce",
   howToPlay: [
     "円周率の続きを答えます。みんな同時に、自分のペースで進み、一番多くの桁まで進んだ人の勝ち。時間の制限はありません。答え方は準備のときに選びます。",
     "「2つから選ぶ」：続きの5桁か10桁を2つから選びます。まちがえるまで続けられます。",
-    "「声で言う」：マイクのボタンを押して「いち、よん、いち、ご…」と声に出します。挑戦は1人1回です。",
-    `「声で言う」は${MISSES}回まちがえるまで続けられます。聞きまちがいもあるので、2回までは同じ桁から言い直せます。声が途切れても、続きから言えば大丈夫。`,
-    "近くで一緒に話すと、ほかの人の声が混ざることがあります。少し離れて話すか、数字のボタンを使おう。",
-    "マイクを使えないときは、数字のボタンでも遊べます。声の聞き取りにはスマホ（ブラウザ）の機能を使います。",
+    `「1桁ずつ答える」：続きの数字を、ボタンで1つずつ押します。${MISSES}回まちがえるまで続けられます。`,
+    "「マイクで話す」を押すと、「いち、よん、いち、ご…」と声でも答えられます。声が途切れても、続きから言えば大丈夫。声の聞き取りにはスマホ（ブラウザ）の機能を使います。",
+    "近くで一緒に話すと、ほかの人の声が混ざることがあります。マイクは、少し離れて使おう。",
   ],
   ...partyRules(1),
   defaultOptions: { mode: "pick", ...pickRules.defaultOptions },
