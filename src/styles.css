@@ -484,7 +484,11 @@ body:has(.is-playing) { overflow: hidden; overscroll-behavior: none; }
 /* 待っている間の「〇〇の番です」：その人の色の丸つきで、少し大きく */
 .my-bar-waiting { display: inline-flex; align-items: center; gap: 4px; font-family: var(--body); font-size: 0.95rem; font-weight: 700; color: var(--ink); }
 .my-bar-waiting .seat-dot { width: 11px; height: 11px; }
-.player-chip-note { min-width: 0; font-size: 0.75rem; color: var(--ink-dim); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.player-chip-note { min-width: 0; font-size: 0.75rem; color: var(--ink-dim); }
+/* メモの段を分けた札：点数の段を低くして、高くなりすぎないようにする */
+.player-chips.has-note-row .player-chip { gap: 0; padding-top: 3px; padding-bottom: 3px; }
+.player-chips.has-note-row .player-chip-body { height: 1.1rem; }
+.has-note-row .player-chip-note { height: 1.25em; }
 .my-bar-note { font-style: normal; font-weight: 700; color: var(--ink); }
 .my-bar-note { margin-left: 6px; }
 .my-bar-score { flex: none; font-family: var(--display); font-weight: 800; font-size: 1.6rem; line-height: 1; }

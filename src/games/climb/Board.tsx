@@ -36,7 +36,9 @@ export function Board({ state, myPlayer, onAction, onResign, disabled, playerLab
     <GameFrame
       className="climb"
       {...frame}
-      notes={state.hands.map((h, i) => (placeOf(i) >= 0 ? `${titles[placeOf(i)]}・${state.points[i]}点` : `手札 ${h.length}枚・${state.points[i]}点`))}
+      scores={state.points}
+      unit="点"
+      notes={state.hands.map((h, i) => (placeOf(i) >= 0 ? titles[placeOf(i)] : `手札 ${h.length}枚`))}
       hint={state.top ? `${state.top.ids.length}枚で、もっと強い数を出すかパス` : "同じ数のカードを好きなだけ出せます"}
     >
       <p className="kit-msg" aria-live="polite">

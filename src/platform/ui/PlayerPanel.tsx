@@ -62,9 +62,12 @@ export function PlayerChips({ labels, myPlayer, turn, scores, unit, actors, note
   const over = useHasResult();
   const active = (s: number) => !over && (actors ? actors.includes(s) : turn === s);
   const tag = actors ? "考え中" : "今の番";
+  const others = othersInTurnOrder(labels.length, myPlayer);
+  // 札が狭いとき（ほかの人が2人以上）は、点数の右にメモが入らないので、メモの段を下に分ける（メモがないときも場所をとっておく）
+  const noteRow = !!scores && !!notes && others.length > 1;
   return (
-    <ul className="player-chips" aria-label="ほかの人">
-      {othersInTurnOrder(labels.length, myPlayer).map((s) => (
+    <ul className={"player-chips" + (noteRow ? " has-note-row" : "")} aria-label="ほかの人">
+      {others.map((s) => (
         <li key={s} className={`player-chip seat-c${s}` + (active(s) ? " is-turn" : "")}>
           <span className="player-chip-head">
             <SeatFace seat={s} />
@@ -80,9 +83,10 @@ export function PlayerChips({ labels, myPlayer, turn, scores, unit, actors, note
                   {unit && <small>{unit}</small>}
                 </span>
               )}
-              {notes?.[s] && <span className="player-chip-note">{notes[s]}</span>}
+              {!noteRow && notes?.[s] && <Marquee className="player-chip-note">{notes[s]}</Marquee>}
             </span>
           )}
+          {noteRow && <Marquee className="player-chip-note">{notes[s] ?? ""}</Marquee>}
         </li>
       ))}
     </ul>

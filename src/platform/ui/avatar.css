@@ -14,6 +14,9 @@
 .player-chips:has(> :nth-child(3)) .player-chip .seat-face.has-look { left: 4px; width: 23px; height: 23px; }
 /* 3人以上のときは、点数の右のメモが少しでも長く見えるように詰める */
 .player-chips:has(> :nth-child(3)) .player-chip-note { letter-spacing: -0.05em; }
+/* メモの段は顔の下から始めて、札の幅を全部使う */
+.player-chips.has-note-row:has(> :nth-child(3)) .player-chip .seat-face.has-look { top: 19px; }
+.player-chips.has-note-row:has(> :nth-child(3)) .player-chip:has(.seat-face.has-look) .player-chip-note { margin-left: -26px; }
 .is-landscape .player-chips .player-chip:has(.seat-face.has-look) { padding-left: 34px; }
 .is-landscape .player-chips .player-chip .seat-face.has-look { left: 6px; width: 22px; height: 22px; }
 .my-bar > .seat-face { width: 40px; height: 40px; }
