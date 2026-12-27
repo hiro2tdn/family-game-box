@@ -10,6 +10,9 @@
 .pi-block.is-ask { background: #e9f1fb; color: var(--ink-dim); }
 /* 正しい数字は、まちがえたときもいつも緑 */
 .pi-block.is-hit, .pi-block.is-miss { background: #d9f2e1; color: #2b7d49; }
+/* 今当たった5桁：緑に光って消える（次の問題は待たせない） */
+.pi-block.is-new { animation: pi-new 0.7s ease-out; }
+@keyframes pi-new { from { background: #a9e3bc; color: #2b7d49; } }
 .pi-choices { width: min(100cqw, 360px); display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .kit-btn.pi-choice {
   min-width: 0; min-height: clamp(56px, 20cqh, 96px); padding: 6px 2px; touch-action: manipulation;
