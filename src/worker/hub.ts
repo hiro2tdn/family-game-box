@@ -548,11 +548,13 @@ export class GameHub {
    */
   private runCpu(s: HubState, g: AnyGameRules) {
     if (!g.cpuAction) return;
+    // 時間が流れ続けるゲームは、CPU の席が1手ずつだけ（番が終わらないので、続けると CPU だけで進んでしまう）
+    const done: number[] = [];
     for (let i = 0; i < CPU_STEPS_MAX; i++) {
       const cur = s.match;
       const base = cur && this.replayed(cur);
       if (!cur || !base || base.result) return;
-      const cpus = cpuSeatsOf(cur, playerCount(cur.session));
+      const cpus = cpuSeatsOf(cur, playerCount(cur.session)).filter((p) => !done.includes(p));
       if (cpus.length === 0) return;
       const all = this.withHeld(s, g, base.state, () => true);
       if (!all) return;
@@ -563,6 +565,7 @@ export class GameHub {
         return;
       }
       if (!cpus.includes(turn)) return;
+      if (g.realtime) done.push(turn);
       const own = this.withHeld(s, g, base.state, (h) => h.by === -1 && h.entry.player === turn);
       if (!own) return;
       const seed = mixSeed(cur.session.seed, cur.session.log.length + this.heldOf(s).length);

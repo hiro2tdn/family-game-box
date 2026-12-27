@@ -49,6 +49,7 @@ import { goodbad } from "../games/goodbad";
 import { blocks } from "../games/blocks";
 import { onecard } from "../games/onecard";
 import { bamboo } from "../games/bamboo";
+import { tower } from "../games/tower";
 import { DEFAULT_GAME_ID, forE2e } from "./rules";
 import type { AnyGameModule } from "./types";
 
@@ -60,7 +61,7 @@ const ALL: AnyGameModule[] = [
   cheat, climb, sevens, onecard, quickshed, rowcards, sushi, bamboo,
   yacht, auction, cave, silent,
   hitblow, battleship, mines, thief, whoisit, pairs, drawquiz, fakeartist, nazori, wordwolf,
-  karuta, kingyo, mole, hata, tataite, isutori, takenoko, daruma, curling, juice, pancake, artillery, stopwatch, rensa,
+  karuta, kingyo, mole, hata, tataite, isutori, takenoko, daruma, curling, juice, pancake, artillery, stopwatch, rensa, tower,
 ];
 
 /** ゲームの名前の読み（ひらがな）。ゲーム選択の一覧は、この五十音順に並べる */
@@ -113,6 +114,7 @@ export const READINGS: Record<string, string> = {
   takenoko: "たけのこにょっき",
   tataite: "たたいてかぶってじゃんけんぽん",
   thief: "どろぼうをさがせ",
+  tower: "たわあばとる",
   whoisit: "だれでしょう",
   wordwolf: "ことばすぱい",
   yacht: "よっと",

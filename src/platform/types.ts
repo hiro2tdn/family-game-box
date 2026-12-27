@@ -136,6 +136,11 @@ export interface GameModule<S = unknown, A = unknown, O = unknown> {
    * （例：何度も送る、位置の知らせ）
    */
   quietAction?(action: A): boolean;
+  /**
+   * 時間が流れ続けるゲーム（任意。例：タワーバトル）。CPU の席は、人の操作1つにつき1手ずつだけ動く
+   * （いつでも操作できるので、CPU の番が続くかぎり指すと CPU だけで終わりまで進んでしまう）。画面には間を置かずに出す
+   */
+  realtime?: boolean;
   /** 終了判定（未終了なら null） */
   getResult(state: S): GameResult | null;
   /** ゲーム中に出す盤 */

@@ -149,7 +149,7 @@ export function createServerHandler(deps: ServerHandlerDeps) {
         const m = validMatch(msg.match);
         if (!m) return;
         const g = findGame(m.gameId)!;
-        const wait = msg.cpu ? (g.getActors ? CPU_DELAY_MS / 2 : CPU_DELAY_MS) : 0;
+        const wait = msg.cpu && !g.realtime ? (g.getActors ? CPU_DELAY_MS / 2 : CPU_DELAY_MS) : 0;
         later(wait, () => {
           const cur = matchRef.current;
           if (!cur || cur.id !== m.id) {
