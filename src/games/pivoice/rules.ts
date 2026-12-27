@@ -6,7 +6,7 @@ import { defineRules } from "../../platform/types";
 import { DIGITS } from "../pi/digits";
 
 /**
- * 円周率となえ：円周率の続きを声に出して言い、何桁まで言えるかを競う。
+ * 円周率ボイス：円周率の続きを声に出して言い、何桁まで言えるかを競う。
  * 同じ部屋で遊ぶと声が混ざるので、1人ずつ順番に言う。挑戦は1人1回。
  * 声の聞き取りと判定はその人のスマホでして（hear.ts）、言い終わるごとに、どこまで合っていたかを送る
  */
@@ -44,7 +44,7 @@ export const isOver = (s: PiVoiceState): boolean => s.runs.length >= s.players;
 
 export const rules = defineRules<PiVoiceState, PiVoiceAction, Record<string, never>>({
   id: "pivoice",
-  name: "円周率となえ",
+  name: "円周率ボイス",
   description: "3.14159… の続きを、マイクに向かって声に出す。何桁まで言えるかな",
   category: "deduce",
   howToPlay: [

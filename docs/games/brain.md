@@ -18,7 +18,7 @@ Played only by the people in the room, 2–4 (no CPU); `pi` and `pivoice` also b
 <a id="pi"></a>
 ## How Far in Pi (`pi`)
 
-- On screen 「円周率どこまで」 (category "Deduction & Words"): a game for memorizing pi by playing it again and again. Everyone tackles the same questions at once (`challengeRules`), 1–4 players (alone there is no CPU: just your own record), one run per game (`rounds: 1`)
+- On screen 「円周率にたく」 (category "Deduction & Words"): a game for memorizing pi by playing it again and again. Everyone tackles the same questions at once (`challengeRules`), 1–4 players (alone there is no CPU: just your own record), one run per game (`rounds: 1`)
 - Each question shows two numbers of 5 digits (or 10, by the start option); pick the one that continues pi. Right: the next question appears at once, with no pause (the digits just passed flash green in the rows above). Everyone goes on at their own pace until their first mistake: no time limit, no waiting for the others between questions. A mistake ends your run and the right digits are shown for 3 seconds. Score: the decimals passed (5 or 10 per right answer); the most wins
 - Every game starts again right after "3.", so the same digits are recalled again and again with "Play again". The wrong numbers and left/right positions change each game (from the seed); the right digits don't
 - Start option "digits per question" (一度に選ぶ桁の数): 5 (default) or 10. The two choices are stacked so the same places line up; 10 digits are split 5 + 5
@@ -31,7 +31,7 @@ Played only by the people in the room, 2–4 (no CPU); `pi` and `pivoice` also b
 <a id="pivoice"></a>
 ## Pi Out Loud (`pivoice`)
 
-- On screen 「円周率となえ」 (category "Deduction & Words"): recite pi into the microphone and see who gets furthest. Turn-based (`turnRules`), 1–4 players (alone there is no CPU: just your own record). Kept next to `pi` (choosing from two) on purpose: the user asked for a voice version
+- On screen 「円周率ボイス」 (category "Deduction & Words"): recite pi into the microphone and see who gets furthest. Turn-based (`turnRules`), 1–4 players (alone there is no CPU: just your own record). Kept next to `pi` (choosing from two) on purpose: the user asked for a voice version
 - One person recites at a time, because voices would mix when everyone is in the same room. One run each (decided with the user), in seat order (random each game). Most decimals wins
 - On your turn press the microphone and say the digits one by one. Right digits appear as they are heard (rows of 10, the last 2 rows, fixed height). The browser stops listening at each pause; the game starts it again by itself, up to 2 silent times in a row, then the button has to be pressed again. No time limit and no give-up button (decided with the user): someone who can't remember just guesses until the third mistake
 - A clearly wrong digit costs a heart; the third (`MISSES`) ends the run. After the first two the screen shows which digit was heard and from which decimal to go on, not the right digit (speech recognition can mishear)

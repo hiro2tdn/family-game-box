@@ -56,8 +56,8 @@ const FILLED = [
   ["村攻めバトル", "village"],
   ["だまって数ならべ", "silent"],
   ["ぴったり10秒", "stopwatch"],
-  ["円周率どこまで", "pi"],
-  ["円周率となえ", "pivoice"],
+  ["円周率にたく", "pi"],
+  ["円周率ボイス", "pivoice"],
   ["パンケーキタワー", "pancake"],
   ["たけのこニョッキ", "takenoko"],
   ["ドロボウを探せ", "thief"],
@@ -99,9 +99,9 @@ test("早出しは、4人でも自分のカードが全部見える", async ({ p
   await expectFits(page, "quickshed");
 });
 
-test("円周率どこまでは、10桁ずつでも全部入る", async ({ page }) => {
+test("円周率にたくは、10桁ずつでも全部入る", async ({ page }) => {
   await enterRoom(page);
-  await gameTile(page, "円周率どこまで").click();
+  await gameTile(page, "円周率にたく").click();
   await openSelectedGame(page);
   await page.getByRole("button", { name: "10桁ずつ", exact: true }).click();
   await startButton(page).click();

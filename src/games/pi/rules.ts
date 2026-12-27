@@ -3,7 +3,7 @@ import { mixSeed, seededRandom, shuffled } from "../../platform/random";
 import { blockOf, DIGITS } from "./digits";
 
 /**
- * 円周率どこまで：円周率の続きの5桁（設定で10桁）を、2つから選ぶ。まちがえるまで、それぞれのペースで進む（時間の制限はない）。
+ * 円周率にたく：円周率の続きの5桁（設定で10桁）を、2つから選ぶ。まちがえるまで、それぞれのペースで進む（時間の制限はない）。
  * 正しく進んだ桁の数が点。毎回「3.」のすぐあとから始めるので、くり返すうちに覚える
  */
 
@@ -37,7 +37,7 @@ export function choiceOf(seed: number, step: number, size: number, differ: numbe
 
 export const rules = challengeRules({
   id: "pi",
-  name: "円周率どこまで",
+  name: "円周率にたく",
   description: "円周率の続きを、2つから選んで進む。まちがえずに、どこまで行けるかな",
   category: "deduce",
   howToPlay: [
