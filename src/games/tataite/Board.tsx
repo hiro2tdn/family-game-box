@@ -1,7 +1,6 @@
-import { useEffect, useRef, useState } from "react";
 import type { BoardProps } from "../../platform/types";
-import { useCountdown } from "../../platform/ui/Countdown";
 import { GameFrame } from "../../platform/ui/GameFrame";
+import { useStartCountdown, useTimedRound } from "../../platform/ui/useTimedRound";
 import { ACT_MS, boutsOf, HANDS, isOver, pairOf, rpsWinner, type Act, type TataiteAction, type TataiteState } from "./rules";
 import "./style.css";
 
@@ -12,36 +11,20 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
   const over = isOver(s);
   const me = disabled ? null : myPlayer;
   const fresh = s.bout === 0 && s.tries === 0 && s.last === null && s.hands.every((h) => h === null);
-  const [go, setGo] = useState(!fresh);
-  const count = useCountdown("start", fresh && !go && me !== null, () => setGo(true));
-  const ready = go || !fresh;
+  const { count, ready } = useStartCountdown(fresh, me !== null);
   const pair = pairOf(s);
   const k = me !== null ? pair.indexOf(me) : -1;
   const playing = !over && k >= 0 && ready;
-  const key = `${s.bout}:${s.tries}`;
-
-  // ジャンケンの結果が出た時刻（この画面の時計）
-  const [shown, setShown] = useState<{ key: string; at: number } | null>(null);
-  useEffect(() => {
-    if (s.acts === null) return;
-    const id = window.setTimeout(() => setShown({ key, at: performance.now() }), PON_MS);
-    return () => window.clearTimeout(id);
-  }, [key, s.acts === null]); // eslint-disable-line react-hooks/exhaustive-deps
-  const live = s.acts !== null && shown?.key === key;
-  const canAct = playing && live && k >= 0 && s.acts !== null && s.acts[k] === null;
-  const canHand = playing && s.acts === null && s.hands[k] === null;
-
-  const sent = useRef("");
-  const act = (a: Act | null) => {
-    if (!canAct || !shown || sent.current === key) return;
-    sent.current = key;
-    onAction({ type: "act", act: a, ms: Math.round(performance.now() - shown.at) });
-  };
-  useEffect(() => {
-    if (!canAct || !shown) return;
-    const id = window.setTimeout(() => act(null), Math.max(0, ACT_MS - (performance.now() - shown.at)));
-    return () => window.clearTimeout(id);
+  const { phase, canAnswer: canAct, answer: act } = useTimedRound<Act>({
+    round: `${s.bout}:${s.tries}`,
+    active: s.acts !== null,
+    revealMs: PON_MS,
+    limitMs: ACT_MS,
+    mayAnswer: playing && s.acts !== null && s.acts[k] === null,
+    onAnswer: (a, ms) => onAction({ type: "act", act: a, ms }),
   });
+  const live = phase === "live";
+  const canHand = playing && s.acts === null && s.hands[k] === null;
 
   const w = s.acts !== null && s.hands[0] !== null && s.hands[1] !== null ? rpsWinner(s.hands[0], s.hands[1]) : -1;
   const last = s.last;

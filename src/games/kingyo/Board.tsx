@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import type { BoardProps } from "../../platform/types";
 import { TimeBar, useClock } from "../../platform/ui/ChallengeBoard";
-import { useCountdown } from "../../platform/ui/Countdown";
 import { GameFrame } from "../../platform/ui/GameFrame";
+import { useStartCountdown } from "../../platform/ui/useTimedRound";
 import { fishAt, isOver, POI, pointsOf, R, TIME, type KingyoAction, type KingyoState } from "./rules";
 
 const COLORS = ["#e0553c", "#26324f", "#e8b923"];
@@ -13,9 +13,7 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
   const me = disabled ? null : myPlayer;
   // 始めは共通の 3・2・1（まだ誰もすくっていないときだけ）
   const fresh = s.last === null;
-  const [go, setGo] = useState(!fresh);
-  const count = useCountdown("start", fresh && !go && me !== null, () => setGo(true));
-  const ready = go || !fresh;
+  const { count, ready } = useStartCountdown(fresh, me !== null);
   const t = useClock(ready && !over);
   const myPoi = me !== null ? s.poi[me] : 0;
   const canScoop = ready && !over && me !== null && myPoi > 0 && t < TIME;

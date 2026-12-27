@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import type { BoardProps } from "../../platform/types";
-import { useCountdown } from "../../platform/ui/Countdown";
 import { GameFrame } from "../../platform/ui/GameFrame";
+import { useStartCountdown, useTimedRound } from "../../platform/ui/useTimedRound";
 import { aliveOf, chairsOf, isOver, SIT_MS, type IsutoriAction, type IsutoriState } from "./rules";
 import "./style.css";
 
@@ -13,44 +13,27 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
   const over = isOver(s);
   const me = disabled ? null : myPlayer;
   const fresh = s.round === 0 && s.picks.every((v) => v === null);
-  const [go, setGo] = useState(!fresh);
-  const count = useCountdown("start", fresh && !go && me !== null, () => setGo(true));
-  const ready = go || !fresh;
+  const { count, ready } = useStartCountdown(fresh, me !== null);
   const alive = aliveOf(s);
   const chairs = chairsOf(s);
 
-  // 回ごとの流れ：前の結果 → 音楽（止まるまで） → 座る
-  const [phase, setPhase] = useState<{ round: number; kind: "reveal" | "music" | "stop"; at: number }>({ round: -1, kind: "reveal", at: 0 });
-  useEffect(() => {
-    if (over || !ready) return;
-    const first = s.last ? REVEAL_MS : 0;
-    const a = window.setTimeout(() => setPhase({ round: s.round, kind: "music", at: performance.now() }), first);
-    const b = window.setTimeout(() => setPhase({ round: s.round, kind: "stop", at: performance.now() }), first + s.stopMs);
-    return () => {
-      window.clearTimeout(a);
-      window.clearTimeout(b);
-    };
-  }, [s.round, over, ready]); // eslint-disable-line react-hooks/exhaustive-deps
-  const now = phase.round === s.round ? phase.kind : "reveal";
   const mine = me !== null ? s.picks[me] : null;
   const meAlive = me !== null && s.outAt[me] < 0;
-  const canSit = !over && now === "stop" && meAlive && mine === null;
-
-  const sent = useRef(-1);
-  const send = (chair: number | null, ms: number) => {
-    if (sent.current === s.round) return;
-    sent.current = s.round;
-    onAction({ type: "sit", chair, ms: Math.round(ms) });
-  };
-  useEffect(() => {
-    if (!canSit) return;
-    const id = window.setTimeout(() => send(null, SIT_MS), Math.max(0, SIT_MS - (performance.now() - phase.at)));
-    return () => window.clearTimeout(id);
+  // 回ごとの流れ：前の結果 → 音楽（止まるまで） → 座る
+  const { phase, canAnswer: canSit, elapsed, answer: sit } = useTimedRound<number>({
+    round: s.round,
+    active: !over && ready,
+    revealMs: s.last ? REVEAL_MS : 0,
+    leadMs: s.stopMs,
+    limitMs: SIT_MS,
+    mayAnswer: meAlive && mine === null,
+    onAnswer: (chair, ms) => onAction({ type: "sit", chair, ms }),
   });
+  const music = phase === "lead";
   // 音楽のあいだ、みんながまわる
   const [, setTick] = useState(0);
   useEffect(() => {
-    if (now !== "music") return;
+    if (!music) return;
     let id = 0;
     const step = () => {
       setTick((n) => n + 1);
@@ -58,12 +41,12 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
     };
     id = requestAnimationFrame(step);
     return () => cancelAnimationFrame(id);
-  }, [now]);
+  }, [music]);
 
-  const revealing = s.last !== null && (over || now === "reveal");
+  const revealing = s.last !== null && (over || phase === "reveal");
   const shownChairs = revealing && s.last ? s.last.chairs : chairs;
   const shownAlive = revealing && s.last ? [...alive, ...s.last.outs].sort((x, y) => x - y) : alive;
-  const angle = now === "music" ? ((performance.now() - phase.at) / 1000) * 1.4 : 0;
+  const angle = music ? (elapsed() / 1000) * 1.4 : 0;
   // 椅子は内側の円、人は外側の円
   const chairPos = (k: number) => {
     const a = (k / shownChairs) * Math.PI * 2 - Math.PI / 2;
@@ -77,8 +60,8 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
   let line: string;
   if (over) line = alive.length === 1 ? `${playerLabels[alive[0]]}の勝ち！` : "おしまい！";
   else if (revealing && s.last) line = s.last.outs.length ? `アウト：${s.last.outs.map((p) => playerLabels[p]).join("・")}` : "みんな座れた！";
-  else if (now === "music") line = "♪ 音楽が流れています…";
-  else if (now === "stop") line = meAlive ? (mine === null ? "止まった！ 椅子をタップ！" : "座った！ みんなを待っています") : "止まった！";
+  else if (music) line = "♪ 音楽が流れています…";
+  else if (phase === "live") line = meAlive ? (mine === null ? "止まった！ 椅子をタップ！" : "座った！ みんなを待っています") : "止まった！";
   else line = " ";
   if (!over && !revealing && me !== null && !meAlive) line += "（見ています）";
 
@@ -90,18 +73,18 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
       turn={-1}
       actors={over ? [] : alive.filter((p) => s.picks[p] === null)}
       notes={s.outAt.map((o) => (o >= 0 ? "アウト" : undefined))}
-      hint={canSit ? "空いている椅子をタップ！" : now === "music" ? "音楽が止まるのを待っています" : "次を待っています"}
+      hint={canSit ? "空いている椅子をタップ！" : music ? "音楽が止まるのを待っています" : "次を待っています"}
       countdown={{ count, note: "音楽が止まったら椅子に座る" }}
       canResign={!disabled && !over}
       onResign={() => myPlayer !== null && onResign(myPlayer)}
     >
       <p className="kit-sub">椅子 {shownChairs} 個・残り {shownAlive.length} 人</p>
-      <p className={"is-line" + (now === "stop" && !revealing ? " is-stop" : "")} aria-live="polite">
+      <p className={"is-line" + (phase === "live" && !revealing ? " is-stop" : "")} aria-live="polite">
         {line}
       </p>
       <svg className="is-field" viewBox="0 0 200 200" aria-label="椅子のまわり">
         <circle cx="100" cy="100" r="96" fill="#f4ecdc" />
-        {now === "music" && (
+        {music && (
           <g className="is-notes">
             <path d="M92 92 v-16 l14 -4 v16" fill="none" stroke="#26324f" strokeWidth="2.5" />
             <circle cx="89" cy="93" r="4" fill="#26324f" />
@@ -111,13 +94,13 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
         {Array.from({ length: shownChairs }, (_, k) => {
           const c = chairPos(k);
           const sat = revealing && s.last ? s.last.sat[k] : null;
-          const hidden = now === "music";
+          const hidden = music;
           return (
             <g
               key={k}
               className={"is-chair" + (canSit ? " is-can" : "") + (sat !== null && sat !== undefined ? ` seat-c${sat}` : "")}
               transform={`translate(${c.x} ${c.y})`}
-              onPointerDown={() => canSit && send(k, performance.now() - phase.at)}
+              onPointerDown={() => sit(k)}
               style={{ opacity: hidden ? 0.35 : 1 }}
               role="button"
               aria-label={`椅子${k + 1}`}

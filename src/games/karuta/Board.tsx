@@ -1,8 +1,7 @@
-import { useEffect, useRef, useState } from "react";
 import type { BoardProps } from "../../platform/types";
-import { useCountdown } from "../../platform/ui/Countdown";
 import { GameFrame } from "../../platform/ui/GameFrame";
 import { PICTURES, PictureArt } from "../../platform/ui/Pictures";
+import { useStartCountdown, useTimedRound } from "../../platform/ui/useTimedRound";
 import { answerOf, countsOf, karutaOver, READS, TIMEOUT_MS, type KarutaAction, type KarutaState } from "./rules";
 import "./style.css";
 
@@ -16,43 +15,19 @@ export function Board({ state: s, myPlayer, onAction, disabled, playerLabels, on
   const actors = over ? [] : s.taps.flatMap((t, p) => (t === null ? [p] : []));
   // 始めは共通の 3・2・1（まだ何も起きていないときだけ。途中から開いた画面では数えない）
   const fresh = s.read === 0 && s.taps.every((t) => t === null);
-  const [go, setGo] = useState(!fresh);
-  const count = useCountdown("start", fresh && !go && !disabled && myPlayer !== null, () => setGo(true));
-  const ready = go || !fresh;
+  const { count, ready } = useStartCountdown(fresh, !disabled && myPlayer !== null);
 
-  // 名前を出した時刻（この画面の時計）。前の回の結果を少し見せてから出す
-  const [shown, setShown] = useState<{ read: number; at: number } | null>(null);
-  useEffect(() => {
-    if (over || !ready) return;
-    const delay = s.last && s.last.read === s.read - 1 ? REVEAL_MS : 0;
-    const id = window.setTimeout(() => setShown({ read: s.read, at: performance.now() }), delay);
-    return () => window.clearTimeout(id);
-  }, [s.read, over, ready]); // eslint-disable-line react-hooks/exhaustive-deps
-  const reading = !over && shown?.read === s.read;
-  const canTap = reading && !disabled && myPlayer !== null && myTap === null;
-
-  // 1回に1つだけ送る（時間切れ・もう勝てないときのパスと、タッチが重ならないように）
-  const sent = useRef(-1);
-  const send = (card: number | null, ms: number) => {
-    if (sent.current === s.read) return;
-    sent.current = s.read;
-    onAction({ type: "tap", card, ms: Math.round(ms) });
-  };
-  // 時間切れ、または、だれかがもっと早く正しい札をタッチした（もう取れない）ら、パス
-  useEffect(() => {
-    if (!canTap || !shown) return;
-    const id = window.setInterval(() => {
-      const ms = performance.now() - shown.at;
-      const beaten = s.best !== null && s.best < ms;
-      if (ms >= TIMEOUT_MS || beaten) send(null, Math.min(ms, TIMEOUT_MS));
-    }, 100);
-    return () => window.clearInterval(id);
+  // 前の回の結果を少し見せてから、名前を出す。時間切れや、だれかがもっと早く正しい札をタッチした（もう取れない）らパス
+  const { phase, canAnswer: canTap, answer: tap } = useTimedRound<number>({
+    round: s.read,
+    active: !over && ready,
+    revealMs: s.last ? REVEAL_MS : 0,
+    limitMs: TIMEOUT_MS,
+    mayAnswer: !disabled && myPlayer !== null && myTap === null,
+    beatenAt: s.best,
+    onAnswer: (card, ms) => onAction({ type: "tap", card, ms }),
   });
-
-  const tap = (card: number) => {
-    if (!canTap || !shown) return;
-    send(card, performance.now() - shown.at);
-  };
+  const reading = phase === "live";
 
   // 上の読み札の欄：読んでいる名前／前の回の結果
   const last = s.last;

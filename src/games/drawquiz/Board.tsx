@@ -3,6 +3,7 @@ import { useGhosts } from "../../platform/live";
 import type { BoardProps } from "../../platform/types";
 import { TimeBar } from "../../platform/ui/ChallengeBoard";
 import { GameFrame } from "../../platform/ui/GameFrame";
+import { useTimedRound } from "../../platform/ui/useTimedRound";
 import { CHOICES, drawerOf, isOver, MAX_POINTS, MAX_STROKES, ROUND_MS, SIZE, type QuizAction, type QuizState } from "./rules";
 import "./style.css";
 
@@ -24,41 +25,27 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
   const iDraw = me === drawer;
   const q = s.quiz;
 
-  // 回の流れ：前の答えを見せる → 始まり（この画面の時計で測る）
-  const [phase, setPhase] = useState<{ round: number; live: boolean; at: number }>({ round: -1, live: false, at: 0 });
-  useEffect(() => {
-    if (over) return;
-    setPhase({ round: s.round, live: !s.last, at: performance.now() });
-    if (!s.last) return;
-    const id = window.setTimeout(() => setPhase({ round: s.round, live: true, at: performance.now() }), REVEAL_MS);
-    return () => window.clearTimeout(id);
-  }, [s.round, over]); // eslint-disable-line react-hooks/exhaustive-deps
-  const live = !over && phase.round === s.round && phase.live;
+  const mine = me !== null ? s.answers[me] : null;
+  // 回の流れ：前の答えを見せる → 始まり（時間切れは、答えなかったことにする）
+  const { phase, canAnswer, elapsed, answer } = useTimedRound<number>({
+    round: s.round,
+    active: !over,
+    revealMs: s.last ? REVEAL_MS : 0,
+    limitMs: ROUND_MS,
+    mayAnswer: me !== null && !iDraw && mine === null,
+    onAnswer: (choice, ms) => onAction({ type: "answer", choice, ms }),
+  });
+  const live = phase === "live";
   const revealing = !live && s.last !== null;
 
   // 残り時間
-  const [now, setNow] = useState(() => performance.now());
+  const [, setTick] = useState(0);
   useEffect(() => {
     if (!live) return;
-    const id = window.setInterval(() => setNow(performance.now()), 250);
+    const id = window.setInterval(() => setTick((n) => n + 1), 250);
     return () => window.clearInterval(id);
   }, [live]);
-  const left = live ? Math.max(0, ROUND_MS - (now - phase.at)) / 1000 : ROUND_MS / 1000;
-
-  const mine = me !== null ? s.answers[me] : null;
-  const canAnswer = live && me !== null && !iDraw && mine === null;
-  const sent = useRef(-1);
-  const answer = (choice: number | null) => {
-    if (sent.current === s.round) return;
-    sent.current = s.round;
-    onAction({ type: "answer", choice, ms: Math.round(performance.now() - phase.at) });
-  };
-  // 時間切れ：答えなかったことにする
-  useEffect(() => {
-    if (!canAnswer) return;
-    const id = window.setTimeout(() => answer(null), Math.max(0, ROUND_MS - (performance.now() - phase.at)));
-    return () => window.clearTimeout(id);
-  });
+  const left = (live ? Math.max(0, ROUND_MS - elapsed()) : ROUND_MS) / 1000;
 
   // かく：指を離したら1本送る。かいている途中の線は、ほかの人にも見せる（ゴースト）
   const svgRef = useRef<SVGSVGElement>(null);

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { BoardProps } from "../../platform/types";
-import { useCountdown } from "../../platform/ui/Countdown";
 import { GameFrame } from "../../platform/ui/GameFrame";
+import { useStartCountdown } from "../../platform/ui/useTimedRound";
 import { alive, CAP, COLS, dropped, fall, fallInterval, isOver, JUNK, ROWS, shift, spawn, SPAWN_X, type Grid, type Piece, type RensaAction, type RensaState } from "./rules";
 import "./style.css";
 
@@ -22,9 +22,7 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
   const out = s.outs.includes(seat);
   const playing = me !== null && !over && !out && n < CAP;
   const fresh = s.count.every((c) => c === 0);
-  const [go, setGo] = useState(!fresh);
-  const count = useCountdown("start", fresh && !go && me !== null, () => setGo(true));
-  const ready = go || !fresh;
+  const { count, ready } = useStartCountdown(fresh, me !== null);
 
   // 落ちているドロップ（この画面だけ）。落とした数が変わったら次のドロップ
   const piece = useRef<{ n: number; p: Piece; t: number } | null>(null);

@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as RPointerEvent } from "react";
 import type { BoardProps } from "../../platform/types";
 import { TimeBar, useClock } from "../../platform/ui/ChallengeBoard";
-import { useCountdown } from "../../platform/ui/Countdown";
 import { GameFrame } from "../../platform/ui/GameFrame";
 import { DICTS } from "./words";
+import { useStartCountdown } from "../../platform/ui/useTimedRound";
 import { findable, isNext, isOver, isWord, MAX_LEN, meaningOf, MISS, pointsOf, sideOf, TIME, wordOf, type NazoriAction, type NazoriState } from "./rules";
 
 const LANG_WORDS = { ja: "言葉", en: "英語の言葉", zh: "中国語の言葉" } as const;
@@ -15,9 +15,7 @@ export function Board({ state: s, myPlayer, onAction, onResign, disabled, player
   const over = isOver(s);
   const me = disabled ? null : myPlayer;
   const fresh = s.found.length === 0 && s.tick === 0 && s.done.every((d) => !d);
-  const [go, setGo] = useState(!fresh);
-  const count = useCountdown("start", fresh && !go && me !== null, () => setGo(true));
-  const ready = go || !fresh;
+  const { count, ready } = useStartCountdown(fresh, me !== null);
   const t = useClock(ready && !over);
   const mine = me !== null && !s.done[me];
   const can = ready && !over && mine && t < TIME;
