@@ -262,11 +262,11 @@ test("playersNote：CPU も含めた遊ぶ人数と、CPU が入るかを、ゲ�
     if (a !== b) throw new Error(`${a} != ${b}`);
   };
   eq(playersNote({ minPlayers: 1, maxPlayers: 2, seats: 2 }), "2人用（1人なら CPU と対戦）");
-  eq(playersNote({ minPlayers: 1, maxPlayers: 4, seats: { min: 2, max: 4 } }), "2〜4人（人が足りない分は CPU）");
-  eq(playersNote({ minPlayers: 1, maxPlayers: 4, seats: { min: 3, max: 4 } }), "3〜4人（人が足りない分は CPU）");
-  eq(playersNote({ minPlayers: 1, maxPlayers: 4 }), "1〜4人");
-  eq(playersNote({ minPlayers: 3, maxPlayers: 4 }), "3〜4人");
-  eq(playersRange({ minPlayers: 1, maxPlayers: 4, seats: { min: 2, max: 4 } }), "2〜4人");
+  eq(playersNote({ minPlayers: 1, maxPlayers: 4, seats: { min: 2, max: 4 } }), "2〜4人用（人が足りない分は CPU）");
+  eq(playersNote({ minPlayers: 1, maxPlayers: 4, seats: { min: 3, max: 4 } }), "3〜4人用（人が足りない分は CPU）");
+  eq(playersNote({ minPlayers: 1, maxPlayers: 4 }), "1〜4人用");
+  eq(playersNote({ minPlayers: 3, maxPlayers: 4 }), "3〜4人用");
+  eq(playersRange({ minPlayers: 1, maxPlayers: 4, seats: { min: 2, max: 4 } }), "2〜4人用");
   eq(playersRange({ minPlayers: 2, maxPlayers: 2 }), "2人用");
 });
 

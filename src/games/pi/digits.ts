@@ -16,14 +16,13 @@ function piDecimals(count: number): string {
   return pi.toString().slice(1, count + 1);
 }
 
-/** 一度に選ぶ桁の数 */
-export const BLOCK = 5;
-/** 問題の数（ここまで全部当てたら終わり） */
-export const STEPS = 200;
-export const DIGITS = BLOCK * STEPS;
+/** 数字を見せるときの区切り（桁） */
+export const HALF = 5;
+/** 問題にする桁の数（ここまで全部当てたら終わり） */
+export const DIGITS = 1000;
 
 /** 小数点以下の数字の全部（円周率となえでも使う） */
 export const DECIMALS = piDecimals(DIGITS);
 
-/** step 番目（0 から）の5桁 */
-export const blockOf = (step: number): string => DECIMALS.slice(step * BLOCK, (step + 1) * BLOCK);
+/** size 桁ずつに区切ったときの、step 番目（0 から） */
+export const blockOf = (step: number, size: number): string => DECIMALS.slice(step * size, (step + 1) * size);

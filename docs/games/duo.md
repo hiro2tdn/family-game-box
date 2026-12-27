@@ -140,22 +140,22 @@ Spec for 2-player games. Each game's category in game select is in [README.md](R
 | Castle 城 | 1 | 40% of the score |
 | Cannon 大砲 | 2 | Heavy shots with a small blast (0.9 cells), good against golems; ground only |
 | Bow tower 弓やぐら | 2 | Ground and air; weak against golems (armor) |
-| Mortar 迫撃砲 | 2 | Long range, hits a wide area (1.7 cells); ground only, can't hit anything close to it |
-| Anti-air gun 対空砲 | 1 | Very strong, hits an area (1.3 cells), air only |
+| Mortar 迫撃砲 | 2 | Long range, hits a wide area (1.7 cells), and each shot is stronger the more units it hits (+10 for each one after the first, `crowd`): the answer to a bunch kept alive by heals; ground only, can't hit anything close to it |
+| Anti-air gun 対空砲 | 1 | Very strong, hits an area (1.3 cells), also stronger the more it hits (+5 each), air only |
 | Wall 壁 | 25 | Has to be broken to pass. Units rather walk around than break one (`WALL_COST`: how many cells of detour), so a gap left on purpose leads them where you want |
 
   Rivers, rocks and forests were tried and taken out at the user's request (too many things to place)
-- **2. Choose the attack** (60 s, `phase: "army"`): look at the opponent's village and choose freely within two separate limits: units up to cost 22 (`UNIT_ROOM`) and spells up to cost 8 (`SPELL_ROOM`). What does best against that village has its name in red (`goodUnits`: the 2 units that do best when each kind really fights alone, and the bomb when 3 or more defenses fit in 3 × 3 cells). The opponent's choice stays hidden until the battle
+- **2. Choose the attack** (60 s, `phase: "army"`): look at the opponent's village and choose freely within two separate limits: units up to cost 22 (`UNIT_ROOM`) and spells up to cost 8 (`SPELL_ROOM`). What does best against that village has its name in red (`goodUnits`: the 2 units that do best when each kind really fights alone, with 2 heals and 1 ice, once from each of the 4 sides (`trialArmy`), and the bomb when 3 or more defenses fit in 3 × 3 cells). The opponent's choice stays hidden until the battle
 
 | Unit / spell | Cost | What it does |
 |---|---|---|
 | Swordsman 剣士 | 2 | Cheap, many; breaks walls 4 times as fast |
 | Archer 弓使い | 3 | Shoots 2.4 cells, also over walls; frail |
-| Golem ゴーレム | 8 | Very tough (every hit is 8 weaker); goes for defenses first; slow |
+| Golem ゴーレム | 7 | Very tough (every hit is 8 weaker); goes for defenses first; slow |
 | Mole モグラ | 4 | Goes under walls and can't be hit while moving |
 | Bat コウモリ | 4 | Flies over everything; goes for defenses first; only bow towers and anti-air guns can hit it |
 | Bomb 爆弾 | 4 | Spell: one big hit on every defense and wall in 3 × 3 cells (not the castle). Punishes defenses packed together |
-| Heal 回復 | 2 | Spell: heals the units inside 3 × 3 cells for 5 s |
+| Heal 回復 | 3 | Spell: heals the units inside 3 × 3 cells for 5 s. At most 2 fit: with 4 (cost 2), healing one bunch over and over was the clear best |
 | Ice 氷 | 2 | Spell: stops the defenses inside 3 × 3 cells for 8 s |
 
 - **3. Battle** (90 s, `phase: "battle"`): choose a unit and tap around the village to send it in from the nearest edge cell; it then walks to the nearest building it can reach and fights by itself. Spells are dropped on any cell inside the village and work 0.6 s later. A dashed frame shows where the chosen one can go. The small picture at the top right is your own village being attacked (tap to watch it large)
@@ -165,9 +165,12 @@ Spec for 2-player games. Each game's category in game select is in [README.md](R
 - **No luck in the battle** (the user's request): the same village attacked with the same units and spells at the same places and times always ends the same. Only the auto buttons, the first village and the CPU's choices are random
 - **Balance** (the user's requests: everything has a use, prices match the effect, and a good attack on a good village just about reaches 100% while a careless one doesn't). Measured with many thousands of automatic battles on villages improved step by step to defend well; measure again when changing numbers:
   - Of these good villages, 95% could be fully broken by an attack improved step by step; random armies broke 41% on average and everything in about 4% of attacks
-  - What 1 more cost of each kind adds to an attack: 1.2–1.7 points for the units, 1.5 for the bomb, 1.9 for heal and 1.1 for ice
+  - What 1 more cost of each kind adds to an attack (before the later changes to heal, golem, mole and `crowd`): 1.2–1.7 points for the units, 1.5 for the bomb, 1.9 for heal and 1.1 for ice
   - What each piece takes off an attack: 15–20 points for each defense, 13 for 10 walls
   - Sending everyone in at one spot should not be the clear best. The same army broke 21% on average from one spot, 18% from two sides and 17% from all around (34%, 22% and 20% before most defenses hit an area)
+  - Heal rewards bunching, which is natural (the user agrees); strong defenses against a bunch balance it (the user's request): `crowd` on the mortar and the anti-air gun, with a weaker shot against a single unit so that spreading out doesn't get harder. From one / two / four spots: 2 heals and 1 ice break 42% / 38% / 34% (48% / 38% / 32% before `crowd`), 2 bombs 31% / 35% / 35%. Swordsmen and archers got more health so that they stay useful. Heal costs 3 (at most 2 fit), because 4 of them were the clear best
+  - The mole was the strongest unit when used without much thought, so its hits are weaker now. One kind alone from one spot, with spells: mole 41% (was 54%), bat 35%, golem 32%, archer 32%, swordsman 20% (31% from three spots)
+  - The red names include the unit that really does best in 77% of villages and the worst in 12%. Measure this again too when changing numbers: a cost that lets one more unit fit can make the same name red every time
 - Matchups are tested in `tests/village.test.ts`
 - CPU: tries armies by actually fighting them against your village and takes the best of 1 / 4 / 14; its own village is the best of 1 / 3 / 8 automatic ones. It sends units in from one side, golems first, and drops spells where they do the most
 - Screen: no chips on top (`hideChips`); the opponent's face, name and what they are doing are in the top row

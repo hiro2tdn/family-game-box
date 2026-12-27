@@ -341,13 +341,13 @@ export function cleanView(m: unknown): MatchView | null {
 }
 
 /**
- * 遊ぶ人数（ゲーム選択に出す。例：「2〜4人」「2人用」）。説明文には人数を書かず、これだけを使う。
+ * 遊ぶ人数（ゲーム選択に出す。例：「2〜4人用」「2人用」）。説明文には人数を書かず、これだけを使う。
  * 席のあるゲームは CPU も含めた人数（席の数）。席のないゲームは部屋の人数
  */
 export function playersRange(game: SeatSpec & { minPlayers: number; maxPlayers: number }): string {
   const s = game.seats;
   const [min, max] = s === undefined ? [game.minPlayers, game.maxPlayers] : typeof s === "number" ? [s, s] : [s.min, s.max];
-  return min === max ? `${min}人用` : `${min}〜${max}人`;
+  return min === max ? `${min}人用` : `${min}〜${max}人用`;
 }
 
 /**

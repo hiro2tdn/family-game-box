@@ -1,6 +1,6 @@
 import { describe, expect, test, vi } from "vitest";
 import { ARCHER, armyError, BAT, BATTLE_TICKS, BOMB, brokenPercent, CELL, GOLEM, HEAL, ICE, isEdge, isSpell, isUnder, MOLE, nearestEdge, startSide, SWORD, spellCost, SPELL_ROOM, toGrid, UNIT_ROOM, unitCost, UNITS, type Army } from "../src/games/village/battle";
-import { autoArmy, cpuArmy, cpuVillage, goodUnits, tryAttack } from "../src/games/village/cpu";
+import { autoArmy, cpuArmy, cpuVillage, goodUnits, trialArmy, trialScore, tryAttack } from "../src/games/village/cpu";
 import { advance, isOver, LEAD_MAX, rules, type VillageAction, type VillageState } from "../src/games/village/rules";
 import { loadVillages } from "../src/games/village/saved";
 import { autoVillage, CASTLE, EMPTY, fillVillage, GRID, isReady, ITEMS, put, restOf, SIZE, villageError, WALL, type Village } from "../src/games/village/village";
@@ -131,6 +131,27 @@ describe("相性", () => {
     expect(hurt("a", BAT)).toBe(3);
     expect(hurt("b", SWORD)).toBe(1);
   });
+  test("迫撃砲と対空砲は、一緒に当たった人数が多いほど1発が強い。大砲は変わらない", () => {
+    /** n 人を同じところに出したときの、最初の1発で1人が受けた攻撃 */
+    const first = (gun: string, kind: number, n: number) => {
+      const v = map(["........", `...${gun}....`, ...Array(5).fill("........"), "C......."]);
+      let s = toBattle(v, only(kind));
+      for (let i = 0; i < n; i++) s = act(s, 0, { type: "drop", at: 0, kind, cell: 4 });
+      for (let t = 1; t < 60; t++) {
+        s = advance(s, t);
+        const lost = UNITS[kind].hp - s.sides[0].units[0].hp;
+        if (lost) return lost;
+      }
+      return 0;
+    };
+    for (const [gun, item, kind] of [["m", 4, SWORD], ["a", 5, BAT], ["c", 2, SWORD]] as const) {
+      expect(first(gun, kind, 1)).toBe(ITEMS[item].damage);
+      expect(first(gun, kind, 4)).toBe(ITEMS[item].damage + ITEMS[item].crowd * 3);
+    }
+    expect(ITEMS[4].crowd).toBeGreaterThan(0);
+    expect(ITEMS[5].crowd).toBeGreaterThan(0);
+    expect(ITEMS[2].crowd).toBe(0);
+  });
   test("おすすめの部隊は、村に合ったもの", () => {
     // 施設を固めた村では、爆弾も得意
     expect(goodUnits(map(["........", "..bcm...", "..aC....", ...Array(5).fill("........")]))).toContain(BOMB);
@@ -138,7 +159,12 @@ describe("相性", () => {
       const v = autoVillage(seededRandom(i + 40));
       const good = goodUnits(v);
       expect(good.length).toBeGreaterThanOrEqual(2);
-      for (const k of UNITS.keys()) if (!good.includes(k) && !isSpell(k)) expect(attack(v, k)).toBeLessThanOrEqual(Math.min(...good.filter((g) => !isSpell(g)).map((g) => attack(v, g))));
+      const units = good.filter((k) => !isSpell(k));
+      for (const k of UNITS.keys()) {
+        if (isSpell(k)) continue;
+        expect(armyError(trialArmy(k))).toBeNull();
+        if (!units.includes(k)) expect(trialScore(v, k)).toBeLessThanOrEqual(Math.min(...units.map((g) => trialScore(v, g))));
+      }
     }
     for (let i = 0; i < 30; i++) {
       const a = autoArmy(autoVillage(seededRandom(i)), seededRandom(i + 99));
@@ -146,6 +172,11 @@ describe("相性", () => {
       expect(unitCost(a)).toBeGreaterThan(UNIT_ROOM - 2);
       expect(spellCost(a)).toBeGreaterThan(SPELL_ROOM - 3);
     }
+  });
+  test("回復は2つまで（1か所に固めて回復を重ねるのが、一番にならないように）。ゴーレムは3体まで", () => {
+    const max = (kind: number) => Math.floor((isSpell(kind) ? SPELL_ROOM : UNIT_ROOM) / UNITS[kind].cost);
+    expect(max(HEAL)).toBe(2);
+    expect(max(GOLEM)).toBe(3);
   });
   test("モグラは進む間は攻撃されない", () => {
     const s = toBattle(ringed("W"), only(MOLE));
