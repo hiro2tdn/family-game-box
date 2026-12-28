@@ -201,6 +201,9 @@ function Reciter({
   return (
     <>
       <div className="piv-top">
+        <p className="kit-lead piv-count">
+          小数点以下 <strong>{reach}</strong> 桁
+        </p>
         <p className="piv-best">
           {typed ? "ボタン最高" : "最高記録"}
           <strong>{best}桁</strong>
@@ -211,19 +214,23 @@ function Reciter({
       <p className="kit-msg piv-msg" aria-live="polite">
         {msg}
       </p>
-      <div className={"piv-input" + (keys ? "" : " is-mic")}>
-        <p className="kit-lead piv-count">
-          <span>小数点以下</span>
-          <span>
-            <strong>{reach}</strong> 桁
-          </span>
-        </p>
+      <div className="piv-input">
         {keys ? (
-          [..."1234567890"].map((d) => (
-            <button key={d} type="button" className="kit-btn piv-key" style={{ gridArea: `k${d}` }} disabled={done} onClick={() => press(d)}>
-              {d}
-            </button>
-          ))
+          <div className="piv-keys">
+            {[..."1234567890"].map((d) => (
+              <button
+                key={d}
+                type="button"
+                className="kit-btn piv-key"
+                disabled={done}
+                // 指が触れた時に数える（離すのを待つと、両手で素早く押したときに抜ける）。click はキーボードなど、指でないときだけ
+                onPointerDown={(e) => e.button === 0 && press(d)}
+                onClick={(e) => e.detail === 0 && press(d)}
+              >
+                {d}
+              </button>
+            ))}
+          </div>
         ) : (
           <button
             type="button"
