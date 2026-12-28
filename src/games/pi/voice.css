@@ -1,8 +1,9 @@
 /* ---- 「1桁ずつ答える」：言えた数字と、マイク（または数字のボタン） ---- */
 .piv-top { width: min(100cqw, 360px); display: flex; justify-content: space-between; align-items: center; }
-.piv-count strong { display: inline-block; min-width: 2.2em; text-align: center; font-family: var(--display); font-size: 1.6rem; line-height: 1; }
+.piv-count { grid-area: count; margin: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.1; white-space: nowrap; }
+.piv-count strong { display: inline-block; min-width: 1.8em; text-align: right; font-family: var(--display); font-size: 1.7rem; line-height: 1; }
 .piv-best { margin: 0; font-size: 0.875rem; line-height: 1.2; text-align: center; white-space: nowrap; color: var(--ink-dim); }
-.piv-best strong { display: block; color: var(--ink); }
+.piv-best strong { margin-left: 6px; color: var(--ink); }
 .piv-new { margin-right: 6px; color: var(--alert); }
 .piv-hearts { margin: 0; display: flex; gap: 4px; }
 .piv-hearts path { fill: #d4463c; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
@@ -17,10 +18,15 @@
 .piv-row .is-next { border-radius: 8px; background: #e9f1fb; color: var(--ink-dim); }
 .piv-msg { width: 100%; white-space: nowrap; }
 /* マイクでも数字のボタンでも、同じ場所をとる */
-.piv-input { width: min(100cqw, 360px); height: 112px; display: grid; }
-.piv-keys { display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: 1fr 1fr; gap: 8px; }
+.piv-input {
+  width: min(100cqw, 360px); height: 172px; display: grid; gap: 8px;
+  grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(3, minmax(0, 1fr));
+  /* 数字は4・2・4の輪に、時計回りで並べる。真ん中は言えた桁の数 */
+  grid-template-areas: "k1 k2 k3 k4" "k0 count count k5" "k9 k8 k7 k6";
+}
+.piv-input.is-mic { grid-template-areas: "count count count count" "mic mic mic mic" "mic mic mic mic"; }
 .kit-btn.piv-key { min-width: 0; min-height: 0; padding: 0; touch-action: manipulation; font-family: var(--display); font-weight: 800; font-size: 1.6rem; }
-.kit-btn.piv-mic { display: flex; align-items: center; justify-content: center; gap: 14px; font-family: var(--display); font-weight: 800; font-size: 1.3rem; }
+.kit-btn.piv-mic { grid-area: mic; display: flex; align-items: center; justify-content: center; gap: 14px; font-family: var(--display); font-weight: 800; font-size: 1.3rem; }
 .piv-mic span { width: 7.5em; text-align: center; }
 .kit-btn.piv-mic.is-on { --lip: #a02f27; background: #fbe0dd; border-color: var(--alert); }
 .piv-mic.is-on svg { animation: piv-listen 1s ease-in-out infinite alternate; }
@@ -33,5 +39,5 @@
 /* 背の低い画面：入力の欄と数字の行を詰める */
 @container (max-height: 420px) {
   .piv-trail { padding: 6px 10px; font-size: 1.2rem; }
-  .piv-input { height: 96px; }
+  .piv-input { height: 148px; gap: 6px; }
 }

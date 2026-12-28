@@ -201,9 +201,6 @@ function Reciter({
   return (
     <>
       <div className="piv-top">
-        <p className="kit-lead piv-count">
-          小数点以下 <strong>{reach}</strong> 桁
-        </p>
         <p className="piv-best">
           {typed ? "ボタン最高" : "最高記録"}
           <strong>{best}桁</strong>
@@ -214,15 +211,19 @@ function Reciter({
       <p className="kit-msg piv-msg" aria-live="polite">
         {msg}
       </p>
-      <div className="piv-input">
+      <div className={"piv-input" + (keys ? "" : " is-mic")}>
+        <p className="kit-lead piv-count">
+          <span>小数点以下</span>
+          <span>
+            <strong>{reach}</strong> 桁
+          </span>
+        </p>
         {keys ? (
-          <div className="piv-keys">
-            {[..."1234567890"].map((d) => (
-              <button key={d} type="button" className="kit-btn piv-key" disabled={done} onClick={() => press(d)}>
-                {d}
-              </button>
-            ))}
-          </div>
+          [..."1234567890"].map((d) => (
+            <button key={d} type="button" className="kit-btn piv-key" style={{ gridArea: `k${d}` }} disabled={done} onClick={() => press(d)}>
+              {d}
+            </button>
+          ))
         ) : (
           <button
             type="button"
