@@ -51,15 +51,15 @@ test("円周率チャレンジの「1桁ずつ答える」は、一人で声で�
   });
   await expect(page.locator(".result-title")).toHaveText("ゲーム終了");
   await expect(page.locator(".pi-voice .kit-table")).toContainText("35897");
-  // 声の記録とボタンの記録は別に残り、次のゲームで見える
-  await expect(page.locator(".piv-mine")).toHaveText("新記録！ボタンでの最高記録 8桁");
+  // 最高記録は、声でもボタンでも同じ1つ。次のゲームで見える
+  await expect(page.locator(".piv-mine")).toHaveText("新記録！自分の最高記録 8桁");
   await page.getByRole("button", { name: "もう一度" }).click();
-  await expect(page.locator(".piv-best")).toHaveText("ボタン最高8桁");
+  await expect(page.locator(".piv-best")).toHaveText("最高記録8桁");
   await page.getByRole("button", { name: "マイクで話す" }).click();
-  await expect(page.locator(".piv-best")).toHaveText("最高記録7桁");
+  await expect(page.locator(".piv-best")).toHaveText("最高記録8桁");
   await page.getByRole("button", { name: "数字のボタンで答える" }).click();
   for (let i = 0; i < 3; i++) await page.locator(".piv-key", { hasText: "0" }).click();
-  await expect(page.locator(".piv-mine")).toHaveText("ボタンでの最高記録 8桁");
+  await expect(page.locator(".piv-mine")).toHaveText("自分の最高記録 8桁");
 });
 
 test("円周率チャレンジの「1桁ずつ答える」は、2人で同時に進められる", async ({ page, browser }) => {

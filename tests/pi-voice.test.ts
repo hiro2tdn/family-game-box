@@ -48,7 +48,7 @@ test("pi voice: the best of the candidates is used, and progress is never taken 
 });
 
 const say = (s: PiVoiceState, p: number, to: number, wrong: string | null = null) => {
-  const r = rules.applyAction(s, { type: "say", to, wrong, misses: s.runs[p].misses + (wrong === null ? 0 : 1), typed: false }, p);
+  const r = rules.applyAction(s, { type: "say", to, wrong, misses: s.runs[p].misses + (wrong === null ? 0 : 1) }, p);
   if (!r.ok) throw new Error(r.reason);
   return r.state;
 };
@@ -68,8 +68,8 @@ test("pi voice: everyone recites at the same time; a run ends at the third mista
   // A is done; B goes on from where they were
   expect(rules.getActors(s)).toEqual([1]);
   expect(rules.getResult(s)).toBeNull();
-  expect(rules.applyAction(s, { type: "say", to: 20, wrong: null, misses: MISSES, typed: false }, 0).ok).toBe(false);
-  expect(s.runs[1]).toEqual({ reach: 8, misses: 1, typed: false });
+  expect(rules.applyAction(s, { type: "say", to: 20, wrong: null, misses: MISSES }, 0).ok).toBe(false);
+  expect(s.runs[1]).toEqual({ reach: 8, misses: 1 });
   s = say(s, 1, 20, "0");
   s = say(s, 1, 20, "1");
   expect(s.runs.map((r) => r.reach)).toEqual([13, 20]);
@@ -79,12 +79,12 @@ test("pi voice: everyone recites at the same time; a run ends at the third mista
 
 test("pi voice: can't go back or past the end", () => {
   const s = say(rules.createInitialState(1, 2, []), 0, 10);
-  for (const to of [9, 1001, 10.5]) expect(rules.applyAction(s, { type: "say", to, wrong: null, misses: 0, typed: false }, 0).ok).toBe(false);
+  for (const to of [9, 1001, 10.5]) expect(rules.applyAction(s, { type: "say", to, wrong: null, misses: 0 }, 0).ok).toBe(false);
 });
 
 test("pi voice: the same wrong digit twice counts twice, but the same action sent again does not", () => {
   const s = rules.createInitialState(1, 1, []);
-  const miss = (misses: number) => ({ type: "say" as const, to: 0, wrong: "0", misses, typed: true });
+  const miss = (misses: number) => ({ type: "say" as const, to: 0, wrong: "0", misses });
   expect(miss(1)).not.toEqual(miss(2));
   const once = rules.applyAction(s, miss(1), 0);
   if (!once.ok) throw new Error(once.reason);
@@ -99,20 +99,25 @@ test("pi voice: alone there is one seat, and the result is only the record", () 
   expect(rules.getResult(s)).toMatchObject({ winner: null, details: ["A　12桁"] });
 });
 
-test("pi voice: the phone keeps the personal best, voice and buttons apart", () => {
+test("pi voice: the phone keeps one personal best, for voice and buttons alike", () => {
   const kept = new Map<string, string>();
   vi.stubGlobal("localStorage", { getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => void kept.set(k, v) });
   try {
-    expect(loadBest()).toEqual({ voice: 0, typed: 0 });
-    saveBest(12, false);
-    saveBest(5, false);
-    saveBest(30, true);
-    expect(loadBest()).toEqual({ voice: 12, typed: 30 });
+    expect(loadBest()).toBe(0);
+    saveBest(12);
+    saveBest(5);
+    expect(loadBest()).toBe(12);
+    // 前に声とボタンで分けて覚えていた記録は、多い方が残る
+    kept.forEach((_, k) => kept.set(k, '{"voice":12,"typed":30}'));
+    saveBest(20);
+    expect(loadBest()).toBe(30);
+    saveBest(31);
+    expect(loadBest()).toBe(31);
     // こわれたデータは、記録なしとして扱う
     kept.forEach((_, k) => kept.set(k, '{"voice":"99","typed":100000}'));
-    expect(loadBest()).toEqual({ voice: 0, typed: 0 });
+    expect(loadBest()).toBe(0);
     kept.forEach((_, k) => kept.set(k, "{"));
-    expect(loadBest()).toEqual({ voice: 0, typed: 0 });
+    expect(loadBest()).toBe(0);
   } finally {
     vi.unstubAllGlobals();
   }

@@ -19,8 +19,6 @@ export interface Run {
   reach: number;
   /** まちがえた回数 */
   misses: number;
-  /** 数字のボタンを使った */
-  typed: boolean;
 }
 export interface PiVoiceState extends PartyBase {
   /** runs[席]：みんなの挑戦（途中のものも） */
@@ -35,7 +33,6 @@ export interface PiVoiceAction {
   to: number;
   wrong: string | null;
   misses: number;
-  typed: boolean;
 }
 
 /** その挑戦が終わったか（決まった回数まちがえたか、全部言えた） */
@@ -48,7 +45,7 @@ const REFUSED = { ok: false, reason: "その操作はできません" } as const
 export const voiceRules = {
   createInitialState: (_seed: number, players: number, names: string[]): PiVoiceState => {
     const base = partyBase(players, names, 1);
-    return { ...base, runs: Array.from({ length: base.players }, () => ({ reach: 0, misses: 0, typed: false })) };
+    return { ...base, runs: Array.from({ length: base.players }, () => ({ reach: 0, misses: 0 })) };
   },
   applyAction: (s: PiVoiceState, a: PiVoiceAction, player: number): ApplyResult<PiVoiceState> => {
     const run = s.runs[player];
@@ -58,7 +55,7 @@ export const voiceRules = {
     if (a.wrong !== null && !(typeof a.wrong === "string" && /^\d$/.test(a.wrong))) return REFUSED;
     const misses = run.misses + (a.wrong !== null ? 1 : 0);
     if (a.misses !== misses) return REFUSED;
-    const next: Run = { reach: a.to, misses, typed: run.typed || a.typed === true };
+    const next: Run = { reach: a.to, misses };
     return { ok: true, state: { ...s, runs: s.runs.map((r, i) => (i === player ? next : r)) } };
   },
   /** まだ挑戦の途中の席 */
@@ -79,6 +76,6 @@ export const voiceRules = {
     const run = s.runs[player];
     const to = Math.min(DIGITS, run.reach + Math.floor(rand() * 12));
     const wrong = rand() < 0.5 ? String(Math.floor(rand() * 10)) : null;
-    return { type: "say", to, wrong, misses: run.misses + (wrong !== null ? 1 : 0), typed: false };
+    return { type: "say", to, wrong, misses: run.misses + (wrong !== null ? 1 : 0) };
   },
 };
