@@ -51,15 +51,15 @@ test("円周率チャレンジの「1桁ずつ答える」は、一人で声で�
   });
   await expect(page.locator(".result-title")).toHaveText("ゲーム終了");
   await expect(page.locator(".pi-voice .kit-table")).toContainText("35897");
-  // 声の記録とボタンの記録は別に残り、次のゲームで見える
-  await expect(page.locator(".piv-mine")).toHaveText("新記録！ボタンでの最高記録 8桁");
+  // 最高記録は、声でもボタンでも同じ1つ。次のゲームで見える
+  await expect(page.locator(".piv-mine")).toHaveText("新記録！自分の最高記録 8桁");
   await page.getByRole("button", { name: "もう一度" }).click();
-  await expect(page.locator(".piv-best")).toHaveText("ボタン最高8桁");
+  await expect(page.locator(".piv-best")).toHaveText("最高記録8桁");
   await page.getByRole("button", { name: "マイクで話す" }).click();
-  await expect(page.locator(".piv-best")).toHaveText("最高記録7桁");
+  await expect(page.locator(".piv-best")).toHaveText("最高記録8桁");
   await page.getByRole("button", { name: "数字のボタンで答える" }).click();
   for (let i = 0; i < 3; i++) await page.locator(".piv-key", { hasText: "0" }).click();
-  await expect(page.locator(".piv-mine")).toHaveText("ボタンでの最高記録 8桁");
+  await expect(page.locator(".piv-mine")).toHaveText("自分の最高記録 8桁");
 });
 
 test("円周率チャレンジの「1桁ずつ答える」は、2人で同時に進められる", async ({ page, browser }) => {
@@ -127,4 +127,31 @@ test("円周率チャレンジの「2つから選ぶ」は、お互いの進み�
   await pick(other, "89793");
   await expect(score(page)).toHaveText("15桁");
   expect(errors).toEqual([[], []]);
+});
+
+test("円周率チャレンジの数字のボタンは、指が重なっても、ボタンの間を押しても数える", async ({ page }) => {
+  await enterRoom(page);
+  await gameTile(page, "円周率チャレンジ").click();
+  await openSelectedGame(page);
+  await choiceGroup(page, "答え方").getByRole("button", { name: "1桁ずつ答える", exact: true }).click();
+  await startButton(page).click();
+  const center = async (d: string) => {
+    const b = (await page.locator(".piv-key", { hasText: d }).boundingBox())!;
+    return { x: b.x + b.width / 2, y: b.y + b.height / 2, right: b.x + b.width };
+  };
+  await expect(page.locator(".kit-countdown-overlay")).toHaveCount(0, { timeout: 15_000 });
+  await expect(page.locator(".piv-key")).toHaveCount(10);
+  const [one, four] = [await center("1"), await center("4")];
+  // 1 を押したまま 4 を押す
+  const touch = await page.context().newCDPSession(page);
+  const a = { x: one.x, y: one.y, id: 0 };
+  const b = { x: four.x, y: four.y, id: 1 };
+  await touch.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [a] });
+  await touch.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [a, b] });
+  await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  await expect(page.locator(".piv-count strong")).toHaveText("2");
+  // 1 のすぐ右の、ボタンの間
+  await page.touchscreen.tap(one.right + 2, one.y);
+  await expect(page.locator(".piv-count strong")).toHaveText("3");
+  await expect(page.locator(".piv-hearts .is-lost")).toHaveCount(0);
 });

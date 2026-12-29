@@ -4,7 +4,7 @@ import { canListen, listen } from "../../platform/speech";
 import type { BoardProps } from "../../platform/types";
 import { GameFrame } from "../../platform/ui/GameFrame";
 import { DECIMALS, DIGITS } from "./digits";
-import { loadBest, saveBest, type Best } from "./best";
+import { loadBest, saveBest } from "./best";
 import { judge, judgeAll } from "./hear";
 import { isOver, MISSES, runDone, type PiVoiceAction, type PiVoiceState, type Run } from "./voice";
 import "./voice.css";
@@ -99,7 +99,7 @@ function Reciter({
   onProgress,
 }: {
   run: Run;
-  before: Best;
+  before: number;
   onAction: (a: PiVoiceAction) => void;
   onProgress: (reach: number) => void;
 }) {
@@ -109,7 +109,7 @@ function Reciter({
   const [on, setOn] = useState(false);
   const [msg, setMsg] = useState("続きの数字を、1つずつ押そう");
   // 聞き取りの知らせは描きかえを待たずに届くので、今の値は ref で持つ
-  const now = useRef({ reach: run.reach, sent: run.reach, misses: run.misses, typed: run.typed, done: false });
+  const now = useRef({ reach: run.reach, sent: run.reach, misses: run.misses, done: false });
   const stopRef = useRef<(() => void) | null>(null);
   const cb = useRef({ onAction, onProgress });
   cb.current = { onAction, onProgress };
@@ -127,7 +127,7 @@ function Reciter({
     cb.current.onProgress(to);
   };
   /** 部屋に送る。この挑戦が終わったら true */
-  const send = (wrong: string | null, typed: boolean): boolean => {
+  const send = (wrong: string | null): boolean => {
     const n = now.current;
     if (n.done) return true;
     if (wrong !== null) {
@@ -137,10 +137,9 @@ function Reciter({
     }
     if (wrong === null && n.reach === n.sent) return false;
     n.sent = n.reach;
-    n.typed ||= typed;
-    saveBest(n.reach, n.typed);
+    saveBest(n.reach);
     n.done = n.misses >= MISSES || n.reach >= DIGITS;
-    cb.current.onAction({ type: "say", to: n.reach, wrong, misses: n.misses, typed: n.typed });
+    cb.current.onAction({ type: "say", to: n.reach, wrong, misses: n.misses });
     if (n.done) silence();
     return n.done;
   };
@@ -162,7 +161,7 @@ function Reciter({
           const j = judgeAll(from, texts, now.current.reach);
           forward(j.reach);
           if (j.wrong === null) setMsg(now.current.reach > from ? "いい調子！ 続きをどうぞ" : "聞き取れませんでした。続きをどうぞ");
-          if (send(j.wrong, false)) return;
+          if (send(j.wrong)) return;
         }
         const quiet = end === "silent" ? silent + 1 : 0;
         if (quiet > SILENT_RETRY) {
@@ -175,28 +174,24 @@ function Reciter({
   const press = (d: string) => {
     const n = now.current;
     if (n.done) return;
-    // 送る前にマイクに変えても、ボタンを使った記録として数える
-    n.typed = true;
     if (d !== DECIMALS[n.reach]) {
-      send(d, true);
+      send(d);
       if (n.misses < MISSES) setMsg(`「${d}」は違います。${n.reach + 1}桁目から、もう一度`);
       return;
     }
     forward(n.reach + 1);
     setMsg("");
-    if (n.reach % SEND_EVERY === 0 || n.reach >= DIGITS) send(null, true);
+    if (n.reach % SEND_EVERY === 0 || n.reach >= DIGITS) send(null);
   };
   const swap = () => {
     // 話している途中の分は、合っていたところまで数える
-    if (on) send(null, false);
+    if (on) send(null);
     silence();
     setKeys(!keys);
     setMsg(keys ? "マイクを押して「いち、よん、いち、ご…」" : "");
   };
   const done = now.current.done;
-  // 一度でもボタンを使った挑戦は、ボタンの記録とくらべる
-  const typed = keys || now.current.typed;
-  const best = Math.max(typed ? before.typed : before.voice, reach);
+  const best = Math.max(before, reach);
 
   return (
     <>
@@ -205,7 +200,7 @@ function Reciter({
           小数点以下 <strong>{reach}</strong> 桁
         </p>
         <p className="piv-best">
-          {typed ? "ボタン最高" : "最高記録"}
+          最高記録
           <strong>{best}桁</strong>
         </p>
         <Hearts misses={misses} />
@@ -218,7 +213,15 @@ function Reciter({
         {keys ? (
           <div className="piv-keys">
             {[..."1234567890"].map((d) => (
-              <button key={d} type="button" className="kit-btn piv-key" disabled={done} onClick={() => press(d)}>
+              <button
+                key={d}
+                type="button"
+                className="kit-btn piv-key"
+                disabled={done}
+                // 指が触れた時に数える（離すのを待つと、両手で素早く押したときに抜ける）。click はキーボードなど、指でないときだけ
+                onPointerDown={(e) => e.button === 0 && press(d)}
+                onClick={(e) => e.detail === 0 && press(d)}
+              >
                 {d}
               </button>
             ))}
@@ -231,7 +234,7 @@ function Reciter({
             disabled={done}
             onClick={() => {
               if (!on) return hear();
-              send(null, false);
+              send(null);
               silence();
               setMsg("マイクを押すと、続きから言えます");
             }}
@@ -279,8 +282,7 @@ function Trail({ reach }: { reach: number }) {
 }
 
 /** ゲームの終わり：みんなの記録と、つまずいた続きの数字、自分の最高記録 */
-function Records({ state, labels, mine, before }: { state: PiVoiceState; labels: string[]; mine: Run | undefined; before: Best }) {
-  const old = mine?.typed ? before.typed : before.voice;
+function Records({ state, labels, mine, before }: { state: PiVoiceState; labels: string[]; mine: Run | undefined; before: number }) {
   return (
     <div className="kit-panel kit-center">
       <table className="kit-table" aria-label="みんなの記録">
@@ -301,7 +303,7 @@ function Records({ state, labels, mine, before }: { state: PiVoiceState; labels:
                 </th>
                 <td>
                   {r.reach}
-                  <small>桁{r.typed ? "（ボタン）" : ""}</small>
+                  <small>桁</small>
                 </td>
                 <td>{r.reach < DIGITS ? nextOf(r.reach) : "全部言えた！"}</td>
               </tr>
@@ -311,8 +313,8 @@ function Records({ state, labels, mine, before }: { state: PiVoiceState; labels:
       </table>
       {mine && (
         <p className="kit-lead piv-mine">
-          {mine.reach > old && <strong className="piv-new">新記録！</strong>}
-          {mine.typed ? "ボタンでの最高記録" : "自分の最高記録"} <strong>{Math.max(old, mine.reach)}桁</strong>
+          {mine.reach > before && <strong className="piv-new">新記録！</strong>}
+          自分の最高記録 <strong>{Math.max(before, mine.reach)}桁</strong>
         </p>
       )}
       <p className="kit-sub piv-note">「続き」は、言えなかったところの数字です</p>

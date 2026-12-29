@@ -79,5 +79,5 @@ test("pi: an action of the other way of answering is refused", () => {
   const voice = rules.createInitialState({ mode: "voice" }, 1, 2, []);
   const pick = rules.createInitialState({}, 1, 2, []);
   expect(rules.applyAction(voice, { type: "score", value: 5 }, 0).ok).toBe(false);
-  expect(rules.applyAction(pick, { type: "say", to: 5, wrong: null, misses: 0, typed: false }, 0).ok).toBe(false);
+  expect(rules.applyAction(pick, { type: "say", to: 5, wrong: null, misses: 0 }, 0).ok).toBe(false);
 });
