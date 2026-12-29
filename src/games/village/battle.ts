@@ -9,9 +9,9 @@ export const CELL = 100;
 export const TICKS_PER_SEC = 10;
 /** 戦いの時間（90秒） */
 export const BATTLE_TICKS = 900;
-/** 攻めに連れていける部隊のコストの合計と、魔法のコストの合計（別々の枠） */
+/** 攻めに連れていける部隊のコストの合計と、魔法のコストの合計（別々の枠）。魔法が多いと、どんな村でも同じようにこわれて、村の工夫が効かなくなる */
 export const UNIT_ROOM = 24;
-export const SPELL_ROOM = 6;
+export const SPELL_ROOM = 3;
 /** 城をこわしたときの割合（％）。残りは、ほかの施設で同じずつ分ける */
 export const CASTLE_SHARE = 40;
 
@@ -58,15 +58,15 @@ export interface UnitKind {
 const spell = { hp: 0, damage: 0, wait: 0, speed: 0, range: 0 };
 /** 部隊と魔法（番号は上の定数）。魔法の damage は、雷は攻撃、回復は1回に回復する量 */
 export const UNITS: readonly UnitKind[] = [
-  { name: "剣士", note: "安くてたくさん出せる。近くの建物から順に攻撃", cost: 2, hp: 195, damage: 20, wait: 8, speed: 12, range: CELL },
-  { name: "弓使い", note: "壁の向こうから攻撃できるが、打たれ弱い", cost: 3, hp: 118, damage: 17, wait: 8, speed: 12, range: 240 },
-  { name: "巨人", note: "体力が多く、施設を先にねらう。ほかの部隊の盾になる", cost: 5, hp: 680, damage: 31, wait: 14, speed: 9, range: CELL },
-  { name: "モグラ", note: "壁の下を通り、もぐっている間は攻撃されない", cost: 4, hp: 190, damage: 28, wait: 8, speed: 10, range: CELL },
-  { name: "コウモリ", note: "空を飛び、近くの建物から順に、少し離れて攻撃。速いが打たれ弱い", cost: 2, hp: 57, damage: 10, wait: 8, speed: 15, range: 180 },
-  { name: "バルーン", note: "空を飛び、施設を先にねらう。ゆっくりだが一発が重い", cost: 5, hp: 260, damage: 85, wait: 25, speed: 11, range: 70 },
-  { name: "ドラゴン", note: "空の主力。体力が多く攻撃も強い。近くの建物から順に攻撃", cost: 8, hp: 260, damage: 26, wait: 12, speed: 9, range: 140 },
-  { ...spell, name: "雷", note: "3×3マスの施設に、まとめて攻撃。重ねると大きい。城と壁には効かない", cost: 1, damage: 110 },
-  { ...spell, name: "回復", note: "3×3マスの中の味方を、5秒間ずっと回復する", cost: 2, damage: 36 },
+  { name: "剣士", note: "安くてたくさん出せる。近くの建物から順に攻撃", cost: 2, hp: 280, damage: 22, wait: 8, speed: 12, range: CELL },
+  { name: "弓使い", note: "壁の向こうから攻撃できるが、打たれ弱い", cost: 3, hp: 142, damage: 17, wait: 8, speed: 12, range: 240 },
+  { name: "巨人", note: "体力が多く、施設を先にねらう。ほかの部隊の盾になる", cost: 5, hp: 816, damage: 31, wait: 14, speed: 9, range: CELL },
+  { name: "モグラ", note: "壁の下を通り、もぐっている間は攻撃されない", cost: 4, hp: 228, damage: 28, wait: 8, speed: 10, range: CELL },
+  { name: "コウモリ", note: "空を飛び、近くの建物から順に、少し離れて攻撃。速いが打たれ弱い", cost: 2, hp: 68, damage: 10, wait: 8, speed: 15, range: 180 },
+  { name: "バルーン", note: "空を飛び、施設を先にねらう。ゆっくりだが一発が重い", cost: 5, hp: 312, damage: 85, wait: 25, speed: 11, range: 70 },
+  { name: "ドラゴン", note: "空の主力。体力が多く攻撃も強い。近くの建物から順に攻撃", cost: 8, hp: 342, damage: 27, wait: 12, speed: 9, range: 140 },
+  { ...spell, name: "雷", note: "3×3マスの施設に、まとめて攻撃。重ねると大きい。城と壁には効かない", cost: 1, damage: 150 },
+  { ...spell, name: "回復", note: "3×3マスの中の味方を、5秒間ずっと回復する", cost: 2, damage: 28 },
   { ...spell, name: "氷", note: "3×3マスの中の施設を、8秒間止める", cost: 1 },
 ];
 /** 部隊（種類ごとの数） */

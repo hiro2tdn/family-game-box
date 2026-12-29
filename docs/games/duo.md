@@ -141,10 +141,10 @@ Spec for 2-player games. Each game's category in game select is in [README.md](R
 | Cannon 大砲 | 2 | One target, ground only |
 | Bow tower 弓やぐら | 2 | One target, ground and air, longer range than the cannon, weaker shots |
 | Mortar 迫撃砲 | 2 | Hits a wide area (1.5 cells): the answer to a bunch. Slow (a shell every 5 s), longest range, ground only, can't hit anything close to it |
-| Anti-air gun 対空砲 | 1 | One target, air only, by far the strongest shots |
+| Anti-air gun 対空砲 | 1 | One target, air only, by far the strongest shots, but shorter range (2.6 cells), so its place matters |
 | Wall 壁 | 25 | Ground units go through a gap when one is near, and break the wall when the way round is longer than `WALL_COST` cells, so a gap left on purpose leads them where you want |
 | Magic tower 魔法の塔 (Wizard Tower) | 2 | Hits an area (1.1 cells), ground and air, short range |
-| Fan 送風機 (Air Sweeper) | 2 | No damage: every 3 s it blows all flying units in front of it (120°, 4.5 cells) 4.2 cells away. Its direction is chosen: it starts facing away from the castle, and each tap turns it by 90° (item numbers 8 and 11–13; all count as the same piece). While it is the chosen piece, the area it covers is shown |
+| Fan 送風機 (Air Sweeper) | 2 | No damage: every 3 s it blows all flying units in front of it (120°, 5.5 cells) 4.2 cells away. Its direction is chosen: it starts facing away from the castle, and each tap turns it by 90° (item numbers 8 and 11–13; all count as the same piece). While it is the chosen piece, the area it covers is shown |
 | Bomb 爆弾 | 3 | Trap: explodes when a ground unit comes near, hits an area (1.6 cells) hard enough to break a whole bunch of swordsmen, archers or moles at once |
 | Air bomb 対空爆弾 | 3 | Trap: the same for flying units, wider (1.9 cells) |
 
@@ -152,7 +152,7 @@ Spec for 2-player games. Each game's category in game select is in [README.md](R
 - **Hidden traps**: the traps are left out of the opponent's `view` until they go off (`seenVillage`, `Side.hidden`). "おまかせ" and the CPU also decide from the village as the opponent sees it. Traps work once, can't be attacked and score nothing; a mole under the ground doesn't set them off. You see your own ones faded until they go off. A hidden Tesla was tried and taken out at the user's request
 
   Rivers, rocks and forests were tried and taken out at the user's request (too many things to place)
-- **2. Choose the attack** (60 s, `phase: "army"`): look at the opponent's village and choose freely within two separate limits: units up to cost 24 (`UNIT_ROOM`) and spells up to cost 6 (`SPELL_ROOM`). "おまかせ" picks around what does well against that village (`goodUnits`: the 2 units that do best when each kind really fights alone, with 2 heals and 2 freezes, once from each of the 4 sides (`trialArmy`), and the lightning when 3 or more defenses fit in 3 × 3 cells). Nothing is marked as recommended (red names were taken out at the user's request). The opponent's choice stays hidden until the battle
+- **2. Choose the attack** (60 s, `phase: "army"`): look at the opponent's village and choose freely within two separate limits: units up to cost 24 (`UNIT_ROOM`) and spells up to cost 3 (`SPELL_ROOM`; it was 6: see Balance). "おまかせ" picks around what does well against that village (`goodUnits`: the 2 units that do best when each kind really fights alone, with 1 heal and 1 freeze, once from each of the 4 sides (`trialArmy`), and the lightning when 3 or more defenses fit in 3 × 3 cells). Nothing is marked as recommended (red names were taken out at the user's request). The opponent's choice stays hidden until the battle
 
 | Unit / spell | Cost | What it does |
 |---|---|---|
@@ -163,7 +163,7 @@ Spec for 2-player games. Each game's category in game select is in [README.md](R
 | Bat コウモリ (Minion) | 2 | Flies, shoots from a little away, nearest building first; fast and frail |
 | Balloon バルーン | 5 | Flies, goes for defenses first; slow, very heavy hits |
 | Dragon ドラゴン | 8 | Flies, tough and strong, nearest building first. Chosen by the user over a flying shield like the Lava Hound |
-| Lightning 雷 | 1 | Spell: hits every defense in 3 × 3 cells (not the castle or walls). 4 or 5 on the same place break them |
+| Lightning 雷 | 1 | Spell: hits every defense in 3 × 3 cells (not the castle or walls). 3 on the same place break them |
 | Heal 回復 | 2 | Spell: heals the units inside 3 × 3 cells for 5 s |
 | Freeze 氷 | 1 | Spell: stops the defenses inside 3 × 3 cells for 8 s. Spell costs are 1 / 2 / 1, as in Clash of Clans, so that every mix fills the limit exactly (the user's request: 4 / 3 / 2 out of 8 left few mixes) |
 
@@ -173,22 +173,17 @@ Spec for 2-player games. Each game's category in game select is in [README.md](R
 - **Time in the battle**: the game's clock is `tick` in the state (10 a second). The server has no timer: every action carries the phone's time (`at`), and the rules first move the battle on to that time (`advance`, at most 3 s per action; time never goes back; a late action happens now). When nobody does anything, the phones send `{ type: "tick", at }` about once a second (seat 0; seat 1 only steps in a little later if it doesn't arrive). `advance` depends only on the state, so each phone shows the time in between by the same calculation (`useBattleClock.ts`) and corrects itself when the server's state arrives; it never runs more than 2.8 s ahead, so the battle pauses when the connection does
 - **No luck in the battle** (the user's request): the same village attacked with the same units and spells at the same places and times always ends the same. Only the auto buttons, the first village and the CPU's choices are random
 - **Balance** (the user's requests: everything has a use; a thought-out attack or village beats a careless one; choosing units and spells to fit the village matters; land only, air only and mixed armies are about equally strong, mixed may be a little better; full breaks, and so near-draws, are rare). Measured with many thousands of automatic battles; measure again when changing numbers:
-  - **Second round** (the user's requests: make the weak ones stronger, and a bunch that misjudges where the traps are must pay for it): fan, traps, balloon, mole, lightning and freeze stronger, dragon and heal weaker. Units sent to the middle of a side, random armies, from one / four spots (before → after):
-    - Traps take off 16.5 / 7 points → 24 / 12, and 42 / 19 → 55 / 31 in the third of attacks they hurt most. Swordsmen alone: 31–35% / 53–55% → 19% / 44–48%, so spreading out, or sending one cheap unit ahead to set the traps off, pays
-    - Dragon alone from one spot 68% → 46%, balloon 42–44% → 42–47%, although the air bombs hit nearly twice as hard. In the best tenth of armies the dragon was 1.4–1.7 times as common as in all of them, now 1.2; heal 1.3–1.6 → 1.1
-    - The fan takes 5 points off an air attack from the side it faces (0.2 before)
-    - All attacks 36–37% → 35%, everything broken under 1%
-  - The numbers from here on were measured before the second round
-  - Attack: a careless one breaks 39%, the best of 6 tries 66%. Village: against the same attacks, pieces scattered at random lose 39%, well improved villages 26% (65% / 48% against the best of 6 tries). "おまかせ" is no better than scattered, so building it yourself pays off
-  - Fitting the village: the 3 best of 24 armies break 53%, the 3 worst 26%. The best army for each village breaks 57%, the single army that is best on average 49%
-  - Everything broken: 0–1% of careless attacks, 1–6% of the best of 6 tries, about a third when an attack is improved step by step for hundreds of tries. Both players have the same percentage in 12–15% of games (then who damaged more wins); real draws practically never happen
-  - Land only 35%, air only 35%, mixed 34%; improved step by step 93% / 91% / 95%
-  - Where things stand matters most for the traps (none: +10 points, at random +1) and which defense stands where (kinds shuffled: +7). Walls: none +4, at random +2 over all attacks; against ground units on a walled-in village with one gap: 21%, the same walls at random 28%, none 34% (best of 10 tries: 46 / 62 / 72%). That is why units break a wall when the way round is long (`WALL_COST`), as in Clash of Clans; before, they practically never did
-  - What one of each takes off an attack: anti-air gun 7 points, mortar 7, bow tower 5, magic tower 5, cannon 3, bomb 2, air bomb 1, fan 0.6 (it only matters against flying armies), 10 walls 2.5
-  - Spells, from one / three spots: 2 heals and 2 freezes 42% / 31%, 3 heals 42% / 30%, a mix of all three 39% / 32%, 6 lightnings 31% / 30%, 6 freezes 32% / 30%
-  - One kind alone from one spot, with spells: dragon 47%, mole 41%, swordsman, archer and giant 35%, bat 34%, balloon 32%
-  - CPU: "normal" beats "easy" in 76%, "strong" beats "normal" in 72%
+  - **Third round** (the user's request: a thought-out village must matter much more; plus a stronger CPU, swordsman, fan and freeze). All numbers below were measured after it, with random armies sent in from 1, 2, 4 or 5 places:
+    - **Spells were hiding the difference between villages.** The same 16 villages, automatic → improved step by step (300 tries): spell limit 6: 47% → 33% broken; the limit 3 chosen now: 43% → 22%; no spells: 37% → 14%. So keep `SPELL_ROOM` small. In exchange a lightning is stronger, a heal weaker and units have about 20% more health
+    - Tried without any effect on that difference: stronger or more walls, more or stronger traps, shorter ranges, stronger or weaker defenses, a castle worth 50 or 60%, slower units, a shorter battle. Some looked better on 8 villages and were not on 16 others: always check a change on villages it wasn't chosen with
+    - Checked at the end on new villages. A little improvement (200 tries): 42% → 27% broken (before this round 42% → 33%), and against the best of 6 attacks 72% → 55% (before 73% → 64%). Improved further (300 tries, 16 villages): 42% → 24%, best of 6 attacks 71% → 50%; when both attack equally well, the improved village wins about 75%
+  - Attack: a random one breaks 42%. "おまかせ" armies 57%
+  - Land only 43%, air only 42%, mixed 42%. Everything broken 1%, the same percentage for both 7% (then who damaged more wins), real draws 0.1%
+  - What each kind takes off an attack (all of that kind together): bombs 12 points, walls 9, air bombs 9, mortars 8, magic towers 8, anti-air gun 7, bow towers 6, cannons 5. The two fans: 23 points off an air army when both face it, 4 when they face outward
+  - Spells, from one / five places: none 32% / 32%, 3 lightnings 40% / 42%, 3 freezes 40% / 46%, heal and freeze 43% / 43%, heal and lightning 41% / 41%
+  - One kind alone with a heal and a freeze, from one / five places: swordsman 26% / 38% (a bunch dies to one bomb, on purpose), archer 38% / 48%, giant 33% / 36%, mole 37% / 39%, bat 39% / 39%, balloon 34% / 37%, dragon 44% / 40%
+  - CPU: "normal" beats "easy" in about 64%, "strong" beats "normal" in about 70%
 - **No tips in the guide** (the user's request: checking them again after every change is too much work). The guide lists what each piece, unit and spell does (`parts`), made from the `note` texts in `ITEMS` and `UNITS`
 - Matchups are tested in `tests/village.test.ts`
-- CPU: tries armies by actually fighting them against your village and takes the best of 1 / 4 / 14; its own village is the best of 1 / 3 / 8 automatic ones. It sends units in from one side, giants first, and drops spells where they do the most
+- CPU: tries armies by actually fighting them against your village and takes the best of 1 / 2 / 14. It can't see the traps, so it tries on two copies of the village with traps guessed (`guessTraps`); without them nearly every army seemed to break everything and "strong" was no better than "normal". The "おまかせ" army does the same with 4 tries; its own village is the best of 1 / 3 / 8 automatic ones. It sends units in from one side, giants first, and drops spells where they do the most
 - Screen: no chips on top (`hideChips`); the opponent's face, name and what they are doing are in the top row

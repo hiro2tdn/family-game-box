@@ -292,17 +292,18 @@ describe("ゲームの流れ", () => {
 });
 
 describe("CPU", () => {
-  test("強いほど、よく攻める部隊を選ぶ", () => {
+  test("強いほど、罠の見えない村に、よく攻める部隊を選ぶ", () => {
     const total = ([0, 1, 2] as const).map((level) => {
       let sum = 0;
-      for (let i = 0; i < 20; i++) {
+      for (let i = 0; i < 40; i++) {
         const v = autoVillage(seededRandom(i + 500));
-        sum += brokenPercent(tryAttack(v, cpuArmy(v, i, level)).side);
+        sum += brokenPercent(tryAttack(v, cpuArmy(seenVillage(v), i, level)).side);
       }
-      return sum / 20;
+      return sum / 40;
     });
     expect(total[1]).toBeGreaterThan(total[0]);
-    expect(total[2]).toBeGreaterThan(total[1]);
+    // 罠がないつもりで選ぶと、「強い」と「ふつう」の差がほとんどなくなる
+    expect(total[2]).toBeGreaterThan(total[1] + 5);
     for (const level of [0, 1, 2] as const) expect(villageError(cpuVillage(3, level))).toBeNull();
   });
 
