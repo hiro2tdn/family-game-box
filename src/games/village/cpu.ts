@@ -5,7 +5,7 @@ import {
   AROUND, BATTLE_TICKS, LIGHTNING, brokenPercent, canAdd, cellAt, copySide, damageShare, dropUnit, findTarget, GIANT, HEAL, FREEZE, inRange, isEdge, isNear, isSpell, startSide, stepSide, UNIT_ROOM, UNITS,
   type Army, type Side,
 } from "./battle";
-import { autoVillage, GRID, type Village } from "./village";
+import { autoVillage, fillVillage, GRID, type Village } from "./village";
 
 /** kinds の中からでたらめに、枠いっぱいまで足す（余れば、ほかの部隊も）。魔法も同じ */
 function fill(a: Army, kinds: number[], spells: number[], rand: () => number): Army {
@@ -92,8 +92,8 @@ export function tryAttack(v: Village, army: Army, every = 8, from = sideOf(army)
   return { score: brokenPercent(s) * 1000 + damageShare(s), side: s, tick };
 }
 
-/** 相性を確かめるときの、試しの部隊：1種類だけを枠いっぱいと、回復2つ・氷2つ（魔法なしだと、魔法があるときの強さとずれる） */
-export const trialArmy = (kind: number): Army => UNITS.map((u, k) => (k === kind ? Math.floor(UNIT_ROOM / u.cost) : k === HEAL ? 2 : k === FREEZE ? 2 : 0));
+/** 相性を確かめるときの、試しの部隊：1種類だけを枠いっぱいと、回復1つ・氷1つ（魔法なしだと、魔法があるときの強さとずれる） */
+export const trialArmy = (kind: number): Army => UNITS.map((u, k) => (k === kind ? Math.floor(UNIT_ROOM / u.cost) : k === HEAL || k === FREEZE ? 1 : 0));
 /** その部隊で、4つの向きから1回ずつ攻めた結果の合計 */
 export const trialScore = (v: Village, kind: number) => EDGES.reduce((sum, _, from) => sum + tryAttack(v, trialArmy(kind), 8, from).score, 0);
 /** その村に相性のよいもの（「おまかせ」で選ぶ）：1種類ずつ4つの向きから攻めてみて、合わせて一番よくこわした部隊2種類。3×3マスに施設が3つ以上固まっていれば、雷も */
@@ -105,24 +105,32 @@ export function goodUnits(v: Village): number[] {
   return bestSpell(startSide(v, []), LIGHTNING).value >= UNITS[LIGHTNING].damage * 3 ? [...good, LIGHTNING] : good;
 }
 
-/** 強さごとの、試してみる部隊の数と、比べる村の数 */
-const ARMY_TRIES = [1, 4, 14] as const;
-const VILLAGE_TRIES = [1, 3, 8] as const;
-
-export function cpuArmy(v: Village, seed: number, level: CpuLevel): Army {
-  const rand = seededRandom(seed);
-  let best = randomArmy(rand);
-  if (ARMY_TRIES[level] === 1) return best;
-  let bestV = tryAttack(v, best).score;
-  for (let i = 1; i < ARMY_TRIES[level]; i++) {
-    const a = randomArmy(rand);
-    const value = tryAttack(v, a).score;
+/** 罠の見えない相手の村に、ありそうな場所へ罠を仮に置いた村（罠がないつもりで試すと、どの部隊でも全部こわせてしまい、差が分からない） */
+const guessTraps = (v: Village, rand: () => number) => [fillVillage(v, rand), fillVillage(v, rand)];
+const scoreOn = (list: Village[], a: Army) => list.reduce((sum, v) => sum + tryAttack(v, a).score, 0);
+/** 部隊を tries 通り作り、一番よく攻めたもの */
+function bestArmy(list: Village[], tries: number, make: () => Army): Army {
+  let best = make();
+  if (tries === 1) return best;
+  let bestV = scoreOn(list, best);
+  for (let i = 1; i < tries; i++) {
+    const a = make();
+    const value = scoreOn(list, a);
     if (value > bestV) {
       best = a;
       bestV = value;
     }
   }
   return best;
+}
+
+/** 強さごとの、試してみる部隊の数と、比べる村の数 */
+const ARMY_TRIES = [1, 2, 14] as const;
+const VILLAGE_TRIES = [1, 3, 8] as const;
+
+export function cpuArmy(v: Village, seed: number, level: CpuLevel): Army {
+  const rand = seededRandom(seed);
+  return bestArmy(guessTraps(v, rand), ARMY_TRIES[level], () => randomArmy(rand));
 }
 
 /** 村を選ぶ：いくつか作り、いろいろな部隊で攻めてみて、一番守れたもの */
@@ -135,8 +143,11 @@ export function cpuVillage(seed: number, level: CpuLevel): Village {
   return list[weak.indexOf(Math.min(...weak))];
 }
 
-/** 「おまかせ」の部隊：その村が得意なものを中心に */
+/** 「おまかせ」で比べる部隊の数 */
+const AUTO_TRIES = 4;
+/** 「おまかせ」の部隊：その村が得意なものを中心にいくつか作り、一番よく攻めたもの */
 export function autoArmy(v: Village, rand: () => number): Army {
-  const good = goodUnits(v);
-  return fill(UNITS.map(() => 0), good.filter((k) => !isSpell(k)), good.filter(isSpell), rand);
+  const list = guessTraps(v, rand);
+  const good = goodUnits(list[0]);
+  return bestArmy(list, AUTO_TRIES, () => fill(UNITS.map(() => 0), good.filter((k) => !isSpell(k)), good.filter(isSpell), rand));
 }

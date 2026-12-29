@@ -38,19 +38,19 @@ export interface ItemKind {
   air: boolean;
 }
 const land = { hp: 0, damage: 0, wait: 0, range: 0, min: 0, splash: 0, ground: false, air: false };
-const sweeper: ItemKind = { name: "送風機", note: "攻撃はせず、向いている側の空の敵をまとめて押し戻す。置いたあと、押すたびに向きが変わる", count: 2, hp: 410, damage: 0, wait: 30, range: 450, min: 0, splash: 0, ground: false, air: true };
+const sweeper: ItemKind = { name: "送風機", note: "攻撃はせず、向いている側の空の敵をまとめて押し戻す。置いたあと、押すたびに向きが変わる", count: 2, hp: 410, damage: 0, wait: 30, range: 550, min: 0, splash: 0, ground: false, air: true };
 /** 置けるもの（番号は上の定数。0 は空き） */
 export const ITEMS: readonly ItemKind[] = [
   { ...land, name: "空き", note: "", count: 0 },
   { ...land, name: "城", note: "一番大事。こわされると40%。必ず1つ置く", count: 1, hp: 1430 },
   { name: "大砲", note: "地上の敵1体を撃つ。空には撃てない", count: 2, hp: 460, damage: 23, wait: 8, range: 270, min: 0, splash: 0, ground: true, air: false },
-  { name: "弓やぐら", note: "地上にも空にも、遠くから1体ずつ撃つ", count: 2, hp: 450, damage: 7, wait: 5, range: 300, min: 0, splash: 0, ground: true, air: true },
+  { name: "弓やぐら", note: "地上にも空にも、遠くから1体ずつ撃つ", count: 2, hp: 450, damage: 6, wait: 5, range: 300, min: 0, splash: 0, ground: true, air: true },
   { name: "迫撃砲", note: "ゆっくり撃つ範囲攻撃。固まった地上の敵に強い。すぐ近くは撃てない", count: 2, hp: 420, damage: 80, wait: 50, range: 330, min: 120, splash: 150, ground: true, air: false },
-  { name: "対空砲", note: "空の敵1体に、とても強い攻撃。地上には撃てない", count: 1, hp: 420, damage: 58, wait: 10, range: 300, min: 0, splash: 0, ground: false, air: true },
+  { name: "対空砲", note: "空の敵1体に、とても強い攻撃。地上には撃てない", count: 1, hp: 420, damage: 80, wait: 10, range: 260, min: 0, splash: 0, ground: false, air: true },
   { ...land, name: "壁", note: "地上の敵を足止めする。敵は、近い道が空いていれば通り、遠回りなら壁をこわす", count: 25, hp: 600 },
   { name: "魔法の塔", note: "地上にも空にも届く範囲攻撃。固まった敵に強いが、遠くまでは届かない", count: 2, hp: 420, damage: 18, wait: 13, range: 230, min: 0, splash: 110, ground: true, air: true },
   sweeper,
-  { ...land, name: "爆弾", note: "見えない罠。地上の敵が近づくと爆発する。固まって踏むと、まとめて大きな傷を受ける", count: 3, damage: 240, range: 100, splash: 160, ground: true },
+  { ...land, name: "爆弾", note: "見えない罠。地上の敵が近づくと爆発する。固まって踏むと、まとめて大きな傷を受ける", count: 3, damage: 290, range: 100, splash: 160, ground: true },
   { ...land, name: "対空爆弾", note: "見えない罠。空の敵が近づくと爆発する。固まって近づくと、まとめて大きな傷を受ける", count: 3, damage: 180, range: 150, splash: 190, air: true },
   sweeper,
   sweeper,
