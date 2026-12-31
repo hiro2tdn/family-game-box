@@ -53,7 +53,7 @@ test("pi: the way of answering decides the game; missing or unknown is choosing 
   for (const o of [{}, { mode: "pick" }, { mode: "x" }, null]) expect(isVoice(rules.createInitialState(o as PiOptions, 1, 2, []))).toBe(false);
 });
 
-// tests/games.test.ts only plays the default options
+// tests/all-games.ts only plays the default options
 test("pi: saying it aloud can be played to the end by 1 to 4 players", () => {
   for (let players = 1; players <= 4; players++) {
     for (let seed = 1; seed <= 20; seed++) {

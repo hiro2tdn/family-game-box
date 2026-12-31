@@ -38,7 +38,7 @@
 - Seat colors: use only `--seat0`–`--seat5` (`src/styles.css`); the platform swaps in each person's color, given in order of entering the room
 - Game pictures in game select: `public/previews/<id>.webp`, made by `scripts/previews.mjs` (redo after adding a game or changing its look)
 - Installable web app (home screen) and privacy policy: `public/manifest.webmanifest`, `public/icons/` (`scripts/icons.mjs`), `public/privacy.html` (`docs/dev/install.md`)
-- `tests/` (Vitest; `tests/games.test.ts` plays every game CPU vs CPU automatically), `e2e/` (Playwright at 375px; every game included automatically; split into 4 CI jobs by `e2e/shard.ts`)
+- `tests/` (Vitest; `tests/all-games.ts` plays every game CPU vs CPU automatically), `e2e/` (Playwright at 375px; every game included automatically; split into 5 CI jobs by `e2e/shard.ts`)
 
 # Game rules (details: `/add-game` skill, `docs/spec/module.md` 2.1.1–2.1.2)
 
