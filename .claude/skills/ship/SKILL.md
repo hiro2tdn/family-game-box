@@ -38,7 +38,7 @@ gh api "repos/hiro2tdn/family-game-box/commits/$sha/check-runs?per_page=100" \
   --jq '.check_runs[] | "\(.name) | \(.status) | \(.conclusion)"'
 ```
 
-All of these must be `completed | success`: `test`, `lint`, `e2e` (and `e2e (1/4)`–`e2e (4/4)`), `Workers Builds: family-game-box`.
+All of these must be `completed | success`: `test`, `lint`, `e2e` (and `e2e (1/5)`–`e2e (5/5)`), `Workers Builds: family-game-box`.
 
 - Still running: wait (use the PR activity subscription or check again later; don't poll in a tight loop).
 - Any failure: do not merge. Read the job log (`gh api repos/hiro2tdn/family-game-box/actions/jobs/<job_id>/logs`), fix, push again.

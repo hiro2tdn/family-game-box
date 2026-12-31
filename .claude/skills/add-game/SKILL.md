@@ -49,7 +49,7 @@ Follow every step; background in `docs/spec/module.md` 2.1.1–2.1.2 and `docs/d
 
 ## 5. Check
 
-- `npm test` (`tests/games.test.ts` plays it to the end automatically; add a dedicated test in `tests/` for subtle mechanics).
+- `npm test` (`tests/all-games.ts` plays it to the end automatically; add a dedicated test in `tests/` for subtle mechanics).
 - `npm run lint`, `npm run typecheck`.
 - `npm run e2e`. e2e tests are split by list position; to try only the new game first: `npx vite build --mode e2e && E2E_GAMES=<game name> npx playwright test e2e/games.spec.ts e2e/sizes.spec.ts`. Run the full `npm run e2e` before the PR.
 

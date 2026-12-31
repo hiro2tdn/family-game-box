@@ -1,6 +1,6 @@
 # Mind games spec
 
-Spec for 2–4 player mind games (in game select mostly "Dice & Mind Games"; see [README.md](README.md) for each game's category). Rooms, connection and screen flow: [../spec.md](../spec.md); shared tools for building games: [../spec/module.md](../spec/module.md) 2.1.1. All rules are checked automatically by `tests/games.test.ts`.
+Spec for 2–4 player mind games (in game select mostly "Dice & Mind Games"; see [README.md](README.md) for each game's category). Rooms, connection and screen flow: [../spec.md](../spec.md); shared tools for building games: [../spec/module.md](../spec/module.md) 2.1.1. All rules are checked automatically by `tests/all-games.ts`.
 
 Most games here use the "everyone picks at once" style (`roundsRules`): each round everyone picks one thing simultaneously, and points are decided once all have picked.
 Others' picks are hidden until everyone has picked. The previous round's result (who picked what, how many points) is shown at the top.

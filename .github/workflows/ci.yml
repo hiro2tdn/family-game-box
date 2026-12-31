@@ -6,7 +6,7 @@ on:
     branches: [main]
 
 jobs:
-  # ルールなどのテスト（Vitest）と、型チェック・ビルド
+  # ルールなどのテスト（Vitest）
   test:
     runs-on: ubuntu-latest
     steps:
@@ -18,9 +18,8 @@ jobs:
       # package-lock.json のとおりに入れる（いつ動かしても同じ版になる）
       - run: npm ci
       - run: npm test
-      - run: npm run build
 
-  # コードの書き方の確認（ESLint。React のフックの使い方など）
+  # コードの書き方の確認（ESLint。React のフックの使い方など）と、型チェック。ビルドは e2e と Workers Builds で確かめる
   lint:
     runs-on: ubuntu-latest
     steps:
@@ -32,16 +31,19 @@ jobs:
       # package-lock.json のとおりに入れる（いつ動かしても同じ版になる）
       - run: npm ci
       - run: npm run lint
+      # lint で失敗しても、型の間違いも一度に分かるように
+      - run: npm run typecheck
+        if: ${{ !cancelled() }}
 
   # 画面の確認（Playwright）：部屋のサーバーを手元で動かし、スマホの幅で全部のゲームと2人の対戦を試す。
-  # 時間がかかるので4つのジョブに分けて同時に動かす（分け方は e2e/shard.ts）
+  # 時間がかかるので5つのジョブに分けて同時に動かす（分け方は e2e/shard.ts）
   e2e-shard:
-    name: e2e (${{ matrix.shard }}/4)
+    name: e2e (${{ matrix.shard }}/5)
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3, 4, 5]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -50,10 +52,11 @@ jobs:
           cache: npm
       # package-lock.json のとおりに入れる（いつ動かしても同じ版になる）
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
+      # 画面を出さないブラウザだけ入れる（ふつうの Chrome は使わない）
+      - run: npx playwright install --with-deps --only-shell chromium
       - run: npm run e2e
         env:
-          E2E_SHARD: ${{ matrix.shard }}/4
+          E2E_SHARD: ${{ matrix.shard }}/5
       # 失敗したときに、どの画面でどうなったかを見られるように残す
       - uses: actions/upload-artifact@v4
         if: failure()
