@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import { defineConfig, devices } from "@playwright/test";
-import { lightShard, shard } from "./e2e/shard";
+import { shardFiles } from "./e2e/shard";
 
 /**
  * 画面の確認（e2e/）。部屋のサーバーごと手元で動かす（wrangler dev。Durable Objects も手元で動く）。
@@ -13,8 +13,8 @@ const executablePath = !process.env.CI && existsSync(PRESET_CHROMIUM) ? PRESET_C
 
 export default defineConfig({
   testDir: "e2e",
-  // CI でジョブを分けるとき（e2e/shard.ts）：最後の2つのジョブは sizes.spec.ts 以外を半分ずつ、ほかは sizes.spec.ts だけ
-  ...(shard && (lightShard ? { testIgnore: "**/sizes.spec.ts", shard: lightShard } : { testMatch: "**/sizes.spec.ts" })),
+  // CI でジョブを分けるときは、このジョブの分だけ（e2e/shard.ts）
+  ...shardFiles(),
   timeout: 5 * 60_000,
   fullyParallel: true,
   // ほとんどがブラウザの動きを待つ時間なので、CPU の数より多く同時に動かしても速くなる

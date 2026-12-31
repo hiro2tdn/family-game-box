@@ -6,7 +6,7 @@ on:
     branches: [main]
 
 jobs:
-  # ルールなどのテスト（Vitest）と、型チェック。ビルドは e2e と Workers Builds がするので、ここではしない
+  # ルールなどのテスト（Vitest）
   test:
     runs-on: ubuntu-latest
     steps:
@@ -18,9 +18,8 @@ jobs:
       # package-lock.json のとおりに入れる（いつ動かしても同じ版になる）
       - run: npm ci
       - run: npm test
-      - run: npm run typecheck
 
-  # コードの書き方の確認（ESLint。React のフックの使い方など）
+  # コードの書き方の確認（ESLint。React のフックの使い方など）と、型チェック。ビルドは e2e と Workers Builds で確かめる
   lint:
     runs-on: ubuntu-latest
     steps:
@@ -32,6 +31,9 @@ jobs:
       # package-lock.json のとおりに入れる（いつ動かしても同じ版になる）
       - run: npm ci
       - run: npm run lint
+      # lint で失敗しても、型の間違いも一度に分かるように
+      - run: npm run typecheck
+        if: ${{ !cancelled() }}
 
   # 画面の確認（Playwright）：部屋のサーバーを手元で動かし、スマホの幅で全部のゲームと2人の対戦を試す。
   # 時間がかかるので5つのジョブに分けて同時に動かす（分け方は e2e/shard.ts）

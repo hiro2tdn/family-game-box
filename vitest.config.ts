@@ -1,12 +1,14 @@
 import { defineConfig } from "vitest/config";
 import { BaseSequencer, type TestSpecification } from "vitest/node";
 
-/** 一番時間のかかる games-1・games-2 を最初に始める（ふつうはファイルの大きい順なので、小さいこの2つが最後に残って遅くなる） */
+/** 時間のかかるファイル。この順で最初に始める（ふつうはファイルの大きい順なので、重いものが最後に残って遅くなる） */
+const SLOW = ["games-1", "games-2", "village", "reversi", "views"];
+
 class SlowFirst extends BaseSequencer {
   async sort(files: TestSpecification[]) {
     const sorted = await super.sort(files);
-    const slow = (f: TestSpecification) => /\/games-\d+\.test\.ts$/.test(f.moduleId);
-    return [...sorted.filter(slow), ...sorted.filter((f) => !slow(f))];
+    const first = SLOW.flatMap((name) => sorted.filter((f) => f.moduleId.endsWith(`/${name}.test.ts`)));
+    return [...first, ...sorted.filter((f) => !first.includes(f))];
   }
 }
 
